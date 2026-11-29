@@ -87,6 +87,17 @@ final class PhpGroupedMultisetHashesTest extends TestCase
         );
     }
 
+    public function test_hashes_have_no_null(): void
+    {
+        $hashes = new PhpGroupedMultisetHashes(HashAlgorithm::xxh128);
+        $hashes->add(
+            array_to_rows([['a' => 1], ['a' => 2]], schema(int_schema('a')))->columns(),
+            ColumnMother::of(int_schema('id'), [0, 1]),
+        );
+
+        static::assertSame(0, $hashes->hashes()->nullCount());
+    }
+
     public function test_earlier_groups_are_added_to_the_groups_they_map_to(): void
     {
         $earlier = new PhpGroupedMultisetHashes(HashAlgorithm::xxh128);

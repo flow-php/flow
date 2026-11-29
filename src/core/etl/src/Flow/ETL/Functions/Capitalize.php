@@ -17,10 +17,8 @@ use Flow\Types\Type;
 use SensitiveParameter;
 
 use function Flow\Types\DSL\type_string;
-use function function_exists;
 use function is_scalar;
 use function mb_convert_case;
-use function ucwords;
 
 use const MB_CASE_TITLE;
 
@@ -85,13 +83,7 @@ final class Capitalize implements ScalarFunction
                     throw new InvalidArgumentException('Capitalize function requires non-null value');
                 }
 
-                if (function_exists('mb_convert_case')) {
-                    $results[] = mb_convert_case(is_scalar($string) ? (string) $string : '', MB_CASE_TITLE);
-
-                    continue;
-                }
-
-                $results[] = ucwords(is_scalar($string) ? (string) $string : '');
+                $results[] = mb_convert_case(is_scalar($string) ? (string) $string : '', MB_CASE_TITLE);
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);

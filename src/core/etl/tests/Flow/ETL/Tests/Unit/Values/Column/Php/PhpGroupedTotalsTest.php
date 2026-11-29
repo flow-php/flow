@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Values\Column\Php;
 
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\NumericTotal;
 use Flow\ETL\Tests\Context\GroupedTotalsContext;
 use Flow\ETL\Values\Column\PhpBackend;
@@ -96,6 +97,36 @@ final class PhpGroupedTotalsTest extends TestCase
 
         static::assertSame([0, 0, 1], array_column($grouped->partials(), 'count'));
         static::assertSame([null, null, 7.0], $grouped->sums()->values());
+    }
+
+    public function test_groups_without_rows_count_as_null_sums(): void
+    {
+        static::assertSame(
+            2,
+            (new GroupedTotalsContext(new PhpBackend(), int_schema('v')))
+                ->grouped([[[7], [2]]])
+                ->sums()
+                ->nullCount(),
+        );
+    }
+
+    public function test_absorbing_an_earlier_group_without_rows_keeps_the_later_sum(): void
+    {
+        $context = new GroupedTotalsContext(new PhpBackend(), int_schema('v'));
+        $later = $context->grouped([[[5], [0]]]);
+        $later->absorbEarlier($context->grouped([[[7], [1]]]), [0 => 0]);
+
+        static::assertSame([5.0], $later->sums()->values());
+    }
+
+    public function test_absorbing_an_earlier_group_it_never_totalled_fails(): void
+    {
+        $context = new GroupedTotalsContext(new PhpBackend(), int_schema('v'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Earlier group 5 has no totals');
+
+        $context->grouped([[[1], [0]]])->absorbEarlier($context->grouped([[[2], [0]]]), [5 => 0]);
     }
 
     public function test_absorbing_earlier_totals_equals_merging_a_numeric_total_into_the_earlier_one(): void

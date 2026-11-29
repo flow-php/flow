@@ -16,6 +16,11 @@ use function Flow\ETL\DSL\str_schema;
 
 final class CollectingProcessorTest extends FlowTestCase
 {
+    public function test_a_processor_without_a_declared_schema_describes_a_null_schema(): void
+    {
+        static::assertSame(['declared' => null], (new CollectingProcessor())->describe()?->normalize()['data'] ?? null);
+    }
+
     public function test_a_zero_batch_input_yields_the_declared_schema(): void
     {
         $declared = schema(int_schema('id'));
@@ -30,6 +35,22 @@ final class CollectingProcessorTest extends FlowTestCase
 
         static::assertCount(1, $result);
         static::assertEquals($declared, $result[0]->schema());
+    }
+
+    public function test_empty_parts_of_another_schema_add_nothing(): void
+    {
+        /** @var list<Rows> $result */
+        $result = iterator_to_array((new CollectingProcessor())->process(
+            (static function () {
+                yield Rows::empty(schema(str_schema('other')), flow_context()->backend());
+                yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+                yield Rows::empty(schema(str_schema('other')), flow_context()->backend());
+            })(),
+            flow_context()->backend(),
+        ));
+
+        static::assertCount(1, $result);
+        static::assertSame([['id' => 1]], $result[0]->toArray());
     }
 
     public function test_bind_returns_the_input_schema_and_declares_it_on_the_rebound_step(): void

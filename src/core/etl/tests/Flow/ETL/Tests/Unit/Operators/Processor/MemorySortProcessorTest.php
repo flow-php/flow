@@ -253,4 +253,24 @@ final class MemorySortProcessorTest extends FlowTestCase
 
         static::assertSame(1, $progress->doneCalls(StageName::sort));
     }
+
+    public function test_sorted_batches_are_no_larger_than_the_largest_input_batch(): void
+    {
+        static::assertSame(
+            [[['id' => 1]], [['id' => 3]]],
+            array_map(
+                static fn(Rows $batch): array => $batch->toArray(),
+                iterator_to_array(
+                    (new MemorySortProcessor([ref('id')->asc()]))->process(
+                        (static function (): Generator {
+                            yield array_to_rows([['id' => 3]], schema(int_schema('id')));
+                            yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+                        })(),
+                        flow_context()->backend(),
+                    ),
+                    false,
+                ),
+            ),
+        );
+    }
 }

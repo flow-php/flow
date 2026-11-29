@@ -91,6 +91,7 @@ use Flow\ETL\Tests\Double\FixedRandomValueGenerator;
 use Flow\ETL\Tests\Double\IdRecordingRowsStorage;
 use Flow\ETL\Tests\Double\ProgressSpy;
 use Flow\ETL\Tests\Double\RecordingTransaction;
+use Flow\ETL\Tests\Double\ReportedMemoryBackend;
 use Flow\ETL\Tests\Double\SpyRowsStorage;
 use Flow\ETL\Tests\Double\StaticExtractorFactory;
 use Flow\ETL\Tests\Double\UnenumerableSum;
@@ -134,6 +135,7 @@ use function Flow\ETL\DSL\to_memory;
 use function Flow\ETL\DSL\window;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Floe\DSL\to_floe;
+use function range;
 
 final class NodeTranslatorTest extends FlowTestCase
 {
@@ -309,6 +311,25 @@ final class NodeTranslatorTest extends FlowTestCase
         static::assertInstanceOf(CachingProcessor::class, $steps[0]);
         static::assertSame('0', $steps[0]->id);
         static::assertTrue($steps[0]->idGiven);
+    }
+
+    public function test_a_batched_cache_takes_its_own_id_and_storage_before_the_run_config_ones(): void
+    {
+        $runStorage = new MemoryRowsStorage();
+        $ownStorage = new MemoryRowsStorage();
+        $translator = NodeTranslatorMother::of(config_builder()->cache($runStorage)->id('my-pipeline-id')->build());
+
+        $defaulted = $translator->steps(new Cache(NodeMother::read(), null, 100, null))[1];
+        $given = $translator->steps(new Cache(NodeMother::read(), 'own', 100, $ownStorage))[1];
+
+        static::assertInstanceOf(CachingProcessor::class, $defaulted);
+        static::assertSame(['my-pipeline-id', $runStorage, false], [
+            $defaulted->id,
+            $defaulted->cache,
+            $defaulted->idGiven,
+        ]);
+        static::assertInstanceOf(CachingProcessor::class, $given);
+        static::assertSame(['own', $ownStorage, true], [$given->id, $given->cache, $given->idGiven]);
     }
 
     public function test_cache_a_batch_size_prepends_a_batching_processor(): void
@@ -780,8 +801,11 @@ final class NodeTranslatorTest extends FlowTestCase
     public function test_aggregate_the_configs_random_generator_names_the_spill_buckets(): void
     {
         $storage = new IdRecordingRowsStorage();
+        $backend = new ReportedMemoryBackend();
+        $backend->scripted = array_map(static fn(int $read): int => $read * Unit::fromGb(2)->inBytes(), range(0, 50));
         $base = config_builder()
-            ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromBytes(1))->batchSize(1))
+            ->backend($backend)
+            ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromGb(1))->batchSize(1))
             ->build();
 
         GroupByContext::aggregate(
@@ -820,12 +844,15 @@ final class NodeTranslatorTest extends FlowTestCase
     public function test_aggregate_spills_only_the_grouping_and_aggregation_columns(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $backend = new ReportedMemoryBackend();
+        $backend->scripted = array_map(static fn(int $read): int => $read * Unit::fromGb(2)->inBytes(), range(0, 50));
 
         GroupByContext::aggregate(
             new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
             flow_context(
                 config_builder()
-                    ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromBytes(1))->batchSize(1))
+                    ->backend($backend)
+                    ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromGb(1))->batchSize(1))
                     ->build(),
             ),
             array_to_rows(
@@ -852,12 +879,15 @@ final class NodeTranslatorTest extends FlowTestCase
     public function test_aggregate_spills_every_column_when_an_aggregation_names_no_columns(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $backend = new ReportedMemoryBackend();
+        $backend->scripted = array_map(static fn(int $read): int => $read * Unit::fromGb(2)->inBytes(), range(0, 50));
 
         $result = GroupByContext::aggregate(
             new GroupBy(refs(ref('category')), new Aggregators(new UnenumerableSum(ref('amount')))),
             flow_context(
                 config_builder()
-                    ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromBytes(1))->batchSize(1))
+                    ->backend($backend)
+                    ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromGb(1))->batchSize(1))
                     ->build(),
             ),
             array_to_rows(

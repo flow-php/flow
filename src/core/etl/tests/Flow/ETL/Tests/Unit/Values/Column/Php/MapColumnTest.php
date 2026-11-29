@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Values\Column\Php;
 
 use DateTimeZone;
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Mother\ColumnMother;
 use Flow\ETL\Values\Column\Php\MapColumn;
 use Flow\ETL\Values\Column\PhpBackend;
@@ -71,6 +72,43 @@ final class MapColumnTest extends TestCase
         static::assertEquals(['x' => new DateTimeZone('UTC')], $column->value(0));
         static::assertNull($column->value(1));
         static::assertEquals(['y' => new DateTimeZone('UTC')], $column->value(2));
+    }
+
+    public function test_concat_appends_offsets_and_nulls_of_every_column(): void
+    {
+        $definition = map_schema('a', type_map(type_string(), type_string()), nullable: true);
+        $column = ColumnMother::of($definition, [['a' => 'x'], ['b' => 'y', 'c' => 'z']])->concat(
+            ColumnMother::of($definition, [null, ['d' => 'w']]),
+            ColumnMother::of($definition, [['e' => 'v'], null]),
+        );
+
+        static::assertInstanceOf(MapColumn::class, $column);
+        static::assertSame([2 => true, 5 => true], $column->nulls);
+        static::assertSame(
+            [['a' => 'x'], ['b' => 'y', 'c' => 'z'], null, ['d' => 'w'], ['e' => 'v'], null],
+            $column->values(),
+        );
+    }
+
+    public function test_take_keeps_nulls_as_true(): void
+    {
+        $taken = ColumnMother::of(map_schema('a', type_map(type_string(), type_string()), nullable: true), [
+            ['a' => 'x'],
+            null,
+        ])->take([1, 0]);
+
+        static::assertInstanceOf(MapColumn::class, $taken);
+        static::assertSame([0 => true], $taken->nulls);
+    }
+
+    public function test_with_type_refuses_another_column_kind(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('are different column kinds');
+
+        ColumnMother::of(map_schema('a', type_map(type_string(), type_string())), [[
+            'a' => 'x',
+        ]])->withType(type_string());
     }
 
     public function test_slice_and_take_rebuild_offsets_from_zero(): void

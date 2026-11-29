@@ -142,6 +142,11 @@ final class MultisetHashTest extends FlowTestCase
         static::assertTrue(multiset_hash()->resolved());
     }
 
+    public function test_an_unresolved_reference_leaves_the_hash_unresolved(): void
+    {
+        static::assertFalse(multiset_hash(ref('a'))->resolved());
+    }
+
     public function test_with_children_refuses_another_number_of_children(): void
     {
         $this->expectException(InvalidLogicException::class);

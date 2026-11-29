@@ -8,10 +8,16 @@ use Flow\ETL\Operators\GroupBy;
 use Flow\ETL\Operators\GroupBy\Aggregators;
 use Flow\ETL\Operators\GroupBy\DeclaredPivotValues;
 use Flow\ETL\Operators\GroupBy\Pivot;
+use Flow\ETL\Planning\Logical\LogicalPlan;
 use Flow\ETL\Planning\Logical\Node;
 use Flow\ETL\Planning\Logical\Node\Aggregate;
 use Flow\ETL\Planning\Logical\Node\Filter;
+use Flow\ETL\Planning\Logical\Node\Outputs;
+use Flow\ETL\Planning\Logical\Node\Result;
+use Flow\ETL\Planning\Logical\Node\Write;
 use Flow\ETL\Planning\Logical\Trigger;
+use Flow\ETL\Planning\Optimizer\Rule\PushProjectionIntoSource;
+use Flow\ETL\Storage\Memory\ArrayMemory;
 use Flow\ETL\Tests\Context\ProjectionContext;
 use Flow\ETL\Tests\Double\UnenumerableSum;
 use Flow\ETL\Tests\FlowTestCase;
@@ -19,12 +25,15 @@ use Flow\ETL\Tests\Mother\NodeMother;
 use Flow\ETL\Values\Sort\SortColumn;
 use Flow\ETL\Values\SortOrder;
 
+use function array_map;
+use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\count;
 use function Flow\ETL\DSL\from_array;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\refs;
 use function Flow\ETL\DSL\sum;
+use function Flow\ETL\DSL\to_memory;
 
 final class PushProjectionIntoSourceTest extends FlowTestCase
 {
@@ -119,5 +128,29 @@ final class PushProjectionIntoSourceTest extends FlowTestCase
             NodeMother::read(from_array([['id' => 1, 'country' => 'PL']])),
             'country',
         ))->criteria()->columns);
+    }
+
+    public function test_a_file_read_is_narrowed_after_a_read_that_is_left_alone(): void
+    {
+        $plan = (new PushProjectionIntoSource())->apply(
+            new LogicalPlan(
+                new Outputs(
+                    new Result(NodeMother::select(
+                        NodeMother::read(from_array([['id' => 1, 'country' => 'PL']])),
+                        'id',
+                    )),
+                    new Write(
+                        NodeMother::select(NodeMother::ordersFileRead(), 'country'),
+                        to_memory(new ArrayMemory()),
+                    ),
+                ),
+            ),
+            config()->backend(),
+        );
+
+        static::assertContains(
+            ['country'],
+            array_map(static fn(Node\Read $read): ?array => $read->criteria()->columns, $plan->reads()),
+        );
     }
 }

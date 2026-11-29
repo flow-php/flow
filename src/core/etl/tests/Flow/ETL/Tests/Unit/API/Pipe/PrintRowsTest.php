@@ -25,4 +25,18 @@ final class PrintRowsTest extends FlowTestCase
 
         print_rows()(df()->read(from_array([['a' => 1], ['a' => 2]])));
     }
+
+    public function test_print_rows_prints_twenty_rows_by_default(): void
+    {
+        $this->expectOutputRegex('/^(?![\s\S]*\| 21 \|)[\s\S]*\| 20 \|/');
+
+        print_rows()(df()->read(from_array(array_map(static fn(int $a): array => ['a' => $a], range(1, 25)))));
+    }
+
+    public function test_print_rows_truncates_values_at_twenty_characters_by_default(): void
+    {
+        $this->expectOutputRegex('/^(?![\s\S]*abcdefghijklmnopqrstu)[\s\S]*abcdefghijklmnopqrst/');
+
+        print_rows()(df()->read(from_array([['s' => 'abcdefghijklmnopqrstuvwxy']])));
+    }
 }

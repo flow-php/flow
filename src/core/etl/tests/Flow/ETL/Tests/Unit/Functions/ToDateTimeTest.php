@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Functions\ToDateTime;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
 use Flow\ETL\Tests\Context\FunctionContext;
@@ -18,6 +19,7 @@ use Flow\ETL\Values\Column\PhpBackend;
 use stdClass;
 
 use function array_slice;
+use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
@@ -31,6 +33,76 @@ use function Flow\Types\DSL\type_datetime;
 
 final class ToDateTimeTest extends FlowTestCase
 {
+    public function test_a_null_row_does_not_stop_later_rows(): void
+    {
+        $rows = array_to_rows([
+            ['value' => null],
+            ['value' => '2024-01-01 10:20:30'],
+        ], schema(str_schema('value', nullable: true)));
+
+        static::assertEquals(
+            [null, new DateTimeImmutable('2024-01-01 10:20:30', new DateTimeZone('UTC'))],
+            (new ReferenceResolver())
+                ->resolve(to_date_time(ref('value')), $rows->schema())
+                ->eval($rows, flow_context()->backend())
+                ->values(),
+        );
+    }
+
+    public function test_date_time_rows_are_all_converted(): void
+    {
+        $rows = array_to_rows([
+            ['value' => new DateTimeImmutable('2024-01-01 10:20:30', new DateTimeZone('UTC'))],
+            ['value' => new DateTimeImmutable('2024-01-02 10:20:30', new DateTimeZone('UTC'))],
+        ], schema(datetime_schema('value')));
+
+        static::assertEquals(
+            [
+                new DateTimeImmutable('2024-01-01 10:20:30', new DateTimeZone('UTC')),
+                new DateTimeImmutable('2024-01-02 10:20:30', new DateTimeZone('UTC')),
+            ],
+            (new ReferenceResolver())
+                ->resolve(to_date_time(ref('value')), $rows->schema())
+                ->eval($rows, flow_context()->backend())
+                ->values(),
+        );
+    }
+
+    public function test_int_rows_are_all_converted(): void
+    {
+        $rows = array_to_rows([['value' => 1_704_067_200], ['value' => 1_704_153_600]], schema(int_schema('value')));
+
+        static::assertEquals(
+            [
+                new DateTimeImmutable('2024-01-01 00:00:00', new DateTimeZone('UTC')),
+                new DateTimeImmutable('2024-01-02 00:00:00', new DateTimeZone('UTC')),
+            ],
+            (new ReferenceResolver())
+                ->resolve(to_date_time(ref('value')), $rows->schema())
+                ->eval($rows, flow_context()->backend())
+                ->values(),
+        );
+    }
+
+    public function test_string_rows_are_all_converted(): void
+    {
+        $rows = array_to_rows([
+            ['value' => '2024-01-01 10:20:30'],
+            ['value' => '2024-01-02 10:20:30'],
+        ], schema(str_schema('value')));
+
+        static::assertEquals(
+            [
+                new DateTimeImmutable('2024-01-01 10:20:30', new DateTimeZone('UTC')),
+                new DateTimeImmutable('2024-01-02 10:20:30', new DateTimeZone('UTC')),
+            ],
+            (new ReferenceResolver())
+                ->resolve(to_date_time(ref('value')), $rows->schema())
+                ->eval($rows, flow_context()->backend())
+                ->values(),
+        );
+    }
+
     public function test_the_default_format_is_deterministic(): void
     {
         static::assertTrue(to_date_time(ref('value'))->deterministic());

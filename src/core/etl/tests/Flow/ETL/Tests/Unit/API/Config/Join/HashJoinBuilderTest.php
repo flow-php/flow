@@ -37,6 +37,17 @@ final class HashJoinBuilderTest extends FlowTestCase
         hash_join()->broadcastLimit(Unit::fromBytes(0));
     }
 
+    public function test_broadcast_limit_of_one_byte_is_accepted(): void
+    {
+        static::assertSame(
+            1,
+            hash_join()
+                ->broadcastLimit(Unit::fromBytes(1))
+                ->build(path('memory://spill'), new PhpBackend())
+                ->broadcastLimit->inBytes(),
+        );
+    }
+
     public function test_bucketing_options_are_set(): void
     {
         $config = hash_join()->bucketsCount(4)->batchSize(250)->build(Path::realpath(__DIR__), new PhpBackend());

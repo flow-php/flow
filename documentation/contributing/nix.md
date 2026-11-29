@@ -217,8 +217,14 @@ classes again with `just gen-protobuf-otlp`.
 nix-shell --arg with-protoc true
 ```
 
-The default shell has the `ext-protobuf` and `ext-grpc` PHP extensions (`with-protobuf` / `with-grpc`, both default
-`true`). To remove them, give `false`.
+The default shell has the `ext-protobuf` PHP extension (`with-protobuf`, default `true`). To remove it, give `false`.
+
+The `ext-grpc` PHP extension is not in the default shell (`with-grpc`, default `false`). Add it to run the tests of
+the `grpc` PHPUnit group:
+
+```shell
+nix-shell --arg with-grpc true
+```
 
 ### Reference Engines (DuckDB, Polars, Spark)
 

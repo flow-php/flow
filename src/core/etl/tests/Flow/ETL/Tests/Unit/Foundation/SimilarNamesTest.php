@@ -27,6 +27,11 @@ final class SimilarNamesTest extends FlowTestCase
         static::assertSame([], (new SimilarNames())->closestTo('nope', ['id', 'seller', 'amount']));
     }
 
+    public function test_a_candidate_a_third_of_the_name_away_or_more_is_not_close(): void
+    {
+        static::assertSame([], (new SimilarNames())->closestTo('abcdef', ['abcxyz']));
+    }
+
     public function test_the_cap_is_configurable(): void
     {
         static::assertSame(['scorea'], (new SimilarNames())->closestTo('score', ['scorea', 'scoreb'], 1));

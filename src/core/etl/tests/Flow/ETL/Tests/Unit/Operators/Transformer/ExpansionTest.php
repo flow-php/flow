@@ -18,10 +18,15 @@ use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\concat;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\flow_context;
+use function Flow\ETL\DSL\list_schema;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
+use function Flow\ETL\DSL\schema;
+use function Flow\ETL\DSL\str_schema;
 use function Flow\ETL\DSL\structure;
 use function Flow\ETL\DSL\when;
+use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_string;
 
 final class ExpansionTest extends FlowTestCase
 {
@@ -143,5 +148,30 @@ final class ExpansionTest extends FlowTestCase
             (new ReferenceResolver())->resolve(concat(ref('id'), lit('x')), ListColumnsMother::schema()),
             ListColumnsMother::schema(),
         ));
+    }
+
+    public function test_a_null_list_gives_its_row_no_position(): void
+    {
+        static::assertSame(
+            [[0], ["\0expand:0" => ['x']]],
+            ExpansionContext::of(ref('tags')->expand())->positions(
+                array_to_rows(
+                    [['id' => 'a', 'tags' => ['x']], ['id' => 'b', 'tags' => null]],
+                    schema(str_schema('id'), list_schema('tags', type_list(type_string()), nullable: true)),
+                ),
+                flow_context(config())->backend(),
+            ),
+        );
+    }
+
+    public function test_positions_of_no_rows_still_name_every_expand(): void
+    {
+        static::assertSame(
+            [[], ["\0expand:0" => []]],
+            ExpansionContext::of(ref('tags')->expand())->positions(
+                array_to_rows([], ListColumnsMother::tagsSchema()),
+                flow_context(config())->backend(),
+            ),
+        );
     }
 }

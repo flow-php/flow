@@ -14,9 +14,11 @@ use Flow\ETL\Values\Rows;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function apcu_delete;
 use function apcu_enabled;
+use function apcu_exists;
 use function apcu_store;
 use function array_map;
 use function Flow\ETL\DSL\array_to_rows;
@@ -105,6 +107,28 @@ final class ApcuRowsStorageTest extends FlowTestCase
         static::assertTrue($this->cache->has('first'));
         static::assertFalse($this->cache->has('second'));
         static::assertSame([], iterator_to_array($this->cache->get('second'), false));
+    }
+
+    public function test_remove_drops_the_chunks_of_the_key(): void
+    {
+        $this->cache->append('rows', array_to_rows([['id' => 1]], schema(int_schema('id'))));
+
+        $this->cache->remove('rows');
+
+        static::assertFalse(apcu_exists('flow_php_cache_test:rows:chunk:0'));
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     */
+    #[TestWith([['chunks' => 'x', 'rows' => 1, 'schema' => []]])]
+    #[TestWith([['chunks' => 1, 'rows' => 'x', 'schema' => []]])]
+    #[TestWith([['chunks' => 1, 'rows' => 1, 'schema' => 'x']])]
+    public function test_an_entry_with_one_malformed_field_counts_no_rows(array $entry): void
+    {
+        apcu_store('flow_php_cache_test:orphan', $entry);
+
+        static::assertSame(0, $this->cache->rows('orphan')->exactly());
     }
 
     public function test_a_chunk_another_writer_replaced_is_refused(): void

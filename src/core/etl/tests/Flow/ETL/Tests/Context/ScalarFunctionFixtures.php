@@ -714,7 +714,7 @@ final class ScalarFunctionFixtures
                 'returns' => type_string(),
             ],
             Regex::class => [
-                'factory' => static fn(): ScalarFunction => new Regex(lit('/a/'), ref('string'), offset: 1),
+                'factory' => static fn(): ScalarFunction => new Regex(lit('/a/'), ref('string'), 0, 1),
                 'returns' => type_optional(type_array()),
             ],
             RegexAll::class => [

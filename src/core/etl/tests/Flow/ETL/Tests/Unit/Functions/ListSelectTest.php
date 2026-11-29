@@ -109,6 +109,24 @@ final class ListSelectTest extends FlowTestCase
         );
     }
 
+    public function test_a_null_list_does_not_stop_the_next_row(): void
+    {
+        static::assertEquals(
+            [null, [['id' => 1]]],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    new ListSelect(ref('list'), 'id'),
+                    [['list' => null], ['list' => [['id' => 1, 'name' => 'test']]]],
+                    schema(list_schema(
+                        'list',
+                        type_list(type_structure(['id' => type_integer(), 'name' => type_string()])),
+                        nullable: true,
+                    )),
+                )
+                ->values(),
+        );
+    }
+
     public function test_selecting_value_from_list_using_alias(): void
     {
         static::assertEquals(

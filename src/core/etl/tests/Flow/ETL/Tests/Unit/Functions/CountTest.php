@@ -200,6 +200,33 @@ final class CountTest extends FlowTestCase
         static::assertSame(3, $aggregator->value());
     }
 
+    public function test_aggregation_of_several_indices_skips_their_nulls(): void
+    {
+        $aggregator = count(ref('int'));
+
+        $aggregator->aggregate(
+            array_to_rows([['int' => 1], ['int' => null], ['int' => 3]], schema(int_schema('int', nullable: true))),
+            [0, 1, 2],
+            flow_context()->backend(),
+        );
+
+        static::assertSame(2, $aggregator->value());
+    }
+
+    public function test_a_frame_that_ends_before_it_starts_counts_nothing(): void
+    {
+        static::assertSame(
+            [0],
+            count(ref('value'))
+                ->frameValues(
+                    array_to_rows([['value' => 1], ['value' => 2], ['value' => 3]], schema(int_schema('value'))),
+                    [[2, 0]],
+                    flow_context()->backend(),
+                    new VoidProgress(),
+                ),
+        );
+    }
+
     public function test_window_function_count_of_a_reference_skips_nulls(): void
     {
         static::assertSame(

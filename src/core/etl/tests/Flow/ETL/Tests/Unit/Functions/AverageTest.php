@@ -7,10 +7,13 @@ namespace Flow\ETL\Tests\Unit\Functions;
 use Flow\ETL\Foundation\Calculator\Rounding;
 use Flow\ETL\Foundation\StageName;
 use Flow\ETL\Foundation\VoidProgress;
+use Flow\ETL\Functions\Average;
+use Flow\ETL\Functions\TotalsByGroup;
 use Flow\ETL\Tests\Context\AggregatorRoundTrip;
 use Flow\ETL\Tests\Double\ProgressSpy;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
+use Flow\ETL\Values\Column\PhpBackend;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_fill;
@@ -161,6 +164,19 @@ final class AverageTest extends FlowTestCase
         static::assertSame(25.0, $aggregator->value());
     }
 
+    public function test_default_average_rounds_to_two_decimals(): void
+    {
+        $aggregator = average(ref('int'));
+
+        $aggregator->aggregate(
+            array_to_rows([['int' => 1], ['int' => 2], ['int' => 2]], schema(int_schema('int'))),
+            [0, 1, 2],
+            flow_context()->backend(),
+        );
+
+        static::assertSame(1.67, $aggregator->value());
+    }
+
     public function test_aggregation_average_of_nothing_is_null(): void
     {
         static::assertNull(average(ref('int'))->value());
@@ -293,5 +309,30 @@ final class AverageTest extends FlowTestCase
             [['window', 1000], ['window', 1000], ['window', 500], ['window', 1000], ['window', 1000], ['window', 500]],
             $progress->advancedCalls(),
         );
+    }
+
+    public function test_a_constructed_average_rounds_to_two_decimals(): void
+    {
+        $aggregator = new Average(ref('int'));
+
+        $aggregator->aggregate(
+            array_to_rows([['int' => 1], ['int' => 2], ['int' => 2]], schema(int_schema('int'))),
+            [0, 1, 2],
+            flow_context()->backend(),
+        );
+
+        static::assertSame(1.67, $aggregator->value());
+    }
+
+    public function test_a_group_of_only_nulls_averages_to_null(): void
+    {
+        $backend = new PhpBackend();
+        $schema = schema(str_schema('k'), int_schema('v', nullable: true));
+        $rows = array_to_rows([['k' => 'a', 'v' => 1], ['k' => 'b', 'v' => null], ['k' => 'a', 'v' => 2]], $schema);
+        $averages = new TotalsByGroup(average(ref('v')), $backend->groupedTotals());
+
+        $averages->aggregateGroups($rows, $backend->groupTable(['k'], $schema)->assign($rows), $backend);
+
+        static::assertSame([1.5, null], $averages->groupValues(2, $backend)->values());
     }
 }

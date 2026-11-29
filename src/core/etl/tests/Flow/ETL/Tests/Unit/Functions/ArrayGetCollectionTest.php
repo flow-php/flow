@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
+use Flow\ArrayDot\Exception\InvalidPathException;
+use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\ArrayGetCollection;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
@@ -58,6 +60,26 @@ final class ArrayGetCollectionTest extends FlowTestCase
             ['invalid_entry' => 1],
             schema(int_schema('invalid_entry')),
         );
+    }
+
+    public function test_null_keys_are_refused(): void
+    {
+        try {
+            (new FunctionContext(flow_context()))->eval(
+                array_get_collection(ref('array_entry'), ref('keys')),
+                ['array_entry' => [['id' => 1]], 'keys' => null],
+                schema(
+                    list_schema('array_entry', type_list(type_structure(['id' => type_integer()]))),
+                    list_schema('keys', type_list(type_string()), nullable: true),
+                ),
+            );
+            static::fail('expected an EvaluationException');
+        } catch (EvaluationException $e) {
+            static::assertSame(
+                'ArrayGetCollection function requires non-null array, index, and keys',
+                $e->getPrevious()?->getPrevious()?->getMessage(),
+            );
+        }
     }
 
     public function test_getting_keys_from_simple_array(): void
@@ -257,5 +279,54 @@ final class ArrayGetCollectionTest extends FlowTestCase
         $schema = ScalarFunctionFixtures::schema();
 
         static::assertSame($context->exported($function, $rows, $schema), $context->exported($rebuilt, $rows, $schema));
+    }
+
+    public function test_a_null_array_with_keys_is_refused(): void
+    {
+        try {
+            (new FunctionContext(flow_context()))->eval(
+                array_get_collection(ref('array_entry'), ['id']),
+                ['array_entry' => null],
+                schema(json_schema('array_entry', nullable: true)),
+            );
+            static::fail('expected an EvaluationException');
+        } catch (EvaluationException $e) {
+            static::assertSame(0, $e->getPrevious()?->getCode());
+            static::assertSame(
+                'ArrayGetCollection function requires non-null array, index, and keys',
+                $e->getPrevious()->getPrevious()?->getMessage(),
+            );
+        }
+    }
+
+    public function test_an_index_of_several_steps_walks_each_step(): void
+    {
+        static::assertSame(
+            [['id' => 1], ['id' => 2]],
+            (new FunctionContext(flow_context()))->eval(
+                new ArrayGetCollection(ref('array_entry'), lit(['id']), lit('items.*')),
+                ['array_entry' => ['items' => [['id' => 1, 'name' => 'a'], ['id' => 2, 'name' => 'b']]]],
+                schema(json_schema('array_entry')),
+            ),
+        );
+    }
+
+    public function test_an_invalid_index_path_keeps_the_path_failure(): void
+    {
+        try {
+            (new FunctionContext(flow_context()))->eval(
+                new ArrayGetCollection(ref('array_entry'), lit(['id']), lit('items.{id}')),
+                ['array_entry' => ['items' => [['id' => 1]]]],
+                schema(json_schema('array_entry')),
+            );
+            static::fail('expected an EvaluationException');
+        } catch (EvaluationException $e) {
+            $evaluation = $e->getPrevious();
+            $path = $evaluation?->getPrevious();
+            static::assertSame(0, $evaluation?->getCode());
+            static::assertSame('ArrayGetCollection function failed to get values from array.', $path?->getMessage());
+            static::assertSame(0, $path->getCode());
+            static::assertInstanceOf(InvalidPathException::class, $path->getPrevious());
+        }
     }
 }

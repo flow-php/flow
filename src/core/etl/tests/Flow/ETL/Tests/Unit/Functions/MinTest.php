@@ -81,7 +81,7 @@ final class MinTest extends FlowTestCase
             flow_context()->backend(),
         );
 
-        static::assertSame(10.0, $aggregator->value());
+        static::assertSame(10, $aggregator->value());
     }
 
     public function test_aggregation_min_including_null_value(): void
@@ -111,7 +111,7 @@ final class MinTest extends FlowTestCase
             flow_context()->backend(),
         );
 
-        static::assertSame(10.0, $aggregator->value());
+        static::assertSame(10, $aggregator->value());
     }
 
     public function test_aggregation_min_with_datetime_values(): void
@@ -203,7 +203,7 @@ final class MinTest extends FlowTestCase
             flow_context()->backend(),
         );
 
-        static::assertSame(10.0, $aggregator->value());
+        static::assertSame(10, $aggregator->value());
     }
 
     public function test_with_children_rebuilds_the_aggregate_with_the_given_reference(): void
@@ -283,5 +283,46 @@ final class MinTest extends FlowTestCase
         $left->merge($right->partial(), flow_context()->backend());
 
         static::assertSame(1.5, $left->value());
+    }
+
+    public function test_min_keeps_an_integer_below_minus_2_to_the_53(): void
+    {
+        $aggregator = min(ref('v'));
+        $aggregator->aggregate(
+            array_to_rows([['v' => -9007199254740993], ['v' => 1]], schema(int_schema('v'))),
+            [0, 1],
+            flow_context()->backend(),
+        );
+
+        static::assertSame(-9007199254740993, $aggregator->value());
+    }
+
+    public function test_min_of_an_integer_and_a_float_keeps_the_integer(): void
+    {
+        $aggregator = min(ref('v'));
+        $aggregator->aggregate(
+            array_to_rows([['v' => 2.5]], schema(float_schema('v'))),
+            [0],
+            flow_context()->backend(),
+        );
+        $aggregator->aggregate(array_to_rows([['v' => 1]], schema(int_schema('v'))), [0], flow_context()->backend());
+
+        static::assertSame(1, $aggregator->value());
+    }
+
+    public function test_merge_keeps_an_integer_below_minus_2_to_the_53(): void
+    {
+        $right = AggregatorFixtures::bound(min(ref('v')), schema(int_schema('v')));
+        $right->aggregate(
+            array_to_rows([['v' => -9007199254740993]], schema(int_schema('v'))),
+            [0],
+            flow_context()->backend(),
+        );
+        $left = AggregatorFixtures::bound(min(ref('v')), schema(int_schema('v')));
+        $left->aggregate(array_to_rows([['v' => 1]], schema(int_schema('v'))), [0], flow_context()->backend());
+
+        $left->merge($right->partial(), flow_context()->backend());
+
+        static::assertSame(-9007199254740993, $left->value());
     }
 }

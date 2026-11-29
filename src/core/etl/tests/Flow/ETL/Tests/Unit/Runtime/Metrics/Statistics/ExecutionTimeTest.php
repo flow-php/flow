@@ -11,6 +11,18 @@ use Flow\ETL\Tests\FlowTestCase;
 
 final class ExecutionTimeTest extends FlowTestCase
 {
+    public function test_a_start_equal_to_the_finish_is_allowed(): void
+    {
+        static::assertSame(
+            0,
+            (new ExecutionTime(
+                new DateTimeImmutable('2025-01-01 00:00:00 UTC'),
+                new DateTimeImmutable('2025-01-01 00:00:00 UTC'),
+                new HighResolutionTime(0, 0),
+            ))->normalize()['duration_ns'],
+        );
+    }
+
     public function test_normalize(): void
     {
         static::assertSame(

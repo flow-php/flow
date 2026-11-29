@@ -632,6 +632,51 @@ final class PhpBackendTest extends TestCase
         static::assertSame($column, (new PhpBackend())->adopt(int_schema('a'), $column));
     }
 
+    /**
+     * @return Generator<string, array{Definition<mixed>, Column}>
+     */
+    public static function own_nested_and_constant_columns(): Generator
+    {
+        yield 'constant' => [int_schema('v'), (new PhpBackend())->constant(int_schema('v'), 1, 2)];
+        yield 'list' => [
+            list_schema('v', type_list(type_integer())),
+            array_to_rows(
+                [['v' => [1]]],
+                schema(list_schema('v', type_list(type_integer()))),
+                new PhpBackend(),
+            )->column('v'),
+        ];
+        yield 'map' => [
+            map_schema('v', type_map(type_string(), type_integer())),
+            array_to_rows(
+                [['v' => [
+                    'a' => 1,
+                ]]],
+                schema(map_schema('v', type_map(type_string(), type_integer()))),
+                new PhpBackend(),
+            )->column('v'),
+        ];
+        yield 'structure' => [
+            structure_schema('v', type_structure(['a' => type_integer()])),
+            array_to_rows(
+                [['v' => [
+                    'a' => 1,
+                ]]],
+                schema(structure_schema('v', type_structure(['a' => type_integer()]))),
+                new PhpBackend(),
+            )->column('v'),
+        ];
+    }
+
+    /**
+     * @param Definition<mixed> $definition
+     */
+    #[DataProvider('own_nested_and_constant_columns')]
+    public function test_adopt_returns_its_own_nested_or_constant_column(Definition $definition, Column $column): void
+    {
+        static::assertSame($column, (new PhpBackend())->adopt($definition, $column));
+    }
+
     public function test_adopt_copies_a_foreign_column(): void
     {
         $foreign = new ForeignColumnStub(ColumnMother::of(str_schema('a', nullable: true), ['x', null, 'z']));
@@ -676,6 +721,41 @@ final class PhpBackendTest extends TestCase
     public function test_allocated_bytes_is_zero(): void
     {
         static::assertSame(0, (new PhpBackend())->allocatedBytes());
+    }
+
+    public function test_allocated_peak_bytes_is_zero(): void
+    {
+        static::assertSame(0, (new PhpBackend())->allocatedPeakBytes());
+    }
+
+    public function test_modulo_and_row_hashes_have_no_nulls(): void
+    {
+        $backend = new PhpBackend();
+        $required = ColumnMother::of(int_schema('a'), [5]);
+
+        static::assertSame([0, 0], [
+            $backend->modulo($required, ColumnMother::of(int_schema('b'), [3]))->nullCount(),
+            $backend->rowHashes(['a' => $required], 1)->nullCount(),
+        ]);
+    }
+
+    public function test_add_of_an_integer_and_a_float_is_no_overflow(): void
+    {
+        static::assertSame(
+            [2.5],
+            (new PhpBackend())->add(
+                ColumnMother::of(int_schema('a'), [1]),
+                ColumnMother::of(float_schema('b'), [1.5]),
+            )->values(),
+        );
+    }
+
+    public function test_sort_working_bytes_add_up_every_column(): void
+    {
+        static::assertSame(88, (new PhpBackend())->sortWorkingBytes(
+            array_to_rows([['a' => 1, 'b' => null]], schema(int_schema('a'), int_schema('b', true))),
+            [],
+        ));
     }
 
     public function test_release_freed_memory_changes_nothing(): void
@@ -804,6 +884,67 @@ final class PhpBackendTest extends TestCase
             static::assertGreaterThanOrEqual($allocated, $backend->gatheredBytes($column), (string) $name);
             static::assertLessThan(3 * $allocated, $backend->gatheredBytes($column), (string) $name);
         }
+    }
+
+    /**
+     * @return Generator<string, array{Schema, list<array<string, mixed>>, int, int}>
+     */
+    public static function estimated_bytes(): Generator
+    {
+        yield 'integers' => [schema(int_schema('v')), [['v' => 1], ['v' => 2]], 80, 448];
+        yield 'integers with a null' => [schema(int_schema('v', true)), [['v' => 1], ['v' => null]], 96, 640];
+        yield 'floats' => [schema(float_schema('v')), [['v' => 1.5], ['v' => 2.5]], 80, 640];
+        yield 'strings' => [schema(str_schema('v')), [['v' => 'a'], ['v' => 'b']], 80, 448];
+        yield 'strings with a null' => [schema(str_schema('v', true)), [['v' => 'a'], ['v' => null]], 96, 640];
+        yield 'time zones' => [
+            schema(time_zone_schema('v')),
+            [['v' => new DateTimeZone('UTC')], ['v' => new DateTimeZone('UTC')]],
+            80,
+            1536,
+        ];
+        yield 'list of lists' => [
+            schema(list_schema('v', type_list(type_list(type_integer())))),
+            [['v' => [[1], [2, 3]]], ['v' => [[4]]]],
+            736,
+            2784,
+        ];
+        yield 'list of maps' => [
+            schema(list_schema('v', type_list(type_map(type_string(), type_integer())))),
+            [['v' => [['a' => 1]]], ['v' => [['b' => 2, 'c' => 3]]]],
+            672,
+            2816,
+        ];
+        yield 'map of lists' => [
+            schema(map_schema('v', type_map(type_string(), type_list(type_integer())))),
+            [['v' => ['a' => [1]]], ['v' => ['b' => [2, 3], 'c' => [4]]]],
+            856,
+            3392,
+        ];
+        yield 'structure with a list' => [
+            schema(structure_schema('v', type_structure([
+                'a' => type_integer(),
+                'b' => type_list(type_integer()),
+            ]))),
+            [['v' => ['a' => 1, 'b' => [1]]], ['v' => ['a' => 2, 'b' => [2, 3]]]],
+            472,
+            2912,
+        ];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $data
+     */
+    #[DataProvider('estimated_bytes')]
+    public function test_gathered_and_ordered_bytes_follow_the_per_slot_estimate(
+        Schema $schema,
+        array $data,
+        int $gathered,
+        int $ordered,
+    ): void {
+        $column = array_to_rows($data, $schema, new PhpBackend())->column('v');
+
+        static::assertSame($gathered, (new PhpBackend())->gatheredBytes($column));
+        static::assertSame($ordered, (new PhpBackend())->orderedBytes($column));
     }
 
     public function test_gathered_bytes_of_a_constant_column_are_none(): void
@@ -1221,6 +1362,20 @@ final class PhpBackendTest extends TestCase
         );
     }
 
+    public function test_compare_refuses_the_different_operator(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Comparison was built with an unsupported operator');
+
+        (new PhpBackend())->compare(
+            ColumnMother::of(int_schema('a'), [1]),
+            Operator::DIFFERENT,
+            ColumnMother::of(int_schema('b'), [1]),
+            'a',
+            'b',
+        );
+    }
+
     public function test_compare_refuses_an_operator_a_comparison_does_not_support(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -1518,6 +1673,13 @@ final class PhpBackendTest extends TestCase
         $rows = Rows::empty(schema(int_schema('k')), new PhpBackend());
 
         static::assertSame([], (new PhpBackend())->partition($rows, [$rows->column('k')], 4, 0));
+    }
+
+    public function test_partition_of_an_empty_batch_into_one_bucket_has_no_bucket(): void
+    {
+        $rows = Rows::empty(schema(int_schema('k')), new PhpBackend());
+
+        static::assertSame([], (new PhpBackend())->partition($rows, [$rows->column('k')], 1, 0));
     }
 
     public function test_partition_refuses_a_bucket_count_below_one_even_for_an_empty_batch(): void

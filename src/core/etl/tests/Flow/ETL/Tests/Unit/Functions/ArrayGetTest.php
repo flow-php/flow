@@ -253,6 +253,24 @@ final class ArrayGetTest extends FlowTestCase
         }
     }
 
+    public function test_array_get_with_null_array(): void
+    {
+        try {
+            (new FunctionContext(flow_context()))->eval(
+                array_get(ref('array_entry'), 'id'),
+                ['array_entry' => null],
+                schema(structure_schema('array_entry', type_structure(['id' => type_integer()]), nullable: true)),
+            );
+            static::fail('expected an EvaluationException');
+        } catch (EvaluationException $e) {
+            static::assertStringContainsString('ArrayGet function failed to get value from array.', $e->getMessage());
+            static::assertSame(
+                'ArrayGet function requires non-null array',
+                $e->getPrevious()?->getPrevious()?->getMessage(),
+            );
+        }
+    }
+
     public function test_returns_rejects_a_non_structure_input(): void
     {
         /** @var ScalarFunction $resolved */

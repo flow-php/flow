@@ -29,6 +29,16 @@ final class PhysicalPlanTest extends FlowTestCase
         static::assertTrue($plan->described());
     }
 
+    public function test_a_plan_does_not_count_only_by_default(): void
+    {
+        static::assertFalse(
+            (new PhysicalPlan(
+                PipelinesMother::root(from_array([['id' => 1]]), []),
+                schema(int_schema('id')),
+            ))->countsOnly(),
+        );
+    }
+
     public function test_a_refused_plan_throws_its_refusal_for_the_schema(): void
     {
         $why = DataDependentSchemaException::step('JoinEachRowsTransformer', 'x');

@@ -125,8 +125,11 @@ final class Combine implements ScalarFunction
                     );
                 }
 
-                if (!is_string($keys[0] ?? null) && !is_int($keys[0] ?? null)) {
-                    throw new InvalidArgumentException('Combine function requires keys to be strings or integers');
+                // @mago-ignore analysis:mixed-assignment
+                foreach ($keys as $key) {
+                    if (!is_string($key) && !is_int($key)) {
+                        throw new InvalidArgumentException('Combine function requires keys to be strings or integers');
+                    }
                 }
 
                 /** @var array<array-key, array-key> $keys */

@@ -34,6 +34,20 @@ final class VisibleFilesTest extends FlowTestCase
         static::assertTrue((new VisibleFiles(path('file:///out')))->accept(new FileStatus(path($file), true)));
     }
 
+    public function test_a_root_with_a_trailing_slash_still_hides_a_hidden_segment(): void
+    {
+        static::assertFalse((new VisibleFiles(path('file:///out/')))->accept(
+            new FileStatus(path('file:///out/.hidden/part.csv'), true),
+        ));
+    }
+
+    public function test_a_file_outside_the_root_is_kept_whatever_its_segments(): void
+    {
+        static::assertTrue((new VisibleFiles(path('file:///a')))->accept(
+            new FileStatus(path('file:///b/_x/part.csv'), true),
+        ));
+    }
+
     public function test_a_hidden_segment_of_the_root_itself_is_read(): void
     {
         static::assertTrue((new VisibleFiles(path('file:///home/u/.local/_exports')))->accept(

@@ -29,6 +29,20 @@ final class ElementPositionTest extends TestCase
         static::assertNull($position->element($root, '0/0'));
     }
 
+    public function test_the_path_runs_from_the_document_element_down(): void
+    {
+        $document = new DOMDocument();
+        $document->loadXML('<root><a><x/><y/></a></root>');
+        $root = type_instance_of(DOMElement::class)->assert($document->documentElement);
+
+        static::assertSame(
+            '0/1',
+            (new ElementPosition())->path(type_instance_of(
+                DOMElement::class,
+            )->assert($root->firstElementChild?->lastElementChild)),
+        );
+    }
+
     public function test_an_element_outside_the_document_tree_has_no_path(): void
     {
         $document = new DOMDocument();

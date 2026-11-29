@@ -21,6 +21,11 @@ use function Flow\Types\DSL\type_xml;
 
 final class XMLDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new XMLDefinition('a'))->isNullable());
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [

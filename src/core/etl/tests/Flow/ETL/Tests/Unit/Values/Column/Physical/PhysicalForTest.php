@@ -167,6 +167,8 @@ final class PhysicalForTest extends TestCase
         yield 'backed enum wildcard' => [type_enum(BackedEnum::class), false];
         yield 'list of mixed' => [type_list(type_mixed()), false];
         yield 'list of arrays' => [type_list(type_array()), true];
+        yield 'list of class strings' => [type_list(type_class_string()), true];
+        yield 'list of positive integers' => [type_list(type_positive_integer()), true];
         yield 'list of empty arrays' => [type_list(type_empty_array()), true];
         yield 'list of nullable unions' => [type_list(type_union(type_string(), type_null())), true];
         yield 'list of unions' => [type_list(type_union(type_string(), type_integer())), false];
@@ -356,6 +358,7 @@ final class PhysicalForTest extends TestCase
             false,
         ];
         yield 'anything in a null column' => [type_null(), [1, 'x'], true];
+        yield 'positive integers' => [type_positive_integer(), [1, null], true];
 
         foreach ([
             'integer' => [type_integer(), 1, '1'],

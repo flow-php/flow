@@ -35,7 +35,7 @@ final class Plus implements ScalarFunction
     public function __construct(
         ScalarFunction|int|float $left,
         ScalarFunction|int|float $right,
-        private readonly bool $exact = false,
+        private readonly bool $exact,
     ) {
         $this->left = $left instanceof ScalarFunction ? $left : new Literal($left);
         $this->right = $right instanceof ScalarFunction ? $right : new Literal($right);

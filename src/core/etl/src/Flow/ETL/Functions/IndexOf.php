@@ -32,8 +32,8 @@ final class IndexOf implements ScalarFunction
     public function __construct(
         ScalarFunction|string $string,
         ScalarFunction|string $needle,
-        ScalarFunction|bool $ignoreCase = false,
-        ScalarFunction|int $offset = 0,
+        ScalarFunction|bool $ignoreCase,
+        ScalarFunction|int $offset,
     ) {
         $this->string = $string instanceof ScalarFunction ? $string : new Literal($string);
         $this->needle = $needle instanceof ScalarFunction ? $needle : new Literal($needle);

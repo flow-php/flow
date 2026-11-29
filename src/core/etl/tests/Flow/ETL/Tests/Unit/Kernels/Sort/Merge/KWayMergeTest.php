@@ -29,6 +29,8 @@ use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\rows;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
+use function iterator_to_array;
+use function range;
 use function serialize;
 
 final class KWayMergeTest extends FlowTestCase
@@ -103,6 +105,27 @@ final class KWayMergeTest extends FlowTestCase
                     })(),
                 ])),
                 'id',
+            ),
+        );
+    }
+
+    public function test_merged_batches_hold_a_thousand_rows_by_default(): void
+    {
+        $buckets = new Buckets(new MemoryRowsStorage());
+        $buckets->storage()->append('a', array_to_rows(
+            array_map(static fn(int $id): array => ['id' => $id], range(1, 1001)),
+            schema(int_schema('id')),
+        ));
+        $buckets->storage()->append('b', array_to_rows([['id' => 2000]], schema(int_schema('id'))));
+
+        static::assertSame(
+            [1000, 2],
+            array_map(
+                static fn(Rows $batch): int => $batch->count(),
+                iterator_to_array((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([
+                    (new BucketRun('a', $buckets))->rows(),
+                    (new BucketRun('b', $buckets))->rows(),
+                ]), false),
             ),
         );
     }

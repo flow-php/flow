@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Foundation\Calculator;
 
 use Brick\Math\Exception\IntegerOverflowException;
+use Brick\Math\Exception\InvalidArgumentException as BrickInvalidArgumentException;
 use Brick\Math\Exception\MathException;
 use DivisionByZeroError;
 use Flow\ETL\Foundation\Calculator\Calculator;
+use Flow\ETL\Foundation\Calculator\Exception\RoundingNecessaryException;
 use Flow\ETL\Foundation\Calculator\Rounding;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\DecimalDivisionContext;
@@ -21,6 +23,8 @@ use function ini_get;
 use function ini_set;
 use function mt_rand;
 use function mt_srand;
+
+use const PHP_INT_MAX;
 
 final class CalculatorTest extends TestCase
 {
@@ -119,6 +123,34 @@ final class CalculatorTest extends TestCase
         (new Calculator())->divide(1, 0);
     }
 
+    public function test_divide_by_zero_with_a_scale_and_a_rounding(): void
+    {
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero.');
+
+        (new Calculator())->divide(1, 0, 2, Rounding::HALF_UP);
+    }
+
+    public function test_divide_with_unnecessary_rounding_refuses_an_inexact_quotient(): void
+    {
+        $this->expectException(RoundingNecessaryException::class);
+        $this->expectExceptionMessage(
+            'The division yields a non-terminating decimal expansion and cannot be represented as a decimal without rounding.',
+        );
+
+        (new Calculator())->divide(1, 3, 2, Rounding::UNNECESSARY);
+    }
+
+    public function test_divide_a_numeric_string_with_a_scale_and_a_rounding(): void
+    {
+        static::assertSame(0.33, (new Calculator())->divide('1', 3, 2, Rounding::HALF_UP));
+    }
+
+    public function test_modulus_of_a_numeric_string_beyond_the_int_range(): void
+    {
+        static::assertSame(1, (new Calculator())->modulus('99999999999999999999', 7));
+    }
+
     public function test_divide_by_zero_as_float(): void
     {
         $this->expectException(DivisionByZeroError::class);
@@ -158,6 +190,49 @@ final class CalculatorTest extends TestCase
         $this->expectException(IntegerOverflowException::class);
 
         (new Calculator())->multiply(3_037_000_500, 3_037_000_500);
+    }
+
+    #[TestWith([PHP_INT_MAX, 2])]
+    #[TestWith([2, PHP_INT_MAX])]
+    public function test_multiply_refuses_an_overflowing_product_of_a_large_and_a_small_int(int $a, int $b): void
+    {
+        $this->expectException(IntegerOverflowException::class);
+
+        (new Calculator())->multiply($a, $b);
+    }
+
+    public function test_divide_with_a_scale_and_no_rounding_refuses_an_inexact_quotient(): void
+    {
+        $this->expectException(RoundingNecessaryException::class);
+        $this->expectExceptionMessage('The division yields a non-terminating decimal expansion');
+
+        (new Calculator())->divide(1, 3, 2);
+    }
+
+    public function test_divide_refuses_a_negative_scale(): void
+    {
+        $this->expectException(BrickInvalidArgumentException::class);
+        $this->expectExceptionMessage('The scale must not be negative.');
+
+        (new Calculator())->divide(10, 3, -1, Rounding::HALF_UP);
+    }
+
+    public function test_divide_rounds_the_decimal_form_of_a_float_not_its_binary_value(): void
+    {
+        static::assertSame(0.1, (new Calculator())->divide(0.10000000000000041, 1, 15, Rounding::UP));
+    }
+
+    public function test_divide_under_a_zero_float_precision_rounds_the_decimal_form(): void
+    {
+        $precision = ini_get('precision');
+
+        try {
+            ini_set('precision', '0');
+
+            static::assertSame(0.67, (new Calculator())->divide(1.5, 3, 2, Rounding::HALF_UP));
+        } finally {
+            ini_set('precision', (string) $precision);
+        }
     }
 
     public function test_int_operands_yield_int(): void

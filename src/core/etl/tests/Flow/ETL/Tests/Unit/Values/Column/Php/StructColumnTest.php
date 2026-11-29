@@ -53,6 +53,19 @@ final class StructColumnTest extends TestCase
         static::assertSame($type, $column->type());
     }
 
+    public function test_concat_appends_nulls_of_every_column(): void
+    {
+        $definition = structure_schema('a', type_structure(['id' => type_integer()]), nullable: true);
+        $column = ColumnMother::of($definition, [['id' => 1], ['id' => 2]])->concat(
+            ColumnMother::of($definition, [null, ['id' => 3]]),
+            ColumnMother::of($definition, [['id' => 4], null]),
+        );
+
+        static::assertInstanceOf(StructColumn::class, $column);
+        static::assertSame([2 => true, 5 => true], $column->nulls);
+        static::assertSame([['id' => 1], ['id' => 2], null, ['id' => 3], ['id' => 4], null], $column->values());
+    }
+
     public function test_slice_and_take_rekey_nulls(): void
     {
         $column = ColumnMother::of(structure_schema('a', type_structure(['id' => type_integer()]), nullable: true), [

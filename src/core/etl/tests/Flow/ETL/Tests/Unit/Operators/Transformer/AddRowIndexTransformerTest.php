@@ -54,6 +54,21 @@ final class AddRowIndexTransformerTest extends FlowTestCase
         );
     }
 
+    public function test_index_sums_every_earlier_batch(): void
+    {
+        $transformer = new AddRowIndexTransformer('idx', StartFrom::ZERO);
+        $schema = schema(int_schema('id'));
+        $backend = flow_context()->backend();
+
+        $transformer->transform(array_to_rows([['id' => 1], ['id' => 2]], $schema), $backend);
+        $transformer->transform(array_to_rows([['id' => 3]], $schema), $backend);
+
+        static::assertSame(
+            [['id' => 4, 'idx' => 3]],
+            $transformer->transform(array_to_rows([['id' => 4]], $schema), $backend)->toArray(),
+        );
+    }
+
     #[TestWith([StartFrom::ZERO, 0])]
     #[TestWith([StartFrom::ONE, 1])]
     public function test_a_fresh_instance_starts_counting_again(StartFrom $startFrom, int $first): void

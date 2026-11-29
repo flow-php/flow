@@ -86,4 +86,16 @@ final class ArrayKeepTest extends FlowTestCase
             schema(str_schema('map')),
         );
     }
+
+    public function test_array_keep_on_null(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('ArrayKeep function requires non-null array');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('list')->arrayKeep(lit(2)),
+            ['list' => null],
+            schema(list_schema('list', type_list(type_integer()), nullable: true)),
+        );
+    }
 }

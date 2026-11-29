@@ -11,10 +11,12 @@ use Flow\ETL\Foundation\Describe\Description;
 use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Foundation\Exception\CorruptedRecordException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Foundation\Progress;
 use Flow\ETL\Foundation\StageName;
 use Flow\ETL\Foundation\StageProgress;
 use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\Signal;
+use Flow\ETL\IO\Loader;
 use Flow\ETL\Operators\BoundStep;
 use Flow\ETL\Operators\Join\CrossJoin;
 use Flow\ETL\Operators\Processor;
@@ -43,6 +45,7 @@ use Flow\ETL\Tests\Double\ClosureThrowingLoader;
 use Flow\ETL\Tests\Double\CountingExtractor;
 use Flow\ETL\Tests\Double\FailsWhen;
 use Flow\ETL\Tests\Double\FrameRecordingProcessor;
+use Flow\ETL\Tests\Double\ProgressSpy;
 use Flow\ETL\Tests\Double\RecordingErrorHandler;
 use Flow\ETL\Tests\Double\RecordingHeartbeat;
 use Flow\ETL\Tests\Double\RecordingLoader;
@@ -68,6 +71,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use SensitiveParameter;
+use SplObjectStorage;
 
 use function array_map;
 use function array_merge;
@@ -1201,5 +1205,28 @@ final class StepRunnerTest extends FlowTestCase
         );
 
         static::assertSame([Signal::STOP], $received->getArrayCopy());
+    }
+
+    public function test_a_write_stage_advances_by_the_rows_written_and_is_done_when_the_run_ends(): void
+    {
+        $loader = new RecordingLoader();
+        $stage = new ProgressSpy(StageName::write);
+        /** @var SplObjectStorage<Loader, Progress> $writes */
+        $writes = new SplObjectStorage();
+        $writes->offsetSet($loader, $stage);
+
+        iterator_to_array(
+            (new StepRunner())->run(
+                [$loader],
+                (static function (): Generator {
+                    yield RowsMother::sequentialIds(2);
+                })(),
+                flow_context(config()),
+                writes: $writes,
+            ),
+            false,
+        );
+
+        static::assertSame([['write', 2], ['write', 'done']], $stage->advancedCalls());
     }
 }

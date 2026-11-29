@@ -9,6 +9,7 @@ use Flow\ETL\Values\Column\Physical\TimePhysical;
 use Flow\Types\Exception\CastingException;
 use PHPUnit\Framework\TestCase;
 
+use function array_map;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_list;
 
@@ -24,6 +25,14 @@ final class TimePhysicalTest extends TestCase
         $interval->invert = 1;
 
         static::assertSame(-93_784_500_000, (new TimePhysical())->toPhysical($interval));
+    }
+
+    public function test_a_fraction_rounds_to_the_nearest_microsecond(): void
+    {
+        $interval = new DateInterval('PT0S');
+        $interval->f = 0.000_123;
+
+        static::assertSame(123, (new TimePhysical())->toPhysical($interval));
     }
 
     public function test_reads_back_hours_minutes_seconds_and_fraction(): void
@@ -46,6 +55,36 @@ final class TimePhysicalTest extends TestCase
         }
 
         static::assertNull($physical->fromPhysicalAll([-93_784_500_000, null])[1]);
+    }
+
+    public function test_reads_back_each_unit_at_its_boundary(): void
+    {
+        $physical = new TimePhysical();
+        $parts = static fn(mixed $interval): array => [
+            type_instance_of(DateInterval::class)->assert($interval)->h,
+            type_instance_of(DateInterval::class)->assert($interval)->i,
+            type_instance_of(DateInterval::class)->assert($interval)->s,
+            type_instance_of(DateInterval::class)->assert($interval)->f,
+            type_instance_of(DateInterval::class)->assert($interval)->invert,
+        ];
+        $expected = [
+            [0, 59, 59, 0.999_999, 0],
+            [0, 1,  0,  0.0,       0],
+            [0, 0,  0,  0.0,       0],
+        ];
+
+        static::assertSame($expected, array_map($parts, [
+            $physical->fromPhysical(3_599_999_999),
+            $physical->fromPhysical(60_000_000),
+            $physical->fromPhysical(0),
+        ]));
+        static::assertSame(
+            [null, ...$expected],
+            array_map(
+                static fn(mixed $interval): ?array => $interval === null ? null : $parts($interval),
+                $physical->fromPhysicalAll([null, 3_599_999_999, 60_000_000, 0]),
+            ),
+        );
     }
 
     public function test_refuses_months(): void

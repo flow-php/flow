@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Functions;
 
 use DateTimeImmutable;
+use Flow\ETL\Functions\Least;
 use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Functions\ScalarFunction;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 
+use function array_is_list;
 use function Flow\ETL\DSL\definition_from_type;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
@@ -22,6 +24,11 @@ use function Flow\Types\DSL\type_numeric_string;
 
 final class LeastTest extends FlowTestCase
 {
+    public function test_children_of_keyed_values_are_a_list(): void
+    {
+        static::assertTrue(array_is_list((new Least(['a' => lit(1), 'b' => lit(2)]))->children()));
+    }
+
     public function test_a_non_nullable_operand_makes_the_result_not_nullable(): void
     {
         /** @var ScalarFunction $resolved */
@@ -92,6 +99,15 @@ final class LeastTest extends FlowTestCase
         static::assertSame('9', (new FunctionContext(flow_context()))->eval(
             least(ref('a'), ref('b')),
             ['a' => '9', 'b' => '10'],
+            schema(definition_from_type('a', type_numeric_string()), definition_from_type('b', type_numeric_string())),
+        ));
+    }
+
+    public function test_least_keeps_the_first_of_equal_values(): void
+    {
+        static::assertSame('10', (new FunctionContext(flow_context()))->eval(
+            least(ref('a'), ref('b')),
+            ['a' => '10', 'b' => '10.0'],
             schema(definition_from_type('a', type_numeric_string()), definition_from_type('b', type_numeric_string())),
         ));
     }

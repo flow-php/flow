@@ -100,6 +100,33 @@ final class UnitTest extends FlowTestCase
         static::assertSame(1_073_741_824, Unit::fromGb(1)->inBytes());
     }
 
+    public function test_conversions_divide_by_powers_of_1024(): void
+    {
+        static::assertSame([1.0, 1.0], [Unit::fromGb(1)->inGb(6), Unit::fromKb(1)->inKb(6)]);
+    }
+
+    public function test_megabytes_round_to_two_decimals_by_default(): void
+    {
+        static::assertSame(1.18, Unit::fromBytes(1_234_567)->inMb());
+    }
+
+    public function test_an_equal_unit_is_neither_greater_nor_lower(): void
+    {
+        static::assertSame([false, false, true], [
+            Unit::fromKb(1)->isGreaterThan(Unit::fromKb(1)),
+            Unit::fromKb(1)->isLowerThan(Unit::fromKb(1)),
+            Unit::fromKb(1)->isLowerThan(Unit::fromKb(2)),
+        ]);
+    }
+
+    public function test_percentage_rounds_to_the_nearest_byte(): void
+    {
+        static::assertSame([2, 0], [
+            Unit::fromBytes(3)->percentage(50)->inBytes(),
+            Unit::fromBytes(1)->percentage(40)->inBytes(),
+        ]);
+    }
+
     public function test_memory_diff(): void
     {
         static::assertSame(-5.0, Unit::fromMb(5)->diff(Unit::fromMb(10))->inMb());

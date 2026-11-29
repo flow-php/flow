@@ -8,6 +8,7 @@ use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\PivotedTableMother;
 use Flow\ETL\Values\BatchSize;
 use Flow\ETL\Values\Rows;
+use Flow\Types\Exception\InvalidTypeException;
 
 use function array_map;
 use function Flow\ETL\DSL\array_to_rows;
@@ -21,6 +22,20 @@ use function iterator_to_array;
 
 final class PivotedTableTest extends FlowTestCase
 {
+    public function test_a_float_pivot_value_is_refused(): void
+    {
+        $table = PivotedTableMother::boundTo(PivotedTableMother::floatCountrySchema(), sum(ref('amount')), 'USA');
+
+        $this->expectException(InvalidTypeException::class);
+        $this->expectExceptionMessage('Expected type "integer|string", got "float".');
+
+        $table->accumulate(array_to_rows([[
+            'product' => 'Banana',
+            'country' => 1.5,
+            'amount' => 10,
+        ]], PivotedTableMother::floatCountrySchema()), flow_context(config())->backend());
+    }
+
     public function test_accumulators_do_not_share_state(): void
     {
         $table = PivotedTableMother::of(count(), 'USA', 'PL');
@@ -151,5 +166,45 @@ final class PivotedTableTest extends FlowTestCase
 
         static::assertSame([['product' => 'Banana', 'USA' => 10]], $batches[0]->toArray());
         static::assertSame('integer', $batches[0]->schema()->get('USA')->type()->toString());
+    }
+
+    public function test_a_key_first_seen_in_a_later_batch_becomes_its_own_group(): void
+    {
+        $table = PivotedTableMother::of(sum(ref('amount')), 'USA');
+
+        $table->accumulate(array_to_rows([[
+            'product' => 'Banana',
+            'country' => 'USA',
+            'amount' => 10,
+        ]], PivotedTableMother::schema()), flow_context(config())->backend());
+        $table->accumulate(array_to_rows([[
+            'product' => 'Apple',
+            'country' => 'USA',
+            'amount' => 20,
+        ]], PivotedTableMother::schema()), flow_context(config())->backend());
+
+        /** @var list<Rows> $batches */
+        $batches = iterator_to_array($table->flush(new BatchSize(1000), flow_context(config())->backend()));
+
+        static::assertSame(
+            [['product' => 'Banana', 'USA' => 10.0], ['product' => 'Apple', 'USA' => 20.0]],
+            $batches[0]->toArray(),
+        );
+    }
+
+    public function test_a_null_pivot_value_does_not_stop_the_rows_after_it(): void
+    {
+        $input = PivotedTableMother::schema(nullableCountry: true);
+        $table = PivotedTableMother::boundTo($input, sum(ref('amount')), 'USA');
+
+        $table->accumulate(array_to_rows([
+            ['product' => 'Banana', 'country' => null, 'amount' => 5],
+            ['product' => 'Banana', 'country' => 'USA', 'amount' => 10],
+        ], $input), flow_context(config())->backend());
+
+        /** @var list<Rows> $batches */
+        $batches = iterator_to_array($table->flush(new BatchSize(1000), flow_context(config())->backend()));
+
+        static::assertSame([['product' => 'Banana', 'USA' => 10.0]], $batches[0]->toArray());
     }
 }

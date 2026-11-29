@@ -96,4 +96,37 @@ final class ArrayValuesTest extends FlowTestCase
             )
             ->returns();
     }
+
+    public function test_array_values_on_null(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('ArrayValues function requires non-null array');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('map')->arrayValues(),
+            ['map' => null],
+            schema(map_schema('map', type_map(type_string(), type_integer()), nullable: true)),
+        );
+    }
+
+    public function test_a_map_operand_declares_the_map_value_type(): void
+    {
+        static::assertSame(
+            'list<integer>',
+            (new ReferenceResolver())
+                ->resolve(ref('map')->arrayValues(), schema(map_schema('map', type_map(type_string(), type_integer()))))
+                ->returns()
+                ->toString(),
+        );
+    }
+
+    public function test_a_scalar_operand_refuses_to_declare(): void
+    {
+        $this->expectException(SchemaNotDerivableException::class);
+        $this->expectExceptionMessage('the array operand declares "string", which has no element type');
+
+        (new ReferenceResolver())
+            ->resolve(ref('map')->arrayValues(), schema(str_schema('map')))
+            ->returns();
+    }
 }

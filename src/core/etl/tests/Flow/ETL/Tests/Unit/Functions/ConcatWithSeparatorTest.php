@@ -11,6 +11,7 @@ use Flow\ETL\Tests\Context\ScalarFunctionFixtures;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 
+use function array_is_list;
 use function Flow\ETL\DSL\concat_ws;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
@@ -21,6 +22,11 @@ use function Flow\ETL\DSL\str_schema;
 
 final class ConcatWithSeparatorTest extends FlowTestCase
 {
+    public function test_children_of_named_parts_are_a_list(): void
+    {
+        static::assertTrue(array_is_list((new ConcatWithSeparator('-', ...['p' => 'a', 'q' => lit('b')]))->children()));
+    }
+
     public function test_concat_with_separator(): void
     {
         static::assertSame('a,1', (new FunctionContext(flow_context()))->eval(
@@ -42,6 +48,15 @@ final class ConcatWithSeparatorTest extends FlowTestCase
                 'missing_value' => null,
             ],
             schema(str_schema('string'), str_schema('missing_value', nullable: true)),
+        ));
+    }
+
+    public function test_string_parts_are_literals(): void
+    {
+        static::assertSame('a,b', (new FunctionContext(flow_context()))->eval(
+            concat_ws(',', 'a', lit('b')),
+            [],
+            schema(),
         ));
     }
 

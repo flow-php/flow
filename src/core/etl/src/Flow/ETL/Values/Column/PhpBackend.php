@@ -387,7 +387,7 @@ final readonly class PhpBackend implements Backend, Describable
             }
         }
 
-        $definition = Definitions::of('value', type_boolean(), true);
+        $definition = Definitions::of('value', type_boolean());
 
         return new ScalarColumn(
             $definition->type(),
@@ -535,7 +535,7 @@ final readonly class PhpBackend implements Backend, Describable
             throw EvaluationException::at($i, $e);
         }
 
-        $definition = Definitions::of('value', type_integer(), true);
+        $definition = Definitions::of('value', type_integer());
 
         return new ScalarColumn($definition->type(), (new PhysicalFor())->definition($definition), $results, 0);
     }
@@ -686,7 +686,7 @@ final readonly class PhpBackend implements Backend, Describable
 
     public function hash(Column $strings, HashAlgorithm $algorithm): Column
     {
-        $definition = Definitions::of('value', type_string(), true);
+        $definition = Definitions::of('value', type_string());
 
         return new ScalarColumn(
             $definition->type(),
@@ -798,7 +798,6 @@ final readonly class PhpBackend implements Backend, Describable
             type_bare($left->type()) instanceof IntegerType && type_bare($right->type()) instanceof IntegerType
                 ? type_integer()
                 : type_float(),
-            true,
         );
 
         return new ScalarColumn($definition->type(), (new PhysicalFor())->definition($definition), $results, 0);
@@ -809,7 +808,7 @@ final readonly class PhpBackend implements Backend, Describable
      */
     private function booleans(array $results): Column
     {
-        $definition = Definitions::of('value', type_boolean(), true);
+        $definition = Definitions::of('value', type_boolean());
 
         return new ScalarColumn(
             $definition->type(),
@@ -822,7 +821,7 @@ final readonly class PhpBackend implements Backend, Describable
     private function nullTest(Column $column, bool $isNull): Column
     {
         if ($column->nullCount() === 0) {
-            return $this->constant(Definitions::of('value', type_boolean(), true), !$isNull, $column->count());
+            return $this->constant(Definitions::of('value', type_boolean()), !$isNull, $column->count());
         }
 
         $results = [];
@@ -832,7 +831,7 @@ final readonly class PhpBackend implements Backend, Describable
             $results[] = ($physical === null) === $isNull;
         }
 
-        $definition = Definitions::of('value', type_boolean(), true);
+        $definition = Definitions::of('value', type_boolean());
 
         return new ScalarColumn($definition->type(), (new PhysicalFor())->definition($definition), $results, 0);
     }

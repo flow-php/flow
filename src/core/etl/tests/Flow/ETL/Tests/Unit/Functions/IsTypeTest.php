@@ -11,7 +11,10 @@ use Flow\ETL\Tests\Context\ScalarFunctionFixtures;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 
+use function Flow\ETL\DSL\flow_context;
+use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\ref;
+use function Flow\ETL\DSL\schema;
 use function Flow\Types\DSL\type_integer;
 
 final class IsTypeTest extends FlowTestCase
@@ -25,5 +28,19 @@ final class IsTypeTest extends FlowTestCase
         $schema = ScalarFunctionFixtures::schema();
 
         static::assertSame($context->exported($function, $rows, $schema), $context->exported($rebuilt, $rows, $schema));
+    }
+
+    public function test_a_null_row_does_not_stop_later_rows(): void
+    {
+        static::assertSame(
+            [null, true, true],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('value')->isType(type_integer(), type_integer()),
+                    [['value' => null], ['value' => 1], ['value' => 2]],
+                    schema(int_schema('value', nullable: true)),
+                )
+                ->values(),
+        );
     }
 }

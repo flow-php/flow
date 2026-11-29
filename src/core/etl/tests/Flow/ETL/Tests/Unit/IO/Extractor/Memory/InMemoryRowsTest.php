@@ -35,6 +35,17 @@ final class InMemoryRowsTest extends FlowTestCase
         static::assertSame([], (new InMemoryRows([['id' => 1]]))->names());
     }
 
+    public function test_a_sample_is_complete_only_below_its_budget_and_has_no_bytes(): void
+    {
+        $rows = new InMemoryRows([['id' => 1], ['id' => 2], ['id' => 3]]);
+
+        static::assertTrue($rows->sniff(0, null, new VoidProgress())->complete);
+        static::assertTrue($rows->sniff(0, 4, new VoidProgress())->complete);
+        static::assertFalse($rows->sniff(0, 3, new VoidProgress())->complete);
+        static::assertFalse($rows->sniff(0, 1, new VoidProgress())->complete);
+        static::assertSame(0, $rows->sniff(0, null, new VoidProgress())->bytes);
+    }
+
     public function test_sniff_folds_at_most_its_budget(): void
     {
         static::assertSame(

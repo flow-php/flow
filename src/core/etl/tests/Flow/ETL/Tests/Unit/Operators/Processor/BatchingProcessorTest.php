@@ -9,6 +9,7 @@ use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\Signal;
 use Flow\ETL\Operators\Processor\BatchingProcessor;
 use Flow\ETL\Tests\Double\CountingExtractor;
+use Flow\ETL\Tests\Double\StopRecordingBatches;
 use Flow\ETL\Tests\Double\VaryingBatchesExtractor;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
@@ -82,6 +83,38 @@ final class BatchingProcessorTest extends FlowTestCase
 
         static::assertFalse($processed->valid());
         static::assertSame(1, $upstream->batchesYielded);
+    }
+
+    public function test_a_stop_after_a_window_reaches_the_upstream(): void
+    {
+        $upstream = new StopRecordingBatches(
+            array_to_rows([['id' => 1]], schema(int_schema('id'))),
+            array_to_rows([['id' => 2]], schema(int_schema('id'))),
+        );
+        $processed = (new BatchingProcessor(new BatchSize(1)))->process($upstream->rows(), flow_context()->backend());
+
+        static::assertTrue($processed->valid());
+
+        $processed->send(Signal::STOP);
+
+        static::assertTrue($upstream->stopped);
+        static::assertSame(1, $upstream->read);
+    }
+
+    public function test_stop_ends_the_windows_still_pending_in_one_batch(): void
+    {
+        $processed = (new BatchingProcessor(new BatchSize(1)))->process(
+            (static function () {
+                yield array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
+            })(),
+            flow_context()->backend(),
+        );
+
+        static::assertTrue($processed->valid());
+
+        $processed->send(Signal::STOP);
+
+        static::assertFalse($processed->valid());
     }
 
     public function test_windows_built_from_many_child_batches_keep_counts_and_order(): void

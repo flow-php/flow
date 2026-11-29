@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Values\Column\Php;
 
 use DateTimeZone;
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Mother\ColumnMother;
 use Flow\ETL\Values\Column\Php\ListColumn;
 use Flow\ETL\Values\Column\PhpBackend;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 use function Flow\ETL\DSL\definition_from_type;
 use function Flow\ETL\DSL\list_schema;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_time_zone;
 
 final class ListColumnTest extends TestCase
@@ -59,6 +61,30 @@ final class ListColumnTest extends TestCase
         static::assertEquals([new DateTimeZone('UTC'), new DateTimeZone('UTC')], $column->value(0));
         static::assertNull($column->value(1));
         static::assertEquals([new DateTimeZone('UTC')], $column->value(2));
+    }
+
+    public function test_concat_appends_offsets_and_nulls_of_every_column(): void
+    {
+        $definition = list_schema('a', type_list(type_time_zone()), nullable: true);
+        $column = ColumnMother::of($definition, [['UTC'], ['UTC', 'Europe/Warsaw']])->concat(
+            ColumnMother::of($definition, [null, ['UTC']]),
+            ColumnMother::of($definition, [['Europe/Warsaw'], null]),
+        );
+
+        static::assertInstanceOf(ListColumn::class, $column);
+        static::assertSame([2 => true, 5 => true], $column->nulls);
+        static::assertSame(
+            [['UTC'], ['UTC', 'Europe/Warsaw'], null, ['UTC'], ['Europe/Warsaw'], null],
+            $column->physicals(),
+        );
+    }
+
+    public function test_with_type_refuses_another_column_kind(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('are different column kinds');
+
+        ColumnMother::of(list_schema('a', type_list(type_time_zone())), [['UTC']])->withType(type_string());
     }
 
     public function test_slice_and_take_rebuild_offsets_from_zero(): void

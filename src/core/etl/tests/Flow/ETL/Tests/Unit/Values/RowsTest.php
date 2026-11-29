@@ -11,9 +11,11 @@ use Flow\ETL\Foundation\Exception\ColumnMismatchException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\SchemaDefinitionNotFoundException;
 use Flow\ETL\Foundation\Exception\SchemaMismatchException;
+use Flow\ETL\Tests\Double\ForeignColumnStub;
 use Flow\ETL\Tests\Double\SpyBackend;
 use Flow\ETL\Tests\Double\SpyColumn;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Tests\Mother\ColumnMother;
 use Flow\ETL\Values\Column\AdaptiveBackend;
 use Flow\ETL\Values\Column\Php\ConstantColumn;
 use Flow\ETL\Values\Column\Php\ScalarColumn;
@@ -310,6 +312,63 @@ final class RowsTest extends FlowTestCase
         static::assertCount(2, $rows);
         static::assertSame(1, $rows->column('id')->value(0));
         static::assertSame(3, $rows->column('id')->value(1));
+    }
+
+    public function test_remove_the_first_row(): void
+    {
+        static::assertSame(
+            [2, 3],
+            array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')))
+                ->remove(0)
+                ->reduceToArray('id'),
+        );
+    }
+
+    public function test_remove_refuses_the_offset_past_the_last_row(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Rows does not have 3 offset');
+
+        array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')))->remove(3);
+    }
+
+    public function test_gather_names_the_index_outside_the_batch_after_index_zero(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Rows::gather() index 5 is outside a batch of 3 rows');
+
+        array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')))->gather([0, 5]);
+    }
+
+    public function test_gather_keeps_the_first_row(): void
+    {
+        static::assertSame(
+            [1, 3],
+            array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')))->gather([
+                0,
+                2,
+            ])->reduceToArray('id'),
+        );
+    }
+
+    public function test_match_to_drops_a_column_of_an_empty_batch(): void
+    {
+        static::assertEquals(
+            schema(int_schema('a')),
+            Rows::empty(schema(int_schema('a'), int_schema('b')), new PhpBackend())
+                ->matchTo(schema(int_schema('a')), new PhpBackend())
+                ->schema(),
+        );
+    }
+
+    public function test_take_none(): void
+    {
+        static::assertCount(0, array_to_rows([['id' => 1]], schema(int_schema('id')))->take(0));
+    }
+
+    public function test_reduce_to_array_of_empty_rows_is_empty_for_any_name(): void
+    {
+        static::assertSame([], rows(schema())->reduceToArray('missing'));
     }
 
     public function test_remove_on_empty_rows(): void
@@ -742,6 +801,33 @@ final class RowsTest extends FlowTestCase
 
         static::assertSame([['id' => 7], ['id' => 7], ['id' => 1]], $concatenated->toArray());
         static::assertInstanceOf(ScalarColumn::class, $concatenated->column('id'));
+    }
+
+    public function test_concat_of_three_mixed_parts_keeps_every_part(): void
+    {
+        $schema = schema(int_schema('id'));
+
+        static::assertSame(
+            [['id' => 7], ['id' => 1], ['id' => 2]],
+            Rows::concat(
+                $schema,
+                new PhpBackend(),
+                Rows::fromColumns($schema, ['id' => (new PhpBackend())->constant(int_schema('id'), 7, 1)], 1),
+                array_to_rows([['id' => 1]], $schema, new PhpBackend()),
+                array_to_rows([['id' => 2]], $schema, new PhpBackend()),
+            )->toArray(),
+        );
+    }
+
+    public function test_adopted_by_a_backend_that_copies_a_foreign_column_is_a_new_batch(): void
+    {
+        $schema = schema(int_schema('id'));
+        $rows = Rows::fromColumns($schema, ['id' => new ForeignColumnStub(ColumnMother::of(int_schema('id'), [1]))], 1);
+
+        $adopted = $rows->adoptedBy(new PhpBackend());
+
+        static::assertNotSame($rows, $adopted);
+        static::assertInstanceOf(ScalarColumn::class, $adopted->column('id'));
     }
 
     public function test_adopted_by_a_backend_that_owns_every_column_is_the_same_batch(): void

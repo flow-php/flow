@@ -64,6 +64,21 @@ final class ModifyDateTimeTest extends FlowTestCase
         );
     }
 
+    public function test_a_null_modifier_is_refused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('ModifyDateTime function requires non-null values');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('datetime')->modifyDateTime(ref('modifier')),
+            [
+                'datetime' => type_datetime()->cast('2025-01-01 10:00:23 +00:00'),
+                'modifier' => null,
+            ],
+            schema(datetime_schema('datetime'), str_schema('modifier', nullable: true)),
+        );
+    }
+
     public function test_zone_of_the_reference_is_kept(): void
     {
         static::assertSame(

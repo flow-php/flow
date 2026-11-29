@@ -53,6 +53,53 @@ final class FloeFileBatchesTest extends FlowTestCase
         static::assertEquals([new SkippedRows(3)], iterator_to_array($file, false));
     }
 
+    public function test_an_offset_past_the_file_skips_only_its_row_count(): void
+    {
+        $filesystem = memory_filesystem();
+        FloeFilesContext::writeFiles($filesystem, ['memory://a.floe' => array_to_rows([
+            ['id' => 1],
+            ['id' => 2],
+            ['id' => 3],
+        ], schema(int_schema('id')))]);
+        $file = (new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+            FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10, $filesystem),
+            new Criteria(),
+            new SourceFile(path('memory://a.floe')),
+            schema(int_schema('id')),
+            new PhpBackend(),
+            new ReadWindow(5),
+        );
+
+        static::assertEquals([new SkippedRows(3)], iterator_to_array($file, false));
+    }
+
+    public function test_no_offset_skips_nothing(): void
+    {
+        $filesystem = memory_filesystem();
+        FloeFilesContext::writeFiles($filesystem, ['memory://a.floe' => array_to_rows([
+            ['id' => 1],
+            ['id' => 2],
+        ], schema(int_schema('id')))]);
+        $file = (new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+            FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10, $filesystem),
+            new Criteria(),
+            new SourceFile(path('memory://a.floe')),
+            schema(int_schema('id')),
+            new PhpBackend(),
+            new ReadWindow(0),
+        );
+
+        static::assertSame(
+            [[['id' => 1], ['id' => 2]]],
+            array_map(
+                static fn(Rows|SkippedRows $batch): array => (
+                    $batch instanceof Rows ? $batch->toArray() : ['skipped' => $batch->count]
+                ),
+                iterator_to_array($file, false),
+            ),
+        );
+    }
+
     public function test_an_offset_inside_the_file_starts_the_read_there_and_is_consumed(): void
     {
         $filesystem = memory_filesystem();

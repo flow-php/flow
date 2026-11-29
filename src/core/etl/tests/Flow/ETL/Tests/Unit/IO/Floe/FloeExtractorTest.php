@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\IO\Floe;
 
 use Flow\ETL\Foundation\Exception\InferredSchemaException;
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\VoidProgress;
 use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\File\FileSplit;
@@ -42,6 +43,14 @@ use function max;
 
 final class FloeExtractorTest extends FlowTestCase
 {
+    public function test_a_path_the_filesystem_does_not_serve_is_refused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('paths, given: "memory://data.floe"');
+
+        new FloeExtractor(path('memory://data.floe'));
+    }
+
     public function test_a_later_file_with_other_columns_throws_naming_both_files(): void
     {
         $memory = memory_filesystem();

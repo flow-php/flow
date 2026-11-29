@@ -61,6 +61,39 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
         (new DiscoveredPivotValues())->resolve(df()->read(from_array([['country' => null]]))->get(), ref('country'));
     }
 
+    public function test_exactly_the_bound_of_distinct_values_is_allowed(): void
+    {
+        static::assertSame(
+            ['PL', 'US'],
+            (new DiscoveredPivotValues(2))->resolve(
+                df()->read(from_array([['country' => 'PL'], ['country' => 'US']]))->get(),
+                ref('country'),
+            )->all(),
+        );
+    }
+
+    public function test_the_default_bound_allows_ten_thousand_distinct_values(): void
+    {
+        static::assertCount(
+            10_000,
+            (new DiscoveredPivotValues())->resolve(
+                df()->read(from_array(array_map(static fn(int $i): array => ['k' => $i], range(1, 10_000))))->get(),
+                ref('k'),
+            )->all(),
+        );
+    }
+
+    public function test_the_default_bound_refuses_ten_thousand_and_one_distinct_values(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('found more than 10000 distinct values in column "k"');
+
+        (new DiscoveredPivotValues())->resolve(
+            df()->read(from_array(array_map(static fn(int $i): array => ['k' => $i], range(1, 10_001))))->get(),
+            ref('k'),
+        );
+    }
+
     public function test_it_refuses_more_distinct_values_than_the_bound_allows(): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -42,7 +42,7 @@ final class Greatest implements ScalarFunction
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        return new self(array_values($rebuild->all($data['values'] ?? null, ScalarFunction::class)));
+        return new self($rebuild->all($data['values'] ?? null, ScalarFunction::class));
     }
 
     public function describe(): ?Description

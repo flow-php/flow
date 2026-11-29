@@ -15,11 +15,13 @@ use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\json_schema;
 use function Flow\ETL\DSL\list_schema;
+use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 
@@ -101,6 +103,18 @@ final class ArrayMergeCollectionTest extends FlowTestCase
                     ],
                 ],
                 schema(list_schema('array_entry', type_list(type_list(type_integer())))),
+            ),
+        );
+    }
+
+    public function test_merging_a_string_keyed_collection(): void
+    {
+        static::assertSame(
+            [1, 2],
+            (new FunctionContext(flow_context()))->eval(
+                array_merge_collection(ref('array_entry')),
+                ['array_entry' => ['a' => [1], 'b' => [2]]],
+                schema(map_schema('array_entry', type_map(type_string(), type_list(type_integer())))),
             ),
         );
     }

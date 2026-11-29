@@ -68,7 +68,7 @@ final class MaxTest extends FlowTestCase
             flow_context()->backend(),
         );
 
-        static::assertSame(55.0, $aggregator->value());
+        static::assertSame(55, $aggregator->value());
     }
 
     public function test_aggregation_max_including_null_value(): void
@@ -98,7 +98,7 @@ final class MaxTest extends FlowTestCase
             flow_context()->backend(),
         );
 
-        static::assertSame(30.0, $aggregator->value());
+        static::assertSame(30, $aggregator->value());
     }
 
     public function test_aggregation_max_with_datetime_values(): void
@@ -190,7 +190,7 @@ final class MaxTest extends FlowTestCase
             flow_context()->backend(),
         );
 
-        static::assertSame(40.0, $aggregator->value());
+        static::assertSame(40, $aggregator->value());
     }
 
     public function test_with_children_rebuilds_the_aggregate_with_the_given_reference(): void
@@ -203,6 +203,12 @@ final class MaxTest extends FlowTestCase
 
         static::assertNotSame($aggregate, $rebuilt);
         static::assertEquals([ref('b')], $rebuilt->references());
+    }
+
+    public function test_output_name_is_the_alias_or_the_suffixed_column(): void
+    {
+        static::assertSame('int_max', max(ref('int'))->outputName());
+        static::assertSame('highest', max(ref('int')->as('highest'))->outputName());
     }
 
     public function test_max_of_nothing_is_null(): void
@@ -270,5 +276,46 @@ final class MaxTest extends FlowTestCase
         $left->merge($right->partial(), flow_context()->backend());
 
         static::assertSame(1.5, $left->value());
+    }
+
+    public function test_max_keeps_an_integer_above_2_to_the_53(): void
+    {
+        $aggregator = max(ref('v'));
+        $aggregator->aggregate(
+            array_to_rows([['v' => 9007199254740993], ['v' => 1]], schema(int_schema('v'))),
+            [0, 1],
+            flow_context()->backend(),
+        );
+
+        static::assertSame(9007199254740993, $aggregator->value());
+    }
+
+    public function test_max_of_an_integer_and_a_float_keeps_the_integer(): void
+    {
+        $aggregator = max(ref('v'));
+        $aggregator->aggregate(
+            array_to_rows([['v' => 2.5]], schema(float_schema('v'))),
+            [0],
+            flow_context()->backend(),
+        );
+        $aggregator->aggregate(array_to_rows([['v' => 40]], schema(int_schema('v'))), [0], flow_context()->backend());
+
+        static::assertSame(40, $aggregator->value());
+    }
+
+    public function test_merge_keeps_an_integer_above_2_to_the_53(): void
+    {
+        $right = AggregatorFixtures::bound(max(ref('v')), schema(int_schema('v')));
+        $right->aggregate(
+            array_to_rows([['v' => 9007199254740993]], schema(int_schema('v'))),
+            [0],
+            flow_context()->backend(),
+        );
+        $left = AggregatorFixtures::bound(max(ref('v')), schema(int_schema('v')));
+        $left->aggregate(array_to_rows([['v' => 1]], schema(int_schema('v'))), [0], flow_context()->backend());
+
+        $left->merge($right->partial(), flow_context()->backend());
+
+        static::assertSame(9007199254740993, $left->value());
     }
 }

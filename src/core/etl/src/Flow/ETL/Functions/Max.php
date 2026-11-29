@@ -23,7 +23,7 @@ use function max;
 
 final class Max implements AggregatingFunction
 {
-    private float|DateTimeInterface|null $max;
+    private int|float|DateTimeInterface|null $max;
 
     private readonly string $outputName;
 
@@ -53,7 +53,7 @@ final class Max implements AggregatingFunction
             return;
         }
 
-        $candidate = is_numeric($value) ? (float) $value : type_instance_of(DateTimeInterface::class)->assert($value);
+        $candidate = is_numeric($value) ? +$value : type_instance_of(DateTimeInterface::class)->assert($value);
         $this->max = $this->max === null ? $candidate : max($this->max, $candidate);
     }
 
@@ -116,13 +116,13 @@ final class Max implements AggregatingFunction
         foreach ($rows->column($this->ref->base())->take($indices)->values() as $value) {
             if ($this->max === null) {
                 if (is_numeric($value)) {
-                    $this->max = (float) $value;
+                    $this->max = +$value;
                 } elseif ($value instanceof DateTimeInterface) {
                     $this->max = $value;
                 }
             } else {
                 if (is_numeric($value)) {
-                    $this->max = max($this->max, (float) $value);
+                    $this->max = max($this->max, +$value);
                 } elseif ($value instanceof DateTimeInterface) {
                     $this->max = max($this->max, $value);
                 }
@@ -153,7 +153,7 @@ final class Max implements AggregatingFunction
         return type_optional($this->ref->returns());
     }
 
-    public function value(): float|DateTimeInterface|null
+    public function value(): int|float|DateTimeInterface|null
     {
         return $this->max;
     }

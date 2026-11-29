@@ -253,6 +253,32 @@ final class RecordBatchTest extends FlowTestCase
         );
     }
 
+    public function test_a_refused_record_that_fills_the_batch_hands_it_out(): void
+    {
+        $batch = new RecordBatch(schema(int_schema('id')), new PhpBackend(), 2);
+        $batch->add(['id' => 1], 1);
+        $refused = new CorruptedRecordException(null, 2, null, 'reason', 'x');
+
+        static::assertSame(
+            [$refused, [['id' => 1]]],
+            array_map(static fn(CorruptedRecordException|Rows $item): array|CorruptedRecordException => $item
+                instanceof Rows
+                    ? $item->toArray()
+                    : $item, $batch->refuse($refused)),
+        );
+    }
+
+    public function test_a_batch_of_two_refused_records_flushes_both(): void
+    {
+        $batch = new RecordBatch(schema(int_schema('id')), new PhpBackend(), 10);
+        $first = new CorruptedRecordException(null, 1, null, 'reason', 'x');
+        $second = new CorruptedRecordException(null, 2, null, 'reason', 'y');
+        $batch->refuse($first);
+        $batch->refuse($second);
+
+        static::assertSame([$first, $second], $batch->flush());
+    }
+
     public function test_a_batch_of_refused_records_only_flushes_them(): void
     {
         $batch = new RecordBatch(schema(int_schema('id')), new PhpBackend(), 10);

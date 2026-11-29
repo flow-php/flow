@@ -313,6 +313,61 @@ final class RowsBuilderTest extends FlowTestCase
         ]);
     }
 
+    public function test_an_absence_names_the_first_row_that_lacks_the_column(): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessage('column "b" (row 0) declared by the schema is missing from the row');
+
+        (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))->appendRows([
+            ['a' => 0],
+            ['a' => 1, 'b' => 1],
+            ['a' => 2],
+        ]);
+    }
+
+    public function test_the_lowest_absence_across_columns_wins(): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessage('column "d" (row 1) declared by the schema is missing from the row');
+
+        (new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend()))->appendRows([[
+            'c' => 0,
+            'd' => 0,
+        ]])->appendRows([['c' => 1], ['c' => 2, 'd' => 2], ['d' => 3]]);
+    }
+
+    public function test_an_earlier_absence_stays_over_a_later_one_in_another_column(): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessage('column "c" (row 1) declared by the schema is missing from the row');
+
+        (new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend()))->appendRows([[
+            'c' => 0,
+            'd' => 0,
+        ]])->appendRows([['d' => 1], ['c' => 2, 'd' => 2], ['c' => 3]]);
+    }
+
+    public function test_an_absence_at_the_same_row_names_the_first_column(): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessage('column "c" (row 0) declared by the schema is missing from the row');
+
+        (new RowsBuilder(schema(int_schema('a'), int_schema('c'), int_schema('d')), new PhpBackend()))->appendRows([
+            ['a' => 0],
+            ['a' => 1, 'c' => 1, 'd' => 1],
+        ]);
+    }
+
+    public function test_a_refusal_at_the_same_row_names_the_first_column(): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessage('column "a" (row 0)');
+
+        (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))->appendRows([
+            ['a' => 'x', 'b' => 'y'],
+        ]);
+    }
+
     public function test_an_absence_is_placed_after_the_rows_already_appended(): void
     {
         $this->expectException(SchemaMismatchException::class);
@@ -357,6 +412,67 @@ final class RowsBuilderTest extends FlowTestCase
                 ->appendFrom(array_to_rows([['id' => 5]], schema(int_schema('id', nullable: true))), 0)
                 ->finish()
                 ->toArray(),
+        );
+    }
+
+    public function test_a_shared_column_before_a_view_keeps_the_value_of_the_view(): void
+    {
+        static::assertSame(
+            [['a' => 1, 'b' => 2]],
+            (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))
+                ->appendFrom(array_to_rows([['a' => 1, 'b' => 2]], schema(int_schema('a'), int_schema('b', true))), 0)
+                ->finish()
+                ->toArray(),
+        );
+    }
+
+    public function test_an_empty_key_does_not_fill_a_column_without_a_position(): void
+    {
+        static::assertSame(
+            [['a' => null]],
+            (new RowsBuilder(schema(int_schema('a', true)), new PhpBackend()))
+                ->appendRows([['' => 5]])
+                ->finish()
+                ->toArray(),
+        );
+    }
+
+    public function test_appending_taken_rows_adds_their_count(): void
+    {
+        $rows = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
+
+        static::assertSame(
+            3,
+            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+                ->appendTake($rows, [0, 1])
+                ->appendTake($rows, [1])
+                ->count(),
+        );
+    }
+
+    public function test_appending_copied_rows_counts_each_row(): void
+    {
+        $rows = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
+
+        static::assertSame(
+            2,
+            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+                ->appendFrom($rows, 0)
+                ->appendFrom($rows, 1)
+                ->count(),
+        );
+    }
+
+    public function test_appending_viewed_rows_counts_each_row(): void
+    {
+        $rows = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id', true)));
+
+        static::assertSame(
+            2,
+            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+                ->appendFrom($rows, 0)
+                ->appendFrom($rows, 1)
+                ->count(),
         );
     }
 
@@ -495,6 +611,41 @@ final class RowsBuilderTest extends FlowTestCase
 
         static::assertSame(3, $builder->count());
         static::assertSame(3, $builder->finish()->count());
+    }
+
+    public function test_append_from_fills_the_columns_after_a_missing_one(): void
+    {
+        static::assertSame(
+            [['a' => null, 'b' => 5]],
+            (new RowsBuilder(schema(int_schema('a', nullable: true), int_schema('b')), new PhpBackend()))
+                ->appendFrom(array_to_rows([['b' => 5]], schema(int_schema('b'))), 0)
+                ->finish()
+                ->toArray(),
+        );
+    }
+
+    public function test_append_from_keeps_a_shared_column_beside_a_retyped_one(): void
+    {
+        static::assertSame(
+            [['a' => 1, 'b' => 2]],
+            (new RowsBuilder(schema(int_schema('a'), int_schema('b', nullable: true)), new PhpBackend()))
+                ->appendFrom(array_to_rows([['a' => 1, 'b' => 2]], schema(int_schema('a'), int_schema('b'))), 0)
+                ->finish()
+                ->toArray(),
+        );
+    }
+
+    public function test_append_from_names_the_first_column_the_schema_does_not_declare(): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessage(
+            'Rows do not match their schema: column "c" (row 0) is not declared by the schema',
+        );
+
+        (new RowsBuilder(schema(int_schema('a')), new PhpBackend()))->appendFrom(
+            array_to_rows([['a' => 1, 'c' => 2, 'd' => 3]], schema(int_schema('a'), int_schema('c'), int_schema('d'))),
+            0,
+        );
     }
 
     public function test_appending_no_rows_changes_nothing(): void
@@ -780,6 +931,27 @@ final class RowsBuilderTest extends FlowTestCase
                 ->finish()
                 ->column('2024')
                 ->values(),
+        );
+    }
+
+    public function test_append_records_of_keyed_records_refuses_an_undeclared_key(): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessage(
+            'Rows do not match their schema: column "bad" (row 0) is not declared by the schema',
+        );
+
+        (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))->appendRecords(['first' => ['bad' => 1]]);
+    }
+
+    public function test_a_name_that_is_not_a_positional_name_takes_no_int_key(): void
+    {
+        static::assertSame(
+            [['e5' => null]],
+            (new RowsBuilder(schema(int_schema('e5', true)), new PhpBackend()))
+                ->appendRows([[5 => 7]])
+                ->finish()
+                ->toArray(),
         );
     }
 

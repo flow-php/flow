@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\Divide;
 use Flow\ETL\Functions\Minus;
 use Flow\ETL\Functions\Mod;
@@ -32,10 +33,34 @@ final class MathTest extends FlowTestCase
         ));
     }
 
+    public function test_divide_with_null_right_value(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Divide function requires non-null values');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('a')->divide(ref('b')),
+            ['a' => 100, 'b' => null],
+            schema(int_schema('a'), int_schema('b', nullable: true)),
+        );
+    }
+
+    public function test_divide_by_zero(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Divide function cannot divide by zero');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('a')->divide(ref('b')),
+            ['a' => 100, 'b' => 0],
+            schema(int_schema('a'), int_schema('b')),
+        );
+    }
+
     public function test_minus(): void
     {
         static::assertSame(0, (new FunctionContext(flow_context()))->eval(
-            new Minus(ref('a'), ref('b')),
+            new Minus(ref('a'), ref('b'), false),
             ['a' => 100, 'b' => 100],
             schema(int_schema('a'), int_schema('b')),
         ));
@@ -62,7 +87,7 @@ final class MathTest extends FlowTestCase
     public function test_multiply(): void
     {
         static::assertSame(10_000, (new FunctionContext(flow_context()))->eval(
-            new Multiply(ref('a'), ref('b')),
+            new Multiply(ref('a'), ref('b'), false),
             ['a' => 100, 'b' => 100],
             schema(int_schema('a'), int_schema('b')),
         ));
@@ -71,7 +96,7 @@ final class MathTest extends FlowTestCase
     public function test_plus(): void
     {
         static::assertSame(200, (new FunctionContext(flow_context()))->eval(
-            new Plus(ref('a'), ref('b')),
+            new Plus(ref('a'), ref('b'), false),
             ['a' => 100, 'b' => 100],
             schema(int_schema('a'), int_schema('b')),
         ));

@@ -47,15 +47,29 @@ use function Flow\ETL\DSL\uuid_schema;
 use function Flow\ETL\DSL\xml_element_schema;
 use function Flow\ETL\DSL\xml_schema;
 use function Flow\Types\DSL\structure_element;
+use function Flow\Types\DSL\type_boolean;
+use function Flow\Types\DSL\type_class_string;
+use function Flow\Types\DSL\type_date;
+use function Flow\Types\DSL\type_enum;
+use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_html_element;
 use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_mixed;
+use function Flow\Types\DSL\type_non_empty_string;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_optional;
+use function Flow\Types\DSL\type_positive_integer;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
+use function Flow\Types\DSL\type_time;
+use function Flow\Types\DSL\type_time_zone;
+use function Flow\Types\DSL\type_xml;
 use function Flow\Types\DSL\type_xml_element;
+use function hex2bin;
+use function unpack;
 
 use const NAN;
 
@@ -101,10 +115,82 @@ final class CanonicalEncodingTest extends TestCase
             [[1, null]],
             ['0e020000000000000002010000000000000000'],
         ];
+        yield 'integer with a null' => [int_schema('v', true), [1, null], ['020100000000000000', '00']];
+        yield 'float with a null' => [float_schema('v', true), [1.5, null], ['03000000000000f83f', '00']];
+        yield 'list of booleans' => [
+            list_schema('v', type_list(type_boolean())),
+            [[true]],
+            ['0e01000000000000000101'],
+        ];
+        yield 'list of floats' => [
+            list_schema('v', type_list(type_float())),
+            [[1.5]],
+            ['0e010000000000000003000000000000f83f'],
+        ];
+        yield 'list of json' => [
+            list_schema('v', type_list(type_json())),
+            [['{"a":1}']],
+            ['0e01000000000000000507000000000000007b2261223a317d'],
+        ];
+        yield 'list of enums' => [
+            list_schema('v', type_list(type_enum(BackedStringEnum::class))),
+            [[BackedStringEnum::one]],
+            ['0e01000000000000000603000000000000006f6e65'],
+        ];
+        yield 'list of xml' => [
+            list_schema('v', type_list(type_xml())),
+            [['<a/>']],
+            ['0e0100000000000000071b000000000000003c3f786d6c2076657273696f6e3d22312e30223f3e0a3c612f3e0a'],
+        ];
+        yield 'list of time zones' => [
+            list_schema('v', type_list(type_time_zone())),
+            [[new DateTimeZone('UTC')]],
+            ['0e0100000000000000090300000000000000555443'],
+        ];
+        yield 'list of times' => [
+            list_schema('v', type_list(type_time())),
+            [[new DateInterval('PT1S')]],
+            ['0e01000000000000000d40420f0000000000'],
+        ];
+        yield 'list of non-empty strings' => [
+            list_schema('v', type_list(type_non_empty_string())),
+            [['1']],
+            ['0e010000000000000004010000000000000031'],
+        ];
+        yield 'list of numeric strings' => [
+            list_schema('v', type_list(type_numeric_string())),
+            [['1']],
+            ['0e010000000000000004010000000000000031'],
+        ];
+        yield 'list of class strings' => [
+            list_schema('v', type_list(type_class_string())),
+            [[DateTimeImmutable::class]],
+            ['0e01000000000000000411000000000000004461746554696d65496d6d757461626c65'],
+        ];
+        yield 'list of dates' => [
+            list_schema('v', type_list(type_date())),
+            [[new DateTimeImmutable('1970-01-02')]],
+            ['0e01000000000000000b01000000'],
+        ];
+        yield 'list of floats with zero and negative zero' => [
+            list_schema('v', type_list(type_float())),
+            [[0.0, -0.0]],
+            ['0e0200000000000000030000000000000000030000000000000000'],
+        ];
+        yield 'list of positive integers' => [
+            list_schema('v', type_list(type_positive_integer())),
+            [[1]],
+            ['0e0100000000000000020100000000000000'],
+        ];
         yield 'map' => [
             map_schema('v', type_map(type_string(), type_integer())),
             [['b' => 2, 'a' => 1]],
             ['0f02000000000000000401000000000000006102010000000000000004010000000000000062020200000000000000'],
+        ];
+        yield 'structure with an integer element name' => [
+            structure_schema('v', type_structure(['a' => type_integer(), 0 => type_integer()])),
+            [['a' => 1, 0 => 2]],
+            ['100200000000000000010000000000000030020200000000000000010000000000000061020100000000000000'],
         ];
         yield 'nested structure' => [
             structure_schema('v', type_structure([
@@ -117,6 +203,23 @@ final class CanonicalEncodingTest extends TestCase
                 '100100000000000000010000000000000062020100000000000000',
             ],
         ];
+    }
+
+    public function test_ordered_appends_every_column_to_its_row(): void
+    {
+        $rows = array_to_rows(
+            [['a' => 1, 'b' => 1.5, 'c' => [1, null]]],
+            schema(int_schema('a'), float_schema('b'), list_schema('c', type_list(type_optional(type_integer())))),
+        );
+
+        static::assertSame(
+            ['02010000000000000003000000000000f83f0e020000000000000002010000000000000000'],
+            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([
+                $rows->column('a'),
+                $rows->column('b'),
+                $rows->column('c'),
+            ], 1)),
+        );
     }
 
     /**
@@ -255,6 +358,24 @@ final class CanonicalEncodingTest extends TestCase
             ['030000000000000000', '030000000000000000', '03000000000000f87f', '03000000000000f87f'],
             array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 4)),
         );
+    }
+
+    public function test_nan_with_a_payload_is_the_one_nan_value(): void
+    {
+        $rows = array_to_rows([[
+            'v' => unpack('e', (string) hex2bin('010000000000f87f'))[1],
+        ]], schema(float_schema('v')));
+
+        static::assertSame(['03000000000000f87f'], array_map(bin2hex(...), (new CanonicalEncoding())->ordered(
+            [$rows->column('v')],
+            1,
+        )));
+    }
+
+    public function test_negative_count_encodes_to_no_values(): void
+    {
+        static::assertSame([], (new CanonicalEncoding())->ordered([], -1));
+        static::assertSame([], (new CanonicalEncoding())->named([], -1));
     }
 
     public function test_float_nan_differs_from_string_nan(): void

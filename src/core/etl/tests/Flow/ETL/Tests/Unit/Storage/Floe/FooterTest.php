@@ -23,6 +23,8 @@ use function Flow\Filesystem\DSL\path;
 use function Flow\Types\DSL\type_integer;
 use function json_decode;
 use function json_encode;
+use function str_repeat;
+use function substr;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -215,5 +217,26 @@ final class FooterTest extends TestCase
         $writer->close();
 
         static::assertEquals($value, FloeStreamReaderContext::reconstruct($filesystem, $path));
+    }
+
+    public function test_footer_json_with_511_nested_containers_decodes(): void
+    {
+        static::assertSame(
+            'test-writer',
+            Footer::fromJson(
+                '{"x":' . str_repeat('[', 510) . str_repeat(']', 510) . ','
+                    . substr(FooterMother::footer()->toJson(), 1),
+            )->writer,
+        );
+    }
+
+    public function test_footer_json_with_512_nested_containers_is_refused(): void
+    {
+        $this->expectException(FloeException::class);
+        $this->expectExceptionMessage('Floe failed to decode footer JSON: Maximum stack depth exceeded');
+
+        Footer::fromJson(
+            '{"x":' . str_repeat('[', 511) . str_repeat(']', 511) . ',' . substr(FooterMother::footer()->toJson(), 1),
+        );
     }
 }

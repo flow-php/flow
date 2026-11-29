@@ -20,6 +20,8 @@ use Flow\ETL\Values\Schema\Definition;
 use Flow\ETL\Values\Sort\SortColumn;
 use Flow\Types\Type\Comparison\Operator;
 
+use function array_shift;
+
 /**
  * A PHP backend whose native memory is whatever the test reports - far above PHP's own allocations, so a memory limit
  * decides deterministically.
@@ -27,6 +29,11 @@ use Flow\Types\Type\Comparison\Operator;
 final class ReportedMemoryBackend implements Backend
 {
     public int $releases = 0;
+
+    /**
+     * @var list<int> the bytes the next reads report, one per read; once used up, $reported stays at the last one
+     */
+    public array $scripted = [];
 
     public function __construct(
         public int $reported = 0,
@@ -42,6 +49,10 @@ final class ReportedMemoryBackend implements Backend
 
     public function allocatedBytes(): int
     {
+        if ($this->scripted !== []) {
+            $this->reported = array_shift($this->scripted);
+        }
+
         return $this->reported;
     }
 

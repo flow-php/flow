@@ -46,6 +46,16 @@ final class HashBucketingTest extends FlowTestCase
         );
     }
 
+    public function test_two_buckets_put_an_encoded_key_into_the_bucket_of_its_hash(): void
+    {
+        static::assertSame(
+            1,
+            (new HashBucketing(new KeyEncoder(['id']), 2, new NativePHPRandomValueGenerator()))->indexOf(
+                "\x02\x01\x00\x00\x00\x00\x00\x00\x00",
+            ),
+        );
+    }
+
     public function test_one_bucket_takes_every_key(): void
     {
         static::assertSame(

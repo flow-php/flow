@@ -15,6 +15,11 @@ use Flow\ETL\Tests\Mother\NodeMother;
 
 final class OffsetTest extends FlowTestCase
 {
+    public function test_a_zero_offset_is_allowed(): void
+    {
+        static::assertSame(0, (new Offset(NodeMother::read(), 0))->offset);
+    }
+
     public function test_with_children_returns_the_same_instance_when_children_are_identical(): void
     {
         $input = NodeMother::read();

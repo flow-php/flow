@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Storage\Floe;
 
+use Flow\ETL\Foundation\Describe\Json;
+use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Storage\Floe\FloeSerializer;
 use Flow\ETL\Storage\Floe\Format;
 use Flow\ETL\Storage\Serializer\Exception\SerializationException;
+use Flow\ETL\Tests\Double\ClosingSpySourceStream;
 use Flow\ETL\Tests\Double\SpyBackend;
 use Flow\ETL\Tests\Mother\RowsMother;
 use Flow\ETL\Values\Column\AdaptiveBackend;
@@ -21,8 +24,11 @@ use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\rows;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
+use function Flow\Filesystem\DSL\memory_filesystem;
+use function Flow\Filesystem\DSL\path;
 use function Flow\Serializer\DSL\serialize_to_string;
 use function Flow\Serializer\DSL\unserialize_from_string;
+use function Flow\Types\DSL\type_array;
 use function range;
 use function str_replace;
 
@@ -144,6 +150,17 @@ final class FloeSerializerTest extends TestCase
         static::assertEquals($value, unserialize_from_string($serializer, serialize_to_string($serializer, $value)));
     }
 
+    public function test_a_rebuilt_batch_size_is_at_least_one_and_keeps_one(): void
+    {
+        $serializer = new FloeSerializer(new AdaptiveBackend(), 1);
+        $described = $serializer->describe();
+        static::assertNotNull($described);
+        $data = type_array()->assert(Json::decode(Json::encode($described->normalize()))['data'] ?? null);
+
+        static::assertEquals($serializer, FloeSerializer::fromDescription($data, new Rebuild()));
+        static::assertEquals($serializer, FloeSerializer::fromDescription(['batch_size' => 0] + $data, new Rebuild()));
+    }
+
     public function test_batch_size_below_one_throws(): void
     {
         $this->expectException(FloeException::class);
@@ -223,5 +240,18 @@ final class FloeSerializerTest extends TestCase
 
         static::assertSame(0, $rows->count());
         static::assertSame(schema(int_schema('id'))->normalize(), $rows->schema()->normalize());
+    }
+
+    public function test_unserialize_closes_the_source_stream(): void
+    {
+        $filesystem = memory_filesystem();
+        $path = path('memory://serialized.floe');
+        $serializer = new FloeSerializer(new AdaptiveBackend());
+        $serializer->serialize(RowsMother::ids(1, 2), $filesystem->writeTo($path));
+        $source = new ClosingSpySourceStream($filesystem->readFrom($path));
+
+        $serializer->unserialize($source);
+
+        static::assertSame(1, $source->closeCount);
     }
 }

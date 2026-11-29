@@ -35,7 +35,7 @@ final class Sum implements AggregatesNumericTotal, FrameAccumulating, WindowFunc
 
     public function __construct(
         private readonly Reference $ref,
-        private readonly bool $exact = false,
+        private readonly bool $exact,
         private readonly ?Window $window = null,
     ) {
         $this->outputName = $ref->hasAlias() ? $ref->name() : $ref->to() . '_sum';

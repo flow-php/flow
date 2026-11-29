@@ -37,6 +37,16 @@ final class FileMetadataRowTest extends FlowTestCase
         );
     }
 
+    public function test_the_extension_column_is_nullable(): void
+    {
+        static::assertTrue(
+            (new FileMetadataRow())
+                ->schema()
+                ->get('extension')
+                ->isNullable(),
+        );
+    }
+
     public function test_a_file_without_an_extension_has_a_null_extension(): void
     {
         static::assertNull((new FileMetadataRow())->row(new FileStatus(path('memory://dir/a'), true))['extension']);

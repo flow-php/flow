@@ -84,6 +84,11 @@ final class BooleanDefinitionTest extends FlowTestCase
         static::assertFalse(bool_schema('col')->matches(null));
     }
 
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new BooleanDefinition('col'))->isNullable());
+    }
+
     public function test_does_not_match_entry_with_different_type(): void
     {
         static::assertFalse(bool_schema('col')->matches(1));

@@ -8,12 +8,14 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Tests\Fixtures\Enum\BackedStringEnum;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\SortDatasetMother;
 use Flow\ETL\Values\NullsOrder;
 use Flow\ETL\Values\Sort\RowOrder;
 use Flow\Types\Value\Uuid;
 
+use function array_fill;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\date_schema;
@@ -21,6 +23,7 @@ use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\list_schema;
+use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
@@ -28,11 +31,17 @@ use function Flow\ETL\DSL\time_schema;
 use function Flow\ETL\DSL\uuid_schema;
 use function Flow\ETL\DSL\xml_element_schema;
 use function Flow\Types\DSL\type_datetime;
+use function Flow\Types\DSL\type_enum;
+use function Flow\Types\DSL\type_html;
+use function Flow\Types\DSL\type_html_element;
 use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_uuid;
+use function Flow\Types\DSL\type_xml;
 use function Flow\Types\DSL\type_xml_element;
 
 use const NAN;
@@ -42,6 +51,36 @@ use const SORT_STRING;
 
 final class RowOrderTest extends FlowTestCase
 {
+    public function test_a_permutation_without_keys_keeps_every_row_in_place(): void
+    {
+        static::assertSame([0, 1, 2], (new RowOrder([ref('v')->asc()]))->permutation([], 3));
+    }
+
+    public function test_maps_with_the_same_entries_in_another_key_order_tie(): void
+    {
+        $rows = array_to_rows([
+            ['m' => ['a' => 1, 'b' => 2]],
+            ['m' => ['b' => 2, 'a' => 1]],
+        ], schema(map_schema('m', type_map(type_string(), type_integer()))));
+
+        static::assertSame([false, true], (new RowOrder([ref('m')->asc()]))->ties($rows));
+    }
+
+    public function test_flag_orders_every_markup_json_and_enum_type_by_bytes(): void
+    {
+        static::assertSame(
+            array_fill(0, 6, SORT_STRING),
+            [
+                RowOrder::flag(type_json()),
+                RowOrder::flag(type_enum(BackedStringEnum::class)),
+                RowOrder::flag(type_xml()),
+                RowOrder::flag(type_xml_element()),
+                RowOrder::flag(type_html()),
+                RowOrder::flag(type_html_element()),
+            ],
+        );
+    }
+
     public function test_flag_orders_text_physicals_by_bytes_the_others_numerically_and_the_rest_regularly(): void
     {
         static::assertSame(SORT_STRING, RowOrder::flag(type_optional(type_string())));

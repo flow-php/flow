@@ -8,8 +8,10 @@ use Flow\ETL\Functions\Reference\References;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
 use Flow\ETL\Tests\FlowTestCase;
 
+use function array_is_list;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\refs;
+use function Flow\Types\DSL\type_array;
 
 final class ReferencesTest extends FlowTestCase
 {
@@ -42,6 +44,16 @@ final class ReferencesTest extends FlowTestCase
     public function test_without(): void
     {
         static::assertEquals(refs('name')->all(), refs('id', 'name')->without('id')->all());
+    }
+
+    public function test_description_lists_the_references(): void
+    {
+        $description = refs('a', 'b')->describe();
+
+        static::assertNotNull($description);
+        static::assertTrue(array_is_list(type_array()->assert(
+            type_array()->assert($description->normalize()['data'])['refs'] ?? null,
+        )));
     }
 
     public function test_without_survives_the_round_trip(): void

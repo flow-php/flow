@@ -61,6 +61,7 @@ use Flow\ETL\Tests\Double\RecordingLoader;
 use Flow\ETL\Tests\Double\RecordingRule;
 use Flow\ETL\Tests\Double\RecordingSplittableExtractor;
 use Flow\ETL\Tests\Double\RecordingTransaction;
+use Flow\ETL\Tests\Double\ReportedMemoryBackend;
 use Flow\ETL\Tests\Double\ReportingAtEndLoader;
 use Flow\ETL\Tests\Double\SpyBackend;
 use Flow\ETL\Tests\Double\SpyColumn;
@@ -1774,6 +1775,8 @@ final class ExecutorTest extends FlowTestCase
             array_to_rows([['id' => 'not a number']], schema(str_schema('id'))),
             array_to_rows([['id' => '2']], schema(str_schema('id'))),
         ]);
+        $backend = new ReportedMemoryBackend();
+        $backend->scripted = array_map(static fn(int $read): int => $read * Unit::fromGb(2)->inBytes(), range(0, 50));
 
         try {
             (new Executor())->fetch(
@@ -1781,7 +1784,12 @@ final class ExecutorTest extends FlowTestCase
                     NodeMother::read($left),
                     NodeMother::joinRight(NodeMother::plan(NodeMother::read($right))),
                 )),
-                NodeMother::context(config_builder()->join(hash_join()->memoryLimit(Unit::fromBytes(1)))->build()),
+                NodeMother::context(
+                    config_builder()
+                        ->backend($backend)
+                        ->join(hash_join()->memoryLimit(Unit::fromGb(1)))
+                        ->build(),
+                ),
             );
 
             static::fail('Expected the join build failure to surface.');

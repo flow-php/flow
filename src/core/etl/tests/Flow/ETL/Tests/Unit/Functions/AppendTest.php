@@ -52,6 +52,20 @@ final class AppendTest extends FlowTestCase
         ));
     }
 
+    public function test_a_null_suffix_leaves_the_next_row_appended(): void
+    {
+        static::assertSame(
+            ['hello', 'worldx'],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('str')->append(ref('suffix')),
+                    [['str' => 'hello', 'suffix' => null], ['str' => 'world', 'suffix' => 'x']],
+                    schema(str_schema('str'), str_schema('suffix', nullable: true)),
+                )
+                ->values(),
+        );
+    }
+
     public function test_append_with_null_value(): void
     {
         $this->expectException(InvalidArgumentException::class);

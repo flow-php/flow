@@ -459,4 +459,29 @@ final class PivotProcessorTest extends FlowTestCase
                 ?->progress,
         );
     }
+
+    public function test_an_unbound_pivot_accumulates_every_batch(): void
+    {
+        $schema = schema(str_schema('date'), str_schema('user'), int_schema('contributions'));
+        $result = iterator_to_array(
+            (new PivotProcessor(
+                new GroupBy(
+                    refs(ref('date')),
+                    new Aggregators(sum(ref('contributions'))),
+                    new Pivot(ref('user'), pivot_values('norbert')),
+                ),
+                config()->grouping,
+            ))->process(
+                (static function () use ($schema): Generator {
+                    yield array_to_rows([['date' => '2024-01-01', 'user' => 'norbert', 'contributions' => 2]], $schema);
+                    yield array_to_rows([['date' => '2024-01-01', 'user' => 'norbert', 'contributions' => 3]], $schema);
+                })(),
+                flow_context()->backend(),
+            ),
+            preserve_keys: false,
+        );
+
+        static::assertCount(1, $result);
+        static::assertSame([['date' => '2024-01-01', 'norbert' => 5.0]], $result[0]->toArray());
+    }
 }

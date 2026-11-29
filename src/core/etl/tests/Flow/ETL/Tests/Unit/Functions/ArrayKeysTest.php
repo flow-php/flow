@@ -99,4 +99,16 @@ final class ArrayKeysTest extends FlowTestCase
             schema(str_schema('map')),
         );
     }
+
+    public function test_array_keys_on_null(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('ArrayKeys function requires non-null array');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('map')->arrayKeys(),
+            ['map' => null],
+            schema(map_schema('map', type_map(type_string(), type_integer()), nullable: true)),
+        );
+    }
 }

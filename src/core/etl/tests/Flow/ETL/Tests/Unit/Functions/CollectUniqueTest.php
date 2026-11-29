@@ -25,6 +25,16 @@ final class CollectUniqueTest extends FlowTestCase
         static::assertSame($original, $copy);
     }
 
+    public function test_output_name_is_suffixed_without_alias(): void
+    {
+        static::assertSame('value_collection_unique', collect_unique(ref('value'))->outputName());
+    }
+
+    public function test_output_name_is_the_alias(): void
+    {
+        static::assertSame('unique_values', collect_unique(ref('value')->as('unique_values'))->outputName());
+    }
+
     public function test_references_returns_the_aggregated_reference(): void
     {
         static::assertEquals([ref('value')], collect_unique(ref('value'))->references());

@@ -34,8 +34,8 @@ final class RegexMatchAll implements ScalarFunction
     public function __construct(
         ScalarFunction|string $pattern,
         ScalarFunction|string|array $subject,
-        ScalarFunction|int $flags = 0,
-        ScalarFunction|int $offset = 0,
+        ScalarFunction|int $flags,
+        ScalarFunction|int $offset,
     ) {
         $this->pattern = $pattern instanceof ScalarFunction ? $pattern : new Literal($pattern);
         $this->subject = $subject instanceof ScalarFunction ? $subject : new Literal($subject);
@@ -116,7 +116,7 @@ final class RegexMatchAll implements ScalarFunction
                 }
 
                 $results[] =
-                    preg_match_all(pattern: $pattern, subject: $subject, flags: $flags, offset: $offset) !== false;
+                    (preg_match_all(pattern: $pattern, subject: $subject, flags: $flags, offset: $offset) ?: 0) > 0;
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);

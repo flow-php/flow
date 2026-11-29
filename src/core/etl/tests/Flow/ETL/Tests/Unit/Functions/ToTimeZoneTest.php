@@ -8,6 +8,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\ToTimeZone;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
@@ -17,6 +18,7 @@ use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\Types\Exception\InvalidArgumentException as TypesInvalidArgumentException;
 
+use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
@@ -105,5 +107,17 @@ final class ToTimeZoneTest extends FlowTestCase
         $schema = ScalarFunctionFixtures::schema();
 
         static::assertSame($context->exported($function, $rows, $schema), $context->exported($rebuilt, $rows, $schema));
+    }
+
+    public function test_a_null_in_a_datetime_column_is_refused_at_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessage('ToTimeZone function requires non-null values (row 1)');
+
+        (new FunctionContext(flow_context()))->column(
+            to_timezone(ref('at'), 'UTC'),
+            [['at' => new DateTimeImmutable('2026-01-01 00:00:00')], ['at' => null]],
+            schema(datetime_schema('at', nullable: true)),
+        );
     }
 }

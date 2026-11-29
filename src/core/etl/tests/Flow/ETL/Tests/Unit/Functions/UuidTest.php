@@ -17,12 +17,16 @@ use Flow\Types\Value\Uuid as FlowUuid;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\Uid\Uuid as SymfonyUuid;
 
+use function array_map;
 use function class_exists;
 use function Flow\ETL\DSL\flow_context;
+use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\uuid_v4;
 use function Flow\ETL\DSL\uuid_v7;
+use function Flow\Types\DSL\type_instance_of;
+use function Flow\Types\DSL\type_list;
 
 final class UuidTest extends FlowTestCase
 {
@@ -83,6 +87,37 @@ final class UuidTest extends FlowTestCase
             (new FunctionContext(flow_context()))->eval(uuid_v7($dateTime), [], schema()),
             (new FunctionContext(flow_context()))->eval(uuid_v7($dateTime), [], schema()),
         );
+    }
+
+    public function test_uuid4_gives_one_value_per_row(): void
+    {
+        $values = array_map(
+            static fn(FlowUuid $uuid): string => $uuid->toString(),
+            type_list(type_instance_of(FlowUuid::class))
+                ->assert(
+                    (new FunctionContext(flow_context()))
+                        ->column(uuid_v4(), [['id' => 1], ['id' => 2]], schema(int_schema('id')))
+                        ->values(),
+                ),
+        );
+
+        static::assertCount(2, $values);
+        static::assertMatchesRegularExpression(
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
+            $values[0],
+        );
+        static::assertMatchesRegularExpression(
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
+            $values[1],
+        );
+        static::assertNotSame($values[0], $values[1]);
+    }
+
+    public function test_uuid7_has_its_date_time_as_child(): void
+    {
+        $dateTime = lit(new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC')));
+
+        static::assertSame([$dateTime], uuid_v7($dateTime)->children());
     }
 
     public function test_uuid_v7_requires_a_date_time(): void

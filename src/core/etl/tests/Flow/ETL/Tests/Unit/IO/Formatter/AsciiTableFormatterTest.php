@@ -20,6 +20,16 @@ use function range;
 
 final class AsciiTableFormatterTest extends FlowTestCase
 {
+    public function test_values_are_truncated_to_twenty_characters_by_default(): void
+    {
+        $table = (new AsciiTableFormatter())->format(array_to_rows([[
+            'row' => 'abcdefghijklmnopqrstu',
+        ]], schema(str_schema('row'))));
+
+        static::assertStringContainsString('| abcdefghijklmnopqrst |', $table);
+        static::assertStringNotContainsString('abcdefghijklmnopqrstu', $table);
+    }
+
     public function test_a_table_with_mb_strings(): void
     {
         $rows = array_to_rows([

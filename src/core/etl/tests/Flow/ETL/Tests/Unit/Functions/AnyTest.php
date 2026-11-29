@@ -12,12 +12,14 @@ use Flow\ETL\Tests\FlowTestCase;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function array_is_list;
 use function Flow\ETL\DSL\any;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\lit;
+use function Flow\ETL\DSL\now;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
@@ -111,5 +113,22 @@ final class AnyTest extends FlowTestCase
                 )
                 ->values(),
         );
+    }
+
+    public function test_deterministic_needs_every_child_deterministic(): void
+    {
+        static::assertFalse(any(now(), lit(true))->deterministic());
+        static::assertTrue(any(lit(true), lit(false))->deterministic());
+    }
+
+    public function test_resolved_needs_every_child_resolved(): void
+    {
+        static::assertFalse(any(ref('a'))->resolved());
+        static::assertTrue(any(lit(true), lit(false))->resolved());
+    }
+
+    public function test_children_of_named_arguments_are_a_list(): void
+    {
+        static::assertTrue(array_is_list(any(first: lit(true), second: lit(false))->children()));
     }
 }

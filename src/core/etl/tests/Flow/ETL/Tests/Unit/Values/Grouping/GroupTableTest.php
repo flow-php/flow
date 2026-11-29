@@ -169,6 +169,20 @@ final class GroupTableTest extends FlowTestCase
     }
 
     #[DataProviderExternal(BackendsContext::class, 'backends')]
+    public function test_ids_have_no_null(Backend $backend): void
+    {
+        $schema = schema(int_schema('k'));
+
+        static::assertSame(
+            0,
+            $backend
+                ->groupTable(['k'], $schema)
+                ->assign(array_to_rows([['k' => 1], ['k' => 2]], $schema))
+                ->ids->nullCount(),
+        );
+    }
+
+    #[DataProviderExternal(BackendsContext::class, 'backends')]
     public function test_ids_stay_stable_across_batches_and_name_the_first_row_of_each_new_group(Backend $backend): void
     {
         $schema = schema(str_schema('k'));

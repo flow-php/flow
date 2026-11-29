@@ -22,6 +22,11 @@ use function Flow\Types\DSL\type_html_element;
 
 final class HTMLElementDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new HTMLElementDefinition('a'))->isNullable());
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [

@@ -40,6 +40,10 @@ final class TemporalStringCoercionTest extends FlowTestCase
             $ts->between(lit('2026-10-02'), lit('2026-10-03'), Boundary::INCLUSIVE),
             ['datetime', 'datetime', 'datetime'],
         ];
+        yield 'the first temporal operand decides' => [
+            ref('d')->resolve(date_schema('d'))->between($ts, lit('2026-10-02'), Boundary::INCLUSIVE),
+            ['date', 'datetime', 'date'],
+        ];
         yield 'is in a list of strings' => [$ts->isIn(lit(['2026-10-02'])), ['list<datetime>', 'datetime']];
         yield 'string is in a list of dates' => [
             lit('2026-10-02')->isIn(lit([new DateTimeImmutable('2026-10-02')])),
@@ -57,6 +61,11 @@ final class TemporalStringCoercionTest extends FlowTestCase
         yield 'unresolved operand' => [ref('ts')->equals(lit('2026-10-02'))];
         yield 'operand without a derivable schema' => [
             array_get($s, 'key')->equals(ref('ts')->resolve(datetime_schema('ts'))),
+        ];
+        yield 'a later operand without a derivable schema' => [
+            ref('ts')
+                ->resolve(datetime_schema('ts'))
+                ->between(lit('2026-10-02'), array_get($s, 'key'), Boundary::INCLUSIVE),
         ];
         yield 'not a comparison' => [ref('ts')->resolve(datetime_schema('ts'))->isNull()];
     }

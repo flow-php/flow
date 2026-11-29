@@ -5,17 +5,22 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Operators\Processor;
 
 use DateTimeImmutable;
+use Flow\ETL\Foundation\Describe\Json;
+use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\SchemaMismatchException;
 use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\Signal;
 use Flow\ETL\Operators\Processor\BatchingByProcessor;
 use Flow\ETL\Tests\Double\CountingExtractor;
+use Flow\ETL\Tests\Double\StopRecordingBatches;
 use Flow\ETL\Tests\Double\VaryingBatchesExtractor;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
 use Flow\ETL\Values\Rows;
 use Flow\Types\Value\Uuid;
+use Generator;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 use function Flow\ETL\DSL\array_to_rows;
@@ -26,6 +31,7 @@ use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\ETL\DSL\uuid_schema;
+use function Flow\Types\DSL\type_array;
 use function iterator_to_array;
 
 final class BatchingByProcessorTest extends FlowTestCase
@@ -51,6 +57,22 @@ final class BatchingByProcessorTest extends FlowTestCase
         );
     }
 
+    public function test_a_stop_after_a_group_reaches_the_upstream(): void
+    {
+        $upstream = new StopRecordingBatches(
+            array_to_rows([['id' => 1]], schema(int_schema('id'))),
+            array_to_rows([['id' => 2]], schema(int_schema('id'))),
+            array_to_rows([['id' => 3]], schema(int_schema('id'))),
+        );
+        $processed = (new BatchingByProcessor(ref('id')))->process($upstream->rows(), flow_context()->backend());
+
+        static::assertTrue($processed->valid());
+
+        $processed->send(Signal::STOP);
+
+        static::assertTrue($upstream->stopped);
+    }
+
     public function test_batching_by_processor_forwards_stop_to_its_upstream(): void
     {
         $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
@@ -65,6 +87,54 @@ final class BatchingByProcessorTest extends FlowTestCase
 
         static::assertFalse($processed->valid());
         static::assertSame(2, $upstream->batchesYielded);
+    }
+
+    /**
+     * @param list<list<int>> $batches
+     * @param null|int<1, max> $minSize
+     * @param list<list<int>> $expected
+     */
+    #[TestWith([[[1, 2, 3]], null, [[1], [2], [3]]])]
+    #[TestWith([[[1, 1, 1, 2, 3]], 3, [[1, 1, 1], [2, 3]]])]
+    #[TestWith([[[1, 1, 2], [3]], 2, [[1, 1], [2, 3]]])]
+    #[TestWith([[[], [1, 1]], null, [[1, 1]]])]
+    public function test_batches_close_at_a_value_change_once_they_hold_the_minimum(
+        array $batches,
+        ?int $minSize,
+        array $expected,
+    ): void {
+        $input = (static function () use ($batches): Generator {
+            foreach ($batches as $values) {
+                yield array_to_rows(array_map(static fn(int $g): array => [
+                    'g' => $g,
+                ], $values), schema(int_schema('g')));
+            }
+        })();
+
+        static::assertSame($expected, array_map(
+            static fn(Rows $batch): array => array_map(static fn(array $row): mixed => $row['g'], $batch->toArray()),
+            iterator_to_array(
+                (new BatchingByProcessor(ref('g'), $minSize))->process($input, flow_context()->backend()),
+                false,
+            ),
+        ));
+    }
+
+    /**
+     * @param int<1, max> $rebuilt
+     */
+    #[TestWith([0, 1])]
+    #[TestWith([1, 1])]
+    public function test_a_rebuilt_minimum_size_is_at_least_one(int $described, int $rebuilt): void
+    {
+        $description = (new BatchingByProcessor(ref('g'), 1))->describe();
+        static::assertNotNull($description);
+        $data = type_array()->assert(Json::decode(Json::encode($description->normalize()))['data'] ?? null);
+
+        static::assertEquals(
+            new BatchingByProcessor(ref('g'), $rebuilt),
+            BatchingByProcessor::fromDescription(['min_size' => $described] + $data, new Rebuild()),
+        );
     }
 
     public function test_bind_returns_the_input_schema(): void

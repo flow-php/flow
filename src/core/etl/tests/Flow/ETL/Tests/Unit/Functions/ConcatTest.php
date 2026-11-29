@@ -11,6 +11,7 @@ use Flow\ETL\Tests\Context\ScalarFunctionFixtures;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 
+use function array_is_list;
 use function Flow\ETL\DSL\concat;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\list_schema;
@@ -23,6 +24,11 @@ use function Flow\Types\DSL\type_string;
 
 final class ConcatTest extends FlowTestCase
 {
+    public function test_children_of_named_parts_are_a_list(): void
+    {
+        static::assertTrue(array_is_list((new Concat(...['p' => 'a', 'q' => lit('b')]))->children()));
+    }
+
     public function test_concat_arrays(): void
     {
         static::assertSame('["a"]["b","c"]', (new FunctionContext(flow_context()))->eval(
@@ -65,6 +71,22 @@ final class ConcatTest extends FlowTestCase
     public function test_concat_without_arguments_is_an_empty_string(): void
     {
         static::assertSame('', (new FunctionContext(flow_context()))->eval(concat(), [], schema()));
+    }
+
+    public function test_concat_without_arguments_gives_one_empty_string_per_row(): void
+    {
+        $context = new FunctionContext(flow_context());
+
+        static::assertSame([], $context->column(concat(), [], schema())->values());
+        static::assertSame(
+            ['', ''],
+            $context->column(concat(), [['a' => 'x'], ['a' => 'y']], schema(str_schema('a')))->values(),
+        );
+    }
+
+    public function test_string_parts_are_literals(): void
+    {
+        static::assertSame('ab', (new FunctionContext(flow_context()))->eval(concat('a', lit('b')), [], schema()));
     }
 
     public function test_describe_round_trips(): void

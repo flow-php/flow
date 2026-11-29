@@ -62,6 +62,7 @@ use SensitiveParameter;
 use function array_column;
 use function array_merge;
 use function Flow\ETL\DSL\add_row_index;
+use function Flow\ETL\DSL\analyze;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\average;
 use function Flow\ETL\DSL\bool_schema;
@@ -1523,6 +1524,75 @@ final class DataFrameTest extends FlowTestCase
         static::assertSame(3, $batches[0]->count());
     }
 
+    public function test_cache_accepts_a_batch_size_of_one(): void
+    {
+        static::assertCount(
+            2,
+            df()
+                ->read(from_array([['id' => 1], ['id' => 2]]))
+                ->cache(cacheBatchSize: 1)
+                ->fetch(),
+        );
+    }
+
+    public function test_display_shows_twenty_rows_by_default(): void
+    {
+        $output = df()->read(from_array(array_map(static fn(int $a): array => ['a' => $a], range(1, 25))))->display();
+
+        static::assertStringContainsString('| 20 |', $output);
+        static::assertStringNotContainsString('| 21 |', $output);
+    }
+
+    public function test_display_truncates_values_at_twenty_characters_by_default(): void
+    {
+        $output = df()->read(from_array([['s' => 'abcdefghijklmnopqrstuvwxy']]))->display();
+
+        static::assertStringContainsString('abcdefghijklmnopqrst', $output);
+        static::assertStringNotContainsString('abcdefghijklmnopqrstu', $output);
+    }
+
+    public function test_display_shows_every_batch(): void
+    {
+        $output = df()
+            ->read(from_array([['a' => 1], ['a' => 2]]))
+            ->batchSize(1)
+            ->display();
+
+        static::assertStringContainsString('| 1 |', $output);
+        static::assertStringContainsString('| 2 |', $output);
+    }
+
+    public function test_print_rows_prints_twenty_rows_by_default(): void
+    {
+        $this->expectOutputRegex('/^(?![\s\S]*\| 21 \|)[\s\S]*\| 20 \|/');
+
+        df()->read(from_array(array_map(static fn(int $a): array => ['a' => $a], range(1, 25))))->printRows();
+    }
+
+    public function test_print_rows_truncates_values_at_twenty_characters_by_default(): void
+    {
+        $this->expectOutputRegex('/^(?![\s\S]*abcdefghijklmnopqrstu)[\s\S]*abcdefghijklmnopqrst/');
+
+        df()->read(from_array([['s' => 'abcdefghijklmnopqrstuvwxy']]))->printRows();
+    }
+
+    public function test_run_returns_no_report_by_default(): void
+    {
+        static::assertNull(df()->read(from_array([['id' => 1]]))->run());
+    }
+
+    public function test_run_with_analyze_counts_the_rows(): void
+    {
+        static::assertSame(
+            3,
+            df()
+                ->read(from_array([['id' => 1], ['id' => 2], ['id' => 3]]))
+                ->run(true)
+                ->statistics()
+                ->totalRows(),
+        );
+    }
+
     public function test_cache_refuses_a_batch_size_below_one(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -1845,5 +1915,17 @@ final class DataFrameTest extends FlowTestCase
 
         static::assertCount(2, $even->join($all, join_on(['id' => 'id'], 'r_'))->fetch());
         static::assertCount(2, $even->join($all, join_on(['id' => 'id'], 'r_'))->fetch());
+    }
+
+    public function test_a_run_with_schema_analysis_reports_the_schema(): void
+    {
+        static::assertSame(
+            ['id'],
+            df()
+                ->read(from_array([['id' => 1], ['id' => 2]]))
+                ->run(analyze()->withSchema())
+                ->schema()
+                ?->names(),
+        );
     }
 }

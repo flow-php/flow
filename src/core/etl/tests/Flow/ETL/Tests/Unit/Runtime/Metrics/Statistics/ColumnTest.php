@@ -130,6 +130,27 @@ final class ColumnTest extends FlowTestCase
         static::assertEquals(new DateTimeImmutable('2024-01-01 00:00:01'), $statistics->min());
     }
 
+    public function test_statistics_keep_their_bounds_across_batches(): void
+    {
+        $strings = str_schema('s', true);
+        $lists = list_schema('l', type_list(type_integer()));
+        $dates = datetime_schema('d');
+        $text = new Column($strings, ColumnMother::of($strings, ['abcd', null]));
+        $text->add($strings, ColumnMother::of($strings, ['ż', null]));
+        $elements = new Column($lists, ColumnMother::of($lists, [[1, 2, 3]]));
+        $elements->add($lists, ColumnMother::of($lists, [[1]]));
+        $instants = new Column($dates, ColumnMother::of($dates, [new DateTimeImmutable('2024-02-01 00:00:00 UTC')]));
+        $instants->add($dates, ColumnMother::of($dates, [new DateTimeImmutable('2024-01-01 00:00:00 UTC')]));
+
+        static::assertEquals([2, 4, 1, 3, new DateTimeImmutable('2024-02-01 00:00:00 UTC')], [
+            $text->nullCount(),
+            $text->maxLength(),
+            $text->minLength(),
+            $elements->maxElementsCount(),
+            $instants->max(),
+        ]);
+    }
+
     public function test_a_column_of_many_values_with_nulls(): void
     {
         $definition = str_schema('s', true);

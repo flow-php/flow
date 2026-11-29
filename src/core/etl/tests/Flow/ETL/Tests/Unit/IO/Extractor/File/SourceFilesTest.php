@@ -12,6 +12,7 @@ use Flow\ETL\Tests\Context\MemoryFiles;
 use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Cardinality;
+use Flow\Filesystem\Path\Filter\KeepAll;
 use Flow\Filesystem\Tests\Double\RejectingFilter;
 
 use function array_map;
@@ -63,6 +64,22 @@ final class SourceFilesTest extends FlowTestCase
         );
         static::assertSame([], $files->of(new Criteria(pathFilter: new RejectingFilter())));
         static::assertSame([], $files->statuses(new Criteria(pathFilter: new RejectingFilter())));
+    }
+
+    public function test_a_path_filter_that_admits_every_file_keeps_every_file(): void
+    {
+        $files = new SourceFiles(MemoryFiles::with([
+            'memory://dir/a.csv' => 'id',
+            'memory://dir/b.csv' => 'id',
+        ]), path('memory://dir/*.csv'));
+
+        static::assertSame(
+            ['memory://dir/a.csv', 'memory://dir/b.csv'],
+            array_map(
+                static fn(SourceFile $source): string => $source->uri(),
+                $files->of(new Criteria(pathFilter: new KeepAll())),
+            ),
+        );
     }
 
     public function test_every_answer_reads_one_listing(): void

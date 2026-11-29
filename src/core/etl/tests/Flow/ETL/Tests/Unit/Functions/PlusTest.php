@@ -9,6 +9,7 @@ use Flow\ETL\Tests\Context\BackendsContext;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\Backend;
+use Flow\Types\Exception\InvalidTypeException;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -16,8 +17,10 @@ use function Flow\ETL\DSL\config_builder;
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
+use function Flow\Types\DSL\type_float;
 
 final class PlusTest extends FlowTestCase
 {
@@ -67,6 +70,7 @@ final class PlusTest extends FlowTestCase
     {
         yield 'integer overflow' => [['a' => PHP_INT_MAX, 'b' => 1], 'Plus function integer overflow (row 0)'];
         yield 'null operand' => [['a' => null, 'b' => 1], 'Plus function requires non-null values (row 0)'];
+        yield 'null right operand' => [['a' => 1, 'b' => null], 'Plus function requires non-null values (row 0)'];
     }
 
     /**
@@ -93,5 +97,18 @@ final class PlusTest extends FlowTestCase
         } catch (EvaluationException $e) {
             static::assertSame($message, $e->getMessage());
         }
+    }
+
+    public function test_a_non_numeric_right_operand_refuses_to_declare(): void
+    {
+        $this->expectException(InvalidTypeException::class);
+        $this->expectExceptionMessage('Cannot combine types "integer", "string"');
+
+        lit(1)->plus(lit('a'))->returns();
+    }
+
+    public function test_an_integer_plus_a_float_declares_float(): void
+    {
+        static::assertEquals(type_float(), lit(1)->plus(lit(1.5))->returns());
     }
 }

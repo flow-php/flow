@@ -8,6 +8,7 @@ use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 
+use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
@@ -21,6 +22,24 @@ final class StringAfterLastTest extends FlowTestCase
             ref('str')->stringAfterLast(ref('needle')),
             ['str' => 'hello world', 'needle' => 'o'],
             schema(str_schema('str'), str_schema('needle')),
+        ));
+    }
+
+    public function test_the_needle_is_excluded_by_default(): void
+    {
+        static::assertSame('c', (new FunctionContext(flow_context()))->eval(
+            ref('str')->stringAfterLast('.'),
+            ['str' => 'a.b.c'],
+            schema(str_schema('str')),
+        ));
+    }
+
+    public function test_a_null_include_needle_excludes_the_needle(): void
+    {
+        static::assertSame('c', (new FunctionContext(flow_context()))->eval(
+            ref('str')->stringAfterLast('.', ref('include')),
+            ['str' => 'a.b.c', 'include' => null],
+            schema(str_schema('str'), bool_schema('include', nullable: true)),
         ));
     }
 

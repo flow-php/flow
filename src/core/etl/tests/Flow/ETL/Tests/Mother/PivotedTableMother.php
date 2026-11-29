@@ -12,6 +12,7 @@ use Flow\ETL\Operators\GroupBy\PivotedTable;
 use Flow\ETL\Operators\GroupBy\PivotShape;
 use Flow\ETL\Values\Schema;
 
+use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\pivot_values;
 use function Flow\ETL\DSL\ref;
@@ -42,6 +43,11 @@ final class PivotedTableMother
         );
 
         return new PivotedTable($groupBy, PivotShape::of($groupBy, $input));
+    }
+
+    public static function floatCountrySchema(): Schema
+    {
+        return schema(str_schema('product'), float_schema('country'), int_schema('amount'));
     }
 
     public static function schema(bool $nullableCountry = false): Schema

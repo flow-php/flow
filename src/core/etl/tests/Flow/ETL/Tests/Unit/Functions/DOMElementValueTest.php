@@ -8,10 +8,12 @@ use Dom\HTMLDocument;
 use Dom\HTMLElement;
 use DOMDocument;
 use DOMElement;
+use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 
+use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\html_element_schema;
 use function Flow\ETL\DSL\ref;
@@ -23,6 +25,27 @@ use const LIBXML_NOERROR;
 
 final class DOMElementValueTest extends FlowTestCase
 {
+    public function test_xml_getting_element_values_over_two_rows(): void
+    {
+        $xml = new DOMDocument();
+        $xml->loadXML('<root><a>x</a><b>y</b></root>');
+
+        static::assertInstanceOf(DOMElement::class, $xml->documentElement);
+
+        $rows = array_to_rows([
+            ['value' => $xml->documentElement->firstChild],
+            ['value' => $xml->documentElement->lastChild],
+        ], schema(xml_element_schema('value')));
+
+        static::assertSame(
+            ['x', 'y'],
+            (new ReferenceResolver())
+                ->resolve(ref('value')->domElementValue(), $rows->schema())
+                ->eval($rows, flow_context()->backend())
+                ->values(),
+        );
+    }
+
     #[RequiresPhp('>= 8.4.0')]
     public function test_html_getting_element_value_with_children(): void
     {

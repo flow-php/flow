@@ -23,6 +23,34 @@ final class SampledUnitsTest extends FlowTestCase
         );
     }
 
+    public function test_the_mean_row_size_sums_the_rows_and_bytes_of_every_sample(): void
+    {
+        static::assertEquals(
+            Cardinality::approximately(200),
+            (new SampledUnits([
+                new Sample(new SniffedColumns([], 10), 100, false),
+                new Sample(new SniffedColumns([], 30), 100, false),
+            ]))->estimatedRows(1, Cardinality::exact(1000)),
+        );
+    }
+
+    public function test_sampled_bytes_without_rows_are_unknown(): void
+    {
+        static::assertEquals(Cardinality::unknown(), (new SampledUnits([new Sample(
+            new SniffedColumns([], 0),
+            100,
+            false,
+        )]))->estimatedRows(1, Cardinality::exact(100)));
+    }
+
+    public function test_the_estimate_rounds_to_the_nearest_row(): void
+    {
+        $units = new SampledUnits([new Sample(new SniffedColumns([], 1), 3, false)]);
+
+        static::assertEquals(Cardinality::approximately(3), $units->estimatedRows(1, Cardinality::exact(10)));
+        static::assertEquals(Cardinality::approximately(2), $units->estimatedRows(1, Cardinality::exact(5)));
+    }
+
     public function test_every_listed_unit_read_whole_is_exact(): void
     {
         $units = new SampledUnits([

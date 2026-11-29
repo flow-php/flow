@@ -44,6 +44,16 @@ use function Flow\Types\DSL\type_structure;
 
 final class ExpandingProcessorTest extends FlowTestCase
 {
+    public function test_an_unbound_expansion_describes_a_null_input(): void
+    {
+        $data = (new ExpandingProcessor('tag', ref('tags')->expand(), RequiredColumns::all()))
+            ->describe()
+            ?->normalize()['data'] ?? [];
+
+        static::assertArrayHasKey('input', $data);
+        static::assertNull($data['input']);
+    }
+
     public function test_expand_results(): void
     {
         static::assertSame(

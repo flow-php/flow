@@ -13,6 +13,7 @@ use Flow\ETL\Functions\Join\Condition\Any;
 use Flow\ETL\Functions\Join\Condition\Equal;
 use Flow\ETL\Functions\Join\Condition\Identical;
 use Flow\ETL\Functions\Join\Expression;
+use Flow\ETL\Kernels\HashJoin\Joiner;
 use Flow\ETL\Kernels\HashJoin\JoinSide;
 use Flow\ETL\Tests\Context\BackendsContext;
 use Flow\ETL\Tests\Double\ProgressSpy;
@@ -278,6 +279,37 @@ final class JoinerTest extends FlowTestCase
                 ],
             ],
             $joined,
+        );
+    }
+
+    public function test_unmatched_build_rows_are_flushed_in_batches_of_a_thousand_by_default(): void
+    {
+        $expression = join_on(['id' => 'user_id']);
+        $batches = static function (Rows $rows): Generator {
+            yield $rows;
+        };
+
+        static::assertSame(
+            [1000, 1],
+            array_map(
+                static fn(Rows $batch): int => $batch->count(),
+                iterator_to_array(
+                    (new Joiner(
+                        JoinType::right,
+                        $expression->schema(JoinType::right),
+                        $expression->keys(),
+                        $expression,
+                        new AdaptiveBackend(),
+                    ))->join(
+                        JoinSide::of($batches(array_to_rows([['id' => 0]], schema(int_schema('id'))))),
+                        JoinSide::of($batches(array_to_rows(
+                            array_map(static fn(int $id): array => ['user_id' => $id], range(1, 1001)),
+                            schema(int_schema('user_id')),
+                        ))),
+                    ),
+                    false,
+                ),
+            ),
         );
     }
 

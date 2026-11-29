@@ -17,6 +17,16 @@ use function Flow\ETL\DSL\str_schema;
 
 final class EvolvingValidatorTest extends FlowTestCase
 {
+    public function test_a_null_column_does_not_end_the_check_of_the_columns_after_it(): void
+    {
+        static::assertSame(
+            ['b'],
+            array_map(static fn(MismatchedDefinition $mismatch): string => $mismatch
+                ->expected()
+                ->name(), schema_validate(expected: schema(int_schema('a', true), int_schema('b')), given: schema(null_schema('a'), str_schema('b')), validator: schema_evolving_validator())->mismatchedDefinitions()),
+        );
+    }
+
     public function test_adding_a_new_non_nullable_column_is_invalid(): void
     {
         static::assertFalse(

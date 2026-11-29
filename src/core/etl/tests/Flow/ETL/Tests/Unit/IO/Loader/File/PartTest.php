@@ -8,8 +8,10 @@ use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\IO\Loader\File\Part;
 use Flow\ETL\IO\Loader\Partitioning;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\Filesystem\Path;
 use PHPUnit\Framework\Attributes\TestWith;
 
+use function array_map;
 use function Flow\Filesystem\DSL\path;
 use function max;
 
@@ -19,6 +21,8 @@ final class PartTest extends FlowTestCase
     #[TestWith([3, 160, false, '00003'])]
     #[TestWith([12345, 200000, false, '012345'])]
     #[TestWith([3, 160, true, '00003-1a2b3c4d5e6f7a8b'])]
+    #[TestWith([3, 1000000, false, '000003'])]
+    #[TestWith([3, 100001, false, '000003'])]
     public function test_name(int $index, int $splits, bool $append, string $expected): void
     {
         static::assertSame($expected, (new Part(max(0, $index), max(1, $splits), '1a2b3c4d5e6f7a8b', $append))->name());
@@ -33,6 +37,18 @@ final class PartTest extends FlowTestCase
             $part->normalize(),
         );
         static::assertEquals($part, Part::fromArray($part->normalize()));
+    }
+
+    public function test_a_rebuilt_part_clamps_index_and_splits_to_their_lowest_values(): void
+    {
+        static::assertEquals(
+            new Part(0, 1, '1a2b3c4d5e6f7a8b', false),
+            Part::fromArray(['index' => -1, 'splits' => 0, 'run' => '1a2b3c4d5e6f7a8b', 'append' => false]),
+        );
+        static::assertEquals(
+            new Part(0, 1, '1a2b3c4d5e6f7a8b', false),
+            Part::fromArray(['index' => 0, 'splits' => 1, 'run' => '1a2b3c4d5e6f7a8b', 'append' => false]),
+        );
     }
 
     public function test_fill_replaces_the_placeholder_in_the_basename(): void
@@ -75,6 +91,22 @@ final class PartTest extends FlowTestCase
         static::assertSame(
             'file:///out/*/**/part-*.csv',
             Part::glob(path('file:///out/{dept}/part-{part}.csv'), true)->uri(),
+        );
+    }
+
+    public function test_a_serial_run_id_is_run_length_hex_characters(): void
+    {
+        static::assertMatchesRegularExpression('/^[0-9a-f]{16}$/', Part::serialRun());
+    }
+
+    public function test_stale_parts_of_a_partitioned_file_are_globbed_in_its_partition_directory_only(): void
+    {
+        static::assertSame(
+            ['memory://out/year=2024/*.csv'],
+            array_map(
+                static fn(Path $glob): string => $glob->uri(),
+                Part::stale(path('memory://out/year=2024/00000.csv'), path('memory://out/{part}.csv')),
+            ),
         );
     }
 

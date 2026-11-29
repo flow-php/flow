@@ -110,6 +110,31 @@ final class FloeStreamWriterTest extends TestCase
         );
     }
 
+    public function test_a_section_counts_the_rows_of_every_batch_and_the_byte_size_excludes_the_header(): void
+    {
+        $filesystem = memory_filesystem();
+        $path = path('memory://counted.floe');
+
+        $writer = FloeStreamWriter::create(
+            $filesystem->writeTo($path),
+            schema(int_schema('id')),
+            new AdaptiveBackend(),
+        );
+        $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
+        $writer->write(array_to_rows([['id' => 2], ['id' => 3]], schema(int_schema('id'))));
+        $writer->close();
+
+        $footer = FloeStreamReaderContext::footer($filesystem, $path);
+
+        static::assertSame(3, $footer->sections[0]->rowCount);
+        static::assertSame(
+            ($filesystem->status($path)->size ?? 0) - Format::HEADER_LENGTH - Format::FRAME_HEADER_LENGTH
+                - strlen($footer->toJson())
+            - Format::TRAILER_LENGTH,
+            $footer->statistics->byteSize,
+        );
+    }
+
     public function test_create_with_non_noop_codec_throws(): void
     {
         $this->expectException(FloeException::class);

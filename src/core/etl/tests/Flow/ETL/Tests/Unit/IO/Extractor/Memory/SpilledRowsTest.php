@@ -18,6 +18,7 @@ use Flow\Filesystem\Testing\FilesystemOperation;
 use Generator;
 
 use function array_filter;
+use function array_slice;
 use function count;
 use function Flow\Filesystem\DSL\intercepted_filesystem;
 use function Flow\Filesystem\DSL\memory_filesystem;
@@ -125,6 +126,28 @@ final class SpilledRowsTest extends FlowTestCase
         static::assertNull($filesystem->status($path));
     }
 
+    public function test_destroying_a_fresh_sampler_removes_nothing(): void
+    {
+        $filesystem = new RecordingFilesystem(memory_filesystem());
+        $spill = new SpilledRows([['id' => 1]], $filesystem, path('memory://tmp'));
+
+        unset($spill);
+
+        static::assertNotContains('rm', $filesystem->calls);
+    }
+
+    public function test_a_replay_abandoned_midway_can_be_replayed_again(): void
+    {
+        $spill = new SpilledRows([['id' => 1], ['id' => 2]], memory_filesystem(), path('memory://tmp'));
+        $spill->sniff(0, null, new VoidProgress());
+
+        foreach ($spill->rows() as $_row) {
+            break;
+        }
+
+        static::assertSame([['id' => 1], ['id' => 2]], iterator_to_array($spill->rows(), false));
+    }
+
     public function test_destruct_swallows_a_filesystem_that_throws(): void
     {
         $this->expectNotToPerformAssertions();
@@ -185,6 +208,37 @@ final class SpilledRowsTest extends FlowTestCase
             ['writeTo', 'pull', 'append', 'pull', 'append', 'pull', 'append', 'close'],
             $filesystem->calls,
         );
+    }
+
+    public function test_a_buffer_filled_exactly_by_one_row_is_written_at_once(): void
+    {
+        $filesystem = new RecordingFilesystem(memory_filesystem());
+
+        /** @var callable(): Generator<int, array<string, mixed>> $source */
+        $source = static function () use ($filesystem): Generator {
+            foreach ([['id' => 1], ['id' => 2]] as $row) {
+                $filesystem->record('pull');
+
+                yield $row;
+            }
+        };
+        $spill = new SpilledRows($source(), $filesystem, path('memory://tmp'), bufferSize: 29);
+
+        $spill->sniff(0, null, new VoidProgress());
+
+        static::assertSame(['writeTo', 'pull', 'append', 'pull', 'append', 'close'], $filesystem->calls);
+    }
+
+    public function test_a_replay_closes_the_file_it_read(): void
+    {
+        $filesystem = new RecordingFilesystem(memory_filesystem());
+        $spill = new SpilledRows([['id' => 1]], $filesystem, path('memory://tmp'));
+        $spill->sniff(0, null, new VoidProgress());
+        $spilled = count($filesystem->calls);
+
+        iterator_to_array($spill->rows(), false);
+
+        static::assertSame(['readFrom', 'closeSource'], array_slice($filesystem->calls, $spilled));
     }
 
     public function test_rows_on_a_fresh_sampler_streams_the_source_once_and_writes_nothing(): void

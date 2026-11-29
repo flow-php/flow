@@ -546,7 +546,7 @@ jobs:
         php-version:
           - "8.3"
         operating-system:
-          - "ubuntu-24.04"
+          - "blacksmith-8vcpu-ubuntu-2404"
 
     steps:
       - name: "Checkout"
@@ -560,7 +560,7 @@ jobs:
         with:
           php-version: "${{ matrix.php-version }}"
           coverage: "pcov"
-          extensions: ':psr, apcu, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, :redis'
+          extensions: 'none, apcu, bcmath, ctype, curl, dom, filter, iconv, mbstring, openssl, pcntl, pgsql, phar, posix, simplexml, sodium, tokenizer, xml, xmlreader, xmlwriter, zip, zlib'
           ini-values: 'memory_limit=-1, apc.enable_cli=1'
           tools: 'composer:v2'
 
@@ -583,7 +583,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: "var/infection/cache"
-          key: "php-${{ matrix.php-version }}-infection-cache-${{ hashFiles('infection.json', 'mago.toml', 'tools/infection/phpunit.xml', 'composer.lock', 'tools/infection/composer.lock', 'tools/phpunit/composer.lock', 'tools/mago/composer.lock') }}"
+          key: "php-${{ matrix.php-version }}-infection-cache-${{ hashFiles('infection.json', 'tools/infection/phpunit.xml', 'composer.lock', 'tools/infection/composer.lock', 'tools/phpunit/composer.lock') }}"
           restore-keys: |
             php-${{ matrix.php-version }}-infection-cache-
 
@@ -593,7 +593,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            just test-mutation --git-diff-filter=AM --git-diff-base="origin/$BASE_REF" --ignore-msi-with-no-mutations --logger-github=false --log-verbosity=none
+            just test-mutation --git-diff-lines --git-diff-base="origin/$BASE_REF" --ignore-msi-with-no-mutations --logger-github=false --log-verbosity=none
           else
             just test-mutation --logger-github=false --log-verbosity=none
           fi

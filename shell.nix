@@ -14,7 +14,7 @@
     with-rust ? false,
     with-terraform ? false,
     with-wasm ? false,
-    with-grpc ? true,
+    with-grpc ? false,
     with-protobuf ? true,
     with-protoc ? false
 }:

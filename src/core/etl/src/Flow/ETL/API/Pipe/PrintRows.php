@@ -11,8 +11,8 @@ use Flow\ETL\IO\Formatter\AsciiTableFormatter;
 final readonly class PrintRows
 {
     public function __construct(
-        private ?int $limit = 20,
-        private int|bool $truncate = 20,
+        private ?int $limit,
+        private int|bool $truncate,
         private Formatter $formatter = new AsciiTableFormatter(),
     ) {}
 

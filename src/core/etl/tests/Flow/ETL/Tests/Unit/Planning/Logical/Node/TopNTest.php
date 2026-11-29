@@ -16,6 +16,11 @@ use function Flow\ETL\DSL\ref;
 
 final class TopNTest extends FlowTestCase
 {
+    public function test_a_limit_of_one_is_allowed(): void
+    {
+        static::assertSame(1, (new TopN(NodeMother::read(), [ref('id')->asc()], 1))->limit);
+    }
+
     public function test_children_is_the_input(): void
     {
         $input = NodeMother::read();

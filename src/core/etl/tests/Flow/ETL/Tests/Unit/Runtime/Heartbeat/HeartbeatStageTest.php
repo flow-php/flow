@@ -79,6 +79,26 @@ final class HeartbeatStageTest extends FlowTestCase
         ]);
     }
 
+    public function test_a_report_that_changes_only_its_peak_memory_still_counts(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $stage = new HeartbeatStage(
+            StageName::parallel,
+            ProgressUnit::rows,
+            null,
+            null,
+            $context->throttle(new ScheduledHeartbeat($recording, 1)),
+            0,
+        );
+
+        $stage->reported(500, [], 1000, 1000, false);
+        $context->seconds(1);
+        $stage->reported(500, [], 1000, 9_000_000_000, false);
+
+        static::assertSame(9_000_000_000, $recording->pulses()[0]->peakMemoryBytes);
+    }
+
     public function test_a_report_replaces_its_own_previous_report(): void
     {
         $context = new HeartbeatContext();
@@ -136,6 +156,19 @@ final class HeartbeatStageTest extends FlowTestCase
         } catch (RuntimeException $e) {
             static::assertSame($failure, $e);
         }
+    }
+
+    public function test_an_unchanged_ended_report_is_no_progress(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 5));
+        $context->seconds(5);
+
+        (new HeartbeatStage(StageName::parallel, ProgressUnit::rows, null, null, $throttle, 0))->ended(0, [], 0, 0);
+        $throttle->stage(StageName::sort)->advanced(0);
+
+        static::assertSame(5.0, $recording->pulses()[0]->idleSeconds);
     }
 
     public function test_ended_totals_show_up_in_the_next_pulse(): void

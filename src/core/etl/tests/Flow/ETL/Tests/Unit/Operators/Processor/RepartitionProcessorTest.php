@@ -38,7 +38,6 @@ use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\Types\DSL\type_array;
 use function iterator_to_array;
-use function memory_get_usage;
 use function mt_rand;
 use function mt_srand;
 use function sort;
@@ -129,16 +128,19 @@ final class RepartitionProcessorTest extends FlowTestCase
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
         $schema = schema(str_schema('k'), int_schema('v'));
+        $backend = new ReportedMemoryBackend(0);
 
         $groups = array_map(
             static fn(Rows $group): array => $group->reduceToArray('v'),
             iterator_to_array(
-                RepartitionProcessorMother::with(refs(ref('k')), $storage, Unit::fromBytes(1), $bucketsCount)->process(
-                    (static function () use ($schema): Generator {
+                RepartitionProcessorMother::with(refs(ref('k')), $storage, Unit::fromGb(1), $bucketsCount)->process(
+                    (static function () use ($schema, $backend): Generator {
                         yield array_to_rows([['k' => 'a', 'v' => 1], ['k' => 'b', 'v' => 2]], $schema);
+                        $backend->reported = Unit::fromGb(2)->inBytes();
+
                         yield array_to_rows([['k' => 'a', 'v' => 3], ['k' => 'b', 'v' => 4]], $schema);
                     })(),
-                    flow_context()->backend(),
+                    $backend,
                 ),
                 false,
             ),
@@ -154,19 +156,22 @@ final class RepartitionProcessorTest extends FlowTestCase
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
         $schema = schema(str_schema('k'), int_schema('v'));
+        $backend = new ReportedMemoryBackend(0);
 
         iterator_to_array(
-            RepartitionProcessorMother::with(refs(ref('k')), $storage, Unit::fromBytes(1), 2)->process(
-                (static function () use ($schema): Generator {
+            RepartitionProcessorMother::with(refs(ref('k')), $storage, Unit::fromGb(1), 2)->process(
+                (static function () use ($schema, $backend): Generator {
                     yield array_to_rows([
                         ['k' => 'a', 'v' => 1],
                         ['k' => 'b', 'v' => 2],
                         ['k' => 'c', 'v' => 3],
                         ['k' => 'd', 'v' => 4],
                     ], $schema);
+                    $backend->reported = Unit::fromGb(2)->inBytes();
+
                     yield array_to_rows([['k' => 'e', 'v' => 5], ['k' => 'f', 'v' => 6]], $schema);
                 })(),
-                flow_context()->backend(),
+                $backend,
             ),
             false,
         );
@@ -317,7 +322,7 @@ final class RepartitionProcessorTest extends FlowTestCase
             GroupedRows::batchesAsSet(RepartitionProcessorMother::with(
                 refs(ref('k')),
                 $storage,
-                Unit::fromBytes(memory_get_usage(false) + 500_000_000),
+                Unit::fromGb(1),
             )->process($input, flow_context(config_builder()->backend($backend)->build())->backend())),
         );
 
@@ -467,23 +472,28 @@ final class RepartitionProcessorTest extends FlowTestCase
     public function test_a_repartition_past_its_memory_limit_is_done_once(): void
     {
         $progress = new ProgressSpy();
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $backend = new ReportedMemoryBackend(0);
 
         iterator_to_array(
             RepartitionProcessorMother::with(
                 refs(ref('id')),
-                new MemoryRowsStorage(),
-                Unit::fromBytes(1),
+                $storage,
+                Unit::fromGb(1),
                 progress: $progress->stage(StageName::repartition),
             )->process(
-                (static function (): Generator {
+                (static function () use ($backend): Generator {
                     yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
+                    $backend->reported = Unit::fromGb(2)->inBytes();
+
                     yield array_to_rows([['id' => 3]], schema(int_schema('id')));
                 })(),
-                flow_context()->backend(),
+                $backend,
             ),
             false,
         );
 
+        static::assertNotSame([], $storage->appendedRows());
         static::assertSame(1, $progress->doneCalls(StageName::repartition));
     }
 }

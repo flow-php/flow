@@ -31,6 +31,7 @@ use Flow\ETL\Tests\Mother\RowsMother;
 use Flow\ETL\Values\Join\JoinType;
 use Flow\ETL\Values\Memory\Unit;
 use Generator;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
 use function Flow\ETL\DSL\array_to_rows;
@@ -271,6 +272,62 @@ final class HashJoinTest extends FlowTestCase
         static::assertSame([], $storage->appendedRows(), 'neither side moves to the storage');
     }
 
+    public function test_a_join_with_only_its_right_side_bound_has_no_distribution(): void
+    {
+        static::assertNull(
+            HashJoinMother::resident(Expression::on(['id' => 'user_id']), JoinType::inner)
+                ->withRightSchema(schema(int_schema('user_id')))
+                ->distribution(),
+        );
+    }
+
+    /**
+     * @param list<int> $left
+     * @param list<int> $right
+     * @param list<int> $expected
+     */
+    #[TestWith([[2, 1], [1, 2, 3], [1, 2]])]
+    #[TestWith([[3, 1, 2], [2, 1], [1, 2]])]
+    public function test_a_spilled_bucket_pair_hashes_the_smaller_side_and_streams_the_other(
+        array $left,
+        array $right,
+        array $expected,
+    ): void {
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $join = HashJoinMother::with(
+            Expression::on(['id' => 'user_id']),
+            JoinType::inner,
+            $storage,
+            bucketsCount: 1,
+            batchSize: 1,
+        );
+        $backend = new ReportedMemoryBackend();
+        $joined = [];
+
+        foreach ($join->join(
+            (static function () use ($left) {
+                foreach ($left as $id) {
+                    yield array_to_rows([['id' => $id]], schema(int_schema('id')));
+                }
+            })(),
+            (static function () use ($right, $backend) {
+                $backend->reported = Unit::fromGb(2)->inBytes();
+
+                foreach ($right as $id) {
+                    yield array_to_rows([['user_id' => $id]], schema(int_schema('user_id')));
+                }
+            })(),
+            $backend,
+        ) as $batch) {
+            foreach ($batch->toArray() as $row) {
+                $joined[] = $row['id'];
+            }
+        }
+
+        static::assertSame($expected, $joined);
+        static::assertNotSame([], $storage->appendedRows());
+    }
+
     public function test_a_build_side_past_the_memory_limit_spills_what_it_read_and_the_rest(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
@@ -279,8 +336,9 @@ final class HashJoinTest extends FlowTestCase
             JoinType::inner,
             $storage,
             batchSize: 1,
-            memoryLimit: Unit::fromBytes(1),
+            memoryLimit: Unit::fromGb(1),
         );
+        $backend = new ReportedMemoryBackend();
         $generator = (static function () {
             yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
         })();
@@ -289,17 +347,19 @@ final class HashJoinTest extends FlowTestCase
 
         foreach ($join->join(
             $generator,
-            (static function () {
+            (static function () use ($backend) {
                 yield array_to_rows(
                     [['user_id' => 1, 'name' => 'Alice']],
                     schema(int_schema('user_id'), str_schema('name')),
                 );
+                $backend->reported = Unit::fromGb(2)->inBytes();
+
                 yield array_to_rows(
                     [['user_id' => 2, 'name' => 'Bob']],
                     schema(int_schema('user_id'), str_schema('name')),
                 );
             })(),
-            flow_context()->backend(),
+            $backend,
         ) as $batch) {
             foreach ($batch->toArray() as $row) {
                 $joined[] = $row;
@@ -1105,28 +1165,35 @@ final class HashJoinTest extends FlowTestCase
     public function test_a_spilling_join_ends_its_stage_once_after_its_last_bucket_pair(): void
     {
         $stage = new ProgressSpy(StageName::join);
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $backend = new ReportedMemoryBackend();
 
         iterator_to_array(
             HashJoinMother::with(
                 Expression::on(['id' => 'id']),
                 JoinType::inner,
-                new MemoryRowsStorage(),
+                $storage,
                 bucketsCount: 4,
-                memoryLimit: Unit::fromBytes(1),
+                batchSize: 1,
+                memoryLimit: Unit::fromGb(1),
                 progress: $stage,
             )->join(
                 (static function () {
                     yield RowsMother::sequentialIds(20);
                 })(),
-                (static function () {
-                    yield RowsMother::sequentialIds(20);
+                (static function () use ($backend) {
+                    yield RowsMother::ids(1, 10);
+                    $backend->reported = Unit::fromGb(2)->inBytes();
+
+                    yield RowsMother::ids(11, 20);
                 })(),
-                flow_context()->backend(),
+                $backend,
             ),
             false,
         );
 
         static::assertSame(1, $stage->doneCalls(StageName::join));
+        static::assertNotSame([], $storage->appendedRows());
     }
 
     public function test_an_undeclared_left_side_buckets_both_sides_in_the_type_they_compare_in(): void

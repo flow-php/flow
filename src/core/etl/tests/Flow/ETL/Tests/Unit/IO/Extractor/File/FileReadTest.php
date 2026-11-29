@@ -43,6 +43,22 @@ final class FileReadTest extends FlowTestCase
         ));
     }
 
+    public function test_a_rebuilt_batch_size_is_at_least_one_and_keeps_one(): void
+    {
+        $read = new FileRead(
+            new SourceFiles(new NativeLocalFilesystem(), path(__DIR__ . '/*.csv')),
+            FileColumnsContext::discovering(['year' => true]),
+            schema(int_schema('id')),
+            1,
+        );
+        $description = Description::compose(Described::class, $read->normalize());
+
+        static::assertNotNull($description);
+        $data = type_array()->assert(Json::decode(Json::encode($description->normalize()))['data'] ?? null);
+        static::assertEquals($read, FileRead::fromArray($data, new Rebuild()));
+        static::assertEquals($read, FileRead::fromArray(['batch_size' => 0] + $data, new Rebuild()));
+    }
+
     public function test_a_read_skips_the_offset_of_its_criteria(): void
     {
         $rows = (new FileRead(

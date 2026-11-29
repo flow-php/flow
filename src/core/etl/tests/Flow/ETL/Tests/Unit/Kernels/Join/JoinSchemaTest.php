@@ -17,6 +17,20 @@ use function Flow\ETL\DSL\str_schema;
 
 final class JoinSchemaTest extends FlowTestCase
 {
+    public function test_the_merger_reads_numeric_column_names_of_both_sides(): void
+    {
+        $left = schema(int_schema('2024'));
+        $right = schema(int_schema('2025'));
+
+        static::assertSame(
+            [['2024' => 1, '2025' => 2]],
+            (new JoinSchema(type: JoinType::inner))
+                ->merger($left, $right)
+                ->merge(array_to_rows([['2024' => 1]], $left), array_to_rows([['2025' => 2]], $right))
+                ->toArray(),
+        );
+    }
+
     public function test_cross_is_the_inner_arm(): void
     {
         $left = schema(int_schema('id'), str_schema('country'));

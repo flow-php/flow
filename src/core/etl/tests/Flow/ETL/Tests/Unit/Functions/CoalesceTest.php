@@ -14,18 +14,28 @@ use Flow\ETL\Tests\Context\ScalarFunctionFixtures;
 use Flow\ETL\Tests\Double\FailingOnValuesFunction;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
+use Flow\Types\Exception\InvalidTypeException;
 
+use function array_is_list;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\coalesce;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\list_schema;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
+use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_string;
 
 final class CoalesceTest extends FlowTestCase
 {
+    public function test_children_of_named_values_are_a_list(): void
+    {
+        static::assertTrue(array_is_list((new Coalesce(...['a' => lit(1), 'b' => lit(2)]))->children()));
+    }
+
     public function test_a_non_nullable_branch_makes_the_result_not_nullable(): void
     {
         /** @var ScalarFunction $resolved */
@@ -97,6 +107,35 @@ final class CoalesceTest extends FlowTestCase
                 ->eval($rows, flow_context()->backend())
                 ->values(),
         );
+    }
+
+    public function test_a_null_row_keeps_later_rows_of_the_first_argument(): void
+    {
+        $rows = array_to_rows(
+            [['a' => null, 'b' => 5], ['a' => 1, 'b' => 9]],
+            schema(int_schema('a', nullable: true), int_schema('b')),
+        );
+
+        static::assertSame(
+            [5, 1],
+            (new ReferenceResolver())
+                ->resolve(coalesce(ref('a'), ref('b')), $rows->schema())
+                ->eval($rows, flow_context()->backend())
+                ->values(),
+        );
+    }
+
+    public function test_branches_without_a_common_type_refuse_to_declare(): void
+    {
+        $this->expectException(InvalidTypeException::class);
+        $this->expectExceptionMessage('Cannot combine types "integer", "list<string>" - an explicit cast is required.');
+
+        (new ReferenceResolver())
+            ->resolve(
+                coalesce(ref('integer'), ref('list')),
+                schema(int_schema('integer'), list_schema('list', type_list(type_string()))),
+            )
+            ->returns();
     }
 
     public function test_describe_round_trips(): void

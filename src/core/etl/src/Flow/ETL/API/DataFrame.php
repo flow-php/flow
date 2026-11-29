@@ -56,7 +56,6 @@ use NoDiscard;
 use Throwable;
 
 use function array_map;
-use function array_unique;
 use function array_unshift;
 use function array_values;
 use function count;
@@ -461,7 +460,7 @@ final readonly class DataFrame
         return new GroupedDataFrame(
             $this,
             new self($this->root, new Writes(), $this->context),
-            References::init(...array_unique(is_array($columns) ? $columns : [$columns])),
+            References::init(...is_array($columns) ? $columns : [$columns]),
             $algorithm,
         );
     }

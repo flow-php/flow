@@ -181,6 +181,28 @@ final class ComparableValuesTest extends TestCase
         );
     }
 
+    public function test_orderings_of_two_columns_of_one_type_read_their_physicals(): void
+    {
+        $first = ColumnMother::of(uuid_schema('a'), ['00000000-0000-4000-8000-000000000001']);
+        $second = ColumnMother::of(uuid_schema('b'), ['00000000-0000-4000-8000-000000000002']);
+
+        static::assertSame(
+            [$first->physicals(), $second->physicals()],
+            (new ComparableValues())->orderings($first, $second),
+        );
+    }
+
+    public function test_orderings_of_two_columns_of_different_types_read_their_values(): void
+    {
+        $first = ColumnMother::of(json_schema('a'), ['{"a":1}']);
+        $second = ColumnMother::of(uuid_schema('b'), ['00000000-0000-4000-8000-000000000001']);
+
+        static::assertEquals(
+            [$first->values(), $second->values()],
+            (new ComparableValues())->orderings($first, $second),
+        );
+    }
+
     public function test_infinities_summing_to_nan_stay_infinities(): void
     {
         static::assertSame(

@@ -34,6 +34,14 @@ final class SniffedColumnsTest extends FlowTestCase
         new SniffedColumns([], -1);
     }
 
+    public function test_rebuilt_rows_are_clamped_to_zero_and_keep_zero(): void
+    {
+        $folded = ColumnTypesMother::fromStrings(['id'])->folded();
+
+        static::assertSame(0, SniffedColumns::fromArray($folded->normalize())->rows);
+        static::assertSame(0, SniffedColumns::fromArray(['rows' => -1] + $folded->normalize())->rows);
+    }
+
     public function test_normalize_round_trips_a_numeric_column_name(): void
     {
         $columns = ColumnTypesMother::fromStrings();

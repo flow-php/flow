@@ -141,6 +141,21 @@ final class OnEachTest extends FlowTestCase
         );
     }
 
+    public function test_on_each_preserves_keys_by_default(): void
+    {
+        static::assertSame(
+            ['a' => '1', 'b' => '2'],
+            (new FunctionContext(flow_context()))->eval(
+                (new ReferenceResolver())->resolve(
+                    new OnEach(ref('array'), ref('element')->cast(type_string())),
+                    schema(map_schema('array', type_map(type_string(), type_integer()))),
+                ),
+                ['array' => ['a' => 1, 'b' => 2]],
+                schema(map_schema('array', type_map(type_string(), type_integer()))),
+            ),
+        );
+    }
+
     public function test_executing_function_on_each_value_without_preserving_keys(): void
     {
         static::assertSame(

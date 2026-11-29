@@ -30,6 +30,14 @@ final class DateTimePhysicalTest extends TestCase
         static::assertEquals([$value, null], $physical->fromPhysicalAll([$microseconds, null]));
     }
 
+    public function test_reads_every_physical_after_a_null(): void
+    {
+        static::assertEquals(
+            [null, new DateTimeImmutable('@0')],
+            (new DateTimePhysical(new DateTimeZone('UTC')))->fromPhysicalAll([null, 0]),
+        );
+    }
+
     public function test_reads_back_in_the_zone(): void
     {
         $physical = new DateTimePhysical(new DateTimeZone('Asia/Tokyo'));

@@ -8,6 +8,7 @@ use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 
+use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
@@ -15,6 +16,15 @@ use function Flow\ETL\DSL\str_schema;
 
 final class StringBeforeTest extends FlowTestCase
 {
+    public function test_string_before_with_null_include_needle_excludes_the_needle(): void
+    {
+        static::assertSame('a', (new FunctionContext(flow_context()))->eval(
+            ref('str')->stringBefore('.', ref('include_needle')),
+            ['str' => 'a.b', 'include_needle' => null],
+            schema(str_schema('str'), bool_schema('include_needle', nullable: true)),
+        ));
+    }
+
     public function test_string_before(): void
     {
         static::assertSame('hello ', (new FunctionContext(flow_context()))->eval(

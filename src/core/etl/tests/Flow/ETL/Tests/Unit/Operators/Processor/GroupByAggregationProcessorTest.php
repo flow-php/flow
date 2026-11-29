@@ -67,7 +67,6 @@ use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_string;
 use function iterator_to_array;
-use function memory_get_usage;
 use function mt_rand;
 use function mt_srand;
 use function range;
@@ -217,8 +216,8 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
         static::assertSame(3, $chunked->builders());
     }
 
-    #[TestWith([6_000_000, true])]
-    #[TestWith([4_000_000, false])]
+    #[TestWith([6_000_000_000, true])]
+    #[TestWith([4_000_000_000, false])]
     public function test_a_group_by_spills_when_twice_its_growth_passes_the_limit(int $growth, bool $spills): void
     {
         $schema = schema(str_schema('category'), int_schema('amount'));
@@ -227,7 +226,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
         $backend = new ReportedMemoryBackend(0);
         $output = (new GroupByAggregationProcessor(
             new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
-            new BucketingConfig($storage, 4, 1, Unit::fromBytes(10_000_000)),
+            new BucketingConfig($storage, 4, 1, Unit::fromGb(10)),
             new FixedRandomValueGenerator('run'),
         ))->process(
             (static function () use ($backend, $schema, $growth): Generator {
@@ -266,7 +265,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
             GroupedRows::sums(GroupByAggregationProcessorMother::with(
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
                 $storage,
-                Unit::fromBytes(1),
+                Unit::fromGb(1),
                 batchSize: 1,
             )->process(
                 (static function () use ($backend): Generator {
@@ -340,12 +339,10 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
                 'k',
             )),
             serialize(GroupedRows::byKey(
-                GroupByAggregationProcessorMother::with(
-                    $groupBy,
-                    $storage,
-                    Unit::fromBytes(memory_get_usage(false) + 500_000_000),
-                    batchSize: 1,
-                )->process($input, flow_context(config_builder()->backend($backend)->build())->backend()),
+                GroupByAggregationProcessorMother::with($groupBy, $storage, Unit::fromGb(1), batchSize: 1)->process(
+                    $input,
+                    flow_context(config_builder()->backend($backend)->build())->backend(),
+                ),
                 'k',
             )),
         );
@@ -378,7 +375,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
                         new Aggregators(first(ref('v')), last(ref('v')), collect(ref('v')), sum(ref('v'))),
                     ),
                     $storage,
-                    Unit::fromBytes(memory_get_usage(false) + 500_000_000),
+                    Unit::fromGb(1),
                     batchSize: 1,
                 )->process($input, flow_context(config_builder()->backend($backend)->build())->backend()),
                 'k',
@@ -571,11 +568,12 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
             yield array_to_rows([['k' => new DateTimeImmutable('2026-01-02'), 'v' => 4]], $schema);
         })();
         $output = [];
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
 
         foreach (GroupByAggregationProcessorMother::with(
             new GroupBy(refs(ref('k')), new Aggregators(sum(ref('v')))),
-            new SpyRowsStorage(new MemoryRowsStorage()),
-            Unit::fromBytes(memory_get_usage(false) + 500_000_000),
+            $storage,
+            Unit::fromGb(1),
             batchSize: 1,
         )->process($input, flow_context(config_builder()->backend($backend)->build())->backend()) as $batch) {
             $output = array_merge($output, $batch->toArray());
@@ -588,6 +586,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
             ],
             $output,
         );
+        static::assertNotSame([], $storage->appendedRows());
     }
 
     public function test_groups_across_multiple_batches(): void
@@ -664,7 +663,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
                         ->groupBy(
                             hash_group_by()
                                 ->storage(new MemoryRowsStorage())
-                                ->memoryLimit(Unit::fromBytes(1))
+                                ->memoryLimit(Unit::fromGb(1))
                                 ->bucketsCount(4),
                         )
                         ->build(),
@@ -708,7 +707,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
                 flow_context(
                     config_builder()
-                        ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromBytes(1))->batchSize(1))
+                        ->groupBy(hash_group_by()->storage($storage)->memoryLimit(Unit::fromGb(1))->batchSize(1))
                         ->build(),
                 ),
             )->process(
@@ -805,12 +804,13 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     {
         $progress = new ProgressSpy();
         $backend = new ReportedMemoryBackend();
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
 
         iterator_to_array(
             GroupByAggregationProcessorMother::with(
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
-                new MemoryRowsStorage(),
-                Unit::fromBytes(1),
+                $storage,
+                Unit::fromGb(1),
                 batchSize: 1,
                 progress: $progress->stage(StageName::group_by),
             )->process(
@@ -831,6 +831,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
             $progress->countIn(StageName::group_by, ProgressUnit::rows),
             $progress->countIn(StageName::group_by, ProgressUnit::groups),
         ]);
+        static::assertNotSame([], $storage->appendedRows());
     }
 
     public function test_counts_the_rows_it_takes_then_the_groups_it_emits(): void
@@ -953,19 +954,31 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     public function test_a_group_by_past_its_memory_limit_is_done_once(): void
     {
         $progress = new ProgressSpy();
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $backend = new ReportedMemoryBackend(0);
 
         iterator_to_array(
             GroupByAggregationProcessorMother::with(
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
-                new MemoryRowsStorage(),
-                Unit::fromBytes(1),
+                $storage,
+                Unit::fromGb(1),
                 batchSize: 1,
                 progress: $progress->stage(StageName::group_by),
-            )->process(GroupedRows::categories(), flow_context()->backend()),
+            )->process(
+                (static function () use ($backend): Generator {
+                    foreach (GroupedRows::categories() as $batch) {
+                        yield $batch;
+
+                        $backend->reported = Unit::fromGb(2)->inBytes();
+                    }
+                })(),
+                $backend,
+            ),
             false,
         );
 
         static::assertSame(1, $progress->doneCalls(StageName::group_by));
+        static::assertNotSame([], $storage->appendedRows());
     }
 
     public function test_a_group_by_over_an_empty_input_is_done_once(): void

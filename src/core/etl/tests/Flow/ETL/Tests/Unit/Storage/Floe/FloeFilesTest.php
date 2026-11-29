@@ -13,6 +13,7 @@ use Flow\ETL\Storage\Floe\Format;
 use Flow\ETL\Storage\Floe\Options;
 use Flow\ETL\Tests\Context\FloeStreamReaderContext;
 use Flow\ETL\Tests\Double\CodecStub;
+use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\Double\UnsizedStreamFilesystem;
 use Flow\ETL\Tests\Mother\FooterMother;
 use Flow\ETL\Tests\Mother\RowsMother;
@@ -25,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 use function array_map;
 use function array_merge;
 use function array_slice;
+use function count;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\int_schema;
@@ -1151,5 +1153,72 @@ final class FloeFilesTest extends TestCase
             $path,
             schema(datetime_schema('at', zone: 'Europe/Warsaw')),
         );
+    }
+
+    public function test_the_default_read_chunk_is_64_kib(): void
+    {
+        $filesystem = new CountingFilesystem(memory_filesystem());
+        $path = path('memory://default-chunk.floe');
+        FloeStreamReaderContext::write($filesystem, $path, array_to_rows([['s' => str_repeat(
+            'x',
+            70_000,
+        )]], schema(str_schema('s'))));
+        $reader = (new FloeFiles($filesystem, new AdaptiveBackend()))->read($path);
+        $reader->footer();
+        $footerReads = count($filesystem->openedStreams[0]->reads);
+
+        iterator_to_array($reader->rows(), false);
+
+        static::assertSame([65_536], array_slice($filesystem->openedStreams[0]->reads, $footerReads, 1));
+    }
+
+    public function test_append_to_an_existing_file_closes_the_stream_it_read_the_footer_from(): void
+    {
+        $filesystem = new CountingFilesystem(memory_filesystem());
+        $path = path('memory://append-close.floe');
+        FloeStreamReaderContext::write($filesystem, $path, array_to_rows([['id' => 1]], schema(int_schema('id'))));
+
+        (new FloeFiles($filesystem, new AdaptiveBackend()))
+            ->append($path, schema(int_schema('id')))
+            ->close();
+
+        static::assertSame(1, $filesystem->readFromCalls);
+        static::assertSame(1, $filesystem->closedStreams());
+    }
+
+    public function test_append_to_an_empty_file_closes_the_stream_it_sized(): void
+    {
+        $filesystem = new CountingFilesystem(memory_filesystem());
+        $path = path('memory://append-empty-close.floe');
+        $filesystem->writeTo($path)->close();
+
+        (new FloeFiles($filesystem, new AdaptiveBackend()))
+            ->append($path, schema(int_schema('id')))
+            ->close();
+
+        static::assertSame(1, $filesystem->readFromCalls);
+        static::assertSame(1, $filesystem->closedStreams());
+    }
+
+    public function test_append_over_an_unsized_stream_closes_it_and_names_the_path(): void
+    {
+        $memory = memory_filesystem();
+        $path = path('memory://unsized-close.floe');
+        (new FloeFiles($memory, new AdaptiveBackend()))
+            ->create($path, schema())
+            ->close();
+        $filesystem = new CountingFilesystem(new UnsizedStreamFilesystem($memory));
+
+        try {
+            (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema());
+            static::fail('An append over an unsized stream must be refused');
+        } catch (FloeException $e) {
+            static::assertSame(
+                'Floe append requires a sized stream, "memory://unsized-close.floe" does not report its size',
+                $e->getMessage(),
+            );
+        }
+
+        static::assertSame(1, $filesystem->closedStreams());
     }
 }

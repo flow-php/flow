@@ -13,9 +13,11 @@ use Flow\Types\Value\Json;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\json_schema;
+use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
@@ -24,6 +26,8 @@ use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function json_decode;
 
@@ -238,6 +242,33 @@ final class ArraySortTest extends FlowTestCase
             ref('array')->arraySort(),
             ['array' => 'string'],
             schema(str_schema('array')),
+        );
+    }
+
+    public function test_sorting_null_array(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('ArraySort function requires non-null array');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('array')->arraySort(),
+            ['array' => null],
+            schema(map_schema('array', type_map(type_string(), type_integer()), nullable: true)),
+        );
+    }
+
+    public function test_a_null_recursive_flag_leaves_nested_arrays_unsorted(): void
+    {
+        static::assertSame(
+            ['a' => ['d' => 1, 'c' => 2], 'b' => ['z' => 1, 'y' => 2]],
+            (new FunctionContext(flow_context()))->eval(
+                ref('array')->arraySort(Sort::ksort, recursive: ref('recursive')),
+                ['array' => ['b' => ['z' => 1, 'y' => 2], 'a' => ['d' => 1, 'c' => 2]], 'recursive' => null],
+                schema(
+                    map_schema('array', type_map(type_string(), type_map(type_string(), type_integer()))),
+                    bool_schema('recursive', nullable: true),
+                ),
+            ),
         );
     }
 

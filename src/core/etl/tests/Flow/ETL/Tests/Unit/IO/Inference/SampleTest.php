@@ -49,4 +49,12 @@ final class SampleTest extends FlowTestCase
         static::assertFalse($sample->normalize()['complete']);
         static::assertEquals($sample, Sample::fromArray($sample->normalize()));
     }
+
+    public function test_rebuilt_bytes_are_clamped_to_zero_and_keep_zero(): void
+    {
+        $sample = new Sample(ColumnTypesMother::fromStrings(['id'])->folded(), 0, true);
+
+        static::assertSame(0, Sample::fromArray($sample->normalize())->bytes);
+        static::assertSame(0, Sample::fromArray(['bytes' => -1] + $sample->normalize())->bytes);
+    }
 }

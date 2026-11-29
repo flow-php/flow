@@ -51,6 +51,20 @@ final class PrependTest extends FlowTestCase
         ));
     }
 
+    public function test_prepend_with_null_prefix_keeps_the_next_rows(): void
+    {
+        static::assertSame(
+            ['world', 'hello world'],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('str')->prepend(ref('prefix')),
+                    [['str' => 'world', 'prefix' => null], ['str' => 'world', 'prefix' => 'hello ']],
+                    schema(str_schema('str'), str_schema('prefix', nullable: true)),
+                )
+                ->values(),
+        );
+    }
+
     public function test_prepend_with_null_value(): void
     {
         $this->expectException(InvalidArgumentException::class);

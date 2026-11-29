@@ -34,8 +34,8 @@ final class RegexMatch implements ScalarFunction
     public function __construct(
         ScalarFunction|string $pattern,
         ScalarFunction|string|array $subject,
-        ScalarFunction|int $flags = 0,
-        ScalarFunction|int $offset = 0,
+        ScalarFunction|int $flags,
+        ScalarFunction|int $offset,
     ) {
         $this->pattern = $pattern instanceof ScalarFunction ? $pattern : new Literal($pattern);
         $this->subject = $subject instanceof ScalarFunction ? $subject : new Literal($subject);

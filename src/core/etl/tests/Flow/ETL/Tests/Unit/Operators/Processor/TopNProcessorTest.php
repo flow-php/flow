@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Operators\Processor;
 
+use Flow\ETL\Foundation\Describe\Json;
 use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\NativePHPRandomValueGenerator;
@@ -44,6 +45,7 @@ use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\rows;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
+use function Flow\Types\DSL\type_array;
 use function ini_get;
 use function ini_set;
 use function iterator_to_array;
@@ -379,6 +381,23 @@ final class TopNProcessorTest extends FlowTestCase
         );
     }
 
+    public function test_a_description_whose_config_is_no_sort_config_is_refused(): void
+    {
+        $described = (new TopNProcessor(
+            [ref('id')->asc()],
+            2,
+            new MemorySortConfig(),
+            new NativePHPRandomValueGenerator(),
+        ))->describe();
+        static::assertNotNull($described);
+        $data = type_array()->assert(Json::decode(Json::encode($described->normalize()))['data'] ?? null);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A top-N config is a memory or an external sort config');
+
+        TopNProcessor::fromDescription(['config' => $data['random'] ?? null] + $data, new Rebuild());
+    }
+
     public function test_a_limit_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -622,5 +641,30 @@ final class TopNProcessorTest extends FlowTestCase
         );
 
         static::assertSame(count($emitted), $progress->busyCalls(StageName::sort));
+    }
+
+    public function test_top_n_batches_are_no_larger_than_the_largest_input_batch(): void
+    {
+        static::assertSame(
+            [[['id' => 1]], [['id' => 3]]],
+            array_map(
+                static fn(Rows $batch): array => $batch->toArray(),
+                iterator_to_array(
+                    (new TopNProcessor(
+                        [ref('id')->asc()],
+                        2,
+                        new MemorySortConfig(),
+                        new NativePHPRandomValueGenerator(),
+                    ))->process(
+                        (static function (): Generator {
+                            yield array_to_rows([['id' => 3]], schema(int_schema('id')));
+                            yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+                        })(),
+                        flow_context()->backend(),
+                    ),
+                    false,
+                ),
+            ),
+        );
     }
 }

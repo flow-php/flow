@@ -19,6 +19,7 @@ final class DaysFromCivilTest extends TestCase
     #[TestWith([2024, 12, 31, 20_088])]
     #[TestWith([-1, 12, 31, -719_529])]
     #[TestWith([0, 1, 1, -719_528])]
+    #[TestWith([-400, 3, 1, -865_565])]
     public function test_counts_days_from_the_epoch(int $year, int $month, int $day, int $days): void
     {
         static::assertSame($days, (new DaysFromCivil())->of($year, $month, $day));

@@ -27,6 +27,11 @@ test *args:
 test-mutation *args:
     tools/infection/vendor/bin/infection --threads=max "$@"
 
+# Run mutation testing only on the lines changed against origin/1.x.
+[positional-arguments]
+test-mutation-diff *args:
+    tools/infection/vendor/bin/infection --threads=max --git-diff-lines --git-diff-base=origin/1.x --ignore-msi-with-no-mutations "$@"
+
 # Run tests for the landing site, without the published examples.
 [positional-arguments]
 test-website *args:

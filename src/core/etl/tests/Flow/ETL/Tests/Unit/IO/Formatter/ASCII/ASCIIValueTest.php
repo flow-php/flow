@@ -59,6 +59,40 @@ final class ASCIIValueTest extends FlowTestCase
         static::assertSame($asciiValue, (new ASCIIValue($type, $value))->print(3));
     }
 
+    public function test_the_default_truncation_keeps_twenty_characters(): void
+    {
+        static::assertSame('abcdefghijklmnopqrst', (new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu'))->print());
+        static::assertSame(20, (new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu'))->length());
+        static::assertSame('abcdefghijklmnopqrst', (new ASCIIValue(type_string(), 'abcdefghijklmnopqrst'))->print());
+    }
+
+    public function test_a_zero_truncation_prints_the_whole_value(): void
+    {
+        static::assertSame('abcdefghijklmnopqrstu', (new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu'))->print(0));
+    }
+
+    public function test_truncation_counts_characters_not_bytes(): void
+    {
+        static::assertSame('ąćę', (new ASCIIValue(type_string(), 'ąćęź'))->print(3));
+    }
+
+    public function test_mb_str_pad_with_a_multibyte_padding(): void
+    {
+        static::assertSame('żżab', ASCIIValue::mb_str_pad('ab', 4, 'ż', STR_PAD_LEFT));
+        static::assertSame('abżż', ASCIIValue::mb_str_pad('ab', 4, 'ż', STR_PAD_RIGHT));
+        static::assertSame('żżabżż', ASCIIValue::mb_str_pad('ab', 6, 'ż', STR_PAD_BOTH));
+    }
+
+    public function test_mb_str_pad_both_puts_the_odd_padding_on_the_right(): void
+    {
+        static::assertSame('0ąćę00', ASCIIValue::mb_str_pad('ąćę', 6, '0', STR_PAD_BOTH));
+    }
+
+    public function test_mb_str_pad_with_an_unknown_pad_type_returns_the_input(): void
+    {
+        static::assertSame('ab', ASCIIValue::mb_str_pad('ab', 4, '0', 99));
+    }
+
     public function test_mb_str_pad(): void
     {
         static::assertSame('00ąćę', ASCIIValue::mb_str_pad('ąćę', 5, '0', STR_PAD_LEFT));

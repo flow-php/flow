@@ -197,7 +197,7 @@ final readonly class LiteralValue
             ];
         }
 
-        if ($value instanceof DateTimeInterface && ($type instanceof DateType || $type instanceof DateTimeType)) {
+        if ($value instanceof DateTimeInterface) {
             return [
                 'type' => $type->normalize(),
                 'value' => [
@@ -208,22 +208,19 @@ final readonly class LiteralValue
             ];
         }
 
-        if ($value instanceof DateTimeZone && $type instanceof TimeZoneType) {
+        if ($value instanceof DateTimeZone) {
             return ['type' => $type->normalize(), 'value' => $value->getName()];
         }
 
-        if ($value instanceof UnitEnum && $type instanceof EnumType) {
+        if ($value instanceof UnitEnum) {
             return ['type' => $type->normalize(), 'value' => $value->name];
         }
 
-        if ($value instanceof Type && $type instanceof InstanceOfType) {
+        if ($value instanceof Type) {
             return ['type' => $type->normalize(), 'value' => $value->normalize()];
         }
 
-        if (
-            $value instanceof Json && $type instanceof JsonType
-            || $value instanceof Uuid && $type instanceof UuidType
-        ) {
+        if ($value instanceof Json || $value instanceof Uuid) {
             return ['type' => $type->normalize(), 'value' => $value->toString()];
         }
 

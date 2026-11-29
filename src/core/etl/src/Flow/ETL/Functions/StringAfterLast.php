@@ -32,7 +32,7 @@ final class StringAfterLast implements ScalarFunction
     public function __construct(
         ScalarFunction|string $string,
         ScalarFunction|string $needle,
-        ScalarFunction|bool $includeNeedle = false,
+        ScalarFunction|bool $includeNeedle,
     ) {
         $this->string = $string instanceof ScalarFunction ? $string : new Literal($string);
         $this->needle = $needle instanceof ScalarFunction ? $needle : new Literal($needle);
