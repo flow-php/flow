@@ -24,7 +24,14 @@ final class ArgumentValueResolverTelemetryPass implements CompilerPassInterface
         }
 
         foreach ($container->findTaggedServiceIds('controller.argument_value_resolver') as $serviceId => $_tags) {
-            if ($container->getDefinition($serviceId)->isAbstract()) {
+            $resolver = $container->getDefinition($serviceId);
+
+            if ($resolver->isAbstract()) {
+                continue;
+            }
+
+            // Symfony moves event tags to the decorator, and TracingValueResolver listens to no event.
+            if ($resolver->hasTag('kernel.event_subscriber') || $resolver->hasTag('kernel.event_listener')) {
                 continue;
             }
 

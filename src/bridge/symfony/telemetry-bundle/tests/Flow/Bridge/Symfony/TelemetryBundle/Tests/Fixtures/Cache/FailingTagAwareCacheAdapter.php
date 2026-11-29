@@ -12,14 +12,16 @@ use Symfony\Component\Cache\PruneableInterface;
 use Symfony\Component\Cache\ResettableInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
-final readonly class FailingTagAwareCacheAdapter implements
+final class FailingTagAwareCacheAdapter implements
     PruneableInterface,
     ResettableInterface,
     TagAwareAdapterInterface,
     TagAwareCacheInterface
 {
+    private bool $resetFailed = false;
+
     public function __construct(
-        private string $errorMessage = 'Cache operation failed',
+        private readonly string $errorMessage = 'Cache operation failed',
     ) {}
 
     public function clear(string $prefix = ''): bool
@@ -90,6 +92,13 @@ final readonly class FailingTagAwareCacheAdapter implements
 
     public function reset(): void
     {
+        // Symfony 8.2 resets every service when the kernel shuts down, so only the first reset fails.
+        if ($this->resetFailed) {
+            return;
+        }
+
+        $this->resetFailed = true;
+
         throw new RuntimeException($this->errorMessage);
     }
 

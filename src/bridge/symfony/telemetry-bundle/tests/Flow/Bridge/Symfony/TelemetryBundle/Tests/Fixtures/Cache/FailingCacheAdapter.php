@@ -12,14 +12,12 @@ use Symfony\Component\Cache\PruneableInterface;
 use Symfony\Component\Cache\ResettableInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 
-final readonly class FailingCacheAdapter implements
-    AdapterInterface,
-    CacheInterface,
-    PruneableInterface,
-    ResettableInterface
+final class FailingCacheAdapter implements AdapterInterface, CacheInterface, PruneableInterface, ResettableInterface
 {
+    private bool $resetFailed = false;
+
     public function __construct(
-        private string $errorMessage = 'Cache operation failed',
+        private readonly string $errorMessage = 'Cache operation failed',
     ) {}
 
     public function clear(string $prefix = ''): bool
@@ -82,6 +80,13 @@ final readonly class FailingCacheAdapter implements
 
     public function reset(): void
     {
+        // Symfony 8.2 resets every service when the kernel shuts down, so only the first reset fails.
+        if ($this->resetFailed) {
+            return;
+        }
+
+        $this->resetFailed = true;
+
         throw new RuntimeException($this->errorMessage);
     }
 

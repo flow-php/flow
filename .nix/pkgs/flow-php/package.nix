@@ -39,7 +39,6 @@ let
             mbstring
             mysqli
             mysqlnd
-            opcache
             openssl
             pcntl
             pdo
@@ -62,6 +61,7 @@ let
             (php-snappy.override { inherit php; })
             (php-zstd.override { inherit php; })
         ]
+        ++ (if all ? opcache then [opcache] else [])
         ++ (if with-xdebug then [xdebug] else [])
         ++ (if with-pcov then [pcov] else [])
         ++ (if with-blackfire then [blackfire] else [])
