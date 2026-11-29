@@ -593,9 +593,9 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            just test-mutation --git-diff-lines --git-diff-base="origin/$BASE_REF" --ignore-msi-with-no-mutations --logger-github=false --log-verbosity=none
+            just test-mutation --git-diff-lines --git-diff-base="origin/$BASE_REF" --ignore-msi-with-no-mutations --no-progress --show-mutations=max --logger-github=true
           else
-            just test-mutation --logger-github=false --log-verbosity=none
+            just test-mutation --show-mutations=0 --logger-github=false --log-verbosity=none
           fi
 
   extension-flow-php-build:
