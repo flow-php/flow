@@ -7,6 +7,7 @@ namespace Flow\Bridge\Symfony\TelemetryBundle\Tests\Unit\DependencyInjection\Com
 use Flow\Bridge\Symfony\TelemetryBundle\DependencyInjection\Compiler\ArgumentValueResolverTelemetryPass;
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\HttpKernel\TracingValueResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -73,5 +74,23 @@ final class ArgumentValueResolverTelemetryPassTest extends TestCase
             static::assertSame($serviceId, $decorated[0]);
             static::assertSame($serviceId . '.flow_telemetry.inner', (string) $decorator->getArgument(0));
         }
+    }
+
+    #[TestWith(['kernel.event_subscriber'])]
+    #[TestWith(['kernel.event_listener'])]
+    public function test_a_resolver_that_also_listens_to_events_is_not_decorated(string $eventTag): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('flow.telemetry.http_kernel.trace_controller_argument_resolvers', true);
+        $container->setDefinition(
+            'value_resolver.listening',
+            (new Definition())
+                ->addTag('controller.argument_value_resolver')
+                ->addTag($eventTag),
+        );
+
+        (new ArgumentValueResolverTelemetryPass())->process($container);
+
+        static::assertFalse($container->hasDefinition('value_resolver.listening.flow_telemetry'));
     }
 }

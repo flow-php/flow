@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Bridge\Symfony\TelemetryBundle\Tests\Integration\DependencyInjection\Compiler;
 
+use Composer\InstalledVersions;
 use Flow\Bridge\Symfony\TelemetryBundle\DependencyInjection\Compiler\CacheTelemetryPass;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\CompiledIdCollectorPass;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\TestKernel;
@@ -17,6 +18,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 use function class_exists;
 use function restore_exception_handler;
+use function version_compare;
 
 #[CoversClass(CacheTelemetryPass::class)]
 final class CacheTelemetryPassTest extends KernelTestCase
@@ -53,10 +55,14 @@ final class CacheTelemetryPassTest extends KernelTestCase
         ]);
 
         static::assertContains('cache.system.flow_telemetry', $collector->ids);
-        static::assertContains('cache.validator.flow_telemetry', $collector->ids);
         static::assertContains('cache.serializer.flow_telemetry', $collector->ids);
         static::assertContains('cache.property_info.flow_telemetry', $collector->ids);
         static::assertContains('cache.app.flow_telemetry', $collector->ids);
+
+        // From Symfony 8.2 the validator pool exists only when symfony/validator is installed.
+        if (version_compare((string) InstalledVersions::getVersion('symfony/framework-bundle'), '8.2.0', '<')) {
+            static::assertContains('cache.validator.flow_telemetry', $collector->ids);
+        }
     }
 
     public function test_abstract_pool_templates_are_not_traced_in_a_booted_kernel(): void
@@ -155,7 +161,11 @@ final class CacheTelemetryPassTest extends KernelTestCase
         ]);
 
         static::assertContains('cache.app.flow_telemetry', $collector->ids);
-        static::assertContains('httplug.http_client.flow_telemetry', $collector->ids);
+
+        // From Symfony 8.2 the HTTP client services come from the component's own bundle, not from FrameworkBundle.
+        if (version_compare((string) InstalledVersions::getVersion('symfony/framework-bundle'), '8.2.0', '<')) {
+            static::assertContains('httplug.http_client.flow_telemetry', $collector->ids);
+        }
     }
 
     public function test_container_lint_passes_with_a_tag_aware_app_pool(): void
