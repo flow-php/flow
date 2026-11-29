@@ -1,6 +1,8 @@
-## [Unreleased] - 2026-11-27
+## [Unreleased] - 2026-11-29
 
 ### Added
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - just test-mutation-diff mutates only the changed lines** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - about 600 unit tests for escaped mutants** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - test-result check that covers every test job** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - Codecov configuration with carried forward flags** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - caches of a closed pull request are deleted** - [@norberttech](https://github.com/norberttech)
@@ -63,6 +65,13 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - round() throws on an unknown rounding mode** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - HighResolutionTime::toString() throws on a precision outside 0 to 9** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - function constructors lose defaults that the DSL already passes** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - Infection runs without mago, with a 90% MSI floor and a 1 second test limit** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - mutation CI job runs on a Blacksmith 8 vCPU runner** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - pull requests mutate only the changed lines** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - nix shell PHP loads an explicit list of extensions** - [@norberttech](https://github.com/norberttech)
 - [5aff12](https://github.com/flow-php/flow/commit/5aff126c053740e330fb956cd140866251ab7e0d) - **chore(flow-php/flow): extension build jobs no longer run on macOS** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - 24 workflow files into pull-request, release and test** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - pull requests run a reduced matrix, the full one runs nightly** - [@norberttech](https://github.com/norberttech)
@@ -126,6 +135,12 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - mutation score no longer reads 100% through the mago integration** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - max() and min() keep integers above 2^53** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - regex_match_all() returns false when nothing matches** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - combine() validates every key** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - HighResolutionTime::toString() keeps every nanosecond** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - Definitions::fromArray() refuses a nullable that is not a bool** - [@norberttech](https://github.com/norberttech)
 - [#2780](https://github.com/flow-php/flow/pull/2780) - **flow-php/flow-php-ext - RustBackend::allocatedBytes() counted the memory of other threads on ZTS** - [@norberttech](https://github.com/norberttech)
 - [#2780](https://github.com/flow-php/flow/pull/2780) - **flow-php/arrow-ext - allocated_bytes() counted the memory of other threads on ZTS** - [@norberttech](https://github.com/norberttech)
 - [#2780](https://github.com/flow-php/flow/pull/2780) - **flow-php/flow-php-ext - PHP 8.6 NTS binaries are built on an NTS PHP** - [@norberttech](https://github.com/norberttech)
@@ -158,6 +173,8 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/cli - phar build with a composer wrapper** - [@norberttech](https://github.com/norberttech)
 
 ### Removed
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - dead code and redundant checks in scalar functions** - [@norberttech](https://github.com/norberttech)
+- [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - ext-grpc from the default nix shell** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - test runs on push to 1.x** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - reusable workflow files** - [@norberttech](https://github.com/norberttech)
 - [#2778](https://github.com/flow-php/flow/pull/2778) - **flow-php/flow - mago suppressions that 1.61.0 no longer needs** - [@norberttech](https://github.com/norberttech)
