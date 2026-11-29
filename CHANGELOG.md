@@ -65,6 +65,8 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2787](https://github.com/flow-php/flow/pull/2787) - **flow-php/etl - pull request mutation run reports escaped mutants as GitHub annotations** - [@norberttech](https://github.com/norberttech)
+- [#2787](https://github.com/flow-php/flow/pull/2787) - **flow-php/etl - nightly mutation run prints no escaped mutant list** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - round() throws on an unknown rounding mode** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - HighResolutionTime::toString() throws on a precision outside 0 to 9** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - function constructors lose defaults that the DSL already passes** - [@norberttech](https://github.com/norberttech)
@@ -135,6 +137,7 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2787](https://github.com/flow-php/flow/pull/2787) - **flow-php/etl - calculator tests pass on the lowest dependencies** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - mutation score no longer reads 100% through the mago integration** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - max() and min() keep integers above 2^53** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - regex_match_all() returns false when nothing matches** - [@norberttech](https://github.com/norberttech)
