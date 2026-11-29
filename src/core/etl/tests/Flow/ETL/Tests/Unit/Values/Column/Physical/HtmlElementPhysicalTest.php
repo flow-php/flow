@@ -26,6 +26,11 @@ final class HtmlElementPhysicalTest extends TestCase
         static::assertNull($physical->fromPhysicalAll([$bytes, null])[1]);
     }
 
+    public function test_the_markup_of_a_positioned_physical_is_the_element_alone(): void
+    {
+        static::assertSame('<p>a</p>', (new HtmlElementPhysical())->markup("\x01\x008\x00<p>a</p><p>a</p>"));
+    }
+
     #[RequiresPhp('>= 8.4.0')]
     public function test_a_round_trip_keeps_the_parent_and_the_siblings(): void
     {

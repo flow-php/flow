@@ -73,6 +73,25 @@ final class FileSplitReaderTest extends FlowTestCase
         static::assertSame(1, $batches->closes);
     }
 
+    public function test_a_read_abandoned_midway_still_closes_the_batches(): void
+    {
+        $batches = new InMemoryFileBatches(['memory://a.csv' => [1, 2, 3]]);
+        $read = (new FileSplitReader(
+            FileReadMother::of(
+                schema(int_schema('id')),
+                batchSize: 2,
+                filesystem: MemoryFiles::with(['memory://a.csv' => 'abc']),
+                path: path('memory://a.csv'),
+            ),
+            $batches,
+        ))->extract(flow_context()->backend(), new Criteria());
+
+        $read->current();
+        unset($read);
+
+        static::assertSame(1, $batches->closes);
+    }
+
     public function test_batches_that_do_not_describe_leave_the_reader_undescribed(): void
     {
         static::assertNull(

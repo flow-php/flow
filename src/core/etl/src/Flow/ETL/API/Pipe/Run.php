@@ -11,7 +11,7 @@ use Flow\ETL\Runtime\Metrics\Report;
 final readonly class Run
 {
     public function __construct(
-        private bool|Analyze $analyze = false,
+        private bool|Analyze $analyze,
     ) {}
 
     public function __invoke(DataFrame $dataFrame): ?Report

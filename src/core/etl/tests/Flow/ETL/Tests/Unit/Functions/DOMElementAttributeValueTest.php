@@ -8,6 +8,7 @@ use Dom\HTMLDocument;
 use Dom\HTMLElement;
 use DOMDocument;
 use DOMElement;
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\FunctionContext;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
@@ -86,5 +87,35 @@ final class DOMElementAttributeValueTest extends TestCase
             ],
             schema(xml_element_schema('value')),
         ));
+    }
+
+    public function test_a_missing_attribute_keeps_the_rows_after_it(): void
+    {
+        $xml = new DOMDocument();
+        $xml->loadXML('<root><foo>bar</foo><foo baz="buz">bar</foo></root>');
+
+        static::assertInstanceOf(DOMElement::class, $xml->documentElement);
+        static::assertSame(
+            [null, 'buz'],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('value')->domElementAttributeValue('baz'),
+                    [['value' => $xml->documentElement->firstChild], ['value' => $xml->documentElement->lastChild]],
+                    schema(xml_element_schema('value')),
+                )
+                ->values(),
+        );
+    }
+
+    public function test_xml_extracting_attribute_from_null_entry(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('DOMElementAttributeValue requires non-null DOMNode');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('value')->domElementAttributeValue('baz'),
+            ['value' => null],
+            schema(xml_element_schema('value', nullable: true)),
+        );
     }
 }

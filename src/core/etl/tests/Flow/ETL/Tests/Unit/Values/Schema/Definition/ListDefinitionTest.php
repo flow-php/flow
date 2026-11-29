@@ -31,6 +31,25 @@ use function Flow\Types\DSL\type_union;
 
 final class ListDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new ListDefinition('a', type_list(type_integer())))->isNullable());
+    }
+
+    public function test_a_list_of_another_name_is_not_compatible(): void
+    {
+        static::assertFalse((new ListDefinition('a', type_list(type_integer())))->isCompatible(
+            new ListDefinition('b', type_list(type_integer())),
+        ));
+    }
+
+    public function test_a_list_of_optional_elements_is_compatible_with_itself(): void
+    {
+        static::assertTrue((new ListDefinition('a', type_list(type_optional(type_integer()))))->isCompatible(
+            new ListDefinition('a', type_list(type_optional(type_integer()))),
+        ));
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [

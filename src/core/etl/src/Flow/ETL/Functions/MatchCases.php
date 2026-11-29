@@ -56,7 +56,7 @@ final class MatchCases implements ScalarFunction
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
         return new self(
-            array_values($rebuild->all($data['cases'] ?? null, MatchCondition::class)),
+            $rebuild->all($data['cases'] ?? null, MatchCondition::class),
             ($data['default'] ?? null) === null ? null : $rebuild->of($data['default'], ScalarFunction::class),
         );
     }

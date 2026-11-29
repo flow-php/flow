@@ -42,6 +42,19 @@ final class RowMergerTest extends FlowTestCase
         );
     }
 
+    public function test_a_column_after_one_the_batch_lacks_is_kept(): void
+    {
+        static::assertSame(
+            [['id' => 1]],
+            (new RowMerger(schema(str_schema('name'), int_schema('id')), ['name', 'id'], []))
+                ->merge(
+                    array_to_rows([['id' => 1]], schema(int_schema('id'))),
+                    array_to_rows([['other' => 'x']], schema(str_schema('other'))),
+                )
+                ->toArray(),
+        );
+    }
+
     public function test_a_column_a_batch_lacks_is_left_out(): void
     {
         static::assertSame(

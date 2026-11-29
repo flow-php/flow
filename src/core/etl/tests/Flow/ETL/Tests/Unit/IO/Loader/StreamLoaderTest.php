@@ -96,6 +96,23 @@ final class StreamLoaderTest extends FlowTestCase
             ASCII, $output);
     }
 
+    public function test_values_are_truncated_to_twenty_characters_by_default(): void
+    {
+        $rows = array_to_rows([['name' => 'abcdefghijklmnopqrstu']], schema(str_schema('name')));
+
+        foreach ([new StreamLoader('php://output'), StreamLoader::output()] as $loader) {
+            ob_start();
+
+            try {
+                $loader->load($rows, flow_context(config())->backend());
+
+                static::assertStringContainsString('| abcdefghijklmnopqrst |', ob_get_contents() ?: '');
+            } finally {
+                ob_end_clean();
+            }
+        }
+    }
+
     public function test_loading_rows_into_php_output_stream(): void
     {
         $loader = new StreamLoader('php://output', Mode::WRITE, 0);

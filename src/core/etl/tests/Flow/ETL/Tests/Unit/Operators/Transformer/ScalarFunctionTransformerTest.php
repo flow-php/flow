@@ -30,6 +30,7 @@ use function Flow\ETL\DSL\concat;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\json_schema;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\rows;
@@ -367,5 +368,37 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
             StepRoundTrip::transformed($transformer, $schema, $rows, flow_context()),
             StepRoundTrip::transformed($rebuilt, $schema, $rows, flow_context()),
         );
+    }
+
+    public function test_describe_names_the_declared_definition(): void
+    {
+        static::assertSame(
+            [['ref' => 'a', 'type' => ['type' => 'integer'], 'nullable' => true, 'metadata' => []]],
+            (new ScalarFunctionTransformer('s', ref('s')->unpack(schema(int_schema('a')))))
+                ->bind(schema(json_schema('s')))
+                ->step
+                ->describe()
+                ?->normalize()['data']['declared'],
+        );
+    }
+
+    public function test_an_unpack_of_no_rows_keeps_every_declared_column(): void
+    {
+        $unpacked = (new ScalarFunctionTransformer(
+            's',
+            ref('s')->unpack(schema(int_schema('a'), str_schema('b'))),
+        ))->transform(
+            array_to_rows(
+                [],
+                schema(structure_schema('s', type_structure([
+                    'a' => type_integer(),
+                    'b' => type_optional(type_string()),
+                ]))),
+            ),
+            flow_context()->backend(),
+        );
+
+        static::assertSame(0, $unpacked->column('s.a')->count());
+        static::assertSame(0, $unpacked->column('s.b')->count());
     }
 }

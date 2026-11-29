@@ -27,13 +27,13 @@ use function range;
 final readonly class All implements ScalarFunction
 {
     /**
-     * @var array<ScalarFunction>
+     * @var list<ScalarFunction>
      */
     private array $functions;
 
     public function __construct(ScalarFunction ...$functions)
     {
-        $this->functions = $functions;
+        $this->functions = array_values($functions);
     }
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
@@ -63,7 +63,7 @@ final readonly class All implements ScalarFunction
      */
     public function children(): array
     {
-        return array_values($this->functions);
+        return $this->functions;
     }
 
     public function deterministic(): bool
@@ -104,7 +104,7 @@ final readonly class All implements ScalarFunction
     {
         return (new Nullability())->any(type_boolean(), ...array_map(
             static fn(ScalarFunction $function): Type => $function->returns(),
-            array_values($this->functions),
+            $this->functions,
         ));
     }
 

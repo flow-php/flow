@@ -11,6 +11,7 @@ use Flow\ETL\Foundation\StageName;
 use Flow\ETL\Kernels\Bucketing\Bucket;
 use Flow\ETL\Kernels\Bucketing\Buckets;
 use Flow\ETL\Kernels\Sort\ExternalSort;
+use Flow\ETL\Kernels\Sort\Merge\KWayMerge;
 use Flow\ETL\Storage\MemoryRowsStorage;
 use Flow\ETL\Tests\Context\IdRows;
 use Flow\ETL\Tests\Context\SortedRows;
@@ -30,6 +31,7 @@ use Flow\ETL\Values\Memory\Unit;
 use Flow\ETL\Values\Rows;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use WeakReference;
 
 use function array_chunk;
@@ -49,7 +51,6 @@ use function Flow\ETL\DSL\rows;
 use function Flow\ETL\DSL\schema;
 use function Flow\Filesystem\DSL\path;
 use function iterator_to_array;
-use function memory_get_usage;
 use function range;
 use function serialize;
 use function str_starts_with;
@@ -167,11 +168,11 @@ final class ExternalSortTest extends FlowTestCase
     public function test_a_final_sort_under_the_cap_stays_in_memory(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
-        $cap = Unit::fromGb(10);
-        // 100 MB under the cap, and the six batches' sort needs 24 MB
+        $cap = Unit::fromGb(100);
+        // 10 GB under the cap, less the process itself, and the six batches' sort needs 6 GB
         $backend = new ReportedMemoryBackend(
-            $cap->inBytes() - memory_get_usage(false) - Unit::fromMb(100)->inBytes(),
-            sortWorkingBytes: Unit::fromMb(4)->inBytes(),
+            $cap->inBytes() - Unit::fromGb(10)->inBytes(),
+            sortWorkingBytes: Unit::fromGb(1)->inBytes(),
         );
 
         static::assertSame(
@@ -188,11 +189,11 @@ final class ExternalSortTest extends FlowTestCase
     public function test_a_final_sort_that_would_cross_the_cap_spills_in_runs_that_fit(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
-        $cap = Unit::fromGb(10);
-        // 10 MB under the cap and 4 MB to sort each batch: two batches fit in a run
+        $cap = Unit::fromGb(100);
+        // 10 GB under the cap, less the process itself, and 4 GB to sort each batch: two batches fit in a run
         $backend = new ReportedMemoryBackend(
-            $cap->inBytes() - memory_get_usage(false) - Unit::fromMb(10)->inBytes(),
-            sortWorkingBytes: Unit::fromMb(4)->inBytes(),
+            $cap->inBytes() - Unit::fromGb(10)->inBytes(),
+            sortWorkingBytes: Unit::fromGb(4)->inBytes(),
         );
 
         static::assertSame(
@@ -213,11 +214,11 @@ final class ExternalSortTest extends FlowTestCase
     public function test_a_batch_whose_sort_alone_would_cross_the_cap_is_a_run_of_its_own(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
-        $cap = Unit::fromGb(10);
-        // 1 MB under the cap and 4 MB to sort each batch: no two batches fit, one still has to make progress
+        $cap = Unit::fromGb(100);
+        // 1 GB under the cap and 4 GB to sort each batch: no two batches fit, one still has to make progress
         $backend = new ReportedMemoryBackend(
-            $cap->inBytes() - memory_get_usage(false) - Unit::fromMb(1)->inBytes(),
-            sortWorkingBytes: Unit::fromMb(4)->inBytes(),
+            $cap->inBytes() - Unit::fromGb(1)->inBytes(),
+            sortWorkingBytes: Unit::fromGb(4)->inBytes(),
         );
 
         static::assertSame(
@@ -238,7 +239,7 @@ final class ExternalSortTest extends FlowTestCase
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
         $cap = Unit::fromGb(10);
-        $backend = new ReportedMemoryBackend($cap->inBytes() - memory_get_usage(false) + Unit::fromMb(100)->inBytes());
+        $backend = new ReportedMemoryBackend($cap->inBytes() + Unit::fromMb(100)->inBytes());
 
         static::assertSame(
             [1, 2, 3],
@@ -257,7 +258,7 @@ final class ExternalSortTest extends FlowTestCase
         $cap = Unit::fromGb(10);
         // the floor is 128 MiB and each batch needs 50 MB to sort: two batches fit in a run
         $backend = new ReportedMemoryBackend(
-            $cap->inBytes() - memory_get_usage(false) + Unit::fromMb(100)->inBytes(),
+            $cap->inBytes() + Unit::fromMb(100)->inBytes(),
             sortWorkingBytes: Unit::fromMb(50)->inBytes(),
         );
 
@@ -278,16 +279,16 @@ final class ExternalSortTest extends FlowTestCase
     public function test_a_spill_whose_sort_would_cross_the_cap_writes_runs_that_fit(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
-        $cap = Unit::fromGb(10);
-        // 30 MB under the cap and 4 MB to sort each batch
+        $cap = Unit::fromGb(100);
+        // 30 GB under the cap and 4 GB to sort each batch
         $backend = new ReportedMemoryBackend(
-            $cap->inBytes() - memory_get_usage(false) - Unit::fromMb(30)->inBytes(),
-            sortWorkingBytes: Unit::fromMb(4)->inBytes(),
+            $cap->inBytes() - Unit::fromGb(30)->inBytes(),
+            sortWorkingBytes: Unit::fromGb(4)->inBytes(),
         );
         $batches = (static function () use ($backend): Generator {
             yield from IdRows::batches([6], [3], [5], [1]);
-            // twice 11 MB passes the 20 MB limit and leaves 19 MB under the cap: four of the five batches fit
-            $backend->reported += Unit::fromMb(11)->inBytes();
+            // twice 11 GB passes the 20 GB limit and leaves 19 GB under the cap: four of the five batches fit
+            $backend->reported += Unit::fromGb(11)->inBytes();
 
             yield from IdRows::batches([4]);
             yield from IdRows::batches([2]);
@@ -298,7 +299,7 @@ final class ExternalSortTest extends FlowTestCase
             IdRows::ids(ExternalSortMother::with([ref('id')->asc()], $storage)->sort(
                 $batches,
                 $backend,
-                new MemoryBudget($backend, Unit::fromMb(20), $cap),
+                new MemoryBudget($backend, Unit::fromGb(20), $cap),
             )),
         );
         static::assertCount(3, array_filter(
@@ -425,6 +426,65 @@ final class ExternalSortTest extends FlowTestCase
         // spills, three merge passes (10 -> 5 -> 3 -> 2 runs) and the output only report that the sort is busy
         static::assertSame(20, $progress->countOf(StageName::sort));
         static::assertGreaterThan(20, $progress->busyCalls(StageName::sort));
+    }
+
+    public function test_first_rows_stop_exactly_at_the_limit(): void
+    {
+        $sort = ExternalSortMother::with([ref('id')->asc()]);
+
+        static::assertSame(
+            [3, 1],
+            array_map(
+                static fn(Rows $batch): int => $batch->count(),
+                iterator_to_array($sort->firstRows(IdRows::batches([1, 2, 3], [4, 5, 6], [7, 8, 9]), 4), false),
+            ),
+        );
+        static::assertSame(
+            [3, 3, 3],
+            array_map(
+                static fn(Rows $batch): int => $batch->count(),
+                iterator_to_array($sort->firstRows(IdRows::batches([1, 2, 3], [4, 5, 6], [7, 8, 9]), null), false),
+            ),
+        );
+    }
+
+    public function test_a_merged_run_records_every_row_it_wrote(): void
+    {
+        $sort = ExternalSortMother::with([ref('id')->asc()], batchSize: 1);
+
+        $sort->reduce(
+            [IdRows::batches([1], [3]), IdRows::batches([2])],
+            new KWayMerge([ref('id')->asc()], new PhpBackend(), new BatchSize(1)),
+            0,
+            null,
+        );
+
+        static::assertSame(
+            [3],
+            array_map(static fn(Bucket $bucket): int => $bucket->totalRows, array_values($sort->merge->all())),
+        );
+    }
+
+    public function test_runs_spilled_in_one_call_are_numbered_up_from_the_given_index(): void
+    {
+        $cap = Unit::fromGb(10);
+        $backend = new ReportedMemoryBackend($cap->inBytes(), sortWorkingBytes: MemoryBudget::FLOOR_CAP_BYTES);
+        $sort = ExternalSortMother::with([ref('id')->asc()]);
+
+        $sort->runs(
+            iterator_to_array(IdRows::batches([3], [1], [2]), false),
+            schema(int_schema('id')),
+            $backend,
+            new MemoryBudget($backend, Unit::fromGb(1), $cap),
+            null,
+            'r',
+            5,
+        );
+
+        static::assertSame(
+            ['sort-r-5', 'sort-r-6', 'sort-r-7'],
+            array_map(static fn(Bucket $bucket): string => $bucket->id, $sort->spill->all()),
+        );
     }
 
     public function test_runs_past_the_fan_in_are_reduced_to_merged_runs_first(): void
@@ -604,6 +664,85 @@ final class ExternalSortTest extends FlowTestCase
         }
 
         static::assertSame([], $mergeStorage->liveBucketIds());
+    }
+
+    public function test_defaults_are_a_fan_in_of_ten_and_batches_of_a_thousand_and_a_fan_in_of_one_is_accepted(): void
+    {
+        $sort = new ExternalSort(
+            [ref('id')->asc()],
+            new Buckets(new MemoryRowsStorage()),
+            new Buckets(new MemoryRowsStorage()),
+            new NativePHPRandomValueGenerator(),
+        );
+
+        static::assertSame(10, $sort->mergeFanIn);
+        static::assertSame(1000, $sort->batchSize->size);
+        static::assertSame(1, ExternalSortMother::with([ref('id')->asc()], new MemoryRowsStorage(), 1)->mergeFanIn);
+    }
+
+    #[TestWith([35_000_000_000, 10_000_000_000, 3])]
+    #[TestWith([15_000_000_000, 10_000_000_000, 2])]
+    #[TestWith([500_000_000_000, 10_000_000_000, 10])]
+    #[TestWith([500_000_000_000, 0, 10])]
+    public function test_fan_in_is_the_runs_whose_first_frame_fits_the_remaining_budget(
+        int $limit,
+        int $perRun,
+        int $expected,
+    ): void {
+        $backend = new ReportedMemoryBackend();
+        $sort = ExternalSortMother::with([ref('id')->asc()]);
+        $run = $sort->spill(IdRows::batches([1, 2])->current(), 'run', 0);
+        $budget = new MemoryBudget($backend, Unit::fromBytes($limit), null);
+        $backend->scripted = [0, $perRun];
+
+        static::assertSame($expected, $sort->fanIn($run, $budget));
+    }
+
+    public function test_a_buffer_that_leaves_room_for_its_concat_copy_does_not_spill(): void
+    {
+        $storage = new RecordingRowsStorage(new MemoryRowsStorage());
+        $backend = new ReportedMemoryBackend();
+        $budget = new MemoryBudget($backend, Unit::fromGb(25), null);
+        $backend->reported = Unit::fromGb(10)->inBytes();
+
+        static::assertSame(
+            [1, 2, 3],
+            IdRows::ids(ExternalSortMother::with([ref('id')->asc()], $storage)->sort(
+                IdRows::batches([3, 1, 2]),
+                $backend,
+                $budget,
+            )),
+        );
+        static::assertSame([], $storage->appended);
+    }
+
+    public function test_a_batch_that_brings_the_sort_exactly_to_the_floor_still_fits(): void
+    {
+        $backend = new ReportedMemoryBackend(2_000_000_000, sortWorkingBytes: 50_000_000);
+
+        static::assertSame(2, ExternalSortMother::with([ref('id')->asc()])->fitting(
+            [...IdRows::batches([1], [2], [3])],
+            $backend,
+            new MemoryBudget($backend, Unit::fromGb(10), Unit::fromBytes(1_600_000_000)),
+        ));
+    }
+
+    public function test_merge_sizes_the_cursors_by_one_row_a_frame_when_the_first_frame_is_empty(): void
+    {
+        $backend = new ReportedMemoryBackend();
+        $yields = [0, 0];
+
+        ExternalSortMother::with([ref('id')->asc()])->merge(
+            [
+                IdRows::reportedFrames($backend, $yields[0], [], [0], [1]),
+                IdRows::reportedFrames($backend, $yields[1], [10], [11], [12], [13], [14]),
+            ],
+            $backend,
+            new MemoryBudget($backend, Unit::fromGb(1000), null),
+            new BatchSize(1),
+        )->current();
+
+        static::assertSame(5, $yields[1]);
     }
 
     public function test_throws_when_merge_fan_in_below_one(): void

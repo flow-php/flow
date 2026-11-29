@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Storage;
 
+use Flow\ETL\Foundation\Describe\Json;
 use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Storage\BucketingConfig;
 use Flow\ETL\Storage\Floe\FloeSerializer;
@@ -19,8 +20,29 @@ use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Memory\MemoryBudget;
 use Flow\ETL\Values\Memory\Unit;
 
+use function Flow\Types\DSL\type_array;
+
 final class BucketingConfigTest extends FlowTestCase
 {
+    public function test_a_rebuilt_config_keeps_one_bucket_and_a_batch_of_one(): void
+    {
+        $rebuilt = DescribeRoundTrip::rebuilt(new BucketingConfig(new MemoryRowsStorage(), 1, 1, Unit::fromBytes(1)));
+
+        static::assertSame(1, $rebuilt->bucketsCount);
+        static::assertSame(1, $rebuilt->batchSize);
+    }
+
+    public function test_a_rebuilt_zero_bucket_count_and_batch_size_become_one(): void
+    {
+        $described = (new BucketingConfig(new MemoryRowsStorage(), 3, 500, Unit::fromBytes(1)))->describe();
+        static::assertNotNull($described);
+        $data = type_array()->assert(Json::decode(Json::encode($described->normalize()))['data'] ?? null);
+        $rebuilt = BucketingConfig::fromDescription(['buckets_count' => 0, 'batch_size' => 0] + $data, new Rebuild());
+
+        static::assertSame(1, $rebuilt->bucketsCount);
+        static::assertSame(1, $rebuilt->batchSize);
+    }
+
     public function test_describe_round_trips(): void
     {
         $rebuilt = DescribeRoundTrip::rebuilt(

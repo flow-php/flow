@@ -15,12 +15,14 @@ use function Flow\ETL\DSL\array_keys_style_convert;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\json_schema;
+use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\structure_schema;
 use function Flow\Types\DSL\type_boolean;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 
@@ -47,6 +49,18 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
             array_keys_style_convert(ref('invalid_entry'), 'snake'),
             ['invalid_entry' => 1],
             schema(int_schema('invalid_entry')),
+        );
+    }
+
+    public function test_for_null_array_entry(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('ArrayKeysStyleConvert function requires non-null array');
+
+        (new FunctionContext(flow_context()))->eval(
+            array_keys_style_convert(ref('array_entry'), 'snake'),
+            ['array_entry' => null],
+            schema(map_schema('array_entry', type_map(type_string(), type_integer()), nullable: true)),
         );
     }
 

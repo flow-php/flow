@@ -4,9 +4,17 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Foundation\Clock;
 
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Stringable;
 
+use function abs;
 use function hrtime;
+use function intdiv;
+use function rtrim;
+use function sprintf;
+use function str_pad;
+
+use const STR_PAD_LEFT;
 
 final readonly class HighResolutionTime implements Stringable
 {
@@ -65,10 +73,21 @@ final readonly class HighResolutionTime implements Stringable
 
     public function toString(int $precision = 9): string
     {
-        $formatted = number_format($this->toSeconds(), $precision, '.', '');
-        $formatted = rtrim($formatted, '0');
-        $formatted = rtrim($formatted, '.');
+        if ($precision < 0 || $precision > 9) {
+            throw new InvalidArgumentException(sprintf('Precision must be between 0 and 9, got %d.', $precision));
+        }
 
-        return $formatted . 's';
+        $unit = 10 ** (9 - $precision);
+        $scale = 10 ** $precision;
+        $total = $this->toNanoseconds();
+        $rounded = intdiv(abs($total) + intdiv($unit, 2), $unit);
+        $fraction = rtrim(str_pad((string) ($rounded % $scale), $precision, '0', STR_PAD_LEFT), '0');
+
+        return (
+            ($total < 0 && $rounded > 0 ? '-' : '')
+            . intdiv($rounded, $scale)
+            . ($fraction === '' ? '' : '.' . $fraction)
+            . 's'
+        );
     }
 }

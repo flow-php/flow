@@ -22,21 +22,45 @@
 
 let
     flowPHP = php.withExtensions (
-    { enabled, all }:
+    { all, ... }:
     with all;
-    enabled
-        ++ [
+        [
             apcu
             bcmath
+            ctype
+            curl
             dom
+            fileinfo
+            filter
+            gd
+            gmp
+            iconv
+            intl
             mbstring
+            mysqli
+            mysqlnd
+            opcache
+            openssl
+            pcntl
+            pdo
+            pdo_mysql
+            pdo_pgsql
+            pdo_sqlite
+            pgsql
+            posix
+            session
+            simplexml
+            sodium
+            sqlite3
+            tokenizer
+            xmlreader
+            xmlwriter
+            zip
+            zlib
             (php-brotli.override { inherit php; })
             (php-lz4.override { inherit php; })
             (php-snappy.override { inherit php; })
             (php-zstd.override { inherit php; })
-            xmlreader
-            xmlwriter
-            zlib
         ]
         ++ (if with-xdebug then [xdebug] else [])
         ++ (if with-pcov then [pcov] else [])

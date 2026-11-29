@@ -105,6 +105,14 @@ final class ValueOrderTest extends FlowTestCase
         static::assertSame([true, true, false, null], $order->lessThanOrEqual([1, 2, 3, null], [1.5, 2.0, 1.0, 1.0]));
     }
 
+    public function test_less_than_or_equal_over_integer_columns_gives_null_for_one_null_side(): void
+    {
+        static::assertSame(
+            [null, null, true],
+            (new ValueOrder(type_integer(), type_integer()))->lessThanOrEqual([1, null, 1], [null, 1, 1]),
+        );
+    }
+
     public function test_less_than_over_string_columns_orders_by_bytes(): void
     {
         $order = new ValueOrder(type_string(), type_string());

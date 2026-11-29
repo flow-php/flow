@@ -12,6 +12,7 @@ use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 
 use function Flow\ETL\DSL\lit;
+use function Flow\ETL\DSL\ref;
 
 final class RandomStringTest extends FlowTestCase
 {
@@ -27,5 +28,15 @@ final class RandomStringTest extends FlowTestCase
             $context->columnOf($function, $rows, $schema)->type()->toString(),
             $context->columnOf($rebuilt, $rows, $schema)->type()->toString(),
         );
+    }
+
+    public function test_a_literal_length_is_resolved(): void
+    {
+        static::assertTrue((new RandomString(lit(5)))->resolved());
+    }
+
+    public function test_a_reference_length_is_not_resolved(): void
+    {
+        static::assertFalse((new RandomString(ref('length')))->resolved());
     }
 }

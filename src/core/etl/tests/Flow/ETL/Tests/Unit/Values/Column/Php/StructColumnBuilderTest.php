@@ -36,6 +36,39 @@ final class StructColumnBuilderTest extends TestCase
         static::assertSame([2, null, null], $column->children['b']->physicals());
     }
 
+    public function test_a_single_null_append_marks_its_row_null(): void
+    {
+        $builder = new StructColumnBuilder(type_structure(['a' => type_integer()]), [
+            'a' => new ScalarColumnBuilder(type_integer(), new IdentityPhysical()),
+        ]);
+        $builder->appendPhysical(['a' => 1]);
+        $builder->appendPhysical(null);
+        $builder->appendPhysical(['a' => 3]);
+
+        $column = $builder->finish();
+
+        static::assertInstanceOf(StructColumn::class, $column);
+        static::assertSame([1 => true], $column->nulls);
+        static::assertSame([['a' => 1], null, ['a' => 3]], $column->physicals());
+    }
+
+    public function test_two_null_appends_in_a_row_mark_both_rows_null(): void
+    {
+        $builder = new StructColumnBuilder(type_structure(['a' => type_integer()]), [
+            'a' => new ScalarColumnBuilder(type_integer(), new IdentityPhysical()),
+        ]);
+        $builder->appendPhysical(['a' => 1]);
+        $builder->appendPhysical(null);
+        $builder->appendPhysical(null);
+
+        static::assertSame(3, $builder->count());
+
+        $column = $builder->finish();
+
+        static::assertInstanceOf(StructColumn::class, $column);
+        static::assertSame([1 => true, 2 => true], $column->nulls);
+    }
+
     public function test_a_bulk_append_builds_the_column_row_by_row_appends_build(): void
     {
         $physicals = [['a' => 1, 'b' => [1, 2]], null, ['b' => []], ['a' => null, 'b' => null], ['b' => [3], 'a' => 4]];

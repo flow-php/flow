@@ -146,4 +146,11 @@ final class RenameColumnTransformerTest extends FlowTestCase
             StepRoundTrip::transformed($rebuilt, $schema, $rows, flow_context()),
         );
     }
+
+    public function test_a_rename_to_the_same_name_binds_the_input_schema(): void
+    {
+        $schema = schema(int_schema('id'), str_schema('name'));
+
+        static::assertSame($schema, (new RenameColumnTransformer('name', 'name'))->bind($schema)->output);
+    }
 }

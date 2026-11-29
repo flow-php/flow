@@ -74,6 +74,30 @@ final class ColumnRetypingTest extends FlowTestCase
         static::assertSame([1, 2], $retyped->values());
     }
 
+    public function test_a_column_without_nulls_is_restamped_under_a_not_null_definition(): void
+    {
+        $retyped = (new ColumnRetyping())->restamped(
+            ColumnMother::of(int_schema('id', nullable: true), [1, 2]),
+            int_schema('id', nullable: true),
+            int_schema('id'),
+        );
+
+        static::assertNotNull($retyped);
+        static::assertSame([1, 2], $retyped->values());
+    }
+
+    public function test_a_column_with_nulls_is_restamped_under_a_nullable_definition(): void
+    {
+        $retyped = (new ColumnRetyping())->restamped(
+            ColumnMother::of(int_schema('id', nullable: true), [1, null]),
+            int_schema('id'),
+            int_schema('id', nullable: true),
+        );
+
+        static::assertNotNull($retyped);
+        static::assertSame([1, null], $retyped->values());
+    }
+
     public function test_not_null_refuses_the_first_null_at_its_position(): void
     {
         try {

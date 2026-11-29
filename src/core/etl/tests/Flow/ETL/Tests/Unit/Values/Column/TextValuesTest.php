@@ -6,6 +6,7 @@ namespace Flow\ETL\Tests\Unit\Values\Column;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use DOMDocument;
 use Flow\ETL\Tests\Fixtures\Enum\BasicEnum;
 use Flow\ETL\Tests\Mother\ColumnMother;
 use Flow\ETL\Values\Column\Physical\XmlDocumentPhysical;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\datetime_schema;
+use function Flow\ETL\DSL\xml_element_schema;
 use function Flow\ETL\DSL\xml_schema;
 use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_boolean;
@@ -44,6 +46,7 @@ use function Flow\Types\DSL\type_xml_element;
 use function hex2bin;
 use function ini_get;
 use function ini_set;
+use function str_repeat;
 use function str_split;
 
 final class TextValuesTest extends TestCase
@@ -284,6 +287,7 @@ final class TextValuesTest extends TestCase
         yield 'time_zone' => [type_time_zone(), true];
         yield 'html' => [type_html(), true];
         yield 'null' => [type_null(), true];
+        yield 'html_element' => [type_html_element(), false];
         yield 'list<integer>' => [type_list(type_integer()), true];
         yield 'list<list<?string>>' => [type_list(type_list(type_optional(type_string()))), true];
         yield 'datetime' => [type_datetime(), false];
@@ -331,6 +335,21 @@ final class TextValuesTest extends TestCase
         $this->expectExceptionMessage('Inf and NaN cannot be JSON encoded');
 
         (new TextValues())->texts(type_list(type_float()), [[1.5, NAN]]);
+    }
+
+    public function test_a_refused_nested_float_restores_the_serialize_precision(): void
+    {
+        $previous = (string) ini_get('serialize_precision');
+        ini_set('serialize_precision', '17');
+
+        try {
+            (new TextValues())->texts(type_list(type_float()), [[NAN]]);
+            static::fail('a NaN inside a nested value is refused');
+        } catch (JsonException) {
+            static::assertSame('17', ini_get('serialize_precision'));
+        } finally {
+            ini_set('serialize_precision', $previous);
+        }
     }
 
     #[TestWith(['serialize_precision', '17'])]
@@ -567,6 +586,47 @@ final class TextValuesTest extends TestCase
         } finally {
             ini_set($ini, $previous);
         }
+    }
+
+    public function test_of_decodes_json_up_to_its_depth_limit(): void
+    {
+        static::assertIsArray(
+            (new TextValues())->of(type_json(), [
+                str_repeat('[', 511) . '1' . str_repeat(']', 511),
+            ])[0],
+        );
+    }
+
+    public function test_of_reads_every_xml_physical_after_a_null(): void
+    {
+        static::assertSame(
+            [null, '<root/>'],
+            (new TextValues())->of(type_xml(), [
+                null,
+                ...ColumnMother::of(xml_schema('x'), ['<root/>'])->physicals(),
+            ]),
+        );
+    }
+
+    public function test_of_refuses_json_past_its_depth_limit(): void
+    {
+        $this->expectException(JsonException::class);
+
+        (new TextValues())->of(type_json(), [str_repeat('[', 512) . '1' . str_repeat(']', 512)]);
+    }
+
+    public function test_floats_beside_a_non_finite_one_keep_their_zero_fraction(): void
+    {
+        static::assertSame(['1.0', 'NAN'], (new TextValues())->floats([1.0, NAN]));
+    }
+
+    public function test_bindable_renders_xml_element_markup_from_its_physicals(): void
+    {
+        $document = new DOMDocument();
+        $document->loadXML('<root><a/></root>');
+        $element = ColumnMother::of(xml_element_schema('e'), [$document->documentElement]);
+
+        static::assertSame(['<root><a></a></root>'], (new TextValues())->bindable($element->type(), $element));
     }
 
     public function test_floats_of_an_empty_list(): void

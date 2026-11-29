@@ -35,8 +35,8 @@ final class Regex implements ScalarFunction
     public function __construct(
         ScalarFunction|string $pattern,
         ScalarFunction|string|array $subject,
-        private readonly int $flags = 0,
-        ScalarFunction|int $offset = 0,
+        private readonly int $flags,
+        ScalarFunction|int $offset,
     ) {
         if (($flags & PREG_OFFSET_CAPTURE) !== 0 || ($flags & PREG_UNMATCHED_AS_NULL) !== 0) {
             throw new InvalidArgumentException(

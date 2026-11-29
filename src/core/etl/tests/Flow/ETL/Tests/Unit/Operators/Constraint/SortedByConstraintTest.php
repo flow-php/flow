@@ -275,6 +275,14 @@ final class SortedByConstraintTest extends FlowTestCase
         static::assertStringContainsString('current: 2, previous: 3', $constraint->violation($batch, 2));
     }
 
+    public function test_a_violation_without_a_previous_row_names_null(): void
+    {
+        static::assertStringContainsString('previous: null', (new SortedByConstraint(ref('id')->asc()))->violation(
+            array_to_rows([['id' => 2], ['id' => 1]], schema(int_schema('id'))),
+            1,
+        ));
+    }
+
     public function test_an_empty_batch_has_no_violation(): void
     {
         static::assertNull((new SortedByConstraint(ref('id')))->firstViolation(array_to_rows(

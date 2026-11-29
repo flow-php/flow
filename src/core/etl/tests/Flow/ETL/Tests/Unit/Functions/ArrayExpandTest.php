@@ -189,6 +189,34 @@ final class ArrayExpandTest extends FlowTestCase
         );
     }
 
+    public function test_keys_of_an_integer_keyed_map_declare_integer(): void
+    {
+        static::assertSame(
+            'integer',
+            (new ReferenceResolver())
+                ->resolve(
+                    array_expand(ref('map'), ArrayExpand::KEYS),
+                    schema(map_schema('map', type_map(type_integer(), type_string()))),
+                )
+                ->returns()
+                ->toString(),
+        );
+    }
+
+    public function test_a_null_array_does_not_stop_the_next_row(): void
+    {
+        static::assertSame(
+            [[], [1, 2]],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    array_expand(ref('list')),
+                    [['list' => null], ['list' => [1, 2]]],
+                    schema(list_schema('list', type_list(type_integer()), nullable: true)),
+                )
+                ->values(),
+        );
+    }
+
     public function test_keys_over_a_structure_with_non_unifying_fields_still_declare(): void
     {
         static::assertSame(

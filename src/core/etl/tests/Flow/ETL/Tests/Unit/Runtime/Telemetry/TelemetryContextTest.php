@@ -799,4 +799,13 @@ final class TelemetryContextTest extends FlowTestCase
             $debugLogs[0]->record->attributes->get('optimizer_rules'),
         );
     }
+
+    public function test_a_batch_processed_before_the_dataframe_started_counts_its_rows_without_metrics(): void
+    {
+        $context = new MemoryTelemetryContext(telemetry_options(collect_metrics: true));
+
+        $context->telemetryContext->dataFrameBatchProcessed(array_to_rows([['id' => 1]], schema(int_schema('id'))));
+
+        static::assertSame(1, $context->telemetryContext->totalRows());
+    }
 }

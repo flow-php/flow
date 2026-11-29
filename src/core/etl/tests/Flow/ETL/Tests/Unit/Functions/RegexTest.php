@@ -20,8 +20,10 @@ use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\regex;
 use function Flow\ETL\DSL\regex_match_all;
 use function Flow\ETL\DSL\schema;
+use function Flow\ETL\DSL\str_schema;
 
 use const PREG_OFFSET_CAPTURE;
+use const PREG_UNMATCHED_AS_NULL;
 
 final class RegexTest extends FlowTestCase
 {
@@ -48,6 +50,34 @@ final class RegexTest extends FlowTestCase
             [],
             schema(),
         ));
+    }
+
+    public function test_regex_expression_on_a_match_at_the_start(): void
+    {
+        static::assertSame(
+            ['a'],
+            (new FunctionContext(flow_context()))->eval(regex(lit('/^a/'), lit('ab')), [], schema()),
+        );
+    }
+
+    public function test_regex_expression_on_null_subject(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Regex requires non-null subject');
+
+        (new FunctionContext(flow_context()))->eval(
+            regex(lit('/a/'), ref('subject')),
+            ['subject' => null],
+            schema(str_schema('subject', nullable: true)),
+        );
+    }
+
+    public function test_regex_refuses_unmatched_as_null_flag(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Regex does not support PREG_OFFSET_CAPTURE or PREG_UNMATCHED_AS_NULL flags');
+
+        new Regex(lit('/a/'), lit('a'), PREG_UNMATCHED_AS_NULL, 0);
     }
 
     public function test_regex_expression_on_valid_strings(): void
@@ -87,5 +117,19 @@ final class RegexTest extends FlowTestCase
         $this->expectExceptionMessage('Regex does not support PREG_OFFSET_CAPTURE');
 
         (new Rebuild())->of($data, ScalarFunction::class);
+    }
+
+    public function test_a_match_keeps_the_rows_after_it(): void
+    {
+        static::assertSame(
+            [['a'], ['a']],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('subject')->regex('/a/'),
+                    [['subject' => 'ab'], ['subject' => 'ba']],
+                    schema(str_schema('subject')),
+                )
+                ->values(),
+        );
     }
 }

@@ -25,6 +25,11 @@ use function Flow\ETL\DSL\string_schema;
 
 final class EnumDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new EnumDefinition('a', BasicEnum::class))->isNullable());
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [

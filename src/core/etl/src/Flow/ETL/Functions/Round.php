@@ -98,7 +98,10 @@ final class Round implements ScalarFunction
                 }
 
                 if ($mode < 1 || $mode > 4) {
-                    $mode = 1;
+                    throw InvalidArgumentException::because(
+                        'Round mode %d is unknown, use PHP_ROUND_HALF_UP (1), PHP_ROUND_HALF_DOWN (2), PHP_ROUND_HALF_EVEN (3) or PHP_ROUND_HALF_ODD (4)',
+                        $mode,
+                    );
                 }
 
                 $results[] = round($value, $precision, $mode);

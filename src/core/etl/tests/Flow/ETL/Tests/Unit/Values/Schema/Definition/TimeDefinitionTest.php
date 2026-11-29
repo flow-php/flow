@@ -24,6 +24,11 @@ use function Flow\ETL\DSL\time_schema;
 
 final class TimeDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new TimeDefinition('a'))->isNullable());
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [

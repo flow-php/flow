@@ -148,6 +148,20 @@ final class LastTest extends FlowTestCase
         static::assertNull($left->value());
     }
 
+    public function test_a_merged_value_counts_as_found_in_the_next_partial(): void
+    {
+        $rows = array_to_rows([['v' => 1]], schema(int_schema('v')));
+        $source = last(ref('v'));
+        $source->aggregate($rows, [0], flow_context()->backend());
+        $middle = AggregatorFixtures::bound(last(ref('v')), $rows->schema());
+        $middle->merge($source->partial(), flow_context()->backend());
+        $target = AggregatorFixtures::bound(last(ref('v')), $rows->schema());
+
+        $target->merge($middle->partial(), flow_context()->backend());
+
+        static::assertSame(1, $target->value());
+    }
+
     public function test_merge_with_an_empty_half_keeps_the_value(): void
     {
         $rows = array_to_rows([['v' => 1]], schema(int_schema('v')));

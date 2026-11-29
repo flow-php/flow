@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Values\Memory;
 
 use Flow\ETL\Tests\Context\IdRows;
+use Flow\ETL\Tests\Double\ReportedMemoryBackend;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Memory\BoundedRead;
@@ -26,7 +27,10 @@ final class BoundedReadTest extends FlowTestCase
     public function test_past_the_limit_reading_stops_and_the_rest_continues_where_it_stopped(): void
     {
         $rows = IdRows::batches([1, 2], [3], [4]);
-        [$read, $fits] = (new BoundedRead(new MemoryBudget(new PhpBackend(), Unit::fromBytes(1), null)))->read($rows);
+        $backend = new ReportedMemoryBackend(0);
+        $budget = new MemoryBudget($backend, Unit::fromGb(1), null);
+        $backend->reported = Unit::fromGb(2)->inBytes();
+        [$read, $fits] = (new BoundedRead($budget))->read($rows);
 
         static::assertFalse($fits);
         static::assertCount(1, $read);

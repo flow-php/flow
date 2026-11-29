@@ -8,6 +8,7 @@ use Dom\HTMLDocument;
 use Dom\HTMLElement;
 use DOMDocument;
 use DOMElement;
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\FunctionContext;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
@@ -120,5 +121,17 @@ final class DOMElementAttributesCountTest extends TestCase
             ],
             schema(xml_element_schema('value')),
         ));
+    }
+
+    public function test_xml_attributes_count_on_null_entry(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('DOMElementAttributesCount requires non-null DOMElement');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('value')->domElementAttributesCount(),
+            ['value' => null],
+            schema(xml_element_schema('value', nullable: true)),
+        );
     }
 }

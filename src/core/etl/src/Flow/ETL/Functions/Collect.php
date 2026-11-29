@@ -13,7 +13,6 @@ use Flow\Types\Type;
 use Flow\Types\Type\Logical\StructureType;
 use SensitiveParameter;
 
-use function array_values;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_optional;
@@ -55,7 +54,7 @@ final class Collect implements AggregatingFunction
 
     public function partial(): array
     {
-        return ['values' => array_values($this->collection)];
+        return ['values' => $this->collection];
     }
 
     public function partialType(): StructureType

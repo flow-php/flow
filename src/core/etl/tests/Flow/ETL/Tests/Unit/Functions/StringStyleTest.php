@@ -10,6 +10,7 @@ use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function array_map;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
@@ -57,6 +58,44 @@ final class StringStyleTest extends FlowTestCase
             'foo ijssel',
             'FOO IJSSEL',
         ];
+
+        yield 'upper multibyte' => [
+            StringStyles::UPPER,
+            'ä',
+            'Ä',
+        ];
+
+        yield 'ucfirst' => [
+            StringStyles::UCFIRST,
+            'abc',
+            'Abc',
+        ];
+
+        yield 'ucwords' => [
+            StringStyles::UCWORDS,
+            'a b',
+            'A B',
+        ];
+
+        yield 'slug' => [
+            StringStyles::SLUG,
+            'A b',
+            'A-b',
+        ];
+
+        yield 'ascii' => [
+            StringStyles::ASCII,
+            'ä',
+            'a',
+        ];
+    }
+
+    public function test_all_lists_every_style_value(): void
+    {
+        static::assertSame(
+            array_map(static fn(StringStyles $style): string => $style->value, StringStyles::cases()),
+            StringStyles::all(),
+        );
     }
 
     public function test_string_style_camel(): void

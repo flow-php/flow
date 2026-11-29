@@ -9,6 +9,7 @@ use Flow\ETL\Tests\Context\BackendsContext;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\Backend;
+use Flow\Types\Exception\InvalidTypeException;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -16,6 +17,7 @@ use function Flow\ETL\DSL\config_builder;
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 
@@ -93,5 +95,25 @@ final class MultiplyTest extends FlowTestCase
         } catch (EvaluationException $e) {
             static::assertSame($message, $e->getMessage());
         }
+    }
+
+    public function test_exact_refuses_a_null_right_operand(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessage('Multiply function requires non-null values (row 0)');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('a')->multiply(ref('b'), exact: true),
+            ['a' => 5, 'b' => null],
+            schema(int_schema('a'), int_schema('b', nullable: true)),
+        );
+    }
+
+    public function test_a_non_numeric_right_operand_refuses_to_declare(): void
+    {
+        $this->expectException(InvalidTypeException::class);
+        $this->expectExceptionMessage('Cannot combine types "integer", "string"');
+
+        lit(1)->multiply(lit('a'))->returns();
     }
 }

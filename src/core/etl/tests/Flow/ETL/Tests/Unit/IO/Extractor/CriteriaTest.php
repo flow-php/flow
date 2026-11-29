@@ -41,6 +41,11 @@ final class CriteriaTest extends FlowTestCase
         new Criteria($limit);
     }
 
+    public function test_a_zero_offset_is_accepted_and_keeps_the_offset(): void
+    {
+        static::assertSame(2, (new Criteria())->withOffset(2)->withOffset(0)->offset);
+    }
+
     public function test_a_filter_appends_its_conjuncts_in_push_order(): void
     {
         $first = ref('id')->greaterThan(lit(1));

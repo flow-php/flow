@@ -8,6 +8,7 @@ use Dom\Element;
 use Dom\XMLDocument;
 use DOMDocument;
 use DOMElement;
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\FunctionContext;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
@@ -82,5 +83,17 @@ final class DOMElementNamespaceValueTest extends TestCase
             ],
             schema(xml_element_schema('node')),
         ));
+    }
+
+    public function test_xml_getting_namespace_of_null_entry(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('DOMElementNamespaceValue requires non-null DOMNode');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('node')->domElementNamespace(),
+            ['node' => null],
+            schema(xml_element_schema('node', nullable: true)),
+        );
     }
 }

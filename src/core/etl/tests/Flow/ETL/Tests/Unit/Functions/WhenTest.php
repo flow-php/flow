@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
+use DateTimeImmutable;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Functions\Literal;
 use Flow\ETL\Functions\ReferenceResolver;
@@ -11,6 +12,7 @@ use Flow\ETL\Functions\When;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\Double\FailingOnValuesFunction;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\Types\Exception\InvalidTypeException;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\bool_schema;
@@ -86,6 +88,23 @@ final class WhenTest extends FlowTestCase
             ],
             schema(int_schema('id')),
         ));
+    }
+
+    public function test_with_children_keeps_the_then_branch(): void
+    {
+        static::assertSame('y', (new FunctionContext(flow_context()))->eval(
+            (new When(lit(true), lit('x')))->withChildren([lit(true), lit('y')]),
+            [],
+            schema(),
+        ));
+    }
+
+    public function test_branches_without_a_common_type_refuse_to_declare(): void
+    {
+        $this->expectException(InvalidTypeException::class);
+        $this->expectExceptionMessage('Cannot combine types');
+
+        (new When(lit(true), lit(true), lit(new DateTimeImmutable())))->returns();
     }
 
     public function test_when(): void

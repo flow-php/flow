@@ -15,7 +15,6 @@ use Flow\Types\Type;
 use Flow\Types\Type\Logical\StructureType;
 use SensitiveParameter;
 
-use function array_values;
 use function count;
 use function Flow\Types\DSL\type_enum;
 use function Flow\Types\DSL\type_list;
@@ -79,7 +78,7 @@ final class StringAggregate implements AggregatingFunction
 
     public function partial(): array
     {
-        return ['values' => array_values($this->values)];
+        return ['values' => $this->values];
     }
 
     public function partialType(): StructureType

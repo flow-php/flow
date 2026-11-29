@@ -9,6 +9,7 @@ use Flow\ETL\Runtime\Telemetry\TraceableRowsStorage;
 use Flow\ETL\Storage\FilesystemRowsStorage;
 use Flow\ETL\Storage\Floe\Exception\IncompatibleSchemaException;
 use Flow\ETL\Storage\MemoryRowsStorage;
+use Flow\ETL\Tests\Double\SpyRowsStorage;
 use Flow\ETL\Tests\Double\ThrowingRemoveRowsStorage;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
@@ -112,6 +113,16 @@ final class TraceableRowsStorageTest extends FlowTestCase
         static::assertSame('test_dataframe', $missMetrics[0]->attributes->get('flow.etl.dataframe.name'));
     }
 
+    public function test_close_goes_to_the_inner_storage(): void
+    {
+        $inner = new SpyRowsStorage(new MemoryRowsStorage());
+        $inner->append('key', array_to_rows([['id' => 1]], schema(int_schema('id'))));
+
+        (new TraceableRowsStorage($inner, $this->telemetry))->close('key');
+
+        static::assertSame(['key'], $inner->closedBucketIds());
+    }
+
     public function test_reads_go_to_the_inner_storage(): void
     {
         $innerCache = new MemoryRowsStorage();
@@ -155,6 +166,24 @@ final class TraceableRowsStorageTest extends FlowTestCase
             static::assertCount(1, $spans);
             static::assertTrue($spans[0]->status()?->isError());
             static::assertSame(RuntimeException::class, $spans[0]->attributes()['error.type']);
+        }
+    }
+
+    public function test_a_failing_remove_records_its_exception_as_a_span_event(): void
+    {
+        $cache = new TraceableRowsStorage(new ThrowingRemoveRowsStorage(new MemoryRowsStorage()), $this->telemetry);
+
+        try {
+            $cache->remove('test-key');
+            static::fail('expected the remove failure');
+        } catch (RuntimeException) {
+            $this->telemetry->flush();
+
+            $events = $this->spanProcessor->endedSpans()[0]->events();
+
+            static::assertCount(1, $events);
+            static::assertSame('exception', $events[0]->name());
+            static::assertSame('spill clear failed', $events[0]->attributes()['exception.message'] ?? null);
         }
     }
 

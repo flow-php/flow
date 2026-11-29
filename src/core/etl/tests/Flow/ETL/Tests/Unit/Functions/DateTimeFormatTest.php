@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Functions\DateTimeFormat;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 
@@ -29,6 +30,23 @@ final class DateTimeFormatTest extends FlowTestCase
             ['date_time' => new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC'))],
             schema(datetime_schema('date_time')),
         ));
+    }
+
+    public function test_a_format_read_from_a_column_formats_each_row_with_its_own_format(): void
+    {
+        static::assertSame(
+            ['2020', '01'],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    new DateTimeFormat(ref('date_time'), ref('format')),
+                    [
+                        ['date_time' => new DateTimeImmutable('2020-01-01 00:00:00 UTC'), 'format' => 'Y'],
+                        ['date_time' => new DateTimeImmutable('2020-01-01 00:00:00 UTC'), 'format' => 'm'],
+                    ],
+                    schema(datetime_schema('date_time'), str_schema('format')),
+                )
+                ->values(),
+        );
     }
 
     public function test_a_literal_format_over_a_zoned_column_equals_formatting_each_value(): void
@@ -82,6 +100,20 @@ final class DateTimeFormatTest extends FlowTestCase
             static::assertSame(1, $e->rowIndex);
             static::assertInstanceOf(InvalidArgumentException::class, $e->getPrevious());
             static::assertSame('DateTimeFormat function requires non-null values', $e->getPrevious()->getMessage());
+        }
+    }
+
+    public function test_a_null_datetime_with_a_column_format_is_refused(): void
+    {
+        try {
+            (new FunctionContext(flow_context()))->column(
+                new DateTimeFormat(ref('at'), ref('format')),
+                [['at' => null, 'format' => 'Y']],
+                schema(datetime_schema('at', nullable: true), str_schema('format')),
+            );
+            static::fail('a null datetime was formatted');
+        } catch (EvaluationException $e) {
+            static::assertSame('DateTimeFormat function requires non-null values', $e->getPrevious()?->getMessage());
         }
     }
 

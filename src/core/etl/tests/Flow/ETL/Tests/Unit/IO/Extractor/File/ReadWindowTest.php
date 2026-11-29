@@ -30,6 +30,11 @@ final class ReadWindowTest extends FlowTestCase
         new ReadWindow(limit: -1);
     }
 
+    public function test_a_zero_limit_is_accepted(): void
+    {
+        static::assertSame(0, (new ReadWindow(limit: 0))->limit);
+    }
+
     public function test_the_default_window_skips_nothing_and_wants_everything(): void
     {
         $window = new ReadWindow();

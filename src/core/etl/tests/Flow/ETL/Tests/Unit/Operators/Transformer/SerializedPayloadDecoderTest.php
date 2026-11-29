@@ -83,6 +83,23 @@ final class SerializedPayloadDecoderTest extends FlowTestCase
         );
     }
 
+    public function test_a_column_the_payload_lacks_does_not_drop_the_next_one(): void
+    {
+        static::assertSame(
+            [['id' => 7]],
+            SerializedPayloadDecoder::of(
+                ref('serialized'),
+                new FloeSerializer(new AdaptiveBackend()),
+                ['missing', 'id'],
+            )->decode(array_to_rows([
+                ['serialized' => base64_encode(serialize_to_string(
+                    new FloeSerializer(new AdaptiveBackend()),
+                    array_to_rows([['id' => 7]], schema(int_schema('id'))),
+                ))],
+            ], schema(str_schema('serialized'))), 0)->toArray(),
+        );
+    }
+
     public static function decoder(): SerializedPayloadDecoder
     {
         return SerializedPayloadDecoder::of(ref('serialized'), new FloeSerializer(new AdaptiveBackend()), ['id']);

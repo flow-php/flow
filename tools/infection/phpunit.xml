@@ -6,6 +6,11 @@
         colors="true"
         displayDetailsOnTestsThatTriggerWarnings="true"
         displayDetailsOnTestsThatTriggerErrors="true"
+        displayDetailsOnTestsThatTriggerDeprecations="true"
+        failOnDeprecation="true"
+        failOnRisky="true"
+        enforceTimeLimit="true"
+        defaultTimeLimit="1"
         cacheDirectory="../../var/phpunit/infection-cache"
 >
   <testsuites>

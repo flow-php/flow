@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Operators\Processor;
 
+use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Operators\Processor\VoidProcessor;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Rows;
@@ -54,6 +55,28 @@ final class VoidProcessorTest extends FlowTestCase
 
         static::assertCount(1, $result);
         static::assertCount(0, $result[0]);
+    }
+
+    public function test_it_drains_every_batch_of_its_input(): void
+    {
+        $drained = 0;
+        iterator_to_array((new VoidProcessor())->process(
+            (static function () use (&$drained) {
+                yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+                $drained++;
+                yield array_to_rows([['id' => 2]], schema(int_schema('id')));
+                $drained++;
+            })(),
+            flow_context()->backend(),
+        ));
+
+        static::assertSame(2, $drained);
+    }
+
+    public function test_a_processor_without_a_declared_schema_describes_a_null_schema(): void
+    {
+        static::assertEquals(VoidProcessor::fromDescription(['declared' => null], new Rebuild()), new VoidProcessor());
+        static::assertSame(['declared' => null], (new VoidProcessor())->describe()?->normalize()['data'] ?? null);
     }
 
     public function test_handles_empty_input(): void

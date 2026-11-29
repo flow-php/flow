@@ -15,6 +15,18 @@ use function Flow\ETL\DSL\schema;
 
 final class UniqueConstraintTest extends FlowTestCase
 {
+    public function test_a_duplicate_inside_one_batch_is_the_first_violation(): void
+    {
+        static::assertSame(
+            1,
+            (new UniqueConstraint('id'))->firstViolation(array_to_rows([
+                ['id' => 1],
+                ['id' => 1],
+                ['id' => 2],
+            ], schema(int_schema('id')))),
+        );
+    }
+
     public function test_unique_constraint_as_a_string(): void
     {
         $constraint = new UniqueConstraint('id', 'sub_id');

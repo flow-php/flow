@@ -34,6 +34,32 @@ final class ListColumnBuilderTest extends TestCase
         static::assertSame([[1, 2], null, [], [3]], $column->physicals());
     }
 
+    public function test_a_list_with_string_keys_appends_its_elements_in_order(): void
+    {
+        $builder = new ListColumnBuilder(
+            type_list(type_integer()),
+            new ScalarColumnBuilder(type_integer(), new IdentityPhysical()),
+        );
+        $builder->appendPhysical(['x' => 1, 'y' => 2]);
+
+        static::assertSame([[1, 2]], $builder->finish()->physicals());
+    }
+
+    public function test_a_single_null_append_marks_its_row_null(): void
+    {
+        $builder = new ListColumnBuilder(
+            type_list(type_integer()),
+            new ScalarColumnBuilder(type_integer(), new IdentityPhysical()),
+        );
+        $builder->appendPhysical([1]);
+        $builder->appendPhysical(null);
+
+        $column = $builder->finish();
+
+        static::assertInstanceOf(ListColumn::class, $column);
+        static::assertSame([1 => true], $column->nulls);
+    }
+
     public function test_a_bulk_append_builds_the_column_row_by_row_appends_build(): void
     {
         $physicals = [[[1, 2], []], null, [], [null, [3]], [5 => [4]]];

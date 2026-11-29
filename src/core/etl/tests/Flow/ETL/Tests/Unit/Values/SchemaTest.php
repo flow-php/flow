@@ -475,6 +475,13 @@ final class SchemaTest extends FlowTestCase
         );
     }
 
+    public function test_merge_with_an_empty_schema_returns_self(): void
+    {
+        $schema = schema(int_schema('id'));
+
+        static::assertSame($schema, $schema->merge(schema()));
+    }
+
     public function test_merge_returns_self_when_schemas_are_identical(): void
     {
         $schema1 = schema(int_schema('id'), str_schema('name'));
@@ -489,6 +496,30 @@ final class SchemaTest extends FlowTestCase
             array_keys(
                 schema(int_schema('id'), str_schema('name'), bool_schema('active'))
                     ->moveAfter('active', 'id')
+                    ->definitions(),
+            ),
+        );
+    }
+
+    public function test_move_after_a_column_in_the_middle(): void
+    {
+        static::assertSame(
+            ['a', 'b', 'd', 'c'],
+            array_keys(
+                schema(int_schema('a'), int_schema('b'), int_schema('c'), int_schema('d'))
+                    ->moveAfter('d', 'b')
+                    ->definitions(),
+            ),
+        );
+    }
+
+    public function test_match_order_to_skips_an_authority_column_it_lacks(): void
+    {
+        static::assertSame(
+            ['b', 'a'],
+            array_keys(
+                schema(int_schema('a'), int_schema('b'))
+                    ->matchOrderTo(schema(int_schema('x'), int_schema('b'), int_schema('a')))
                     ->definitions(),
             ),
         );

@@ -50,6 +50,11 @@ final class RequiredColumnsTest extends FlowTestCase
         static::assertSame(['a'], RequiredColumns::allBut('a', 'a')->names);
     }
 
+    public function test_all_but_names_stay_a_list_after_a_duplicate_collapses(): void
+    {
+        static::assertSame(['a', 'b'], RequiredColumns::allBut('a', 'a', 'b')->names);
+    }
+
     public function test_with_adds_to_only_and_removes_from_all_but(): void
     {
         static::assertEquals(RequiredColumns::only('a', 'b'), RequiredColumns::only('a')->with('b', 'a'));

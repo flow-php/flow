@@ -13,6 +13,7 @@ final class XmlCharacterReferencesTest extends FlowTestCase
     #[TestWith(['<row a="&#x17C;&#xF3;&#x142;&#x107;"/>', '<row a="żółć"/>'])]
     #[TestWith(['<row a="&#380;"/>', '<row a="ż"/>'])]
     #[TestWith(['<row a="&#x1F600;"/>', '<row a="😀"/>'])]
+    #[TestWith(['<row a="&#x85;"/>', "<row a=\"\u{85}\"/>"])]
     #[TestWith(['<row a="&#x3C;&#60;&#x26;"/>', '<row a="&#x3C;&#60;&#x26;"/>'])]
     #[TestWith(['<row><![CDATA[&#x17C;]]></row>', '<row><![CDATA[&#x17C;]]></row>'])]
     #[TestWith(['<row><!-- &#x17C; --></row>', '<row><!-- &#x17C; --></row>'])]

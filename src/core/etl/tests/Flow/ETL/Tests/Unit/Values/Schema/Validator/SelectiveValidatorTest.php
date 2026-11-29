@@ -23,6 +23,30 @@ use function Flow\Types\DSL\type_optional;
 
 final class SelectiveValidatorTest extends FlowTestCase
 {
+    public function test_a_missing_or_null_column_does_not_end_the_check_of_the_columns_after_it(): void
+    {
+        $names = static fn(MismatchedDefinition $mismatch): string => $mismatch->expected()->name();
+
+        static::assertSame([['b'], ['b']], [
+            array_map(
+                $names,
+                schema_validate(
+                    expected: schema(integer_schema('a'), integer_schema('b')),
+                    given: schema(string_schema('b')),
+                    validator: schema_selective_validator(),
+                )->mismatchedDefinitions(),
+            ),
+            array_map(
+                $names,
+                schema_validate(
+                    expected: schema(integer_schema('a', true), integer_schema('b')),
+                    given: schema(null_schema('a'), string_schema('b')),
+                    validator: schema_selective_validator(),
+                )->mismatchedDefinitions(),
+            ),
+        ]);
+    }
+
     public function test_given_schema_non_nullable_expected_nullable(): void
     {
         static::assertTrue(

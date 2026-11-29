@@ -7,9 +7,11 @@ namespace Flow\ETL\Tests\Unit\IO\Extractor\File;
 use Flow\ETL\Foundation\Exception\InvalidLogicException;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\IO\Extractor\File\DerivedFromFiles;
+use Flow\ETL\IO\Extractor\Statistics;
 use Flow\ETL\Tests\Context\SelfDescribingFilesContext;
 use Flow\ETL\Tests\Double\FakeSelfDescribingFile;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Values\Cardinality;
 use Flow\ETL\Values\Schema;
 
 use function array_slice;
@@ -25,6 +27,14 @@ final class DerivedFromFilesTest extends FlowTestCase
             SelfDescribingFilesContext::describing()->generator(),
             false,
         ));
+    }
+
+    public function test_an_empty_listing_folds_zero_rows_and_zero_bytes(): void
+    {
+        static::assertEquals(
+            new Statistics(rows: Cardinality::exact(0), size: Cardinality::exact(0)),
+            (new DerivedFromFiles())->footers(SelfDescribingFilesContext::describing()->generator(), false)->of(0),
+        );
     }
 
     public function test_every_file_but_the_first_is_closed_the_first_stays_with_its_owner(): void

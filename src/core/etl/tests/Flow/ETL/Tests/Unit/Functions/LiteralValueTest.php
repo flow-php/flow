@@ -65,6 +65,7 @@ final class LiteralValueTest extends FlowTestCase
         yield 'mixed array' => [[1, 'a']];
         yield 'list of numbers' => [[1, 2.5]];
         yield 'structure' => [['a' => 1, 'b' => 'x']];
+        yield 'map with integer keys' => [[1 => 'a', 5 => 'b']];
         yield 'nested map with a datetime' => [['when' => ['at' => new DateTimeImmutable(
             '2026-01-02 03:04:05',
             new DateTimeZone('UTC'),

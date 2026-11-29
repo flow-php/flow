@@ -113,4 +113,16 @@ final class ArrayReverseTest extends FlowTestCase
                 ->toString(),
         );
     }
+
+    public function test_array_reverse_on_null(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('ArrayReverse function requires non-null array');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('list')->arrayReverse(),
+            ['list' => null],
+            schema(list_schema('list', type_list(type_integer()), nullable: true)),
+        );
+    }
 }

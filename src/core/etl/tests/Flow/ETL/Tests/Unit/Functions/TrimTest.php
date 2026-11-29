@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\Trim\Type;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
@@ -40,5 +41,17 @@ final class TrimTest extends FlowTestCase
             ['string' => '   value   '],
             schema(str_schema('string')),
         ));
+    }
+
+    public function test_trim_on_null(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Trim function requires non-null value');
+
+        (new FunctionContext(flow_context()))->eval(
+            ref('string')->trim(),
+            ['string' => null],
+            schema(str_schema('string', nullable: true)),
+        );
     }
 }

@@ -541,6 +541,21 @@ final class ColumnTypesTest extends FlowTestCase
         static::assertSame([['', 1000], ['', 1000], ['', 500]], $progress->advancedCalls());
     }
 
+    public function test_sniff_reports_no_empty_remainder_after_a_full_thousand(): void
+    {
+        $progress = new ProgressSpy();
+
+        ColumnTypes::sniff(
+            [],
+            array_map(static fn(int $id): array => ['a' => (string) $id], range(1, 1000)),
+            null,
+            new StringTypeNarrower(InferredTypes::default()->toArray()),
+            $progress,
+        );
+
+        static::assertSame([['', 1000]], $progress->advancedCalls());
+    }
+
     public function test_sniff_reports_only_the_rows_its_budget_observed(): void
     {
         $progress = new ProgressSpy();

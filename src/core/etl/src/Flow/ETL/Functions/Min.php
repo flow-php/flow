@@ -23,7 +23,7 @@ use function min;
 
 final class Min implements AggregatingFunction
 {
-    private float|DateTimeInterface|null $min;
+    private int|float|DateTimeInterface|null $min;
 
     private readonly string $outputName;
 
@@ -53,7 +53,7 @@ final class Min implements AggregatingFunction
             return;
         }
 
-        $candidate = is_numeric($value) ? (float) $value : type_instance_of(DateTimeInterface::class)->assert($value);
+        $candidate = is_numeric($value) ? +$value : type_instance_of(DateTimeInterface::class)->assert($value);
         $this->min = $this->min === null ? $candidate : min($this->min, $candidate);
     }
 
@@ -116,13 +116,13 @@ final class Min implements AggregatingFunction
         foreach ($rows->column($this->ref->base())->take($indices)->values() as $value) {
             if ($this->min === null) {
                 if (is_numeric($value)) {
-                    $this->min = (float) $value;
+                    $this->min = +$value;
                 } elseif ($value instanceof DateTimeInterface) {
                     $this->min = $value;
                 }
             } else {
                 if (is_numeric($value)) {
-                    $this->min = min($this->min, (float) $value);
+                    $this->min = min($this->min, +$value);
                 } elseif ($value instanceof DateTimeInterface) {
                     $this->min = min($this->min, $value);
                 }
@@ -153,7 +153,7 @@ final class Min implements AggregatingFunction
         return type_optional($this->ref->returns());
     }
 
-    public function value(): float|DateTimeInterface|null
+    public function value(): int|float|DateTimeInterface|null
     {
         return $this->min;
     }

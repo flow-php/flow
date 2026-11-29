@@ -26,7 +26,7 @@ final class StringTitle implements ScalarFunction
     private readonly ScalarFunction $string;
     private readonly ScalarFunction $allWords;
 
-    public function __construct(ScalarFunction|string $string, ScalarFunction|bool $allWords = false)
+    public function __construct(ScalarFunction|string $string, ScalarFunction|bool $allWords)
     {
         $this->string = $string instanceof ScalarFunction ? $string : new Literal($string);
         $this->allWords = $allWords instanceof ScalarFunction ? $allWords : new Literal($allWords);

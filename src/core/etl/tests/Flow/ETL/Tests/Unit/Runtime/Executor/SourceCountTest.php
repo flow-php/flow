@@ -111,6 +111,38 @@ final class SourceCountTest extends FlowTestCase
         static::assertTrue($read->isComplete());
     }
 
+    public function test_absorbed_open_reads_add_up(): void
+    {
+        $read = new SourceCount();
+        $first = new SourceCount();
+        $second = new SourceCount();
+        $first->opened(false);
+        $second->opened(false);
+
+        $read->absorb($first);
+        $read->absorb($second);
+        $read->closed();
+
+        static::assertFalse($read->isComplete());
+    }
+
+    public function test_a_stop_reaches_the_source(): void
+    {
+        $signals = [];
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () use (&$signals): Generator {
+            $signals[] = yield IdRows::batches([1])->current();
+        })();
+        $read = new SourceCount();
+        $read->opened(false);
+        $counted = $read->count($source);
+
+        $counted->current();
+        $counted->send(Signal::STOP);
+
+        static::assertSame([Signal::STOP], $signals);
+    }
+
     public function test_a_stop_ends_the_count_and_leaves_the_read_open(): void
     {
         $read = new SourceCount();

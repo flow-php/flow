@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Functions;
 
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 
+use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\list_schema;
@@ -19,6 +21,19 @@ use function Flow\Types\DSL\type_string;
 
 final class StringContainsAnyTest extends FlowTestCase
 {
+    public function test_a_null_row_does_not_stop_later_rows(): void
+    {
+        $rows = array_to_rows([['str' => null], ['str' => 'abc']], schema(str_schema('str', nullable: true)));
+
+        static::assertSame(
+            [null, true],
+            (new ReferenceResolver())
+                ->resolve(ref('str')->stringContainsAny(['b']), $rows->schema())
+                ->eval($rows, flow_context()->backend())
+                ->values(),
+        );
+    }
+
     public function test_contains_any_empty_needles_array(): void
     {
         $this->expectException(InvalidArgumentException::class);

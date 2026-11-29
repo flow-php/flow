@@ -127,6 +127,12 @@ final class RetypeTest extends TestCase
             type_optional(type_list(type_optional(type_integer()))),
             true,
         ];
+        yield 'list of ints to list of ints' => [type_list(type_integer()), type_list(type_integer()), true];
+        yield 'same structure' => [
+            type_structure(['a' => type_integer()]),
+            type_structure(['a' => type_integer()]),
+            true,
+        ];
         yield 'map value optional to required' => [
             type_map(type_string(), type_optional(type_integer())),
             type_map(type_string(), type_integer()),

@@ -12,6 +12,14 @@ use PHPUnit\Framework\TestCase;
 
 final class StructPhysicalTest extends TestCase
 {
+    public function test_reads_every_physical_after_a_null(): void
+    {
+        static::assertEquals(
+            [null, ['zone' => new DateTimeZone('UTC')]],
+            (new StructPhysical(['zone' => new TimeZonePhysical()]))->fromPhysicalAll([null, ['zone' => 'UTC']]),
+        );
+    }
+
     public function test_converts_present_elements_and_keeps_absent_ones_absent(): void
     {
         $physical = new StructPhysical([

@@ -229,6 +229,24 @@ final class AggregatedGroupsTest extends FlowTestCase
         );
     }
 
+    public function test_flushing_without_accumulating_counts_no_groups(): void
+    {
+        $groupBy = new GroupBy(refs('country'), new Aggregators(sum(ref('amount'))));
+        $progress = new ProgressSpy();
+
+        iterator_to_array(
+            (new AggregatedGroups(
+                $groupBy,
+                GroupByShape::of($groupBy, schema(str_schema('country'), int_schema('amount'))),
+                flow_context(config())->backend(),
+                $progress->stage(StageName::group_by),
+            ))->flush(1000, flow_context(config())->backend()),
+            false,
+        );
+
+        static::assertSame([], $progress->unitsOf(StageName::group_by));
+    }
+
     public function test_flushing_without_accumulating_yields_nothing(): void
     {
         $groupBy = new GroupBy(refs('country'), new Aggregators(sum(ref('amount'))));

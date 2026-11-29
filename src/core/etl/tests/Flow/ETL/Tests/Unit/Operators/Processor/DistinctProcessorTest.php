@@ -45,6 +45,14 @@ final class DistinctProcessorTest extends FlowTestCase
         );
     }
 
+    public function test_an_unbound_distinct_describes_a_null_input(): void
+    {
+        static::assertSame(
+            ['columns' => ['country'], 'input' => null],
+            (new DistinctProcessor(['country']))->describe()?->normalize()['data'],
+        );
+    }
+
     public function test_an_unbound_distinct_has_no_distribution(): void
     {
         static::assertNull((new DistinctProcessor(['country']))->distribution());

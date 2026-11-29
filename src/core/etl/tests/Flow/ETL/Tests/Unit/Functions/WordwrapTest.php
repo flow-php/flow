@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Functions;
 
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Functions\Wordwrap;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
 
@@ -56,6 +57,15 @@ final class WordwrapTest extends FlowTestCase
         ));
     }
 
+    public function test_a_long_word_is_not_cut_by_default(): void
+    {
+        static::assertSame('abcdef', (new FunctionContext(flow_context()))->eval(
+            ref('s')->wordwrap(3),
+            ['s' => 'abcdef'],
+            schema(str_schema('s')),
+        ));
+    }
+
     public function test_text_shorter_than_width(): void
     {
         static::assertEquals('Hello', (new FunctionContext(flow_context()))->eval(
@@ -71,6 +81,38 @@ final class WordwrapTest extends FlowTestCase
             ref('str')->wordwrap(0),
             ['str' => 'Hello World'],
             schema(str_schema('str')),
+        ));
+    }
+
+    public function test_width_zero_keeps_every_row(): void
+    {
+        static::assertSame(
+            ['Hello World', 'Bye World'],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('str')->wordwrap(0),
+                    [['str' => 'Hello World'], ['str' => 'Bye World']],
+                    schema(str_schema('str')),
+                )
+                ->values(),
+        );
+    }
+
+    public function test_does_not_cut_words_by_default(): void
+    {
+        static::assertSame('Hello', (new FunctionContext(flow_context()))->eval(
+            new Wordwrap(ref('str'), 3),
+            ['str' => 'Hello'],
+            schema(str_schema('str')),
+        ));
+    }
+
+    public function test_null_cut_does_not_cut_words(): void
+    {
+        static::assertSame('Hello', (new FunctionContext(flow_context()))->eval(
+            ref('str')->wordwrap(3, "\n", ref('cut')),
+            ['str' => 'Hello', 'cut' => null],
+            schema(str_schema('str'), bool_schema('cut', nullable: true)),
         ));
     }
 

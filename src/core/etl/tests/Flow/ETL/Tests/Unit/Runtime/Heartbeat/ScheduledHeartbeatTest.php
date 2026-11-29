@@ -11,6 +11,7 @@ use Flow\ETL\Runtime\Heartbeat\ScheduledHeartbeat;
 use Flow\ETL\Tests\Context\HeartbeatContext;
 use Flow\ETL\Tests\Double\RecordingHeartbeat;
 use Flow\ETL\Tests\FlowTestCase;
+use RuntimeException;
 
 use function range;
 
@@ -42,6 +43,48 @@ final class ScheduledHeartbeatTest extends FlowTestCase
         $scheduled->start($now);
 
         static::assertSame(1, $scheduled->nextBeat());
+    }
+
+    public function test_a_heartbeat_that_throws_and_stops_still_moves_its_next_beat(): void
+    {
+        $context = new HeartbeatContext();
+        $scheduled = new ScheduledHeartbeat(new RecordingHeartbeat(throws: new RuntimeException('beat failed')), 1);
+        $scheduled->start(new DateTimeImmutable('2026-01-01 12:00:00.400'));
+        $context->clock->set(new DateTimeImmutable('2026-01-01 12:00:01.440'));
+
+        try {
+            $scheduled->beat(new Pulse(1, 1.0, 0, [], 1, 1, 0.0), $context->clock, $context->logger);
+            static::fail('expected the heartbeat failure');
+        } catch (RuntimeException) {
+            static::assertEquals(new DateTimeImmutable('2026-01-01 12:00:02.400'), $scheduled->nextBeatAt());
+        }
+    }
+
+    public function test_the_interval_rounds_to_the_nearest_microsecond(): void
+    {
+        $down = new ScheduledHeartbeat(new RecordingHeartbeat(), 0.500_000_4);
+        $up = new ScheduledHeartbeat(new RecordingHeartbeat(), 0.500_000_6);
+
+        $down->start(new DateTimeImmutable('2026-01-01 12:00:00.000000'));
+        $up->start(new DateTimeImmutable('2026-01-01 12:00:00.000000'));
+
+        static::assertEquals([
+            new DateTimeImmutable('2026-01-01 12:00:00.500000'),
+            new DateTimeImmutable('2026-01-01 12:00:00.500001'),
+        ], [$down->nextBeatAt(), $up->nextBeatAt()]);
+    }
+
+    public function test_a_beat_that_ends_exactly_on_the_next_grid_point_restarts_from_now(): void
+    {
+        $context = new HeartbeatContext();
+        $scheduled = new ScheduledHeartbeat(new RecordingHeartbeat(), 1);
+        $now = $context->clock->now();
+        $scheduled->start($now);
+
+        $context->seconds(2);
+        $scheduled->beat(new Pulse($scheduled->nextBeat(), 2.0, 0, [], 1, 1, 0.0), $context->clock, $context->logger);
+
+        static::assertEquals($now->modify('+3 seconds'), $scheduled->nextBeatAt());
     }
 
     public function test_the_next_beat_keeps_the_microseconds_of_the_start(): void

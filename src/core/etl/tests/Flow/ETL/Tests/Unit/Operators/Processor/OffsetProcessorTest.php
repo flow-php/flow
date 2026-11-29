@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Operators\Processor;
 
+use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\Signal;
 use Flow\ETL\Operators\Processor\OffsetProcessor;
 use Flow\ETL\Tests\Double\CountingExtractor;
+use Flow\ETL\Tests\Double\StopRecordingBatches;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
 
@@ -21,6 +23,62 @@ use function Flow\ETL\DSL\schema;
 
 final class OffsetProcessorTest extends FlowTestCase
 {
+    public function test_a_negative_offset_in_a_description_becomes_zero(): void
+    {
+        static::assertSame(0, OffsetProcessor::fromDescription(['offset' => -1], new Rebuild())->offset);
+    }
+
+    public function test_a_zero_offset_in_a_description_stays_zero(): void
+    {
+        static::assertSame(0, OffsetProcessor::fromDescription(['offset' => 0], new Rebuild())->offset);
+    }
+
+    public function test_an_offset_equal_to_the_first_batch_skips_that_whole_batch(): void
+    {
+        $result = iterator_to_array(
+            (new OffsetProcessor(2))->process(
+                (static function () {
+                    yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
+                    yield array_to_rows([['id' => 3]], schema(int_schema('id')));
+                })(),
+                flow_context()->backend(),
+            ),
+            false,
+        );
+
+        static::assertEquals([array_to_rows([['id' => 3]], schema(int_schema('id')))], $result);
+    }
+
+    public function test_a_zero_offset_yields_every_batch_once(): void
+    {
+        $result = iterator_to_array(
+            (new OffsetProcessor(0))->process(
+                (static function () {
+                    yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
+                })(),
+                flow_context()->backend(),
+            ),
+            false,
+        );
+
+        static::assertEquals([array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')))], $result);
+    }
+
+    public function test_a_zero_offset_passes_an_empty_batch_through(): void
+    {
+        $result = iterator_to_array(
+            (new OffsetProcessor(0))->process(
+                (static function () {
+                    yield rows(schema());
+                })(),
+                flow_context()->backend(),
+            ),
+            false,
+        );
+
+        static::assertEquals([rows(schema())], $result);
+    }
+
     public function test_offset_processor_forwards_stop_to_its_upstream(): void
     {
         $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
@@ -35,6 +93,22 @@ final class OffsetProcessorTest extends FlowTestCase
 
         static::assertFalse($processed->valid());
         static::assertSame(2, $upstream->batchesYielded);
+    }
+
+    public function test_a_stop_after_the_offset_reaches_the_upstream(): void
+    {
+        $upstream = new StopRecordingBatches(
+            array_to_rows([['id' => 1]], schema(int_schema('id'))),
+            array_to_rows([['id' => 2]], schema(int_schema('id'))),
+            array_to_rows([['id' => 3]], schema(int_schema('id'))),
+        );
+        $processed = (new OffsetProcessor(1))->process($upstream->rows(), flow_context()->backend());
+
+        static::assertTrue($processed->valid());
+
+        $processed->send(Signal::STOP);
+
+        static::assertTrue($upstream->stopped);
     }
 
     public function test_an_empty_batch_inside_the_offset_is_skipped(): void

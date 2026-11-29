@@ -50,6 +50,16 @@ final class PipelineStepsTest extends FlowTestCase
         static::assertFalse((new PipelineSteps([], new CollectingProcessor()))->isEmpty());
     }
 
+    public function test_a_later_step_of_another_class_is_not_a_follower(): void
+    {
+        $limit = new LimitTransformer(1);
+
+        static::assertFalse((new PipelineSteps([$limit, new RenameColumnTransformer('b', 'c')]))->followedBy(
+            $limit,
+            LimitTransformer::class,
+        ));
+    }
+
     public function test_followed_by_finds_a_step_of_a_class_only_after_the_given_step(): void
     {
         $first = new RenameColumnTransformer('a', 'b');

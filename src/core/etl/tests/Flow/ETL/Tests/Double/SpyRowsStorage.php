@@ -20,6 +20,11 @@ final class SpyRowsStorage implements RowsStorage
     private array $appendedRows = [];
 
     /**
+     * @var list<string>
+     */
+    private array $closedBucketIds = [];
+
+    /**
      * @var array<string, true>
      */
     private array $liveBucketIds = [];
@@ -50,7 +55,16 @@ final class SpyRowsStorage implements RowsStorage
 
     public function close(string $key): void
     {
+        $this->closedBucketIds[] = $key;
         $this->inner->close($key);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function closedBucketIds(): array
+    {
+        return $this->closedBucketIds;
     }
 
     public function get(string $key): Generator

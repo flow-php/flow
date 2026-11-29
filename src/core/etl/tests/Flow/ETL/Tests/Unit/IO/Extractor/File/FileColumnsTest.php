@@ -11,6 +11,7 @@ use Flow\ETL\Tests\Context\FileColumnsContext;
 use Flow\ETL\Tests\Fixtures\Enum\BackedStringEnum;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Schema\Definition;
+use Flow\Types\Exception\CastingException;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -218,6 +219,27 @@ final class FileColumnsTest extends FlowTestCase
             schema(int_schema('year')),
             FileColumnsContext::discovering(types: partition_types(year: type_integer()))->partitions(schema()),
         );
+    }
+
+    public function test_an_uncastable_partition_value_keeps_the_cast_failure_as_its_cause(): void
+    {
+        $fileColumns = FileColumnsContext::discovering(types: partition_types(year: type_integer()));
+
+        try {
+            $fileColumns->forFile(
+                new SourceFile(path('memory://orders/year=abc/part-0.parquet')),
+                $fileColumns->declare(schema()),
+            );
+            static::fail('expected an InvalidArgumentException');
+        } catch (InvalidArgumentException $e) {
+            static::assertSame(
+                'Partition column "year" of file "memory://orders/year=abc/part-0.parquet" declares type integer, but its path value "abc" cannot be cast to it.',
+                $e->getMessage(),
+            );
+            static::assertSame(0, $e->getCode());
+            static::assertInstanceOf(CastingException::class, $e->getPrevious());
+            static::assertSame('Can\'t cast "string" into "integer" type', $e->getPrevious()->getMessage());
+        }
     }
 
     public function test_without_tail_ignores_names_the_schema_does_not_carry(): void

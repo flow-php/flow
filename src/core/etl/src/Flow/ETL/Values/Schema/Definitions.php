@@ -82,6 +82,10 @@ final readonly class Definitions
             throw new RuntimeException('Definition array must have an array "type" key');
         }
 
+        if (array_key_exists('nullable', $definition) && !is_bool($definition['nullable'])) {
+            throw new RuntimeException('Definition array must have a bool "nullable" key');
+        }
+
         /** @var array<string, mixed> $typeData */
         $typeData = $definition['type'];
 
@@ -93,7 +97,7 @@ final readonly class Definitions
         return self::of(
             $definition['ref'],
             TypeFactory::fromArray($typeData),
-            array_key_exists('nullable', $definition) && is_bool($definition['nullable']) && $definition['nullable'],
+            $definition['nullable'] ?? false,
             Metadata::fromArray($metadataData),
         );
     }

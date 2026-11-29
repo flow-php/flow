@@ -837,6 +837,17 @@ final class PlannerTest extends FlowTestCase
         static::assertSame(0, $plan->root()->id);
     }
 
+    public function test_only_a_plan_whose_root_is_a_write_counts_only(): void
+    {
+        $read = NodeMother::read(from_array([['id' => 1]], schema(int_schema('id'))));
+        $planner = config_builder()->optimizer(new Optimizer())->build()->planner();
+
+        static::assertTrue(
+            $planner->plan(new LogicalPlan(new Write($read, to_memory(new ArrayMemory()))))->countsOnly(),
+        );
+        static::assertFalse($planner->plan(new LogicalPlan(new Result($read)))->countsOnly());
+    }
+
     public function test_a_write_root_puts_its_loader_on_the_spine_exactly_once(): void
     {
         $read = NodeMother::read(from_array([['id' => 1]], schema(int_schema('id'))));

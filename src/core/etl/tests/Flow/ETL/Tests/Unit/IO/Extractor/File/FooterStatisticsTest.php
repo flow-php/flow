@@ -36,6 +36,34 @@ final class FooterStatisticsTest extends FlowTestCase
         );
     }
 
+    public function test_unknown_footer_statistics_count_as_zero(): void
+    {
+        static::assertEquals(
+            new Statistics(rows: Cardinality::exact(0), size: Cardinality::exact(0)),
+            (new FooterStatistics(new Statistics(Cardinality::unknown(), Cardinality::unknown()), 3))->of(3),
+        );
+    }
+
+    public function test_no_footer_read_keeps_the_statistics_exact_for_any_listing(): void
+    {
+        static::assertEquals(
+            new Statistics(rows: Cardinality::exact(10), size: Cardinality::exact(100)),
+            (new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 0))->of(4),
+        );
+    }
+
+    public function test_a_scaled_estimate_rounds_to_the_nearest_integer(): void
+    {
+        static::assertEquals(
+            new Statistics(rows: Cardinality::approximately(13), size: Cardinality::approximately(133)),
+            (new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 3))->of(4),
+        );
+        static::assertEquals(
+            new Statistics(rows: Cardinality::approximately(7), size: Cardinality::approximately(67)),
+            (new FooterStatistics(new Statistics(Cardinality::exact(5), Cardinality::exact(50)), 3))->of(4),
+        );
+    }
+
     public function test_a_negative_footer_count_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);

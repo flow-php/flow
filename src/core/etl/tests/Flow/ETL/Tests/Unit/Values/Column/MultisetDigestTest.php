@@ -57,6 +57,20 @@ final class MultisetDigestTest extends TestCase
         MultisetDigest::fromHex('0000000000000000000000000000000');
     }
 
+    public function test_from_hex_refuses_a_prefix_before_the_digest(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        MultisetDigest::fromHex('x00000000000000000000000000000000');
+    }
+
+    public function test_from_hex_refuses_a_suffix_after_the_digest(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        MultisetDigest::fromHex('00000000000000000000000000000000x');
+    }
+
     public function test_from_hex_refuses_uppercase_hex(): void
     {
         $this->expectException(InvalidArgumentException::class);

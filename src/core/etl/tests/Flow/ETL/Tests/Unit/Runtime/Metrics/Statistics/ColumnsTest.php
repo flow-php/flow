@@ -10,6 +10,7 @@ use Flow\ETL\Tests\Mother\ColumnMother;
 use InvalidArgumentException;
 
 use function array_column;
+use function array_is_list;
 use function Flow\ETL\DSL\integer_schema;
 use function Flow\ETL\DSL\string_schema;
 
@@ -28,6 +29,19 @@ final class ColumnsTest extends FlowTestCase
 
         static::assertCount(2, $columns->all());
         static::assertSame(3, $columns->get('a')->distinctCount());
+    }
+
+    public function test_a_first_batch_is_counted_once_and_the_columns_are_listed(): void
+    {
+        $columns = new Columns();
+        $columns->add(string_schema('b', true), ColumnMother::of(string_schema('b', true), [null]));
+        $columns->add(integer_schema('a'), ColumnMother::of(integer_schema('a'), [1]));
+
+        static::assertSame([1, true, true], [
+            $columns->get('b')->nullCount(),
+            array_is_list($columns->all()),
+            array_is_list($columns->normalize()),
+        ]);
     }
 
     public function test_get_non_existing_column(): void

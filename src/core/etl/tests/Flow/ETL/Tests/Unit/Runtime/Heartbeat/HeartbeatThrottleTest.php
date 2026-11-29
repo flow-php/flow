@@ -712,6 +712,50 @@ final class HeartbeatThrottleTest extends FlowTestCase
         static::assertSame([3, 3], [$throttle->rowsRead(), $recording->pulses()[0]->rowsRead]);
     }
 
+    public function test_unread_rows_add_up(): void
+    {
+        $throttle = (new HeartbeatContext())->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120));
+
+        iterator_to_array(
+            $throttle->reading(
+                (static function (): Generator {
+                    yield RowsMother::sequentialIds(8);
+                })(),
+                $throttle->stage(StageName::read),
+            ),
+            false,
+        );
+        $throttle->unread(2);
+        $throttle->unread(3);
+
+        static::assertSame(3, $throttle->rowsRead());
+    }
+
+    public function test_a_positive_advance_is_progress(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 5));
+
+        $context->seconds(5);
+        $throttle->stage(StageName::sort)->advanced(1);
+
+        static::assertSame(0.0, $recording->pulses()[0]->idleSeconds);
+    }
+
+    public function test_reading_zero_rows_is_no_progress(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 5));
+
+        $throttle->stageRead('read', 0);
+        $context->seconds(5);
+        $throttle->stage(StageName::sort)->advanced(0);
+
+        static::assertSame(5.0, $recording->pulses()[0]->idleSeconds);
+    }
+
     public function test_a_report_that_changes_only_memory_is_no_progress(): void
     {
         $context = new HeartbeatContext();
@@ -1187,6 +1231,109 @@ final class HeartbeatThrottleTest extends FlowTestCase
                 HeartbeatContext::entries($second, StageName::sort),
             ),
         ]);
+    }
+
+    public function test_completed_keeps_the_end_of_an_entry_that_ended_before(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 120));
+        $throttle->started();
+
+        $sort = $throttle->stage(StageName::sort);
+        $sort->advanced(1);
+        $context->seconds(5);
+        $sort->done();
+        $context->seconds(5);
+        $throttle->completed();
+
+        static::assertSame(5.0, HeartbeatContext::entries($recording, StageName::sort)[0][0]->endedAtSeconds);
+    }
+
+    public function test_a_finished_read_ends_its_entry(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 120));
+        $throttle->started();
+
+        iterator_to_array(
+            $throttle->reading(
+                (static function () use ($context): Generator {
+                    yield RowsMother::sequentialIds(2);
+                    $context->seconds(5);
+                })(),
+                $throttle->stage(StageName::read),
+            ),
+            false,
+        );
+        $context->seconds(115);
+        $throttle->beatWhenDue();
+
+        static::assertSame(5.0, HeartbeatContext::entries($recording, StageName::read)[0][0]->endedAtSeconds);
+    }
+
+    public function test_rows_reported_by_another_process_are_progress(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 5));
+
+        $context->seconds(5);
+        $throttle->othersReported(1, 5, [], 0, 0, false);
+        $throttle->stage(StageName::sort)->advanced(0);
+
+        static::assertSame(0.0, $recording->pulses()[0]->idleSeconds);
+    }
+
+    public function test_an_entry_opened_again_keeps_its_first_start(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 120));
+        $throttle->started();
+
+        $sort = $throttle->stage(StageName::sort);
+        $sort->advanced(1);
+        $context->seconds(5);
+        $sort->done();
+        $context->seconds(5);
+        $sort->advanced(1);
+        $context->seconds(110);
+        $throttle->beatWhenDue();
+
+        static::assertSame(0.0, HeartbeatContext::entries($recording, StageName::sort)[0][0]->startedAtSeconds);
+    }
+
+    public function test_unread_rows_leave_the_latest_read_entry_only(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 120));
+        $throttle->started();
+
+        foreach ([3, 5] as $rows) {
+            iterator_to_array(
+                $throttle->reading(
+                    (static function () use ($rows): Generator {
+                        yield RowsMother::sequentialIds($rows);
+                    })(),
+                    $throttle->stage(StageName::read),
+                ),
+                false,
+            );
+        }
+        $throttle->unread(2);
+        $context->seconds(120);
+        $throttle->beatWhenDue();
+
+        static::assertSame(
+            [3, 3],
+            array_map(
+                static fn(StageProgress $read): int => $read->count,
+                HeartbeatContext::entries($recording, StageName::read)[0],
+            ),
+        );
     }
 
     public function test_completed_in_a_nested_run_does_nothing(): void
@@ -1737,5 +1884,22 @@ final class HeartbeatThrottleTest extends FlowTestCase
 
         $read = $recording->pulses()[0]->stages[0];
         static::assertSame(['read', 'memory://in/orders.csv'], [$read->name->value, $read->subject]);
+    }
+
+    public function test_a_read_abandoned_midway_ends_its_stage(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 120));
+        $throttle->started();
+        $reading = $throttle->reading(HeartbeatContext::batches(3), $throttle->stage(StageName::read));
+        $reading->current();
+        $context->seconds(5);
+        unset($reading);
+
+        $throttle->planned();
+        $throttle->beatNow();
+
+        static::assertSame(5.0, $recording->pulses()[0]->stages[0]->endedAtSeconds);
     }
 }

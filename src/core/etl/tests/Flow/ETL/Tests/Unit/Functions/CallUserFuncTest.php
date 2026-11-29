@@ -29,6 +29,13 @@ use function Flow\Types\DSL\type_string;
 
 final class CallUserFuncTest extends FlowTestCase
 {
+    public function test_children_are_a_list_for_named_parameters(): void
+    {
+        static::assertEquals([lit('strval'), ref('integer')], (new CallUserFunc(lit('strval'), type_string(), [
+            'value' => ref('integer'),
+        ]))->children());
+    }
+
     public function test_it_is_never_deterministic(): void
     {
         static::assertFalse(call(lit('strtoupper'), type_string(), ['a'])->deterministic());
@@ -160,5 +167,18 @@ final class CallUserFuncTest extends FlowTestCase
         $schema = ScalarFunctionFixtures::schema();
 
         static::assertSame($context->exported($function, $rows, $schema), $context->exported($rebuilt, $rows, $schema));
+    }
+
+    public function test_named_parameters_out_of_signature_order_survive_a_rebuild(): void
+    {
+        $function = new CallUserFunc(lit('explode'), type_list(type_string()), [
+            'string' => lit('1,2,3'),
+            'separator' => lit(','),
+        ]);
+
+        static::assertEquals(
+            ['1', '2', '3'],
+            (new FunctionContext(flow_context()))->eval($function->withChildren($function->children()), [], schema()),
+        );
     }
 }

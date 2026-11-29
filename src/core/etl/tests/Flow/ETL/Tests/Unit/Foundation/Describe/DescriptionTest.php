@@ -189,4 +189,41 @@ final class DescriptionTest extends FlowTestCase
 
         Description::compose(Described::class, ['fs' => new NativeLocalFilesystem()]);
     }
+
+    public function test_from_array_refuses_a_missing_class_key(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Description is missing the "class" key');
+
+        Description::fromArray(['secret' => false, 'data' => []]);
+    }
+
+    public function test_union_settings_adds_every_new_setting(): void
+    {
+        static::assertSame(
+            [
+                'a' => ['value' => '1', 'class' => Described::class],
+                'b' => ['value' => '2', 'class' => Described::class],
+            ],
+            Description::unionSettings([], [
+                'a' => ['value' => '1', 'class' => Described::class],
+                'b' => ['value' => '2', 'class' => Described::class],
+            ]),
+        );
+    }
+
+    public function test_extensions_keep_every_nested_description(): void
+    {
+        static::assertSame(
+            ['apcu', 'snappy', 'zlib'],
+            (new Description(
+                Described::class,
+                [
+                    'a' => new Description(Described::class, [], extensions: ['snappy']),
+                    'b' => new Description(Described::class, [], extensions: ['zlib']),
+                ],
+                extensions: ['apcu'],
+            ))->extensions(),
+        );
+    }
 }

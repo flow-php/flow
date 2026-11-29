@@ -54,6 +54,22 @@ final class DuplicateRowTransformerTest extends FlowTestCase
         )]))->bind(schema(int_schema('amount')));
     }
 
+    public function test_a_null_condition_does_not_duplicate_the_row(): void
+    {
+        static::assertSame(
+            [['id' => 1, 'dup' => null]],
+            (new DuplicateRowTransformer(ref('dup'), [new ScalarFunctionTransformer('id', lit(9))]))
+                ->transform(
+                    array_to_rows(
+                        [['id' => 1, 'dup' => null]],
+                        schema(int_schema('id'), bool_schema('dup', nullable: true)),
+                    ),
+                    flow_context(config())->backend(),
+                )
+                ->toArray(),
+        );
+    }
+
     public function test_a_literal_condition_duplicates_every_row(): void
     {
         static::assertSame(
@@ -335,5 +351,21 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     public function test_does_not_describe(): void
     {
         static::assertNull((new DuplicateRowTransformer(lit(true), []))->describe());
+    }
+
+    public function test_bind_declares_every_column_added_only_to_the_matched_rows(): void
+    {
+        static::assertEquals(
+            schema(
+                int_schema('id'),
+                string_schema('status'),
+                bool_schema('flag', nullable: true),
+                bool_schema('mark', nullable: true),
+            ),
+            (new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [
+                new ScalarFunctionTransformer('flag', lit(true)),
+                new ScalarFunctionTransformer('mark', lit(false)),
+            ]))->bind(schema(int_schema('id'), string_schema('status')))->output,
+        );
     }
 }

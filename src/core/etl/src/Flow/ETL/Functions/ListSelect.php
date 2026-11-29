@@ -68,12 +68,6 @@ final readonly class ListSelect implements ScalarFunction
 
     public function deterministic(): bool
     {
-        foreach ($this->children() as $child) {
-            if (!$child->deterministic()) {
-                return false;
-            }
-        }
-
         return true;
     }
 

@@ -32,6 +32,19 @@ use function Flow\Types\DSL\type_union;
 
 final class StructureDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new StructureDefinition('a', type_structure(['id' => type_integer()])))->isNullable());
+    }
+
+    public function test_an_absent_optional_element_does_not_skip_the_elements_after_it(): void
+    {
+        static::assertFalse((new StructureDefinition('s', type_structure([
+            'a' => structure_element('a', type_integer(), optional: true),
+            'b' => type_integer(),
+        ])))->isCompatible(new StructureDefinition('s', type_structure(['b' => type_string()]))));
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [

@@ -141,6 +141,21 @@ final class FingerprintTest extends FlowTestCase
         );
     }
 
+    public function test_a_float_metadata_value_does_not_depend_on_the_serialize_precision(): void
+    {
+        $schema = schema(int_schema('id', metadata: schema_metadata(['unit' => 0.1])));
+        $options = schema_fingerprint_options()->withMetadataKeys('unit');
+        $default = $schema->fingerprint($options);
+        $previous = (string) ini_get('serialize_precision');
+        ini_set('serialize_precision', '17');
+
+        try {
+            static::assertTrue($schema->fingerprint($options)->equals($default));
+        } finally {
+            ini_set('serialize_precision', $previous);
+        }
+    }
+
     public function test_metadata_is_excluded_by_default(): void
     {
         static::assertTrue(

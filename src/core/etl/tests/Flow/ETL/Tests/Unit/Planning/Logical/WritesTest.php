@@ -37,6 +37,15 @@ final class WritesTest extends FlowTestCase
         static::assertSame([$write, $transaction], iterator_to_array($writes));
     }
 
+    public function test_writes_given_by_key_are_kept_as_a_list(): void
+    {
+        $read = NodeMother::read();
+        $first = new Write($read, to_memory(new ArrayMemory()));
+        $second = new Write($read, to_memory(new ArrayMemory()));
+
+        static::assertSame([$first, $second], (new Writes(...['a' => $first, 'b' => $second]))->all());
+    }
+
     public function test_merge_appends_the_given_writes_after_its_own(): void
     {
         $read = NodeMother::read();

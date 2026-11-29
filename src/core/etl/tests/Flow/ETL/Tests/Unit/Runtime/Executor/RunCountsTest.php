@@ -121,6 +121,25 @@ final class RunCountsTest extends FlowTestCase
         );
     }
 
+    public function test_absorb_takes_over_a_worker_it_never_saw(): void
+    {
+        $attempt = new RunCounts();
+        $attempt->worker(103, 30);
+        $counts = new RunCounts();
+
+        $counts->absorb($attempt);
+
+        static::assertEquals([Unit::fromBytes(30)], $counts->processes(Unit::fromBytes(0))->workers);
+    }
+
+    public function test_a_worker_without_a_peak_reports_zero_bytes(): void
+    {
+        $counts = new RunCounts();
+        $counts->worker(101, 0);
+
+        static::assertEquals([Unit::fromBytes(0)], $counts->processes(Unit::fromBytes(0))->workers);
+    }
+
     public function test_absorb_workers_takes_over_the_worker_peaks_and_no_read(): void
     {
         $extractor = from_array([['id' => 1]]);

@@ -99,12 +99,6 @@ final class MultisetHash implements AggregatesByGroup
 
     public function deterministic(): bool
     {
-        foreach ($this->refs as $ref) {
-            if (!$ref->deterministic()) {
-                return false;
-            }
-        }
-
         return true;
     }
 

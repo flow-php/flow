@@ -152,4 +152,18 @@ final class ContainsTest extends FlowTestCase
 
         static::assertSame(0, $backend->builders());
     }
+
+    public function test_a_null_list_haystack_keeps_the_rows_after_it(): void
+    {
+        static::assertSame(
+            [null, true],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('l')->contains(lit('b')),
+                    [['l' => null], ['l' => ['a', 'b']]],
+                    schema(list_schema('l', type_list(type_string()), nullable: true)),
+                )
+                ->values(),
+        );
+    }
 }

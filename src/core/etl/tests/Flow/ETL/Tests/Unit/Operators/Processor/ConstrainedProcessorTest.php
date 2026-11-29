@@ -11,6 +11,7 @@ use Flow\ETL\IO\Extractor\Signal;
 use Flow\ETL\Operators\Constraint;
 use Flow\ETL\Operators\Processor\ConstrainedProcessor;
 use Flow\ETL\Tests\Double\CountingExtractor;
+use Flow\ETL\Tests\Double\StopRecordingBatches;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
 use Flow\ETL\Values\Rows;
@@ -40,6 +41,54 @@ final class ConstrainedProcessorTest extends FlowTestCase
 
         static::assertFalse($processed->valid());
         static::assertSame(1, $upstream->batchesYielded);
+    }
+
+    public function test_a_stop_after_a_passed_batch_reaches_the_upstream(): void
+    {
+        $upstream = new StopRecordingBatches(
+            array_to_rows([['id' => 1]], schema(int_schema('id'))),
+            array_to_rows([['id' => 2]], schema(int_schema('id'))),
+        );
+        $processed = (new ConstrainedProcessor([]))->process($upstream->rows(), flow_context()->backend());
+
+        static::assertTrue($processed->valid());
+
+        $processed->send(Signal::STOP);
+
+        static::assertTrue($upstream->stopped);
+    }
+
+    public function test_a_stop_ends_the_stream_even_when_the_upstream_ignores_it(): void
+    {
+        $processed = (new ConstrainedProcessor([]))->process(
+            (static function () {
+                yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+                yield array_to_rows([['id' => 2]], schema(int_schema('id')));
+                yield array_to_rows([['id' => 3]], schema(int_schema('id')));
+            })(),
+            flow_context()->backend(),
+        );
+
+        static::assertTrue($processed->valid());
+
+        $processed->send(Signal::STOP);
+
+        static::assertFalse($processed->valid());
+    }
+
+    public function test_a_violation_names_its_row_across_every_earlier_batch(): void
+    {
+        $this->expectException(ConstraintViolationException::class);
+        $this->expectExceptionMessageMatches('/in row: 3$/');
+
+        iterator_to_array((new ConstrainedProcessor([constraint_unique('id')]))->process(
+            (static function () {
+                yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
+                yield array_to_rows([['id' => 3]], schema(int_schema('id')));
+                yield array_to_rows([['id' => 3]], schema(int_schema('id')));
+            })(),
+            flow_context()->backend(),
+        ));
     }
 
     public function test_bind_returns_the_input_schema(): void

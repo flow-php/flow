@@ -22,6 +22,11 @@ use function Flow\Types\DSL\type_time_zone;
 
 final class TimeZoneDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new TimeZoneDefinition('a'))->isNullable());
+    }
+
     public static function provide_is_compatible_cases(): Generator
     {
         yield 'same type and name' => [time_zone_schema('tz'), time_zone_schema('tz'), true];

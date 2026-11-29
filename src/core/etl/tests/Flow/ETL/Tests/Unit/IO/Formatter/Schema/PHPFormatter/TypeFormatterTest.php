@@ -7,6 +7,7 @@ namespace Flow\ETL\Tests\Unit\IO\Formatter\Schema\PHPFormatter;
 use Flow\ETL\IO\Formatter\Schema\PHPFormatter\TypeFormatter;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\Types\Type\Logical\StructureType;
+use RuntimeException;
 
 use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_array;
@@ -22,12 +23,14 @@ use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_mixed;
 use function Flow\Types\DSL\type_null;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_resource;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function Flow\Types\DSL\type_time;
+use function Flow\Types\DSL\type_time_zone;
 use function Flow\Types\DSL\type_uuid;
 use function Flow\Types\DSL\type_xml;
 use function Flow\Types\DSL\type_xml_element;
@@ -37,6 +40,24 @@ final class TypeFormatterTest extends FlowTestCase
     public function test_format_array_type(): void
     {
         static::assertEquals('\\Flow\\Types\\DSL\\type_array()', (new TypeFormatter())->format(type_array()));
+    }
+
+    public function test_format_time_zone_type(): void
+    {
+        static::assertSame('\\Flow\\Types\\DSL\\type_time_zone()', (new TypeFormatter())->format(type_time_zone()));
+    }
+
+    public function test_a_nullable_null_type_is_not_wrapped_in_an_optional(): void
+    {
+        static::assertSame('\\Flow\\Types\\DSL\\type_null()', (new TypeFormatter())->format(type_null(), true));
+    }
+
+    public function test_a_type_without_a_dsl_function_is_refused(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('is not a simple definition');
+
+        (new TypeFormatter())->format(type_mixed());
     }
 
     public function test_format_list_type(): void

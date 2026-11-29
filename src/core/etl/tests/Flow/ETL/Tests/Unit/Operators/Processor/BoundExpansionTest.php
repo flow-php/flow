@@ -183,4 +183,27 @@ final class BoundExpansionTest extends FlowTestCase
             )->output->get('s')->type(),
         );
     }
+
+    public function test_an_output_that_fills_its_last_batch_yields_no_empty_batch_after_it(): void
+    {
+        static::assertSame(
+            [[['tag' => 'x'], ['tag' => 'y']]],
+            array_map(
+                static fn(Rows $rows): array => $rows->toArray(),
+                iterator_to_array(
+                    BoundExpansion::of(
+                        'tag',
+                        ref('tags')->expand(),
+                        RequiredColumns::only('tag'),
+                        ListColumnsMother::tagsSchema(),
+                    )->chunks(
+                        array_to_rows([['id' => 'a', 'tags' => ['x', 'y']]], ListColumnsMother::tagsSchema()),
+                        flow_context()->backend(),
+                        2,
+                    ),
+                    false,
+                ),
+            ),
+        );
+    }
 }

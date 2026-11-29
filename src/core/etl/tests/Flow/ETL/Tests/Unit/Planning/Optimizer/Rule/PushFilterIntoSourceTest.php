@@ -548,6 +548,22 @@ final class PushFilterIntoSourceTest extends FlowTestCase
         static::assertSame([2023], $rows->reduceToArray('y'));
     }
 
+    public function test_a_renamed_column_after_an_untouched_one_is_still_pushed_as_the_original_column(): void
+    {
+        $extractor = PartitionedSourceMother::yearMonth();
+
+        df()
+            ->read($extractor)
+            ->rename('year', 'y')
+            ->filter(ref('month')->equals(lit(7))->and(ref('y')->equals(lit(2023))))
+            ->fetch();
+
+        $pathFilter = $extractor->criteria[0]->pathFilter;
+        static::assertInstanceOf(Filters::class, $pathFilter);
+        static::assertTrue($pathFilter->accept(PartitionedSourceMother::file('year=2023/month=07')));
+        static::assertFalse($pathFilter->accept(PartitionedSourceMother::file('year=2024/month=07')));
+    }
+
     public function test_a_filter_on_an_alias_of_a_partition_column_is_pushed_as_the_original_column(): void
     {
         $extractor = PartitionedSourceMother::yearMonth();

@@ -76,6 +76,13 @@ final class SchemaInferenceBuilderTest extends FlowTestCase
         static::assertEquals(new SchemaInference(), infer_schema()->build());
     }
 
+    public function test_files_to_sniff_accepts_one(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        infer_schema()->filesToSniff(1);
+    }
+
     #[DataProvider('invalidBounds')]
     public function test_files_to_sniff_rejects_anything_below_one(int $filesToSniff): void
     {

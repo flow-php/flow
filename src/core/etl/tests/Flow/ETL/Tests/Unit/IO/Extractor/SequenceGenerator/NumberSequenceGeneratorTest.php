@@ -32,6 +32,7 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
     #[TestWith([92.3, -5.7, 1, 98])]
     #[TestWith(['1', '10', 3, 4])]
     #[TestWith(['a', 'e', 1, 5])]
+    #[TestWith([1, 5.5, 1, 5])]
     public function test_rows_count_exactly_what_generate_yields(
         string|int|float $start,
         string|int|float $end,
@@ -77,10 +78,29 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
     #[TestWith([1, 10, 0])]
     #[TestWith([1, 3, 5])]
     #[TestWith([1, 10, -2])]
+    #[TestWith([2, 3, 4])]
     public function test_a_step_the_range_rejects_is_rejected_the_same_way(int $start, int $end, int $step): void
     {
         $this->expectException(ValueError::class);
 
         (new NumberSequenceGenerator($start, $end, $step))->rows();
+    }
+
+    public function test_generate_rejects_a_step_wider_than_the_span(): void
+    {
+        $this->expectException(ValueError::class);
+        $this->expectExceptionMessage(
+            'range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)',
+        );
+
+        iterator_to_array((new NumberSequenceGenerator(2, 3, 4))->generate());
+    }
+
+    public function test_generate_rejects_a_zero_step_the_way_range_does(): void
+    {
+        $this->expectException(ValueError::class);
+        $this->expectExceptionMessage('range(): Argument #3 ($step) cannot be 0');
+
+        iterator_to_array((new NumberSequenceGenerator(1, 10, 0))->generate());
     }
 }

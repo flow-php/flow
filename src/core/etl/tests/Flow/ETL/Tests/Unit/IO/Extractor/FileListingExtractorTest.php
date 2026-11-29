@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\IO\Extractor;
 
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\File\FileSplit;
 use Flow\ETL\IO\Extractor\FileListingExtractor;
@@ -18,6 +19,7 @@ use Flow\ETL\Values\Schema;
 
 use function Flow\ETL\DSL\files;
 use function Flow\ETL\DSL\flow_context;
+use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
@@ -27,6 +29,14 @@ use function iterator_to_array;
 
 final class FileListingExtractorTest extends FlowTestCase
 {
+    public function test_a_path_the_filesystem_does_not_serve_is_refused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('paths, given: "memory://dir"');
+
+        files('memory://dir');
+    }
+
     public function test_it_declares_one_row_per_listed_file_and_their_bytes_exactly(): void
     {
         $statistics = files('memory://dir/*', MemoryFiles::with([
@@ -116,6 +126,16 @@ final class FileListingExtractorTest extends FlowTestCase
             files(__DIR__ . '/../../../Fixtures/multi_partitioned/**/*.txt')
                 ->withSchema(schema(str_schema('path')))
                 ->schema(),
+        );
+    }
+
+    public function test_a_declared_partition_type_is_kept_in_the_partition_schema(): void
+    {
+        static::assertEquals(
+            schema(str_schema('day'), str_schema('month'), int_schema('year')),
+            files(__DIR__ . '/../../../Fixtures/multi_partitioned/**/*.txt')
+                ->withSchema(schema(int_schema('year')))
+                ->partitionSchema(),
         );
     }
 

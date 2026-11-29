@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
+use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_string;
 
 final class XmlDocumentPhysicalTest extends TestCase
@@ -29,6 +30,16 @@ final class XmlDocumentPhysicalTest extends TestCase
         static::assertStringContainsString('<root><a>1</a></root>', $markup);
         static::assertEquals($document, $physical->fromPhysical($markup));
         static::assertEquals([$document, null], $physical->fromPhysicalAll([$markup, null]));
+    }
+
+    public function test_a_declared_encoding_is_kept(): void
+    {
+        static::assertSame(
+            'ISO-8859-1',
+            type_instance_of(DOMDocument::class)->assert((new XmlDocumentPhysical())->fromPhysical(
+                '<?xml version="1.0" encoding="ISO-8859-1"?><root/>',
+            ))->encoding,
+        );
     }
 
     public function test_malformed_markup_is_refused(): void

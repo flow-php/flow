@@ -117,4 +117,16 @@ final class FooterReaderTest extends TestCase
 
         static::assertSame(0, $spy->closeCount);
     }
+
+    public function test_a_footer_one_byte_too_long_to_fit_is_torn(): void
+    {
+        $this->expectExceptionMessage('is torn, footer does not fit inside the file');
+
+        (new FooterReader())->read(
+            new MemorySourceStream(
+                Format::header(0x00) . str_repeat("\0", 10) . Format::trailer(10 - Format::FRAME_HEADER_LENGTH + 1),
+            ),
+            new NoopCodec(),
+        );
+    }
 }

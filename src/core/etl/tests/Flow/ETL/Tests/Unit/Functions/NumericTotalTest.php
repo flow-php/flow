@@ -45,6 +45,14 @@ final class NumericTotalTest extends FlowTestCase
         );
     }
 
+    public function test_a_shrinking_frame_with_the_same_start_is_totalled_again(): void
+    {
+        static::assertSame(
+            ['sums' => [10, 6], 'counts' => [4, 3]],
+            NumericTotal::frames([1, 2, 3, 4], [[0, 3], [0, 2]], false, new VoidProgress()),
+        );
+    }
+
     public function test_equal_frames_share_one_total(): void
     {
         static::assertSame(

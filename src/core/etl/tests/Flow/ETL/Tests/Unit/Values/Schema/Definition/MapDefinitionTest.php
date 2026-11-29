@@ -23,12 +23,33 @@ use function Flow\Types\DSL\type_empty_array;
 use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function Flow\Types\DSL\type_union;
 
 final class MapDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new MapDefinition('a', type_map(type_string(), type_integer())))->isNullable());
+    }
+
+    public function test_a_map_of_another_name_is_not_compatible(): void
+    {
+        static::assertFalse((new MapDefinition('a', type_map(type_string(), type_integer())))->isCompatible(
+            new MapDefinition('b', type_map(type_string(), type_integer())),
+        ));
+    }
+
+    public function test_a_map_of_optional_values_is_compatible_with_itself(): void
+    {
+        static::assertTrue((new MapDefinition('a', type_map(
+            type_string(),
+            type_optional(type_integer()),
+        )))->isCompatible(new MapDefinition('a', type_map(type_string(), type_optional(type_integer())))));
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [

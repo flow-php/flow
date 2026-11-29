@@ -108,6 +108,56 @@ final class TransactionLoaderTest extends FlowTestCase
         static::assertSame([3, 3], [$firstWrite->countOf(StageName::write), $secondWrite->countOf(StageName::write)]);
     }
 
+    public function test_an_empty_batch_advances_no_write_stage(): void
+    {
+        $loader = new SpyLoader();
+        $write = new ProgressSpy(StageName::write);
+        /** @var SplObjectStorage<Loader, Progress> $writes */
+        $writes = new SplObjectStorage();
+        $writes->offsetSet($loader, $write);
+
+        (new TransactionLoader(
+            new RecordingTransaction(),
+            [$loader],
+            NodeMother::context(),
+            writes: $writes,
+        ))->load(array_to_rows([], schema(int_schema('id'))));
+
+        static::assertSame([], $write->advancedCalls());
+    }
+
+    public function test_closure_and_discard_end_every_write_stage(): void
+    {
+        $closed = new SpyLoader();
+        $discarded = new SpyLoader();
+        $closedWrite = new ProgressSpy(StageName::write);
+        $discardedWrite = new ProgressSpy(StageName::write);
+        /** @var SplObjectStorage<Loader, Progress> $closedWrites */
+        $closedWrites = new SplObjectStorage();
+        $closedWrites->offsetSet($closed, $closedWrite);
+        /** @var SplObjectStorage<Loader, Progress> $discardedWrites */
+        $discardedWrites = new SplObjectStorage();
+        $discardedWrites->offsetSet($discarded, $discardedWrite);
+
+        (new TransactionLoader(
+            new RecordingTransaction(),
+            [$closed],
+            NodeMother::context(),
+            writes: $closedWrites,
+        ))->closure(new VoidProgress());
+        (new TransactionLoader(
+            new RecordingTransaction(),
+            [$discarded],
+            NodeMother::context(),
+            writes: $discardedWrites,
+        ))->discard();
+
+        static::assertSame([1, 1], [
+            $closedWrite->doneCalls(StageName::write),
+            $discardedWrite->doneCalls(StageName::write),
+        ]);
+    }
+
     public function test_closure_gives_a_child_with_a_planned_stage_that_stage(): void
     {
         $planned = new SpyLoader();
@@ -161,6 +211,19 @@ final class TransactionLoaderTest extends FlowTestCase
         static::assertSame(['begin', 'rollback'], $transaction->log);
         static::assertSame([$boom], $transaction->rolledBackFor);
         static::assertCount(0, $telemetry->logs->entriesContaining('Transaction failed to roll back.'));
+    }
+
+    public function test_a_failing_child_stops_the_batch_before_the_next_child(): void
+    {
+        $next = new RecordingLoader();
+
+        (new TransactionLoader(
+            new RecordingTransaction(),
+            [new RecordingLoader(new RuntimeException('boom')), $next],
+            NodeMother::context(),
+        ))->load(BranchLoaderMother::batch());
+
+        static::assertSame([], $next->log);
     }
 
     public function test_a_bare_child_failure_is_reported_against_that_child(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\IO\Floe;
 
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Foundation\VoidProgress;
 use Flow\ETL\IO\Extractor\Criteria;
@@ -18,6 +19,7 @@ use Flow\ETL\Tests\Context\DescribeRoundTrip;
 use Flow\ETL\Tests\Context\FloeFilesContext;
 use Flow\ETL\Tests\Context\ReaderRoundTrip;
 use Flow\ETL\Tests\Context\StepRoundTrip;
+use Flow\ETL\Tests\Double\RecordingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\Frame\Codec;
 use Flow\ETL\Values\Schema\Metadata;
@@ -41,6 +43,23 @@ use function sort;
 
 final class FloeLoaderTest extends TestCase
 {
+    public function test_a_path_the_filesystem_does_not_serve_is_refused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('paths, given: "memory://data.floe"');
+
+        new FloeLoader(path('memory://data.floe'));
+    }
+
+    public function test_discarding_a_loader_that_never_loaded_is_a_no_op(): void
+    {
+        $filesystem = new RecordingFilesystem(memory_filesystem());
+
+        (new FloeLoader(path('memory://never-written.floe'), filesystem: $filesystem))->discard();
+
+        static::assertSame([], $filesystem->calls);
+    }
+
     public function test_closure_writes_a_readable_non_torn_file(): void
     {
         $context = flow_context(config());

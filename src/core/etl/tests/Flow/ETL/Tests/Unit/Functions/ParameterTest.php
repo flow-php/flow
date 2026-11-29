@@ -25,13 +25,16 @@ use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\json_schema;
+use function Flow\ETL\DSL\list_schema;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\Types\DSL\type_boolean;
+use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_string;
 
@@ -264,6 +267,49 @@ final class ParameterTest extends FlowTestCase
         );
     }
 
+    public function test_as_booleans_reads_every_row_of_an_integer_column(): void
+    {
+        $rows = array_to_rows([['i' => null], ['i' => 1], ['i' => 0]], schema(int_schema('i', nullable: true)));
+
+        static::assertSame(
+            [null, true, false],
+            (new Parameter((new ReferenceResolver())->resolve(ref('i'), $rows->schema())))->asBooleans(
+                $rows,
+                flow_context()->backend(),
+            ),
+        );
+    }
+
+    public function test_as_arrays_reads_every_row_after_a_null(): void
+    {
+        $rows = array_to_rows([
+            ['m' => null],
+            ['m' => ['k' => 'a']],
+        ], schema(map_schema('m', type_map(type_string(), type_string()), nullable: true)));
+
+        static::assertSame(
+            [null, ['k' => 'a']],
+            (new Parameter((new ReferenceResolver())->resolve(ref('m'), $rows->schema())))->asArrays(
+                $rows,
+                flow_context()->backend(),
+            ),
+        );
+    }
+
+    public function test_as_numbers_reads_every_row_of_a_string_column(): void
+    {
+        $rows = array_to_rows([['s' => null], ['s' => '2'], ['s' => '3']], schema(str_schema('s', nullable: true)));
+
+        static::assertSame(
+            [7, 2, 3],
+            (new Parameter((new ReferenceResolver())->resolve(ref('s'), $rows->schema())))->asNumbers(
+                $rows,
+                flow_context()->backend(),
+                7,
+            ),
+        );
+    }
+
     public function test_as_boolean_throws_on_a_malformed_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -407,6 +453,24 @@ final class ParameterTest extends FlowTestCase
             [null],
             (new Parameter(lit(null)))->asListsOfObjects(
                 RowsMother::sequentialIds(1),
+                flow_context()->backend(),
+                DateTimeImmutable::class,
+            ),
+        );
+    }
+
+    public function test_as_list_of_objects_reads_every_row_after_a_null(): void
+    {
+        $rows = array_to_rows([
+            ['l' => null],
+            ['l' => [new DateTimeImmutable('2023-01-01')]],
+            ['l' => [new DateTimeImmutable('2023-01-02')]],
+        ], schema(list_schema('l', type_list(type_datetime()), nullable: true)));
+
+        static::assertEquals(
+            [null, [new DateTimeImmutable('2023-01-01')], [new DateTimeImmutable('2023-01-02')]],
+            (new Parameter((new ReferenceResolver())->resolve(ref('l'), $rows->schema())))->asListsOfObjects(
+                $rows,
                 flow_context()->backend(),
                 DateTimeImmutable::class,
             ),

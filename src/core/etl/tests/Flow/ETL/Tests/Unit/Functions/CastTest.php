@@ -10,6 +10,7 @@ use DOMDocument;
 use DOMElement;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Functions\Cast;
 use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
@@ -22,6 +23,7 @@ use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Schema\Definition;
 use Flow\Types\Exception\CastingException;
 use Flow\Types\Type;
+use Flow\Types\Type\Native\ObjectType;
 use Flow\Types\Value\Json;
 use Flow\Types\Value\Uuid;
 use Generator;
@@ -34,6 +36,7 @@ use function Flow\ETL\DSL\date_schema;
 use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\json_schema;
 use function Flow\ETL\DSL\list_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
@@ -490,5 +493,38 @@ final class CastTest extends FlowTestCase
         $schema = ScalarFunctionFixtures::schema();
 
         static::assertSame($context->exported($function, $rows, $schema), $context->exported($rebuilt, $rows, $schema));
+    }
+
+    public function test_a_rejected_target_keeps_the_definition_error_as_the_cause(): void
+    {
+        try {
+            cast(ref('value'), 'object');
+            static::fail('expected an InvalidArgumentException');
+        } catch (InvalidArgumentException $e) {
+            static::assertSame('Cast function does not support type: object', $e->getMessage());
+            static::assertInstanceOf(RuntimeException::class, $e->getPrevious());
+            static::assertSame(
+                'Cannot create Definition from type: ' . ObjectType::class,
+                $e->getPrevious()->getMessage(),
+            );
+        }
+    }
+
+    public function test_casting_an_xml_column_to_string_keeps_the_document_text(): void
+    {
+        static::assertSame('<root>a</root>', (new FunctionContext(flow_context()))->eval(
+            ref('value')->cast('string'),
+            ['value' => '<root>a</root>'],
+            schema(xml_schema('value')),
+        ));
+    }
+
+    public function test_casting_a_json_column_to_string_keeps_the_json_text(): void
+    {
+        static::assertSame('{"a":1}', (new FunctionContext(flow_context()))->eval(
+            ref('value')->cast('string'),
+            ['value' => '{"a":1}'],
+            schema(json_schema('value')),
+        ));
     }
 }

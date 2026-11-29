@@ -168,6 +168,23 @@ final class BetweenTest extends FlowTestCase
             ->returns();
     }
 
+    public function test_between_refuses_a_value_incomparable_with_its_bounds(): void
+    {
+        $this->expectException(TypesInvalidArgumentException::class);
+        $this->expectExceptionMessage('due to data type mismatch - an explicit cast is required.');
+
+        between(lit(new DateTimeImmutable('2024-01-01')), lit(1), lit(2))->returns();
+    }
+
+    public function test_with_operands_keeps_value_lower_and_upper_bound_in_order(): void
+    {
+        static::assertTrue((new FunctionContext(flow_context()))->eval(
+            between(lit(0), lit(0), lit(0), Boundary::EXCLUSIVE)->withOperands([lit(5), lit(1), lit(10)]),
+            [],
+            schema(),
+        ));
+    }
+
     public function test_between_orders_strings_by_bytes(): void
     {
         static::assertTrue((new FunctionContext(flow_context()))->eval(
@@ -195,6 +212,15 @@ final class BetweenTest extends FlowTestCase
             ref('a')->between(lit('9'), lit('18446744073709551614'), lit(Boundary::INCLUSIVE)),
             ['a' => '18446744073709551615'],
             schema(definition_from_type('a', type_numeric_string())),
+        ));
+    }
+
+    public function test_a_null_value_is_null(): void
+    {
+        static::assertNull((new FunctionContext(flow_context()))->eval(
+            ref('value')->between(lit(1), lit(10)),
+            ['value' => null],
+            schema(int_schema('value', nullable: true)),
         ));
     }
 }

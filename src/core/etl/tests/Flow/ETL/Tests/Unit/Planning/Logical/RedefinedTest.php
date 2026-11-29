@@ -27,6 +27,12 @@ final class RedefinedTest extends FlowTestCase
         static::assertSame(['year', 'month'], $redefined->names);
     }
 
+    public function test_names_given_by_key_are_kept_as_a_list(): void
+    {
+        static::assertSame(['year', 'month'], Redefined::names(...['a' => 'year', 'b' => 'month'])->names);
+        static::assertSame(['year', 'month'], Redefined::allBut(...['a' => 'year', 'b' => 'month'])->names);
+    }
+
     public function test_unknown_defines_every_name_and_aliases_none(): void
     {
         static::assertTrue(Redefined::unknown()->defines('anything'));

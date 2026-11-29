@@ -135,4 +135,18 @@ final class TruncateTest extends FlowTestCase
             schema(str_schema('str'), int_schema('length')),
         ));
     }
+
+    public function test_a_row_without_a_length_keeps_its_value_and_the_next_row_is_truncated(): void
+    {
+        static::assertSame(
+            ['hello world', 'he...'],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    ref('str')->truncate(ref('length')),
+                    [['str' => 'hello world', 'length' => null], ['str' => 'hello world', 'length' => 5]],
+                    schema(str_schema('str'), int_schema('length', nullable: true)),
+                )
+                ->values(),
+        );
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Foundation\Exception;
 
 use DateTimeImmutable;
+use Flow\ETL\Foundation\Clock\HighResolutionTime;
 use Flow\ETL\Foundation\Exception\CorruptedRecordException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\RuntimeException;
@@ -31,6 +32,28 @@ final class CorruptedRecordExceptionTest extends FlowTestCase
             . '…". Route corrupted '
             . 'records to a loader with ->withCorruptedRecords($loader).',
             (new CorruptedRecordException(null, 4, null, 'reason', str_repeat('ü', 121)))->getMessage(),
+        );
+    }
+
+    public function test_a_record_of_exactly_the_shown_length_is_shown_whole(): void
+    {
+        static::assertSame(
+            'Corrupted record at offset 4 of the source: reason: "'
+            . str_repeat('ü', 120)
+            . '". Route corrupted '
+            . 'records to a loader with ->withCorruptedRecords($loader).',
+            (new CorruptedRecordException(null, 4, null, 'reason', str_repeat('ü', 120)))->getMessage(),
+        );
+    }
+
+    public function test_a_too_long_record_is_shown_from_its_first_character(): void
+    {
+        static::assertSame(
+            'Corrupted record at offset 4 of the source: reason: "a'
+            . str_repeat('ü', 119)
+            . '…". Route corrupted '
+            . 'records to a loader with ->withCorruptedRecords($loader).',
+            (new CorruptedRecordException(null, 4, null, 'reason', 'a' . str_repeat('ü', 120)))->getMessage(),
         );
     }
 
@@ -109,5 +132,16 @@ final class CorruptedRecordExceptionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
 
         CorruptedRecordException::fromRecord(['uri' => null, 'offset' => '4']);
+    }
+
+    public function test_a_stringable_cell_is_kept_as_its_string(): void
+    {
+        static::assertSame(
+            ['1.5s'],
+            CorruptedRecordException::fromCells(null, 0, null, 'reason', [new HighResolutionTime(
+                1,
+                500_000_000,
+            )])->fields,
+        );
     }
 }

@@ -12,8 +12,6 @@ use Flow\ETL\Values\Memory\MemoryBudget;
 use Flow\ETL\Values\Memory\Unit;
 use PHPUnit\Framework\Attributes\TestWith;
 
-use function intdiv;
-use function memory_get_usage;
 use function str_repeat;
 
 use const PHP_INT_MAX;
@@ -103,11 +101,10 @@ final class MemoryBudgetTest extends FlowTestCase
 
     public function test_exceeded_with_projects_the_copy_onto_the_cap(): void
     {
-        $cap = Unit::fromGb(1);
         $backend = new ReportedMemoryBackend(0);
-        $budget = new MemoryBudget($backend, Unit::fromGb(10), $cap);
+        $budget = new MemoryBudget($backend, Unit::fromGb(1000), Unit::fromGb(100));
         // process + growth stays under the cap, process + twice the growth passes it
-        $backend->reported = intdiv(3 * ($cap->inBytes() - memory_get_usage(false)), 4);
+        $backend->reported = Unit::fromGb(60)->inBytes();
 
         static::assertFalse($budget->exceeded());
         static::assertTrue($budget->exceededWith(2));
@@ -136,7 +133,7 @@ final class MemoryBudgetTest extends FlowTestCase
         $cap = Unit::fromGb(2);
         // the process sits 10 MB under the cap
         $budget = new MemoryBudget(
-            new ReportedMemoryBackend($cap->inBytes() - memory_get_usage(false) - Unit::fromMb(10)->inBytes()),
+            new FixedProcessMemoryBackend($cap->inBytes() - Unit::fromMb(10)->inBytes()),
             Unit::fromGb(1),
             $cap,
         );

@@ -118,11 +118,24 @@ final class FileCommitTest extends FlowTestCase
 
         $commit->abort();
 
+        static::assertNotFalse(array_search('rm', $filesystem->calls, true));
+        static::assertNotFalse(array_search('close', $filesystem->calls, true));
         // a format writer flushes its footer on close, so the file must not be removed before that happens
         static::assertLessThan(
             array_search('rm', $filesystem->calls, true),
             array_search('close', $filesystem->calls, true),
         );
+    }
+
+    public function test_commit_closes_the_stream_it_opened(): void
+    {
+        $filesystem = new RecordingFilesystem(memory_filesystem());
+        $commit = new FileCommit($filesystem, path('memory://out.csv'), exception_if_exists(), 'r1');
+        $commit->open()->append('a row');
+
+        $commit->commit([0], new VoidProgress());
+
+        static::assertContains('close', $filesystem->calls);
     }
 
     public function test_commit_reports_after_every_file_operation(): void
@@ -465,6 +478,14 @@ final class FileCommitTest extends FlowTestCase
                 ->task(1)
                 ->name(),
         );
+    }
+
+    public function test_a_serial_commit_is_one_task_and_a_negative_index_is_task_zero(): void
+    {
+        $task = (new FileCommit(memory_filesystem(), path('memory://out/{part}.csv'), overwrite(), 'r1'))->task(-1);
+
+        static::assertSame(0, $task->index);
+        static::assertSame(1, $task->splits);
     }
 
     public function test_overwrite_removes_every_stale_part(): void

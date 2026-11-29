@@ -11,12 +11,14 @@ use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\Context\ScalarFunctionFixtures;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\lit;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\regex_all;
 use function Flow\ETL\DSL\schema;
+use function Flow\ETL\DSL\str_schema;
 
 final class RegexAllTest extends FlowTestCase
 {
@@ -50,6 +52,53 @@ final class RegexAllTest extends FlowTestCase
                 [],
                 schema(),
             ),
+        );
+    }
+
+    #[TestWith([PREG_OFFSET_CAPTURE])]
+    #[TestWith([PREG_UNMATCHED_AS_NULL])]
+    #[TestWith([PREG_SET_ORDER])]
+    public function test_a_flag_that_changes_the_result_shape_is_refused(int $flag): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'RegexAll does not support PREG_OFFSET_CAPTURE, PREG_UNMATCHED_AS_NULL or PREG_SET_ORDER flags',
+        );
+
+        regex_all(lit('/a/'), lit('a'), $flag);
+    }
+
+    public function test_the_default_offset_starts_at_the_beginning(): void
+    {
+        static::assertSame(
+            [['a']],
+            (new FunctionContext(flow_context()))->eval(regex_all(lit('/a/'), lit('ab')), [], schema()),
+        );
+    }
+
+    public function test_a_null_subject_is_refused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('RegexAll requires non-null subject');
+
+        (new FunctionContext(flow_context()))->eval(
+            regex_all(lit('/a/'), ref('subject')),
+            ['subject' => null],
+            schema(str_schema('subject', nullable: true)),
+        );
+    }
+
+    public function test_every_matching_row_gives_its_matches(): void
+    {
+        static::assertSame(
+            [[['a']], [['a', 'a']]],
+            (new FunctionContext(flow_context()))
+                ->column(
+                    regex_all(lit('/a/'), ref('subject')),
+                    [['subject' => 'a'], ['subject' => 'aa']],
+                    schema(str_schema('subject')),
+                )
+                ->values(),
         );
     }
 

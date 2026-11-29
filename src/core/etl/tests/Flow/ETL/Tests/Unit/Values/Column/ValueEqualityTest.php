@@ -17,6 +17,8 @@ use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\ETL\DSL\time_schema;
+use function Flow\Types\DSL\type_date;
+use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_integer;
 
 final class ValueEqualityTest extends FlowTestCase
@@ -37,6 +39,48 @@ final class ValueEqualityTest extends FlowTestCase
             "\f9007199254740993\f",
             type_integer(),
         ));
+    }
+
+    public function test_a_decimal_string_rounds_to_the_nearest_integer(): void
+    {
+        static::assertSame(2, (new ValueEquality())->number('2.4', type_integer()));
+    }
+
+    public function test_cast_reads_a_string_as_a_datetime(): void
+    {
+        $rows = array_to_rows([['a' => '2024-01-01 00:00:00']], schema(str_schema('a')));
+
+        static::assertEquals(
+            [new DateTimeImmutable('2024-01-01 00:00:00')],
+            (new ValueEquality())
+                ->cast($rows->column('a'), type_datetime(), 'a')
+                ->values(),
+        );
+    }
+
+    public function test_cast_to_the_type_the_column_already_has_returns_the_column(): void
+    {
+        $column = array_to_rows([['a' => 1]], schema(int_schema('a')))->column('a');
+
+        static::assertSame($column, (new ValueEquality())->cast($column, type_integer(), 'a'));
+    }
+
+    public function test_cast_names_the_row_of_a_string_that_is_not_a_datetime(): void
+    {
+        $rows = array_to_rows([['a' => 'not a date']], schema(str_schema('a')));
+
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessage('Column "a" value \'not a date\' cannot be cast to datetime to compare');
+
+        (new ValueEquality())->cast($rows->column('a'), type_datetime(), 'a');
+    }
+
+    public function test_a_date_compares_as_a_datetime_and_only_a_date_widens(): void
+    {
+        static::assertEquals([type_datetime(), type_integer()], [
+            (new ValueEquality())->type(type_date(), type_datetime()),
+            (new ValueEquality())->type(type_integer(), type_datetime()),
+        ]);
     }
 
     public function test_strings_are_equal_only_when_identical(): void
@@ -141,6 +185,21 @@ final class ValueEqualityTest extends FlowTestCase
         (new ValueEquality())->in(
             array_to_rows([['n' => '1'], ['n' => 'a']], schema(str_schema('n')))->column('n'),
             [[1], [2]],
+            'n',
+            'h',
+        );
+    }
+
+    public function test_in_names_the_row_of_a_needle_that_does_not_cast_after_a_row_of_two_candidates(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessage(
+            "Column \"n\" value 'a' cannot be cast to integer to compare: \"a\" is not a number (row 1)",
+        );
+
+        (new ValueEquality())->in(
+            array_to_rows([['n' => '1'], ['n' => 'a']], schema(str_schema('n')))->column('n'),
+            [[1, 3], [2]],
             'n',
             'h',
         );

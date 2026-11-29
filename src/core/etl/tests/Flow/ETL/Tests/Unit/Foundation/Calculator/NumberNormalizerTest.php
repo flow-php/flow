@@ -34,6 +34,9 @@ final class NumberNormalizerTest extends FlowTestCase
     #[TestWith(['3.23E-5', 12, '0.0000323'])]
     #[TestWith(['3.23e-5', 12, '0.0000323'])]
     #[TestWith([3.23E-5, 12, '0.0000323'])]
+    #[TestWith(['1', 16, '1'])]
+    #[TestWith(['1.0', 6, '1'])]
+    #[TestWith(['1.50', 6, '1.5'])]
     /**
      * @param float|int|numeric-string $input
      * @param int $scale
@@ -51,6 +54,13 @@ final class NumberNormalizerTest extends FlowTestCase
     {
         $this->expectException(InvalidScaleException::class);
         $this->expectExceptionMessage('Scale "17" is invalid. It must be between 0 and 16.');
+        $this->expectExceptionCode(0);
         NumberNormalizer::toString(1, scale: 17);
+    }
+
+    public function test_numeric_strings_and_ints_keep_digits_a_float_cannot_hold(): void
+    {
+        static::assertSame('0.12345678901234567891', NumberNormalizer::toString('0.12345678901234567891', scale: 16));
+        static::assertSame('9007199254740993', NumberNormalizer::toString(9_007_199_254_740_993, scale: 16));
     }
 }

@@ -17,6 +17,17 @@ use function Flow\ETL\DSL\schema;
 
 final class NullKeyFilterTest extends FlowTestCase
 {
+    public function test_a_null_only_in_a_later_key_column_drops_the_row(): void
+    {
+        static::assertSame(
+            [['k' => 1, 'l' => 1]],
+            (new NullKeyFilter(['k', 'l']))->of(array_to_rows(
+                [['k' => 1, 'l' => 1], ['k' => 2, 'l' => null]],
+                schema(int_schema('k', true), int_schema('l', true)),
+            ))->toArray(),
+        );
+    }
+
     public function test_drops_rows_with_a_null_in_any_key_column(): void
     {
         static::assertSame(

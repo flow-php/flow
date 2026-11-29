@@ -8,6 +8,7 @@ use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\NumberFormat;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\flow_context;
@@ -68,6 +69,36 @@ final class NumberFormatTest extends FlowTestCase
                 float_schema('decimals'),
                 str_schema('decimal_separator'),
                 str_schema('thousands_separator'),
+            ),
+        );
+    }
+
+    #[TestWith([null, 2, '.', ','])]
+    #[TestWith([1234.5678, null, '.', ','])]
+    #[TestWith([1234.5678, 2, null, ','])]
+    #[TestWith([1234.5678, 2, '.', null])]
+    public function test_number_format_on_null_parameter(
+        ?float $value,
+        ?int $decimals,
+        ?string $decimalSeparator,
+        ?string $thousandsSeparator,
+    ): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('NumberFormat function requires non-null values');
+
+        (new FunctionContext(flow_context()))->eval(
+            new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),
+            [
+                'value' => $value,
+                'decimals' => $decimals,
+                'decimal_separator' => $decimalSeparator,
+                'thousands_separator' => $thousandsSeparator,
+            ],
+            schema(
+                float_schema('value', nullable: true),
+                int_schema('decimals', nullable: true),
+                str_schema('decimal_separator', nullable: true),
+                str_schema('thousands_separator', nullable: true),
             ),
         );
     }

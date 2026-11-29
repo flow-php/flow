@@ -10,6 +10,7 @@ use Flow\ETL\IO\Extractor\Signal;
 use Flow\ETL\Operators\Processor\CachingProcessor;
 use Flow\ETL\Storage\MemoryRowsStorage;
 use Flow\ETL\Tests\Double\CountingExtractor;
+use Flow\ETL\Tests\Double\SpyRowsStorage;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
 use Flow\ETL\Values\Rows;
@@ -41,6 +42,21 @@ final class CachingProcessorTest extends FlowTestCase
         static::assertSame(5, $upstream->batchesYielded);
 
         static::assertSame(5, $cache->rows('stop-cache')->exactly());
+    }
+
+    public function test_a_non_empty_stream_is_cached_batch_by_batch_and_closed(): void
+    {
+        $cache = new SpyRowsStorage(new MemoryRowsStorage());
+
+        iterator_to_array((new CachingProcessor('closed-cache', $cache))->process(
+            (static function () {
+                yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+            })(),
+            flow_context()->backend(),
+        ));
+
+        static::assertCount(1, $cache->appendedRows()['closed-cache']);
+        static::assertSame(['closed-cache'], $cache->closedBucketIds());
     }
 
     public function test_bind_returns_the_input_schema(): void

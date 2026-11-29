@@ -237,4 +237,37 @@ final class RunningSumTest extends TestCase
         static::assertSame(INF, RunningSum::valueOf($infinite->partial()));
         static::assertSame(0, RunningSum::valueOf(RunningSum::emptyPartial()));
     }
+
+    public function test_value_of_a_partial_without_a_sum_is_zero(): void
+    {
+        static::assertSame(0, RunningSum::valueOf(['int' => null, 'float' => null, 'compensation' => 0.0]));
+    }
+
+    public function test_add_all_reads_values_under_any_keys(): void
+    {
+        $sum = new RunningSum();
+        $sum->addAll(['a' => 1, 'b' => 2], false);
+
+        static::assertSame(3, $sum->value());
+    }
+
+    public function test_exact_add_numeric_skips_a_non_numeric_string(): void
+    {
+        $sum = new RunningSum();
+
+        static::assertSame(1, $sum->addNumeric(['x', 1], 0, 1, true));
+        static::assertSame(1, $sum->value());
+    }
+
+    public function test_merge_adds_the_other_compensation(): void
+    {
+        $left = new RunningSum();
+        $right = new RunningSum();
+        $right->add(1e16, false);
+        $right->add(1.0, false);
+
+        $left->merge($right, false);
+
+        static::assertSame(1.0, $left->partial()['compensation']);
+    }
 }

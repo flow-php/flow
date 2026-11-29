@@ -23,6 +23,11 @@ use function Flow\Types\DSL\type_datetime;
 
 final class DateTimeDefinitionTest extends FlowTestCase
 {
+    public function test_is_not_nullable_by_default(): void
+    {
+        static::assertFalse((new DateTimeDefinition('a'))->isNullable());
+    }
+
     public static function provideIsCompatibleCases(): Generator
     {
         yield 'same type and name' => [
