@@ -1,6 +1,8 @@
-## [Unreleased] - 2026-11-29
+## [Unreleased] - 2026-12-01
 
 ### Added
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **website - guide about reading and writing Parquet files in PHP** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **website - guide about parsing a SQL query in PHP** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - just test-mutation-diff mutates only the changed lines** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - about 600 unit tests for escaped mutants** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - test-result check that covers every test job** - [@norberttech](https://github.com/norberttech)
@@ -65,6 +67,9 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem - default chunkSize of operation_options() is 8 MiB** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **website - every page URL ends with a slash** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **website - the DSL index has its own route** - [@norberttech](https://github.com/norberttech)
 - [#2787](https://github.com/flow-php/flow/pull/2787) - **flow-php/etl - pull request mutation run reports escaped mutants as GitHub annotations** - [@norberttech](https://github.com/norberttech)
 - [#2787](https://github.com/flow-php/flow/pull/2787) - **flow-php/etl - nightly mutation run prints no escaped mutant list** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - round() throws on an unknown rounding mode** - [@norberttech](https://github.com/norberttech)
@@ -137,6 +142,12 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-async-aws-bridge - readLines() streams each range instead of loading it into memory** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-async-aws-bridge - iterate() no longer sends one request per chunk** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-azure-bridge - readLines() streams each range instead of loading it into memory** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-azure-bridge - iterate() no longer sends one request per chunk** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-sftp-bridge - iterate() no longer sends one request per chunk** - [@norberttech](https://github.com/norberttech)
+- [#2788](https://github.com/flow-php/flow/pull/2788) - **website - canonical URLs and internal links end with a slash** - [@norberttech](https://github.com/norberttech)
 - [#2787](https://github.com/flow-php/flow/pull/2787) - **flow-php/etl - calculator tests pass on the lowest dependencies** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - mutation score no longer reads 100% through the mago integration** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - max() and min() keep integers above 2^53** - [@norberttech](https://github.com/norberttech)
