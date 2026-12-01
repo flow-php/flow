@@ -190,10 +190,10 @@ function file_move(FilesystemTable $table, ?OperationOptions $options = null): M
 /**
  * Options shared by filesystem operations.
  *
- * @param int $chunkSize Number of bytes read/written per iteration when streaming across filesystems (default: 8192)
+ * @param int $chunkSize Number of bytes read/written per iteration when streaming across filesystems (default: 8 MiB)
  */
 #[DocumentationDSL(module: Module::FILESYSTEM, type: Type::HELPER)]
-function operation_options(int $chunkSize = 8192): OperationOptions
+function operation_options(int $chunkSize = 8 * 1024 * 1024): OperationOptions
 {
     return new OperationOptions($chunkSize);
 }

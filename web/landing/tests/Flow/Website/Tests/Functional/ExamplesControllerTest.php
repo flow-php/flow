@@ -15,7 +15,7 @@ final class ExamplesControllerTest extends WebTestCase
     public function test_back_to_example_link_exists_on_playground_page(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/playground/caching/cache');
+        $crawler = $client->request('GET', '/playground/caching/cache/');
 
         self::assertResponseIsSuccessful();
         $link = $crawler->filter('a:contains("Back to Example")');
@@ -30,7 +30,9 @@ final class ExamplesControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         static::assertCount(
             1,
-            $crawler->filter('a[href="/playground/caching/cache"][data-ph-capture-attribute-cta="example_playground"]'),
+            $crawler->filter(
+                'a[href="/playground/caching/cache/"][data-ph-capture-attribute-cta="example_playground"]',
+            ),
         );
     }
 
@@ -57,7 +59,7 @@ final class ExamplesControllerTest extends WebTestCase
     public function test_example_option_playground_page_returns_200(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/playground/reading/csv');
+        $client->request('GET', '/playground/reading/csv/');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Playground');
@@ -85,7 +87,7 @@ final class ExamplesControllerTest extends WebTestCase
     public function test_example_playground_page_returns_200(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/playground/caching/cache');
+        $client->request('GET', '/playground/caching/cache/');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Playground');

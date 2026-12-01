@@ -8,7 +8,7 @@ final class PlaygroundFormatCodeTest extends EndToEndTestCase
 {
     public function test_format_unformatted_code(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, "<?php\ndf()->read(from_array([['id'=>1,'name'=>'Test']]))->run();");
@@ -22,7 +22,7 @@ final class PlaygroundFormatCodeTest extends EndToEndTestCase
 
     public function test_format_reports_code_that_cannot_be_parsed(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, "<?php\ndf()->read(;");

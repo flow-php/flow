@@ -11,7 +11,7 @@ final class ExamplePlaygroundTest extends EndToEndTestCase
     public function test_back_to_example_link_points_at_the_example(): void
     {
         $href = $this
-            ->pageOf($this->playwrightBrowser()->visit('/playground/caching/cache'))
+            ->pageOf($this->playwrightBrowser()->visit('/playground/caching/cache/'))
             ->getByRole('link', ['name' => 'Back to Example'])
             ->getAttribute('href');
 
@@ -22,7 +22,7 @@ final class ExamplePlaygroundTest extends EndToEndTestCase
 
     public function test_example_code_is_preloaded_in_playground(): void
     {
-        $code = $this->getPlaygroundCode($this->pageOf($this->openPlayground('/playground/caching/cache')));
+        $code = $this->getPlaygroundCode($this->pageOf($this->openPlayground('/playground/caching/cache/')));
 
         static::assertStringContainsString('<?php', $code);
         static::assertStringContainsString('cache', $code);
@@ -30,7 +30,7 @@ final class ExamplePlaygroundTest extends EndToEndTestCase
 
     public function test_example_playground_can_run_code(): void
     {
-        $browser = $this->openPlayground('/playground/filesystem/stdout');
+        $browser = $this->openPlayground('/playground/filesystem/stdout/');
 
         $this->pageOf($browser)->evaluate('() => document.getElementById("action-run").click()');
 
@@ -43,7 +43,7 @@ final class ExamplePlaygroundTest extends EndToEndTestCase
     public function test_example_runs_and_share_are_reported(): void
     {
         $this->recordPostHog($browser = $this->playwrightBrowser());
-        $browser->visit('/playground/filesystem/stdout');
+        $browser->visit('/playground/filesystem/stdout/');
         $page = $this->pageOf($browser);
         $this->waitForWasmReady($page);
         $this->acceptDialogs($page);
@@ -85,14 +85,14 @@ final class ExamplePlaygroundTest extends EndToEndTestCase
     public function test_loaded_from_example_indicator_is_shown(): void
     {
         $this
-            ->openPlayground('/playground/caching/cache')
+            ->openPlayground('/playground/caching/cache/')
             ->waitUntilSeeIn('[data-playground-target="storageIndicator"]', 'Loaded from example')
             ->assertSeeIn('[data-playground-target="storageIndicator"]', 'Loaded from example');
     }
 
     public function test_option_example_code_is_preloaded(): void
     {
-        $code = $this->getPlaygroundCode($this->pageOf($this->openPlayground('/playground/reading/csv')));
+        $code = $this->getPlaygroundCode($this->pageOf($this->openPlayground('/playground/reading/csv/')));
 
         static::assertStringContainsString('<?php', $code);
         static::assertStringContainsString('csv', mb_strtolower($code));

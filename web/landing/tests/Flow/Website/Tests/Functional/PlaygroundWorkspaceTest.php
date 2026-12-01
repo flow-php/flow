@@ -13,7 +13,7 @@ final class PlaygroundWorkspaceTest extends EndToEndTestCase
 
     public function test_clicking_file_in_browser_shows_preview(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
 
         $this->upload($this->pageOf($browser), self::UPLOAD_INPUT, [$this->createTempFile(
             'preview-test.csv',
@@ -32,7 +32,7 @@ final class PlaygroundWorkspaceTest extends EndToEndTestCase
 
     public function test_file_browser_updates_after_code_creates_files(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, <<<'PHP'
@@ -57,7 +57,7 @@ final class PlaygroundWorkspaceTest extends EndToEndTestCase
 
     public function test_names_with_markup_are_shown_as_text(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, <<<'PHP'
@@ -102,7 +102,7 @@ final class PlaygroundWorkspaceTest extends EndToEndTestCase
 
     public function test_workspace_displays_default_structure(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
 
         foreach (['data', 'vendor', 'tools'] as $directory) {
             $browser->assertSeeIn('[data-playground-workspace-target="tree"]', $directory);

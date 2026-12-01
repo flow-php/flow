@@ -17,7 +17,7 @@ final class WorkShopControllerTest extends WebTestCase
     public function test_consulting_books_a_call_and_shows_photos(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/consulting');
+        $crawler = $client->request('GET', '/work-shop/consulting/');
 
         self::assertResponseIsSuccessful();
 
@@ -35,22 +35,22 @@ final class WorkShopControllerTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $blueprint = $client->request('GET', '/work-shop/blueprints/symfony-backoffice');
+        $blueprint = $client->request('GET', '/work-shop/blueprints/symfony-backoffice/');
         self::assertResponseIsSuccessful();
-        static::assertSame(1, $blueprint->filter('main a[href="/work-shop/terms-of-sales"]')->count());
-        static::assertSame(1, $blueprint->filter('main a[href="/work-shop/privacy-policy"]')->count());
+        static::assertSame(1, $blueprint->filter('main a[href="/work-shop/terms-of-sales/"]')->count());
+        static::assertSame(1, $blueprint->filter('main a[href="/work-shop/privacy-policy/"]')->count());
 
         // Consultations are arranged separately and are not governed by the Terms of Sale.
-        $consulting = $client->request('GET', '/work-shop/consulting');
+        $consulting = $client->request('GET', '/work-shop/consulting/');
         self::assertResponseIsSuccessful();
-        static::assertSame(0, $consulting->filter('main a[href="/work-shop/terms-of-sales"]')->count());
+        static::assertSame(0, $consulting->filter('main a[href="/work-shop/terms-of-sales/"]')->count());
     }
 
     public function test_legal_pages_are_scoped_to_the_work_shop(): void
     {
         $client = self::createClient();
 
-        $crawler = $client->request('GET', '/work-shop/privacy-policy');
+        $crawler = $client->request('GET', '/work-shop/privacy-policy/');
         self::assertResponseIsSuccessful();
 
         $text = $crawler->filter('main')->text();
@@ -63,7 +63,7 @@ final class WorkShopControllerTest extends WebTestCase
     public function test_how_it_works_explains_what_surprises_buyers(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/blueprints/how-it-works');
+        $crawler = $client->request('GET', '/work-shop/blueprints/how-it-works/');
 
         self::assertResponseIsSuccessful();
 
@@ -75,17 +75,17 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertStringContainsString('Merchant of Record', $text);
         static::assertStringContainsString('VAT ID', $text);
         static::assertSame(4, $crawler->filter('main ol li')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/terms-of-sales"]')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/privacy-policy"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/terms-of-sales/"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/privacy-policy/"]')->count());
     }
 
     public function test_blueprint_listing_links_to_how_it_works(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/blueprints/symfony-backoffice');
+        $crawler = $client->request('GET', '/work-shop/blueprints/symfony-backoffice/');
 
         self::assertResponseIsSuccessful();
-        static::assertSame(1, $crawler->filter('main a[href="/work-shop/blueprints/how-it-works"]')->count());
+        static::assertSame(1, $crawler->filter('main a[href="/work-shop/blueprints/how-it-works/"]')->count());
     }
 
     public function test_work_shop_pages_do_not_render_the_contributors_section(): void
@@ -94,16 +94,16 @@ final class WorkShopControllerTest extends WebTestCase
 
         // The Work-Shop is a commercial offer by the maintainer, not a community effort.
         foreach ([
-            '/work-shop',
-            '/work-shop/blueprints/symfony-backoffice',
-            '/work-shop/blueprints/how-it-works',
-            '/work-shop/ai/claude-skills',
-            '/work-shop/ai/how-it-works',
-            '/work-shop/sponsoring/1-month',
-            '/work-shop/consulting',
-            '/work-shop/success',
-            '/work-shop/terms-of-sales',
-            '/work-shop/privacy-policy',
+            '/work-shop/',
+            '/work-shop/blueprints/symfony-backoffice/',
+            '/work-shop/blueprints/how-it-works/',
+            '/work-shop/ai/claude-skills/',
+            '/work-shop/ai/how-it-works/',
+            '/work-shop/sponsoring/1-month/',
+            '/work-shop/consulting/',
+            '/work-shop/success/',
+            '/work-shop/terms-of-sales/',
+            '/work-shop/privacy-policy/',
         ] as $path) {
             $crawler = $client->request('GET', $path);
 
@@ -121,11 +121,11 @@ final class WorkShopControllerTest extends WebTestCase
     {
         $client = self::createClient();
 
-        foreach (['/', '/sponsor', '/work-shop'] as $path) {
+        foreach (['/', '/sponsor/', '/work-shop/'] as $path) {
             $crawler = $client->request('GET', $path);
 
             self::assertResponseIsSuccessful();
-            static::assertGreaterThan(0, $crawler->filter('header a[href="/work-shop"]')->count(), $path);
+            static::assertGreaterThan(0, $crawler->filter('header a[href="/work-shop/"]')->count(), $path);
         }
     }
 
@@ -135,13 +135,13 @@ final class WorkShopControllerTest extends WebTestCase
         $client->request('GET', '/sitemap.default.xml');
 
         self::assertResponseIsSuccessful();
-        static::assertStringNotContainsString('/work-shop', (string) $client->getResponse()->getContent());
+        static::assertStringNotContainsString('/work-shop/', (string) $client->getResponse()->getContent());
     }
 
     public function test_work_shop_index_renders_categories_and_listings(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop');
+        $crawler = $client->request('GET', '/work-shop/');
 
         self::assertResponseIsSuccessful();
 
@@ -153,12 +153,12 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertStringNotContainsString('Subscriptions', $text);
 
         foreach ([
-            '/work-shop/blueprints/symfony-backoffice',
-            '/work-shop/ai/claude-skills',
-            '/work-shop/sponsoring/1-month',
-            '/work-shop/sponsoring/6-months',
-            '/work-shop/sponsoring/12-months',
-            '/work-shop/consulting',
+            '/work-shop/blueprints/symfony-backoffice/',
+            '/work-shop/ai/claude-skills/',
+            '/work-shop/sponsoring/1-month/',
+            '/work-shop/sponsoring/6-months/',
+            '/work-shop/sponsoring/12-months/',
+            '/work-shop/consulting/',
         ] as $href) {
             static::assertGreaterThan(0, $crawler->filter('a[href="' . $href . '"]')->count(), $href);
         }
@@ -180,7 +180,7 @@ final class WorkShopControllerTest extends WebTestCase
     public function test_success_page_explains_what_happens_next(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/success');
+        $crawler = $client->request('GET', '/work-shop/success/');
 
         self::assertResponseIsSuccessful();
 
@@ -193,7 +193,7 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertGreaterThan(0, $crawler->filter('main [data-controller~="work-shop-order"]')->count());
         static::assertGreaterThan(0, $crawler->filter('main [data-controller~="work-shop-confetti"]')->count());
         static::assertGreaterThan(0, $crawler->filter('main a[href^="mailto:support@flow-php.com"]')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/"]')->count());
     }
 
     public function test_subscription_routes_are_gone(): void
@@ -216,7 +216,7 @@ final class WorkShopControllerTest extends WebTestCase
     public function test_privacy_policy_renders_markdown_content(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/privacy-policy');
+        $crawler = $client->request('GET', '/work-shop/privacy-policy/');
 
         self::assertResponseIsSuccessful();
 
@@ -224,15 +224,15 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertStringContainsString('Privacy Policy', $text);
         static::assertStringContainsString('GDPR', $text);
         static::assertGreaterThan(0, $crawler->filter('section#work-shop-privacy h2')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/"]')->count());
         // The counterpart legal page is linked from the template, so the markdown holds prose only.
-        static::assertSame(1, $crawler->filter('main a[href="/work-shop/terms-of-sales"]')->count());
+        static::assertSame(1, $crawler->filter('main a[href="/work-shop/terms-of-sales/"]')->count());
     }
 
     public function test_terms_of_sales_renders_markdown_content(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/terms-of-sales');
+        $crawler = $client->request('GET', '/work-shop/terms-of-sales/');
 
         self::assertResponseIsSuccessful();
 
@@ -240,15 +240,15 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertStringContainsString('Terms of Sale and Use', $text);
         static::assertStringContainsString('Merchant of Record', $text);
         static::assertGreaterThan(0, $crawler->filter('section#work-shop-terms h2')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/"]')->count());
         // The counterpart legal page is linked from the template, so the markdown holds prose only.
-        static::assertSame(1, $crawler->filter('main a[href="/work-shop/privacy-policy"]')->count());
+        static::assertSame(1, $crawler->filter('main a[href="/work-shop/privacy-policy/"]')->count());
     }
 
     public function test_symfony_backoffice_cta_opens_embedded_checkout(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/blueprints/symfony-backoffice');
+        $crawler = $client->request('GET', '/work-shop/blueprints/symfony-backoffice/');
 
         self::assertResponseIsSuccessful();
 
@@ -263,7 +263,7 @@ final class WorkShopControllerTest extends WebTestCase
     public function test_ai_how_it_works_explains_what_surprises_buyers(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/ai/how-it-works');
+        $crawler = $client->request('GET', '/work-shop/ai/how-it-works/');
 
         self::assertResponseIsSuccessful();
 
@@ -277,15 +277,15 @@ final class WorkShopControllerTest extends WebTestCase
         // Delivery ends in an installed plugin, not a cloned repository.
         static::assertStringContainsString('/plugin marketplace add flow-php-depot/claude-skills', $text);
         static::assertSame(4, $crawler->filter('main ol li')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/ai/claude-skills"]')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/terms-of-sales"]')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/privacy-policy"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/ai/claude-skills/"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/terms-of-sales/"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/privacy-policy/"]')->count());
     }
 
     public function test_claude_skills_cta_opens_embedded_checkout(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/ai/claude-skills');
+        $crawler = $client->request('GET', '/work-shop/ai/claude-skills/');
 
         self::assertResponseIsSuccessful();
 
@@ -300,7 +300,7 @@ final class WorkShopControllerTest extends WebTestCase
     public function test_claude_skills_has_carousel_legal_links_and_covered_features(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/ai/claude-skills');
+        $crawler = $client->request('GET', '/work-shop/ai/claude-skills/');
 
         self::assertResponseIsSuccessful();
 
@@ -310,10 +310,10 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertStringContainsString('The task file is the plan', $text);
         static::assertSame(1, $crawler->filter('[data-controller~="work-shop-carousel"]')->count());
         static::assertGreaterThan(1, $crawler->filter('[data-work-shop-carousel-target="slide"]')->count());
-        static::assertSame(1, $crawler->filter('main a[href="/work-shop/ai/how-it-works"]')->count());
+        static::assertSame(1, $crawler->filter('main a[href="/work-shop/ai/how-it-works/"]')->count());
         // Something is sold here, so the Terms of Sale govern the purchase.
-        static::assertSame(1, $crawler->filter('main a[href="/work-shop/terms-of-sales"]')->count());
-        static::assertSame(1, $crawler->filter('main a[href="/work-shop/privacy-policy"]')->count());
+        static::assertSame(1, $crawler->filter('main a[href="/work-shop/terms-of-sales/"]')->count());
+        static::assertSame(1, $crawler->filter('main a[href="/work-shop/privacy-policy/"]')->count());
     }
 
     public function test_sponsoring_pages_sell_each_period(): void
@@ -321,9 +321,9 @@ final class WorkShopControllerTest extends WebTestCase
         $client = self::createClient();
 
         $pages = [
-            '/work-shop/sponsoring/1-month' => ['$5', 'per month'],
-            '/work-shop/sponsoring/6-months' => ['$29', 'every 6 months'],
-            '/work-shop/sponsoring/12-months' => ['$55', 'every 12 months'],
+            '/work-shop/sponsoring/1-month/' => ['$5', 'per month'],
+            '/work-shop/sponsoring/6-months/' => ['$29', 'every 6 months'],
+            '/work-shop/sponsoring/12-months/' => ['$55', 'every 12 months'],
         ];
 
         foreach ($pages as $path => [$price, $cadence]) {
@@ -365,17 +365,17 @@ final class WorkShopControllerTest extends WebTestCase
             }
 
             // Something is sold here, so the Terms of Sale govern the purchase.
-            static::assertSame(1, $crawler->filter('main a[href="/work-shop/terms-of-sales"]')->count(), $path);
-            static::assertSame(1, $crawler->filter('main a[href="/work-shop/privacy-policy"]')->count(), $path);
+            static::assertSame(1, $crawler->filter('main a[href="/work-shop/terms-of-sales/"]')->count(), $path);
+            static::assertSame(1, $crawler->filter('main a[href="/work-shop/privacy-policy/"]')->count(), $path);
             // Sponsoring is not a support contract, so it has to point at consulting instead.
-            static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/consulting"]')->count(), $path);
+            static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/consulting/"]')->count(), $path);
         }
     }
 
     public function test_symfony_backoffice_has_carousel_and_covered_features(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/work-shop/blueprints/symfony-backoffice');
+        $crawler = $client->request('GET', '/work-shop/blueprints/symfony-backoffice/');
 
         self::assertResponseIsSuccessful();
         static::assertStringContainsString('$59', $crawler->filter('main')->text());
@@ -390,12 +390,12 @@ final class WorkShopControllerTest extends WebTestCase
         $client = self::createClient();
 
         $pages = [
-            '/work-shop/blueprints/symfony-backoffice' => '/images/work-shop/social/symfony-backoffice.png',
-            '/work-shop/ai/claude-skills' => '/images/work-shop/social/claude-skills.png',
-            '/work-shop/sponsoring/1-month' => '/images/work-shop/social/sponsoring-1-month.png',
-            '/work-shop/sponsoring/6-months' => '/images/work-shop/social/sponsoring-6-months.png',
-            '/work-shop/sponsoring/12-months' => '/images/work-shop/social/sponsoring-12-months.png',
-            '/work-shop/consulting' => '/images/work-shop/social/consulting.png',
+            '/work-shop/blueprints/symfony-backoffice/' => '/images/work-shop/social/symfony-backoffice.png',
+            '/work-shop/ai/claude-skills/' => '/images/work-shop/social/claude-skills.png',
+            '/work-shop/sponsoring/1-month/' => '/images/work-shop/social/sponsoring-1-month.png',
+            '/work-shop/sponsoring/6-months/' => '/images/work-shop/social/sponsoring-6-months.png',
+            '/work-shop/sponsoring/12-months/' => '/images/work-shop/social/sponsoring-12-months.png',
+            '/work-shop/consulting/' => '/images/work-shop/social/consulting.png',
         ];
 
         foreach ($pages as $path => $socialCardPath) {
@@ -420,7 +420,7 @@ final class WorkShopControllerTest extends WebTestCase
     {
         $client = self::createClient();
 
-        foreach (['/work-shop', '/work-shop/blueprints/how-it-works', '/work-shop/ai/how-it-works'] as $path) {
+        foreach (['/work-shop/', '/work-shop/blueprints/how-it-works/', '/work-shop/ai/how-it-works/'] as $path) {
             $crawler = $client->request('GET', $path);
 
             self::assertResponseIsSuccessful();

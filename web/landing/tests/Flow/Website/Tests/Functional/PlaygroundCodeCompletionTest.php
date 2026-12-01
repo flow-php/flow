@@ -12,7 +12,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 {
     public function test_suggests_data_frame_methods_after_a_long_multiline_chain(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $rows = str_repeat("['id' => 1, 'name' => 'a long enough value to push the call far away'], ", 60);
         $this->setPlaygroundCode(
             $page,
@@ -24,7 +24,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_grouped_data_frame_methods_after_group_by(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\ndata_frame()->read(from_array([]))->groupBy('id')",
@@ -35,7 +35,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_scalar_function_chain_methods_after_any_chained_method(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\DSL\\ref;\n\nref('a(')->upper()->isNull()");
 
         static::assertContains('and', (new CodeCompletionContext($page))->suggestionsAfterTyping('->an'));
@@ -43,7 +43,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_methods_of_classes_returned_by_adapter_dsl(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\Adapter\\CSV\\from_csv;\n\nfrom_csv('orders.csv')",
@@ -54,7 +54,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_methods_of_an_assigned_variable(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\n\$df = data_frame()->read(from_array([]));\n\n\$df",
@@ -65,7 +65,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_nothing_inside_a_string(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n\$name = ");
 
         static::assertSame([], (new CodeCompletionContext($page))->suggestionsSettledAfterTyping("'data_fr"));
@@ -73,7 +73,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_function_adds_it_to_the_matching_import_group(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, to_output};\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -88,7 +88,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_function_appends_to_a_multiline_import_group(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\{\n    data_frame,\n    from_array,\n};\n\n",
@@ -106,7 +106,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_function_adds_an_import_after_the_last_use_function(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\Adapter\\CSV\\from_csv;\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -121,7 +121,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_function_adds_the_first_import_after_declare(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\ndeclare(strict_types=1);\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -136,7 +136,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_an_already_imported_function_only_inserts_the_call(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -151,7 +151,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_function_whose_name_is_taken_inserts_its_qualified_name(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\PostgreSql\\DSL\\col;\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -166,7 +166,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_class_imports_it_before_function_imports(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\Types\\DSL\\type_instance_of;\n\ntype_instance_of(",
@@ -184,7 +184,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_only_classes_after_new_and_imports_after_the_last_class_import(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse Flow\\ETL\\Runtime\\Metrics\\Report;\n\nnew ");
         $completion = new CodeCompletionContext($page);
 
@@ -202,7 +202,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_enum_cases_after_double_colon(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse Flow\\ETL\\IO\\Filesystem\\SaveMode;\n\nSaveMode");
         $completion = new CodeCompletionContext($page);
 
@@ -211,7 +211,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_class_keyword_after_double_colon(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse Flow\\ETL\\Runtime\\Metrics\\Report;\n\nReport");
 
         static::assertSame(['class'], (new CodeCompletionContext($page))->suggestionsAfterTyping('::cla'));
@@ -219,7 +219,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_methods_of_a_static_method_result(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse Flow\\ETL\\Values\\Schema;\n\nSchema::fromArray([])");
 
         static::assertContains('addMetadata', (new CodeCompletionContext($page))->suggestionsAfterTyping('->addMeta'));
@@ -227,7 +227,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_tab_accepts_the_selected_suggestion(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -242,7 +242,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_tab_indents_when_no_suggestion_is_open(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -254,7 +254,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_classes_used_only_as_parameter_types(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n\$plan->toString(format: ");
 
         static::assertContains('Format', (new CodeCompletionContext($page))->suggestionsAfterTyping('Forma'));
@@ -262,7 +262,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_hover_shows_function_signature_and_documentation(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false);",
@@ -281,7 +281,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_hover_shows_resolved_method_of_a_chain(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\ndata_frame()->read(from_array([]))->limit(10);",
@@ -299,7 +299,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_hover_shows_the_type_of_an_assigned_variable(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\n\$flow = data_frame();\n\$flow->read(1);",
@@ -310,7 +310,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_signature_hint_highlights_the_current_parameter(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -323,7 +323,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_signature_hint_follows_a_named_argument(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -334,7 +334,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_named_arguments_that_are_not_used_yet(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false, ",
@@ -347,7 +347,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_variables_with_their_types(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\n\$flow = data_frame();\n\$fallback = 1;\n",
@@ -365,20 +365,20 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_modifier_click_opens_function_documentation(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode(
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false);",
         );
 
-        static::assertSame('/documentation/dsl/core/to-output#dsl-function', (new CodeCompletionContext(
+        static::assertSame('/documentation/dsl/core/to-output/#dsl-function', (new CodeCompletionContext(
             $page,
         ))->documentationOpenedByModifierClickOn('to_output', 1));
     }
 
     public function test_accepting_a_php_function_adds_no_import(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n");
         $completion = new CodeCompletionContext($page);
 
@@ -391,7 +391,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_php_class_in_the_global_namespace_adds_no_import(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nnew ");
         $completion = new CodeCompletionContext($page);
 
@@ -404,7 +404,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_accepting_a_php_class_in_a_namespace_imports_it(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nnamespace App;\n\nnew ");
         $completion = new CodeCompletionContext($page);
 
@@ -419,7 +419,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_suggests_php_class_methods_after_a_chained_call(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n(new DateTimeImmutable())->modify('+1 day')");
 
         static::assertContains('format', (new CodeCompletionContext($page))->suggestionsAfterTyping('->form'));
@@ -427,7 +427,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
     public function test_modifier_click_on_a_php_function_opens_the_php_manual(): void
     {
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\narray_map(null, [1]);");
 
         static::assertSame(

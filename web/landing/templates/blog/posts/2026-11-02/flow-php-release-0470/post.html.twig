@@ -29,7 +29,7 @@
         </p>
         <pre><code class="language-text">{% apply escape %}{% include template_folder ~ '/explain.txt' %}{% endapply %}</code></pre>
         <p>
-            You can read more about it in <a href="/documentation/components/adapters/parquet#filter-pushdown">documentation</a>.
+            You can read more about it in <a href="/documentation/components/adapters/parquet/#filter-pushdown">documentation</a>.
         </p>
 
         <h2>Architecture in layers</h2>
@@ -61,7 +61,7 @@
             <code>Flow\ETL\Adapter\CSV\IO\Extractor\CSVExtractor</code>.
         </p>
         <p>
-            There is also a new <a href="/documentation/architecture">Architecture</a> page in the documentation that
+            There is also a new <a href="/documentation/architecture/">Architecture</a> page in the documentation that
             explains the layers and what happens to the data between <code>read()</code> and <code>run()</code>.
         </p>
 
@@ -83,7 +83,7 @@
         <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/corrupted.php' %}{% endapply %}</code></pre>
         <p>
             Rejected records can be later counted, reported or repaired with another pipeline.
-            More details in <a href="/documentation/components/core/corrupted-records">documentation</a>.
+            More details in <a href="/documentation/components/core/corrupted-records/">documentation</a>.
         </p>
 
         <h2>DataFrame is immutable</h2>
@@ -161,10 +161,10 @@
             a lot of classes moved to new namespaces because of the layers.
         </p>
         <p>
-            All of it is described in the <a href="/documentation/upgrading">upgrade guide</a>, please go through it before updating.
+            All of it is described in the <a href="/documentation/upgrading/">upgrade guide</a>, please go through it before updating.
         </p>
         <p>
-            Those are just the most important additions to Flow PHP. For more details, check full at <a href="/changelog">Changelog</a>
+            Those are just the most important additions to Flow PHP. For more details, check full at <a href="/changelog/">Changelog</a>
         </p>
     </article>
 {% endblock %}

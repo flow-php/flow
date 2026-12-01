@@ -9,7 +9,7 @@ final class PlaygroundRunCodeTest extends EndToEndTestCase
     public function test_runtime_load_share_and_runs_are_reported(): void
     {
         $this->recordPostHog($browser = $this->playwrightBrowser());
-        $browser->visit('/playground');
+        $browser->visit('/playground/');
         $page = $this->pageOf($browser);
         $this->waitForWasmReady($page);
 
@@ -54,7 +54,7 @@ final class PlaygroundRunCodeTest extends EndToEndTestCase
 
     public function test_run_simple_flow_pipeline(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, <<<'PHP'

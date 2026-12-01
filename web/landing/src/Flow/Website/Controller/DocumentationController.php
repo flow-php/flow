@@ -69,7 +69,7 @@ final class DocumentationController extends AbstractController
         throw $this->createNotFoundException();
     }
 
-    #[Route('/documentation/dsl/{module}/{function}', name: 'documentation_dsl_function')]
+    #[Route('/documentation/dsl/{module}/{function}/', name: 'documentation_dsl_function')]
     public function dslFunction(string $module, string $function): Response
     {
         $modules = $this->dslDefinitions->modules();
@@ -101,7 +101,8 @@ final class DocumentationController extends AbstractController
         ]);
     }
 
-    #[Route('/documentation/dsl/{module}', name: 'documentation_dsl')]
+    #[Route('/documentation/dsl/', name: 'documentation_dsl_index')]
+    #[Route('/documentation/dsl/{module}/', name: 'documentation_dsl')]
     public function dslModule(string $module = 'core'): Response
     {
         $modules = $this->dslDefinitions->modules();
@@ -136,7 +137,7 @@ final class DocumentationController extends AbstractController
         ]);
     }
 
-    #[Route('/documentation', name: 'documentation', options: ['sitemap' => true])]
+    #[Route('/documentation/', name: 'documentation', options: ['sitemap' => true])]
     public function index(): Response
     {
         $page = $this->pages->get('introduction.md');
@@ -166,7 +167,7 @@ final class DocumentationController extends AbstractController
         ]);
     }
 
-    #[Route('/documentation/{path}', name: 'documentation_page', requirements: ['path' => '.*'], priority: -100)]
+    #[Route('/documentation/{path}/', name: 'documentation_page', requirements: ['path' => '.*'], priority: -100)]
     public function page(string $path): Response
     {
         $page = $this->pages->get($path);

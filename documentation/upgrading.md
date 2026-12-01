@@ -4055,3 +4055,12 @@ Other protocols are unchanged (`memory://path`, `s3://bucket/key`). Windows driv
 | an extension built for another package version: `Class "...\RustBackend" not found` | `RuntimeException` `The loaded flow_php extension (<version>, ABI <n>) does not match ...` |
 
 Rebuild or upgrade the extension with the package, or stop loading it.
+
+### 130) `flow-php/filesystem` - `operation_options()` copies in chunks of 8 MiB
+
+| Before                                             | After                           |
+|----------------------------------------------------|---------------------------------|
+| `operation_options()` has a `chunkSize` of `8192`  | `8 * 1024 * 1024`               |
+| `file_copy($table)` holds about 8 KiB of the file  | about 8 MiB                     |
+
+To keep the old memory use, pass `operation_options(chunkSize: 8192)` to `file_copy()` or `file_move()`.

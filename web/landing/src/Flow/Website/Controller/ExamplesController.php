@@ -55,7 +55,7 @@ final class ExamplesController extends AbstractController
         ]);
     }
 
-    #[Route('/playground/{topic}/{example}/{option}', name: 'example_option_playground', priority: 10)]
+    #[Route('/playground/{topic}/{example}/{option}/', name: 'example_option_playground', priority: 10)]
     public function exampleOptionPlayground(string $topic, string $example, string $option): Response
     {
         return $this->render('example/playground.html.twig', [
@@ -72,7 +72,7 @@ final class ExamplesController extends AbstractController
         ]);
     }
 
-    #[Route('/playground/{topic}/{example}', name: 'example_playground', priority: 5)]
+    #[Route('/playground/{topic}/{example}/', name: 'example_playground', priority: 5)]
     public function examplePlayground(string $topic, string $example): Response
     {
         $firstOption = $this->examples->firstOption($topic, $example);

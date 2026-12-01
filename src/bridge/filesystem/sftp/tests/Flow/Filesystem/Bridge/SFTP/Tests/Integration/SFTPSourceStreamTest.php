@@ -25,6 +25,23 @@ final class SFTPSourceStreamTest extends SFTPTestCase
         static::assertSame(['0123', '4567', '89'], $chunks);
     }
 
+    public function test_iterating_chunks_smaller_than_the_read_chunk_size(): void
+    {
+        $this->sftpContext()->givenFileExists(path('sftp:///upload/orders.csv'), '0123456789');
+
+        static::assertSame(
+            ['012', '345', '678', '9'],
+            iterator_to_array(
+                $this
+                    ->sftpContext()
+                    ->filesystem(sftp_filesystem_options()->withReadChunkSize(7))
+                    ->readFrom(path('sftp:///upload/orders.csv'))
+                    ->iterate(3),
+                false,
+            ),
+        );
+    }
+
     public function test_reading_a_range_from_the_middle_of_a_file(): void
     {
         $this->sftpContext()->givenFileExists(path('sftp:///upload/orders.csv'), '0123456789');

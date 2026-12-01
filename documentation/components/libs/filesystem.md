@@ -245,8 +245,8 @@ file_move($table, operation_options(chunkSize: 64 * 1024))
     ->execute(path('memory://hello.txt'), path('/tmp/moved.txt'));
 ```
 
-`operation_options()` accepts one `chunkSize` (default `8192`). It sets the byte-chunk size for streaming copies
-across filesystems.
+`operation_options()` accepts one `chunkSize` in bytes (default 8 MiB). It sets the byte-chunk size for streaming
+copies across filesystems. An Azure Blob or SFTP source sends one request per chunk.
 
 ## Size formatting
 

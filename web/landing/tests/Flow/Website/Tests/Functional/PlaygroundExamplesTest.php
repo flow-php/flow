@@ -52,7 +52,7 @@ final class PlaygroundExamplesTest extends EndToEndTestCase
     #[DataProvider('published_examples')]
     public function test_a_published_example_runs_in_the_playground(string $slug): void
     {
-        $browser = $this->openPlayground('/playground/' . $slug);
+        $browser = $this->openPlayground('/playground/' . $slug . '/');
 
         $this->pageOf($browser)->evaluate('() => document.getElementById("action-run").click()');
 

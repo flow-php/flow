@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class BlogController extends AbstractController
 {
-    #[Route('/blog/{date}/{slug}', name: 'blog_post')]
+    #[Route('/blog/{date}/{slug}/', name: 'blog_post')]
     public function post(string $date, string $slug, CardGenerator $socialCards): Response
     {
         $post = (new Posts())->findByDateAndSlug($date, $slug);
@@ -26,7 +26,7 @@ final class BlogController extends AbstractController
         ]);
     }
 
-    #[Route('/blog', name: 'blog', options: ['sitemap' => true])]
+    #[Route('/blog/', name: 'blog', options: ['sitemap' => true])]
     public function posts(): Response
     {
         return $this->render('blog/posts.html.twig', [

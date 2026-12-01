@@ -166,7 +166,7 @@ final readonly class FlowPackageNavRenderer
 
     private function item(string $href, string $label, bool $external = false): string
     {
-        $hrefAttr = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $hrefAttr = htmlspecialchars(FlowLinkRenderer::pageHref($href), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $labelHtml = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $extra = $external ? ' target="_blank" rel="noopener"' : '';
         $arrow = $external ? ' <span aria-hidden="true">↗</span>' : '';

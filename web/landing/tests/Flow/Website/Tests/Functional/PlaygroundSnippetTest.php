@@ -14,7 +14,7 @@ final class PlaygroundSnippetTest extends EndToEndTestCase
         );
 
         $browser
-            ->visit('/playground?snippet=nonexistent123')
+            ->visit('/playground/?snippet=nonexistent123')
             ->waitUntilSeeIn('[data-playground-output-target="container"]', 'Failed to load snippet')
             ->assertSeeIn('[data-playground-output-target="container"]', 'Failed to load snippet');
 
@@ -29,7 +29,7 @@ final class PlaygroundSnippetTest extends EndToEndTestCase
 
     public function test_share_requires_non_empty_code(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, '');

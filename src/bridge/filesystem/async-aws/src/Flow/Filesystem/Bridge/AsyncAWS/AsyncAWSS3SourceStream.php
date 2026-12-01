@@ -13,11 +13,15 @@ use Generator;
 use function array_pop;
 use function explode;
 use function ltrim;
+use function max;
 use function str_contains;
 use function strlen;
+use function substr;
 
 final class AsyncAWSS3SourceStream implements SourceStream
 {
+    private const int RANGE_LENGTH = 1024 * 1024 * 9;
+
     private ?int $size = null;
 
     public function __construct(
@@ -46,10 +50,21 @@ final class AsyncAWSS3SourceStream implements SourceStream
 
     public function iterate(int $length = 1): Generator
     {
-        $size = $this->size() ?? 0;
+        $buffer = '';
 
-        for ($offset = 0; $offset < $size; $offset += $length) {
-            yield $this->read($length, $offset);
+        foreach ($this->chunks(max($length, self::RANGE_LENGTH)) as $chunk) {
+            $buffer .= $chunk;
+            $position = 0;
+
+            for ($last = strlen($buffer) - $length; $position <= $last; $position += $length) {
+                yield substr($buffer, $position, $length);
+            }
+
+            $buffer = substr($buffer, $position);
+        }
+
+        if ($buffer !== '') {
+            yield $buffer;
         }
     }
 
@@ -71,18 +86,9 @@ final class AsyncAWSS3SourceStream implements SourceStream
 
     public function readLines(string $separator = "\n", ?int $length = null): Generator
     {
-        $offset = 0;
         $content = '';
-        $size = $this->size() ?? 0;
 
-        while ($offset < $size) {
-            $chunk = $this->read($length ?? (1024 * 1024 * 9), $offset);
-
-            if ($chunk === '') {
-                break;
-            }
-
-            $offset += strlen($chunk);
+        foreach ($this->chunks($length ?? self::RANGE_LENGTH) as $chunk) {
             $content .= $chunk;
 
             if (!str_contains($content, $separator)) {
@@ -112,5 +118,36 @@ final class AsyncAWSS3SourceStream implements SourceStream
         }
 
         return $this->size;
+    }
+
+    /**
+     * @param int<1, max> $rangeLength
+     *
+     * @return Generator<string>
+     */
+    private function chunks(int $rangeLength): Generator
+    {
+        $size = $this->size() ?? 0;
+
+        for ($offset = 0; $offset < $size; $offset += $rangeLength) {
+            $received = 0;
+
+            foreach ($this->s3Client
+                ->getObject([
+                    'Bucket' => $this->bucket,
+                    'Key' => ltrim($this->path->path(), '/'),
+                    'Range' => (new Range($offset, $rangeLength))->toString(),
+                ])
+                ->getBody()
+                ->getChunks() as $chunk) {
+                $received += strlen($chunk);
+
+                yield $chunk;
+            }
+
+            if ($received === 0) {
+                return;
+            }
+        }
     }
 }

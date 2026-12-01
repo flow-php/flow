@@ -13,7 +13,7 @@ final class PlaygroundBranchTest extends EndToEndTestCase
 {
     public function test_branches_receive_every_batch_in_the_playground(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, <<<'PHP'

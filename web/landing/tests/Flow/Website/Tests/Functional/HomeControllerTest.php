@@ -26,9 +26,9 @@ final class HomeControllerTest extends WebTestCase
 
         foreach ([
             'head script[src="/posthog.js"]',
-            'header nav[aria-label="Primary"] a[href="/guides"]',
-            'nav#mobile-nav a[href="/guides"]',
-            'footer a[href="/guides"]',
+            'header nav[aria-label="Primary"] a[href="/guides/"]',
+            'nav#mobile-nav a[href="/guides/"]',
+            'footer a[href="/guides/"]',
             'head link[href="/pagefind/pagefind-component-ui.css"]',
             '#site-search pagefind-config[bundle-path="/pagefind/"]',
             '#site-search pagefind-input',
@@ -39,10 +39,10 @@ final class HomeControllerTest extends WebTestCase
             'nav#mobile-nav[data-ph-capture-attribute-link-location="header"]',
             'footer[data-ph-capture-attribute-link-location="footer"]',
             'section[data-ph-capture-attribute-link-location="hero"]',
-            'section a[href="/playground"][data-ph-capture-attribute-cta="hero_playground"]',
-            'section a[href="/documentation"][data-ph-capture-attribute-cta="hero_docs"]',
-            'a[href="/playground"][data-ph-capture-attribute-cta="home_playground"]',
-            'a[href="/documentation"][data-ph-capture-attribute-cta="home_docs"]',
+            'section a[href="/playground/"][data-ph-capture-attribute-cta="hero_playground"]',
+            'section a[href="/documentation/"][data-ph-capture-attribute-cta="hero_docs"]',
+            'a[href="/playground/"][data-ph-capture-attribute-cta="home_playground"]',
+            'a[href="/documentation/"][data-ph-capture-attribute-cta="home_docs"]',
             '[data-ph-capture-attribute-link-location="hero"] a[href="https://packagist.org/packages/flow-php/etl"][target="_blank"][rel="noopener"]',
             'footer li a[href="https://packagist.org/packages/flow-php/etl"][target="_blank"][rel="noopener"]',
         ] as $element) {
@@ -68,7 +68,7 @@ final class HomeControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
-        $link = $crawler->filter('a[href="/playground"]');
+        $link = $crawler->filter('a[href="/playground/"]');
         static::assertGreaterThan(0, $link->count());
     }
 
@@ -97,7 +97,7 @@ final class HomeControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/404.html');
 
         self::assertResponseIsSuccessful();
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/documentation"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/documentation/"]')->count());
         static::assertGreaterThan(0, $crawler->filter('main a[href^="/reading/array/"]')->count());
         static::assertGreaterThan(0, $crawler->filter('main button[popovertarget="search-modal"]')->count());
         static::assertCount(1, $crawler
@@ -136,7 +136,7 @@ final class HomeControllerTest extends WebTestCase
     public function test_sponsor_page_sends_sponsors_to_the_work_shop(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/sponsor');
+        $crawler = $client->request('GET', '/sponsor/');
 
         self::assertResponseIsSuccessful();
 
@@ -145,13 +145,13 @@ final class HomeControllerTest extends WebTestCase
         static::assertStringContainsString('going to stay MIT', $text);
         static::assertStringContainsString('even the smallest help', $text);
 
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop#sponsoring"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/#sponsoring"]')->count());
         // Sponsoring moved from GitHub Sponsors to the Work-Shop.
         static::assertSame(0, $crawler->filter('main a[href^="https://github.com/sponsors"]')->count());
 
         // Buying a blueprint supports the project too, so the page promotes it.
         static::assertStringContainsString('Support by learning', $text);
-        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop#blueprints"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/#blueprints"]')->count());
     }
 
     #[Override]

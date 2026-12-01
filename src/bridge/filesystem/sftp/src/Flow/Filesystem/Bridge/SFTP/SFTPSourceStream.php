@@ -16,9 +16,11 @@ use function array_pop;
 use function explode;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_string;
+use function intdiv;
 use function max;
 use function str_contains;
 use function strlen;
+use function substr;
 
 final class SFTPSourceStream implements SourceStream
 {
@@ -61,9 +63,14 @@ final class SFTPSourceStream implements SourceStream
     public function iterate(int $length = 1): Generator
     {
         $size = $this->size() ?? 0;
+        $rangeLength = $length * max(1, intdiv($this->options->readChunkSize(), $length));
 
-        for ($offset = 0; $offset < $size; $offset += $length) {
-            yield $this->read($length, $offset);
+        for ($offset = 0; $offset < $size; $offset += $rangeLength) {
+            $range = $this->read($rangeLength, $offset);
+
+            for ($position = 0, $rangeSize = strlen($range); $position < $rangeSize; $position += $length) {
+                yield substr($range, $position, $length);
+            }
         }
     }
 

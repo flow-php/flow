@@ -17,7 +17,7 @@ final class BlogControllerTest extends WebTestCase
     public function test_blog_index_lists_the_latest_post_first(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/blog');
+        $crawler = $client->request('GET', '/blog/');
 
         self::assertResponseIsSuccessful();
         static::assertStringContainsString(
@@ -32,7 +32,7 @@ final class BlogControllerTest extends WebTestCase
         $socialCardPath = sprintf('/images/blog/social/%s-%s.png', $post->date->format('Y-m-d'), $post->slug);
 
         $client = self::createClient();
-        $crawler = $client->request('GET', sprintf('/blog/%s/%s', $post->date->format('Y-m-d'), $post->slug));
+        $crawler = $client->request('GET', sprintf('/blog/%s/%s/', $post->date->format('Y-m-d'), $post->slug));
 
         self::assertResponseIsSuccessful();
         static::assertStringEndsWith(

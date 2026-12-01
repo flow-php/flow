@@ -9,8 +9,6 @@ use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
 use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Node\Inline\Text;
 
-use function Flow\Types\DSL\type_string;
-
 final class FlowDocLinkRenderer
 {
     public function __invoke(DocumentParsedEvent $event): void
@@ -45,9 +43,7 @@ final class FlowDocLinkRenderer
                 continue;
             }
 
-            $href = $this->normaliseHref(trim($m[1]));
-
-            $hrefAttr = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $hrefAttr = htmlspecialchars(FlowLinkRenderer::pageHref(trim($m[1])), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $html = '<a href="' . $hrefAttr . '" class="back-link"><span aria-hidden="true">←</span> Back</a>';
 
             $block = new HtmlBlock(HtmlBlock::TYPE_6_BLOCK_ELEMENT);
@@ -55,16 +51,5 @@ final class FlowDocLinkRenderer
             $owner->insertBefore($block);
             $owner->detach();
         }
-    }
-
-    private function normaliseHref(string $href): string
-    {
-        $parts = parse_url($href);
-
-        if (!isset($parts['scheme']) && !isset($parts['host'])) {
-            $href = type_string()->assert(preg_replace('/\.md(?=$|[?#])/', '', $href));
-        }
-
-        return $href;
     }
 }

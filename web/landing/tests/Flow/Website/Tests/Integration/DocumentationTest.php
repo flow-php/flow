@@ -16,7 +16,7 @@ final class DocumentationTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/documentation/dsl/core/df');
+        $client->request('GET', '/documentation/dsl/core/df/');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-dsl-function]');
@@ -33,7 +33,7 @@ final class DocumentationTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/documentation/dsl');
+        $client->request('GET', '/documentation/dsl/');
 
         self::assertResponseIsSuccessful();
         static::assertGreaterThan(0, $client->getCrawler()->filter('[data-dsl-function]')->count());

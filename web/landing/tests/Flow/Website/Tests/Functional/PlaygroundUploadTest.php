@@ -10,7 +10,7 @@ final class PlaygroundUploadTest extends EndToEndTestCase
 
     public function test_upload_multiple_files(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->upload($page, self::INPUT, [$this->createTempFile('data.csv', "id,value\n1,100")]);
@@ -26,7 +26,7 @@ final class PlaygroundUploadTest extends EndToEndTestCase
     public function test_uploads_are_reported_without_the_file_name(): void
     {
         $this->recordPostHog($browser = $this->playwrightBrowser());
-        $browser->visit('/playground');
+        $browser->visit('/playground/');
         $page = $this->pageOf($browser);
         $this->waitForWasmReady($page);
 
@@ -62,7 +62,7 @@ final class PlaygroundUploadTest extends EndToEndTestCase
 
     public function test_upload_single_file(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
 
         $this->upload($this->pageOf($browser), self::INPUT, [$this->createTempFile(
             'test.csv',

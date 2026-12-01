@@ -35,6 +35,6 @@ final class CodeSampleLinksTest extends EndToEndTestCase
             '/documentation/api/core/classes/Flow-ETL-Functions-ScalarFunctionChain.html#method_greaterThan',
             $links['greaterThan'],
         );
-        static::assertSame('/documentation/dsl/core/data-frame#dsl-function', $links['data_frame']);
+        static::assertSame('/documentation/dsl/core/data-frame/#dsl-function', $links['data_frame']);
     }
 }

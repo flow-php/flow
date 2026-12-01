@@ -14,11 +14,21 @@ use Generator;
 
 use function array_pop;
 use function explode;
+use function fclose;
+use function feof;
+use function fread;
+use function intdiv;
+use function max;
 use function str_contains;
 use function strlen;
+use function substr;
 
 final class AzureBlobSourceStream implements SourceStream
 {
+    private const int BODY_CHUNK_LENGTH = 1024 * 64;
+
+    private const int RANGE_LENGTH = 1024 * 1024 * 9;
+
     private ?BlobProperties $blobProperties = null;
 
     public function __construct(
@@ -43,12 +53,15 @@ final class AzureBlobSourceStream implements SourceStream
 
     public function iterate(int $length = 1): Generator
     {
-        $offset = 0;
         $size = $this->size() ?? 0;
+        $rangeLength = $length * max(1, intdiv(self::RANGE_LENGTH, $length));
 
-        while ($offset < $size) {
-            yield $this->read($length, $offset);
-            $offset += $length;
+        for ($offset = 0; $offset < $size; $offset += $rangeLength) {
+            $range = $this->read($rangeLength, $offset);
+
+            for ($position = 0, $rangeSize = strlen($range); $position < $rangeSize; $position += $length) {
+                yield substr($range, $position, $length);
+            }
         }
     }
 
@@ -68,18 +81,9 @@ final class AzureBlobSourceStream implements SourceStream
 
     public function readLines(string $separator = "\n", ?int $length = null): Generator
     {
-        $offset = 0;
         $content = '';
-        $size = $this->size() ?? 0;
 
-        while ($offset < $size) {
-            $chunk = $this->read($length ?? (1024 * 1024 * 9), $offset);
-
-            if ($chunk === '') {
-                break;
-            }
-
-            $offset += strlen($chunk);
+        foreach ($this->chunks($length ?? self::RANGE_LENGTH) as $chunk) {
             $content .= $chunk;
 
             if (!str_contains($content, $separator)) {
@@ -106,5 +110,38 @@ final class AzureBlobSourceStream implements SourceStream
         }
 
         return $this->blobProperties?->size();
+    }
+
+    /**
+     * @param int<1, max> $rangeLength
+     *
+     * @return Generator<string>
+     */
+    private function chunks(int $rangeLength): Generator
+    {
+        $size = $this->size() ?? 0;
+
+        for ($offset = 0; $offset < $size; $offset += $rangeLength) {
+            $body = $this->blobService
+                ->getBlob(
+                    $this->path->path(),
+                    (new GetBlobOptions())->withRange(new Range($offset, $offset + $rangeLength - 1)),
+                )
+                ->stream();
+            $received = 0;
+
+            while (!feof($body)) {
+                $chunk = (string) fread($body, self::BODY_CHUNK_LENGTH);
+                $received += strlen($chunk);
+
+                yield $chunk;
+            }
+
+            fclose($body);
+
+            if ($received === 0) {
+                return;
+            }
+        }
     }
 }
