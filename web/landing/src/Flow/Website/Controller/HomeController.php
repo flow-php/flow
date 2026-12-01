@@ -35,7 +35,7 @@ final class HomeController extends AbstractController
         return $this->render('main/posthog.js.twig', [], new Response(headers: ['Content-Type' => 'text/javascript']));
     }
 
-    #[Route('/sponsor', name: 'sponsor', options: ['sitemap' => false])]
+    #[Route('/sponsor/', name: 'sponsor', options: ['sitemap' => false])]
     public function sponsor(): Response
     {
         return $this->render('main/sponsor.html.twig', []);

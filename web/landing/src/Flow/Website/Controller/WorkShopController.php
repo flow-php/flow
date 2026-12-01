@@ -22,7 +22,7 @@ final class WorkShopController extends AbstractController
         private readonly array $checkoutLinks,
     ) {}
 
-    #[Route('/work-shop', name: 'work_shop', options: ['sitemap' => false])]
+    #[Route('/work-shop/', name: 'work_shop', options: ['sitemap' => false])]
     public function index(): Response
     {
         return $this->render('work-shop/index.html.twig', [
@@ -30,7 +30,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/blueprints/symfony-backoffice', name: 'work_shop_blueprint_symfony', options: [
+    #[Route('/work-shop/blueprints/symfony-backoffice/', name: 'work_shop_blueprint_symfony', options: [
         'sitemap' => false,
     ])]
     public function blueprintSymfony(CardGenerator $socialCards): Response
@@ -41,7 +41,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/blueprints/how-it-works', name: 'work_shop_blueprint_how_it_works', options: [
+    #[Route('/work-shop/blueprints/how-it-works/', name: 'work_shop_blueprint_how_it_works', options: [
         'sitemap' => false,
     ])]
     public function blueprintHowItWorks(): Response
@@ -51,7 +51,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/ai/claude-skills', name: 'work_shop_ai_claude_skills', options: [
+    #[Route('/work-shop/ai/claude-skills/', name: 'work_shop_ai_claude_skills', options: [
         'sitemap' => false,
     ])]
     public function aiClaudeSkills(CardGenerator $socialCards): Response
@@ -62,7 +62,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/ai/how-it-works', name: 'work_shop_ai_how_it_works', options: [
+    #[Route('/work-shop/ai/how-it-works/', name: 'work_shop_ai_how_it_works', options: [
         'sitemap' => false,
     ])]
     public function aiHowItWorks(): Response
@@ -70,7 +70,7 @@ final class WorkShopController extends AbstractController
         return $this->render('work-shop/ai/how-it-works/index.html.twig');
     }
 
-    #[Route('/work-shop/sponsoring/1-month', name: 'work_shop_sponsoring_1m', options: [
+    #[Route('/work-shop/sponsoring/1-month/', name: 'work_shop_sponsoring_1m', options: [
         'sitemap' => false,
     ])]
     public function sponsoring1Month(CardGenerator $socialCards): Response
@@ -81,7 +81,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/sponsoring/6-months', name: 'work_shop_sponsoring_6m', options: [
+    #[Route('/work-shop/sponsoring/6-months/', name: 'work_shop_sponsoring_6m', options: [
         'sitemap' => false,
     ])]
     public function sponsoring6Months(CardGenerator $socialCards): Response
@@ -92,7 +92,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/sponsoring/12-months', name: 'work_shop_sponsoring_12m', options: [
+    #[Route('/work-shop/sponsoring/12-months/', name: 'work_shop_sponsoring_12m', options: [
         'sitemap' => false,
     ])]
     public function sponsoring12Months(CardGenerator $socialCards): Response
@@ -103,13 +103,13 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/success', name: 'work_shop_success', options: ['sitemap' => false])]
+    #[Route('/work-shop/success/', name: 'work_shop_success', options: ['sitemap' => false])]
     public function success(): Response
     {
         return $this->render('work-shop/success/index.html.twig');
     }
 
-    #[Route('/work-shop/consulting', name: 'work_shop_consulting', options: ['sitemap' => false])]
+    #[Route('/work-shop/consulting/', name: 'work_shop_consulting', options: ['sitemap' => false])]
     public function consulting(CardGenerator $socialCards): Response
     {
         return $this->render('work-shop/consulting/index.html.twig', [
@@ -117,7 +117,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/terms-of-sales', name: 'work_shop_terms_of_sales', options: ['sitemap' => false])]
+    #[Route('/work-shop/terms-of-sales/', name: 'work_shop_terms_of_sales', options: ['sitemap' => false])]
     public function termsOfSales(): Response
     {
         return $this->render('work-shop/terms-of-sales/index.html.twig', [
@@ -128,7 +128,7 @@ final class WorkShopController extends AbstractController
         ]);
     }
 
-    #[Route('/work-shop/privacy-policy', name: 'work_shop_privacy_policy', options: ['sitemap' => false])]
+    #[Route('/work-shop/privacy-policy/', name: 'work_shop_privacy_policy', options: ['sitemap' => false])]
     public function privacyPolicy(): Response
     {
         return $this->render('work-shop/privacy-policy/index.html.twig', [

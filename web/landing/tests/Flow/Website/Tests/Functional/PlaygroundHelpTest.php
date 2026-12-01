@@ -8,7 +8,7 @@ final class PlaygroundHelpTest extends EndToEndTestCase
 {
     public function test_help_buttons_show_help_section_with_correct_content(): void
     {
-        $browser = $this->playwrightBrowser()->visit('/playground');
+        $browser = $this->playwrightBrowser()->visit('/playground/');
         $page = $this->pageOf($browser);
 
         $browser
@@ -40,7 +40,7 @@ final class PlaygroundHelpTest extends EndToEndTestCase
 
     public function test_help_close_button_hides_help_section(): void
     {
-        $browser = $this->playwrightBrowser()->visit('/playground');
+        $browser = $this->playwrightBrowser()->visit('/playground/');
         $page = $this->pageOf($browser);
 
         $browser

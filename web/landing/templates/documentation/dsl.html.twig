@@ -9,6 +9,10 @@
     Most of those functions are initializing a new instance of a class under the hood since Flow is fully object-oriented.
 {%- endblock -%}
 
+{%- block canonical_url -%}
+    {{ url('documentation_dsl', {module: module_name | lower}) }}
+{%- endblock -%}
+
 {%- block hero -%}{%- endblock -%}
 
 {% block main %}

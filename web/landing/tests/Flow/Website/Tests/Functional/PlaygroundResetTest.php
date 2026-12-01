@@ -8,7 +8,7 @@ final class PlaygroundResetTest extends EndToEndTestCase
 {
     public function test_reset_clears_custom_code_and_restores_default(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $customCode = <<<'PHP'

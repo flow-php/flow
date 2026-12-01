@@ -17,9 +17,9 @@ final class OperationOptionsTest extends TestCase
         static::assertSame(65536, operation_options(65536)->chunkSize);
     }
 
-    public function test_default_chunk_size_is_8192(): void
+    public function test_default_chunk_size_is_8_mebibytes(): void
     {
-        static::assertSame(8192, operation_options()->chunkSize);
+        static::assertSame(8 * 1024 * 1024, operation_options()->chunkSize);
     }
 
     public function test_dsl_returns_operation_options_instance(): void

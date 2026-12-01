@@ -43,7 +43,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
             static fn(array $function): bool => $function['name'] === 'to_output',
         ));
 
-        static::assertSame('/documentation/dsl/core/to-output#dsl-function', $toOutput[0]['documentation']);
+        static::assertSame('/documentation/dsl/core/to-output/#dsl-function', $toOutput[0]['documentation']);
     }
 
     public function test_classes_carry_supertypes_and_own_methods(): void

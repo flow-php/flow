@@ -29,7 +29,7 @@ final class FlowPackageNavRendererTest extends TestCase
         ]], "---\npackage: flow-php/etl-adapter-csv\n---\n\n[PACKAGE_NAV]\n");
 
         // Component variant should not surface the documentation link
-        static::assertStringNotContainsString('href="/documentation/components/adapters/csv"', $html);
+        static::assertStringNotContainsString('href="/documentation/components/adapters/csv/"', $html);
     }
 
     public function test_component_variant_renders_packagist_github_and_installation_links(): void
@@ -43,7 +43,7 @@ final class FlowPackageNavRendererTest extends TestCase
 
         static::assertStringContainsString('href="https://packagist.org/packages/flow-php/etl-adapter-csv"', $html);
         static::assertStringContainsString('href="https://github.com/flow-php/etl-adapter-csv"', $html);
-        static::assertStringContainsString('href="/documentation/installation/packages/etl-adapter-csv"', $html);
+        static::assertStringContainsString('href="/documentation/installation/packages/etl-adapter-csv/"', $html);
         static::assertStringContainsString('>Installation</a>', $html);
         static::assertStringNotContainsString('>Documentation</a>', $html);
     }
@@ -59,7 +59,7 @@ final class FlowPackageNavRendererTest extends TestCase
 
         static::assertStringNotContainsString('packagist.org/packages/flow-php/arrow-ext', $html);
         static::assertStringContainsString('href="https://github.com/flow-php/arrow-ext"', $html);
-        static::assertStringContainsString('href="/documentation/installation/packages/arrow-ext"', $html);
+        static::assertStringContainsString('href="/documentation/installation/packages/arrow-ext/"', $html);
     }
 
     public function test_install_variant_extension_omits_packagist(): void
@@ -73,7 +73,7 @@ final class FlowPackageNavRendererTest extends TestCase
 
         static::assertStringNotContainsString('packagist.org/packages/flow-php/arrow-ext', $html);
         static::assertStringContainsString('href="https://github.com/flow-php/arrow-ext"', $html);
-        static::assertStringContainsString('href="/documentation/components/extensions/arrow-ext"', $html);
+        static::assertStringContainsString('href="/documentation/components/extensions/arrow-ext/"', $html);
     }
 
     public function test_install_variant_includes_optional_manifest_links(): void
@@ -108,11 +108,11 @@ final class FlowPackageNavRendererTest extends TestCase
             'links' => ['documentation' => '/documentation/components/adapters/csv'],
         ]], "---\npackage: flow-php/etl-adapter-csv\n---\n\n[PACKAGE_NAV:install]\n");
 
-        static::assertStringContainsString('href="/documentation/components/adapters/csv"', $html);
+        static::assertStringContainsString('href="/documentation/components/adapters/csv/"', $html);
         static::assertStringContainsString('>Documentation</a>', $html);
         static::assertStringContainsString('href="https://packagist.org/packages/flow-php/etl-adapter-csv"', $html);
         static::assertStringContainsString('href="https://github.com/flow-php/etl-adapter-csv"', $html);
-        static::assertStringNotContainsString('href="/documentation/installation/packages/etl-adapter-csv"', $html);
+        static::assertStringNotContainsString('href="/documentation/installation/packages/etl-adapter-csv/"', $html);
         static::assertStringNotContainsString('>Installation</a>', $html);
     }
 

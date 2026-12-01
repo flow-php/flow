@@ -17,7 +17,7 @@ final class GuidesControllerTest extends WebTestCase
     public function test_guide_page(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/guides/read-large-csv-file-in-php');
+        $crawler = $client->request('GET', '/guides/read-large-csv-file-in-php/');
 
         self::assertResponseIsSuccessful();
         static::assertSame(
@@ -30,14 +30,14 @@ final class GuidesControllerTest extends WebTestCase
         );
 
         foreach ([
-            'nav[aria-label="Breadcrumb"] a[href="/guides"]',
+            'nav[aria-label="Breadcrumb"] a[href="/guides/"]',
             'article#documentation-page[data-pagefind-body] h1',
             '[data-pagefind-filter="type:Guide"]',
             'time[datetime="2026-11-18"]',
-            'link[rel="canonical"][href="http://localhost/guides/read-large-csv-file-in-php"]',
+            'link[rel="canonical"][href="http://localhost/guides/read-large-csv-file-in-php/"]',
             'meta[property="og:image"][content="http://localhost/images/guides/social/read-large-csv-file-in-php.png"]',
             'meta[name="twitter:image"][content="http://localhost/images/guides/social/read-large-csv-file-in-php.png"]',
-            'header nav a[href="/guides"][aria-current="page"]',
+            'header nav a[href="/guides/"][aria-current="page"]',
             'a[href="https://github.com/flow-php/flow/edit/1.x/web/landing/content/guides/read-large-csv-file-in-php.md"]',
         ] as $element) {
             static::assertCount(1, $crawler->filter($element), $element);
@@ -49,9 +49,9 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame(
             [
-                '/guides/read-large-json-file-in-php',
-                '/guides/export-database-to-excel-in-php',
-                '/guides/import-csv-file-into-mysql-or-postgresql-in-php',
+                '/guides/read-large-json-file-in-php/',
+                '/guides/export-database-to-excel-in-php/',
+                '/guides/import-csv-file-into-mysql-or-postgresql-in-php/',
             ],
             $crawler
                 ->filter('[data-guide-related] h3 a')
@@ -67,7 +67,7 @@ final class GuidesControllerTest extends WebTestCase
                     'description' => $crawler->filter('meta[name="description"]')->attr('content'),
                     'datePublished' => '2026-11-18',
                     'dateModified' => '2026-11-18',
-                    'mainEntityOfPage' => 'http://localhost/guides/read-large-csv-file-in-php',
+                    'mainEntityOfPage' => 'http://localhost/guides/read-large-csv-file-in-php/',
                 ],
                 [
                     '@context' => 'https://schema.org',
@@ -77,13 +77,13 @@ final class GuidesControllerTest extends WebTestCase
                             '@type' => 'ListItem',
                             'position' => 1,
                             'name' => 'Guides',
-                            'item' => 'http://localhost/guides',
+                            'item' => 'http://localhost/guides/',
                         ],
                         [
                             '@type' => 'ListItem',
                             'position' => 2,
                             'name' => 'Read a large CSV file in PHP without running out of memory',
-                            'item' => 'http://localhost/guides/read-large-csv-file-in-php',
+                            'item' => 'http://localhost/guides/read-large-csv-file-in-php/',
                         ],
                     ],
                 ],
@@ -99,7 +99,7 @@ final class GuidesControllerTest extends WebTestCase
     public function test_hub_lists_guides_by_group(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/guides');
+        $crawler = $client->request('GET', '/guides/');
 
         self::assertResponseIsSuccessful();
         static::assertSame(
@@ -108,7 +108,7 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame('Data processing in PHP', $crawler->filter('main h1')->text());
         static::assertSame(
-            ['Reading files', 'Writing files', 'Importing data', 'Search'],
+            ['Reading files', 'Writing files', 'Importing data', 'Search', 'SQL'],
             $crawler->filter('main h2.uppercase')->each(static fn(Crawler $group): string => $group->text()),
         );
         static::assertSame(
@@ -125,7 +125,7 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame(
             'Read a large CSV file in PHP without running out of memory',
-            $crawler->filter('main a[href="/guides/read-large-csv-file-in-php"]')->text(),
+            $crawler->filter('main a[href="/guides/read-large-csv-file-in-php/"]')->text(),
         );
     }
 
@@ -136,14 +136,14 @@ final class GuidesControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         static::assertStringContainsString(
-            '/guides/read-large-csv-file-in-php</loc>',
+            '/guides/read-large-csv-file-in-php/</loc>',
             type_string()->assert($client->getResponse()->getContent()),
         );
     }
 
     public function test_unknown_guide_is_not_found(): void
     {
-        self::createClient()->request('GET', '/guides/does-not-exist');
+        self::createClient()->request('GET', '/guides/does-not-exist/');
 
         self::assertResponseStatusCodeSame(404);
     }

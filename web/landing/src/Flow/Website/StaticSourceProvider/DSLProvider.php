@@ -17,7 +17,7 @@ final readonly class DSLProvider implements SourceProvider
 
     public function all(): array
     {
-        $sources = [];
+        $sources = [new Source('documentation_dsl_index')];
 
         foreach ($this->dslDefinitions->modules() as $module) {
             $sources[] = new Source('documentation_dsl', ['module' => mb_strtolower($module->name)]);

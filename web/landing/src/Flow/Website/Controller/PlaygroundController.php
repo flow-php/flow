@@ -12,7 +12,7 @@ final class PlaygroundController extends AbstractController
 {
     public function __construct() {}
 
-    #[Route('/playground', name: 'playground')]
+    #[Route('/playground/', name: 'playground')]
     public function index(): Response
     {
         return $this->render('playground/index.html.twig', []);

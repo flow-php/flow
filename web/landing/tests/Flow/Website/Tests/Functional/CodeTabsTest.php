@@ -11,7 +11,7 @@ final class CodeTabsTest extends EndToEndTestCase
     public function test_a_selected_tab_opens_in_every_group_that_has_it(): void
     {
         $browser = $this->playwrightBrowser();
-        $browser->visit('/guides/import-csv-file-into-mysql-or-postgresql-in-php');
+        $browser->visit('/guides/import-csv-file-into-mysql-or-postgresql-in-php/');
         $page = $this->pageOf($browser);
         $page->waitForSelector('.code-tabs.code-tabs-ready');
 

@@ -27,6 +27,7 @@ final class GuidesController extends AbstractController
         'Writing files' => 2,
         'Importing data' => 3,
         'Search' => 4,
+        'SQL' => 5,
     ];
 
     public function __construct(
@@ -34,7 +35,7 @@ final class GuidesController extends AbstractController
         private readonly Pages $guides,
     ) {}
 
-    #[Route('/guides/{slug}', name: 'guides_guide')]
+    #[Route('/guides/{slug}/', name: 'guides_guide')]
     public function guide(string $slug, CardGenerator $socialCards): Response
     {
         try {
@@ -63,7 +64,7 @@ final class GuidesController extends AbstractController
         ]);
     }
 
-    #[Route('/guides', name: 'guides', options: ['sitemap' => true])]
+    #[Route('/guides/', name: 'guides', options: ['sitemap' => true])]
     public function index(): Response
     {
         $groups = [];

@@ -8,7 +8,7 @@ final class PlaygroundStorageTest extends EndToEndTestCase
 {
     public function test_clearing_storage_removes_saved_code(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, "<?php\necho 'Will be cleared';");
@@ -19,7 +19,7 @@ final class PlaygroundStorageTest extends EndToEndTestCase
 
         static::assertNull($page->localStorage()->getItem('flow-playground-code'));
 
-        $browser->visit('/playground');
+        $browser->visit('/playground/');
         $this->waitForWasmReady($page);
 
         static::assertStringNotContainsString('Will be cleared', $this->getPlaygroundCode($page));
@@ -28,7 +28,7 @@ final class PlaygroundStorageTest extends EndToEndTestCase
 
     public function test_reset_button_clears_storage(): void
     {
-        $browser = $this->openPlayground('/playground');
+        $browser = $this->openPlayground('/playground/');
         $page = $this->pageOf($browser);
 
         $this->setPlaygroundCode($page, "<?php\necho 'Reset Test';");
@@ -39,7 +39,7 @@ final class PlaygroundStorageTest extends EndToEndTestCase
 
         $this->clearLocalStorage($page);
 
-        $browser->visit('/playground');
+        $browser->visit('/playground/');
         $this->waitForWasmReady($page);
 
         static::assertStringNotContainsString('Reset Test', $this->getPlaygroundCode($page));

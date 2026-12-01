@@ -13,7 +13,7 @@ final class PlaygroundControllerTest extends WebTestCase
     public function test_containers_with_user_data_are_masked(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/playground');
+        $crawler = $client->request('GET', '/playground/');
 
         self::assertResponseIsSuccessful();
 

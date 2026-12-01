@@ -11,12 +11,12 @@ final class CodeCopyTest extends EndToEndTestCase
     #[TestWith(['/', 'button[data-clipboard-target="#command"]', 'install_command'])]
     #[TestWith(['/reading/array/', 'button[data-clipboard-target="#code-php"]', 'example'])]
     #[TestWith([
-        '/documentation/dsl/core/ref',
+        '/documentation/dsl/core/ref/',
         'button[data-clipboard-target^="#example-code-"] >> nth=0',
         'dsl_function',
     ])]
     #[TestWith([
-        '/documentation/quick-start',
+        '/documentation/quick-start/',
         'article button[data-clipboard-kind-value="documentation"] >> nth=0',
         'documentation',
     ])]

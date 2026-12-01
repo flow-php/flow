@@ -41,7 +41,7 @@ final class GuidesCodeTest extends EndToEndTestCase
 
         static::assertNotSame([], $blocks);
 
-        $page = $this->pageOf($this->openPlayground('/playground'));
+        $page = $this->pageOf($this->openPlayground('/playground/'));
         $output = '';
 
         foreach ($blocks as [, $kind, $content]) {
