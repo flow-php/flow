@@ -80,7 +80,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2023-05-31T17:05:49+00:00"
+            "time": "2023-05-31T17:05:49+00:00",
+            "published-time": "2023-10-13T16:39:35+00:00"
         },
         {
             "name": "phar-io/executor",
@@ -126,7 +127,8 @@
                 "issues": "https://github.com/phar-io/executor/issues",
                 "source": "https://github.com/phar-io/executor/tree/1.0.1"
             },
-            "time": "2020-11-30T10:53:57+00:00"
+            "time": "2020-11-30T10:53:57+00:00",
+            "published-time": "2020-11-30T10:48:36+00:00"
         },
         {
             "name": "phar-io/filesystem",
@@ -171,7 +173,8 @@
                 "issues": "https://github.com/phar-io/filesystem/issues",
                 "source": "https://github.com/phar-io/filesystem/tree/2.0.1"
             },
-            "time": "2020-11-30T10:16:22+00:00"
+            "time": "2020-11-30T10:16:22+00:00",
+            "published-time": "2020-11-30T10:16:59+00:00"
         },
         {
             "name": "phar-io/gnupg",
@@ -219,7 +222,8 @@
                 "issues": "https://github.com/phar-io/gnupg/issues",
                 "source": "https://github.com/phar-io/gnupg/tree/1.0.3"
             },
-            "time": "2024-08-22T20:45:57+00:00"
+            "time": "2024-08-22T20:45:57+00:00",
+            "published-time": "2024-08-22T20:48:14+00:00"
         },
         {
             "name": "phpdocumentor/shim",
@@ -255,7 +259,8 @@
             "support": {
                 "source": "https://github.com/phpDocumentor/shim/tree/v3.10.0"
             },
-            "time": "2026-05-13T19:40:19+00:00"
+            "time": "2026-05-13T19:40:19+00:00",
+            "published-time": "2026-05-13T19:40:24+00:00"
         }
     ],
     "aliases": [],
@@ -270,5 +275,5 @@
     "platform-overrides": {
         "php": "8.3.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

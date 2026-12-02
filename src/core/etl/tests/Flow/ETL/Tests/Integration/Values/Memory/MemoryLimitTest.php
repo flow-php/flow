@@ -17,7 +17,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 {
     public function test_default_is_seventy_percent_of_the_memory_limit(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '1G');
 
         try {
@@ -29,7 +29,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_default_is_four_gib_when_the_memory_limit_is_unlimited(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
 
         try {
@@ -41,7 +41,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_the_environment_is_the_default_when_the_memory_limit_is_unlimited(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
         putenv(MemoryLimit::ENV . '=64M');
 
@@ -55,7 +55,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_default_refuses_an_environment_above_the_memory_limit(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '1G');
         putenv(MemoryLimit::ENV . '=2G');
 
@@ -74,7 +74,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_the_environment_wins_over_the_memory_limit(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '1G');
         putenv(MemoryLimit::ENV . '=64M');
 
@@ -88,7 +88,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_process_cap_is_seventy_percent_of_the_memory_limit(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '1G');
 
         try {
@@ -103,7 +103,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_process_cap_is_null_when_the_memory_limit_is_unlimited(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
 
         try {
@@ -120,7 +120,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_the_environment_sets_the_process_cap(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '1G');
         putenv(MemoryLimit::ENV . '=64M');
 
@@ -134,7 +134,7 @@ final class MemoryLimitTest extends FlowIntegrationTestCase
 
     public function test_an_environment_above_the_memory_limit_is_refused(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '1G');
         putenv(MemoryLimit::ENV . '=2G');
 

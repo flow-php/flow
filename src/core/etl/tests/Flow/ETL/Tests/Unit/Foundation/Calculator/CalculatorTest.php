@@ -227,7 +227,7 @@ final class CalculatorTest extends TestCase
 
             static::assertSame(0.67, (new Calculator())->divide(1.5, 3, 2, Rounding::HALF_UP));
         } finally {
-            ini_set('precision', (string) $precision);
+            ini_set('precision', $precision);
         }
     }
 
@@ -405,7 +405,7 @@ final class CalculatorTest extends TestCase
                 );
             }
         } finally {
-            ini_set('precision', (string) $precision);
+            ini_set('precision', $precision);
         }
     }
 }

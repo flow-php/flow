@@ -33,7 +33,7 @@ final class SharedMemoryLimitTest extends FlowIntegrationTestCase
     public function test_a_sort_after_a_join_build_gets_its_own_limit(): void
     {
         $megabyte = 1_000_000;
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
 
         try {
@@ -76,7 +76,7 @@ final class SharedMemoryLimitTest extends FlowIntegrationTestCase
     public function test_a_join_build_on_the_first_pull_is_not_the_sorts_own_memory(): void
     {
         $megabyte = 1_000_000;
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
 
         try {
@@ -117,7 +117,7 @@ final class SharedMemoryLimitTest extends FlowIntegrationTestCase
     public function test_a_sort_spills_at_the_floor_when_the_process_is_over_its_cap(): void
     {
         $megabyte = 1_000_000;
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         $environment = getenv(MemoryLimit::ENV);
         static::assertNotFalse(
             ini_set('memory_limit', (string) (memory_get_usage(true) + Unit::fromMb(512)->inBytes())),

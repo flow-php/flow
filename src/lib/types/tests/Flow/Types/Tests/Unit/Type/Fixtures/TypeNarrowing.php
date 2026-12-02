@@ -363,7 +363,7 @@ final class TypeNarrowing
             'float' => sink_float(type_float()->assert($float)),
             'integer' => sink_int(type_integer()->assert($integer)),
             // IntersectionType's TRight never binds, so this resolves to `(Date&TRight)|(Time&TRight)`.
-            // @mago-expect analysis:less-specific-nested-argument-type
+            // @mago-expect analysis:possibly-invalid-argument
             'intersection' => sink_intersection(type_intersection(
                 type_instance_of(Date::class),
                 type_instance_of(Time::class),
@@ -450,7 +450,7 @@ final class TypeNarrowing
             'float' => sink_float(type_float()->cast($float)),
             'integer' => sink_int(type_integer()->cast($integer)),
             // IntersectionType's TRight never binds, so this resolves to `(Date&TRight)|(Time&TRight)`.
-            // @mago-expect analysis:less-specific-nested-argument-type
+            // @mago-expect analysis:possibly-invalid-argument
             'intersection' => sink_intersection(type_intersection(
                 type_instance_of(Date::class),
                 type_instance_of(Time::class),
@@ -616,7 +616,7 @@ final class TypeNarrowing
 
         if (type_intersection(type_instance_of(Date::class), type_instance_of(Time::class))->isValid($intersection)) {
             // IntersectionType's TRight never binds, so this resolves to `(Date&TRight)|(Time&TRight)`.
-            // @mago-expect analysis:less-specific-nested-argument-type
+            // @mago-expect analysis:possibly-invalid-argument
             $narrowed['intersection'] = sink_intersection($intersection);
         }
 

@@ -147,7 +147,7 @@ final class TopNProcessorTest extends FlowTestCase
 
     public function test_fallback_sort_counts_the_rows_top_n_already_holds(): void
     {
-        $memoryLimit = (string) ini_get('memory_limit');
+        $memoryLimit = ini_get('memory_limit');
         ini_set('memory_limit', '-1');
 
         try {
