@@ -76,6 +76,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2792](https://github.com/flow-php/flow/pull/2792) - **flow-php/flow - development tools updated, including mago 1.62** - [@norberttech](https://github.com/norberttech)
 - [5bd8f0](https://github.com/flow-php/flow/commit/5bd8f0414911fd79cf882a044c9fff961b6910a4) - **docs: correct two memory claims in the Excel export and Symfony download guides** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **website - example pages show the code first, with a side column and menus like the hub** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - resource cache holds only host and git attributes** - [@norberttech](https://github.com/norberttech)
@@ -155,6 +156,7 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2792](https://github.com/flow-php/flow/pull/2792) - **flow-php/etl - static analysis findings reported by mago 1.62** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - boots without the OTLP bridge** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - Symfony logger stays without a log processor** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-async-aws-bridge - readLines() streams each range instead of loading it into memory** - [@norberttech](https://github.com/norberttech)
@@ -218,6 +220,8 @@
 - [#2755](https://github.com/flow-php/flow/pull/2755) - **flow-php/postgresql - ReturningClause::all() and ReturningClause::columns()** - [@norberttech](https://github.com/norberttech)
 
 ### Security
+- [#2792](https://github.com/flow-php/flow/pull/2792) - **flow-php/flow - Symfony and Twig updated to patched releases (Dependabot alerts)** - [@norberttech](https://github.com/norberttech)
+- [#2792](https://github.com/flow-php/flow/pull/2792) - **flow-php/flow - OpenTelemetry HTTP instrumentation in the CI Azurite emulator updated to a patched release** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - release jobs build pg_query from source, not from a cache** - [@norberttech](https://github.com/norberttech)
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - playground file names rendered as text, not as markup** - [@norberttech](https://github.com/norberttech)
 
