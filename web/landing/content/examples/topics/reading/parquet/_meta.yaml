@@ -1,2 +1,5 @@
 priority: 6
 hidden: false
+title: Read a Parquet file in PHP
+summary: 'Read a columnar Parquet file with from_parquet(): the schema comes from the file, so no column type is guessed.'
+tags: [Parquet]

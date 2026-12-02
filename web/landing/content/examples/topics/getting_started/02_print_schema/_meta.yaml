@@ -1,2 +1,5 @@
 priority: 2
 hidden: false
+title: Print the schema of a DataFrame in PHP
+summary: 'Call printSchema() on a DataFrame to see each column with its type; a ? marks a nullable column.'
+label: Print schema

@@ -1,2 +1,5 @@
 priority: 8
 hidden: false
+title: Write a text file line by line in PHP
+summary: 'Reduce each row to one column with concat_ws() and write it with to_text(), one line of the file per row.'
+tags: [Text]

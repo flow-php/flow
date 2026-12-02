@@ -1,2 +1,4 @@
 priority: 6
 hidden: false
+title: Match a column against conditions in PHP
+summary: 'Clean mixed string values with match_cases(): each match_condition() pairs a test with a result, the first hit wins, and a default covers the rest.'

@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Pivot a table without knowing the values in PHP
+summary: 'Let discover_pivot_values() find the pivot columns in the data. Same result as declared values, for one extra pass over the source.'

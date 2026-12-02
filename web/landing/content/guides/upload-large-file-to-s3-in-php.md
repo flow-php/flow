@@ -10,6 +10,7 @@ proof_before: '1089Mb'
 proof_after: '6Mb'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [filesystem/s3, filesystem/local, filesystem/azure]
 ---
 
 # Upload a large file to S3 in PHP with a multipart upload

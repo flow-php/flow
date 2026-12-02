@@ -1,2 +1,5 @@
 priority: 1
 hidden: false
+title: Infer a CSV schema once and reuse it in PHP
+summary: 'Infer a schema from 100 rows of a CSV file, save it with schema_to_json() and load it with schema_from_json(), so later reads skip inference.'
+tags: [CSV]

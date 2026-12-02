@@ -2,3 +2,7 @@ priority: 3
 hidden: false
 run:
   skip: "needs AWS S3 credentials in a .env file"
+title: Read and write files on AWS S3 in PHP
+summary: 'Build aws_s3_filesystem() from a bucket and a client, write Parquet, CSV, XML, JSON and text files to aws-s3:// and read one back.'
+label: S3
+tags: [S3]

@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Sort rows by a column in PHP
+summary: 'Order a whole data set with sortBy() and reverse the direction with desc(). The sort has to see every row first.'

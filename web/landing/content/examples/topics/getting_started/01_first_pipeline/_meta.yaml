@@ -1,2 +1,5 @@
 priority: 1
 hidden: false
+title: First data pipeline with Flow PHP
+summary: 'Build the smallest pipeline: from_array() yields the rows, to_output() prints them, and nothing happens before run().'
+label: First pipeline

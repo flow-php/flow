@@ -10,6 +10,7 @@ proof_before: '500'
 proof_after: '4'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [telemetry/meter, telemetry/combined]
 ---
 
 # PHP metrics with OpenTelemetry: counters, histograms and cardinality
@@ -163,7 +164,7 @@ $telemetry->flush();
 +-------------------------------------------------------------+
 | Resource:                                                   |
 |   service.name = nightly-import                             |
-| Scope: import vunknown                                      |
+| Scope: import unknown                                       |
 +-------------------------------------------------------------+
 | ^ orders.processed  1    [orders]  {order.id=1}             |
 | ^ orders.processed  1    [orders]  {order.id=2}             |

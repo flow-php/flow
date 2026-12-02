@@ -1,2 +1,5 @@
 priority: 4
 hidden: false
+title: Skip partitions when reading files in PHP
+summary: 'Filter on a partition column with filter() and the reader never opens the directories that fail the condition, here color=green.'
+tags: [CSV]

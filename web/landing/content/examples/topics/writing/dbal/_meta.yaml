@@ -1,2 +1,6 @@
 priority: 11
 hidden: false
+title: Write to a database with Doctrine DBAL in PHP
+summary: 'Send rows to a database table through Doctrine DBAL in bulk: insert them, upsert them on a key, or delete the matching rows.'
+label: DBAL
+tags: [Database]

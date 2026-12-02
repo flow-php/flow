@@ -2,3 +2,5 @@ priority: 1
 hidden: false
 run:
   skip: "needs a PostgreSQL server"
+title: Insert rows into PostgreSQL in PHP
+summary: 'Insert rows over a native ext-pgsql connection with to_pgsql_table(), batched into multi-row statements as the DataFrame streams.'

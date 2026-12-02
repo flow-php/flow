@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Append data to partitioned files in PHP
+summary: 'Add new files to existing partitions with the append() save mode. Each run writes a file with a random suffix and removes nothing.'

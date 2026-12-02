@@ -1,2 +1,6 @@
 priority: 12
 hidden: false
+title: Write to PostgreSQL in PHP
+summary: 'Write rows to PostgreSQL through the native client: bulk insert, upsert on conflict, or several tables in one transaction.'
+label: PostgreSQL
+tags: [PostgreSQL]

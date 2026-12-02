@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Read a PHP array into a DataFrame
+summary: 'Turn rows that are already in memory, like API responses or fixtures, into a DataFrame with from_array() and let it infer the types.'

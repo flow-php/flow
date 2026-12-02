@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Apply a schema to a data source in PHP
+summary: 'Declare the column types on a reader with withSchema() instead of inferring them, so NOT NULL columns stay NOT NULL.'

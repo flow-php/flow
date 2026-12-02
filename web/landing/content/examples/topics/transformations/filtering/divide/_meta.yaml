@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Filter rows by a calculated value in PHP
+summary: 'Compare two columns after arithmetic inside filter(): divide() halves one column and equals() checks it against the other.'

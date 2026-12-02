@@ -2,3 +2,6 @@ priority: 1
 hidden: false
 run:
   skip: "reads the GitHub API over HTTP; the playground sandbox has no network"
+title: Cache API responses on disk in PHP
+summary: 'Read from_cache() with an HTTP extractor as the fallback and store the rows with cache(), so the next run skips the GitHub API call.'
+tags: [REST API]

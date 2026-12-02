@@ -1,2 +1,4 @@
 priority: 6
 hidden: false
+title: Get the last value of a column in PHP
+summary: 'Take the value of the last row with last() inside aggregate(). Like the first value, it follows the order in which rows are read.'

@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Set the column backend of a DataFrame in PHP
+summary: 'Pass PhpBackend to config_builder()->backend() to opt out of the flow_php extension, then print the class and the values of each column.'

@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Process rows in fixed-size batches in PHP
+summary: 'Split a data set into batches of two rows with batchSize() and watch to_output() print each batch on its own.'

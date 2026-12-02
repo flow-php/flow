@@ -2,3 +2,5 @@ priority: 1
 hidden: false
 run:
   skip: "uses pdo_sqlite, which the playground PHP build does not include"
+title: Read a database table with LIMIT and OFFSET in PHP
+summary: 'Walk a whole table page by page with from_dbal_limit_offset(), ordered by a column you choose: the simplest DBAL extractor.'

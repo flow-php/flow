@@ -1,2 +1,4 @@
 priority: 7
 hidden: false
+title: Reorder columns of a data set in PHP
+summary: 'Change the column order by sorting the schema: schema_sort_by_type_and_name() groups columns by type, then by name.'

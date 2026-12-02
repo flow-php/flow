@@ -6,6 +6,7 @@
     gh,
     blackfire,
     composer,
+    terraform,
 }:
 
 let
@@ -35,5 +36,17 @@ in
     blackfire = with-secrets "blackfire" {
         program = "${blackfire}/bin/blackfire";
         secrets = [ "BLACKFIRE_CLIENT_ID" "BLACKFIRE_CLIENT_TOKEN" ];
+    };
+
+    terraform = with-secrets "terraform" {
+        program = "${terraform}/bin/terraform";
+        secrets = [
+            "CLOUDFLARE_API_TOKEN"
+            "TF_VAR_account_id"
+            "TF_VAR_zone_id"
+            "AWS_ACCESS_KEY_ID"
+            "AWS_SECRET_ACCESS_KEY"
+            "AWS_ENDPOINT_URL_S3"
+        ];
     };
 }

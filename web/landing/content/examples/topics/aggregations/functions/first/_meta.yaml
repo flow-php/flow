@@ -1,2 +1,4 @@
 priority: 5
 hidden: false
+title: Get the first value of a column in PHP
+summary: 'Take the value of the first row with first() inside aggregate(). The result depends on the row order, so sort before you rely on it.'

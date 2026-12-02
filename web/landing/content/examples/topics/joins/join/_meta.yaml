@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Join two data sets in PHP
+summary: 'Match rows of two data sets on a shared column with join(): inner, left, right and anti join in one call.'

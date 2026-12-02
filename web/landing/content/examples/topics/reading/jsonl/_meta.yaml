@@ -1,2 +1,6 @@
 priority: 4
 hidden: false
+title: Read a JSONL file in PHP
+summary: 'Read JSON Lines with from_json_lines(), one object per line, so a large file never has to fit in memory.'
+label: JSONL
+tags: [JSON]

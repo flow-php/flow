@@ -2,3 +2,5 @@ priority: 3
 hidden: false
 run:
   skip: "uses pdo_sqlite, which the playground PHP build does not include"
+title: Delete database rows from a DataFrame in PHP
+summary: 'Delete the table rows that match each frame row on all its columns with to_dbal_table_delete() over Doctrine DBAL.'

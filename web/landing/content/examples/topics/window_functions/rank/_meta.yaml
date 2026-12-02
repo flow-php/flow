@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Rank rows per group with rank() in PHP
+summary: 'Rank salaries inside each department with rank() over a window: tied rows share a rank and the next rank skips ahead.'

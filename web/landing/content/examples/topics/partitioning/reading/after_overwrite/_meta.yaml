@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Read partitions written with overwrite in PHP
+summary: 'Write with overwrite(), then read the partitions back: each one holds exactly one file with the data of the last run.'

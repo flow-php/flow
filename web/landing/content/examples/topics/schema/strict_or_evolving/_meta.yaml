@@ -1,2 +1,4 @@
 priority: 5
 hidden: false
+title: Strict or evolving schema validation in PHP
+summary: 'Match a row with an extra column against one schema twice: schema_evolving_validator() lets it through, schema_strict_validator() fails.'

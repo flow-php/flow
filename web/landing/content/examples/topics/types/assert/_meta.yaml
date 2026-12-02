@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Assert the type of a value in PHP
+summary: 'Narrow a value with type_integer()->assert(): it returns the value typed for static analysis and throws on the wrong type, with no coercion.'

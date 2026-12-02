@@ -10,6 +10,7 @@ proof_before: '430Mb'
 proof_after: '26Mb'
 published: '2026-11-18'
 updated: '2026-11-18'
+examples: [reading/excel, writing/excel, aggregations/group_by/group_by_sum, transformations/sort]
 ---
 
 # Import a large Excel file in PHP without running out of memory

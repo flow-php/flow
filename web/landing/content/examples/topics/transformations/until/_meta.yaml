@@ -1,2 +1,4 @@
 priority: 11
 hidden: false
+title: Stop reading a data source early in PHP
+summary: 'Stop the source as soon as a condition fails with until(), and see why filter() on the same condition still reads every row.'

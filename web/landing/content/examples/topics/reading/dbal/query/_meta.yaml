@@ -2,3 +2,5 @@ priority: 3
 hidden: false
 run:
   skip: "uses pdo_sqlite, which the playground PHP build does not include"
+title: Read the result of an SQL query in PHP
+summary: 'Extract the result of your own SQL query with from_dbal_queries(), bind its parameters through ParametersSet and aggregate in the database.'

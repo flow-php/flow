@@ -24,7 +24,9 @@
 {%- block contributors -%}{%- endblock -%}
 
 {% block main %}
-    <section class="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8 mt-8 mb-16">
+    <section class="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8 mt-8 mb-16" data-controller="reading-progress" data-action="scroll@window->reading-progress#schedule:passive resize@window->reading-progress#schedule">
+        <div class="reading-progress" aria-hidden="true" data-reading-progress-target="bar"></div>
+
         <nav aria-label="Breadcrumb" class="text-sm text-slate-500 dark:text-white/55">
             <ol class="inline-flex items-center gap-2">
                 <li><a class="text-slate-700 hover:text-slate-900 no-underline dark:text-white/75 dark:hover:text-white" href="{{ path('guides') }}">Guides</a></li>
@@ -37,13 +39,43 @@
             Last updated <time datetime="{{ guide.updated }}">{{ guide.updated|date('M j, Y') }}</time>
         </p>
 
-        <article id="documentation-page" class="min-w-0" data-pagefind-body>
+        <article id="documentation-page" class="min-w-0" data-pagefind-body data-reading-progress-target="article">
             <span data-pagefind-filter="type:Guide" class="hidden" aria-hidden="true"></span>
 
             {{ guide.content|markdown_to_html }}
         </article>
 
-        <aside class="mt-16" data-pagefind-ignore data-guide-related>
+        {% if examples is not empty %}
+            <aside class="mt-16" data-pagefind-ignore data-guide-examples data-ph-capture-attribute-link-location="guide_examples">
+                <div class="flex items-center gap-4">
+                    <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-white/55">Examples used in this guide</h2>
+                    <span class="h-px flex-1 bg-slate-200 dark:bg-white/10"></span>
+                </div>
+                <div class="mt-5 flex flex-wrap gap-4">
+                    {% for example in examples %}
+                        <a class="guide-example group" href="{{ path(example.route, example.arguments) }}">
+                            <span class="flex items-center gap-2">
+                                <span class="guide-example-step">{{ '%02d'|format(loop.index) }}</span>
+                                {% if example.action %}
+                                    <span class="guide-example-chip guide-example-chip-action">{{ example.action }}</span>
+                                {% endif %}
+                                {% for tag in example.meta.tags %}
+                                    <span class="guide-example-chip">
+                                        {{ source('tag_icons/' ~ tag|lower|replace({' ': '-'}) ~ '.svg') }}
+                                        {{ tag }}
+                                    </span>
+                                {% endfor %}
+                                <span class="example-pager-arrow ml-auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+                            </span>
+                            <h3 class="guide-example-title">{{ example.meta.title }}</h3>
+                            <span class="guide-example-summary">{{ example.meta.summary }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </aside>
+        {% endif %}
+
+        <aside class="mt-16" data-pagefind-ignore data-guide-related data-ph-capture-attribute-link-location="guide_related">
             <div class="flex items-center gap-4">
                 <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-white/55">More guides</h2>
                 <span class="h-px flex-1 bg-slate-200 dark:bg-white/10"></span>
@@ -57,6 +89,11 @@
                                 {{ other.title }}
                             </a>
                         </h3>
+                        <p class="mt-2 flex-1 text-sm leading-relaxed muted">{{ other.description }}</p>
+                        <a class="mt-4 inline-flex items-center gap-1 text-sm text-blue-300 hover:text-orange-300 no-underline dark:text-blue-100 dark:hover:text-orange-100"
+                           href="{{ path('guides_guide', {slug: other.path}) }}" aria-label="Read the guide: {{ other.title }}">
+                            Read the guide <span aria-hidden="true">→</span>
+                        </a>
                     </article>
                 {% endfor %}
             </div>

@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Rename several columns at once in PHP
+summary: 'Rename many columns in one pass with renameEach() and rename_map(), an array of old name to new name.'

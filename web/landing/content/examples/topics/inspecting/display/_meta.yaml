@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Render a DataFrame as a text table in PHP
+summary: 'Get the table back as a string with display() and a row limit, to log it, assert on it or embed it instead of printing it.'

@@ -1,2 +1,5 @@
 priority: 8
 hidden: false
+title: Read a Floe file in PHP
+summary: 'Read Flow''s own binary format with from_floe(): the schema is stored in the file, so every type comes back exactly as written.'
+tags: [Floe]

@@ -10,6 +10,7 @@ proof_before: '1052Mb'
 proof_after: '10Mb'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [filesystem/s3, filesystem/azure, filesystem/local]
 ---
 
 # Read a large file from S3 in PHP without running out of memory

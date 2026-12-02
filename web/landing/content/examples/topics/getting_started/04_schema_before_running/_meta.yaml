@@ -1,2 +1,5 @@
 priority: 4
 hidden: false
+title: Get a DataFrame schema without reading rows in PHP
+summary: 'Filter a DataFrame, add a column, then ask schema() for the result: the answer comes from the plan and not one row is read.'
+label: Schema before running

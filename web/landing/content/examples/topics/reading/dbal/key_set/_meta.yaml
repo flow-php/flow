@@ -2,3 +2,5 @@ priority: 2
 hidden: false
 run:
   skip: "uses pdo_sqlite, which the playground PHP build does not include"
+title: Paginate a Doctrine DBAL query by key in PHP
+summary: 'Read a large table page by page with from_dbal_key_set_qb(): each page starts after the last key, so the cost stays flat.'

@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Inner, left and right join compared in PHP
+summary: 'Join the same two data sets three times with JoinType::inner, left and right, and compare which rows each type keeps.'

@@ -2,3 +2,5 @@ priority: 1
 hidden: false
 run:
   skip: "needs a PostgreSQL server"
+title: Read PostgreSQL with LIMIT and OFFSET in PHP
+summary: 'Page through the result of your own query with from_pgsql_limit_offset() over a native ext-pgsql connection, with no Doctrine in between.'

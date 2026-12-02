@@ -1,2 +1,5 @@
 priority: 5
 hidden: false
+title: Propagate W3C trace context between PHP services
+summary: 'Extract traceparent and baggage headers with composite_propagator(), start a child span from them and inject the context into outgoing headers.'
+tags: [OpenTelemetry]

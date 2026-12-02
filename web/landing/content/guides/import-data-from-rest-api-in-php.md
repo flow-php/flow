@@ -7,6 +7,7 @@ tags: [REST API, Database]
 problem: 'Nobody knows what the API sent'
 published: '2026-11-18'
 updated: '2026-11-18'
+examples: [reading/http, writing/branch, caching/cache, transformations/array/expand, writing/jsonl]
 ---
 
 # Import data from a REST API in PHP and keep the raw responses

@@ -91,7 +91,7 @@ To configure blackfire, create a file `./.nix/php/lib/blackfire.ini` with your b
 
 ## Secrets
 
-`gh`, `composer` and `blackfire` in the nix shell run through [fnox](https://fnox.jdx.dev).
+`gh`, `composer`, `blackfire` and `terraform` in the nix shell run through [fnox](https://fnox.jdx.dev).
 
 fnox reads the secrets below from the provider that you choose. It gives them to the tool only. Nothing is exported
 to the shell.
@@ -101,11 +101,17 @@ to the shell.
 | `GH_TOKEN`               | `gh`, `composer` | `GH_TOKEN`, `COMPOSER_AUTH` |
 | `BLACKFIRE_CLIENT_ID`    | `blackfire`      | `BLACKFIRE_CLIENT_ID`       |
 | `BLACKFIRE_CLIENT_TOKEN` | `blackfire`      | `BLACKFIRE_CLIENT_TOKEN`    |
+| `CLOUDFLARE_API_TOKEN`   | `terraform`      | `CLOUDFLARE_API_TOKEN`      |
+| `TF_VAR_account_id`      | `terraform`      | `TF_VAR_account_id`         |
+| `TF_VAR_zone_id`         | `terraform`      | `TF_VAR_zone_id`            |
+| `AWS_ACCESS_KEY_ID`      | `terraform`      | `AWS_ACCESS_KEY_ID`         |
+| `AWS_SECRET_ACCESS_KEY`  | `terraform`      | `AWS_SECRET_ACCESS_KEY`     |
+| `AWS_ENDPOINT_URL_S3`    | `terraform`      | `AWS_ENDPOINT_URL_S3`       |
 
 `fnox.toml` names the secrets. Your provider goes into `fnox.local.toml`, which git ignores. Without that file, the
 tools run without secrets.
 
-To use them, add a `[providers]` section and the three secrets to `fnox.local.toml`. The
+To use them, add a `[providers]` section and the secrets that you need to `fnox.local.toml`. The
 [fnox providers](https://fnox.jdx.dev/providers/overview) page shows the configuration of each provider.
 
 An example for 1Password, where each value is `item/field` in the vault:

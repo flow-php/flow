@@ -145,7 +145,7 @@ pkgs.mkShell {
             pkgs.libxml2
             pkgs.pkg-config
         ]
-        ++ pkgs.lib.optional with-terraform pkgs.terraform
+        ++ pkgs.lib.optional with-terraform fnox-wrappers.terraform
         ++ pkgs.lib.optionals with-c [
             # C development tools for pg-query-ext extension development
             pkgs.gcc

@@ -1,2 +1,6 @@
 priority: 3
 hidden: false
+title: Read a JSON file in PHP
+summary: 'Read a JSON document that holds an array of objects with from_json(), one row per object, and select the columns you need.'
+label: JSON
+tags: [JSON]

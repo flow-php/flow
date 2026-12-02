@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Sum a column in PHP
+summary: 'Add up every value of a column with sum() inside aggregate(). Without a group, the whole data set becomes one row.'

@@ -1,2 +1,5 @@
 priority: 3
 hidden: false
+title: Write structured logs with severity levels in PHP
+summary: 'Create a logger with logger_provider() and write info, debug, warn and error records, each with structured attributes.'
+tags: [OpenTelemetry]

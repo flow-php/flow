@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Skip a failed batch in a PHP data pipeline
+summary: 'See skip_rows_handler() drop the whole batch a failure landed in: with batchSize(2) the valid row beside the failing one goes too.'

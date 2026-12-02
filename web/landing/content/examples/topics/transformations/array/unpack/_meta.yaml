@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Unpack an array column into columns in PHP
+summary: 'Spread the keys of an array column into separate columns with unpack(), and describe those keys with a schema of typed entries.'

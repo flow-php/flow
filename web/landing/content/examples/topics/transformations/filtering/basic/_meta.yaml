@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Filter rows of a data set in PHP
+summary: 'Keep only the rows where a condition is true with filter(): here isTrue() on a boolean column drops the inactive users.'

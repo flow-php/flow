@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Rename a column in PHP
+summary: 'Change the name of one column with rename() and leave the other columns and the row order as they are.'

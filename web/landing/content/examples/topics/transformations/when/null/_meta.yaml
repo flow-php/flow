@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Replace null values in a column in PHP
+summary: 'Replace null with a default using when() and isNull(), and pass the column as else so the other rows keep their value.'

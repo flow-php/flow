@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Chain if, elseif and else on a column in PHP
+summary: 'Nest when() calls to build an if, elseif, else chain: here a score turns into the grade A, B, C or F and the first match decides.'

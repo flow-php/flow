@@ -2,3 +2,6 @@ priority: 4
 hidden: false
 run:
   skip: "needs Azure Blob Storage credentials in a .env file"
+title: Read and write Azure Blob Storage files in PHP
+summary: 'Build azure_filesystem() from an account and a shared key, write a Parquet file to azure-blob:// with to_parquet() and read it back.'
+tags: [Azure]

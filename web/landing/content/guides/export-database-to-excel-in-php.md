@@ -10,6 +10,7 @@ proof_before: '3663Mb'
 proof_after: '28Mb'
 published: '2026-11-18'
 updated: '2026-11-18'
+examples: [reading/dbal/key_set, writing/excel, reading/excel]
 ---
 
 # Export a database table to Excel in PHP without running out of memory

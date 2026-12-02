@@ -1,2 +1,5 @@
 priority: 1
 hidden: false
+title: Distributed tracing in PHP with spans
+summary: 'Create a tracer with tracer_provider(), open a span with attributes, nest a child span in it and print both with console_exporter().'
+tags: [OpenTelemetry]

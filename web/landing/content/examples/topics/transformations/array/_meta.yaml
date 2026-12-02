@@ -1,2 +1,4 @@
 priority: 8
 hidden: false
+title: Work with array columns in PHP
+summary: 'Reshape a column that holds arrays: expand its elements into rows, or unpack its keys into separate columns.'

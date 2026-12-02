@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Read partitioned CSV files in PHP
+summary: 'Read every partition with one from_csv() glob over color=*/sku=* directories. The partition values come back as columns.'

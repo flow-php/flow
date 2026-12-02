@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Filter even or odd rows with modulo in PHP
+summary: 'Keep the rows with an even value: mod() returns the remainder of a division and filter() compares it with zero.'

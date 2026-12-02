@@ -1,2 +1,5 @@
 priority: 6
 hidden: false
+title: Traces, logs and metrics together in PHP
+summary: 'Wire a tracer, a logger and a meter into one telemetry() instance, so the spans, logs and metrics of one order share a resource and a context.'
+tags: [OpenTelemetry]

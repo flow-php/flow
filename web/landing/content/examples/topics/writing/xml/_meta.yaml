@@ -1,2 +1,6 @@
 priority: 4
 hidden: false
+title: Write an XML file in PHP
+summary: 'Write rows to an XML file with to_xml(), then echo the file back to see the nesting the writer produced.'
+label: XML
+tags: [XML]

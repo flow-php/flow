@@ -1,2 +1,5 @@
 priority: 9
 hidden: false
+title: Overwrite an existing file in PHP
+summary: 'Replace what is already at the destination with overwrite(): read a CSV file and write it back to the same path without one column.'
+tags: [CSV]

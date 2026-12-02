@@ -1,2 +1,6 @@
 priority: 2
 hidden: false
+title: Write a CSV file in PHP
+summary: 'Write rows to a CSV file with to_csv(); the header row and the order of the columns come from the schema.'
+label: CSV
+tags: [CSV]

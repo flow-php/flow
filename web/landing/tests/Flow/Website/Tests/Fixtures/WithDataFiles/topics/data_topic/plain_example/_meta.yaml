@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Fixture example without options
+summary: 'A fixture example without options and with input data files, served by the playground data route.'

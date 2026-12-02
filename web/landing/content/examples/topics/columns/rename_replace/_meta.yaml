@@ -1,2 +1,4 @@
 priority: 5
 hidden: false
+title: Remove a prefix from column names in PHP
+summary: 'Strip or swap a part of every column name with rename_replace(): here the order_ prefix goes away.'

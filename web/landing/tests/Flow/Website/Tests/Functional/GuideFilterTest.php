@@ -6,54 +6,75 @@ namespace Flow\Website\Tests\Functional;
 
 final class GuideFilterTest extends EndToEndTestCase
 {
-    private const string VISIBLE_CARDS = '() => [...document.querySelectorAll("[data-guide-card]")].filter((card) => card.offsetParent !== null).map((card) => card.dataset.guideCard)';
+    private const string VISIBLE_CARDS = '() => [...document.querySelectorAll("[data-tag-filter-card]")].filter((card) => card.offsetParent !== null).map((card) => card.dataset.tagFilterCard)';
+
+    public function test_an_open_menu_closes_on_escape_and_on_an_outside_click(): void
+    {
+        $browser = $this->playwrightBrowser();
+        $browser->visit('/guides/');
+        $page = $this->pageOf($browser);
+        $page->waitForSelector('[data-tag-filter-selected]');
+
+        $page->click('details:has([data-tag-filter-actions]):not([open]) > summary');
+        $page->keyboard()->press('Escape');
+
+        static::assertSame(0, $page->evaluate('() => document.querySelectorAll("details[open]").length'));
+
+        $page->click('details:has([data-tag-filter-actions]):not([open]) > summary');
+        $page->click('h1');
+
+        static::assertSame(0, $page->evaluate('() => document.querySelectorAll("details[open]").length'));
+    }
 
     public function test_every_click_on_a_badge_reports_the_filter(): void
     {
         $this->recordPostHog($browser = $this->playwrightBrowser());
         $browser->visit('/guides/');
         $page = $this->pageOf($browser);
-        $page->waitForSelector('[data-guide-filter-selected]');
+        $page->waitForSelector('[data-tag-filter-selected]');
 
-        $page->click('details:has([data-guide-filter-actions]):not([open]) > summary');
-        $page->click('[data-guide-filter-actions] button[data-guide-filter-tag-param="Read"]');
-        $page->click('[data-guide-card="read-large-csv-file-in-php"] button[data-guide-filter-tag-param="CSV"]');
-        $page->click('details:has([data-guide-filter-actions]):not([open]) > summary');
-        $page->click('[data-guide-filter-actions] button[data-guide-filter-tag-param="Read"]');
+        $page->click('details:has([data-tag-filter-actions]):not([open]) > summary');
+        $page->click('[data-tag-filter-actions] button[data-tag-filter-tag-param="Read"]');
+        $page->click('[data-tag-filter-card="read-large-csv-file-in-php"] button[data-tag-filter-tag-param="CSV"]');
+        $page->click('details:has([data-tag-filter-actions]):not([open]) > summary');
+        $page->click('[data-tag-filter-actions] button[data-tag-filter-tag-param="Read"]');
 
         static::assertSame(
             [
                 [
-                    'name' => 'guides:filter_change',
+                    'name' => 'site:filter_change',
                     'properties' => [
+                        'hub' => 'guides',
                         'filter' => 'Read',
                         'filter_kind' => 'action',
                         'filter_selected' => true,
                         'filter_source' => 'bar',
                         'active_filters' => ['Read'],
-                        'guides_shown' => 5,
+                        'items_shown' => 5,
                     ],
                 ],
                 [
-                    'name' => 'guides:filter_change',
+                    'name' => 'site:filter_change',
                     'properties' => [
+                        'hub' => 'guides',
                         'filter' => 'CSV',
                         'filter_kind' => 'topic',
                         'filter_selected' => true,
                         'filter_source' => 'card',
                         'active_filters' => ['Read', 'CSV'],
-                        'guides_shown' => 1,
+                        'items_shown' => 1,
                     ],
                 ],
                 [
-                    'name' => 'guides:filter_change',
+                    'name' => 'site:filter_change',
                     'properties' => [
+                        'hub' => 'guides',
                         'filter' => 'Read',
                         'filter_kind' => 'action',
                         'filter_selected' => false,
                         'filter_source' => 'bar',
                         'active_filters' => ['CSV'],
-                        'guides_shown' => 3,
+                        'items_shown' => 3,
                     ],
                 ],
             ],
@@ -66,10 +87,10 @@ final class GuideFilterTest extends EndToEndTestCase
         $browser = $this->playwrightBrowser();
         $browser->visit('/guides/');
         $page = $this->pageOf($browser);
-        $page->waitForSelector('[data-guide-filter-selected]');
+        $page->waitForSelector('[data-tag-filter-selected]');
 
-        $page->click('details:has([data-guide-filter-bar]):not([open]) > summary');
-        $page->click('[data-guide-filter-bar] button[data-guide-filter-tag-param="CSV"]');
+        $page->click('details:has([data-tag-filter-bar]):not([open]) > summary');
+        $page->click('[data-tag-filter-bar] button[data-tag-filter-tag-param="CSV"]');
 
         static::assertSame(
             [
@@ -80,25 +101,25 @@ final class GuideFilterTest extends EndToEndTestCase
             $page->evaluate(self::VISIBLE_CARDS),
         );
         static::assertTrue($page->evaluate(
-            '() => document.querySelector(\'[data-guide-filter-bar] button[data-guide-filter-tag-param="JSON"]\').disabled',
+            '() => document.querySelector(\'[data-tag-filter-bar] button[data-tag-filter-tag-param="JSON"]\').disabled',
         ));
         static::assertFalse($page->evaluate(
             '() => document.querySelector("[data-guide-featured]").offsetParent !== null',
         ));
 
         $page->click(
-            '[data-guide-card="stream-large-csv-download-in-symfony"] button[data-guide-filter-tag-param="Symfony"]',
+            '[data-tag-filter-card="stream-large-csv-download-in-symfony"] button[data-tag-filter-tag-param="Symfony"]',
         );
 
         static::assertSame(['stream-large-csv-download-in-symfony'], $page->evaluate(self::VISIBLE_CARDS));
         static::assertSame('#CSV,Symfony', $page->evaluate('() => window.location.hash'));
 
-        $page->click('details:has([data-guide-filter-bar]):not([open]) > summary');
-        $page->click('[data-guide-filter-bar] button[data-guide-filter-tag-param="CSV"]');
-        $page->click('[data-guide-filter-bar] button[data-guide-filter-tag-param="Symfony"]');
+        $page->click('details:has([data-tag-filter-bar]):not([open]) > summary');
+        $page->click('[data-tag-filter-bar] button[data-tag-filter-tag-param="CSV"]');
+        $page->click('[data-tag-filter-bar] button[data-tag-filter-tag-param="Symfony"]');
 
         static::assertTrue($page->evaluate(
-            '() => [...document.querySelectorAll("[data-guide-card]")].every((card) => card.offsetParent !== null)',
+            '() => [...document.querySelectorAll("[data-tag-filter-card]")].every((card) => card.offsetParent !== null)',
         ));
         static::assertSame('', $page->evaluate('() => window.location.hash'));
     }
@@ -108,15 +129,15 @@ final class GuideFilterTest extends EndToEndTestCase
         $browser = $this->playwrightBrowser();
         $browser->visit('/guides/#S3,Azure');
         $page = $this->pageOf($browser);
-        $page->waitForSelector('[data-guide-filter-selected][data-active]');
+        $page->waitForSelector('[data-tag-filter-selected][data-active]');
 
         static::assertSame(
             ['read-large-file-from-s3-in-php', 'upload-large-file-to-s3-in-php'],
             $page->evaluate(self::VISIBLE_CARDS),
         );
 
-        $page->click('details:has([data-guide-filter-actions]):not([open]) > summary');
-        $page->click('[data-guide-filter-actions] button[data-guide-filter-tag-param="Write"]');
+        $page->click('details:has([data-tag-filter-actions]):not([open]) > summary');
+        $page->click('[data-tag-filter-actions] button[data-tag-filter-tag-param="Write"]');
 
         static::assertSame(['upload-large-file-to-s3-in-php'], $page->evaluate(self::VISIBLE_CARDS));
         static::assertSame('#S3,Azure,Write', $page->evaluate('() => window.location.hash'));

@@ -2,3 +2,5 @@ priority: 4
 hidden: false
 run:
   skip: "uses pdo_sqlite, which the playground PHP build does not include"
+title: Run one SQL query with many parameter sets in PHP
+summary: 'Run the same SQL statement once per parameter set with from_dbal_queries() and merge the results into one stream of rows.'

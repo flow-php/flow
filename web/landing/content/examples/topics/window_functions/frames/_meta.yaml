@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Running total and moving average in PHP
+summary: 'Limit the rows an aggregate sees with rowsBetween(): unbounded_preceding() gives a running total, preceding(1) a two-row moving average.'

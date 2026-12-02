@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Stop a PHP data pipeline on the first error
+summary: 'Stop the pipeline at the first failure with throw_error_handler(), the default, and catch the exception in the calling code.'

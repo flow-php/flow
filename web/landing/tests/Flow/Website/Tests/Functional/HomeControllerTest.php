@@ -91,6 +91,16 @@ final class HomeControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function test_header_and_footer_link_to_the_examples_hub(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        static::assertGreaterThan(0, $crawler->filter('header a[href="/examples/"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('footer a[href="/examples/"]')->count());
+    }
+
     public function test_not_found_page_links_to_docs_examples_and_search(): void
     {
         $client = self::createClient();
@@ -98,7 +108,7 @@ final class HomeControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         static::assertGreaterThan(0, $crawler->filter('main a[href="/documentation/"]')->count());
-        static::assertGreaterThan(0, $crawler->filter('main a[href^="/reading/array/"]')->count());
+        static::assertGreaterThan(0, $crawler->filter('main a[href="/examples/"]')->count());
         static::assertGreaterThan(0, $crawler->filter('main button[popovertarget="search-modal"]')->count());
         static::assertCount(1, $crawler
             ->filter('script')

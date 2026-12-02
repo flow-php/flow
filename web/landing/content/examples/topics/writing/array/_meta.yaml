@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Write a DataFrame to a PHP array
+summary: 'Collect every row into a PHP array passed by reference with to_array(), for tests or for code outside the pipeline.'

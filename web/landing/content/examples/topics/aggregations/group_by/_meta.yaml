@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Group rows by a column in PHP
+summary: 'Group rows with groupBy() and aggregate each group: count the rows of a group, or sum one of its columns.'

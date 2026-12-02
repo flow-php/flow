@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Validate data against a schema in PHP
+summary: 'Check a DataFrame against a declared schema with match(), and give from_array() the same schema so NOT NULL declarations can match.'

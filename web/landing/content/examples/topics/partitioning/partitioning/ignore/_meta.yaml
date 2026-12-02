@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Skip existing partitions when writing in PHP
+summary: 'Leave existing partition files alone with the ignore() save mode, so a second run of the pipeline does not duplicate data.'

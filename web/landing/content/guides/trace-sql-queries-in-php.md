@@ -7,6 +7,7 @@ tags: [PostgreSQL, OpenTelemetry]
 problem: 'The script is slow, and one of its queries is the reason'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [telemetry/tracer]
 ---
 
 # Trace SQL queries in PHP: find the slow PostgreSQL query of a script
