@@ -1,8 +1,15 @@
 ## [Unreleased] - 2026-12-02
 
 ### Added
-- [7d13fe](https://github.com/flow-php/flow/commit/7d13fef23d84cc1c348d90ecd5c4f26ee59de4e3) - **examples hub, new example pages, guide and example cross links** - [@norberttech](https://github.com/norberttech)
-- [d9df2e](https://github.com/flow-php/flow/commit/d9df2e8d2ff90085752ff050ca7b5ab6ec43d021) - **telemetry guides, guide filters, telemetry bundle fixes** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **website - examples hub with action and format filters** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **website - links between guides and examples** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **website - reading progress bar on guides** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **website - twelve OpenTelemetry guides and two S3 guides** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **website - action and topic filters on the guides hub** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **website - breadcrumb structured data on example pages** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **terraform - redirects for old example addresses** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **terraform - remote state in R2, credentials through fnox** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - DBAL spans report affected rows** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - guide about reading and writing Parquet files in PHP** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - guide about parsing a SQL query in PHP** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - just test-mutation-diff mutates only the changed lines** - [@norberttech](https://github.com/norberttech)
@@ -69,7 +76,10 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
-- [4bc972](https://github.com/flow-php/flow/commit/4bc972e3af1a8fbe678a784c09ff3f754e69f948) - **docs: fix link in the Cloudflare terraform README** - [@norberttech](https://github.com/norberttech)
+- [5bd8f0](https://github.com/flow-php/flow/commit/5bd8f0414911fd79cf882a044c9fff961b6910a4) - **docs: correct two memory claims in the Excel export and Symfony download guides** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **website - example pages show the code first, with a side column and menus like the hub** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - resource cache holds only host and git attributes** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/telemetry - console exporter writes to php://stdout and prints versions as reported** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem - default chunkSize of operation_options() is 8 MiB** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - every page URL ends with a slash** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - the DSL index has its own route** - [@norberttech](https://github.com/norberttech)
@@ -145,6 +155,8 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - boots without the OTLP bridge** - [@norberttech](https://github.com/norberttech)
+- [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - Symfony logger stays without a log processor** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-async-aws-bridge - readLines() streams each range instead of loading it into memory** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-async-aws-bridge - iterate() no longer sends one request per chunk** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem-azure-bridge - readLines() streams each range instead of loading it into memory** - [@norberttech](https://github.com/norberttech)
