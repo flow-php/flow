@@ -146,6 +146,7 @@ final class DOMElementNamespaceValue implements ScalarFunction
 
         $document = $node->ownerDocument;
 
+        // @mago-expect analysis:unavailable-class-like
         $xpath = $document instanceof Document ? new XPath($document) : new DOMXPath($document);
 
         foreach ($xpath->query('namespace::*') ?: [] as $nsNode) {

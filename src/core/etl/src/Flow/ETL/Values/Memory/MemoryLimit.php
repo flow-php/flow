@@ -45,7 +45,7 @@ final readonly class MemoryLimit
     {
         $limit = ini_get('memory_limit');
 
-        if ($limit === false || str_starts_with($limit, '-')) {
+        if (str_starts_with($limit, '-')) {
             return null;
         }
 

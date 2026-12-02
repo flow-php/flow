@@ -81,7 +81,8 @@
                 "issues": "https://github.com/blackfireio/php-sdk/issues",
                 "source": "https://github.com/blackfireio/php-sdk/tree/v3.0.3"
             },
-            "time": "2026-11-04T16:27:33+00:00"
+            "time": "2026-11-04T16:27:33+00:00",
+            "published-time": "2026-11-04T16:31:17+00:00"
         },
         {
             "name": "composer/ca-bundle",
@@ -153,7 +154,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T14:10:42+00:00"
+            "time": "2026-10-29T14:10:42+00:00",
+            "published-time": "2026-10-29T14:45:12+00:00"
         }
     ],
     "aliases": [],
@@ -168,5 +170,5 @@
     "platform-overrides": {
         "php": "8.3.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
