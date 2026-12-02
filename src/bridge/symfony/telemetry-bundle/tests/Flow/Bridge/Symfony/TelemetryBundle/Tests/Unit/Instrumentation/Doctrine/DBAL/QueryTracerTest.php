@@ -7,6 +7,7 @@ namespace Flow\Bridge\Symfony\TelemetryBundle\Tests\Unit\Instrumentation\Doctrin
 use Doctrine\DBAL\Driver\Exception as DriverException;
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\QueryTracer;
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\SqlAttributes;
+use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\Doctrine\ResultStub;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Mother\TelemetryMother;
 use Flow\Telemetry\PackageVersion;
 use Flow\Telemetry\Provider\Memory\MemoryExporter;
@@ -163,6 +164,29 @@ final class QueryTracerTest extends TestCase
         static::assertSame('23505', $span->attributes()['db.response.status_code']);
     }
 
+    #[TestWith([0])]
+    #[TestWith([3])]
+    public function test_a_result_set_has_no_affected_rows(int $driverRowCount): void
+    {
+        $queryTracer = $this->queryTracer(TelemetryMother::withSpanProcessor(new MemorySpanProcessor(
+            new MemoryExporter(),
+        )));
+
+        static::assertNull($queryTracer->affectedRows(ResultStub::resultSet($driverRowCount)));
+    }
+
+    #[TestWith(['postgresql'])]
+    #[TestWith(['sqlite'])]
+    public function test_a_statement_without_a_result_set_reports_the_affected_rows(string $system): void
+    {
+        $queryTracer = $this->queryTracer(
+            TelemetryMother::withSpanProcessor(new MemorySpanProcessor(new MemoryExporter())),
+            baseAttributes: ['db.system.name' => $system],
+        );
+
+        static::assertSame(5, $queryTracer->affectedRows(ResultStub::affecting(5)));
+    }
+
     public function test_record_query_metrics_uses_low_cardinality_attributes(): void
     {
         $metricProcessor = new MemoryMetricProcessor(new MemoryExporter());
@@ -173,7 +197,7 @@ final class QueryTracerTest extends TestCase
             collectMetrics: true,
         );
 
-        $queryTracer->recordQueryMetrics(hrtime(true), 5, new SqlAttributes('SELECT', 'users'));
+        $queryTracer->recordQueryMetrics(hrtime(true), new SqlAttributes('SELECT', 'users'));
         $this->collectMetrics($telemetry);
 
         $duration = $metricProcessor->metricsWithName('db.client.operation.duration');
@@ -181,8 +205,7 @@ final class QueryTracerTest extends TestCase
         static::assertSame('SELECT', $duration[0]->attributes->get('db.operation.name'));
         static::assertSame('users', $duration[0]->attributes->get('db.collection.name'));
         static::assertFalse($duration[0]->attributes->has('db.query.text'));
-
-        static::assertCount(1, $metricProcessor->metricsWithName('db.client.response.returned_rows'));
+        static::assertSame(1, $metricProcessor->countMetrics());
     }
 
     public function test_record_query_metrics_noop_when_metrics_disabled(): void
@@ -191,7 +214,7 @@ final class QueryTracerTest extends TestCase
         $telemetry = TelemetryMother::withProcessors(new MemorySpanProcessor(new MemoryExporter()), $metricProcessor);
         $queryTracer = $this->queryTracer($telemetry, collectMetrics: false);
 
-        $queryTracer->recordQueryMetrics(hrtime(true), 5, new SqlAttributes('SELECT', 'users'));
+        $queryTracer->recordQueryMetrics(hrtime(true), new SqlAttributes('SELECT', 'users'));
         $this->collectMetrics($telemetry);
 
         static::assertSame(0, $metricProcessor->countMetrics());

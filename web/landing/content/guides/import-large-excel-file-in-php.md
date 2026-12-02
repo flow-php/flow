@@ -2,6 +2,8 @@
 seo_title: 'PhpSpreadsheet out of memory: import a large Excel file in PHP'
 seo_description: 'PhpSpreadsheet builds an object for every cell, so a 3Mb Excel file runs out of memory. Why it happens, and how to read a million rows from XLSX in PHP with 26Mb.'
 group: Importing data
+actions: [Read, Import]
+tags: [Excel]
 problem: 'A 3Mb Excel file does not fit in 128Mb'
 proof_label: 'Reading a 2.6Mb Excel file'
 proof_before: '430Mb'
@@ -60,10 +62,6 @@ orders.xlsx: 1000 rows
 The first thing that comes to mind is PhpSpreadsheet: load the file and take the rows as an array.
 
 > PhpSpreadsheet is not available in the playground, so this script runs only on your machine.
-
-```bash
-composer require phpoffice/phpspreadsheet
-```
 
 ```php ignore
 <?php
@@ -169,3 +167,8 @@ To check it on your machine, add this line at the end of any of the scripts abov
 ```php ignore
 printf("peak memory: %.1f MB\n", memory_get_peak_usage(true) / 1024 / 1024);
 ```
+
+## Where to go from here
+
+The other direction is in [export a database table to Excel](/guides/export-database-to-excel-in-php).
+To save the rows with an upsert, read [import a CSV file into MySQL or PostgreSQL](/guides/import-csv-file-into-mysql-or-postgresql-in-php).

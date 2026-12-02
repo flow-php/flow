@@ -7,6 +7,7 @@ namespace Flow\Website\Model\Documentation;
 use League\CommonMark\Extension\FrontMatter\Data\SymfonyYamlFrontMatterParser;
 use League\CommonMark\Extension\FrontMatter\FrontMatterParser;
 
+use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_mixed;
 use function Flow\Types\DSL\type_null;
@@ -21,7 +22,7 @@ final readonly class Page
     ) {}
 
     /**
-     * @return array{problem: ?string, proof_label: ?string, proof_before: ?string, proof_after: ?string, featured: bool}
+     * @return array{problem: ?string, proof_label: ?string, proof_before: ?string, proof_after: ?string, featured: bool, tags: list<string>, actions: list<string>}
      */
     public function card(): array
     {
@@ -33,6 +34,8 @@ final readonly class Page
             'proof_before' => type_union(type_string(), type_null())->assert($frontMatter['proof_before'] ?? null),
             'proof_after' => type_union(type_string(), type_null())->assert($frontMatter['proof_after'] ?? null),
             'featured' => ($frontMatter['featured'] ?? false) === true,
+            'tags' => type_list(type_string())->assert($frontMatter['tags'] ?? []),
+            'actions' => type_list(type_string())->assert($frontMatter['actions'] ?? []),
         ];
     }
 

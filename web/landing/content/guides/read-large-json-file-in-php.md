@@ -2,6 +2,8 @@
 seo_title: Read a large JSON file in PHP without running out of memory
 seo_description: 'json_decode needs the whole file in memory, so a big JSON file ends with "Allowed memory size exhausted". Why it happens, and how to read a 110Mb JSON file in PHP with 22Mb.'
 group: Reading files
+actions: [Read]
+tags: [JSON]
 problem: 'json_decode() needs 778Mb for a 110Mb file'
 proof_label: 'Reading a 110Mb file'
 proof_before: '778Mb'
@@ -160,3 +162,8 @@ To check it on your machine, add this line at the end of any of the scripts abov
 ```php ignore
 printf("peak memory: %.1f MB\n", memory_get_peak_usage(true) / 1024 / 1024);
 ```
+
+## Where to go from here
+
+The same problem with CSV is in [read a large CSV file in PHP](/guides/read-large-csv-file-in-php).
+When the JSON comes from an API and not from a file, see [import data from a REST API](/guides/import-data-from-rest-api-in-php).

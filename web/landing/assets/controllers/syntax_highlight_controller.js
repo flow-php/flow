@@ -9,6 +9,7 @@ import 'prismjs/components/prism-bash.min.js';
 import 'prismjs/components/prism-json.min.js';
 import 'prismjs/components/prism-csv.min.js';
 import 'prismjs/components/prism-yaml.min.js';
+import 'prismjs/components/prism-sql.min.js';
 
 export default class extends Controller
 {

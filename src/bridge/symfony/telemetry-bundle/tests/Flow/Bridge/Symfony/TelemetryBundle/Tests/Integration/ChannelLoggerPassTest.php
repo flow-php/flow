@@ -181,6 +181,8 @@ final class ChannelLoggerPassTest extends KernelTestCase
             'config' => static function (TestKernel $kernel) use ($channelContext): void {
                 $kernel->addTestExtensionConfig('flow_telemetry', [
                     'resource' => [],
+                    'exporters' => ['memory' => ['memory' => null]],
+                    'logger_provider' => ['processor' => ['type' => 'memory', 'exporter' => 'memory']],
                     'capture_framework_channels' => false,
                 ]);
                 $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container) use (

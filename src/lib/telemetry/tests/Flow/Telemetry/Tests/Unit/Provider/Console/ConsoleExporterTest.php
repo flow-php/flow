@@ -11,18 +11,22 @@ use Flow\Telemetry\Logger\Severity;
 use Flow\Telemetry\Meter\Metric;
 use Flow\Telemetry\Meter\MetricType;
 use Flow\Telemetry\Provider\Console\ConsoleExporter;
+use Flow\Telemetry\Provider\Console\ConsoleLogOptions;
 use Flow\Telemetry\Signal\Signals;
 use Flow\Telemetry\Tests\Mother\InstrumentationScopeMother;
 use Flow\Telemetry\Tests\Mother\LogEntryMother;
+use Flow\Telemetry\Tests\Mother\MetricMother;
 use Flow\Telemetry\Tests\Mother\ResourceMother;
 use Flow\Telemetry\Tests\Mother\SpanMother;
 use Flow\Telemetry\Tracer\SpanKind;
 use Flow\Telemetry\Tracer\SpanStatus;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function fopen;
 use function rewind;
 use function stream_get_contents;
+use function substr_count;
 
 final class ConsoleExporterTest extends TestCase
 {
@@ -121,6 +125,35 @@ final class ConsoleExporterTest extends TestCase
         $output = (string) stream_get_contents($stream);
 
         static::assertStringContainsString('SPAN: test-operation', $output);
+    }
+
+    #[TestWith(['v7.4.24'])]
+    #[TestWith(['4.5.0'])]
+    #[TestWith(['unknown'])]
+    public function test_versions_are_printed_as_reported(string $version): void
+    {
+        $stream = fopen('php://memory', 'rwb');
+        static::assertIsResource($stream);
+
+        $scope = InstrumentationScopeMother::named('checkout', $version);
+        $resource = ResourceMother::with(['service.name' => 'shop', 'service.version' => $version]);
+
+        $exporter = new ConsoleExporter(
+            colors: false,
+            outputStream: $stream,
+            logOptions: new ConsoleLogOptions(showResourceAttributes: false),
+        );
+        $exporter->export(Signals::logs([LogEntryMother::scoped($scope, $resource)]));
+        $exporter->export(Signals::metrics([MetricMother::scoped($scope, $resource)]));
+        $exporter->export(Signals::traces([
+            SpanMother::scoped($scope, $resource)->end(new DateTimeImmutable('2024-01-15T10:30:00.150000+00:00')),
+        ]));
+
+        rewind($stream);
+        $output = (string) stream_get_contents($stream);
+
+        static::assertSame(3, substr_count($output, 'Scope: checkout ' . $version));
+        static::assertStringContainsString('shop ' . $version, $output);
     }
 
     public function test_implements_exporter(): void

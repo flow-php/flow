@@ -1,7 +1,9 @@
 ---
 seo_title: Read a large CSV file in PHP without running out of memory
-seo_description: 'A CSV file bigger than the memory limit ends with "Allowed memory size exhausted". Why file() fails, how fgetcsv fixes it and what Flow adds, with code that runs.'
+seo_description: 'A CSV file bigger than the memory limit ends with "Allowed memory size exhausted". Why file() and usort() fail, and how Flow reads and sorts it.'
 group: Reading files
+actions: [Read]
+tags: [CSV]
 problem: 'file() and usort() run out of memory'
 proof_label: 'Sorting a million rows'
 proof_before: '624Mb'
@@ -97,39 +99,8 @@ We could raise `memory_limit`, but that only moves the problem to the next, bigg
 
 ## Read the CSV file line by line with fgetcsv
 
-`fgetcsv` reads one row at a time, so it doesn't matter how big the file is.
-
-```php
-<?php
-
-declare(strict_types=1);
-
-$file = fopen(__DIR__ . '/orders.csv', 'r');
-$header = fgetcsv($file, escape: '');
-$revenue = [];
-
-while (($row = fgetcsv($file, escape: '')) !== false) {
-    $order = array_combine($header, $row);
-    $revenue[$order['country']] = ($revenue[$order['country']] ?? 0.0) + (float) $order['amount'];
-}
-
-fclose($file);
-arsort($revenue);
-
-foreach ($revenue as $country => $total) {
-    printf("%s %.2f\n", $country, $total);
-}
-```
-
-```text output
-GB 10030.00
-FR 10010.00
-DE 9990.00
-US 9970.00
-PL 9950.00
-```
-
-That's 2Mb of memory for a million rows. Reading a big file was never the hard part.
+`fgetcsv` reads one row at a time, so a sum for each country fits in a short loop and a few megabytes of memory.
+Reading a big file was never the hard part.
 
 ## Now sort it
 
@@ -271,7 +242,6 @@ PHP 8.3, `memory_limit=128M`, a million rows, 62Mb:
 | Task                | Code                                | Peak memory              | Time |
 |---------------------|-------------------------------------|--------------------------|------|
 | Revenue per country | `file()`                            | fatal error, needs 172Mb | -    |
-| Revenue per country | `fgetcsv` loop                      | 2Mb                      | 1.6s |
 | Revenue per country | Flow                                | 44Mb                     | 4.9s |
 | Revenue per country | Flow with the `flow_php` extension  | 16Mb                     | 0.6s |
 | Sort by amount      | `fgetcsv` and `usort`               | fatal error, needs 624Mb | -    |
@@ -287,3 +257,9 @@ To check it on your machine, add this line at the end of any of the scripts abov
 ```php ignore
 printf("peak memory: %.1f MB\n", memory_get_peak_usage(true) / 1024 / 1024);
 ```
+
+## Where to go from here
+
+To put the rows into a database, read [import a CSV file into MySQL or PostgreSQL](/guides/import-csv-file-into-mysql-or-postgresql-in-php).
+The same problem with other formats is in [read a large JSON file](/guides/read-large-json-file-in-php) and [read and write Parquet files](/guides/read-and-write-parquet-files-in-php).
+When the file is not on the local disk, see [read a large file from S3](/guides/read-large-file-from-s3-in-php).

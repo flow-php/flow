@@ -8,6 +8,7 @@ use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement as StatementInterface;
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\QueryTracer;
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\TracingStatement;
+use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\Doctrine\ResultStub;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Mother\TelemetryMother;
 use Flow\Telemetry\Provider\Memory\MemoryExporter;
 use Flow\Telemetry\Provider\Memory\MemorySpanProcessor;
@@ -35,6 +36,35 @@ final class TracingStatementTest extends TestCase
         static::assertSame('SELECT users', $spans[0]->name());
         static::assertSame(SpanKind::CLIENT, $spans[0]->kind());
         static::assertSame('SELECT * FROM users', $spans[0]->attributes()['db.query.text']);
+    }
+
+    public function test_statement_with_a_result_set_has_no_row_count(): void
+    {
+        $spanProcessor = new MemorySpanProcessor(new MemoryExporter());
+        $telemetry = TelemetryMother::withSpanProcessor($spanProcessor);
+
+        $statement = $this->createStub(StatementInterface::class);
+        $statement->method('execute')->willReturn(ResultStub::resultSet(3));
+
+        $this->tracingStatement($statement, $telemetry, 'SELECT * FROM users')->execute();
+
+        $attributes = $spanProcessor->endedSpans()[0]->attributes();
+
+        static::assertArrayNotHasKey('db.response.returned_rows', $attributes);
+        static::assertArrayNotHasKey('flow.db.response.affected_rows', $attributes);
+    }
+
+    public function test_statement_without_a_result_set_has_the_affected_rows(): void
+    {
+        $spanProcessor = new MemorySpanProcessor(new MemoryExporter());
+        $telemetry = TelemetryMother::withSpanProcessor($spanProcessor);
+
+        $statement = $this->createStub(StatementInterface::class);
+        $statement->method('execute')->willReturn(ResultStub::affecting(5));
+
+        $this->tracingStatement($statement, $telemetry, 'UPDATE users SET active = 1')->execute();
+
+        static::assertSame(5, $spanProcessor->endedSpans()[0]->attributes()['flow.db.response.affected_rows']);
     }
 
     public function test_records_exception_when_execution_fails(): void

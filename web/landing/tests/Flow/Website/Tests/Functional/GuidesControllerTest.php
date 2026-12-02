@@ -49,9 +49,9 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame(
             [
+                '/guides/read-large-file-from-s3-in-php/',
                 '/guides/read-large-json-file-in-php/',
-                '/guides/export-database-to-excel-in-php/',
-                '/guides/import-csv-file-into-mysql-or-postgresql-in-php/',
+                '/guides/distributed-tracing-in-php/',
             ],
             $crawler
                 ->filter('[data-guide-related] h3 a')
@@ -108,8 +108,21 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame('Data processing in PHP', $crawler->filter('main h1')->text());
         static::assertSame(
-            ['Reading files', 'Writing files', 'Importing data', 'Search', 'SQL'],
-            $crawler->filter('main h2.uppercase')->each(static fn(Crawler $group): string => $group->text()),
+            ['Observe 12', 'Read 5', 'Import 3', 'Export 2', 'Write 2', 'Parse 1', 'Search 1'],
+            $crawler
+                ->filter('[data-guide-filter-actions] button')
+                ->each(static fn(Crawler $action): string => $action->text()),
+        );
+        static::assertSame(
+            [
+                'distributed-tracing-in-php',
+                'find-slow-doctrine-queries-in-symfony',
+                'find-slow-phpunit-tests',
+            ],
+            $crawler
+                ->filter('[data-guide-card]')
+                ->slice(0, 3)
+                ->each(static fn(Crawler $card): ?string => $card->attr('data-guide-card')),
         );
         static::assertSame(
             'Import a CSV file into MySQL or PostgreSQL in PHP, with upsert',

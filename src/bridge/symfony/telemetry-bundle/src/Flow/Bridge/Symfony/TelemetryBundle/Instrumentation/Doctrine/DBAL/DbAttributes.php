@@ -13,5 +13,7 @@ final class DbAttributes
 {
     public const string DB_CONNECTION_NAME = 'flow.db.connection.name';
 
+    public const string DB_RESPONSE_AFFECTED_ROWS = 'flow.db.response.affected_rows';
+
     public const string DB_TRANSACTION_NESTING_LEVEL = 'flow.db.transaction.nesting_level';
 }

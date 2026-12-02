@@ -165,7 +165,7 @@ final class TracingConnection extends AbstractConnectionMiddleware
         return $this->traceQuery(
             $sql,
             fn() => parent::query($sql),
-            static fn(Result $result): int => (int) $result->rowCount(),
+            fn(Result $result): ?int => $this->queryTracer->affectedRows($result),
         );
     }
 
@@ -173,11 +173,11 @@ final class TracingConnection extends AbstractConnectionMiddleware
      * @template T
      *
      * @param \Closure(): T $execute
-     * @param \Closure(T): int $rowCount
+     * @param \Closure(T): ?int $affectedRows
      *
      * @return T
      */
-    private function traceQuery(string $sql, Closure $execute, Closure $rowCount): mixed
+    private function traceQuery(string $sql, Closure $execute, Closure $affectedRows): mixed
     {
         $sqlAttributes = $this->queryTracer->extract($sql);
         $startTime = hrtime(true);
@@ -191,14 +191,18 @@ final class TracingConnection extends AbstractConnectionMiddleware
 
         try {
             $result = $execute();
-            $rows = $rowCount($result);
-            $span->setAttribute(SemConvAttributes::DB_RESPONSE_RETURNED_ROWS, $rows);
-            $this->queryTracer->recordQueryMetrics($startTime, $rows, $sqlAttributes);
+            $rows = $affectedRows($result);
+
+            if ($rows !== null) {
+                $span->setAttribute(DbAttributes::DB_RESPONSE_AFFECTED_ROWS, $rows);
+            }
+
+            $this->queryTracer->recordQueryMetrics($startTime, $sqlAttributes);
 
             return $result;
         } catch (Throwable $exception) {
             $this->queryTracer->recordError($span, $exception);
-            $this->queryTracer->recordQueryMetrics($startTime, null, $sqlAttributes);
+            $this->queryTracer->recordQueryMetrics($startTime, $sqlAttributes);
 
             throw $exception;
         } finally {

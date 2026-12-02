@@ -12,6 +12,8 @@ use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\QueryTrace
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\TracingConnection;
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\TracingStatement;
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL\TransactionSpanMode;
+use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\Doctrine\ConnectionStub;
+use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\Doctrine\ResultStub;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Mother\TelemetryMother;
 use Flow\Telemetry\Context\Context;
 use Flow\Telemetry\Context\MemoryContextStorage;
@@ -517,7 +519,35 @@ final class TracingConnectionTest extends TestCase
         static::assertSame('SELECT', $attributes['db.operation.name']);
         static::assertSame('users', $attributes['db.collection.name']);
         static::assertSame('SELECT * FROM users WHERE id = 1', $attributes['db.query.text']);
-        static::assertArrayHasKey('db.response.returned_rows', $attributes);
+    }
+
+    public function test_query_with_a_result_set_has_no_row_count(): void
+    {
+        $spanProcessor = new MemorySpanProcessor(new MemoryExporter());
+        $tracing = $this->tracingConnection(
+            new ConnectionStub(ResultStub::resultSet(3), 0),
+            TelemetryMother::withSpanProcessor($spanProcessor),
+        );
+
+        $tracing->query('SELECT * FROM users');
+
+        $attributes = $spanProcessor->endedSpans()[0]->attributes();
+
+        static::assertArrayNotHasKey('db.response.returned_rows', $attributes);
+        static::assertArrayNotHasKey('flow.db.response.affected_rows', $attributes);
+    }
+
+    public function test_exec_span_has_the_affected_rows(): void
+    {
+        $spanProcessor = new MemorySpanProcessor(new MemoryExporter());
+        $tracing = $this->tracingConnection(
+            new ConnectionStub(ResultStub::resultSet(0), 5),
+            TelemetryMother::withSpanProcessor($spanProcessor),
+        );
+
+        $tracing->exec('DELETE FROM users');
+
+        static::assertSame(5, $spanProcessor->endedSpans()[0]->attributes()['flow.db.response.affected_rows']);
     }
 
     public function test_records_duration_and_row_metrics_with_low_cardinality_attributes(): void
@@ -546,7 +576,7 @@ final class TracingConnectionTest extends TestCase
         static::assertSame('SELECT', $duration[0]->attributes->get('db.operation.name'));
         static::assertSame('users', $duration[0]->attributes->get('db.collection.name'));
 
-        static::assertCount(1, $metricProcessor->metricsWithName('db.client.response.returned_rows'));
+        static::assertCount(0, $metricProcessor->metricsWithName('db.client.response.returned_rows'));
     }
 
     public function test_transaction_duration_metric_uses_operation_and_nesting_level(): void

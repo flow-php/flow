@@ -5,20 +5,22 @@ declare(strict_types=1);
 namespace Flow\Telemetry\Provider\Console;
 
 use DateTimeImmutable;
+use Flow\Telemetry\Exception\RuntimeException;
 use JsonException;
 
 use function floor;
+use function fopen;
 use function fwrite;
+use function get_debug_type;
 use function is_array;
 use function is_bool;
+use function is_resource;
 use function json_encode;
 use function mb_strlen;
 use function mb_substr;
 use function preg_replace;
 use function sprintf;
 use function str_repeat;
-
-use const STDOUT;
 
 final class ConsoleOutput
 {
@@ -45,13 +47,23 @@ final class ConsoleOutput
 
     /**
      * @param bool $colors Whether to use ANSI colors
-     * @param null|resource $stream Output stream (default: STDOUT)
+     * @param null|resource $stream Output stream (default: php://stdout)
      */
     public function __construct(
         private readonly bool $colors = true,
         $stream = null,
     ) {
-        $this->stream = $stream ?? STDOUT;
+        $stream ??= fopen('php://stdout', 'wb');
+
+        if (!is_resource($stream)) {
+            throw new RuntimeException(
+                'Console output needs an open stream, for example fopen("php://stdout", "wb"), got '
+                . get_debug_type($stream)
+                . '.',
+            );
+        }
+
+        $this->stream = $stream;
     }
 
     public function blue(string $text): string

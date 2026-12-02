@@ -64,6 +64,134 @@ html {
            tracking-[0.18em] text-blue-300 dark:text-blue-100;
 }
 
+.guide-tag {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-slate-50
+           px-2.5 py-1.5 font-mono text-sm font-semibold text-slate-700 transition-colors
+           hover:border-slate-500 hover:text-slate-900
+           dark:border-white/10 dark:bg-white/5 dark:text-white/80
+           dark:hover:border-white/40 dark:hover:text-white;
+}
+
+.guide-tag[aria-pressed="true"] {
+    @apply border-slate-900 bg-slate-900/10 text-slate-900
+           dark:border-white/70 dark:bg-white/10 dark:text-white;
+}
+
+.guide-tag-action {
+    @apply border-blue-300/40 bg-blue-300/10 font-sans text-blue-300
+           hover:border-blue-300 hover:text-blue-300
+           dark:border-blue-100/30 dark:bg-blue-100/10 dark:text-blue-50
+           dark:hover:border-blue-100 dark:hover:text-white;
+}
+
+.guide-tag-action[aria-pressed="true"] {
+    @apply border-blue-300 bg-blue-300 text-white hover:text-white
+           dark:border-blue-50 dark:bg-blue-50 dark:text-black dark:hover:border-blue-50 dark:hover:text-black;
+}
+
+.guide-tag:disabled {
+    @apply cursor-default opacity-30 hover:border-slate-200 hover:text-slate-700
+           dark:hover:border-white/10 dark:hover:text-white/80;
+}
+
+.guide-tag > svg {
+    @apply h-5 w-5;
+}
+
+[data-controller="guide-filter"] [hidden] {
+    display: none;
+}
+
+.guide-tag-count {
+    @apply text-xs font-normal opacity-60;
+}
+
+.guide-filter-menu {
+    @apply relative;
+}
+
+.guide-filter-trigger {
+    @apply flex cursor-pointer list-none items-center gap-3 rounded-lg border border-slate-200 bg-white/60
+           px-4 py-3 transition-colors hover:border-slate-300
+           dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/20;
+}
+
+.guide-filter-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.guide-filter-menu[open] > .guide-filter-trigger {
+    @apply border-blue-300 dark:border-blue-100;
+}
+
+.guide-filter-label {
+    @apply shrink-0 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-white/55;
+}
+
+.guide-filter-selected {
+    @apply min-w-0 flex-1 truncate text-sm text-slate-500 dark:text-white/55;
+}
+
+.guide-filter-selected[data-active] {
+    @apply font-semibold text-blue-300 dark:text-blue-50;
+}
+
+.guide-filter-chevron {
+    @apply h-4 w-4 shrink-0 text-slate-500 transition-transform dark:text-white/55;
+}
+
+.guide-filter-menu[open] .guide-filter-chevron {
+    @apply rotate-180;
+}
+
+.guide-filter-panel {
+    @apply mt-2 grid gap-1 rounded-lg border border-slate-200 bg-white p-2
+           sm:absolute sm:left-0 sm:top-full sm:z-20 sm:min-w-full sm:shadow-xl
+           dark:border-white/10 dark:bg-slate-950;
+}
+
+.guide-filter-panel-wide {
+    @apply sm:w-[28rem] sm:grid-cols-2;
+}
+
+.guide-filter-option {
+    @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold
+           text-slate-700 transition-colors hover:bg-slate-100
+           dark:text-white/80 dark:hover:bg-white/10;
+}
+
+.guide-filter-option[aria-pressed="true"] {
+    @apply bg-blue-300/10 text-blue-300 dark:bg-blue-100/15 dark:text-blue-50;
+}
+
+.guide-filter-option:disabled {
+    @apply cursor-default opacity-30 hover:bg-transparent dark:hover:bg-transparent;
+}
+
+.guide-filter-option > svg {
+    @apply h-5 w-5 shrink-0;
+}
+
+.guide-filter-option > .guide-filter-check {
+    @apply invisible h-4 w-4;
+}
+
+.guide-filter-option[aria-pressed="true"] > .guide-filter-check {
+    @apply visible;
+}
+
+.guide-filter-menu-topic .guide-filter-selected[data-active] {
+    @apply text-slate-900 dark:text-white;
+}
+
+.guide-filter-menu-topic .guide-filter-option[aria-pressed="true"] {
+    @apply bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white;
+}
+
+.guide-filter-option-name {
+    @apply min-w-0 flex-1 truncate;
+}
+
 .section-title {
     @apply text-3xl sm:text-4xl font-bold tracking-tight;
 }

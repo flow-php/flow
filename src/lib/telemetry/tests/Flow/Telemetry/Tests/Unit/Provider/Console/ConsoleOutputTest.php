@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\Telemetry\Tests\Unit\Provider\Console;
 
 use DateTimeImmutable;
+use Flow\Telemetry\Exception\RuntimeException;
 use Flow\Telemetry\Provider\Console\ConsoleOutput;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +39,18 @@ final class ConsoleOutputTest extends TestCase
 
         static::assertStringContainsString("\033[", $output->red('test'));
         static::assertStringContainsString('test', $output->red('test'));
+    }
+
+    public function test_rejects_a_value_that_is_not_an_open_stream(): void
+    {
+        $stream = fopen('php://memory', 'rwb');
+        static::assertIsResource($stream);
+        fclose($stream);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Console output needs an open stream');
+
+        new ConsoleOutput(stream: $stream);
     }
 
     public function test_format_duration_microseconds(): void

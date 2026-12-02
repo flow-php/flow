@@ -52,7 +52,7 @@ final readonly class ConsoleExporter implements Exporter
     /**
      * @param bool $colors Whether to use ANSI colors
      * @param null|int $maxLogBodyLength Maximum length for log body+attributes column (null = no limit)
-     * @param null|resource $outputStream Output stream (default: STDOUT)
+     * @param null|resource $outputStream Output stream (default: php://stdout)
      */
     public function __construct(
         bool $colors = true,
@@ -188,7 +188,7 @@ final readonly class ConsoleExporter implements Exporter
 
         $scope = $entry->scope;
 
-        return 'Scope: ' . $this->output->dim($scope->name . ' v' . $scope->version);
+        return 'Scope: ' . $this->output->dim($scope->name . ' ' . $scope->version);
     }
 
     /**
@@ -272,7 +272,7 @@ final readonly class ConsoleExporter implements Exporter
 
         $scope = $metric->scope;
 
-        return 'Scope: ' . $this->output->dim($scope->name . ' v' . $scope->version);
+        return 'Scope: ' . $this->output->dim($scope->name . ' ' . $scope->version);
     }
 
     /**
@@ -290,7 +290,7 @@ final readonly class ConsoleExporter implements Exporter
         $serviceVersion = $resource->get('service.version');
 
         if (is_string($serviceVersion)) {
-            $parts[] = 'v' . $serviceVersion;
+            $parts[] = $serviceVersion;
         }
 
         if (count($parts) === 0) {
@@ -479,7 +479,7 @@ final readonly class ConsoleExporter implements Exporter
 
         $scope = $span->scope();
 
-        return ['Scope: ' . $this->output->dim($scope->name . ' v' . $scope->version)];
+        return ['Scope: ' . $this->output->dim($scope->name . ' ' . $scope->version)];
     }
 
     /**

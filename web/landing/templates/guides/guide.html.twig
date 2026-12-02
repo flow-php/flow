@@ -51,7 +51,7 @@
             <div class="mt-5 grid gap-5 md:grid-cols-3">
                 {% for other in related %}
                     <article class="card card-hover flex flex-col">
-                        <p class="font-mono text-xs text-orange-300 dark:text-orange-100">{{ other.card.problem }}</p>
+                        <p class="font-mono text-xs text-slate-600 dark:text-white/70">{{ other.card.problem }}</p>
                         <h3 class="mt-3 text-lg font-semibold tracking-tight">
                             <a class="text-slate-900 hover:text-orange-300 no-underline dark:text-white dark:hover:text-orange-100" href="{{ path('guides_guide', {slug: other.path}) }}">
                                 {{ other.title }}

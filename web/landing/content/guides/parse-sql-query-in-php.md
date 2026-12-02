@@ -1,7 +1,9 @@
 ---
 seo_title: Parse a SQL query in PHP with the PostgreSQL parser
-seo_description: 'A regex finds seven tables in a query that reads four. Parse SQL in PHP with libpg_query, the parser of PostgreSQL: list the tables, allow only one SELECT, add LIMIT and count.'
+seo_description: 'A regex finds seven tables in a query that reads four. Parse SQL in PHP with libpg_query, the parser of PostgreSQL: list the tables, allow only one SELECT, add LIMIT and OFFSET.'
 group: SQL
+actions: [Parse]
+tags: [SQL, PostgreSQL]
 problem: 'A regex finds tables that are not there'
 proof_label: 'Tables found in one query'
 proof_before: '7, 3 wrong'
@@ -10,12 +12,12 @@ published: '2026-11-30'
 updated: '2026-11-30'
 ---
 
-# Parse a SQL query in PHP
+# Parse a SQL query in PHP with the PostgreSQL parser
 
 Let's say our application has a report builder. Analysts save their own SQL, and we run it on a PostgreSQL replica.
 Before we run a query, we want to know which tables it reads, and that it's one `SELECT` and nothing else.
 
-> These scripts need the `pg_query` extension, so they run only on your machine, not in the playground.
+> The parser reads the PostgreSQL dialect. The scripts need the `pg_query` extension, so they run only on your machine, not in the playground.
 
 ## The query
 
@@ -184,7 +186,7 @@ echo sql_format(sql_to_paginated_query($sql, limit: 25, offset: 50)), "\n\n";
 echo sql_format(sql_to_count_query($sql)), "\n";
 ```
 
-```text
+```sql
 SELECT c.email, sum(o.amount) AS revenue
 FROM
     customers c
@@ -209,47 +211,6 @@ FROM
 [`sql_to_count_query`](/documentation/dsl/pg_query/sql-to-count-query) wraps the query and drops the `ORDER BY`, because the order doesn't change the count.
 [`sql_format`](/documentation/dsl/pg_query/sql-format) is there only to make the output readable.
 
-## Group the same queries from a log
-
-The replica gets slow, and the log has thousands of queries that differ only by an id.
-
-```php ignore
-<?php
-
-declare(strict_types=1);
-
-use function Flow\PostgreSql\DSL\{sql_fingerprint, sql_normalize};
-
-require __DIR__ . '/vendor/autoload.php';
-
-$log = [
-    "SELECT * FROM orders WHERE customer_id = 42 AND status = 'paid'",
-    "select * from orders where customer_id = 7 and status = 'new'",
-    "SELECT *\nFROM orders\nWHERE customer_id = 1337 AND status = 'refunded'",
-    'SELECT * FROM customers WHERE id = 42',
-];
-
-$groups = [];
-
-foreach ($log as $sql) {
-    $fingerprint = sql_fingerprint($sql);
-    $groups[$fingerprint]['query'] ??= sql_normalize($sql);
-    $groups[$fingerprint]['calls'] = ($groups[$fingerprint]['calls'] ?? 0) + 1;
-}
-
-foreach ($groups as $fingerprint => $group) {
-    printf("%s  %d calls  %s\n", $fingerprint, $group['calls'], $group['query']);
-}
-```
-
-```text
-0500a4d40cb83d75  3 calls  SELECT * FROM orders WHERE customer_id = $1 AND status = $2
-00b9f719a46da6e3  1 calls  SELECT * FROM customers WHERE id = $1
-```
-
-[`sql_fingerprint`](/documentation/dsl/pg_query/sql-fingerprint) gives the same value to queries with the same shape. The values, the letter case and the line breaks don't count.
-[`sql_normalize`](/documentation/dsl/pg_query/sql-normalize) replaces the values with `$1` and `$2`, so we can print one query for the whole group.
-
 ## Parse MySQL queries in PHP
 
 The parser comes from PostgreSQL, so it reads the PostgreSQL dialect.
@@ -263,16 +224,9 @@ For a MySQL application this guide ends here. A parser of one database can't che
 
 ## How fast is a SQL parser in PHP
 
-PHP 8.3 with the `protobuf` extension, the report from the beginning, ten thousand times:
+PHP 8.3 with the `protobuf` extension: `sql_parse` and `sql_query_tables` on the report from the beginning, ten thousand times, take 2.4s.
 
-| Code                               | Time   |
-|------------------------------------|--------|
-| The regex                          | 0.007s |
-| `sql_parse` and `sql_query_tables` | 2.4s   |
-| `sql_fingerprint`                  | 0.2s   |
-
-The regex is much faster, and it's wrong.
-One parse with the list of tables takes a quarter of a millisecond.
+One parse with the list of tables takes a quarter of a millisecond, so a check before every report costs nothing we can notice.
 
 To check it on your machine, put the call in a loop:
 
@@ -285,3 +239,8 @@ for ($i = 0; $i < 10_000; $i++) {
 
 printf("%.2fs\n", (hrtime(true) - $start) / 1e9);
 ```
+
+## Where to go from here
+
+To see which queries an application runs, and how long they take, read [trace SQL queries in PHP](/guides/trace-sql-queries-in-php).
+In a Symfony application, see [find slow Doctrine queries in Symfony](/guides/find-slow-doctrine-queries-in-symfony).

@@ -62,6 +62,13 @@ final class FrameworkLoggerPass implements CompilerPassInterface
             return;
         }
 
+        if (
+            $container->hasParameter('flow.telemetry.logger_provider.has_destination')
+            && $container->getParameter('flow.telemetry.logger_provider.has_destination') !== true
+        ) {
+            return;
+        }
+
         $container->setAlias('logger', 'flow.telemetry.default.logger.psr3')->setPublic(true);
     }
 }

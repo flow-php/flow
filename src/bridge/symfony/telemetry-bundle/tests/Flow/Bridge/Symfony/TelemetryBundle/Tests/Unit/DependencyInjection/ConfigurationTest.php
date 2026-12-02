@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Exception\InvalidTypeException;
 
+use function array_intersect_key;
 use function sprintf;
 
 final class ConfigurationTest extends TestCase
@@ -330,20 +331,31 @@ final class ConfigurationTest extends TestCase
         static::assertSame(500, $config['exporters']['otlp']['otlp']['transport']['connect_timeout_ms']);
     }
 
-    public function test_async_curl_transport_defaults_connect_timeout_to_1500ms(): void
+    #[TestWith(['curl'])]
+    #[TestWith(['async_curl'])]
+    #[TestWith(['grpc'])]
+    public function test_timeouts_that_are_not_configured_are_left_to_the_transport(string $type): void
     {
         $config = $this->context->processConfig([
             'resource' => [],
             'exporters' => [
                 'otlp' => [
                     'otlp' => [
-                        'transport' => ['type' => 'async_curl', 'endpoint' => 'http://localhost:4318'],
+                        'transport' => ['type' => $type, 'endpoint' => 'http://localhost:4318'],
                     ],
                 ],
             ],
         ]);
 
-        static::assertSame(1500, $config['exporters']['otlp']['otlp']['transport']['connect_timeout_ms']);
+        static::assertSame(
+            [],
+            array_intersect_key($config['exporters']['otlp']['otlp']['transport'], [
+                'timeout_ms' => true,
+                'connect_timeout_ms' => true,
+                'pump_timeout_ms' => true,
+                'shutdown_timeout_ms' => true,
+            ]),
+        );
     }
 
     public function test_async_curl_transport_accepts_pump_timeout_ms(): void
@@ -364,22 +376,6 @@ final class ConfigurationTest extends TestCase
         ]);
 
         static::assertSame(50, $config['exporters']['otlp']['otlp']['transport']['pump_timeout_ms']);
-    }
-
-    public function test_async_curl_transport_defaults_pump_timeout_to_100ms(): void
-    {
-        $config = $this->context->processConfig([
-            'resource' => [],
-            'exporters' => [
-                'otlp' => [
-                    'otlp' => [
-                        'transport' => ['type' => 'async_curl', 'endpoint' => 'http://localhost:4318'],
-                    ],
-                ],
-            ],
-        ]);
-
-        static::assertSame(100, $config['exporters']['otlp']['otlp']['transport']['pump_timeout_ms']);
     }
 
     #[TestWith(['curl'])]
@@ -406,22 +402,6 @@ final class ConfigurationTest extends TestCase
                 ],
             ],
         ]);
-    }
-
-    public function test_curl_transport_defaults_request_timeout_to_10000ms(): void
-    {
-        $config = $this->context->processConfig([
-            'resource' => [],
-            'exporters' => [
-                'otlp' => [
-                    'otlp' => [
-                        'transport' => ['type' => 'curl', 'endpoint' => 'http://localhost:4318'],
-                    ],
-                ],
-            ],
-        ]);
-
-        static::assertSame(10000, $config['exporters']['otlp']['otlp']['transport']['timeout_ms']);
     }
 
     public function test_otlp_exporter_error_handler_defaults_to_default(): void

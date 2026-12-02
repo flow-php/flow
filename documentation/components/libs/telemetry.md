@@ -30,6 +30,9 @@ signal type and gives access to Tracers, Meters, and Loggers.
 > clean contracts, and no magic.
 >
 > Our contracts are [here](/documentation/components/libs/telemetry/contracts.md).
+>
+> Flow Telemetry is not built on the official OpenTelemetry PHP SDK. The differences are
+> [here](/documentation/components/libs/telemetry/opentelemetry-sdk.md).
 
 ### Basic Setup with Memory Providers (Testing)
 
@@ -1003,14 +1006,29 @@ $resource = static_detector([
 #### Caching Detection Results
 
 Resource detection can read files, for example `/etc/machine-id` for the host ID. Use `caching_detector()` to cache
-the results and not detect again:
+the results and not detect again. The cache file never expires, so wrap only the detectors whose values cannot change
+on the host:
 
 ```php
 <?php
 
-use function Flow\Telemetry\DSL\{caching_detector, resource_detector};
+use function Flow\Telemetry\DSL\{
+    caching_detector,
+    chain_detector,
+    composer_detector,
+    environment_detector,
+    host_detector,
+    os_detector,
+    process_detector,
+    resource_detector,
+};
 
-$resource = caching_detector(resource_detector())->detect();
+$resource = resource_detector([
+    caching_detector(chain_detector(os_detector(), host_detector())),
+    process_detector(),
+    composer_detector(),
+    environment_detector(),
+])->detect();
 ```
 
 By default, the cache is in `sys_get_temp_dir()/flow_telemetry_resource.cache`. You can give a custom path as the
