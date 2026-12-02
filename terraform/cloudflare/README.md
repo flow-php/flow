@@ -49,4 +49,4 @@ AWS_SECRET_ACCESS_KEY = { provider = "op", value = "cloudflare-terraform-state-t
 AWS_ENDPOINT_URL_S3 = { provider = "op", value = "cloudflare-terraform-state-token/s3_endpoint" }
 ```
 
-The [Secrets](/documentation/contributing/nix.md#secrets) section of the nix page has the full setup.
+The "Secrets" section of the [nix page](/documentation/contributing/nix.md) has the full setup.
