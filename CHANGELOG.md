@@ -1,6 +1,8 @@
-## [Unreleased] - 2026-12-01
+## [Unreleased] - 2026-12-02
 
 ### Added
+- [7d13fe](https://github.com/flow-php/flow/commit/7d13fef23d84cc1c348d90ecd5c4f26ee59de4e3) - **examples hub, new example pages, guide and example cross links** - [@norberttech](https://github.com/norberttech)
+- [d9df2e](https://github.com/flow-php/flow/commit/d9df2e8d2ff90085752ff050ca7b5ab6ec43d021) - **telemetry guides, guide filters, telemetry bundle fixes** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - guide about reading and writing Parquet files in PHP** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - guide about parsing a SQL query in PHP** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - just test-mutation-diff mutates only the changed lines** - [@norberttech](https://github.com/norberttech)
@@ -67,6 +69,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [4bc972](https://github.com/flow-php/flow/commit/4bc972e3af1a8fbe678a784c09ff3f754e69f948) - **docs: fix link in the Cloudflare terraform README** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **flow-php/filesystem - default chunkSize of operation_options() is 8 MiB** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - every page URL ends with a slash** - [@norberttech](https://github.com/norberttech)
 - [#2788](https://github.com/flow-php/flow/pull/2788) - **website - the DSL index has its own route** - [@norberttech](https://github.com/norberttech)
