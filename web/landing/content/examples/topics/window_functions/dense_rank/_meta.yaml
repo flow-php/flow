@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Rank rows without gaps with dense_rank() in PHP
+summary: 'Rank salaries inside each department with dense_rank(): tied rows share a rank and the next rank follows with no gap.'

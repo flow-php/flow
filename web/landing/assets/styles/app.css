@@ -64,7 +64,7 @@ html {
            tracking-[0.18em] text-blue-300 dark:text-blue-100;
 }
 
-.guide-tag {
+.tag-badge {
     @apply inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-slate-50
            px-2.5 py-1.5 font-mono text-sm font-semibold text-slate-700 transition-colors
            hover:border-slate-500 hover:text-slate-900
@@ -72,123 +72,127 @@ html {
            dark:hover:border-white/40 dark:hover:text-white;
 }
 
-.guide-tag[aria-pressed="true"] {
+.tag-badge[aria-pressed="true"] {
     @apply border-slate-900 bg-slate-900/10 text-slate-900
            dark:border-white/70 dark:bg-white/10 dark:text-white;
 }
 
-.guide-tag-action {
+.tag-badge-action {
     @apply border-blue-300/40 bg-blue-300/10 font-sans text-blue-300
            hover:border-blue-300 hover:text-blue-300
            dark:border-blue-100/30 dark:bg-blue-100/10 dark:text-blue-50
            dark:hover:border-blue-100 dark:hover:text-white;
 }
 
-.guide-tag-action[aria-pressed="true"] {
+.tag-badge-action[aria-pressed="true"] {
     @apply border-blue-300 bg-blue-300 text-white hover:text-white
            dark:border-blue-50 dark:bg-blue-50 dark:text-black dark:hover:border-blue-50 dark:hover:text-black;
 }
 
-.guide-tag:disabled {
+.tag-badge:disabled {
     @apply cursor-default opacity-30 hover:border-slate-200 hover:text-slate-700
            dark:hover:border-white/10 dark:hover:text-white/80;
 }
 
-.guide-tag > svg {
+.tag-badge > svg {
     @apply h-5 w-5;
 }
 
-[data-controller="guide-filter"] [hidden] {
+[data-controller~="tag-filter"] [hidden] {
     display: none;
 }
 
-.guide-tag-count {
+.tag-filter-count {
     @apply text-xs font-normal opacity-60;
 }
 
-.guide-filter-menu {
+.tag-filter-menu {
     @apply relative;
 }
 
-.guide-filter-trigger {
+.tag-filter-trigger {
     @apply flex cursor-pointer list-none items-center gap-3 rounded-lg border border-slate-200 bg-white/60
            px-4 py-3 transition-colors hover:border-slate-300
            dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/20;
 }
 
-.guide-filter-trigger::-webkit-details-marker {
+.tag-filter-trigger::-webkit-details-marker {
     display: none;
 }
 
-.guide-filter-menu[open] > .guide-filter-trigger {
+.tag-filter-menu[open] > .tag-filter-trigger {
     @apply border-blue-300 dark:border-blue-100;
 }
 
-.guide-filter-label {
+.tag-filter-label {
     @apply shrink-0 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-white/55;
 }
 
-.guide-filter-selected {
+.tag-filter-selected {
     @apply min-w-0 flex-1 truncate text-sm text-slate-500 dark:text-white/55;
 }
 
-.guide-filter-selected[data-active] {
+.tag-filter-selected[data-active] {
     @apply font-semibold text-blue-300 dark:text-blue-50;
 }
 
-.guide-filter-chevron {
+.tag-filter-chevron {
     @apply h-4 w-4 shrink-0 text-slate-500 transition-transform dark:text-white/55;
 }
 
-.guide-filter-menu[open] .guide-filter-chevron {
+.tag-filter-menu[open] .tag-filter-chevron {
     @apply rotate-180;
 }
 
-.guide-filter-panel {
+.tag-filter-panel {
     @apply mt-2 grid gap-1 rounded-lg border border-slate-200 bg-white p-2
            sm:absolute sm:left-0 sm:top-full sm:z-20 sm:min-w-full sm:shadow-xl
            dark:border-white/10 dark:bg-slate-950;
 }
 
-.guide-filter-panel-wide {
+.tag-filter-panel-wide {
     @apply sm:w-[28rem] sm:grid-cols-2;
 }
 
-.guide-filter-option {
+.tag-filter-option {
     @apply flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-semibold
            text-slate-700 transition-colors hover:bg-slate-100
            dark:text-white/80 dark:hover:bg-white/10;
 }
 
-.guide-filter-option[aria-pressed="true"] {
+.tag-filter-option[aria-pressed="true"], .tag-filter-option[aria-current="page"] {
     @apply bg-blue-300/10 text-blue-300 dark:bg-blue-100/15 dark:text-blue-50;
 }
 
-.guide-filter-option:disabled {
+.tag-filter-option:disabled {
     @apply cursor-default opacity-30 hover:bg-transparent dark:hover:bg-transparent;
 }
 
-.guide-filter-option > svg {
+.tag-filter-option > svg {
     @apply h-5 w-5 shrink-0;
 }
 
-.guide-filter-option > .guide-filter-check {
+.tag-filter-option > .tag-filter-check {
     @apply invisible h-4 w-4;
 }
 
-.guide-filter-option[aria-pressed="true"] > .guide-filter-check {
+.tag-filter-option[aria-pressed="true"] > .tag-filter-check, .tag-filter-option[aria-current="page"] > .tag-filter-check {
     @apply visible;
 }
 
-.guide-filter-menu-topic .guide-filter-selected[data-active] {
+.tag-filter-menu-topic .tag-filter-selected[data-active] {
     @apply text-slate-900 dark:text-white;
 }
 
-.guide-filter-menu-topic .guide-filter-option[aria-pressed="true"] {
+.tag-filter-menu-topic .tag-filter-option[aria-pressed="true"], .tag-filter-menu-topic .tag-filter-option[aria-current="page"] {
     @apply bg-slate-900/10 text-slate-900 dark:bg-white/10 dark:text-white;
 }
 
-.guide-filter-option-name {
+a.tag-filter-option {
+    text-decoration: none;
+}
+
+.tag-filter-option-name {
     @apply min-w-0 flex-1 truncate;
 }
 
@@ -407,6 +411,122 @@ code {
 
 #example-description code {
     @apply text-orange-300 dark:text-orange-100;
+}
+
+.reading-progress {
+    @apply pointer-events-none fixed inset-x-0 top-16 z-50 h-[3px] origin-left bg-blue-300 dark:bg-blue-100;
+    transform: scaleX(var(--reading-progress, 0));
+}
+
+.guide-example {
+    @apply flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-5 no-underline
+           transition-colors duration-150 hover:border-blue-300
+           dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-blue-100/60;
+    flex: 1 1 26rem;
+}
+
+.guide-example-step {
+    @apply font-mono text-sm font-semibold text-slate-400 dark:text-white/35;
+}
+
+.guide-example-chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1
+           font-mono text-xs font-semibold text-slate-700
+           dark:border-white/10 dark:bg-white/5 dark:text-white/80;
+}
+
+.guide-example-chip > svg {
+    @apply h-4 w-4;
+}
+
+.guide-example-chip-action {
+    @apply border-blue-300/40 bg-blue-300/10 font-sans text-blue-300
+           dark:border-blue-100/30 dark:bg-blue-100/10 dark:text-blue-50;
+}
+
+.guide-example-title {
+    @apply mt-4 text-lg font-semibold tracking-tight text-slate-900 transition-colors duration-150
+           group-hover:text-blue-300 dark:text-white dark:group-hover:text-blue-50;
+}
+
+.guide-example-summary {
+    @apply mt-2 block text-sm leading-relaxed text-slate-600 dark:text-white/70;
+}
+
+.example-guide {
+    @apply flex items-center gap-3 py-4 no-underline;
+}
+
+li:last-child > .example-guide {
+    @apply pb-0;
+}
+
+.example-guide-problem {
+    @apply block font-mono text-xs text-slate-500 dark:text-white/55;
+}
+
+.example-guide-title {
+    @apply mt-1 block text-base font-semibold leading-snug text-slate-900 transition-colors duration-150
+           group-hover:text-blue-300 dark:text-white dark:group-hover:text-blue-50;
+}
+
+.example-guide-proof {
+    @apply mt-2 flex items-center gap-1.5 font-mono text-xs;
+}
+
+.example-pager {
+    @apply flex items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 no-underline
+           transition-colors duration-150 hover:border-blue-300
+           dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-blue-100/60;
+}
+
+.example-pager-arrow {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200
+           text-slate-500 transition-colors duration-150
+           group-hover:border-blue-300 group-hover:bg-blue-300 group-hover:text-white
+           dark:border-white/15 dark:text-white/60
+           dark:group-hover:border-blue-100 dark:group-hover:bg-blue-100 dark:group-hover:text-black;
+}
+
+.example-pager-label {
+    @apply block text-xs text-slate-500 dark:text-white/55;
+}
+
+.example-pager-name {
+    @apply block truncate text-base font-semibold text-slate-900 dark:text-white;
+}
+
+.example-docs p {
+    @apply text-sm leading-relaxed text-slate-600 dark:text-white/70;
+}
+
+.example-docs ul {
+    @apply mt-3 list-none divide-y divide-slate-200 pl-0 dark:divide-white/10;
+}
+
+.example-docs li a {
+    @apply flex items-center gap-3 py-3 text-base font-semibold text-slate-900 no-underline transition-colors duration-150
+           hover:text-blue-300 dark:text-white dark:hover:text-blue-50;
+}
+
+.example-docs li:last-child a {
+    @apply pb-0;
+}
+
+.example-docs li a::before,
+.example-docs li a::after {
+    content: "";
+    @apply h-4 w-4 shrink-0 bg-current opacity-50;
+    mask: var(--example-docs-icon) center / contain no-repeat;
+}
+
+.example-docs li a::before {
+    --example-docs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z'/%3E%3Cpath d='M14 2v5h6'/%3E%3Cpath d='M8 13h8'/%3E%3Cpath d='M8 17h6'/%3E%3C/svg%3E");
+}
+
+.example-docs li a::after {
+    --example-docs-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+    @apply ml-auto;
 }
 
 
@@ -635,8 +755,6 @@ code {
     display: none;
 }
 
-/* Utility: hide native horizontal scrollbar while keeping scroll functionality.
-   Used by topic-nav and the horizontal-scroll Stimulus controller's container. */
 .scrollbar-hide {
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE/Edge */
@@ -644,15 +762,6 @@ code {
 
 .scrollbar-hide::-webkit-scrollbar {
     display: none; /* Chrome, Safari */
-}
-
-[data-controller="horizontal-scroll"] [data-horizontal-scroll-target="container"] {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-[data-controller="horizontal-scroll"] [data-horizontal-scroll-target="container"]::-webkit-scrollbar {
-    display: none;
 }
 
 /* Playground - unified with brand palette: orange-100 = primary accent

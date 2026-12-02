@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Check the type of a value without exceptions in PHP
+summary: 'Ask isValid() on type_integer() and type_json() whether a value has the type, and get a boolean for a condition, not an exception.'

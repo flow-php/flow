@@ -1,2 +1,4 @@
 priority: 14
 hidden: true
+title: Generate a fixed number of dates in PHP
+summary: 'Generate a date sequence from a start date and a number of recurrences with from_sequence_date_period_recurrences(), with no end date.'

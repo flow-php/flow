@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Add a constant column to a data set in PHP
+summary: 'Put the same value into every row with lit() and withColumn(), for a marker column or a default value.'

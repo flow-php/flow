@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Write an if else condition on a column in PHP
+summary: 'Set a column from a condition with when(): one test, one value when it is true and another when it is false, combined here with and().'

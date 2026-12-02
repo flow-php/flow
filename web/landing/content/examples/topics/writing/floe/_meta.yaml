@@ -1,2 +1,5 @@
 priority: 7
 hidden: false
+title: Write a Floe file in PHP
+summary: 'Write Flow''s own binary format with to_floe(); the schema is stored in the file, so from_floe() reads every type back exactly.'
+tags: [Floe]

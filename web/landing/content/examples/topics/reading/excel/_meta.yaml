@@ -1,2 +1,5 @@
 priority: 7
 hidden: false
+title: Read an Excel file in PHP
+summary: 'Read an XLSX spreadsheet with from_excel(), rely on the default sheet and header handling, and select the columns you need.'
+tags: [Excel]

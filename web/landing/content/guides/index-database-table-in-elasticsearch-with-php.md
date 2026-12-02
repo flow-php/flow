@@ -9,6 +9,7 @@ proof_label: '100,000 products indexed'
 proof_after: '4s'
 published: '2026-11-18'
 updated: '2026-11-18'
+examples: [reading/dbal/key_set, reading/postgresql/key_set]
 ---
 
 # Build a search in PHP: index a database table in Elasticsearch

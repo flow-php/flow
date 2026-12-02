@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Number rows per group with row_number() in PHP
+summary: 'Number the rows of each department 1, 2, 3 with row_number() over a window; tied salaries still get different numbers.'

@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Ignore failed rows in a PHP data pipeline
+summary: 'Drop the batch a transformation failed in with ignore_error_handler() and keep going; with batchSize(1) only the failing row is lost.'

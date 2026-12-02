@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Collect all rows into one batch in PHP
+summary: 'Merge every batch into one with collect(), so the next step sees the whole data set at once. Memory grows with the data.'

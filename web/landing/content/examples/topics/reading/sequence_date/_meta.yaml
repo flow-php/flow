@@ -1,2 +1,4 @@
 priority: 13
 hidden: true
+title: Generate a range of dates in PHP
+summary: 'Generate one row per day between a start and an end date with from_sequence_date_period(); the end date itself is not included.'

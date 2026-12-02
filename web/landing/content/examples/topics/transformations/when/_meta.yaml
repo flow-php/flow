@@ -1,2 +1,4 @@
 priority: 10
 hidden: false
+title: Conditional column values in PHP
+summary: 'Set a column from a condition with when(): if and else, a chain of conditions, a default for null, or an odd and even flag.'

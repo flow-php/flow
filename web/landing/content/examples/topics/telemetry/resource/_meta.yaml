@@ -1,2 +1,5 @@
 priority: 4
 hidden: false
+title: Set service resource attributes for PHP telemetry
+summary: 'Detect host and process attributes with resource_detector(), merge custom ones from resource() over them and attach the result to every span.'
+tags: [OpenTelemetry]

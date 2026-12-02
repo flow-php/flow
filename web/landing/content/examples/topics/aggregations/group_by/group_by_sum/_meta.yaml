@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Group by a column and sum values in PHP
+summary: 'Group rows with groupBy() and add up a second column per group with sum(), instead of counting the rows.'

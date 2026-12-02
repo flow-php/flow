@@ -10,6 +10,7 @@ proof_before: '778Mb'
 proof_after: '22Mb'
 published: '2026-11-18'
 updated: '2026-11-18'
+examples: [reading/json, aggregations/group_by/group_by_sum, transformations/sort]
 ---
 
 # Read a large JSON file in PHP without running out of memory

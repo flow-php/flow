@@ -1,2 +1,5 @@
 priority: 2
 hidden: false
+title: Record metrics with counters and histograms in PHP
+summary: 'Create a meter with meter_provider() and record values on a counter, a histogram, an up-down counter and a gauge.'
+tags: [OpenTelemetry]

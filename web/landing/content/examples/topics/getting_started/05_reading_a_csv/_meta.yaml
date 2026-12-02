@@ -1,2 +1,6 @@
 priority: 5
 hidden: false
+title: Read the first rows of a CSV file in PHP
+summary: 'Read a CSV file with one argument to from_csv(), keep two columns with select() and stop after three rows with limit().'
+label: Reading a CSV
+tags: [CSV]

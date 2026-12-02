@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Write partitioned CSV files in PHP
+summary: 'Split a data set into color= and sku= directories with partitionBy(). The overwrite() save mode replaces the files of each partition it writes.'

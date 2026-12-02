@@ -2,3 +2,5 @@ priority: 3
 hidden: false
 run:
   skip: "needs a PostgreSQL server"
+title: Read a large PostgreSQL table with a cursor in PHP
+summary: 'Stream a query result through a server-side cursor with from_pgsql_cursor(): rows arrive in batches and memory stays flat.'

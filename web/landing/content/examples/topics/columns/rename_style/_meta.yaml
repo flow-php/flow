@@ -1,2 +1,4 @@
 priority: 6
 hidden: false
+title: Convert column names to snake_case in PHP
+summary: 'Rewrite every column name into one naming style with rename_style(), here camelCase to snake_case, without listing the columns.'

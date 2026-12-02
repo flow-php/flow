@@ -2,3 +2,5 @@ priority: 2
 hidden: false
 run:
   skip: "needs a PostgreSQL server"
+title: Paginate a PostgreSQL query by key in PHP
+summary: 'Page through a native PostgreSQL query with from_pgsql_key_set(); pgsql_pagination_key_set() names the columns of the cursor.'

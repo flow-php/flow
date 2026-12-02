@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Find the smallest value of a column in PHP
+summary: 'Get the lowest value of a column with min() inside aggregate(). The order of the rows does not change the result.'

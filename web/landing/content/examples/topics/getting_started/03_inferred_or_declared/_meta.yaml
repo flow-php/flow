@@ -1,2 +1,6 @@
 priority: 3
 hidden: false
+title: Infer or declare a CSV schema in PHP
+summary: 'Read the same CSV twice with from_csv(), once with an inferred schema and once with a declared one, and compare both with schema_to_ascii().'
+label: Inferred or declared
+tags: [CSV]

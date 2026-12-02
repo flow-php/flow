@@ -10,6 +10,7 @@ proof_before: '62Mb'
 proof_after: '2.2Mb'
 published: '2026-11-30'
 updated: '2026-11-30'
+examples: [reading/parquet, writing/parquet, aggregations/group_by/group_by_sum, transformations/sort]
 ---
 
 # Read and write Parquet files in PHP

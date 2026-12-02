@@ -7,7 +7,10 @@ namespace Flow\Website\Tests\Unit\Service\Examples;
 use Flow\Website\Service\Examples\ExampleMeta;
 use Flow\Website\Service\Examples\InvalidExampleMetaException;
 use Flow\Website\Tests\Context\ExampleMetaContext;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+
+use function str_repeat;
 
 final class ExampleMetaTest extends TestCase
 {
@@ -115,5 +118,123 @@ final class ExampleMetaTest extends TestCase
         $this->expectExceptionMessageMatches('/"<root>" must be a map/');
 
         $this->meta->parse("just a string\n");
+    }
+
+    public function test_action_title_summary_and_tags_are_read(): void
+    {
+        $summary = str_repeat('s', 70);
+
+        $meta = $this->meta->parse(
+            "priority: 3\naction: Read\ntitle: Read a CSV file\nsummary: {$summary}\ntags: [CSV, Local]\n",
+        );
+
+        static::assertSame('Read', $meta->action);
+        static::assertSame('Read a CSV file', $meta->title);
+        static::assertSame($summary, $meta->summary);
+        static::assertSame(['CSV', 'Local'], $meta->tags);
+    }
+
+    public function test_meta_without_the_new_keys_has_null_texts_and_no_tags(): void
+    {
+        $meta = $this->meta->parse("priority: 3\n");
+
+        static::assertNull($meta->action);
+        static::assertNull($meta->title);
+        static::assertNull($meta->summary);
+        static::assertSame([], $meta->tags);
+    }
+
+    public function test_a_title_longer_than_60_characters_is_a_hard_failure(): void
+    {
+        $title = str_repeat("\u{0105}", 60);
+
+        static::assertSame($title, $this->meta->parse("priority: 3\ntitle: {$title}\n")->title);
+
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"title" must be a non-empty string of at most 60 characters/');
+
+        $this->meta->parse("priority: 3\ntitle: " . str_repeat('a', 61) . "\n");
+    }
+
+    public function test_an_empty_title_is_a_hard_failure(): void
+    {
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"title" must be a non-empty string of at most 60 characters/');
+
+        $this->meta->parse("priority: 3\ntitle: \"\"\n");
+    }
+
+    public function test_a_summary_shorter_than_70_characters_is_a_hard_failure(): void
+    {
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"summary" must be a string of 70 to 155 characters/');
+
+        $this->meta->parse("priority: 3\nsummary: " . str_repeat('s', 69) . "\n");
+    }
+
+    public function test_a_summary_longer_than_155_characters_is_a_hard_failure(): void
+    {
+        static::assertSame(
+            str_repeat('s', 155),
+            $this->meta->parse("priority: 3\nsummary: " . str_repeat('s', 155) . "\n")->summary,
+        );
+
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"summary" must be a string of 70 to 155 characters/');
+
+        $this->meta->parse("priority: 3\nsummary: " . str_repeat('s', 156) . "\n");
+    }
+
+    public function test_an_action_longer_than_20_characters_is_a_hard_failure(): void
+    {
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"action" must be a non-empty string of at most 20 characters/');
+
+        $this->meta->parse("priority: 3\naction: " . str_repeat('a', 21) . "\n");
+    }
+
+    public function test_label_is_read(): void
+    {
+        static::assertSame('DBAL', $this->meta->parse("priority: 3\nlabel: DBAL\n")->label);
+        static::assertNull($this->meta->parse("priority: 3\n")->label);
+    }
+
+    public function test_a_label_longer_than_30_characters_is_a_hard_failure(): void
+    {
+        static::assertSame(
+            str_repeat('l', 30),
+            $this->meta->parse("priority: 3\nlabel: " . str_repeat('l', 30) . "\n")->label,
+        );
+
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"label" must be a non-empty string of at most 30 characters/');
+
+        $this->meta->parse("priority: 3\nlabel: " . str_repeat('l', 31) . "\n");
+    }
+
+    public function test_an_empty_label_is_a_hard_failure(): void
+    {
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"label" must be a non-empty string of at most 30 characters/');
+
+        $this->meta->parse("priority: 3\nlabel: ' '\n");
+    }
+
+    #[TestWith(["priority: 3\ntags: CSV\n"])]
+    #[TestWith(["priority: 3\ntags: [1]\n"])]
+    public function test_tags_must_be_a_list_of_strings(string $yaml): void
+    {
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"tags" must be a list of distinct non-empty strings/');
+
+        $this->meta->parse($yaml);
+    }
+
+    public function test_duplicate_tags_are_a_hard_failure(): void
+    {
+        $this->expectException(InvalidExampleMetaException::class);
+        $this->expectExceptionMessageMatches('/"tags" must be a list of distinct non-empty strings/');
+
+        $this->meta->parse("priority: 3\ntags: [CSV, CSV]\n");
     }
 }

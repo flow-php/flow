@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Calculate the average of a column in PHP
+summary: 'Get the mean of a column with average() inside aggregate(): five rows go in and one row with the result comes out.'

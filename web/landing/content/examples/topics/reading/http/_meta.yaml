@@ -1,2 +1,6 @@
 priority: 10
 hidden: false
+title: Read a paginated REST API in PHP
+summary: 'Walk every page of a JSON API with from_http_paginated() and http_pagination_page_number(), and stop when a page comes back empty.'
+label: HTTP
+tags: [REST API]

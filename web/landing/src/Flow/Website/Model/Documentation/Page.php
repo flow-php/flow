@@ -53,6 +53,14 @@ final readonly class Page
         return 'https://github.com/flow-php/flow/edit/1.x/documentation/' . ltrim($this->path, '/');
     }
 
+    /**
+     * @return list<string>
+     */
+    public function examples(): array
+    {
+        return type_list(type_string())->assert($this->frontMatter()['examples'] ?? []);
+    }
+
     public function group(): string
     {
         return type_string()->assert($this->frontMatter()['group'] ?? null);

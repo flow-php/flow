@@ -1,4 +1,4 @@
-{# Shared topic navigation. Used on home and on the examples page so they stay visually identical.
+{# Topic navigation of the home page.
    Params:
      topicsNavigation: dict<string topic, {name, arguments}>
      currentTopic: string|null
@@ -10,7 +10,7 @@
             <li class="grow">
                 <a href="{{ path(route.name, route.arguments) }}#example"
                    class="flex items-center justify-center w-full rounded-lg px-4 py-2 text-sm font-medium no-underline transition-colors
-                          {{ isActive ? 'bg-orange-100 text-white hover:bg-orange-200' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/[0.06]' }}"
+                          {{ isActive ? 'bg-blue-300/10 text-blue-300 dark:bg-blue-100/15 dark:text-blue-50' :'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/[0.06]' }}"
                    {% if isActive %}aria-current="page"{% endif %}>
                     {{ topic|humanize }}
                 </a>

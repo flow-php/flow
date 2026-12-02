@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Fail when a partition file exists in PHP
+summary: 'Protect partitioned data with exception_if_exists(), the default save mode: the write throws when a partition file is already there.'

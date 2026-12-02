@@ -10,6 +10,7 @@ proof_before: '624Mb'
 proof_after: '98Mb'
 published: '2026-11-18'
 updated: '2026-11-18'
+examples: [reading/csv, aggregations/group_by/group_by_sum, transformations/sort, writing/csv, reading/corrupted_records_routing]
 ---
 
 # Read a large CSV file in PHP without running out of memory

@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Join a large data set batch by batch in PHP
+summary: 'Fetch the right side once per left batch with joinEach() and an ExtractorFactory, and keep only the unknown rows with JoinType::left_anti.'

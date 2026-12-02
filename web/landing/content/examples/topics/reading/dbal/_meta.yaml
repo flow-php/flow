@@ -1,2 +1,6 @@
 priority: 9
 hidden: false
+title: Read from a database with Doctrine DBAL in PHP
+summary: 'Read query results through Doctrine DBAL: one query, many parameter sets, LIMIT and OFFSET pages or key set pagination.'
+label: DBAL
+tags: [Database]

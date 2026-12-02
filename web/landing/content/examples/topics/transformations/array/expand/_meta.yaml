@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Expand a PHP array column into rows
+summary: 'Turn each element of an array column into its own row with array_expand(), and keep the other columns.'

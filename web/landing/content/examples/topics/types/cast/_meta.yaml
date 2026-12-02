@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Cast a string to an integer or a date in PHP
+summary: 'Convert a string to an integer and to a date with cast() on type_integer() and type_date(), and catch the CastingException for bad input.'

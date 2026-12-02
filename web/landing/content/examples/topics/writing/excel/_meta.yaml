@@ -1,2 +1,5 @@
 priority: 6
 hidden: false
+title: Write an Excel file in PHP
+summary: 'Write rows to an XLSX spreadsheet with to_excel(), with a header row from the schema, and read the file back with from_excel().'
+tags: [Excel]

@@ -1,2 +1,5 @@
 priority: 10
 hidden: false
+title: Split rows into two files by a condition in PHP
+summary: 'Route rows to different loaders by a condition with to_branch(), so one pass over the data writes two CSV files.'
+tags: [CSV]

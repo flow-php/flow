@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Select columns from a data set in PHP
+summary: 'Keep only the columns you name with select() and drop the rest. Here it goes into the pipeline through with().'

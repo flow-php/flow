@@ -59,6 +59,19 @@ final class PageTest extends TestCase
         );
     }
 
+    public function test_guide_examples_front_matter(): void
+    {
+        static::assertSame(
+            ['reading/csv', 'reading/dbal/key_set'],
+            (new Page('x', "---\nexamples: [reading/csv, reading/dbal/key_set]\n---\n# T\n"))->examples(),
+        );
+    }
+
+    public function test_guide_examples_front_matter_is_optional(): void
+    {
+        static::assertSame([], (new Page('x', "---\nseo_title: T\n---\n# T\n"))->examples());
+    }
+
     public function test_missing_guide_front_matter_fails(): void
     {
         $this->expectException(InvalidTypeException::class);

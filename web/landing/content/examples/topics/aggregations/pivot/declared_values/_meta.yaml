@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Pivot rows into columns in PHP
+summary: 'Turn the values of one column into columns with pivot() and pivot_values(). Declared values name the columns before a row is read.'

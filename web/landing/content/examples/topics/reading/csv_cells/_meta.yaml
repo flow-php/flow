@@ -1,2 +1,6 @@
 priority: 9
 hidden: false
+title: Handle empty and missing CSV cells in PHP
+summary: 'See how from_csv() names blank header cells, pads short lines with withMissingColumnsAsNull() and treats empty cells.'
+label: CSV cells
+tags: [CSV]

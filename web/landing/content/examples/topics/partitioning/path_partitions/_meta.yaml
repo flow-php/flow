@@ -1,2 +1,5 @@
 priority: 5
 hidden: false
+title: List partitioned files without reading them in PHP
+summary: 'Get one row per file with from_path_partitions(): the path, the partitions map and a column for each partition value.'
+tags: [Local files]

@@ -1,0 +1,25 @@
+<details class="tag-filter-menu {{ modifier|default('') }}" name="example-nav" data-menu-close-target="menu">
+    <summary class="tag-filter-trigger">
+        <span class="tag-filter-label">{{ label }}</span>
+        <span class="tag-filter-selected" data-active>{{ selected }}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tag-filter-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="tag-filter-panel" role="group" aria-label="{{ label }}">
+        {% for item, route in items %}
+            <a class="tag-filter-option" href="{{ path(route.name, route.arguments) }}#example" {% if item == current %}aria-current="page"{% endif %}>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="tag-filter-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                {% for tag in (route.tags ?? [])|slice(0, 1) %}
+                    {{ source('tag_icons/' ~ tag|lower|replace({' ': '-'}) ~ '.svg') }}
+                {% else %}
+                    {% if items|filter(other => other.tags ?? [])|length > 0 %}
+                        <span class="h-5 w-5 shrink-0" aria-hidden="true"></span>
+                    {% endif %}
+                {% endfor %}
+                <span class="tag-filter-option-name">{{ route.label ?? item|humanize }}</span>
+                {% if route.count is defined %}
+                    <span class="tag-filter-count">{{ route.count }}</span>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </div>
+</details>

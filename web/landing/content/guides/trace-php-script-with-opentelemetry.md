@@ -7,6 +7,7 @@ tags: [OpenTelemetry]
 problem: 'microtime() tells how long, not where and why'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [telemetry/tracer, telemetry/resource, telemetry/combined]
 ---
 
 # Tracing in PHP with OpenTelemetry: spans, attributes and errors
@@ -148,7 +149,7 @@ The script prints four spans. This is the first one, and the last one:
 +-------------------------------------------------------------------------------------------+
 | Resource:                                                                                 |
 |   service.name = nightly-import                                                           |
-| Scope: import vunknown                                                                    |
+| Scope: import unknown                                                                     |
 +-------------------------------------------------------------------------------------------+
 +-----------------------------------------------------------------+
 | SPAN: import-orders                                             |
@@ -159,7 +160,7 @@ The script prints four spans. This is the first one, and the last one:
 +-----------------------------------------------------------------+
 | Resource:                                                       |
 |   service.name = nightly-import                                 |
-| Scope: import vunknown                                          |
+| Scope: import unknown                                           |
 +-----------------------------------------------------------------+
 ```
 

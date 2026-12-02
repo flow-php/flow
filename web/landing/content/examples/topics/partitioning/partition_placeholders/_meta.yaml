@@ -1,2 +1,5 @@
 priority: 2
 hidden: false
+title: Name partition files with path placeholders in PHP
+summary: 'Put {color} and {sku} in the to_csv() path to name directories and files after partition values, and read them back with the same pattern.'
+tags: [CSV]

@@ -14,6 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+use function array_map;
 use function mb_strtolower;
 
 final readonly class SitemapSubscriber implements EventSubscriberInterface
@@ -110,35 +111,29 @@ final readonly class SitemapSubscriber implements EventSubscriberInterface
 
     private function populateExamples(SitemapPopulateEvent $event): void
     {
-        $topics = $this->examples->topics();
+        foreach ($this->examples->topics() as $topic) {
+            foreach ($this->examples->examples($topic) as $example) {
+                $options = $this->examples->options($topic, $example);
+                $pages = $options === []
+                    ? [['example', ['topic' => $topic, 'example' => $example]]]
+                    : array_map(static fn(string $option): array => [
+                        'example_option',
+                        ['topic' => $topic, 'example' => $example, 'option' => $option],
+                    ], $options);
 
-        foreach ($topics as $topic) {
-            $event->getUrlContainer()->addUrl(
-                new UrlConcrete(
-                    $event->getUrlGenerator()->generate(
-                        'topic',
-                        ['topic' => $topic],
-                        UrlGeneratorInterface::ABSOLUTE_URL,
-                    ),
-                    changefreq: 'weekly',
-                ),
-                'examples',
-            );
-
-            $examples = $this->examples->examples($topic);
-
-            foreach ($examples as $example) {
-                $event->getUrlContainer()->addUrl(
-                    new UrlConcrete(
-                        $event->getUrlGenerator()->generate(
-                            'example',
-                            ['topic' => $topic, 'example' => $example],
-                            UrlGeneratorInterface::ABSOLUTE_URL,
+                foreach ($pages as [$route, $arguments]) {
+                    $event->getUrlContainer()->addUrl(
+                        new UrlConcrete(
+                            $event->getUrlGenerator()->generate(
+                                $route,
+                                $arguments,
+                                UrlGeneratorInterface::ABSOLUTE_URL,
+                            ),
+                            changefreq: 'weekly',
                         ),
-                        changefreq: 'weekly',
-                    ),
-                    'examples',
-                );
+                        'examples',
+                    );
+                }
             }
         }
     }

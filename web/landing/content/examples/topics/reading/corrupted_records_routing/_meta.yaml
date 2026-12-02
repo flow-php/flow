@@ -1,2 +1,5 @@
 priority: 16
 hidden: false
+title: Skip invalid CSV rows in PHP
+summary: 'Keep reading a CSV file past broken lines: withCorruptedRecords() writes each rejected record with its reason to a JSON Lines file.'
+tags: [CSV]

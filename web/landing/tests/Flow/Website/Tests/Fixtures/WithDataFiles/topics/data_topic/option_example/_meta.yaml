@@ -1,2 +1,6 @@
 priority: 2
 hidden: false
+title: Fixture example with options
+summary: 'A fixture example with one option, used to test the variants of a card on the examples hub.'
+label: With options
+tags: [CSV]

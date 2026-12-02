@@ -2,3 +2,5 @@ priority: 1
 hidden: false
 run:
   skip: "uses pdo_sqlite, which the playground PHP build does not include"
+title: Insert rows into a database table in PHP
+summary: 'Insert each batch of rows into a table through Doctrine DBAL with to_dbal_table_insert(), then read the table back.'

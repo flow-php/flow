@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Read partitions written with append in PHP
+summary: 'Run append() twice, then read the partitions back: the glob color=*/*.csv picks up both files of every partition.'

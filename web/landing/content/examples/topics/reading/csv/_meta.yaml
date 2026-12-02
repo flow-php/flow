@@ -1,2 +1,6 @@
 priority: 2
 hidden: false
+title: Read a CSV file in PHP
+summary: 'Read a CSV file row by row with from_csv(), set the delimiter and header, and get typed columns back.'
+label: CSV
+tags: [CSV]

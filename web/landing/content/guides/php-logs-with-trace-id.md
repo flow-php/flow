@@ -7,6 +7,7 @@ tags: [OpenTelemetry]
 problem: 'Which log lines belong to the request that failed?'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [telemetry/logger, telemetry/combined]
 ---
 
 # PHP logs with a trace id: connect Monolog and OpenTelemetry

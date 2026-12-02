@@ -1,2 +1,5 @@
 priority: 1
 hidden: false
+title: Write partitioned files in PHP
+summary: 'Write one directory per column value with partitionBy(), and choose what happens when a partition exists: append, overwrite, ignore or fail.'
+tags: [CSV]

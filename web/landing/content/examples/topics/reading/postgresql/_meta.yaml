@@ -1,2 +1,6 @@
 priority: 10
 hidden: false
+title: Read from PostgreSQL in PHP
+summary: 'Read a PostgreSQL table through the native client: a server side cursor, LIMIT and OFFSET pages or key set pagination.'
+label: PostgreSQL
+tags: [PostgreSQL]

@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Count the elements of an array column in PHP
+summary: 'Get the number of elements of a list or map column with size(), without unpacking the array.'

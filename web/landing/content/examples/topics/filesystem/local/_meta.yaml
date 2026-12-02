@@ -1,2 +1,5 @@
 priority: 1
 hidden: false
+title: 'PHP filesystem: write, list and read local files'
+summary: 'Get the local filesystem with fstab(), write files as streams, list them by a glob pattern and read one back.'
+tags: [Local files]

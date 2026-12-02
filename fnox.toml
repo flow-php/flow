@@ -5,3 +5,9 @@ if_missing = "ignore"
 GH_TOKEN = { description = "GitHub token for gh and composer" }
 BLACKFIRE_CLIENT_ID = { description = "Blackfire client ID" }
 BLACKFIRE_CLIENT_TOKEN = { description = "Blackfire client token" }
+CLOUDFLARE_API_TOKEN = { description = "Cloudflare API token for terraform" }
+TF_VAR_account_id = { description = "Cloudflare account ID for terraform" }
+TF_VAR_zone_id = { description = "Cloudflare zone ID for terraform" }
+AWS_ACCESS_KEY_ID = { description = "R2 access key ID of the terraform state bucket" }
+AWS_SECRET_ACCESS_KEY = { description = "R2 secret access key of the terraform state bucket" }
+AWS_ENDPOINT_URL_S3 = { description = "R2 S3 endpoint of the terraform state bucket" }

@@ -10,6 +10,7 @@ proof_before: '91Mb'
 proof_after: '20Mb'
 published: '2026-11-18'
 updated: '2026-11-20'
+examples: [reading/dbal/key_set]
 ---
 
 # Stream a large CSV download in Symfony without running out of memory

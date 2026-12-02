@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Subtract one column from another in PHP
+summary: 'Calculate a new column from two others with minus(), and keep both source columns in the row.'

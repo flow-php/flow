@@ -1,2 +1,4 @@
 priority: 5
 hidden: false
+title: Call a PHP callable on a column
+summary: 'Apply any PHP function to a column with call(): here explode splits a string into a list of integers, and you declare the result type.'

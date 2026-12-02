@@ -2,3 +2,5 @@ priority: 2
 hidden: false
 run:
   skip: "needs a PostgreSQL server"
+title: Upsert rows into PostgreSQL in PHP
+summary: 'Insert or update in one statement with pgsql_insert_options(): ON CONFLICT DO UPDATE, so loading the same rows twice gives no error.'

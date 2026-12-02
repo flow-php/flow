@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Fixture option 1
+summary: 'The only option of the fixture example with options, read by the variants and the meta tests.'

@@ -1,2 +1,4 @@
 priority: 12
 hidden: true
+title: Generate a range of numbers in PHP
+summary: 'Generate rows from a start number to an end number with a step using from_sequence_number(), with no file or table behind them.'

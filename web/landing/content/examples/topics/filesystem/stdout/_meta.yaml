@@ -1,2 +1,5 @@
 priority: 2
 hidden: false
+title: Write to PHP stdout with the stdout:// filesystem
+summary: 'Open a write stream on stdout:// with fstab() and append lines straight to the process output, with nothing held in memory. Write-only.'
+label: stdout

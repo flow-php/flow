@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Add a column to a data set in PHP
+summary: 'Add or replace a column with withColumn(): compute it from another column with ref() or set a constant with lit().'

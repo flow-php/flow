@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Pivot a table in PHP
+summary: 'Turn the values of one column into columns with pivot(), with the values declared up front or discovered from the data.'

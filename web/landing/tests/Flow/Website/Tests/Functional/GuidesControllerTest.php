@@ -38,6 +38,8 @@ final class GuidesControllerTest extends WebTestCase
             'meta[property="og:image"][content="http://localhost/images/guides/social/read-large-csv-file-in-php.png"]',
             'meta[name="twitter:image"][content="http://localhost/images/guides/social/read-large-csv-file-in-php.png"]',
             'header nav a[href="/guides/"][aria-current="page"]',
+            '[data-guide-examples][data-ph-capture-attribute-link-location="guide_examples"]',
+            '[data-guide-related][data-ph-capture-attribute-link-location="guide_related"]',
             'a[href="https://github.com/flow-php/flow/edit/1.x/web/landing/content/guides/read-large-csv-file-in-php.md"]',
         ] as $element) {
             static::assertCount(1, $crawler->filter($element), $element);
@@ -55,6 +57,16 @@ final class GuidesControllerTest extends WebTestCase
             ],
             $crawler
                 ->filter('[data-guide-related] h3 a')
+                ->each(static fn(Crawler $link): ?string => $link->attr('href')),
+        );
+        static::assertSame(
+            [
+                '/guides/read-large-file-from-s3-in-php/',
+                '/guides/read-large-json-file-in-php/',
+                '/guides/distributed-tracing-in-php/',
+            ],
+            $crawler
+                ->filter('[data-guide-related] a[aria-label^="Read the guide: "]')
                 ->each(static fn(Crawler $link): ?string => $link->attr('href')),
         );
 
@@ -96,6 +108,33 @@ final class GuidesControllerTest extends WebTestCase
         );
     }
 
+    public function test_guide_page_links_the_examples_it_uses(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/guides/read-large-csv-file-in-php/');
+
+        self::assertResponseIsSuccessful();
+        static::assertSame(
+            [
+                '/reading/csv/',
+                '/aggregations/group_by/group_by_sum/',
+                '/transformations/sort/',
+                '/writing/csv/',
+                '/reading/corrupted_records_routing/',
+            ],
+            $crawler->filter('[data-guide-examples] a')->each(static fn(Crawler $link): ?string => $link->attr('href')),
+        );
+    }
+
+    public function test_guide_page_without_examples_has_no_examples_block(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/guides/parse-sql-query-in-php/');
+
+        self::assertResponseIsSuccessful();
+        static::assertCount(0, $crawler->filter('[data-guide-examples]'));
+    }
+
     public function test_hub_lists_guides_by_group(): void
     {
         $client = self::createClient();
@@ -110,7 +149,7 @@ final class GuidesControllerTest extends WebTestCase
         static::assertSame(
             ['Observe 12', 'Read 5', 'Import 3', 'Export 2', 'Write 2', 'Parse 1', 'Search 1'],
             $crawler
-                ->filter('[data-guide-filter-actions] button')
+                ->filter('[data-tag-filter-actions] button')
                 ->each(static fn(Crawler $action): string => $action->text()),
         );
         static::assertSame(
@@ -120,9 +159,9 @@ final class GuidesControllerTest extends WebTestCase
                 'find-slow-phpunit-tests',
             ],
             $crawler
-                ->filter('[data-guide-card]')
+                ->filter('[data-tag-filter-card]')
                 ->slice(0, 3)
-                ->each(static fn(Crawler $card): ?string => $card->attr('data-guide-card')),
+                ->each(static fn(Crawler $card): ?string => $card->attr('data-tag-filter-card')),
         );
         static::assertSame(
             'Import a CSV file into MySQL or PostgreSQL in PHP, with upsert',
@@ -130,11 +169,11 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame(
             '624Mb 98Mb Sorting a million rows',
-            $crawler->filter('[data-guide-card="read-large-csv-file-in-php"] [data-guide-proof]')->text(),
+            $crawler->filter('[data-tag-filter-card="read-large-csv-file-in-php"] [data-guide-proof]')->text(),
         );
         static::assertCount(
             0,
-            $crawler->filter('[data-guide-card="import-data-from-rest-api-in-php"] [data-guide-proof]'),
+            $crawler->filter('[data-tag-filter-card="import-data-from-rest-api-in-php"] [data-guide-proof]'),
         );
         static::assertSame(
             'Read a large CSV file in PHP without running out of memory',

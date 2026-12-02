@@ -1,2 +1,4 @@
 priority: 7
 hidden: false
+title: Write a custom transformation in PHP
+summary: 'Pack several steps into one reusable class that implements Transformation, and add it to the pipeline with with().'

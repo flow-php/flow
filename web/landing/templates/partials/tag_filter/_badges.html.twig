@@ -1,0 +1,19 @@
+{% if actions or tags %}
+    <ul class="mb-4 flex list-none flex-wrap gap-2 p-0">
+        {% for action in actions %}
+            <li>
+                <button type="button" class="tag-badge tag-badge-action" aria-pressed="false" aria-label="Show only {{ action }} {{ noun }}" data-tag-filter-target="button" data-tag-filter-tag-param="{{ action }}" data-tag-filter-kind-param="action" data-action="tag-filter#select">
+                    {{ action }}
+                </button>
+            </li>
+        {% endfor %}
+        {% for tag in tags %}
+            <li>
+                <button type="button" class="tag-badge" aria-pressed="false" aria-label="Show only {{ tag }} {{ noun }}" data-tag-filter-target="button" data-tag-filter-tag-param="{{ tag }}" data-tag-filter-kind-param="topic" data-action="tag-filter#select">
+                    {{ source('tag_icons/' ~ tag|lower|replace({' ': '-'}) ~ '.svg') }}
+                    {{ tag }}
+                </button>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

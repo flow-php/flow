@@ -1,2 +1,5 @@
 priority: 5
 hidden: false
+title: Write a Parquet file in PHP
+summary: 'Write a columnar, compressed Parquet file with to_parquet() using the schema of the frame, then read it back with from_parquet().'
+tags: [Parquet]

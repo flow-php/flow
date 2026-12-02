@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Print an inferred schema as a tree in PHP
+summary: 'Print the schema instead of the rows with to_output(output: Output::schema); a key that some rows lack becomes a nullable column.'

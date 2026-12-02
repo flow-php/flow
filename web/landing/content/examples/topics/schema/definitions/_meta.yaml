@@ -1,2 +1,4 @@
 priority: 6
 hidden: false
+title: Define a schema with nested columns in PHP
+summary: 'Build a schema from column definitions and nest fields with structure_schema() around type_structure(), then print it with schema_to_ascii().'

@@ -1,2 +1,6 @@
 priority: 3
 hidden: false
+title: Write a JSONL file in PHP
+summary: 'Write JSON Lines with to_json_lines(): one JSON object per row and one row per line, ready to be read back line by line.'
+label: JSONL
+tags: [JSON]

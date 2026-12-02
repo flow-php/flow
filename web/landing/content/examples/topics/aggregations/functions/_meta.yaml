@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: 'Aggregate a column in PHP: sum, average, min, max'
+summary: 'Reduce a column to one value with aggregate(): one variant each for sum, average, min, max, first and last.'

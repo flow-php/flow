@@ -6,6 +6,7 @@ namespace Flow\Website\Service;
 
 use FilesystemIterator;
 use Flow\Website\Service\Examples\ExampleMeta;
+use Flow\Website\Service\Examples\ExampleNotFound;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
@@ -13,6 +14,7 @@ use SplFileInfo;
 
 use function array_diff;
 use function array_keys;
+use function array_map;
 use function array_values;
 use function asort;
 use function count;
@@ -36,6 +38,53 @@ final readonly class Examples
         private string $examplesPath,
     ) {}
 
+    /**
+     * @throws ExampleNotFound
+     *
+     * @return list<array{topic: string, example: string, route: array{name: string, arguments: array<string, string>}, title: string, summary: string, actions: list<string>, tags: list<string>, variants: list<array{option: string, label: ?string, route: array{name: string, arguments: array<string, string>}}>}>
+     */
+    public function cards(): array
+    {
+        $cards = [];
+
+        foreach ($this->topics() as $topic) {
+            $topicMeta = $this->meta($topic);
+
+            foreach ($this->examples($topic) as $example) {
+                $exampleMeta = $this->meta($topic, $example);
+                $variants = array_values(array_map(
+                    fn(string $option): array => [
+                        'option' => $option,
+                        'label' => $this->meta($topic, $example, $option)->label,
+                        'route' => [
+                            'name' => 'example_option',
+                            'arguments' => ['topic' => $topic, 'example' => $example, 'option' => $option],
+                        ],
+                    ],
+                    $this->options($topic, $example),
+                ));
+
+                $cards[] = [
+                    'topic' => $topic,
+                    'example' => $example,
+                    'route' => $variants === []
+                        ? ['name' => 'example', 'arguments' => ['topic' => $topic, 'example' => $example]]
+                        : $variants[0]['route'],
+                    'title' => type_string()->assert($exampleMeta->title),
+                    'summary' => type_string()->assert($exampleMeta->summary),
+                    'actions' => [type_string()->assert($topicMeta->action)],
+                    'tags' => $exampleMeta->tags,
+                    'variants' => $variants,
+                ];
+            }
+        }
+
+        return $cards;
+    }
+
+    /**
+     * @throws ExampleNotFound
+     */
     public function code(string $topic, string $example, ?string $option = null): string
     {
         if ($option !== null) {
@@ -44,11 +93,7 @@ final readonly class Examples
             $options = $this->options($topic, $example);
 
             if (0 === count($options)) {
-                throw new RuntimeException(sprintf(
-                    'Example "%s" in topic "%s" has no valid options.',
-                    $example,
-                    $topic,
-                ));
+                throw ExampleNotFound::example($topic, $example);
             }
             $firstOption = current($options);
             $path = sprintf(
@@ -63,10 +108,9 @@ final readonly class Examples
         }
 
         if (false === file_exists($path)) {
-            throw new RuntimeException(sprintf(
-                'Code example doesn\'t exists, it should be located in path: "%s".',
-                $path,
-            ));
+            throw $option !== null
+                ? ExampleNotFound::option($topic, $example, $option)
+                : ExampleNotFound::example($topic, $example);
         }
 
         return type_string()->assert(file_get_contents($path));
@@ -192,6 +236,8 @@ final readonly class Examples
     }
 
     /**
+     * @throws ExampleNotFound
+     *
      * @return array<string>
      */
     public function examples(string $topic): array
@@ -199,11 +245,7 @@ final readonly class Examples
         $path = sprintf('%s/topics/%s', realpath($this->examplesPath), $topic);
 
         if (false === file_exists($path)) {
-            throw new RuntimeException(sprintf(
-                'Topic "%s" doesn\'t exists, it should be located in path: "%s".',
-                $topic,
-                $path,
-            ));
+            throw ExampleNotFound::topic($topic);
         }
 
         // an example is always a directory; a loose file beside them (a topic-level description.md,
@@ -224,16 +266,13 @@ final readonly class Examples
         $priorities = [];
 
         foreach ($examples as $example) {
-            $meta = $this->readMeta(sprintf('%s/topics/%s/%s', realpath($this->examplesPath), $topic, $example));
-            $priorities[$example] = $meta['priority'];
+            $priorities[$example] = $this->meta($topic, $example)->priority;
         }
 
         asort($priorities);
 
         foreach (array_keys($priorities) as $example) {
-            $meta = $this->readMeta(sprintf('%s/topics/%s/%s', realpath($this->examplesPath), $topic, $example));
-
-            if ($meta['hidden']) {
+            if ($this->meta($topic, $example)->hidden) {
                 unset($priorities[$example]);
             }
         }
@@ -242,7 +281,7 @@ final readonly class Examples
     }
 
     /**
-     * @return array<string, array{name: string, arguments: array<string, bool|int|string>}>
+     * @return array<string, array{name: string, arguments: array<string, bool|int|string>, label: ?string, tags: list<string>}>
      */
     public function examplesNavigation(string $topic): array
     {
@@ -257,17 +296,22 @@ final readonly class Examples
 
             foreach ($examples as $nextExample) {
                 $options = $this->options($nextTopic, $nextExample);
+                $meta = $this->meta($nextTopic, $nextExample);
 
                 if (count($options) > 0) {
                     $firstOption = type_string()->assert(reset($options));
                     $navigation[$nextExample] = [
                         'name' => 'example_option',
                         'arguments' => ['topic' => $nextTopic, 'example' => $nextExample, 'option' => $firstOption],
+                        'label' => $meta->label,
+                        'tags' => $meta->tags,
                     ];
                 } else {
                     $navigation[$nextExample] = [
                         'name' => 'example',
                         'arguments' => ['topic' => $nextTopic, 'example' => $nextExample],
+                        'label' => $meta->label,
+                        'tags' => $meta->tags,
                     ];
                 }
             }
@@ -276,13 +320,9 @@ final readonly class Examples
         return $navigation;
     }
 
-    public function firstExample(string $topic): string
-    {
-        $examples = $this->examples($topic);
-
-        return type_string()->assert(reset($examples));
-    }
-
+    /**
+     * @throws ExampleNotFound
+     */
     public function firstOption(string $topic, string $example): ?string
     {
         $options = $this->options($topic, $example);
@@ -291,8 +331,36 @@ final readonly class Examples
     }
 
     /**
+     * @throws ExampleNotFound
+     */
+    public function meta(string $topic, ?string $example = null, ?string $option = null): ExampleMeta
+    {
+        $path = sprintf('%s/topics/%s', realpath($this->examplesPath), $topic);
+
+        if ($example !== null) {
+            $path .= '/' . $example;
+        }
+
+        if ($option !== null) {
+            $path .= '/' . $option;
+        }
+
+        if (!is_dir($path)) {
+            throw match (true) {
+                $example === null => ExampleNotFound::topic($topic),
+                $option === null => ExampleNotFound::example($topic, $example),
+                default => ExampleNotFound::option($topic, $example, $option),
+            };
+        }
+
+        return ExampleMeta::fromDirectory($path);
+    }
+
+    /**
      * Returns all visible options for a given example, sorted by priority.
      * Returns empty array if example is standalone (2-level structure).
+     *
+     * @throws ExampleNotFound
      *
      * @return array<string>
      */
@@ -301,12 +369,7 @@ final readonly class Examples
         $path = sprintf('%s/topics/%s/%s', realpath($this->examplesPath), $topic, $example);
 
         if (false === file_exists($path)) {
-            throw new RuntimeException(sprintf(
-                'Example "%s" in topic "%s" doesn\'t exist, it should be located in path: "%s".',
-                $example,
-                $topic,
-                $path,
-            ));
+            throw ExampleNotFound::example($topic, $example);
         }
 
         if (file_exists(sprintf('%s/code.php', $path))) {
@@ -336,16 +399,13 @@ final readonly class Examples
         $priorities = [];
 
         foreach ($options as $option) {
-            $meta = $this->readMeta(sprintf('%s/%s', $path, $option));
-            $priorities[$option] = $meta['priority'];
+            $priorities[$option] = $this->meta($topic, $example, $option)->priority;
         }
 
         asort($priorities);
 
         foreach (array_keys($priorities) as $option) {
-            $meta = $this->readMeta(sprintf('%s/%s', $path, $option));
-
-            if ($meta['hidden']) {
+            if ($this->meta($topic, $example, $option)->hidden) {
                 unset($priorities[$option]);
             }
         }
@@ -354,7 +414,7 @@ final readonly class Examples
     }
 
     /**
-     * @return array<string, array{name: string, arguments: array<string, bool|int|string>}>
+     * @return array<string, array{name: string, arguments: array<string, bool|int|string>, label: ?string}>
      */
     public function optionsNavigation(string $topic, string $example): array
     {
@@ -378,6 +438,7 @@ final readonly class Examples
                     $navigation[$nextOption] = [
                         'name' => 'example_option',
                         'arguments' => ['topic' => $nextTopic, 'example' => $example, 'option' => $nextOption],
+                        'label' => $this->meta($nextTopic, $example, $nextOption)->label,
                     ];
                 }
             }
@@ -437,16 +498,13 @@ final readonly class Examples
         $priorities = [];
 
         foreach ($topics as $topic) {
-            $meta = $this->readMeta(sprintf('%s/topics/%s', realpath($this->examplesPath), $topic));
-            $priorities[$topic] = $meta['priority'];
+            $priorities[$topic] = $this->meta($topic)->priority;
         }
 
         asort($priorities);
 
         foreach (array_keys($priorities) as $topic) {
-            $meta = $this->readMeta(sprintf('%s/topics/%s', realpath($this->examplesPath), $topic));
-
-            if ($meta['hidden']) {
+            if ($this->meta($topic)->hidden) {
                 unset($priorities[$topic]);
             }
         }
@@ -455,7 +513,7 @@ final readonly class Examples
     }
 
     /**
-     * @return array<string, array{name: string, arguments: array<string, bool|int|string>}>
+     * @return array<string, array{name: string, arguments: array<string, bool|int|string>, label: ?string, count: int}>
      */
     public function topicsNavigation(): array
     {
@@ -472,11 +530,15 @@ final readonly class Examples
                 $navigation[$topic] = [
                     'name' => 'example_option',
                     'arguments' => ['topic' => $topic, 'example' => $firstExample, 'option' => $firstOption],
+                    'label' => $this->meta($topic)->action,
+                    'count' => count($examples),
                 ];
             } else {
                 $navigation[$topic] = [
                     'name' => 'example',
                     'arguments' => ['topic' => $topic, 'example' => $firstExample],
+                    'label' => $this->meta($topic)->action,
+                    'count' => count($examples),
                 ];
             }
         }
@@ -494,11 +556,7 @@ final readonly class Examples
             $options = $this->options($topic, $example);
 
             if (0 === count($options)) {
-                throw new RuntimeException(sprintf(
-                    'Example "%s" in topic "%s" has no valid options.',
-                    $example,
-                    $topic,
-                ));
+                throw ExampleNotFound::example($topic, $example);
             }
 
             $firstOption = current($options);
@@ -538,17 +596,5 @@ final readonly class Examples
         }
 
         return false;
-    }
-
-    /**
-     * Read _meta.yaml file and return priority and hidden values.
-     *
-     * @return array{priority: int, hidden: bool}
-     */
-    private function readMeta(string $path): array
-    {
-        $meta = ExampleMeta::fromDirectory($path);
-
-        return ['priority' => $meta->priority, 'hidden' => $meta->hidden];
     }
 }

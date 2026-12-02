@@ -7,6 +7,7 @@ tags: [Symfony, OpenTelemetry]
 problem: 'The web profiler stays in dev, and production is blind'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [telemetry/meter]
 ---
 
 # Symfony monitoring with OpenTelemetry: requests, commands and SQL queries

@@ -11,6 +11,7 @@ proof_after: '2.3s'
 featured: true
 published: '2026-11-18'
 updated: '2026-11-18'
+examples: [writing/postgresql/upsert, writing/dbal/upsert, writing/dbal/insert, writing/postgresql/insert, reading/corrupted_records_routing]
 ---
 
 # Import a CSV file into MySQL or PostgreSQL in PHP

@@ -1,2 +1,4 @@
 priority: 1
 hidden: false
+title: Batch rows by a column value in PHP
+summary: 'Cut batches where a column value changes with batchBy(), so rows of one order stay together; constraint_sorted_by() guards the input order.'

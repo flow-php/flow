@@ -1,2 +1,4 @@
 priority: 9
 hidden: false
+title: Filter rows in PHP
+summary: 'Keep the rows that pass a condition with filter(): compare a column, a calculated value or the remainder of a division.'

@@ -1,2 +1,5 @@
 priority: 3
 hidden: false
+title: Read partitioned files in PHP
+summary: 'Read a partitioned directory with a glob path and get the partition columns back, also after append and overwrite.'
+tags: [CSV]

@@ -1,2 +1,4 @@
 priority: 4
 hidden: false
+title: Find the largest value of a column in PHP
+summary: 'Get the highest value of a column with max() inside aggregate(), whatever order the rows arrive in.'

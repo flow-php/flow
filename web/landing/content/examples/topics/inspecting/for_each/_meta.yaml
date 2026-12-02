@@ -1,2 +1,4 @@
 priority: 3
 hidden: false
+title: Run a callback on every batch of rows in PHP
+summary: 'Run the pipeline with forEach() and get every batch in a callback; read a batch by column with column(''name'')->values().'

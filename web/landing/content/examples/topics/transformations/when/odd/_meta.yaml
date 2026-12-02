@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Mark odd and even numbers in PHP
+summary: 'Label each number of a sequence as odd or even with when() and isOdd(), using the named then and else arguments.'

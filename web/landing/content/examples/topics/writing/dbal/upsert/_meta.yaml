@@ -2,3 +2,5 @@ priority: 2
 hidden: false
 run:
   skip: "uses pdo_sqlite, which the playground PHP build does not include"
+title: Upsert rows with Doctrine DBAL in PHP
+summary: 'Turn the insert into an upsert with sqlite_insert_options(), so writing the same ten orders twice updates them instead of failing.'

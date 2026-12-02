@@ -2,3 +2,5 @@ priority: 3
 hidden: false
 run:
   skip: "needs a PostgreSQL server"
+title: Write to PostgreSQL in a transaction in PHP
+summary: 'Group writes to two tables with to_pgsql_transaction(), so each batch commits together and rolls back if any write fails.'

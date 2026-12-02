@@ -1,2 +1,5 @@
 priority: 1
 hidden: false
+title: Fixture topic 1 example 1
+summary: 'The fixture example 1 of topic 1, used to test the order of the cards on the examples hub.'
+tags: [CSV]

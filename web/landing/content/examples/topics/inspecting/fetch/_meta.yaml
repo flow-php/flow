@@ -1,2 +1,4 @@
 priority: 2
 hidden: false
+title: Fetch rows of a DataFrame into a PHP array
+summary: 'Bring a few rows back into PHP with fetch(), read one value from a column and turn the rows into arrays with toArray().'

@@ -10,6 +10,7 @@ proof_before: '2'
 proof_after: '1'
 published: '2026-12-01'
 updated: '2026-12-01'
+examples: [telemetry/propagator, telemetry/tracer]
 ---
 
 # Distributed tracing in PHP: pass traceparent from one service to the next

@@ -1,142 +1,164 @@
 {% extends 'base.html.twig' %}
 
 {%- block title -%}
-    Flow PHP - {{ currentTopic|humanize }} - {{ currentExample|humanize }} - Example
+    {{ pageMeta.title }} | Flow PHP
 {%- endblock -%}
 
 {%- block description -%}
-    Code example showing {{ currentExample|humanize|lower }} {{ currentTopic|humanize|lower }}.
+    {{ pageMeta.summary }}
 {%- endblock -%}
 
 {%- block hero -%}{%- endblock -%}
 
 {% block main %}
     <div class="pt-10 pb-5 px-4 sm:px-6 lg:px-8 mx-auto max-w-screen-2xl">
-        <span class="eyebrow">
-            <span class="h-1.5 w-1.5 rounded-full bg-orange-100"></span>
-            Examples
-        </span>
-        <h1 class="mt-3 section-title mb-5">{{ currentTopic|humanize }}</h1>
+        <nav aria-label="Breadcrumb" class="eyebrow">
+            <a href="{{ path('examples') }}">Examples</a> / <a href="{{ path('examples') }}#{{ topicMeta.action|url_encode }}">{{ topicMeta.action }}</a>
+        </nav>
+        <h1 class="mt-3 section-title">{{ pageMeta.title }}</h1>
+        <p class="mt-3 muted text-lg leading-relaxed">{{ pageMeta.summary }}</p>
 
-        {% include 'partials/topic_nav.html.twig' with {topicsNavigation: topicsNavigation, currentTopic: currentTopic} %}
-
-        <div class="-mt-20 pt-20">
-            <nav aria-label="Example" class="mt-3 rounded-xl border border-slate-200 bg-white p-1.5 dark:border-white/10 dark:bg-white/[0.03]">
-                <ul class="flex whitespace-nowrap overflow-x-auto gap-1 scrollbar-hide">
-                    {% for example, route in examplesNavigation %}
-                        {% set isActive = (currentExample == example) or (currentExample is null and loop.first) %}
-                        <li>
-                            <a href="{{ path(route.name, route.arguments) }}#example"
-                               class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium no-underline transition-colors
-                                      {{ isActive ? 'bg-orange-100 text-white hover:bg-orange-200' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/[0.06]' }}"
-                               {% if isActive %}aria-current="page"{% endif %}>
-                                <img src="{{ asset('images/icons/flow.svg') }}" alt="" width="14" height="14" class="opacity-80 {{ isActive ? '' : 'dark:invert-0 invert' }}">
-                                {{ example|humanize }}
-                            </a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </nav>
-
+        <div class="mt-6 grid gap-3 sm:grid-cols-3 lg:max-w-6xl" data-ph-capture-attribute-link-location="example_menu" data-controller="menu-close" data-action="click@window->menu-close#closeOutside keydown.esc@window->menu-close#closeAll">
+            {% include 'partials/example_nav/_menu.html.twig' with {label: 'I want to', selected: topicsNavigation[currentTopic].label ?? currentTopic|humanize, items: topicsNavigation, current: currentTopic} only %}
+            {% include 'partials/example_nav/_menu.html.twig' with {label: 'Example', selected: examplesNavigation[currentExample].label ?? currentExample|humanize, items: examplesNavigation, current: currentExample, modifier: 'tag-filter-menu-topic'} only %}
             {% if optionsNavigation|length > 0 %}
-            <nav aria-label="Option" class="mt-3 relative"
-                 data-controller="horizontal-scroll">
-                <div class="rounded-xl border border-slate-200 bg-white p-1.5 dark:border-white/10 dark:bg-white/[0.03]">
-                    <ul class="flex whitespace-nowrap overflow-auto gap-1 scroll-smooth"
-                        data-horizontal-scroll-target="container">
-                        {% for option, route in optionsNavigation %}
-                            {% set isActive = (currentOption == option) or (currentOption is null and loop.first) %}
-                            <li>
-                                <a href="{{ path(route.name, route.arguments) }}#example"
-                                   class="inline-block text-sm px-3 py-1.5 rounded-lg no-underline transition-colors
-                                          {{ isActive ? 'bg-orange-100 text-white font-medium hover:bg-orange-200' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/[0.06]' }}"
-                                   {% if isActive %}aria-current="page"{% endif %}>
-                                    {{ option|humanize }}
-                                </a>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-
-                <button type="button"
-                        class="absolute left-1 top-1/2 -translate-y-1/2 z-10 h-8 w-8 inline-flex items-center justify-center bg-white hover:bg-slate-50 border border-slate-300 rounded-full transition-opacity duration-200 opacity-0 pointer-events-none dark:bg-black/80 dark:hover:bg-black dark:border-white/10"
-                        aria-label="Scroll left"
-                        data-horizontal-scroll-target="leftArrow"
-                        data-action="click->horizontal-scroll#scrollLeft">
-                    <img src="{{ asset('images/icons/arrow-left.svg') }}" alt="" width="14" height="14" class="dark:invert-0 invert">
-                </button>
-                <button type="button"
-                        class="absolute right-1 top-1/2 -translate-y-1/2 z-10 h-8 w-8 inline-flex items-center justify-center bg-white hover:bg-slate-50 border border-slate-300 rounded-full transition-opacity duration-200 opacity-0 pointer-events-none dark:bg-black/80 dark:hover:bg-black dark:border-white/10"
-                        aria-label="Scroll right"
-                        data-horizontal-scroll-target="rightArrow"
-                        data-action="click->horizontal-scroll#scrollRight">
-                    <img src="{{ asset('images/icons/arrow-right.svg') }}" alt="" width="14" height="14" class="dark:invert-0 invert">
-                </button>
-            </nav>
+                {% set currentVariant = currentOption ?? optionsNavigation|keys|first %}
+                {% include 'partials/example_nav/_menu.html.twig' with {label: 'Variant', selected: optionsNavigation[currentVariant].label ?? currentVariant|humanize, items: optionsNavigation, current: currentVariant, modifier: 'tag-filter-menu-topic'} only %}
             {% endif %}
+        </div>
 
-            <div id="example" class="-mt-36 pt-36">
-                {% if description %}
-                    <h2 class="text-xl font-semibold mt-8 mb-3">Description</h2>
-                    <article id="example-description"
-                             class="card overflow-auto"
-                            {{ stimulus_controller('all_links_external') }}
-                    >
-                        {{ description|markdown_to_html }}
-                    </article>
-                {% endif %}
-
-                {% if documentation %}
-                    <h2 class="text-xl font-semibold mt-8 mb-3">Documentation</h2>
-                    <article class="card overflow-auto">
-                        {{ documentation|markdown_to_html }}
-                    </article>
-                {% endif %}
-
+        <div id="example" class="mt-8 grid scroll-mt-36 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div class="contents lg:block lg:min-w-0 lg:space-y-6">
                 {% apply spaceless %}
-                <h2 class="text-xl font-semibold mt-8 mb-3" id="documentation">Code</h2>
-                <div id="code" class="relative">
-                    <div class="absolute top-3 right-3 flex gap-2 z-10">
-                        <a href="{{ path(playgroundUrl.name, playgroundUrl.arguments) }}"
-                           data-ph-capture-attribute-cta="example_playground"
-                           class="inline-flex items-center justify-center h-9 w-9 rounded-md bg-orange-100 hover:bg-orange-200 text-white no-underline"
-                           title="Try in Playground"
-                           aria-label="Try in Playground">
-                            <img src="{{ asset('images/icons/play.svg') }}" alt="" width="18" height="18">
-                        </a>
-                        <button class="inline-flex items-center justify-center h-9 w-9 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 [&.copied]:before:content-['Copied!'] before:absolute before:-translate-x-20 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] dark:border-white/10 dark:text-white"
+                <div id="code" class="card order-2 min-w-0 overflow-hidden !p-0">
+                    <div class="flex items-center justify-between border-b border-slate-200 px-4 py-2 dark:border-white/10">
+                        <span class="muted font-mono text-sm" data-code-file>code.php</span>
+                        <button class="relative inline-flex items-center justify-center h-9 w-9 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 [&.copied]:before:content-['Copied!'] before:absolute before:-translate-x-20 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] dark:border-white/10 dark:text-white"
                                 data-clipboard-target="#code-php"
                                 aria-label="Copy code"
                                 {{ stimulus_controller('clipboard', { kind: 'example' }) }}>
                             <img src="{{ asset('images/icons/copy.svg') }}" alt="" width="18" height="18" class="dark:invert-0 invert">
                         </button>
                     </div>
-                    <pre id="code-php" class="card !p-4 overflow-auto language-php" data-controller="syntax-highlight">
+                    <pre id="code-php" class="!m-0 !rounded-none !border-0 !bg-transparent !p-4 overflow-auto language-php" data-controller="syntax-highlight">
                         <code>
                             {{- code | escape('html') -}}
                         </code>
                     </pre>
                 </div>
                 {% endapply %}
+            <nav aria-label="More examples" class="order-4 grid gap-3 sm:grid-cols-2" data-ph-capture-attribute-link-location="example_pager">
+                {% set names = examplesNavigation|keys %}
+                {% for name in names %}
+                    {% if name == currentExample %}
+                        {% if not loop.first %}
+                            {% set previous = examplesNavigation[names[loop.index0 - 1]] %}
+                            <a rel="prev" href="{{ path(previous.name, previous.arguments) }}" class="example-pager group">
+                                <span class="example-pager-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></span>
+                                <span class="min-w-0">
+                                    <span class="example-pager-label">Previous in {{ topicsNavigation[currentTopic].label ?? currentTopic|humanize }}</span>
+                                    <span class="example-pager-name">{{ previous.label ?? names[loop.index0 - 1]|humanize }}</span>
+                                </span>
+                            </a>
+                        {% endif %}
+                        {% if not loop.last %}
+                            {% set next = examplesNavigation[names[loop.index]] %}
+                            <a rel="next" href="{{ path(next.name, next.arguments) }}" class="example-pager group justify-end text-right sm:col-start-2">
+                                <span class="min-w-0">
+                                    <span class="example-pager-label">Next in {{ topicsNavigation[currentTopic].label ?? currentTopic|humanize }}</span>
+                                    <span class="example-pager-name">{{ next.label ?? names[loop.index]|humanize }}</span>
+                                </span>
+                                <span class="example-pager-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            </nav>
             </div>
 
-            <div class="mt-5">
-                <script src="https://giscus.app/client.js"
-                        data-repo="flow-php/flow-php.com"
-                        data-repo-id="R_kgDOHja2Yg"
-                        data-category="Examples"
-                        data-category-id="DIC_kwDOHja2Ys4CieC7"
-                        data-mapping="url"
-                        data-strict="0"
-                        data-reactions-enabled="0"
-                        data-emit-metadata="0"
-                        data-input-position="bottom"
-                        data-theme="preferred_color_scheme"
-                        data-lang="en"
-                        crossorigin="anonymous"
-                        async>
-                </script>
-            </div>
+            <aside class="contents lg:sticky lg:top-24 lg:block lg:space-y-6">
+                <section class="card order-1">
+                    {% if description %}
+                        <h2 class="eyebrow mb-3">About</h2>
+                        <article id="example-description" class="mb-5 overflow-auto" {{ stimulus_controller('all_links_external') }}>
+                            {{ description|markdown_to_html }}
+                        </article>
+                    {% endif %}
+                    <a href="{{ path(playgroundUrl.name, playgroundUrl.arguments) }}"
+                       data-ph-capture-attribute-cta="example_playground"
+                       class="btn btn-primary w-full no-underline">
+                        <img src="{{ asset('images/icons/play.svg') }}" alt="" width="18" height="18">
+                        Run in Playground
+                    </a>
+                </section>
+
+                {% if documentation %}
+                    <section class="card order-3" data-ph-capture-attribute-link-location="example_docs">
+                        <h2 class="eyebrow mb-3">Related docs</h2>
+                        <div class="example-docs">
+                            {{ documentation|markdown_to_html }}
+                        </div>
+                    </section>
+                {% endif %}
+
+                {% if guides is not empty %}
+                    <section class="card-accent order-3" data-ph-capture-attribute-link-location="example_guides">
+                        <h2 class="eyebrow">Guides</h2>
+                        <p class="mt-2 text-sm muted">{{ guides|length == 1 ? 'A full walkthrough that uses' : 'Full walkthroughs that use' }} this example.</p>
+                        <ul class="mt-2 list-none divide-y divide-slate-200 p-0 dark:divide-white/10">
+                            {% for guide in guides %}
+                                <li>
+                                    <a class="example-guide group" href="{{ path('guides_guide', {slug: guide.path}) }}">
+                                        <span class="min-w-0 flex-1">
+                                            {% if guide.card.problem %}
+                                                <span class="example-guide-problem">{{ guide.card.problem }}</span>
+                                            {% endif %}
+                                            <span class="example-guide-title">{{ guide.title }}</span>
+                                            {% if guide.card.proof_after %}
+                                                <span class="example-guide-proof">
+                                                    {% if guide.card.proof_before %}
+                                                        <span class="text-slate-400 line-through dark:text-white/40">{{ guide.card.proof_before }}</span>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-white/40" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                                                    {% endif %}
+                                                    <span class="font-semibold text-orange-300 dark:text-orange-100">{{ guide.card.proof_after }}</span>
+                                                </span>
+                                            {% endif %}
+                                        </span>
+                                        <span class="example-pager-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            </aside>
+        </div>
+
+        <div class="mt-5">
+            <script src="https://giscus.app/client.js"
+                    data-repo="flow-php/flow-php.com"
+                    data-repo-id="R_kgDOHja2Yg"
+                    data-category="Examples"
+                    data-category-id="DIC_kwDOHja2Ys4CieC7"
+                    data-mapping="url"
+                    data-strict="0"
+                    data-reactions-enabled="0"
+                    data-emit-metadata="0"
+                    data-input-position="bottom"
+                    data-theme="preferred_color_scheme"
+                    data-lang="en"
+                    crossorigin="anonymous"
+                    async>
+            </script>
         </div>
     </div>
+
+    <script type="application/ld+json">{{ {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            {'@type': 'ListItem', position: 1, name: 'Examples', item: url('examples')},
+            {'@type': 'ListItem', position: 2, name: pageMeta.title, item: url(app.request.attributes.get('_route'), app.request.attributes.get('_route_params'))},
+        ],
+    }|json_encode(constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
 {% endblock %}
