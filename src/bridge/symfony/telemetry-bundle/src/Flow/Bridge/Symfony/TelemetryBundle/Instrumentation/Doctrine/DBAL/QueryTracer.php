@@ -6,6 +6,7 @@ namespace Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Doctrine\DBAL;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Driver\Exception as DriverException;
+use Doctrine\DBAL\Driver\Result;
 use Flow\Telemetry\Meter\Instrument\Histogram;
 use Flow\Telemetry\PackageVersion;
 use Flow\Telemetry\SemConvAttributes;
@@ -28,8 +29,6 @@ use function mb_substr;
 final class QueryTracer
 {
     private ?Histogram $operationDuration = null;
-
-    private ?Histogram $returnedRows = null;
 
     private readonly SqlAttributesExtractor $extractor;
 
@@ -57,12 +56,6 @@ final class QueryTracer
                 's',
                 'Duration of database client operations',
                 [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0, 10.0],
-            );
-            $this->returnedRows = $meter->createHistogram(
-                SemConvMetrics::DB_CLIENT_RESPONSE_RETURNED_ROWS,
-                '{row}',
-                'Number of rows returned by database operations',
-                [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0],
             );
         }
     }
@@ -136,21 +129,15 @@ final class QueryTracer
         $span->setStatus(SpanStatus::error($exception->getMessage()));
     }
 
-    public function recordQueryMetrics(int|float|false $startTime, ?int $rowCount, SqlAttributes $attributes): void
+    public function affectedRows(Result $result): ?int
     {
-        $metricAttributes = $this->metricAttributes($attributes);
-        $duration = $this->elapsed($startTime);
-        $operationDuration = $this->operationDuration;
+        // DBAL defines rowCount() only for a statement that returns no result set.
+        return $result->columnCount() > 0 ? null : (int) $result->rowCount();
+    }
 
-        if ($operationDuration !== null && $duration !== null) {
-            $operationDuration->record($duration, $metricAttributes);
-        }
-
-        $returnedRows = $this->returnedRows;
-
-        if ($rowCount !== null && $returnedRows !== null) {
-            $returnedRows->record($rowCount, $metricAttributes);
-        }
+    public function recordQueryMetrics(int|float|false $startTime, SqlAttributes $attributes): void
+    {
+        $this->recordDuration($startTime, $this->metricAttributes($attributes));
     }
 
     /**

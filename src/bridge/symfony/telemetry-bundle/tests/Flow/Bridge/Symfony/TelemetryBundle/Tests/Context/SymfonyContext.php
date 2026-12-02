@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Bridge\Symfony\TelemetryBundle\Tests\Context;
 
+use Composer\Autoload\ClassLoader;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\TestKernel;
 use Flow\Telemetry\Telemetry;
 use LogicException;
@@ -14,8 +15,8 @@ use Symfony\Component\Filesystem\Filesystem;
 use function dirname;
 use function Flow\Types\DSL\type_instance_of;
 use function is_callable;
+use function spl_autoload_register;
 use function str_starts_with;
-use function sys_get_temp_dir;
 
 final class SymfonyContext
 {
@@ -129,6 +130,19 @@ final class SymfonyContext
         }
     }
 
+    public function withoutOtlpBridge(): void
+    {
+        foreach (ClassLoader::getRegisteredLoaders() as $loader) {
+            $loader->unregister();
+
+            spl_autoload_register(static function (string $class) use ($loader): void {
+                if (!str_starts_with($class, 'Flow\\Bridge\\Telemetry\\OTLP\\')) {
+                    $loader->loadClass($class);
+                }
+            });
+        }
+    }
+
     public function shutdown(): void
     {
         if ($this->kernel === null) {
@@ -136,7 +150,6 @@ final class SymfonyContext
         }
 
         $runDir = dirname($this->kernel->getCacheDir());
-        $environment = $this->kernel->getEnvironment();
 
         $this->kernel->shutdown();
         $this->kernel = null;
@@ -145,12 +158,6 @@ final class SymfonyContext
 
         if ($filesystem->exists($runDir)) {
             $filesystem->remove($runDir);
-        }
-
-        $defaultResourceCache = sys_get_temp_dir() . '/flow_telemetry_resource_' . $environment . '.cache';
-
-        if ($filesystem->exists($defaultResourceCache)) {
-            $filesystem->remove($defaultResourceCache);
         }
     }
 }

@@ -2,6 +2,8 @@
 seo_title: 'Consume a paginated REST API in PHP and keep the raw responses'
 seo_description: 'Import data from a paginated REST API into a database in PHP without a pagination loop, and store every raw response, so we always know what the API sent.'
 group: Importing data
+actions: [Import]
+tags: [REST API, Database]
 problem: 'Nobody knows what the API sent'
 published: '2026-11-18'
 updated: '2026-11-18'
@@ -55,38 +57,20 @@ php -S 127.0.0.1:8080 api.php
 
 The `orders` table is the same as in [Import a CSV file into MySQL or PostgreSQL](/guides/import-csv-file-into-mysql-or-postgresql-in-php#the-table).
 
-## Call a REST API in PHP with Guzzle
+## Call a paginated REST API in PHP in a loop
 
 The first thing that comes to mind is a loop: ask for a page, decode it, insert the orders, ask for the next one.
-
-```bash
-composer require guzzlehttp/guzzle
-```
+With a PSR-18 client in `$client`, a PSR-17 factory in `$requests` and a prepared `INSERT` in `$insert`, it's a dozen lines:
 
 ```php ignore
-<?php
-
-declare(strict_types=1);
-
-use GuzzleHttp\Client;
-
-require __DIR__ . '/vendor/autoload.php';
-
-$api = new Client([
-    'base_uri' => 'http://127.0.0.1:8080',
-    'headers' => ['Authorization' => 'Bearer secret-token'],
-]);
-
-$database = new PDO('mysql:host=127.0.0.1;dbname=shop', 'shop', 'secret');
-$insert = $database->prepare(
-    'INSERT INTO orders (id, email, country, amount, created_at) VALUES (?, ?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE email = VALUES(email), country = VALUES(country), amount = VALUES(amount), created_at = VALUES(created_at)'
-);
-
 $page = 1;
 
 do {
-    $response = $api->get('/orders', ['query' => ['page' => $page]]);
+    $response = $client->sendRequest(
+        $requests
+            ->createRequest('GET', 'http://127.0.0.1:8080/orders?page=' . $page)
+            ->withHeader('Authorization', 'Bearer secret-token'),
+    );
     $orders = json_decode((string) $response->getBody(), true)['data'];
 
     foreach ($orders as $order) {
@@ -97,7 +81,7 @@ do {
 } while ($orders !== []);
 ```
 
-It works, all 250 orders are in the table.
+The orders are in the table, and everything the API sent is gone.
 
 ## Three weeks later an amount is wrong
 
@@ -107,7 +91,7 @@ Was it the API, or our code?
 We can't tell. The response went through `json_decode` and five array keys into an `INSERT`, and after that it was gone.
 The API shows today's version of the order, not the one it sent us three weeks ago.
 
-With an SDK in place of Guzzle it's the same, only with objects between the response and the table.
+With an SDK in place of the HTTP client it's the same, only with objects between the response and the table.
 
 So the import needs to keep what the API said. That means more code in the loop: a file to write to, the status code, the failed requests.
 And the loop itself has to change for every API, because every API paginates in its own way.
@@ -217,7 +201,7 @@ A `write` in the middle doesn't end anything. The same rows go on to the next st
 
 The second `write` is a branch. [`to_branch`](/documentation/dsl/core/to-branch) takes a condition, and only the responses that match it go to its file.
 
-With a wrong token the API answers 401. Guzzle throws an exception. Flow stops asking, and the response is in `failed-2026-11-18.jsonl`:
+With a wrong token the API answers 401. Flow stops asking, and the response is in `failed-2026-11-18.jsonl`:
 
 ```text
 {"request_uri":"http:\/\/127.0.0.1:8080\/orders?page=1","response_status_code":401,"response_body":"{\"error\":\"invalid token\"}"}
@@ -259,3 +243,8 @@ http_pagination_cursor('meta.next_cursor', http_request_option_query('cursor'))
 ```php ignore tab="Link header"
 http_pagination_link_header('next')
 ```
+
+## Where to go from here
+
+When the API gives one big file and not pages, read [read a large JSON file in PHP](/guides/read-large-json-file-in-php).
+To follow one request through the API and our own code, see [distributed tracing in PHP](/guides/distributed-tracing-in-php).

@@ -9,6 +9,12 @@ instruments console commands, and sends data to OpenTelemetry-compatible backend
 
 [PACKAGE_NAV]
 
+Guides that show the bundle at work, step by step:
+
+- [Symfony monitoring with OpenTelemetry: requests, commands and SQL queries](/guides/symfony-monitoring-with-opentelemetry/)
+- [Find slow Doctrine queries in Symfony in production](/guides/find-slow-doctrine-queries-in-symfony/)
+- [OpenTelemetry Collector for PHP: keep the PHP process light](/guides/opentelemetry-collector-for-php/)
+
 [TOC]
 
 ## Installation
@@ -26,8 +32,8 @@ Bridge](/documentation/components/bridges/telemetry-otlp-bridge.md).
 The bundle connects the Flow PHP Telemetry library to Symfony applications. It gives you:
 
 - Automatic resource detection: detects the service name, version, environment, OS, host, and process information
-- 8 auto-instrumentation options: HTTP kernel, console, messenger, Twig, HTTP client, PSR-18 client, Doctrine DBAL, and
-  cache
+- 9 auto-instrumentation options: HTTP kernel, security, console, messenger, Twig, HTTP client, PSR-18 client, Doctrine
+  DBAL, and cache
 - Context propagation: W3C TraceContext and Baggage support for distributed tracing
 - Configurable exporters: console, memory, void, or OTLP with multiple transport options
 - Full Symfony configuration: you configure everything through the Symfony configuration system
@@ -74,8 +80,7 @@ flow_telemetry:
       enabled: true  # Enable resource detectors (default: true)
       static:
         cache:
-          enabled: true  # Cache static attributes (default: true)
-          path: null     # Cache file path (default: sys_get_temp_dir()/flow_telemetry_resource_<env>.cache)
+          enabled: true  # Cache the os, host and git attributes (default: true)
         os:
           enabled: true  # Detect os.type, os.name, os.version, os.description
         host:
@@ -86,6 +91,10 @@ flow_telemetry:
           enabled: true  # Detect deployment.environment.name from kernel environment
         environment:
           enabled: true  # Read OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES
+        git:
+          enabled: false           # Detect vcs.ref.head.* and vcs.repository.url.full with the git binary (default: false)
+          binary: git              # Path to the git binary (default: resolved from $PATH)
+          working_directory: null  # Directory to run git in (default: %kernel.project_dir%)
       dynamic:
         process:
           enabled: true  # Detect process.pid, process.runtime.*, process.executable.*
@@ -103,19 +112,22 @@ Detector types:
 | `host`        | `HostDetector`              | static   | `host.name`, `host.arch`, `host.id`                               |
 | `service`     | `ComposerDetector`          | static   | `service.name`, `service.version` (from composer.json)            |
 | `deployment`  | `SymfonyDeploymentDetector` | static   | `deployment.environment.name` (from kernel environment)           |
-| `environment` | `EnvironmentDetector`       | static   | Reads `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` env vars |
+| `git`         | `GitDetector`               | static   | `vcs.ref.head.*`, `vcs.repository.url.full` (off by default)      |
+| `environment` | `EnvironmentDetector`       | dynamic  | Reads `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` env vars |
 | `process`     | `ProcessDetector`           | dynamic  | `process.pid`, `process.runtime.*`, `process.executable.*`        |
 
-Static detectors are cached by default. Dynamic detectors run on every request and every command.
+Only the two detections that cost something are cached:
 
-The cache file is outside the Symfony cache lifecycle on purpose. A Symfony cache build (with `cache:warmup`) at image
-build time otherwise freezes runtime attributes, such as `host.name` or `process.pid`, from the build container. The
-default location, `sys_get_temp_dir()`, keeps one cache for each runtime and prevents this problem. The default filename
-contains the kernel environment (`flow_telemetry_resource_<env>.cache`). Thus, a change of `APP_ENV`, for example from
-dev to prod, does not serve an old `deployment.environment.name`. To clear the cached values, delete the cache file or
-restart the process. `cache:clear` does not touch the file.
+| Attributes       | Cache file                                                | Lifetime                                    |
+|------------------|-----------------------------------------------------------|---------------------------------------------|
+| `os.*`, `host.*` | `sys_get_temp_dir()/flow_telemetry_resource_host.cache`   | the host. All applications share the file   |
+| `vcs.*` (git)    | `%kernel.cache_dir%/flow_telemetry_resource_git.cache`    | the release. `cache:clear` removes the file |
 
-Custom attributes override auto-detected values.
+Every other attribute is read in every process. A new `service.version`, a change of `resource.custom` or of an
+`OTEL_*` variable applies at once. The host file is outside the Symfony cache on purpose: a cache build at image build
+time (`cache:warmup`) does not freeze `host.name` from the build container.
+
+Custom attributes override detected values and the `OTEL_*` variables.
 
 ### Clock Configuration
 
@@ -1193,9 +1205,9 @@ flow_telemetry:
       trace_controller_arguments: false       # controller.get_arguments aggregate span (default OFF)
       trace_controller_argument_resolvers: false  # per-resolver controller.argument_value_resolver spans (default OFF)
       exclude_paths:
-        - path: '/_profiler'
-        - path: '/_wdt'
-        - path: '/health'
+        - path: '#^/_profiler#'           # Regex: /_profiler and everything below it
+        - path: '#^/_wdt#'
+        - path: '/health'                 # Exact path
           method: GET
         - path: '/^\/api\/internal\/.*/'  # Regex pattern
 ```
@@ -1418,7 +1430,7 @@ flow_telemetry:
       trace_blocks: false     # Trace block rendering
       trace_macros: false     # Trace macro execution
       exclude_templates:
-        - '@WebProfiler'
+        - '/^@WebProfiler\//'
         - '/^@Debug\/.*/'
 ```
 
@@ -1491,7 +1503,7 @@ flow_telemetry:
     dbal:
       enabled: true
       max_sql_length: 1000          # Max db.query.text length (0 = no limit)
-      collect_metrics: true         # Emit db.client.operation.duration + db.client.response.returned_rows
+      collect_metrics: true         # Emit the db.client.operation.duration histogram
       include_parameters: false     # Include bound statement parameters (security consideration)
       max_parameters: 10            # Max parameters to include when include_parameters is enabled
       max_parameter_length: 100     # Max length per included parameter value
@@ -1502,6 +1514,9 @@ flow_telemetry:
       exclude_tables: # Queries referencing these tables are not traced
         - 'cache_items'      
 ```
+
+A statement that changes rows (`INSERT`, `UPDATE`, `DELETE`) gets the attribute `flow.db.response.affected_rows`. A
+statement that returns a result set gets no row count: the rows are fetched after the span ends.
 
 #### Cache
 
@@ -1558,10 +1573,10 @@ example `cache_items`.
 
 The cache instrumentation also emits hit and miss counters. To export them, configure a `meter_provider`:
 
-| Metric              | Instrument | Unit         | Emitted             |
-|---------------------|------------|--------------|---------------------|
-| `flow.cache.hits`   | Counter    | `operations` | once per cache hit  |
-| `flow.cache.misses` | Counter    | `operations` | once per cache miss |
+| Metric              | Instrument | Unit          | Emitted             |
+|---------------------|------------|---------------|---------------------|
+| `flow.cache.hits`   | Counter    | `{operation}` | once per cache hit  |
+| `flow.cache.misses` | Counter    | `{operation}` | once per cache miss |
 
 ### Web Profiler
 
@@ -1659,7 +1674,8 @@ Behavior:
   a clear error.
 - When `framework_logger` is `null` and Symfony's `logger` service is the default
   `Symfony\Component\HttpKernel\Log\Logger`, the bundle automatically aliases `logger` to
-  `flow.telemetry.default.logger.psr3`.
+  `flow.telemetry.default.logger.psr3`. For this, `logger_provider` must have a processor other than `void`, or
+  `console_output` must be on. With the default `void` processor the Symfony logger stays, so no log record is lost.
 - When `framework_logger` is `null` and another bundle provides `logger` (for example, Monolog or a custom alias), the
   bundle does not change `logger`.
 
@@ -1873,11 +1889,16 @@ final class OrderService
     {
         $tracer = $this->telemetry->tracer('order-service');
 
-        $tracer->trace('process_order', function () use ($orderId) {
+        $span = $tracer->span('process_order');
+        $span->setAttribute('order.id', $orderId);
+        $scope = $tracer->activate($span);
+
+        try {
             // Your order processing logic
-        }, [
-            'order.id' => $orderId,
-        ]);
+        } finally {
+            $scope->detach();
+            $tracer->complete($span);
+        }
     }
 }
 ```
@@ -2007,15 +2028,15 @@ final class CheckoutController extends AbstractController
 $meter = $this->telemetry->meter('business-metrics');
 
 // Counter
-$meter->counter('orders_processed')
+$meter->createCounter('orders_processed')
     ->add(1, ['status' => 'completed']);
 
 // Histogram
-$meter->histogram('order_value')
+$meter->createHistogram('order_value')
     ->record(99.99, ['currency' => 'USD']);
 
 // Gauge
-$meter->gauge('active_users')
+$meter->createGauge('active_users')
     ->record(42);
 ```
 
@@ -2119,8 +2140,8 @@ flow_telemetry:
     http_kernel:
       enabled: true
       exclude_paths:
-        - path: '/_profiler'
-        - path: '/_wdt'
+        - path: '#^/_profiler#'
+        - path: '#^/_wdt#'
         - path: '/health'
           method: GET
     console:

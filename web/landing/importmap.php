@@ -159,4 +159,7 @@ return [
     '@polar-sh/checkout/embed' => [
         'version' => '0.3.0',
     ],
+    'prismjs/components/prism-sql.min.js' => [
+        'version' => '1.30.0',
+    ],
 ];

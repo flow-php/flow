@@ -12,6 +12,7 @@ use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Messenger\AsyncCurlTrans
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Messenger\MessengerFlushSubscriber;
 use Flow\Bridge\Symfony\TelemetryBundle\Propagation\TraceContextProvider;
 use Flow\Bridge\Symfony\TelemetryBundle\Routing\TraceContextUrlGenerator;
+use Flow\Bridge\Symfony\TelemetryBundle\Tests\Context\RuntimeEnvironment;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\CompiledIdCollectorPass;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\Telemetry\SpySpanProcessor;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\TestKernel;
@@ -19,6 +20,7 @@ use Flow\Bridge\Telemetry\OTLP\Exporter\OTLPExporter;
 use Flow\Bridge\Telemetry\OTLP\Transport\AsyncCurlTransport;
 use Flow\Bridge\Telemetry\OTLP\Transport\AsyncCurlTransportOptions;
 use Flow\Bridge\Telemetry\OTLP\Transport\CurlTransport;
+use Flow\Bridge\Telemetry\OTLP\Transport\CurlTransportOptions;
 use Flow\Bridge\Telemetry\OTLP\Transport\GrpcTransport;
 use Flow\Bridge\Telemetry\OTLP\Transport\StreamTransport;
 use Flow\Telemetry\ErrorHandler\CompositeErrorHandler;
@@ -57,6 +59,7 @@ use Flow\Telemetry\Tracer\Sampler\ParentBasedSampler;
 use Flow\Telemetry\Tracer\Sampler\TraceIdRatioBasedSampler;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -68,7 +71,9 @@ use Symfony\Component\HttpKernel\Log\Logger as SymfonyDefaultLogger;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface as MessengerMiddlewareInterface;
 
 use function bin2hex;
+use function class_exists;
 use function extension_loaded;
+use function Flow\Types\DSL\type_instance_of;
 use function interface_exists;
 use function is_file;
 use function random_bytes;
@@ -89,7 +94,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         parent::tearDown();
     }
 
-    public function test_auto_alias_when_logger_service_is_symfony_default(): void
+    public function test_symfony_default_logger_stays_when_no_log_processor_is_configured(): void
     {
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -104,80 +109,198 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
             },
         ]);
 
+        static::assertInstanceOf(SymfonyDefaultLogger::class, $this->getContainer()->get('logger'));
+    }
+
+    #[TestWith([['processor' => ['type' => 'void']], false])]
+    #[TestWith([['processor' => ['type' => 'void'], 'console_output' => ['enabled' => true]], true])]
+    #[TestWith([['processor' => ['type' => 'memory', 'exporter' => 'memory']], true])]
+    public function test_logs_have_a_destination_with_a_processor_or_console_output(
+        array $loggerProvider,
+        bool $expected,
+    ): void {
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel) use ($loggerProvider): void {
+                $kernel->addTestExtensionConfig('flow_telemetry', [
+                    'resource' => [],
+                    'exporters' => ['memory' => ['memory' => null]],
+                    'logger_provider' => $loggerProvider,
+                ]);
+            },
+        ]);
+
+        static::assertSame(
+            $expected,
+            $this->getContainer()->getParameter('flow.telemetry.logger_provider.has_destination'),
+        );
+    }
+
+    public function test_auto_alias_when_logger_service_is_symfony_default(): void
+    {
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel): void {
+                $kernel->addTestExtensionConfig('flow_telemetry', [
+                    'resource' => [],
+                    'exporters' => ['memory' => ['memory' => null]],
+                    'logger_provider' => ['processor' => ['type' => 'memory', 'exporter' => 'memory']],
+                ]);
+                $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container): void {
+                    $loggerDefinition = new Definition(SymfonyDefaultLogger::class);
+                    $loggerDefinition->setPublic(true);
+                    $container->setDefinition('logger', $loggerDefinition);
+                });
+            },
+        ]);
+
         $container = $this->getContainer();
 
         static::assertSame($container->get('flow.telemetry.default.logger.psr3'), $container->get('logger'));
     }
 
-    public function test_caching_detector_writes_to_configured_path(): void
+    #[RunInSeparateProcess]
+    public function test_boots_without_the_otlp_bridge(): void
     {
-        $cachePath = sys_get_temp_dir() . '/flow_telemetry_resource_' . uniqid() . '.cache';
+        $this->symfonyContext()->withoutOtlpBridge();
 
-        try {
+        static::assertFalse(class_exists(OTLPExporter::class));
+        static::assertFalse(class_exists(CurlTransportOptions::class, false));
+
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel): void {
+                $kernel->addTestExtensionConfig('flow_telemetry', [
+                    'resource' => [],
+                    'exporters' => ['terminal' => ['console' => null]],
+                    'tracer_provider' => ['processor' => ['type' => 'passthrough', 'exporter' => 'terminal']],
+                ]);
+            },
+        ]);
+
+        static::assertInstanceOf(Telemetry::class, $this->getContainer()->get('flow.telemetry'));
+    }
+
+    #[TestWith(['curl', [10_000, 250]])]
+    #[TestWith(['async_curl', [5_000, 1_500]])]
+    public function test_otlp_transport_timeouts_default_to_the_bridge_values(string $type, array $expected): void
+    {
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel) use ($type): void {
+                $kernel->addTestExtensionConfig('flow_telemetry', [
+                    'resource' => [],
+                    'exporters' => [
+                        'otlp' => ['otlp' => ['transport' => ['type' => $type, 'endpoint' => 'http://localhost:4318']]],
+                    ],
+                    'tracer_provider' => ['processor' => ['type' => 'passthrough', 'exporter' => 'otlp']],
+                ]);
+            },
+        ]);
+
+        $options = $this->getContainer()->get('flow.telemetry.exporter.otlp.transport.options');
+
+        static::assertSame($expected, match (true) {
+            $options instanceof CurlTransportOptions, $options instanceof AsyncCurlTransportOptions => [
+                $options->timeoutMs(),
+                $options->connectTimeoutMs(),
+            ],
+            default => [],
+        });
+    }
+
+    public function test_changed_custom_attributes_are_not_served_from_a_cache(): void
+    {
+        $teams = [];
+
+        foreach (['first', 'second'] as $team) {
             $this->bootKernel([
-                'config' => static function (TestKernel $kernel) use ($cachePath): void {
-                    $kernel->addTestExtensionConfig('flow_telemetry', [
-                        'resource' => [
-                            'detectors' => [
-                                'static' => [
-                                    'cache' => ['path' => $cachePath],
-                                ],
-                            ],
-                            'custom' => ['service.name' => 'cached-service'],
-                        ],
-                    ]);
+                'config' => static function (TestKernel $kernel) use ($team): void {
+                    $kernel->addTestExtensionConfig('flow_telemetry', ['resource' => ['custom' => ['team' => $team]]]);
                 },
             ]);
 
-            $container = $this->getContainer();
-            $detector = $container->get('flow.telemetry.resource.detector.static');
-            static::assertInstanceOf(CachingDetector::class, $detector);
-
-            $resource = $container->get('flow.telemetry.resource');
-            static::assertInstanceOf(Resource::class, $resource);
-            static::assertSame('cached-service', $resource->get('service.name'));
-            static::assertFileExists($cachePath);
-        } finally {
-            if (is_file($cachePath)) {
-                unlink($cachePath);
-            }
+            $teams[] = type_instance_of(Resource::class)
+                ->assert($this->getContainer()->get('flow.telemetry.resource'))
+                ->get('team');
         }
+
+        static::assertSame(['first', 'second'], $teams);
     }
 
-    public function test_caching_detector_default_path_is_keyed_by_kernel_environment(): void
+    public function test_changed_environment_variables_are_not_served_from_a_cache(): void
     {
-        $expectedPath = sys_get_temp_dir() . '/flow_telemetry_resource_test.cache';
+        $serviceNames = [];
 
-        if (is_file($expectedPath)) {
-            unlink($expectedPath);
+        foreach (['first', 'second'] as $serviceName) {
+            RuntimeEnvironment::with([], ['OTEL_SERVICE_NAME' => $serviceName], function () use (&$serviceNames): void {
+                $this->bootKernel([
+                    'config' => static function (TestKernel $kernel): void {
+                        $kernel->addTestExtensionConfig('flow_telemetry', ['resource' => []]);
+                    },
+                ]);
+
+                $serviceNames[] = type_instance_of(Resource::class)
+                    ->assert($this->getContainer()->get('flow.telemetry.resource'))
+                    ->get('service.name');
+            });
         }
 
-        try {
+        static::assertSame(['first', 'second'], $serviceNames);
+    }
+
+    public function test_custom_attributes_win_over_otel_resource_attributes(): void
+    {
+        RuntimeEnvironment::with([], ['OTEL_RESOURCE_ATTRIBUTES' => 'team=environment'], function (): void {
             $this->bootKernel([
                 'config' => static function (TestKernel $kernel): void {
                     $kernel->addTestExtensionConfig('flow_telemetry', [
-                        'resource' => [
-                            'custom' => ['service.name' => 'env-keyed-service'],
-                        ],
+                        'resource' => ['custom' => ['team' => 'configuration']],
                     ]);
                 },
             ]);
 
-            $container = $this->getContainer();
-            static::assertInstanceOf(
-                CachingDetector::class,
-                $container->get('flow.telemetry.resource.detector.static'),
+            static::assertSame(
+                'configuration',
+                type_instance_of(Resource::class)
+                    ->assert($this->getContainer()->get('flow.telemetry.resource'))
+                    ->get('team'),
             );
+        });
+    }
 
-            $resource = $container->get('flow.telemetry.resource');
-            static::assertInstanceOf(Resource::class, $resource);
-            static::assertSame('env-keyed-service', $resource->get('service.name'));
-            static::assertFileExists($expectedPath);
-        } finally {
-            if (is_file($expectedPath)) {
-                unlink($expectedPath);
-            }
-        }
+    public function test_host_attributes_are_cached_for_the_host_and_git_attributes_for_the_release(): void
+    {
+        $kernel = $this->bootKernel([
+            'config' => static function (TestKernel $kernel): void {
+                $kernel->addTestExtensionConfig('flow_telemetry', [
+                    'resource' => ['detectors' => ['static' => ['git' => ['enabled' => true]]]],
+                ]);
+            },
+        ]);
+
+        $container = $this->getContainer();
+        $container->get('flow.telemetry.resource');
+
+        static::assertInstanceOf(
+            CachingDetector::class,
+            $container->get('flow.telemetry.resource.detector.host_cache'),
+        );
+        static::assertInstanceOf(CachingDetector::class, $container->get('flow.telemetry.resource.detector.git_cache'));
+        static::assertFileExists(sys_get_temp_dir() . '/flow_telemetry_resource_host.cache');
+        static::assertFileExists($kernel->getCacheDir() . '/flow_telemetry_resource_git.cache');
+    }
+
+    public function test_nothing_is_cached_when_the_resource_cache_is_disabled(): void
+    {
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel): void {
+                $kernel->addTestExtensionConfig('flow_telemetry', [
+                    'resource' => [
+                        'detectors' => ['static' => ['cache' => ['enabled' => false], 'git' => ['enabled' => true]]],
+                    ],
+                ]);
+            },
+        ]);
+
+        static::assertFalse($this->getContainer()->has('flow.telemetry.resource.detector.host_cache'));
+        static::assertFalse($this->getContainer()->has('flow.telemetry.resource.detector.git_cache'));
     }
 
     public function test_git_detector_is_not_registered_by_default(): void

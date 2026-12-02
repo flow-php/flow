@@ -2,6 +2,8 @@
 seo_title: 'Export a large CSV file in PHP: stream the download in Symfony'
 seo_description: 'A Symfony StreamedResponse still loads the whole query result and runs out of memory. How to stream a million rows as CSV, JSON, XML or Parquet in 20Mb.'
 group: Writing files
+actions: [Export]
+tags: [CSV, Symfony]
 problem: 'StreamedResponse still runs out of memory'
 proof_label: 'A million orders as a download'
 proof_before: '91Mb'
@@ -82,57 +84,7 @@ So the download works on our machine, works for the first year in production, an
 ## Then somebody asks for JSON or XML
 
 The next request is always the same: "can we get it as JSON?".
-There is nothing to reuse from the CSV controller. Every format is its own code:
-
-```php ignore tab="JSON"
-return new StreamedResponse(function (): void {
-    $orders = $this->database->executeQuery('SELECT id, email, country, amount, created_at FROM orders ORDER BY id');
-    $first = true;
-
-    echo '[';
-
-    while ($order = $orders->fetchAssociative()) {
-        $order['amount'] = (float) $order['amount'];
-
-        echo $first ? '' : ',', json_encode($order, JSON_THROW_ON_ERROR);
-        $first = false;
-    }
-
-    echo ']';
-}, 200, [
-    'Content-Type' => 'application/json',
-    'Content-Disposition' => 'attachment; filename="orders.json"',
-]);
-```
-
-```php ignore tab="XML"
-return new StreamedResponse(function (): void {
-    $orders = $this->database->executeQuery('SELECT id, email, country, amount, created_at FROM orders ORDER BY id');
-
-    $xml = new XMLWriter();
-    $xml->openUri('php://output');
-    $xml->startDocument('1.0', 'UTF-8');
-    $xml->startElement('rows');
-
-    while ($order = $orders->fetchAssociative()) {
-        $xml->startElement('row');
-
-        foreach ($order as $column => $value) {
-            $xml->writeElement($column, (string) $value);
-        }
-
-        $xml->endElement();
-        $xml->flush();
-    }
-
-    $xml->endElement();
-    $xml->endDocument();
-    $xml->flush();
-}, 200, [
-    'Content-Type' => 'application/xml',
-    'Content-Disposition' => 'attachment; filename="orders.xml"',
-]);
-```
+There is nothing to reuse from the CSV controller. Every format is its own code.
 
 For JSON we write the brackets and the commas ourselves, and we cast the amount, because the database gives it to us as a string.
 For XML we need `XMLWriter`, and we have to flush it after every order, or the whole document waits in memory.
@@ -256,16 +208,21 @@ Now the JSON and the XML version. With Flow it's the last two lines of the contr
 
 PHP 8.3, `memory_limit=128M`, a million orders in MySQL. Every controller masks the emails and formats the dates, so they all send the same file:
 
-| Format  | `StreamedResponse` by hand | Flow        | Flow with the `flow_php` extension |
-|---------|----------------------------|-------------|------------------------------------|
-| CSV     | 91Mb, 3.2s                 | 20Mb, 5.8s  | 18Mb, 3.5s                         |
-| JSON    | 91Mb, 4.1s                 | 20Mb, 5.9s  | 18Mb, 3.5s                         |
-| XML     | 91Mb, 4.5s                 | 20Mb, 5.9s  | 20Mb, 4.5s                         |
-| Parquet | -                          | 42Mb, 8.6s  | 20Mb, 3.5s                         |
+| Format  | Flow        | Flow with the `flow_php` extension |
+|---------|-------------|------------------------------------|
+| CSV     | 20Mb, 5.8s  | 18Mb, 3.5s                         |
+| JSON    | 20Mb, 5.9s  | 18Mb, 3.5s                         |
+| XML     | 20Mb, 5.9s  | 20Mb, 4.5s                         |
+| Parquet | 42Mb, 8.6s  | 20Mb, 3.5s                         |
 
-With the extension Flow is faster than the controller written by hand for JSON, as fast for XML, and close to it for CSV. Without it they are faster.
+The controllers written by hand take 91Mb for every format, because they read the whole query result first.
 But they are three different pieces of code, and their memory grows with the table.
 The Flow controller is one piece of code with one line changed.
 With half of the orders or with all of them it never takes more than 20Mb.
 
 [flow_php](/documentation/components/extensions/flow-php-ext) is an optional PHP extension. The controller stays the same, without a single change.
+
+## Where to go from here
+
+For a real Excel file in place of CSV, read [export a database table to Excel](/guides/export-database-to-excel-in-php).
+To see what the controller does in production, see [Symfony monitoring with OpenTelemetry](/guides/symfony-monitoring-with-opentelemetry).

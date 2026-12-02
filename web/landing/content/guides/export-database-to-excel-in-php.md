@@ -1,7 +1,9 @@
 ---
-seo_title: 'PhpSpreadsheet out of memory: export a database table to Excel in PHP'
+seo_title: Export a database table to Excel in PHP without running out of memory
 seo_description: 'PhpSpreadsheet keeps the whole workbook in memory, so a big export ends with "Allowed memory size exhausted". Why it happens, and how to export a million rows to XLSX in 28Mb.'
 group: Writing files
+actions: [Export]
+tags: [Excel, Database]
 problem: 'PhpSpreadsheet runs out of memory'
 proof_label: 'A million orders to XLSX'
 proof_before: '3663Mb'
@@ -58,10 +60,6 @@ orders.sqlite: 1000000 rows
 
 The first thing that comes to mind is PhpSpreadsheet.
 We don't load the whole table. We fetch the orders one by one and add every order to the sheet.
-
-```bash
-composer require phpoffice/phpspreadsheet
-```
 
 ```php ignore
 <?php
@@ -163,7 +161,7 @@ PHP 8.3, `memory_limit=128M`, orders with five columns:
 
 | Orders    | Code           | Peak memory               | Time |
 |-----------|----------------|---------------------------|------|
-| 100,000   | PhpSpreadsheet | 367Mb, without the limit  | 8.7s |
+| 100,000   | PhpSpreadsheet | fatal error, needs 367Mb  | -    |
 | 100,000   | Flow           | 28Mb                      | 3.8s |
 | 1,000,000 | PhpSpreadsheet | fatal error, needs 3663Mb | 98s  |
 | 1,000,000 | Flow           | 28Mb                      | 29s  |
@@ -175,3 +173,8 @@ To check it on your machine, add this line at the end of any of the scripts abov
 ```php ignore
 printf("peak memory: %.1f MB\n", memory_get_peak_usage(true) / 1024 / 1024);
 ```
+
+## Where to go from here
+
+The other direction is in [import a large Excel file](/guides/import-large-excel-file-in-php).
+To send an export straight to the browser, read [stream a large CSV download in Symfony](/guides/stream-large-csv-download-in-symfony).

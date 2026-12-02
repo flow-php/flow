@@ -152,6 +152,57 @@ to_parquet($path)->partitionBy(['date', 'country'], writeColumns: true);
 | `type_positive_integer()->cast("\f1")` throws | gives `1`                 |
 | a header cell `"\fid"` is named `"\fid"`      | is named `id`             |
 
+### 14) `flow-php/symfony-telemetry-bundle` - only host and git resource attributes are cached
+
+| Attributes                                               | Before                                                          | After                                                   |
+|----------------------------------------------------------|-----------------------------------------------------------------|---------------------------------------------------------|
+| `os.*`, `host.*`                                         | `sys_get_temp_dir()/flow_telemetry_resource_<kernel.env>.cache` | `sys_get_temp_dir()/flow_telemetry_resource_host.cache` |
+| `vcs.*` (git detector)                                   | the same file                                                   | `%kernel.cache_dir%/flow_telemetry_resource_git.cache`  |
+| `service.*`, `deployment.*`, `resource.custom`, `OTEL_*` | the same file, never refreshed                                  | read in every process, not cached                       |
+| `resource.detectors.static.cache.path`                   | a custom path for the file                                      | removed                                                 |
+
+Remove `resource.detectors.static.cache.path` from the configuration. Delete the orphaned
+`flow_telemetry_resource_<kernel.env>.cache` files from the temp dir.
+
+### 15) `flow-php/symfony-telemetry-bundle` - `resource.custom` wins over `OTEL_RESOURCE_ATTRIBUTES`
+
+| Before                                                                        | After                                                                     |
+|-------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` override `resource.custom` | `resource.custom` overrides both, as the OpenTelemetry specification says |
+
+To let the environment decide a value, remove that key from `resource.custom`.
+
+### 16) `flow-php/symfony-telemetry-bundle` - DBAL spans report affected rows, not returned rows
+
+| Statement                         | Before                                                         | After                            |
+|-----------------------------------|----------------------------------------------------------------|----------------------------------|
+| returns a result set (`SELECT`)   | `db.response.returned_rows` from `rowCount()`, wrong on SQLite | no row attribute                 |
+| changes rows (`INSERT`, `UPDATE`) | `db.response.returned_rows`                                    | `flow.db.response.affected_rows` |
+| metric                            | `db.client.response.returned_rows` histogram                   | removed                          |
+
+### 17) `flow-php/symfony-telemetry-bundle` - the gRPC transport `timeout_ms` defaults to 250
+
+| Before                                                | After                               |
+|-------------------------------------------------------|-------------------------------------|
+| `transport.type: grpc` without `timeout_ms` gets 5000 | 250, the default of `GrpcTransport` |
+
+To keep the old deadline, set `timeout_ms: 5000`.
+
+### 18) `flow-php/symfony-telemetry-bundle` - the Symfony logger stays when logs have no destination
+
+| Before                                                                                                      | After                                                                                                               |
+|-------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| without MonologBundle, `logger` is replaced also with the `void` log processor, and every record is dropped | `logger` is replaced only with a log processor other than `void`, with `console_output`, or with `framework_logger` |
+
+### 19) `flow-php/telemetry` - the console exporter prints versions as reported and writes to `php://stdout`
+
+| Before                                          | After                                     |
+|-------------------------------------------------|-------------------------------------------|
+| `Scope: flow.symfony.http_kernel vv7.4.24`      | `Scope: flow.symfony.http_kernel v7.4.24` |
+| `Scope: flow.symfony.dbal v4.5.0`               | `Scope: flow.symfony.dbal 4.5.0`          |
+| `Scope: my-tracer vunknown`                     | `Scope: my-tracer unknown`                |
+| the `STDOUT` constant, an error outside the CLI | the `php://stdout` stream                 |
+
 ---
 
 ## Upgrading from 0.47.x to 0.48.x

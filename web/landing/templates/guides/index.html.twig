@@ -41,15 +41,52 @@
             </ul>
         </div>
 
+        <div data-controller="guide-filter">
+        <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:max-w-3xl" data-action="click@window->guide-filter#closeMenus keydown.esc@window->guide-filter#closeMenus">
+            <details class="guide-filter-menu" name="guide-filter" data-guide-filter-target="menu">
+                <summary class="guide-filter-trigger">
+                    <span class="guide-filter-label">I want to</span>
+                    <span class="guide-filter-selected" data-guide-filter-selected data-placeholder="do anything">do anything</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="guide-filter-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="guide-filter-panel" role="group" aria-label="I want to" data-guide-filter-actions>
+                    {% for action, count in actions %}
+                        <button type="button" class="guide-filter-option" aria-pressed="false" data-guide-filter-target="button" data-guide-filter-tag-param="{{ action }}" data-guide-filter-kind-param="action" data-action="guide-filter#select">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="guide-filter-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span class="guide-filter-option-name">{{ action }}</span>
+                            <span class="guide-tag-count" data-guide-tag-count>{{ count }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+            </details>
+            <details class="guide-filter-menu guide-filter-menu-topic" name="guide-filter" data-guide-filter-target="menu">
+                <summary class="guide-filter-trigger">
+                    <span class="guide-filter-label">Working with</span>
+                    <span class="guide-filter-selected" data-guide-filter-selected data-placeholder="anything">anything</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="guide-filter-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="guide-filter-panel guide-filter-panel-wide" role="group" aria-label="Working with" data-guide-filter-bar>
+                    {% for tag, count in tags %}
+                        <button type="button" class="guide-filter-option" aria-pressed="false" data-guide-filter-target="button" data-guide-filter-tag-param="{{ tag }}" data-guide-filter-kind-param="topic" data-action="guide-filter#select">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="guide-filter-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            {{ source('guides/icons/' ~ tag|lower|replace({' ': '-'}) ~ '.svg', ignore_missing = true) }}
+                            <span class="guide-filter-option-name">{{ tag }}</span>
+                            <span class="guide-tag-count" data-guide-tag-count>{{ count }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+            </details>
+        </div>
+
         {% for slug, guide in featured %}
             {% set guideUrl = path('guides_guide', {slug: slug}) %}
-            <article class="card card-hover mt-12 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center" data-guide-featured>
+            <article class="card card-hover mt-12 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center" data-guide-featured data-guide-filter-target="featured">
                 <div>
                     <span class="eyebrow">
                         <span class="h-1.5 w-1.5 rounded-full bg-orange-100"></span>
                         Start here
                     </span>
-                    <p class="mt-4 font-mono text-sm text-orange-300 dark:text-orange-100">{{ guide.card.problem }}</p>
+                    <p class="mt-4 font-mono text-sm text-slate-600 dark:text-white/70">{{ guide.card.problem }}</p>
                     <h2 class="mt-2 text-2xl font-semibold tracking-tight lg:text-3xl">
                         <a class="text-slate-900 hover:text-orange-300 no-underline dark:text-white dark:hover:text-orange-100" href="{{ guideUrl }}">
                             {{ guide.title }}
@@ -76,18 +113,30 @@
             </article>
         {% endfor %}
 
-        {% for group, guides in groups %}
-            <div class="mt-12 flex items-center gap-4">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-white/55">{{ group }}</h2>
-                <span class="h-px flex-1 bg-slate-200 dark:bg-white/10"></span>
-                <span class="text-xs font-mono text-slate-500 dark:text-white/40">{{ guides|length }}</span>
-            </div>
-
-            <div class="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {% for slug, guide in guides %}
                     {% set guideUrl = path('guides_guide', {slug: slug}) %}
-                    <article class="card card-hover flex flex-col" data-guide-card="{{ slug }}">
-                        <p class="font-mono text-xs text-orange-300 dark:text-orange-100">{{ guide.card.problem }}</p>
+                    <article class="card card-hover flex flex-col" data-guide-card="{{ slug }}" data-guide-filter-target="card" data-tags="{{ guide.card.actions|merge(guide.card.tags)|json_encode }}">
+                        {% if guide.card.actions or guide.card.tags %}
+                            <ul class="mb-4 flex list-none flex-wrap gap-2 p-0" data-guide-tags>
+                                {% for action in guide.card.actions %}
+                                    <li>
+                                        <button type="button" class="guide-tag guide-tag-action" aria-pressed="false" aria-label="Show only {{ action }} guides" data-guide-filter-target="button" data-guide-filter-tag-param="{{ action }}" data-guide-filter-kind-param="action" data-action="guide-filter#select">
+                                            {{ action }}
+                                        </button>
+                                    </li>
+                                {% endfor %}
+                                {% for tag in guide.card.tags %}
+                                    <li>
+                                        <button type="button" class="guide-tag" aria-pressed="false" aria-label="Show only {{ tag }} guides" data-guide-filter-target="button" data-guide-filter-tag-param="{{ tag }}" data-guide-filter-kind-param="topic" data-action="guide-filter#select">
+                                            {{ source('guides/icons/' ~ tag|lower|replace({' ': '-'}) ~ '.svg', ignore_missing = true) }}
+                                            {{ tag }}
+                                        </button>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                        <p class="font-mono text-xs text-slate-600 dark:text-white/70">{{ guide.card.problem }}</p>
                         <h3 class="mt-3 text-xl font-semibold tracking-tight">
                             <a class="text-slate-900 hover:text-orange-300 no-underline dark:text-white dark:hover:text-orange-100" href="{{ guideUrl }}">
                                 {{ guide.title }}
@@ -102,7 +151,7 @@
                                     <span class="text-slate-400 line-through dark:text-white/40">{{ guide.card.proof_before }}</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-slate-400 dark:text-white/40" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                                 {% endif %}
-                                <span class="font-semibold text-orange-300 dark:text-orange-100">{{ guide.card.proof_after }}</span>
+                                <span class="font-semibold text-slate-900 dark:text-white">{{ guide.card.proof_after }}</span>
                                 <span class="font-sans text-xs text-slate-500 dark:text-white/55">{{ guide.card.proof_label }}</span>
                             </p>
                         {% endif %}
@@ -118,6 +167,6 @@
                     </article>
                 {% endfor %}
             </div>
-        {% endfor %}
+        </div>
     </section>
 {% endblock %}

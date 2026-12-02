@@ -2,6 +2,8 @@
 seo_title: 'Import a CSV file into MySQL or PostgreSQL in PHP, with upsert'
 seo_description: 'Import a CSV file into a MySQL or PostgreSQL table in PHP, a hundred thousand rows in under three seconds, and update the rows that are already there with an upsert.'
 group: Importing data
+actions: [Import]
+tags: [CSV, MySQL, PostgreSQL]
 problem: 'One INSERT per row takes minutes'
 proof_label: '100,000 rows into MySQL'
 proof_before: '264s'
@@ -283,3 +285,9 @@ PHP 8.3, a hundred thousand orders with five columns, the databases in Docker:
 | Flow with Doctrine, the second night | 1.9s  | 2.7s       |
 | Flow PostgreSQL                      | -     | 2.3s       |
 | Flow PostgreSQL, the second night    | -     | 2.5s       |
+
+## Where to go from here
+
+When the file is too big for the memory limit, read [read a large CSV file in PHP](/guides/read-large-csv-file-in-php) first.
+The same import from other sources is in [import a large Excel file](/guides/import-large-excel-file-in-php) and [import data from a REST API](/guides/import-data-from-rest-api-in-php).
+To make the imported rows searchable, see [index a database table in Elasticsearch](/guides/index-database-table-in-elasticsearch-with-php).

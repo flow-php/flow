@@ -14,22 +14,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 use function array_filter;
-use function array_keys;
 use function array_slice;
+use function arsort;
 use function ksort;
-use function uksort;
+use function uasort;
 use function usort;
 
 final class GuidesController extends AbstractController
 {
-    private const array GROUP_POSITIONS = [
-        'Reading files' => 1,
-        'Writing files' => 2,
-        'Importing data' => 3,
-        'Search' => 4,
-        'SQL' => 5,
-    ];
-
     public function __construct(
         #[Autowire(service: 'guides.pages')]
         private readonly Pages $guides,
@@ -67,31 +59,43 @@ final class GuidesController extends AbstractController
     #[Route('/guides/', name: 'guides', options: ['sitemap' => true])]
     public function index(): Response
     {
-        $groups = [];
+        $guides = [];
         $featured = [];
+        $actions = [];
+        $tags = [];
 
         foreach ($this->guides->all() as $guide) {
-            $groups[$guide->group()][$guide->path] = $guide;
+            $guides[$guide->path] = $guide;
+
+            foreach ($guide->card()['actions'] as $action) {
+                $actions[$action] = ($actions[$action] ?? 0) + 1;
+            }
+
+            foreach ($guide->card()['tags'] as $tag) {
+                $tags[$tag] = ($tags[$tag] ?? 0) + 1;
+            }
 
             if ($guide->card()['featured']) {
                 $featured[$guide->path] = $guide;
             }
         }
 
-        uksort(
-            $groups,
-            static fn(string $left, string $right): int => (
-                [self::GROUP_POSITIONS[$left] ?? PHP_INT_MAX, $left] <=> [
-                    self::GROUP_POSITIONS[$right] ?? PHP_INT_MAX,
-                    $right,
-                ]
+        uasort(
+            $guides,
+            static fn(Page $left, Page $right): int => (
+                [$right->published(), $left->path] <=> [$left->published(), $right->path]
             ),
         );
 
-        foreach (array_keys($groups) as $group) {
-            ksort($groups[$group]);
-        }
+        ksort($actions);
+        arsort($actions);
+        ksort($tags);
 
-        return $this->render('guides/index.html.twig', ['groups' => $groups, 'featured' => $featured]);
+        return $this->render('guides/index.html.twig', [
+            'guides' => $guides,
+            'featured' => $featured,
+            'actions' => $actions,
+            'tags' => $tags,
+        ]);
     }
 }

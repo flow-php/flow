@@ -164,11 +164,6 @@ final class FlowTelemetryBundle extends AbstractBundle
 
     private const string SECURITY_TOKEN_STORAGE_INTERFACE = 'Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface';
 
-    private const array TRANSPORT_TIMEOUT_DEFAULTS = [
-        'curl' => ['timeout_ms' => CurlTransportOptions::DEFAULT_TIMEOUT_MS],
-        'async_curl' => ['connect_timeout_ms' => AsyncCurlTransportOptions::DEFAULT_CONNECT_TIMEOUT_MS],
-    ];
-
     private const string URL_GENERATOR_INTERFACE = 'Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface';
 
     private const string WEB_PROFILER_BUNDLE = 'Symfony\\Bundle\\WebProfilerBundle\\WebProfilerBundle';
@@ -256,22 +251,18 @@ final class FlowTelemetryBundle extends AbstractBundle
             ->defaultTrue()
             ->end()
             ->arrayNode('static')
-            ->info('Static detectors - values that do not change between requests/commands (can be cached)')
+            ->info('Static detectors - values that do not change while a process runs')
             ->addDefaultsIfNotSet()
             ->children()
             ->arrayNode('cache')
             ->info(
-                'File-based caching of static resource attributes. The cache file is intentionally outside Symfony\'s cache lifecycle so build-time cache:warmup does not freeze runtime-dependent attributes (host, process).',
+                'File cache for the two detections that cost something. os and host are stored in sys_get_temp_dir()/flow_telemetry_resource_host.cache: they are the same for every application on a host. git is stored in %kernel.cache_dir%/flow_telemetry_resource_git.cache, which a release replaces. Every other attribute is read in every process.',
             )
             ->addDefaultsIfNotSet()
             ->children()
             ->booleanNode('enabled')
-            ->info('Enable caching of static resource attributes')
+            ->info('Cache the os, host and git resource attributes')
             ->defaultTrue()
-            ->end()
-            ->scalarNode('path')
-            ->info('Absolute path to the cache file. Default: sys_get_temp_dir()/flow_telemetry_resource_<kernel.environment>.cache (keyed by kernel environment so switching APP_ENV does not serve a stale deployment.environment.name).')
-            ->defaultNull()
             ->end()
             ->end()
             ->end()
@@ -768,7 +759,7 @@ final class FlowTelemetryBundle extends AbstractBundle
             ->min(0)
             ->end()
             ->booleanNode('collect_metrics')
-            ->info('Record db.client.operation.duration and db.client.response.returned_rows histograms')
+            ->info('Record the db.client.operation.duration histogram')
             ->defaultTrue()
             ->end()
             ->booleanNode('include_parameters')
@@ -949,7 +940,7 @@ final class FlowTelemetryBundle extends AbstractBundle
     }
 
     /**
-     * @param array{enabled: bool, resource: array{detectors?: array{enabled?: bool, static?: array{cache?: array{enabled?: bool, path?: null|string}, os?: array{enabled?: bool}, host?: array{enabled?: bool}, service?: array{enabled?: bool}, deployment?: array{enabled?: bool}, git?: array{enabled?: bool, binary?: string, working_directory?: null|string}, environment?: array{enabled?: bool}}, dynamic?: array{process?: array{enabled?: bool}}}, custom?: array<string, mixed>}, clock_service_id?: null|string, framework_logger?: null|string, capture_framework_channels?: bool, channel_attribute_target?: 'scope'|'signal'|'both', context_storage?: array{type?: string, service_id?: null|string}, propagator?: array{type?: string, service_id?: null|string}, exporters?: array<string, array<string, mixed>>, error_handlers?: array<string, array<string, mixed>>, tracer_provider?: array<string, mixed>, meter_provider?: array<string, mixed>, logger_provider?: array<string, mixed>, instrumentation?: FlowTelemetryInstrumentationConfig, profiler?: array{enabled?: bool|null, capture_logs?: bool}, tracers?: array<string, array{version?: string, schema_url?: null|string, attributes?: array{scope?: array<string, mixed>, signal?: array<string, mixed>}}>, meters?: array<string, array{version?: string, schema_url?: null|string, attributes?: array{scope?: array<string, mixed>, signal?: array<string, mixed>}}>, loggers?: array<string, array{version?: string, schema_url?: null|string, attributes?: array{scope?: array<string, mixed>, signal?: array<string, mixed>}}>} $config
+     * @param array{enabled: bool, resource: array{detectors?: array{enabled?: bool, static?: array{cache?: array{enabled?: bool}, os?: array{enabled?: bool}, host?: array{enabled?: bool}, service?: array{enabled?: bool}, deployment?: array{enabled?: bool}, git?: array{enabled?: bool, binary?: string, working_directory?: null|string}, environment?: array{enabled?: bool}}, dynamic?: array{process?: array{enabled?: bool}}}, custom?: array<string, mixed>}, clock_service_id?: null|string, framework_logger?: null|string, capture_framework_channels?: bool, channel_attribute_target?: 'scope'|'signal'|'both', context_storage?: array{type?: string, service_id?: null|string}, propagator?: array{type?: string, service_id?: null|string}, exporters?: array<string, array<string, mixed>>, error_handlers?: array<string, array<string, mixed>>, tracer_provider?: array<string, mixed>, meter_provider?: array<string, mixed>, logger_provider?: array<string, mixed>, instrumentation?: FlowTelemetryInstrumentationConfig, profiler?: array{enabled?: bool|null, capture_logs?: bool}, tracers?: array<string, array{version?: string, schema_url?: null|string, attributes?: array{scope?: array<string, mixed>, signal?: array<string, mixed>}}>, meters?: array<string, array{version?: string, schema_url?: null|string, attributes?: array{scope?: array<string, mixed>, signal?: array<string, mixed>}}>, loggers?: array<string, array{version?: string, schema_url?: null|string, attributes?: array{scope?: array<string, mixed>, signal?: array<string, mixed>}}>} $config
      */
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
@@ -1010,8 +1001,6 @@ final class FlowTelemetryBundle extends AbstractBundle
                 if (!is_array($v)) {
                     return $v;
                 }
-
-                $v += self::TRANSPORT_TIMEOUT_DEFAULTS[$v['type'] ?? 'curl'] ?? [];
 
                 if (($v['type'] ?? null) === 'grpc' && array_key_exists('connect_timeout_ms', $v)) {
                     throw new InvalidConfigurationException(
@@ -1128,8 +1117,7 @@ final class FlowTelemetryBundle extends AbstractBundle
             ->defaultTrue()
             ->end()
             ->integerNode('timeout_ms')
-            ->info('Per-request deadline in milliseconds (curl: total request, default 10000ms; async_curl/grpc: default 5000ms).')
-            ->defaultValue(5000)
+            ->info('Per-request deadline in milliseconds (curl: total request, default 10000ms; async_curl: default 5000ms; grpc: default 250ms).')
             ->min(1)
             ->end()
             ->arrayNode('headers')
@@ -1141,19 +1129,16 @@ final class FlowTelemetryBundle extends AbstractBundle
             ->end()
             ->integerNode('connect_timeout_ms')
             ->info('Connection-establishment deadline in milliseconds (curl/async_curl only; curl default 250ms, async_curl default 1500ms).')
-            ->defaultValue(250)
             ->min(1)
             ->end()
             ->integerNode('pump_timeout_ms')
             ->info('Per-tick() bounded pump budget in milliseconds (async_curl only). 0 = single non-blocking exec round. Default 100ms.')
-            ->defaultValue(100)
             ->min(0)
             ->end()
             ->integerNode('shutdown_timeout_ms')
             ->info(
                 'Wall-clock budget in milliseconds for draining pending requests at shutdown (curl/grpc). Default 5000ms.',
             )
-            ->defaultValue(5000)
             ->min(1)
             ->end()
             ->booleanNode('compression')
@@ -1636,6 +1621,11 @@ final class FlowTelemetryBundle extends AbstractBundle
         $errorHandlerRef = $this->resolveErrorHandlerReference($config['error_handler'] ?? 'default', $builder);
 
         $consoleOutputConfig = is_array($config['console_output'] ?? null) ? $config['console_output'] : [];
+
+        $builder->setParameter(
+            'flow.telemetry.logger_provider.has_destination',
+            ($processorConfig['type'] ?? 'void') !== 'void' || (bool) ($consoleOutputConfig['enabled'] ?? false),
+        );
 
         if ((bool) ($consoleOutputConfig['enabled'] ?? false)) {
             $processorServiceId = $this->buildConsoleOutputLogging(
@@ -3632,7 +3622,7 @@ final class FlowTelemetryBundle extends AbstractBundle
     }
 
     /**
-     * @param array{detectors?: array{enabled?: bool, static?: array{cache?: array{enabled?: bool, path?: null|string}, os?: array{enabled?: bool}, host?: array{enabled?: bool}, service?: array{enabled?: bool}, deployment?: array{enabled?: bool}, git?: array{enabled?: bool, binary?: string, working_directory?: null|string}, environment?: array{enabled?: bool}}, dynamic?: array{process?: array{enabled?: bool}}}, custom?: array<string, mixed>} $resourceConfig
+     * @param array{detectors?: array{enabled?: bool, static?: array{cache?: array{enabled?: bool}, os?: array{enabled?: bool}, host?: array{enabled?: bool}, service?: array{enabled?: bool}, deployment?: array{enabled?: bool}, git?: array{enabled?: bool, binary?: string, working_directory?: null|string}, environment?: array{enabled?: bool}}, dynamic?: array{process?: array{enabled?: bool}}}, custom?: array<string, mixed>} $resourceConfig
      */
     private function registerResource(array $resourceConfig, ContainerBuilder $builder): void
     {
@@ -3653,30 +3643,45 @@ final class FlowTelemetryBundle extends AbstractBundle
         $dynamicConfig = $detectorsConfig['dynamic'] ?? [];
         $customAttributes = $resourceConfig['custom'] ?? [];
 
-        $staticDetectorRefs = [];
+        $cacheEnabled = $staticConfig['cache']['enabled'] ?? true;
+        $hostDetectorRefs = [];
+        $resourceDetectorRefs = [];
 
         if ($staticConfig['os']['enabled'] ?? true) {
             $builder->setDefinition('flow.telemetry.resource.detector.os', new Definition(OsDetector::class));
-            $staticDetectorRefs[] = new Reference('flow.telemetry.resource.detector.os');
+            $hostDetectorRefs[] = new Reference('flow.telemetry.resource.detector.os');
         }
 
         if ($staticConfig['host']['enabled'] ?? true) {
             $builder->setDefinition('flow.telemetry.resource.detector.host', new Definition(HostDetector::class));
-            $staticDetectorRefs[] = new Reference('flow.telemetry.resource.detector.host');
+            $hostDetectorRefs[] = new Reference('flow.telemetry.resource.detector.host');
+        }
+
+        if ($cacheEnabled && count($hostDetectorRefs) > 0) {
+            $builder->setDefinition('flow.telemetry.resource.detector.host_cache', new Definition(
+                CachingDetector::class,
+                [
+                    new Definition(ChainDetector::class, $hostDetectorRefs),
+                    sys_get_temp_dir() . '/flow_telemetry_resource_host.cache',
+                ],
+            ));
+            $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.host_cache');
+        } else {
+            $resourceDetectorRefs = $hostDetectorRefs;
         }
 
         if ($staticConfig['service']['enabled'] ?? true) {
             $composerDefinition = new Definition(ComposerDetector::class);
             $composerDefinition->setArgument(0, '%kernel.project_dir%/composer.json');
             $builder->setDefinition('flow.telemetry.resource.detector.service', $composerDefinition);
-            $staticDetectorRefs[] = new Reference('flow.telemetry.resource.detector.service');
+            $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.service');
         }
 
         if ($staticConfig['deployment']['enabled'] ?? true) {
             $deploymentDefinition = new Definition(SymfonyDeploymentDetector::class);
             $deploymentDefinition->setArgument(0, '%kernel.environment%');
             $builder->setDefinition('flow.telemetry.resource.detector.deployment', $deploymentDefinition);
-            $staticDetectorRefs[] = new Reference('flow.telemetry.resource.detector.deployment');
+            $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.deployment');
         }
 
         if ($staticConfig['git']['enabled'] ?? false) {
@@ -3688,14 +3693,19 @@ final class FlowTelemetryBundle extends AbstractBundle
             $gitDefinition->setArgument(0, $workingDirectory ?? '%kernel.project_dir%');
             $gitDefinition->setArgument(1, $gitBinary);
             $builder->setDefinition('flow.telemetry.resource.detector.git', $gitDefinition);
-            $staticDetectorRefs[] = new Reference('flow.telemetry.resource.detector.git');
-        }
 
-        if (count($customAttributes) > 0) {
-            $manualDefinition = new Definition(StaticDetector::class);
-            $manualDefinition->setArgument(0, $customAttributes);
-            $builder->setDefinition('flow.telemetry.resource.detector.custom', $manualDefinition);
-            $staticDetectorRefs[] = new Reference('flow.telemetry.resource.detector.custom');
+            if ($cacheEnabled) {
+                $builder->setDefinition('flow.telemetry.resource.detector.git_cache', new Definition(
+                    CachingDetector::class,
+                    [
+                        new Reference('flow.telemetry.resource.detector.git'),
+                        '%kernel.cache_dir%/flow_telemetry_resource_git.cache',
+                    ],
+                ));
+                $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.git_cache');
+            } else {
+                $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.git');
+            }
         }
 
         if ($staticConfig['environment']['enabled'] ?? true) {
@@ -3703,55 +3713,28 @@ final class FlowTelemetryBundle extends AbstractBundle
                 'flow.telemetry.resource.detector.environment',
                 new Definition(EnvironmentDetector::class),
             );
-            $staticDetectorRefs[] = new Reference('flow.telemetry.resource.detector.environment');
+            $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.environment');
         }
 
-        $staticChainDefinition = new Definition(ChainDetector::class);
-        $staticChainDefinition->setArguments($staticDetectorRefs);
-        $builder->setDefinition('flow.telemetry.resource.detector.static.chain', $staticChainDefinition);
-
-        $cacheConfig = $staticConfig['cache'] ?? [];
-        $cacheEnabled = $cacheConfig['enabled'] ?? true;
-
-        if ($cacheEnabled) {
-            $cachingDefinition = new Definition(CachingDetector::class);
-            $cachingDefinition->setArgument(0, new Reference('flow.telemetry.resource.detector.static.chain'));
-            $cachingDefinition->setArgument(
-                1,
-                $cacheConfig['path'] ?? sys_get_temp_dir() . '/flow_telemetry_resource_%kernel.environment%.cache',
-            );
-            $builder->setDefinition('flow.telemetry.resource.detector.static', $cachingDefinition);
-        } else {
-            $builder->setAlias(
-                'flow.telemetry.resource.detector.static',
-                'flow.telemetry.resource.detector.static.chain',
-            );
+        if (count($customAttributes) > 0) {
+            $manualDefinition = new Definition(StaticDetector::class);
+            $manualDefinition->setArgument(0, $customAttributes);
+            $builder->setDefinition('flow.telemetry.resource.detector.custom', $manualDefinition);
+            $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.custom');
         }
-
-        $dynamicDetectorRefs = [];
 
         if ($dynamicConfig['process']['enabled'] ?? true) {
             $builder->setDefinition(
                 'flow.telemetry.resource.detector.process',
                 new Definition(ProcessDetector::class),
             );
-            $dynamicDetectorRefs[] = new Reference('flow.telemetry.resource.detector.process');
+            $resourceDetectorRefs[] = new Reference('flow.telemetry.resource.detector.process');
         }
 
-        if (count($dynamicDetectorRefs) > 0) {
-            $dynamicChainDefinition = new Definition(ChainDetector::class);
-            $dynamicChainDefinition->setArguments($dynamicDetectorRefs);
-            $builder->setDefinition('flow.telemetry.resource.detector.dynamic', $dynamicChainDefinition);
-
-            $finalChainDefinition = new Definition(ChainDetector::class);
-            $finalChainDefinition->setArguments([
-                new Reference('flow.telemetry.resource.detector.static'),
-                new Reference('flow.telemetry.resource.detector.dynamic'),
-            ]);
-            $builder->setDefinition('flow.telemetry.resource.detector', $finalChainDefinition);
-        } else {
-            $builder->setAlias('flow.telemetry.resource.detector', 'flow.telemetry.resource.detector.static');
-        }
+        $builder->setDefinition('flow.telemetry.resource.detector', new Definition(
+            ChainDetector::class,
+            $resourceDetectorRefs,
+        ));
 
         $resourceDefinition = new Definition(Resource::class);
         $resourceDefinition->setFactory([new Reference('flow.telemetry.resource.detector'), 'detect']);

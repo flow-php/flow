@@ -32,6 +32,9 @@ composer require flow-php/symfony-telemetry-bundle:~--FLOW_PHP_VERSION--
 - [flow-php/psr18-telemetry-bridge](/documentation/installation/packages/psr18-telemetry-bridge.md): for PSR-18 HTTP client tracing
 - [flow-php/telemetry-otlp-bridge](/documentation/installation/packages/telemetry-otlp-bridge.md): for OTLP exporter support
 - [symfony/messenger](https://packagist.org/packages/symfony/messenger): for Messenger tracing middleware
+- [symfony/security-core](https://packagist.org/packages/symfony/security-core): for the authenticated user on the request span
+- [symfony/security-http](https://packagist.org/packages/symfony/security-http): for logins that happen in the middle of a request
+- [symfony/web-profiler-bundle](https://packagist.org/packages/symfony/web-profiler-bundle): for the Flow Telemetry panel of the web profiler in dev
 - [twig/twig](https://packagist.org/packages/twig/twig): for Twig template tracing
 
 ## Optional Dependencies

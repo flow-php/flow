@@ -6,8 +6,10 @@ namespace Flow\Telemetry\Tests\Mother;
 
 use DateTimeImmutable;
 use Flow\Telemetry\Attributes;
+use Flow\Telemetry\InstrumentationScope;
 use Flow\Telemetry\Meter\Metric;
 use Flow\Telemetry\Meter\MetricType;
+use Flow\Telemetry\Resource;
 
 final class MetricMother
 {
@@ -65,6 +67,19 @@ final class MetricMother
             scope: InstrumentationScopeMother::default(),
             unit: $unit,
             description: $description,
+        );
+    }
+
+    public static function scoped(InstrumentationScope $scope, Resource $resource): Metric
+    {
+        return new Metric(
+            name: 'requests.total',
+            type: MetricType::COUNTER,
+            value: 1,
+            attributes: Attributes::empty(),
+            timestamp: new DateTimeImmutable('2024-01-15T10:30:00.000000+00:00'),
+            resource: $resource,
+            scope: $scope,
         );
     }
 

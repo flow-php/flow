@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 use function array_filter;
+use function array_intersect_key;
 use function array_map;
 use function array_values;
 use function interface_exists;
@@ -583,6 +584,52 @@ final class TracingMiddlewareTest extends KernelTestCase
             );
             static::assertNull($insertSpan->status());
         }
+    }
+
+    public function test_sqlite_reports_affected_rows_and_no_row_count_for_a_select(): void
+    {
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel): void {
+                $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container): void {
+                    $container->setParameter('doctrine.connections', ['default' => 'doctrine.dbal.default_connection']);
+                });
+
+                $kernel->addTestExtensionConfig('flow_telemetry', [
+                    'resource' => [],
+                    'exporters' => ['memory' => ['memory' => null]],
+                    'tracer_provider' => ['processor' => ['type' => 'memory', 'exporter' => 'memory']],
+                    'instrumentation' => ['dbal' => ['enabled' => true]],
+                ]);
+            },
+        ]);
+
+        $container = $this->getContainer();
+
+        /** @var TracingMiddleware $middleware */
+        $middleware = $container->get('flow.telemetry.dbal.middleware.default');
+
+        $configuration = new Configuration();
+        $configuration->setMiddlewares([$middleware]);
+
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $configuration);
+        $connection->executeStatement('CREATE TABLE test_table (id INTEGER PRIMARY KEY, name TEXT)');
+        $connection->executeStatement('INSERT INTO test_table (name) VALUES (?)', ['first']);
+        $connection->fetchAllAssociative('SELECT * FROM test_table WHERE name = ?', ['first']);
+
+        /** @var MemorySpanProcessor $processor */
+        $processor = $container->get('flow.telemetry.tracer_provider.processor');
+
+        $rowAttributes = [];
+
+        foreach ($processor->endedSpans() as $span) {
+            $rowAttributes[$span->name()][] = array_intersect_key($span->attributes(), [
+                'db.response.returned_rows' => true,
+                'flow.db.response.affected_rows' => true,
+            ]);
+        }
+
+        static::assertSame([[], []], $rowAttributes['SELECT test_table']);
+        static::assertContains(['flow.db.response.affected_rows' => 1], $rowAttributes['INSERT test_table']);
     }
 
     public function test_query_creates_span_with_sql_attribute(): void

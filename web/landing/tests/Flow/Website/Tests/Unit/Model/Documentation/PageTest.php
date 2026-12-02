@@ -26,7 +26,7 @@ final class PageTest extends TestCase
     {
         $guide = new Page(
             'x',
-            "---\nproblem: One INSERT per row takes minutes\nproof_label: 100,000 rows\nproof_before: 264s\nproof_after: 2.3s\nfeatured: true\n---\n# T\n",
+            "---\nproblem: One INSERT per row takes minutes\nproof_label: 100,000 rows\nproof_before: 264s\nproof_after: 2.3s\nfeatured: true\ntags: [CSV, PostgreSQL]\nactions: [Import]\n---\n# T\n",
         );
 
         static::assertSame(
@@ -36,6 +36,8 @@ final class PageTest extends TestCase
                 'proof_before' => '264s',
                 'proof_after' => '2.3s',
                 'featured' => true,
+                'tags' => ['CSV', 'PostgreSQL'],
+                'actions' => ['Import'],
             ],
             $guide->card(),
         );
@@ -50,6 +52,8 @@ final class PageTest extends TestCase
                 'proof_before' => null,
                 'proof_after' => null,
                 'featured' => false,
+                'tags' => [],
+                'actions' => [],
             ],
             (new Page('x', "---\nseo_title: T\n---\n# T\n"))->card(),
         );

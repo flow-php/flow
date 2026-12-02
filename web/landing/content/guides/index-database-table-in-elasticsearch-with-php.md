@@ -2,6 +2,8 @@
 seo_title: 'Elasticsearch in PHP: index a MySQL or PostgreSQL table and search it'
 seo_description: 'LIKE finds nothing when the words change order. How to index a MySQL or PostgreSQL table in Elasticsearch or Meilisearch with PHP, and search it.'
 group: Search
+actions: [Search]
+tags: [Elasticsearch, Database]
 problem: 'LIKE finds nothing when the words change order'
 proof_label: '100,000 products indexed'
 proof_after: '4s'
@@ -475,3 +477,8 @@ data_frame()
     ->write(to_seal_delete($engine, 'products'))
     ->run();
 ```
+
+## Where to go from here
+
+To fill the table first, read [import a CSV file into MySQL or PostgreSQL](/guides/import-csv-file-into-mysql-or-postgresql-in-php).
+To find the slow query behind a slow index run, see [trace SQL queries in PHP](/guides/trace-sql-queries-in-php).
