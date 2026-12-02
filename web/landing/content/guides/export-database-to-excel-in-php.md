@@ -9,7 +9,7 @@ proof_label: 'A million orders to XLSX'
 proof_before: '3663Mb'
 proof_after: '28Mb'
 published: '2026-11-18'
-updated: '2026-11-18'
+updated: '2026-12-02'
 examples: [reading/dbal/key_set, writing/excel, reading/excel]
 ---
 
@@ -87,7 +87,7 @@ while ($order = $orders->fetch(PDO::FETCH_NUM)) {
 (new Xlsx($spreadsheet))->save(__DIR__ . '/orders.xlsx');
 ```
 
-With a hundred thousand orders it works, it just needs 367Mb to do it. With a million orders it ends like this:
+It doesn't get far. A hundred thousand orders already need 367Mb, and we have 128Mb. So the export ends like this:
 
 ```text
 Fatal error: Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes)

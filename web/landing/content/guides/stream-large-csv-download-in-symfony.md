@@ -1,6 +1,6 @@
 ---
 seo_title: 'Export a large CSV file in PHP: stream the download in Symfony'
-seo_description: 'A Symfony StreamedResponse still loads the whole query result and runs out of memory. How to stream a million rows as CSV, JSON, XML or Parquet in 20Mb.'
+seo_description: 'A Symfony StreamedResponse still loads the whole query result and runs out of memory. How to stream a million rows as CSV, JSON or XML in 20Mb, or as Parquet.'
 group: Writing files
 actions: [Export]
 tags: [CSV, Symfony]
@@ -9,7 +9,7 @@ proof_label: 'A million orders as a download'
 proof_before: '91Mb'
 proof_after: '20Mb'
 published: '2026-11-18'
-updated: '2026-11-20'
+updated: '2026-12-02'
 examples: [reading/dbal/key_set]
 ---
 
@@ -219,7 +219,7 @@ PHP 8.3, `memory_limit=128M`, a million orders in MySQL. Every controller masks 
 The controllers written by hand take 91Mb for every format, because they read the whole query result first.
 But they are three different pieces of code, and their memory grows with the table.
 The Flow controller is one piece of code with one line changed.
-With half of the orders or with all of them it never takes more than 20Mb.
+With half of the orders or with all of them, CSV, JSON and XML never take more than 20Mb.
 
 [flow_php](/documentation/components/extensions/flow-php-ext) is an optional PHP extension. The controller stays the same, without a single change.
 
