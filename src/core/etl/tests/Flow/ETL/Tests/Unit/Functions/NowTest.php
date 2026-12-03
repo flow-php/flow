@@ -68,7 +68,7 @@ final class NowTest extends FlowTestCase
     public function test_function_zone_null_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Now function requires valid DateTimeZone');
+        $this->expectExceptionMessageIsOrContains('Now function requires valid DateTimeZone');
 
         new FunctionContext(flow_context())->eval(
             now(ref('tz')),

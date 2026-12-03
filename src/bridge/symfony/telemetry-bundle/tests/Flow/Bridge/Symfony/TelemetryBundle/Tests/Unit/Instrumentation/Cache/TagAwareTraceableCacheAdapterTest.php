@@ -254,7 +254,7 @@ final class TagAwareTraceableCacheAdapterTest extends TestCase
         $traceable = new TagAwareTraceableCacheAdapter($adapter, $telemetry, 'test.pool');
 
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('does not implement');
+        $this->expectExceptionMessageIsOrContains('does not implement');
 
         $traceable->delete('key');
     }
@@ -322,7 +322,7 @@ final class TagAwareTraceableCacheAdapterTest extends TestCase
         $traceable = new TagAwareTraceableCacheAdapter($adapter, $telemetry, 'test.pool');
 
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('does not implement');
+        $this->expectExceptionMessageIsOrContains('does not implement');
 
         $traceable->get('key', static fn() => 'value');
     }

@@ -123,7 +123,7 @@ final class UuidTest extends FlowTestCase
     public function test_uuid_v7_requires_a_date_time(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Uuid uuid7 function requires a DateTimeInterface value');
+        $this->expectExceptionMessageIsOrContains('Uuid uuid7 function requires a DateTimeInterface value');
 
         new FunctionContext(flow_context())->eval(uuid_v7(lit('')), [], schema());
     }

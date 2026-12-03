@@ -479,7 +479,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_is_type_with_non_existing_type_class(): void
     {
-        $this->expectExceptionMessage('Unknown type \'aaa\'');
+        $this->expectExceptionMessageIsOrContains('Unknown type \'aaa\'');
 
         static::assertFalse(new FunctionContext(flow_context())->eval(
             new IsType(ref('a'), 'aaa'),

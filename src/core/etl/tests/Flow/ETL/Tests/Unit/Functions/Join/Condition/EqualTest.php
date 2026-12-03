@@ -85,7 +85,7 @@ final class EqualTest extends FlowTestCase
     public function test_a_string_that_does_not_cast_to_the_other_side_throws(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "id" value \'f47ac10b-58cc-4372-a567-0e02b2c3d479\' cannot be cast to integer',
         );
 

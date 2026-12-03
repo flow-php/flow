@@ -75,7 +75,7 @@ final class RoundTest extends FlowTestCase
     public function test_an_unknown_mode_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Round mode 9 is unknown, use PHP_ROUND_HALF_UP (1), PHP_ROUND_HALF_DOWN (2), PHP_ROUND_HALF_EVEN (3) or PHP_ROUND_HALF_ODD (4)',
         );
 
@@ -85,7 +85,7 @@ final class RoundTest extends FlowTestCase
     public function test_round_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Round function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('Round function requires non-null values');
 
         new FunctionContext(flow_context())->eval(
             ref('float')->round(lit(2)),
@@ -97,7 +97,7 @@ final class RoundTest extends FlowTestCase
     public function test_a_null_precision_is_refused(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Round function requires non-null values (row 0)');
+        $this->expectExceptionMessageIsOrContains('Round function requires non-null values (row 0)');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->round(ref('precision')),

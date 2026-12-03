@@ -54,7 +54,7 @@ final class RustParquetFileWriterTest extends FlowTestCase
         $writer = ParquetFilesContext::nativeWriter(memory_filesystem(), 'memory://out.parquet', $schema);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Parquet column "name" row 1 holds a string that is not valid UTF-8; Parquet STRING columns require UTF-8',
         );
 
@@ -79,7 +79,7 @@ final class RustParquetFileWriterTest extends FlowTestCase
         $writer->write(array_to_rows([['id' => 1]], $schema));
 
         $this->expectException(FilesystemRuntimeException::class);
-        $this->expectExceptionMessage('Appending to "memory://out.parquet" failed');
+        $this->expectExceptionMessageIsOrContains('Appending to "memory://out.parquet" failed');
 
         $writer->close();
     }

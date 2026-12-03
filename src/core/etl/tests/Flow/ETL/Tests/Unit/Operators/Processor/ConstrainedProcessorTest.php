@@ -177,7 +177,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
     public function test_throws_exception_for_invalid_constraint_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pipeline constraints must be of type Flow\ETL\Operators\Constraint');
+        $this->expectExceptionMessageIsOrContains('Pipeline constraints must be of type Flow\ETL\Operators\Constraint');
         // @mago-ignore analysis:invalid-argument
         new ConstrainedProcessor(['not a constraint']);
     }

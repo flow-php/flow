@@ -108,7 +108,7 @@ final class ManifestTest extends TestCase
         $manifest = new Manifest('/no/such/manifest.json');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Flow manifest not found');
+        $this->expectExceptionMessageIsOrContains('Flow manifest not found');
 
         $manifest->all();
     }

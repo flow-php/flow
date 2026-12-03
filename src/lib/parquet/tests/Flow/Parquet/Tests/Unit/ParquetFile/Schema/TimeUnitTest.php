@@ -32,7 +32,7 @@ final class TimeUnitTest extends TestCase
     public function test_from_thrift_without_unit_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported time unit, expected one of MILLIS, MICROS, NANOS');
+        $this->expectExceptionMessageIsOrContains('Unsupported time unit, expected one of MILLIS, MICROS, NANOS');
 
         TimeUnit::fromThrift(new ThriftTimeUnit());
     }

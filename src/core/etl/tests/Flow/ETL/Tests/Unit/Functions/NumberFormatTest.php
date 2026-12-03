@@ -54,7 +54,7 @@ final class NumberFormatTest extends FlowTestCase
     public function test_number_format_on_decimals_that_are_not_integer(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "integer", got "float".');
+        $this->expectExceptionMessageIsOrContains('Expected type "integer", got "float".');
 
         new FunctionContext(flow_context())->eval(
             new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),
@@ -84,7 +84,7 @@ final class NumberFormatTest extends FlowTestCase
         ?string $thousandsSeparator,
     ): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('NumberFormat function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('NumberFormat function requires non-null values');
 
         new FunctionContext(flow_context())->eval(
             new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),
@@ -106,7 +106,7 @@ final class NumberFormatTest extends FlowTestCase
     public function test_number_format_on_non_int_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "numeric", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "numeric", got "string".');
 
         new FunctionContext(flow_context())->eval(
             new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),

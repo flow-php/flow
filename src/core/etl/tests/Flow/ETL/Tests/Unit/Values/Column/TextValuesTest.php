@@ -332,7 +332,7 @@ final class TextValuesTest extends TestCase
     public function test_texts_refuse_a_float_that_is_not_finite_inside_a_nested_value(): void
     {
         $this->expectException(JsonException::class);
-        $this->expectExceptionMessage('Inf and NaN cannot be JSON encoded');
+        $this->expectExceptionMessageIsOrContains('Inf and NaN cannot be JSON encoded');
 
         new TextValues()->texts(type_list(type_float()), [[1.5, NAN]]);
     }

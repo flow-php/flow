@@ -66,7 +66,7 @@ final class CallUserFuncTest extends FlowTestCase
         $function = new CallUserFunc(lit('count'), type_integer(), [lit([1, 2, 3])]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('CallUserFunc requires a ScalarFunction as its first child');
+        $this->expectExceptionMessageIsOrContains('CallUserFunc requires a ScalarFunction as its first child');
 
         $function->withChildren([row_number(), lit([1, 2, 3])]);
     }

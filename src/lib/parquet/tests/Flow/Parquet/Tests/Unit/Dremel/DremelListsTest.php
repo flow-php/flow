@@ -924,7 +924,7 @@ final class DremelListsTest extends TestCase
         static::assertEquals(2, $schema->get('l.list.element.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -1839,7 +1839,7 @@ final class DremelListsTest extends TestCase
         static::assertEquals(2, $schema->get('l.list.element.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -1977,7 +1977,7 @@ final class DremelListsTest extends TestCase
         static::assertEquals(1, $schema->get('l.list.element.string')->repetitions()->maxRepetitionLevel());
 
         if ($exceptMessage) {
-            $this->expectExceptionMessage($exceptMessage);
+            $this->expectExceptionMessageIsOrContains($exceptMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {

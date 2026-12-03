@@ -459,7 +459,7 @@ final class FilterEvaluatorTest extends TestCase
         string $message,
     ): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new FilterEvaluator(BoundFilter::bind(
             parquet_column($column)->equals($literal),
@@ -477,7 +477,7 @@ final class FilterEvaluatorTest extends TestCase
     public function test_a_prefix_on_a_column_without_strings_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "i" (INT64) holds no strings for a prefix');
+        $this->expectExceptionMessageIsOrContains('Column "i" (INT64) holds no strings for a prefix');
 
         new FilterEvaluator(BoundFilter::bind(
             parquet_column('i')->startsWith('1'),
@@ -489,7 +489,7 @@ final class FilterEvaluatorTest extends TestCase
     public function test_a_leaf_inside_a_list_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filter column "tags.list.element" lies inside a list or a map, where a row holds no single value',
         );
 
@@ -503,7 +503,7 @@ final class FilterEvaluatorTest extends TestCase
     public function test_a_struct_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Filter column "address" is not a leaf column');
+        $this->expectExceptionMessageIsOrContains('Filter column "address" is not a leaf column');
 
         new FilterEvaluator(BoundFilter::bind(
             parquet_column('address')->isNull(),

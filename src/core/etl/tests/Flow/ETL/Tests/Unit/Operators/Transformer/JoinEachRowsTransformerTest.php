@@ -38,7 +38,7 @@ final class JoinEachRowsTransformerTest extends FlowTestCase
         };
 
         $this->expectException(DataDependentSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "cannot describe its output before rows flow: its right side is built from each left batch's row values",
         );
 
@@ -269,7 +269,7 @@ final class JoinEachRowsTransformerTest extends FlowTestCase
     public function test_inner_join_with_duplicated_entries(): void
     {
         $this->expectException(SchemaDefinitionNotUniqueException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column definitions must be unique, duplicated columns: [id], all: [id, country, id, code, name]',
         );
 
@@ -478,7 +478,7 @@ final class JoinEachRowsTransformerTest extends FlowTestCase
     public function test_left_join_with_the_duplicated_columns(): void
     {
         $this->expectException(SchemaDefinitionNotUniqueException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column definitions must be unique, duplicated columns: [id], all: [id, country, id, code, name]',
         );
 
@@ -613,7 +613,7 @@ final class JoinEachRowsTransformerTest extends FlowTestCase
     public function test_right_join_with_duplicated_entry_names(): void
     {
         $this->expectException(SchemaDefinitionNotUniqueException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column definitions must be unique, duplicated columns: [id], all: [id, country, id, code, name]',
         );
 

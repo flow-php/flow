@@ -87,7 +87,7 @@ final class ColumnChunkBuildersTest extends TestCase
     public function test_a_bloom_filter_option_that_is_not_bloom_filter_options_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Option COLUMNS_BLOOM_FILTERS takes BloomFilterOptions, got float for column "id"',
         );
 

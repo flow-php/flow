@@ -51,7 +51,7 @@ final class DateTimePhysicalTest extends TestCase
     public function test_refuses_a_value_outside_the_microsecond_range(): void
     {
         $this->expectException(CastingException::class);
-        $this->expectExceptionMessage('outside the microsecond range of a datetime column');
+        $this->expectExceptionMessageIsOrContains('outside the microsecond range of a datetime column');
 
         new DateTimePhysical(new DateTimeZone('UTC'))->toPhysical(new DateTimeImmutable('@9223372036855'));
     }

@@ -29,7 +29,7 @@ final class StringMatchTest extends FlowTestCase
     public function test_null_haystack(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringMatch function requires non-null haystack');
+        $this->expectExceptionMessageIsOrContains('StringMatch function requires non-null haystack');
 
         static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringMatch('/hello/'),
@@ -41,7 +41,7 @@ final class StringMatchTest extends FlowTestCase
     public function test_null_pattern(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringMatch function requires non-null pattern');
+        $this->expectExceptionMessageIsOrContains('StringMatch function requires non-null pattern');
 
         static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringMatch(ref('pattern')),

@@ -178,7 +178,7 @@ final class XMLDefinitionTest extends FlowTestCase
         $def = xml_schema('document');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, document and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, document and other');
 
         $def->merge(xml_schema('other'));
     }

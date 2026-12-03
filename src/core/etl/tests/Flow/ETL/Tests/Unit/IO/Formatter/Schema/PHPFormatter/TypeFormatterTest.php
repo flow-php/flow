@@ -55,7 +55,7 @@ final class TypeFormatterTest extends FlowTestCase
     public function test_a_type_without_a_dsl_function_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('is not a simple definition');
+        $this->expectExceptionMessageIsOrContains('is not a simple definition');
 
         new TypeFormatter()->format(type_mixed());
     }

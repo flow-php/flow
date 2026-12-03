@@ -117,7 +117,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_a_declared_column_the_header_lacks_is_a_schema_error(): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage('"x"');
+        $this->expectExceptionMessageIsOrContains('"x"');
 
         ExtractedRows::of(
             from_excel(CraftedWorkbook::with(CraftedWorkbook::sheet(
@@ -130,7 +130,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_an_empty_glob_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_excel() has nothing to infer a schema from: no file matching "'
             . path_real(ExcelFixtureContext::file('*.no-match'))->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',
@@ -142,7 +142,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_an_empty_glob_with_metadata_columns_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_excel() has nothing to infer a schema from: no file matching "'
             . path_real(ExcelFixtureContext::file('*.no-match'))->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',
@@ -242,7 +242,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_extract_excel_file_with_unknown_sheet_name(string $fixtureName): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Sheet with name: 'unknown' not found.");
+        $this->expectExceptionMessageIsOrContains("Sheet with name: 'unknown' not found.");
 
         df()->read(from_excel($fixtureName)->withSheetName('unknown'))->fetch()->toArray();
     }
@@ -277,7 +277,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_extract_excel_refuses_a_declared_nullable_column_the_sheet_lacks(string $fixtureName): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage('Columns "missing" declared by the schema are not in the header of');
+        $this->expectExceptionMessageIsOrContains('Columns "missing" declared by the schema are not in the header of');
 
         df()
             ->read(from_excel($fixtureName)->withSchema(schema(
@@ -293,7 +293,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_extract_excel_refuses_a_declared_column_the_sheet_lacks(string $fixtureName): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage('Columns "missing" declared by the schema are not in the header of');
+        $this->expectExceptionMessageIsOrContains('Columns "missing" declared by the schema are not in the header of');
 
         df()
             ->read(from_excel($fixtureName)->withSchema(schema(
@@ -332,7 +332,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_extract_with_unknown_file(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported file format: n/a');
+        $this->expectExceptionMessageIsOrContains('Unsupported file format: n/a');
 
         df()
             ->read(from_excel(__DIR__ . '/../../../Fixtures/empty_file'))
@@ -343,7 +343,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_extract_with_wrongly_selected_reader(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Failed to open file: Could not open');
+        $this->expectExceptionMessageIsOrContains('Failed to open file: Could not open');
 
         df()
             ->read(from_excel(__DIR__ . '/../../../Fixtures/fixture.xlsx')->withReader(ExcelReader::ODS))
@@ -512,7 +512,7 @@ final class ExcelExtractorTest extends FlowTestCase
         static::assertEquals(schema(int_schema('v', nullable: true)), $extractor->schema());
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('column "v"');
+        $this->expectExceptionMessageIsOrContains('column "v"');
 
         df()->read($extractor)->fetch();
     }
@@ -564,7 +564,7 @@ final class ExcelExtractorTest extends FlowTestCase
         );
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_excel() has nothing to infer a schema from: no file matching "'
             . path_real(ExcelFixtureContext::file($fixture))->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',
@@ -1145,7 +1145,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_a_split_whose_header_diverges_from_the_inferred_schema_is_refused(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('unexpected [zip], missing []');
+        $this->expectExceptionMessageIsOrContains('unexpected [zip], missing []');
 
         SplitCoverage::rowCountPerSplit(
             from_excel(ExcelFixtureContext::file('diverging_header/*.xlsx')),

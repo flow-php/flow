@@ -23,7 +23,9 @@ final class SFTPBlockLifecycleTest extends FlowTestCase
         $block->append('some data');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('SFTP session is no longer usable, cannot upload a block of /upload/orders.csv');
+        $this->expectExceptionMessageIsOrContains(
+            'SFTP session is no longer usable, cannot upload a block of /upload/orders.csv',
+        );
 
         new SFTPBlockLifecycle(new SFTP('localhost'), path('sftp:///upload/orders.csv'), new WriteOffset())->filled(
             $block,

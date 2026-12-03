@@ -269,7 +269,9 @@ final class XMLParserExtractorTest extends FlowIntegrationTestCase
     public function test_reading_xml_refuses_a_not_null_column_the_document_lacks(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "missing" (row 0) declared by the schema is missing from the row');
+        $this->expectExceptionMessageIsOrContains(
+            'column "missing" (row 0) declared by the schema is missing from the row',
+        );
 
         df()
             ->read(from_xml(__DIR__ . '/../../../Fixtures/simple_items.xml')->withSchema(schema(
@@ -354,7 +356,7 @@ final class XMLParserExtractorTest extends FlowIntegrationTestCase
     public function test_a_schema_without_the_node_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_xml() reads every matched element into the "node" column, the schema declares no such column: name',
         );
 

@@ -15,7 +15,7 @@ final class NumberNormalizerTest extends FlowTestCase
     public function test_normalize_invalid_numbers_to_string(): void
     {
         $this->expectException(NonNumericValueException::class);
-        $this->expectExceptionMessage('foo');
+        $this->expectExceptionMessageIsOrContains('foo');
         // @mago-ignore analysis:possibly-invalid-argument
         NumberNormalizer::toString('foo', scale: 0);
     }
@@ -53,7 +53,7 @@ final class NumberNormalizerTest extends FlowTestCase
     public function test_using_invalid_scale(): void
     {
         $this->expectException(InvalidScaleException::class);
-        $this->expectExceptionMessage('Scale "17" is invalid. It must be between 0 and 16.');
+        $this->expectExceptionMessageIsOrContains('Scale "17" is invalid. It must be between 0 and 16.');
         $this->expectExceptionCode(0);
         NumberNormalizer::toString(1, scale: 17);
     }

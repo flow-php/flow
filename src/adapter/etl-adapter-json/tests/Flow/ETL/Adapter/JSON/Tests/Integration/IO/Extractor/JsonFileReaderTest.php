@@ -125,7 +125,7 @@ final class JsonFileReaderTest extends FlowTestCase
         $stream = $filesystem->readFrom(JsonFixtureContext::source('scalar_line.jsonl')->path);
 
         $this->expectException(SyntaxErrorException::class);
-        $this->expectExceptionMessage("Unexpected symbol '5'");
+        $this->expectExceptionMessageIsOrContains("Unexpected symbol '5'");
 
         try {
             iterator_to_array($reader->lineItems($stream), false);
@@ -238,7 +238,7 @@ final class JsonFileReaderTest extends FlowTestCase
         $reader = JsonFixtureContext::reader(JsonFraming::Array, $filesystem, pointer: $pointer);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A JSON record must be an object or an array, int given in "memory://scalar.json".',
         );
 
@@ -252,7 +252,7 @@ final class JsonFileReaderTest extends FlowTestCase
         $stream = $filesystem->readFrom(JsonFixtureContext::source('nul_line.jsonl')->path);
 
         $this->expectException(SyntaxErrorException::class);
-        $this->expectExceptionMessage('Unexpected symbol');
+        $this->expectExceptionMessageIsOrContains('Unexpected symbol');
 
         try {
             iterator_to_array($reader->lineItems($stream), false);

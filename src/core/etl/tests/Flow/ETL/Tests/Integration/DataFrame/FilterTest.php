@@ -97,7 +97,7 @@ final class FilterTest extends FlowIntegrationTestCase
     public function test_a_string_that_does_not_cast_to_an_int_column_throws(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('value \'x\' cannot be cast to integer');
+        $this->expectExceptionMessageIsOrContains('value \'x\' cannot be cast to integer');
 
         df()
             ->read(from_array([['id' => 1]]))

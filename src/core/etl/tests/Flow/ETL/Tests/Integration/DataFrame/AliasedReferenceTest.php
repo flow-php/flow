@@ -76,7 +76,7 @@ final class AliasedReferenceTest extends FlowIntegrationTestCase
     public function test_select_refuses_an_alias_that_names_another_selected_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('select() would output column "b" twice');
+        $this->expectExceptionMessageIsOrContains('select() would output column "b" twice');
 
         df()
             ->read(from_array([['a' => 1, 'b' => 'x']]))

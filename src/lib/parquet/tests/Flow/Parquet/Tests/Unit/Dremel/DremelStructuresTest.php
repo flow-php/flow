@@ -178,7 +178,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(0, $schema->get('s.bool')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {
@@ -312,7 +312,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(1, $schema->get('s.l.list.element')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {
@@ -475,7 +475,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(1, $schema->get('s.m.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {
@@ -622,7 +622,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(0, $schema->get('s.s1.string')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {
@@ -754,7 +754,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(0, $schema->get('s.bool')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {
@@ -862,7 +862,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(1, $schema->get('s.l.list.element')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {
@@ -985,7 +985,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(1, $schema->get('s.m.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {
@@ -1112,7 +1112,7 @@ final class DremelStructuresTest extends TestCase
         static::assertEquals(0, $schema->get('s.s1.int32')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, [$row], 0);
         } else {

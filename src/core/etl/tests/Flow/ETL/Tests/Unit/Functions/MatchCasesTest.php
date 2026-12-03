@@ -51,7 +51,7 @@ final class MatchCasesTest extends FlowTestCase
     public function test_no_matching_case_without_a_default_still_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Not a single case matches row, consider using default parameter');
+        $this->expectExceptionMessageIsOrContains('Not a single case matches row, consider using default parameter');
 
         new FunctionContext(flow_context())->eval(
             match_cases([
@@ -88,7 +88,7 @@ final class MatchCasesTest extends FlowTestCase
     public function test_not_matching_anything_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Not a single case matches row, consider using default parameter, row: {"string":"weirdstring"}',
         );
 
@@ -124,7 +124,7 @@ final class MatchCasesTest extends FlowTestCase
     public function test_branches_without_a_common_type_refuse_to_declare(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Cannot combine types');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types');
 
         match_cases([match_condition(lit(true), lit(true))], default: lit(new DateTimeImmutable()))->returns();
     }
@@ -132,7 +132,7 @@ final class MatchCasesTest extends FlowTestCase
     public function test_a_condition_that_gives_an_array_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "boolean", got "array".');
+        $this->expectExceptionMessageIsOrContains('Expected type "boolean", got "array".');
 
         new FunctionContext(flow_context())->eval(
             match_cases([match_condition(ref('list'), lit(1))], default: lit(0)),

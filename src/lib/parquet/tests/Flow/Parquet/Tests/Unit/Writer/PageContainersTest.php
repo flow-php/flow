@@ -79,7 +79,7 @@ final class PageContainersTest extends TestCase
         $containers->add($pageContainer1);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Dictionary page container already set');
+        $this->expectExceptionMessageIsOrContains('Dictionary page container already set');
 
         $containers->add($pageContainer2);
     }

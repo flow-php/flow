@@ -51,7 +51,7 @@ final class RenameEachTest extends FlowTestCase
     public function test_no_strategies_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('At least one strategy must be provided.');
+        $this->expectExceptionMessageIsOrContains('At least one strategy must be provided.');
 
         new RenameEach(NodeMother::read(), []);
     }

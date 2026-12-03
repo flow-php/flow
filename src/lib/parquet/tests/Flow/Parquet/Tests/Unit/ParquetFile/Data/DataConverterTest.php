@@ -38,7 +38,7 @@ final class DataConverterTest extends TestCase
         static::assertEquals(new DateTimeImmutable('1970-01-02 00:00:00 UTC'), $converter->fromParquetType($column, 1));
 
         $this->expectException(DataConversionException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Failed to convert data from parquet type for column 'd'. Expected int, got string",
         );
 

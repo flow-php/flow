@@ -30,7 +30,7 @@ final class OperationOptionsTest extends TestCase
     public function test_negative_chunk_size_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Chunk size must be greater than zero, got -1.');
+        $this->expectExceptionMessageIsOrContains('Chunk size must be greater than zero, got -1.');
 
         operation_options(-1);
     }
@@ -38,7 +38,7 @@ final class OperationOptionsTest extends TestCase
     public function test_zero_chunk_size_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Chunk size must be greater than zero, got 0.');
+        $this->expectExceptionMessageIsOrContains('Chunk size must be greater than zero, got 0.');
 
         operation_options(0);
     }

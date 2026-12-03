@@ -187,7 +187,7 @@ final class FileCommitTest extends FlowIntegrationTestCase
 
     public function test_open_two_write_streams_to_stdout(): void
     {
-        $this->expectExceptionMessage('Only one stream can be open at the same time for php://stdout');
+        $this->expectExceptionMessageIsOrContains('Only one stream can be open at the same time for php://stdout');
 
         // one instance: StdOutFilesystem holds its open targets per instance
         $stdout = stdout_filesystem();

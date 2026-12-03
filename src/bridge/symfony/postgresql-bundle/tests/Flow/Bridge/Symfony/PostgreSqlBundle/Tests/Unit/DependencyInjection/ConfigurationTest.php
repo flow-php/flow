@@ -983,7 +983,7 @@ final class ConfigurationTest extends TestCase
     public function test_migrations_lock_type_rejects_a_foreign_key(string $type, string $key, int|string $value): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'The "%s" parameter is not supported when flow_postgresql.migrations.lock.type is "%s".',
             $key,
             $type,
@@ -1012,7 +1012,7 @@ final class ConfigurationTest extends TestCase
     public function test_migrations_lock_service_requires_service_id(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'flow_postgresql.migrations.lock.type "service" requires a non-empty "service_id".',
         );
 

@@ -60,7 +60,7 @@ final class SqliteBulkInsertTest extends SqliteIntegrationTestCase
         ]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Table "main.flow_bulk_orders" has the schema qualifier "main", but this database platform does not support schemas.',
         );
 

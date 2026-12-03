@@ -35,7 +35,7 @@ final class ResponseConfigTest extends FlowTestCase
     public function test_constructor_throws_exception_when_mask_sanitizer_has_invalid_character(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected type "structure{type: \'mask\', character?: string, offset?: integer}", got "structure{type: string, character: integer}"',
         );
 
@@ -47,7 +47,7 @@ final class ResponseConfigTest extends FlowTestCase
     public function test_constructor_throws_exception_when_mask_sanitizer_has_invalid_offset(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected type "structure{type: \'mask\', character?: string, offset?: integer}", got "structure{type: string, character: string, offset: string}"',
         );
 
@@ -59,7 +59,7 @@ final class ResponseConfigTest extends FlowTestCase
     public function test_constructor_throws_exception_when_sanitizer_array_has_invalid_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Sanitizer for key "invalid" could not be created from array: Unsupported sanitizer type: invalid',
         );
 
@@ -71,7 +71,7 @@ final class ResponseConfigTest extends FlowTestCase
     public function test_constructor_throws_exception_when_sanitizer_array_is_invalid(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Sanitizer for key "invalid" could not be created from array: Sanitizer type is required',
         );
 

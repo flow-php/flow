@@ -30,7 +30,7 @@ final class SlugTest extends FlowTestCase
     public function test_ascii_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Slug function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Slug function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->slug(),

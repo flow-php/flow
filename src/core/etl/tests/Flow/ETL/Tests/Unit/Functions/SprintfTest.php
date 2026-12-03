@@ -25,7 +25,7 @@ final class SprintfTest extends FlowTestCase
     public function test_sprintf_expression_on_invalid_format(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(sprintf(lit(1), lit('John'), lit(25)), [], schema());
     }
@@ -53,7 +53,7 @@ final class SprintfTest extends FlowTestCase
     public function test_a_null_value_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sprintf requires non-null format and values');
+        $this->expectExceptionMessageIsOrContains('Sprintf requires non-null format and values');
 
         new FunctionContext(flow_context())->eval(
             sprintf(lit('%s'), ref('value')),

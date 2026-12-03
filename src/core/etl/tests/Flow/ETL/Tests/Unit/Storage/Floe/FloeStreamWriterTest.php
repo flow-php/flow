@@ -138,7 +138,7 @@ final class FloeStreamWriterTest extends TestCase
     public function test_create_with_non_noop_codec_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('supports only the no-op codec, got codec 0x05');
+        $this->expectExceptionMessageIsOrContains('supports only the no-op codec, got codec 0x05');
 
         FloeStreamWriter::create(
             memory_filesystem()->writeTo(path('memory://codec.floe')),
@@ -232,7 +232,7 @@ final class FloeStreamWriterTest extends TestCase
         $writer->write($first);
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('Missing Definitions');
+        $this->expectExceptionMessageIsOrContains('Missing Definitions');
 
         $writer->write(array_to_rows([['id' => 2]], schema(int_schema('id'))));
     }
@@ -247,7 +247,7 @@ final class FloeStreamWriterTest extends TestCase
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('new column "email"');
+        $this->expectExceptionMessageIsOrContains('new column "email"');
 
         $writer->write(array_to_rows([['id' => 2, 'email' => 'x']], schema(int_schema('id'), str_schema('email'))));
     }
@@ -262,7 +262,7 @@ final class FloeStreamWriterTest extends TestCase
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('expected: id<integer>, given: id<string>');
+        $this->expectExceptionMessageIsOrContains('expected: id<integer>, given: id<string>');
 
         $writer->write(array_to_rows([['id' => 'x']], schema(str_schema('id'))));
     }
@@ -277,7 +277,7 @@ final class FloeStreamWriterTest extends TestCase
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Floe write session schema is fixed and this batch does not fit it: new column "email".',
         );
 
@@ -330,7 +330,7 @@ final class FloeStreamWriterTest extends TestCase
         );
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('failed to encode schema as JSON');
+        $this->expectExceptionMessageIsOrContains('failed to encode schema as JSON');
 
         // the schema is stored only in the footer, so the pure PHP engine rejects it when the footer
         // is written, while the native engine rejects it earlier, when it encodes the batch
@@ -350,7 +350,7 @@ final class FloeStreamWriterTest extends TestCase
         $writer->write($first);
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('expected: opt<string>, given: opt<?string>');
+        $this->expectExceptionMessageIsOrContains('expected: opt<string>, given: opt<?string>');
 
         $writer->write(array_to_rows(
             [['id' => 2, 'opt' => null]],
@@ -386,7 +386,7 @@ final class FloeStreamWriterTest extends TestCase
         );
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('new column "b"');
+        $this->expectExceptionMessageIsOrContains('new column "b"');
 
         $writer->write(array_to_rows([['a' => 1, 'b' => 2]], schema(int_schema('a'), int_schema('b'))));
     }
@@ -475,7 +475,7 @@ final class FloeStreamWriterTest extends TestCase
         );
 
         $this->expectException(OffsetOverflow::class);
-        $this->expectExceptionMessage('overflow (row 0)');
+        $this->expectExceptionMessageIsOrContains('overflow (row 0)');
 
         $writer->write(Rows::fromColumns($schema, ['name' => $name], 1));
     }

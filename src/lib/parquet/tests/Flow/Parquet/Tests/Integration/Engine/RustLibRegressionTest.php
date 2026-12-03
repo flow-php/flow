@@ -76,7 +76,7 @@ final class RustLibRegressionTest extends TestCase
     public function test_invalid_utf8_is_refused_naming_column_and_row(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Parquet column "name" row 1 holds a string that is not valid UTF-8');
+        $this->expectExceptionMessageIsOrContains('Parquet column "name" row 1 holds a string that is not valid UTF-8');
 
         MemoryParquetFile::written(
             new Writer(engine: new RustParquetEngine()),

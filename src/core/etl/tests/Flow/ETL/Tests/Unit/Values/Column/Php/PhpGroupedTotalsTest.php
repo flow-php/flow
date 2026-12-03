@@ -124,7 +124,7 @@ final class PhpGroupedTotalsTest extends TestCase
         $context = new GroupedTotalsContext(new PhpBackend(), int_schema('v'));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Earlier group 5 has no totals');
+        $this->expectExceptionMessageIsOrContains('Earlier group 5 has no totals');
 
         $context->grouped([[[1], [0]]])->absorbEarlier($context->grouped([[[2], [0]]]), [5 => 0]);
     }

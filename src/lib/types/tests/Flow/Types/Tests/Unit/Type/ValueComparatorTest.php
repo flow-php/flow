@@ -60,7 +60,7 @@ final class ValueComparatorTest extends TestCase
         $types = [type_boolean(), type_integer(), type_string()];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Can't compare '(integer === boolean)' due to data type mismatch - an explicit cast is required.",
         );
 
@@ -91,7 +91,7 @@ final class ValueComparatorTest extends TestCase
         $types = [type_boolean(), type_string(), type_integer()];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Can't compare '(string == boolean)' due to data type mismatch - an explicit cast is required.",
         );
 
@@ -122,7 +122,7 @@ final class ValueComparatorTest extends TestCase
         $types = [type_boolean(), type_integer()];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Can't compare '(integer != boolean)' due to data type mismatch - an explicit cast is required.",
         );
 
@@ -150,7 +150,7 @@ final class ValueComparatorTest extends TestCase
         $comparator = new ValueComparator();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             "Can't compare '(%s %s %s)' due to data type mismatch - an explicit cast is required.",
             $left->toString(),
             $operator->value,
@@ -179,7 +179,7 @@ final class ValueComparatorTest extends TestCase
         $operatorString = '==';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             "Can't compare '(%s %s %s)' due to data type mismatch - an explicit cast is required.",
             $left->toString(),
             Operator::EQUAL->value,

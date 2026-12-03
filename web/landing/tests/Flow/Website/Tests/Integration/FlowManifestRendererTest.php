@@ -123,7 +123,7 @@ final class FlowManifestRendererTest extends TestCase
             );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Flow manifest not found');
+        $this->expectExceptionMessageIsOrContains('Flow manifest not found');
 
         $converter->convert('[FLOW_MANIFEST]');
     }

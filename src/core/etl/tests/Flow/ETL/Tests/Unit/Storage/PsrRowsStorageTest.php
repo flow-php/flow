@@ -159,7 +159,7 @@ final class PsrRowsStorageTest extends FlowTestCase
     public function test_rejects_prefix_with_psr16_reserved_character(string $prefix): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Prefix must not contain PSR-16 reserved characters {}()/\\@:, given: '
+        $this->expectExceptionMessageIsOrContains('Prefix must not contain PSR-16 reserved characters {}()/\\@:, given: '
         . $prefix);
 
         new PsrRowsStorage(new ArrayCache(), new FloeSerializer(new AdaptiveBackend()), prefix: $prefix);

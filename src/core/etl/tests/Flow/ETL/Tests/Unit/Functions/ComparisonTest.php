@@ -57,7 +57,7 @@ final class ComparisonTest extends FlowTestCase
     public function test_refuses_an_operator_that_does_not_compare_two_values(Operator $operator): void
     {
         $this->expectException(EtlInvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Comparison does not support "' . $operator->value . '", use one of: ==, !=, ===, !==, >, >=, <, <=',
         );
 
@@ -83,7 +83,7 @@ final class ComparisonTest extends FlowTestCase
     public function test_identity_refuses_a_temporal_string(Operator $operator): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Can't compare '(date "
             . $operator->value
             . " string)' due to data type mismatch - an explicit cast is required.",
@@ -97,7 +97,7 @@ final class ComparisonTest extends FlowTestCase
     public function test_a_cast_error_names_the_column_read_never_the_alias(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage("Column \"a\" value 'x' cannot be cast to integer to compare");
+        $this->expectExceptionMessageIsOrContains("Column \"a\" value 'x' cannot be cast to integer to compare");
 
         new FunctionContext(flow_context())->eval(
             ref('a')->as('b')->equals(lit(1)),
@@ -238,7 +238,7 @@ final class ComparisonTest extends FlowTestCase
     public function test_a_uuid_is_not_comparable_with_a_string(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Can't compare '(uuid == string)' due to data type mismatch");
+        $this->expectExceptionMessageIsOrContains("Can't compare '(uuid == string)' due to data type mismatch");
 
         new ReferenceResolver()
             ->resolve(

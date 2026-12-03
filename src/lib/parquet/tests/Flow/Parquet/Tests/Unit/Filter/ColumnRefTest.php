@@ -60,7 +60,7 @@ final class ColumnRefTest extends TestCase
     public function test_an_empty_path_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A column path cannot be empty');
+        $this->expectExceptionMessageIsOrContains('A column path cannot be empty');
 
         parquet_column('');
     }

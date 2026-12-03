@@ -42,7 +42,7 @@ final class InferredColumnsTest extends FlowTestCase
     public function test_a_file_whose_columns_diverge_is_refused_naming_both_sources(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Columns of memory://b.csv do not match the schema inferred from memory://a.csv: unexpected [age], missing [name]',
         );
 

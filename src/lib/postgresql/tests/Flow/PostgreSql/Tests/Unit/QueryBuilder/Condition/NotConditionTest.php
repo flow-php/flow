@@ -119,7 +119,7 @@ final class NotConditionTest extends TestCase
     public function test_from_ast_throws_on_empty_args(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('NOT_EXPR must have exactly one argument, got 0');
+        $this->expectExceptionMessageIsOrContains('NOT_EXPR must have exactly one argument, got 0');
 
         $boolExpr = new BoolExpr();
         $boolExpr->setBoolop(BoolExprType::NOT_EXPR);
@@ -134,7 +134,7 @@ final class NotConditionTest extends TestCase
     public function test_from_ast_throws_on_multiple_args(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('NOT_EXPR must have exactly one argument, got 2');
+        $this->expectExceptionMessageIsOrContains('NOT_EXPR must have exactly one argument, got 2');
 
         $cond1 = eq(col('x'), literal(1));
         $cond2 = eq(col('y'), literal(2));
@@ -152,7 +152,7 @@ final class NotConditionTest extends TestCase
     public function test_from_ast_throws_on_non_bool_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected BoolExpr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected BoolExpr node, got unknown');
 
         $node = new Node();
         NotCondition::fromAst($node);
@@ -161,7 +161,7 @@ final class NotConditionTest extends TestCase
     public function test_from_ast_throws_on_wrong_bool_type(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected BoolExpr with NOT_EXPR');
+        $this->expectExceptionMessageIsOrContains('Expected BoolExpr with NOT_EXPR');
 
         $boolExpr = new BoolExpr();
         $boolExpr->setBoolop(BoolExprType::AND_EXPR);

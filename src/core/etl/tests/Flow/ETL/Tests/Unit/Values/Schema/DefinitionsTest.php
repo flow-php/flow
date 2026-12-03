@@ -15,7 +15,7 @@ final class DefinitionsTest extends FlowTestCase
     public function test_from_array_refuses_a_ref_that_is_not_a_string(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Definition array must have a string "ref" key');
+        $this->expectExceptionMessageIsOrContains('Definition array must have a string "ref" key');
 
         Definitions::fromArray(['ref' => 1, 'type' => type_integer()->normalize()]);
     }
@@ -23,7 +23,7 @@ final class DefinitionsTest extends FlowTestCase
     public function test_from_array_refuses_a_nullable_that_is_not_a_bool(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Definition array must have a bool "nullable" key');
+        $this->expectExceptionMessageIsOrContains('Definition array must have a bool "nullable" key');
 
         Definitions::fromArray(['ref' => 'a', 'type' => type_integer()->normalize(), 'nullable' => 'yes']);
     }

@@ -89,7 +89,9 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Service "app.consumer" uses #[AsFilesystem(\'memory\')] without an fstab');
+        $this->expectExceptionMessageIsOrContains(
+            'Service "app.consumer" uses #[AsFilesystem(\'memory\')] without an fstab',
+        );
 
         new ResolveFilesystemArgumentsPass()->process($container);
     }
@@ -109,7 +111,9 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('references fstab "nope" which is not configured. Available fstabs: [primary]');
+        $this->expectExceptionMessageIsOrContains(
+            'references fstab "nope" which is not configured. Available fstabs: [primary]',
+        );
 
         new ResolveFilesystemArgumentsPass()->process($container);
     }
@@ -129,7 +133,7 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'references mount "warehouse" which is not mounted in fstab "primary". Available mounts: [memory]',
         );
 

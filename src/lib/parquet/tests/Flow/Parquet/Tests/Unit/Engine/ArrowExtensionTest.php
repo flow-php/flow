@@ -25,7 +25,7 @@ final class ArrowExtensionTest extends TestCase
     public function test_a_loaded_extension_of_another_abi_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The loaded arrow extension (0.46.0, ABI '
             . (ArrowExtension::ABI + 1)
             . ') does not match flow-php/parquet (ABI '
@@ -40,7 +40,9 @@ final class ArrowExtensionTest extends TestCase
     public function test_a_loaded_extension_without_an_abi_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The loaded arrow extension (0.44.1, ABI none) does not match flow-php/parquet');
+        $this->expectExceptionMessageIsOrContains(
+            'The loaded arrow extension (0.44.1, ABI none) does not match flow-php/parquet',
+        );
 
         new ArrowExtension(true, null, '0.44.1')->available();
     }

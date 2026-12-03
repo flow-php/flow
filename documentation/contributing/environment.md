@@ -42,9 +42,13 @@ cp .env.dist .env
 > now comes from `.env.dist` / `.env`. An old `phpunit.xml` keeps the old bootstrap and environment, and it does not
 > use the shared configuration.
 
-For code coverage, install [pcov](https://pecl.php.net/package/pcov).
+For code coverage, install [Turbocov](https://github.com/shipmonk-rnd/turbocov):
 
-The tests pass without the pcov extension. Without it, you cannot run mutation tests.
+```shell
+pie install shipmonk/turbocov
+```
+
+Without it, the tests pass and you cannot run coverage or mutation tests.
 
 Run `just --list` to see all available tasks.
 

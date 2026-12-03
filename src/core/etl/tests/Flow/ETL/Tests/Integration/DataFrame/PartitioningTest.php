@@ -122,7 +122,9 @@ final class PartitioningTest extends FlowIntegrationTestCase
     public function test_a_partition_value_that_is_not_a_date_fails_a_date_filter(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "date" type (row 0)');
+        $this->expectExceptionMessageIsOrContains(
+            'Cast function failed: Can\'t cast "string" into "date" type (row 0)',
+        );
 
         df()
             ->read(from_floe($this->cacheDir->path() . '/multi_partitioned/year=*/month=*/day=*/*.floe'))

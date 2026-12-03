@@ -27,7 +27,7 @@ final class JsonTest extends FlowTestCase
     public function test_a_document_nested_512_levels_deep_is_refused(): void
     {
         $this->expectException(JsonException::class);
-        $this->expectExceptionMessage('Maximum stack depth exceeded');
+        $this->expectExceptionMessageIsOrContains('Maximum stack depth exceeded');
 
         Json::decode(str_repeat('[', 512) . str_repeat(']', 512));
     }
@@ -47,7 +47,7 @@ final class JsonTest extends FlowTestCase
     public function test_a_scalar_document_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected a JSON array or object');
+        $this->expectExceptionMessageIsOrContains('Expected a JSON array or object');
 
         Json::decode('1');
     }

@@ -29,7 +29,7 @@ final class DOMElementParentTest extends TestCase
         $element = HTMLDocument::createFromString('<span>bar</span>', LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
         $context = flow_context(config());
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DOMElementParent requires non-null DOMNode or HTMLElement.');
+        $this->expectExceptionMessageIsOrContains('DOMElementParent requires non-null DOMNode or HTMLElement.');
         new FunctionContext($context)->eval(
             ref('value')->domElementParent(),
             [
@@ -72,7 +72,7 @@ final class DOMElementParentTest extends TestCase
         $xml->loadXML('<root>foobar</root>');
         $context = flow_context(config());
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DOMElementParent requires non-null DOMNode or HTMLElement.');
+        $this->expectExceptionMessageIsOrContains('DOMElementParent requires non-null DOMNode or HTMLElement.');
         static::assertEquals($xml, new FunctionContext($context)->eval(
             ref('value')->domElementParent(),
             [

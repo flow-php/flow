@@ -39,7 +39,7 @@ final class PostgreSqlLoaderTest extends TestCase
         $loader->withOperation(Operation::DELETE);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('DeleteOptions must be set for DELETE operation');
+        $this->expectExceptionMessageIsOrContains('DeleteOptions must be set for DELETE operation');
 
         $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
     }
@@ -54,7 +54,7 @@ final class PostgreSqlLoaderTest extends TestCase
         $loader->withDeleteOptions(new DeleteOptions([]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Primary keys must be specified for DELETE operation');
+        $this->expectExceptionMessageIsOrContains('Primary keys must be specified for DELETE operation');
 
         $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
     }
@@ -69,7 +69,7 @@ final class PostgreSqlLoaderTest extends TestCase
         $loader->withUpdateOptions(new UpdateOptions([]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Primary keys must be specified for UPDATE operation');
+        $this->expectExceptionMessageIsOrContains('Primary keys must be specified for UPDATE operation');
 
         $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
     }
@@ -83,7 +83,7 @@ final class PostgreSqlLoaderTest extends TestCase
         $loader->withOperation(Operation::UPDATE);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('UpdateOptions must be set for UPDATE operation');
+        $this->expectExceptionMessageIsOrContains('UpdateOptions must be set for UPDATE operation');
 
         $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
     }

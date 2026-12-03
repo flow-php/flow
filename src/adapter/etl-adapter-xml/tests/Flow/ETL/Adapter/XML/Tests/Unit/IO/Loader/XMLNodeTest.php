@@ -40,7 +40,7 @@ final class XMLNodeTest extends FlowTestCase
     public function test_an_empty_name_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('XMLNode name can not be empty');
+        $this->expectExceptionMessageIsOrContains('XMLNode name can not be empty');
 
         XMLNode::nested('');
     }

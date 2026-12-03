@@ -51,7 +51,7 @@ final class OnEachTest extends FlowTestCase
     public function test_a_throwing_body_is_not_swallowed(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer"');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer"');
 
         new FunctionContext(flow_context())->eval(
             new ReferenceResolver()->resolve(
@@ -182,7 +182,7 @@ final class OnEachTest extends FlowTestCase
         // an ArrayType column is declared by a JsonDefinition, so this is what an untyped array
         // operand reaches on_each() as - either way it carries no element type
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('the array operand declares "json", which has no element type');
+        $this->expectExceptionMessageIsOrContains('the array operand declares "json", which has no element type');
 
         new FunctionContext(flow_context())->eval(
             new ReferenceResolver()->resolve(
@@ -289,7 +289,7 @@ final class OnEachTest extends FlowTestCase
     public function test_an_expand_in_the_body_is_refused_when_the_expression_is_built(ScalarFunction $body): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'onEach() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
@@ -308,7 +308,7 @@ final class OnEachTest extends FlowTestCase
     public function test_a_null_array_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('OnEach requires non-null array');
+        $this->expectExceptionMessageIsOrContains('OnEach requires non-null array');
 
         new FunctionContext(flow_context())->eval(
             ref('tags')->onEach(ref('element')),

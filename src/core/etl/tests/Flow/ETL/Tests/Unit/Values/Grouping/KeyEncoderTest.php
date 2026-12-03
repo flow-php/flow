@@ -167,7 +167,7 @@ final class KeyEncoderTest extends FlowTestCase
     public function test_a_column_the_batch_lacks_without_a_nullable_declaration_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "missing" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Column "missing" does not exist.');
 
         new KeyEncoder(['k', 'missing'], declared: schema(int_schema('k'), int_schema('missing')))->of(array_to_rows([[
             'k' => 1,

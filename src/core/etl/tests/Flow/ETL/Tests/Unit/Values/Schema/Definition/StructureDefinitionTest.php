@@ -468,7 +468,7 @@ final class StructureDefinitionTest extends FlowTestCase
         $def = structure_schema('data', type_structure(['name' => type_string()]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, data and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, data and other');
 
         $def->merge(structure_schema('other', type_structure(['name' => type_string()])));
     }
@@ -555,7 +555,7 @@ final class StructureDefinitionTest extends FlowTestCase
     public function test_a_union_element_is_refused_naming_the_column(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage('Column "tags" cannot hold elements of type "integer|string"');
+        $this->expectExceptionMessageIsOrContains('Column "tags" cannot hold elements of type "integer|string"');
 
         structure_schema('tags', type_structure(['x' => type_union(type_integer(), type_string())]));
     }

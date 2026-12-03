@@ -108,7 +108,7 @@ final class ByteConverterTest extends TestCase
     public function test_encode_decimal_throws_on_precision_overflow(): void
     {
         $this->expectException(OverflowException::class);
-        $this->expectExceptionMessage('exceeds maximum precision of 10 digits');
+        $this->expectExceptionMessageIsOrContains('exceeds maximum precision of 10 digits');
 
         encode_decimal(933162046.43, 10, 2, 5);
     }

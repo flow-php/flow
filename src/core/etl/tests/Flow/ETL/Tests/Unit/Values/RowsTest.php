@@ -70,7 +70,7 @@ final class RowsTest extends FlowTestCase
     public function test_a_negative_size_is_refused(Closure $call): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Size must be greater than or equal to 0');
+        $this->expectExceptionMessageIsOrContains('Size must be greater than or equal to 0');
 
         $call(array_to_rows([['id' => 1]], schema(int_schema('id'))));
     }
@@ -88,7 +88,7 @@ final class RowsTest extends FlowTestCase
     public function test_match_to_reports_the_violating_row_at_its_position_in_the_batch(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 0): could not convert 1 (integer) to string');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 0): could not convert 1 (integer) to string');
 
         array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')))->matchTo(
             schema(str_schema('id')),
@@ -119,7 +119,9 @@ final class RowsTest extends FlowTestCase
     {
         // project() drops, it never invents - the padded column would leave the batch off its schema
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "name" (row 0) declared by the schema is missing from the row');
+        $this->expectExceptionMessageIsOrContains(
+            'column "name" (row 0) declared by the schema is missing from the row',
+        );
 
         array_to_rows([['id' => 1]], schema(int_schema('id')))->project(
             schema(int_schema('id'), str_schema('name')),
@@ -130,7 +132,7 @@ final class RowsTest extends FlowTestCase
     public function test_project_rejects_a_schema_that_retypes_a_column(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 0): could not convert 1 (integer) to string');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 0): could not convert 1 (integer) to string');
 
         array_to_rows([['id' => 1, 'name' => 'a']], schema(int_schema('id'), str_schema('name')))->project(
             schema(str_schema('id')),
@@ -152,7 +154,9 @@ final class RowsTest extends FlowTestCase
     public function test_construct_rejects_a_row_that_contradicts_the_schema(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "number" (row 0): could not convert \'x\' (string) to integer');
+        $this->expectExceptionMessageIsOrContains(
+            'column "number" (row 0): could not convert \'x\' (string) to integer',
+        );
 
         array_to_rows([['number' => 'x']], schema(int_schema('number')));
     }
@@ -269,7 +273,7 @@ final class RowsTest extends FlowTestCase
     public function test_concat_throws_when_schemas_disagree(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot concat Rows with different schemas: [{"ref":"id",');
+        $this->expectExceptionMessageIsOrContains('Cannot concat Rows with different schemas: [{"ref":"id",');
 
         Rows::concat(
             schema(int_schema('id')),
@@ -327,7 +331,7 @@ final class RowsTest extends FlowTestCase
     public function test_remove_refuses_the_offset_past_the_last_row(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows does not have 3 offset');
+        $this->expectExceptionMessageIsOrContains('Rows does not have 3 offset');
 
         array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')))->remove(3);
     }
@@ -335,7 +339,7 @@ final class RowsTest extends FlowTestCase
     public function test_gather_names_the_index_outside_the_batch_after_index_zero(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows::gather() index 5 is outside a batch of 3 rows');
+        $this->expectExceptionMessageIsOrContains('Rows::gather() index 5 is outside a batch of 3 rows');
 
         array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')))->gather([0, 5]);
     }
@@ -407,7 +411,7 @@ final class RowsTest extends FlowTestCase
     public function test_rows_reject_a_row_whose_list_contradicts_the_declared_element_type(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "list" (row 1): could not convert array (list<integer>) to list<string>',
         );
 
@@ -543,7 +547,7 @@ final class RowsTest extends FlowTestCase
     public function test_values_outside_the_batch_are_refused(int $index): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Row {$index} does not exist in a batch of 1 rows");
+        $this->expectExceptionMessageIsOrContains("Row {$index} does not exist in a batch of 1 rows");
 
         array_to_rows([['id' => 1]], schema(int_schema('id')))->values($index);
     }
@@ -551,7 +555,7 @@ final class RowsTest extends FlowTestCase
     public function test_an_absent_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Column "missing" does not exist');
 
         array_to_rows([['id' => 1]], schema(int_schema('id')))->column('missing');
     }
@@ -576,7 +580,7 @@ final class RowsTest extends FlowTestCase
         // the field-order difference lives in the Schema, which 04c made positional, so R6
         // refuses the merge rather than emitting a batch whose declared order no row agrees with.
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot concat Rows with different schemas');
+        $this->expectExceptionMessageIsOrContains('Cannot concat Rows with different schemas');
 
         Rows::concat($left->schema(), new PhpBackend(), $left, $right);
     }
@@ -688,7 +692,7 @@ final class RowsTest extends FlowTestCase
     public function test_match_to_refuses(Schema $schema, Rows $rows, string $message): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         $rows->matchTo($schema, new AdaptiveBackend());
     }
@@ -696,7 +700,7 @@ final class RowsTest extends FlowTestCase
     public function test_from_rows_refuses_null_under_not_null_in_row_1(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 1)');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 1)');
 
         array_to_rows([['id' => 1], ['id' => null]], schema(int_schema('id')));
     }
@@ -743,7 +747,7 @@ final class RowsTest extends FlowTestCase
     public function test_of_refuses_other_column_names(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows::fromColumns() expects columns [id], got [other]');
+        $this->expectExceptionMessageIsOrContains('Rows::fromColumns() expects columns [id], got [other]');
 
         Rows::fromColumns(
             schema(int_schema('id')),
@@ -755,7 +759,7 @@ final class RowsTest extends FlowTestCase
     public function test_of_refuses_a_column_of_another_count(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "id" holds 2 rows, the batch 1');
+        $this->expectExceptionMessageIsOrContains('Column "id" holds 2 rows, the batch 1');
 
         Rows::fromColumns(schema(int_schema('id')), ['id' => new PhpBackend()->constant(int_schema('id'), 1, 2)], 1);
     }
@@ -763,7 +767,7 @@ final class RowsTest extends FlowTestCase
     public function test_of_refuses_a_null_in_a_not_null_column(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "id" (row 1): could not convert null to integer, column is not nullable',
         );
 
@@ -939,7 +943,7 @@ final class RowsTest extends FlowTestCase
     public function test_match_to_reports_the_first_null_under_not_null(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('(row 2)');
+        $this->expectExceptionMessageIsOrContains('(row 2)');
 
         array_to_rows([['id' => 1], ['id' => 2], ['id' => null]], schema(int_schema('id', nullable: true)))->matchTo(
             schema(int_schema('id')),
@@ -965,7 +969,7 @@ final class RowsTest extends FlowTestCase
     public function test_match_to_refuses_an_unprovable_change_at_the_bad_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 1)');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 1)');
 
         array_to_rows([['id' => null], ['id' => 5]], schema(int_schema('id', nullable: true)))->matchTo(
             schema(str_schema('id', nullable: true)),
@@ -976,7 +980,7 @@ final class RowsTest extends FlowTestCase
     public function test_concat_refuses_a_zero_row_input_with_another_schema(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot concat Rows with different schemas');
+        $this->expectExceptionMessageIsOrContains('Cannot concat Rows with different schemas');
 
         Rows::concat(
             schema(int_schema('id')),
@@ -1033,7 +1037,7 @@ final class RowsTest extends FlowTestCase
     public function test_from_columns_refuses_an_untyped_column(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage('column "id": mixed cannot be a batch column');
+        $this->expectExceptionMessageIsOrContains('column "id": mixed cannot be a batch column');
 
         Rows::fromColumns(schema(int_schema('id')), ['id' => new ValueColumn([1])], 1);
     }
@@ -1041,7 +1045,7 @@ final class RowsTest extends FlowTestCase
     public function test_with_columns_refuses_an_untyped_column(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage('column "n": mixed cannot be a batch column');
+        $this->expectExceptionMessageIsOrContains('column "n": mixed cannot be a batch column');
 
         array_to_rows([['id' => 1]], schema(int_schema('id')))->withColumns(
             schema(int_schema('id'), int_schema('n')),
@@ -1052,7 +1056,7 @@ final class RowsTest extends FlowTestCase
     public function test_with_columns_refuses_a_column_of_another_count(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "n" holds 1 rows, the batch 2');
+        $this->expectExceptionMessageIsOrContains('Column "n" holds 1 rows, the batch 2');
 
         array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')))->withColumns(
             schema(int_schema('id'), int_schema('n')),
@@ -1073,7 +1077,7 @@ final class RowsTest extends FlowTestCase
     public function test_with_schema_refuses_another_definition_count(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows::withSchema() expects 1 definitions, got 2');
+        $this->expectExceptionMessageIsOrContains('Rows::withSchema() expects 1 definitions, got 2');
 
         array_to_rows([['id' => 1]], schema(int_schema('id')))->withSchema(schema(int_schema('a'), int_schema('b')));
     }
@@ -1095,7 +1099,7 @@ final class RowsTest extends FlowTestCase
     public function test_with_schema_refuses_another_column_kind(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'column "id": cannot retype the column to string, integer and string are different column kinds',
         );
 
@@ -1119,7 +1123,7 @@ final class RowsTest extends FlowTestCase
     public function test_slice_refuses_out_of_range(Rows $rows, int $offset, int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Rows::slice(%d, %d) is outside a batch of %d rows',
             $offset,
             $length,
@@ -1145,7 +1149,7 @@ final class RowsTest extends FlowTestCase
     public function test_gather_refuses_out_of_range(Rows $rows, int $index): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Rows::gather() index %d is outside a batch of %d rows',
             $index,
             $rows->count(),
@@ -1209,7 +1213,7 @@ final class RowsTest extends FlowTestCase
     public function test_match_to_refuses_a_midnight_outside_utc_in_a_date_column(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'column "at" (row 0): could not convert 2026-01-01T00:00:00.000000+01:00 (datetime) to date',
         );
 

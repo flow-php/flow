@@ -218,7 +218,7 @@ jobs:
         uses: "./.github/actions/setup-php"
         with:
           php-version: "${{ matrix.php-version }}"
-          coverage: ${{ matrix.coverage && 'pcov' || 'none' }}
+          coverage: ${{ matrix.coverage && 'turbocov' || 'none' }}
           extensions: ':psr, apcu, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, curl, pgsql, grpc, protobuf, :redis'
           ini-values: 'memory_limit=-1, post_max_size=32M, upload_max_filesize=32M, apc.enable_cli=1'
           tools: 'composer:v2'
@@ -376,7 +376,7 @@ jobs:
         uses: "./.github/actions/setup-php"
         with:
           php-version: "${{ matrix.php-version }}"
-          coverage: ${{ matrix.php-version == '8.5' && 'pcov' || 'none' }}
+          coverage: ${{ matrix.php-version == '8.5' && 'turbocov' || 'none' }}
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, brotli, lz4, zstd, snappy-https://github.com/kjdev/php-ext-snappy@0.2.1, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2'
@@ -452,7 +452,7 @@ jobs:
         uses: "./.github/actions/setup-php"
         with:
           php-version: "${{ matrix.php-version }}"
-          coverage: ${{ matrix.php-version == '8.5' && 'pcov' || 'none' }}
+          coverage: ${{ (matrix.phpunit-version == '13' && matrix.php-version == '8.6') && 'turbocov' || 'none' }}
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, curl, pgsql, grpc, protobuf, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2'
@@ -479,21 +479,27 @@ jobs:
       - *pg-query-enable
 
       - name: "Install PHPUnit ${{ matrix.phpunit-version }}"
+        env:
+          PHPUNIT_VERSION: ${{ matrix.phpunit-version }}
         run: |
-          composer config --working-dir=tools/phpunit --unset platform
+          composer config --working-dir=tools/phpunit --unset platform.php
+          if [ "$PHPUNIT_VERSION" != "13" ]; then
+            composer remove --working-dir=tools/phpunit --no-update --dev shipmonk/turbocov-phpunit
+            sed -i '/<coverage driver=/d' phpunit.xml.dist
+          fi
           composer require --working-dir=tools/phpunit --no-interaction --no-progress -W \
-            "phpunit/phpunit:^${{ matrix.phpunit-version }}"
+            "phpunit/phpunit:^${PHPUNIT_VERSION}"
 
       - name: "Show PHPUnit version"
         run: tools/phpunit/vendor/bin/phpunit --version
 
       - name: "Test"
-        run: just test --testsuite bridge-phpunit-postgresql-unit,bridge-phpunit-postgresql-integration,bridge-phpunit-telemetry-unit ${{ matrix.php-version == '8.5' && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
+        run: just test --testsuite bridge-phpunit-postgresql-unit,bridge-phpunit-postgresql-integration,bridge-phpunit-telemetry-unit ${{ (matrix.phpunit-version == '13' && matrix.php-version == '8.6') && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
         env:
           PGSQL_DATABASE_URL: pgsql://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres?serverVersion=18&charset=utf8
 
       - name: Upload to Codecov
-        if: ${{ !cancelled() && matrix.php-version == '8.5' && matrix.phpunit-version == '11' }}
+        if: ${{ !cancelled() && matrix.phpunit-version == '13' && matrix.php-version == '8.6' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
@@ -553,7 +559,7 @@ jobs:
         uses: "./.github/actions/setup-php"
         with:
           php-version: "${{ matrix.php-version }}"
-          coverage: "pcov"
+          coverage: "turbocov"
           extensions: 'none, apcu, bcmath, ctype, curl, dom, filter, iconv, mbstring, openssl, pcntl, pgsql, phar, posix, simplexml, sodium, tokenizer, xml, xmlreader, xmlwriter, zip, zlib'
           ini-values: 'memory_limit=-1, apc.enable_cli=1'
           tools: 'composer:v2'
@@ -625,7 +631,7 @@ jobs:
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, zstd, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2, php-config'
-          coverage: ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && 'pcov' || 'none' }}
+          coverage: ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && 'turbocov' || 'none' }}
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -881,7 +887,7 @@ jobs:
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, zstd, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2, php-config'
-          coverage: ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && 'pcov' || 'none' }}
+          coverage: ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && 'turbocov' || 'none' }}
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -1358,7 +1364,7 @@ jobs:
         uses: "./.github/actions/setup-php"
         with:
           php-version: "${{ matrix.php-version }}"
-          coverage: "pcov"
+          coverage: "none"
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2'

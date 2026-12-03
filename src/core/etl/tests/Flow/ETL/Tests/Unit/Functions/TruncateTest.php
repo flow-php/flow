@@ -46,7 +46,7 @@ final class TruncateTest extends FlowTestCase
     public function test_truncate_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Truncate function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Truncate function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->truncate(10),

@@ -28,7 +28,7 @@ final class KeySetTest extends FlowTestCase
     public function test_requires_at_least_one_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('KeySet requires at least one key');
+        $this->expectExceptionMessageIsOrContains('KeySet requires at least one key');
 
         pagination_key_set();
     }

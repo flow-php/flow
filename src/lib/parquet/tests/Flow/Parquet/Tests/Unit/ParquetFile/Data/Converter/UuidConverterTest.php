@@ -44,7 +44,7 @@ final class UuidConverterTest extends TestCase
     public function test_malformed_uuid_is_refused(string $uuid): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Invalid UUID format: ' . $uuid);
+        $this->expectExceptionMessageIsOrContains('Invalid UUID format: ' . $uuid);
 
         new UuidConverter()->toParquetType($uuid);
     }
@@ -52,7 +52,7 @@ final class UuidConverterTest extends TestCase
     public function test_reading_anything_but_16_bytes_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('UUID must be read as 16 bytes from Parquet file');
+        $this->expectExceptionMessageIsOrContains('UUID must be read as 16 bytes from Parquet file');
 
         new UuidConverter()->fromParquetType('550e8400-e29b-41d4-a716-446655440000');
     }
@@ -60,7 +60,7 @@ final class UuidConverterTest extends TestCase
     public function test_writing_a_non_uuid_value_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('UUID must be written as a string or Stringable object');
+        $this->expectExceptionMessageIsOrContains('UUID must be written as a string or Stringable object');
 
         new UuidConverter()->toParquetType(1);
     }

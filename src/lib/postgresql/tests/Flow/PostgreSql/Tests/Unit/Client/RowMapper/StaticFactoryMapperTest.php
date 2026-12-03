@@ -100,7 +100,7 @@ final class StaticFactoryMapperTest extends TestCase
         $nonExistent = 'Flow\\PostgreSql\\Tests\\Unit\\Client\\RowMapper\\Fake\\NonExistentDto';
 
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Class does not exist');
+        $this->expectExceptionMessageIsOrContains('Class does not exist');
 
         new StaticFactoryMapper($nonExistent, 'fromRow');
     }
@@ -108,7 +108,7 @@ final class StaticFactoryMapperTest extends TestCase
     public function test_throws_when_factory_method_does_not_exist(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Static factory method "%s::missing()" does not exist',
             SimpleFactoryDto::class,
         ));
@@ -119,7 +119,7 @@ final class StaticFactoryMapperTest extends TestCase
     public function test_throws_when_factory_method_is_not_public(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Factory method "%s::_fromRow()" must be declared public',
             PrivateFactoryDto::class,
         ));
@@ -130,7 +130,7 @@ final class StaticFactoryMapperTest extends TestCase
     public function test_throws_when_factory_method_is_not_static(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Factory method "%s::fromRow()" must be declared static',
             NonStaticFactoryDto::class,
         ));

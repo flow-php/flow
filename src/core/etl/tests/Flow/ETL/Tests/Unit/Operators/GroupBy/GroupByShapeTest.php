@@ -35,7 +35,7 @@ final class GroupByShapeTest extends FlowTestCase
     public function test_it_refuses_a_group_column_the_input_does_not_declare(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "missing" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "missing" not found');
 
         GroupByShape::of(
             new GroupBy(refs('missing'), new Aggregators(sum(ref('age')))),
@@ -46,7 +46,7 @@ final class GroupByShapeTest extends FlowTestCase
     public function test_it_refuses_an_aggregation_over_a_column_the_input_does_not_declare(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "missing" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "missing" not found');
 
         GroupByShape::of(
             new GroupBy(refs('country'), new Aggregators(sum(ref('missing')))),

@@ -469,7 +469,7 @@ final class RunCountsTest extends FlowTestCase
         $counts = new RunCounts(new PartitionedOutputHasher(refs('country'), HashAlgorithm::xxh128));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'analyze()->withDatasetHash() groups by "country", but a batch has no column "country".',
         );
 
@@ -487,7 +487,7 @@ final class RunCountsTest extends FlowTestCase
         $counts->absorbOutputHash($worker->hash());
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'analyze()->withDatasetHash() groups by "country", but a batch has no column "country".',
         );
 
@@ -550,7 +550,7 @@ final class RunCountsTest extends FlowTestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'analyze()->withDatasetHash() groups by "country", but a batch has no column "country".',
         );
 

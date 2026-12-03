@@ -78,7 +78,7 @@ final class ConfiguredBlobServiceTest extends TestCase
     public function test_an_unknown_key_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Azure blob service configuration holds unknown keys: token');
+        $this->expectExceptionMessageIsOrContains('Azure blob service configuration holds unknown keys: token');
 
         ConfiguredBlobService::fromArray([
             'account_name' => 'a',
@@ -91,7 +91,7 @@ final class ConfiguredBlobServiceTest extends TestCase
     public function test_a_url_that_is_neither_azure_nor_azurite_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Azure blob service "url" must be {azure: {host?}} or {azurite: {host?, port?, https?}}',
         );
 
@@ -106,7 +106,7 @@ final class ConfiguredBlobServiceTest extends TestCase
     public function test_an_empty_account_name_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Azure account name can not be empty');
+        $this->expectExceptionMessageIsOrContains('Azure account name can not be empty');
 
         new ConfiguredBlobService('', 'c', 'k');
     }
@@ -168,7 +168,7 @@ final class ConfiguredBlobServiceTest extends TestCase
     public function test_unknown_http_key_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Azure blob service "http" holds unknown keys: timeouts. Allowed: timeout, max_duration, max_retries',
         );
 
@@ -212,7 +212,7 @@ final class ConfiguredBlobServiceTest extends TestCase
     public function test_invalid_http_limit_is_rejected(array $http, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         ConfiguredBlobService::fromArray([
             'account_name' => 'a',

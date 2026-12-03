@@ -27,7 +27,7 @@ final class StringFoldTest extends FlowTestCase
     public function test_string_fold_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringFold function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StringFold function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->stringFold(),

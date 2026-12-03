@@ -65,7 +65,7 @@ final class ExternalSortBuilderTest extends FlowTestCase
     public function test_memory_limit_below_one_byte_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Bucketing memory limit must be greater than 0 bytes');
+        $this->expectExceptionMessageIsOrContains('Bucketing memory limit must be greater than 0 bytes');
 
         external_sort()->memoryLimit(Unit::fromBytes(0));
     }

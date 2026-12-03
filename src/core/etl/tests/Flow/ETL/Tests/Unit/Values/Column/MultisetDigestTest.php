@@ -50,7 +50,7 @@ final class MultisetDigestTest extends TestCase
     public function test_from_hex_refuses_a_string_that_is_not_32_lowercase_hex_characters(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A multiset digest is 32 lowercase hex characters, high lane first, given: "0000000000000000000000000000000"',
         );
 

@@ -52,7 +52,7 @@ final class AggregatorsTest extends FlowTestCase
     public function test_first_is_refused_without_aggregators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Aggregators are empty.');
+        $this->expectExceptionMessageIsOrContains('Aggregators are empty.');
 
         new Aggregators()->first();
     }
@@ -86,7 +86,7 @@ final class AggregatorsTest extends FlowTestCase
     public function test_resolved_refuses_an_expand_in_an_aggregate(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'aggregate() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 

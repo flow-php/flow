@@ -18,7 +18,7 @@ final class HashAlgorithmTest extends TestCase
     public function test_an_unknown_name_lists_the_algorithms(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown hash algorithm "sha1", use one of: md5, sha256, xxh128');
+        $this->expectExceptionMessageIsOrContains('Unknown hash algorithm "sha1", use one of: md5, sha256, xxh128');
 
         HashAlgorithm::named('sha1');
     }

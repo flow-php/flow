@@ -46,7 +46,7 @@ final class FloeLoaderTest extends TestCase
     public function test_a_path_the_filesystem_does_not_serve_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('paths, given: "memory://data.floe"');
+        $this->expectExceptionMessageIsOrContains('paths, given: "memory://data.floe"');
 
         new FloeLoader(path('memory://data.floe'));
     }
@@ -224,7 +224,7 @@ final class FloeLoaderTest extends TestCase
         $filesystem = memory_filesystem();
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('Missing Definitions');
+        $this->expectExceptionMessageIsOrContains('Missing Definitions');
 
         data_frame()
             ->read(from_array([['id' => 1, 'name' => 'a']]))

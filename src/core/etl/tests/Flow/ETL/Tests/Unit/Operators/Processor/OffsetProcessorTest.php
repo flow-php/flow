@@ -337,7 +337,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_throws_exception_for_negative_offset(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Offset must be greater than or equal to 0');
+        $this->expectExceptionMessageIsOrContains('Offset must be greater than or equal to 0');
         // @mago-ignore analysis:invalid-argument
         new OffsetProcessor(-1);
     }

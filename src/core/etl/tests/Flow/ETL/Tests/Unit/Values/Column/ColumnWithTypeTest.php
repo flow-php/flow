@@ -61,7 +61,7 @@ final class ColumnWithTypeTest extends TestCase
         $column = ColumnMother::of(list_schema('a', type_list(type_optional(type_integer()))), [[1, null]]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('1 null values under a required type');
+        $this->expectExceptionMessageIsOrContains('1 null values under a required type');
 
         $column->withType(type_list(type_integer()));
     }
@@ -86,7 +86,7 @@ final class ColumnWithTypeTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('1 absent values under the required element "y"');
+        $this->expectExceptionMessageIsOrContains('1 absent values under the required element "y"');
 
         $column->withType(type_structure(['x' => type_integer(), 'y' => type_integer()]));
     }
@@ -113,7 +113,9 @@ final class ColumnWithTypeTest extends TestCase
         $column = ColumnMother::of(structure_schema('a', type_structure(['x' => type_integer()])), [['x' => 1]]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('structure{x: integer} and structure{z: integer} are different column kinds');
+        $this->expectExceptionMessageIsOrContains(
+            'structure{x: integer} and structure{z: integer} are different column kinds',
+        );
 
         $column->withType(type_structure(['z' => type_integer()]));
     }
@@ -121,7 +123,7 @@ final class ColumnWithTypeTest extends TestCase
     public function test_an_integer_does_not_become_a_string(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('integer and string are different column kinds');
+        $this->expectExceptionMessageIsOrContains('integer and string are different column kinds');
 
         ColumnMother::of(int_schema('id'), [1])->withType(type_string());
     }
@@ -129,7 +131,7 @@ final class ColumnWithTypeTest extends TestCase
     public function test_an_enum_does_not_change_its_class(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('are different column kinds');
+        $this->expectExceptionMessageIsOrContains('are different column kinds');
 
         ColumnMother::of(enum_schema('a', BackedStringEnum::class), [BackedStringEnum::one])->withType(type_enum(
             BackedIntEnum::class,

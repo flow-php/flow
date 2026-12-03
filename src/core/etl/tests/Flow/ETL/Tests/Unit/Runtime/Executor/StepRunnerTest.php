@@ -472,7 +472,7 @@ final class StepRunnerTest extends FlowTestCase
         $extractor = new CountingExtractor(schema(int_schema('id')));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('source failed');
+        $this->expectExceptionMessageIsOrContains('source failed');
 
         iterator_to_array(new StepRunner()->steps(
             $steps,
@@ -1131,7 +1131,7 @@ final class StepRunnerTest extends FlowTestCase
         VmStackContext::fillWithInts();
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Cannot rewind a generator that was already run');
+        $this->expectExceptionMessageIsOrContains('Cannot rewind a generator that was already run');
 
         iterator_to_array($steps, false);
     }

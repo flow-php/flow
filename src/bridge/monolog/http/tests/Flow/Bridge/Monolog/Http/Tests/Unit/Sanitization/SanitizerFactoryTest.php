@@ -47,7 +47,7 @@ final class SanitizerFactoryTest extends FlowTestCase
     public function test_throws_exception_when_character_is_not_a_string(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected type "structure{type: \'mask\', character?: string, offset?: integer}", got "structure{type: string, character: integer}"',
         );
 
@@ -60,7 +60,7 @@ final class SanitizerFactoryTest extends FlowTestCase
     public function test_throws_exception_when_offset_is_not_an_integer(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected type "structure{type: \'mask\', character?: string, offset?: integer}", got "structure{type: string, character: string, offset: string}"',
         );
 
@@ -74,7 +74,7 @@ final class SanitizerFactoryTest extends FlowTestCase
     public function test_throws_exception_when_type_is_missing(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sanitizer type is required');
+        $this->expectExceptionMessageIsOrContains('Sanitizer type is required');
 
         SanitizerFactory::fromArray([]);
     }
@@ -82,7 +82,7 @@ final class SanitizerFactoryTest extends FlowTestCase
     public function test_throws_exception_when_type_is_unsupported(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported sanitizer type: unknown');
+        $this->expectExceptionMessageIsOrContains('Unsupported sanitizer type: unknown');
 
         SanitizerFactory::fromArray([
             'type' => 'unknown',

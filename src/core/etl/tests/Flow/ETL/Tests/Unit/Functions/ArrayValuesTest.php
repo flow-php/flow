@@ -44,7 +44,7 @@ final class ArrayValuesTest extends FlowTestCase
     public function test_array_values_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context(config()))->eval(
             ref('map')->arrayValues(),
@@ -56,7 +56,7 @@ final class ArrayValuesTest extends FlowTestCase
     public function test_array_values_on_non_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context())->eval(
             ref('map')->arrayValues(),
@@ -100,7 +100,7 @@ final class ArrayValuesTest extends FlowTestCase
     public function test_array_values_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayValues function requires non-null array');
+        $this->expectExceptionMessageIsOrContains('ArrayValues function requires non-null array');
 
         new FunctionContext(flow_context())->eval(
             ref('map')->arrayValues(),
@@ -123,7 +123,7 @@ final class ArrayValuesTest extends FlowTestCase
     public function test_a_scalar_operand_refuses_to_declare(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('the array operand declares "string", which has no element type');
+        $this->expectExceptionMessageIsOrContains('the array operand declares "string", which has no element type');
 
         new ReferenceResolver()
             ->resolve(ref('map')->arrayValues(), schema(str_schema('map')))

@@ -274,7 +274,7 @@ final class ColumnChunkBuilderFactoryTest extends TestCase
     public function test_invalid_delta_binary_packed_encoding_for_string_column_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "DELTA_BINARY_PACKED encoding is only supported for INT32 and INT64 columns. Column 'description' has type: BYTE_ARRAY",
         );
 
@@ -295,7 +295,7 @@ final class ColumnChunkBuilderFactoryTest extends TestCase
     public function test_invalid_rle_dictionary_encoding_for_fixed_len_byte_array_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "RLE_DICTIONARY encoding is not supported for FIXED_LEN_BYTE_ARRAY columns under WRITER_VERSION 1. Column 'fixed_data' has type: FIXED_LEN_BYTE_ARRAY",
         );
 
@@ -460,7 +460,7 @@ final class ColumnChunkBuilderFactoryTest extends TestCase
     public function test_invalid_delta_byte_array_encoding_for_int64_column_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'DELTA_BYTE_ARRAY encoding is only supported for BYTE_ARRAY and FIXED_LEN_BYTE_ARRAY columns. '
             . "Column 'id' has type: INT64",
         );
@@ -478,7 +478,7 @@ final class ColumnChunkBuilderFactoryTest extends TestCase
     public function test_invalid_delta_length_byte_array_encoding_for_fixed_len_byte_array_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "DELTA_LENGTH_BYTE_ARRAY encoding is only supported for BYTE_ARRAY columns. Column 'f' has type: FIXED_LEN_BYTE_ARRAY",
         );
 
@@ -557,7 +557,7 @@ final class ColumnChunkBuilderFactoryTest extends TestCase
     public function test_invalid_rle_encoding_for_int32_column_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "RLE encoding is only supported for BOOLEAN columns. Column 'id' has type: INT32",
         );
 

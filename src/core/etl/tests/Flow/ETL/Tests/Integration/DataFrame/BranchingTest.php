@@ -138,7 +138,7 @@ final class BranchingTest extends FlowIntegrationTestCase
     public function test_branch_rejects_a_non_boolean_condition_at_bind(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('filter() requires a predicate returning boolean');
+        $this->expectExceptionMessageIsOrContains('filter() requires a predicate returning boolean');
 
         df()
             ->read(from_array([['id' => 1, 'group' => 'A']]))

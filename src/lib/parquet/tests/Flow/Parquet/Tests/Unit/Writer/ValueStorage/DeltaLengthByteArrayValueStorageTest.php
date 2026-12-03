@@ -34,7 +34,9 @@ final class DeltaLengthByteArrayValueStorageTest extends TestCase
     public function test_rejects_a_fixed_len_byte_array_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DELTA_LENGTH_BYTE_ARRAY encoding only supports BYTE_ARRAY physical type');
+        $this->expectExceptionMessageIsOrContains(
+            'DELTA_LENGTH_BYTE_ARRAY encoding only supports BYTE_ARRAY physical type',
+        );
 
         new DeltaLengthByteArrayValueStorage()->addValues(FlatColumn::fixedSizeByteArray('c', 4), ['abcd']);
     }
@@ -42,7 +44,9 @@ final class DeltaLengthByteArrayValueStorageTest extends TestCase
     public function test_rejects_a_non_string_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DELTA_LENGTH_BYTE_ARRAY encoding requires string values, got integer');
+        $this->expectExceptionMessageIsOrContains(
+            'DELTA_LENGTH_BYTE_ARRAY encoding requires string values, got integer',
+        );
 
         new DeltaLengthByteArrayValueStorage()->addValues(FlatColumn::string('c'), [1]);
     }

@@ -38,7 +38,7 @@ final class LeastTest extends TestCase
     public function test_constructor_throws_on_less_than_two_expressions(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('LEAST requires at least 2 expressions');
+        $this->expectExceptionMessageIsOrContains('LEAST requires at least 2 expressions');
 
         new Least([new MockExpression()]);
     }
@@ -62,7 +62,7 @@ final class LeastTest extends TestCase
     public function test_from_ast_throws_on_insufficient_args(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('must have at least 2 arguments');
+        $this->expectExceptionMessageIsOrContains('must have at least 2 arguments');
 
         $minMaxExpr = new MinMaxExpr();
         $minMaxExpr->setOp(MinMaxOp::IS_LEAST);
@@ -77,7 +77,7 @@ final class LeastTest extends TestCase
     public function test_from_ast_throws_on_non_min_max_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected MinMaxExpr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected MinMaxExpr node, got unknown');
 
         $node = new Node();
         Least::fromAst($node);
@@ -86,7 +86,7 @@ final class LeastTest extends TestCase
     public function test_from_ast_throws_on_wrong_op(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('must be IS_LEAST');
+        $this->expectExceptionMessageIsOrContains('must be IS_LEAST');
 
         $minMaxExpr = new MinMaxExpr();
         $minMaxExpr->setOp(MinMaxOp::IS_GREATEST);

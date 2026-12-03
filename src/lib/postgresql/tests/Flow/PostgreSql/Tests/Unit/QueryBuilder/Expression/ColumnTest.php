@@ -89,7 +89,7 @@ final class ColumnTest extends TestCase
     public function test_rejects_empty_parts(): void
     {
         $this->expectException(InvalidExpressionException::class);
-        $this->expectExceptionMessage('Column parts cannot be empty');
+        $this->expectExceptionMessageIsOrContains('Column parts cannot be empty');
 
         Column::fromParts([]);
     }

@@ -30,7 +30,7 @@ final class DbalKeySetExtractorTest extends IntegrationTestCase
         ));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('KeySet requires at least one key');
+        $this->expectExceptionMessageIsOrContains('KeySet requires at least one key');
 
         from_dbal_key_set_qb(
             $this->pgsqlDatabaseContext->connection(),
@@ -52,7 +52,7 @@ final class DbalKeySetExtractorTest extends IntegrationTestCase
         $this->pgsqlDatabaseContext->insert($table, ['id' => 1, 'name' => 'name_1']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Maximum must be greater than 0, got -1');
+        $this->expectExceptionMessageIsOrContains('Maximum must be greater than 0, got -1');
 
         data_frame()
             ->read(from_dbal_key_set_qb(
@@ -76,7 +76,7 @@ final class DbalKeySetExtractorTest extends IntegrationTestCase
         $this->pgsqlDatabaseContext->insert($table, ['id' => 1, 'name' => 'name_1']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got 0');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got 0');
 
         data_frame()
             ->read(from_dbal_key_set_qb(
@@ -98,7 +98,7 @@ final class DbalKeySetExtractorTest extends IntegrationTestCase
         ));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination cannot be used with an ORDER BY clause, please remove OrderBy from Query Builder',
         );
 

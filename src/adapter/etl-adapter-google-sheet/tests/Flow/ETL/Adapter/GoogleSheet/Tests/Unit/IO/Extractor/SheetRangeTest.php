@@ -68,7 +68,7 @@ final class SheetRangeTest extends FlowTestCase
     #[DataProvider('invalid_cases')]
     public function test_assertions(int $startRow, int $endRow, int $maxRows, string $expectedExceptionMessage): void
     {
-        $this->expectExceptionMessage($expectedExceptionMessage);
+        $this->expectExceptionMessageIsOrContains($expectedExceptionMessage);
         $this->expectException(InvalidArgumentException::class);
 
         new SheetRange(new Columns('Sheet2', 'A', 'B'), $startRow, $endRow, $maxRows);

@@ -97,7 +97,7 @@ final class StringXMLWriterTest extends FlowTestCase
     public function test_an_attribute_name_dom_refuses_is_refused_with_its_exception(string $name): void
     {
         $this->expectException(DOMException::class);
-        $this->expectExceptionMessage('Invalid Character Error');
+        $this->expectExceptionMessageIsOrContains('Invalid Character Error');
 
         new StringXMLWriter()->write(XMLNode::nested('row', new XMLAttribute($name, '1')));
     }
@@ -108,7 +108,7 @@ final class StringXMLWriterTest extends FlowTestCase
     public function test_an_element_name_dom_refuses_is_refused_with_its_exception(string $name): void
     {
         $this->expectException(DOMException::class);
-        $this->expectExceptionMessage('Invalid Character Error');
+        $this->expectExceptionMessageIsOrContains('Invalid Character Error');
 
         new StringXMLWriter()->write(XMLNode::flatNode($name, '1'));
     }

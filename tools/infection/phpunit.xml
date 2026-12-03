@@ -26,6 +26,7 @@
       <directory>../../src/core/etl/src/Flow/ETL/DSL</directory>
     </exclude>
   </source>
+  <coverage driver="ShipMonk\Turbocov\TurbocovDriver"/>
   <extensions>
     <bootstrap class="Flow\ETL\Tests\Comparator\ComparatorExtension"/>
   </extensions>

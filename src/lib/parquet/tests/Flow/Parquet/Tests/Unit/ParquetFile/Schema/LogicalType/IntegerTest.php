@@ -81,7 +81,9 @@ final class IntegerTest extends TestCase
     public function test_a_footer_whose_converted_and_logical_integers_disagree_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "i": converted type UINT_32 contradicts logical type INTEGER');
+        $this->expectExceptionMessageIsOrContains(
+            'Column "i": converted type UINT_32 contradicts logical type INTEGER',
+        );
 
         FlatColumn::fromThrift(new SchemaElement([
             'name' => 'i',

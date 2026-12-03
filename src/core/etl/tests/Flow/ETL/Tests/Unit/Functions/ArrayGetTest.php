@@ -99,7 +99,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_constructor_rejects_a_wildcard_path(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('selects more than one value');
+        $this->expectExceptionMessageIsOrContains('selects more than one value');
 
         new ArrayGet(ref('array'), '*.id');
     }
@@ -107,7 +107,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_constructor_rejects_a_branch_path(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('selects more than one value');
+        $this->expectExceptionMessageIsOrContains('selects more than one value');
 
         new ArrayGet(ref('array'), '{a,b}');
     }
@@ -115,7 +115,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_array_access_for_not_array_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayGet function failed to get value from array.');
+        $this->expectExceptionMessageIsOrContains('ArrayGet function failed to get value from array.');
 
         new FunctionContext(flow_context())->eval(
             array_get(ref('integer_entry'), 'invalid_path'),
@@ -137,7 +137,7 @@ final class ArrayGetTest extends FlowTestCase
     {
         $context = flow_context();
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayGet function failed to get value from array');
+        $this->expectExceptionMessageIsOrContains('ArrayGet function failed to get value from array');
 
         new FunctionContext($context)->eval(
             array_get(ref('integer_entry'), 'invalid_path'),
@@ -280,7 +280,7 @@ final class ArrayGetTest extends FlowTestCase
         );
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'array_get() cannot describe the column it produces: the array operand declares "list<string>", which is not a structure.',
         );
 
@@ -296,7 +296,7 @@ final class ArrayGetTest extends FlowTestCase
         );
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('path segment "missing" is not declared by');
+        $this->expectExceptionMessageIsOrContains('path segment "missing" is not declared by');
 
         $resolved->returns();
     }
@@ -350,7 +350,7 @@ final class ArrayGetTest extends FlowTestCase
         );
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('path segment "missing" is not declared by');
+        $this->expectExceptionMessageIsOrContains('path segment "missing" is not declared by');
 
         $resolved->returns();
     }
@@ -358,7 +358,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_constructor_rejects_a_nullsafe_wildcard_path(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('selects more than one value');
+        $this->expectExceptionMessageIsOrContains('selects more than one value');
 
         new ArrayGet(ref('array'), '?*.id');
     }
@@ -366,7 +366,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_constructor_rejects_an_invalid_path(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayGet path "x.{a" is not a valid path.');
+        $this->expectExceptionMessageIsOrContains('ArrayGet path "x.{a" is not a valid path.');
 
         new ArrayGet(ref('array'), 'x.{a');
     }
@@ -396,7 +396,7 @@ final class ArrayGetTest extends FlowTestCase
         ];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('selects more than one value');
+        $this->expectExceptionMessageIsOrContains('selects more than one value');
 
         new Rebuild()->of($data, ScalarFunction::class);
     }

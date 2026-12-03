@@ -23,7 +23,7 @@ final class CSVReadOptionsTest extends TestCase
     public function test_a_dialect_value_that_is_not_a_single_byte_is_refused(array $options, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new CSVReadOptions(...$options);
     }

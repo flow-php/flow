@@ -216,7 +216,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
     public function test_a_glob_without_files_refuses_to_infer(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_parquet() has nothing to infer a schema from: no file matching "'
             . $this->cacheDir->suffix('**/*.parquet')->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',
@@ -762,7 +762,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
         ]);
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Columns of memory://glob/b.parquet do not match the schema read from memory://glob/a.parquet:',
         );
 

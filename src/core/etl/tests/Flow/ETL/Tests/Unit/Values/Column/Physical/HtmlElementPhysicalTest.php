@@ -70,7 +70,7 @@ final class HtmlElementPhysicalTest extends TestCase
     public function test_a_path_outside_the_document_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Floe failed to restore HTMLElement');
+        $this->expectExceptionMessageIsOrContains('Floe failed to restore HTMLElement');
 
         new HtmlElementPhysical()->fromPhysical("\x015\x000\x00<html><head></head><body></body></html>");
     }
@@ -78,7 +78,7 @@ final class HtmlElementPhysicalTest extends TestCase
     public function test_markup_without_an_element_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Floe failed to restore HTMLElement from "text"');
+        $this->expectExceptionMessageIsOrContains('Floe failed to restore HTMLElement from "text"');
 
         new HtmlElementPhysical()->fromPhysical('text');
     }

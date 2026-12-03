@@ -71,7 +71,7 @@ final class JsonDecodeTest extends FlowTestCase
     public function test_json_with_512_nested_containers_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JsonDecode error: Maximum stack depth exceeded');
+        $this->expectExceptionMessageIsOrContains('JsonDecode error: Maximum stack depth exceeded');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
@@ -83,7 +83,7 @@ final class JsonDecodeTest extends FlowTestCase
     public function test_json_decode_expression_with_invalid_json(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JsonDecode error: Syntax error');
+        $this->expectExceptionMessageIsOrContains('JsonDecode error: Syntax error');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
@@ -109,7 +109,7 @@ final class JsonDecodeTest extends FlowTestCase
     public function test_json_decode_on_non_json_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JsonDecode function requires string, array, or Json value');
+        $this->expectExceptionMessageIsOrContains('JsonDecode function requires string, array, or Json value');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
@@ -121,7 +121,7 @@ final class JsonDecodeTest extends FlowTestCase
     public function test_json_decode_on_scalar_json_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'JsonDecode function requires JSON that decodes to an array, cast scalar JSON instead',
         );
 

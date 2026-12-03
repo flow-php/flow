@@ -500,7 +500,7 @@ final class AsyncAWSS3FilesystemTest extends AsyncAWSS3TestCase
     {
         $fs = aws_s3_filesystem($this->bucket(), $this->s3Client());
 
-        $this->expectExceptionMessage('Cannot write to system tmp directory');
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
 
         $fs->writeTo($fs->getSystemTmpDir());
     }

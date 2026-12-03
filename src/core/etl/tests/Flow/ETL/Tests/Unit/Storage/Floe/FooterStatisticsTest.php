@@ -14,7 +14,7 @@ final class FooterStatisticsTest extends TestCase
     public function test_a_missing_key_is_rejected(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe footer statistics are malformed');
+        $this->expectExceptionMessageIsOrContains('Floe footer statistics are malformed');
 
         FooterStatistics::fromArray(['rows' => 1]);
     }
@@ -44,7 +44,7 @@ final class FooterStatisticsTest extends TestCase
     public function test_negative_values_are_rejected(int $rows, int $byteSize, string $message): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new FooterStatistics($rows, $byteSize);
     }

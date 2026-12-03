@@ -34,7 +34,7 @@ final class OptionTest extends FlowTestCase
     public function test_an_escape_of_more_than_one_character_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Escape must be empty or a single character');
+        $this->expectExceptionMessageIsOrContains('Escape must be empty or a single character');
 
         new Option(',', '"', 'ab');
     }

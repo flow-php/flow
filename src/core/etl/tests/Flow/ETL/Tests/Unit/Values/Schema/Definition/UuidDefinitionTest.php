@@ -178,7 +178,7 @@ final class UuidDefinitionTest extends FlowTestCase
         $def = uuid_schema('id');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, id and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, id and other');
 
         $def->merge(uuid_schema('other'));
     }

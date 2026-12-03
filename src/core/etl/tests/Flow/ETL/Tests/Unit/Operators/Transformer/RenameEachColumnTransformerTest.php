@@ -71,7 +71,7 @@ final class RenameEachColumnTransformerTest extends FlowTestCase
     public function test_renaming_fails_without_any_strategy(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('At least one strategy must be provided.');
+        $this->expectExceptionMessageIsOrContains('At least one strategy must be provided.');
 
         new RenameEachColumnTransformer();
     }

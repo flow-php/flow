@@ -49,7 +49,7 @@ final class ContextTest extends TestCase
     public function test_get_throws_for_missing_key(): void
     {
         $this->expectException(ContextException::class);
-        $this->expectExceptionMessage('Context has no value for key "missing".');
+        $this->expectExceptionMessageIsOrContains('Context has no value for key "missing".');
 
         new Context()->get('missing', type_string());
     }

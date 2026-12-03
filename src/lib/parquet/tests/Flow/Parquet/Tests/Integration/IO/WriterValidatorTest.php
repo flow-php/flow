@@ -20,7 +20,7 @@ class WriterValidatorTest extends ParquetIntegrationTestCase
 {
     public function test_writing_int_value_to_string_column(): void
     {
-        $this->expectExceptionMessage('Column "string" is not string, got "integer" instead');
+        $this->expectExceptionMessageIsOrContains('Column "string" is not string, got "integer" instead');
 
         $writer = Writer::php();
         $path = TestParquetFile::path($this);
@@ -32,7 +32,7 @@ class WriterValidatorTest extends ParquetIntegrationTestCase
 
     public function test_writing_null_to_list_that_is_required(): void
     {
-        $this->expectExceptionMessage('Column "list" is required');
+        $this->expectExceptionMessageIsOrContains('Column "list" is required');
 
         $writer = Writer::php();
         $path = TestParquetFile::path($this);
@@ -44,7 +44,7 @@ class WriterValidatorTest extends ParquetIntegrationTestCase
 
     public function test_writing_null_to_list_with_element_is_required(): void
     {
-        $this->expectExceptionMessage('Column "list.list.element" is required');
+        $this->expectExceptionMessageIsOrContains('Column "list.list.element" is required');
 
         $writer = Writer::php();
         $path = TestParquetFile::path($this);
@@ -56,7 +56,7 @@ class WriterValidatorTest extends ParquetIntegrationTestCase
 
     public function test_writing_null_to_map_with_value_required(): void
     {
-        $this->expectExceptionMessage('Column "map.key_value.value" is required');
+        $this->expectExceptionMessageIsOrContains('Column "map.key_value.value" is required');
 
         $writer = Writer::php();
         $path = TestParquetFile::path($this);
@@ -68,7 +68,7 @@ class WriterValidatorTest extends ParquetIntegrationTestCase
 
     public function test_writing_null_to_required_map(): void
     {
-        $this->expectExceptionMessage('Column "map" is required');
+        $this->expectExceptionMessageIsOrContains('Column "map" is required');
 
         $writer = Writer::php();
         $path = TestParquetFile::path($this);
@@ -80,7 +80,7 @@ class WriterValidatorTest extends ParquetIntegrationTestCase
 
     public function test_writing_null_value_to_required_column(): void
     {
-        $this->expectExceptionMessage('Column "string" is required');
+        $this->expectExceptionMessageIsOrContains('Column "string" is required');
 
         $writer = Writer::php();
         $path = TestParquetFile::path($this);
@@ -151,7 +151,7 @@ class WriterValidatorTest extends ParquetIntegrationTestCase
 
     public function test_writing_row_without_required_column(): void
     {
-        $this->expectExceptionMessage('Column "string" is required');
+        $this->expectExceptionMessageIsOrContains('Column "string" is required');
 
         $writer = Writer::php();
         $path = TestParquetFile::path($this);

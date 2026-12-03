@@ -41,7 +41,7 @@ final class CalculatorTest extends TestCase
         static::assertSame(1, $calculator->modulus(7, 3));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Modulus must not be negative, got "-3".');
+        $this->expectExceptionMessageIsOrContains('Modulus must not be negative, got "-3".');
 
         $calculator->modulus($a, $b);
     }
@@ -118,7 +118,7 @@ final class CalculatorTest extends TestCase
     public function test_divide_by_zero(): void
     {
         $this->expectException(DivisionByZeroError::class);
-        $this->expectExceptionMessage('Division by zero');
+        $this->expectExceptionMessageIsOrContains('Division by zero');
 
         new Calculator()->divide(1, 0);
     }
@@ -126,7 +126,7 @@ final class CalculatorTest extends TestCase
     public function test_divide_by_zero_with_a_scale_and_a_rounding(): void
     {
         $this->expectException(DivisionByZeroError::class);
-        $this->expectExceptionMessage('Division by zero.');
+        $this->expectExceptionMessageIsOrContains('Division by zero.');
 
         new Calculator()->divide(1, 0, 2, Rounding::HALF_UP);
     }
@@ -151,7 +151,7 @@ final class CalculatorTest extends TestCase
     public function test_divide_by_zero_as_float(): void
     {
         $this->expectException(DivisionByZeroError::class);
-        $this->expectExceptionMessage('Division by zero');
+        $this->expectExceptionMessageIsOrContains('Division by zero');
 
         new Calculator()->divide(1, 0.0);
     }
@@ -159,7 +159,7 @@ final class CalculatorTest extends TestCase
     public function test_divide_by_zero_as_string(): void
     {
         $this->expectException(DivisionByZeroError::class);
-        $this->expectExceptionMessage('Division by zero');
+        $this->expectExceptionMessageIsOrContains('Division by zero');
 
         new Calculator()->divide(1, '0');
     }

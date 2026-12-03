@@ -272,7 +272,7 @@ final class GroupTableTest extends FlowTestCase
     {
         $table = $backend->groupTable(['k'], schema(int_schema('id'), str_schema('k')));
 
-        $this->expectExceptionMessage('"k"');
+        $this->expectExceptionMessageIsOrContains('"k"');
 
         $table->assign(array_to_rows([['id' => 1]], schema(int_schema('id'))));
     }

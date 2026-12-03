@@ -46,7 +46,7 @@ final class StringTitleTest extends FlowTestCase
     public function test_string_title_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringTitle function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StringTitle function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->stringTitle(),

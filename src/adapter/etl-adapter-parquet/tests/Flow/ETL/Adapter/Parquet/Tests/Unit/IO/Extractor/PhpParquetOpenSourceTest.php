@@ -211,7 +211,7 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 10, 4);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parquet file has no column "missing"');
+        $this->expectExceptionMessageIsOrContains('Parquet file has no column "missing"');
 
         iterator_to_array(new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),
@@ -229,7 +229,7 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 10, 4);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parquet batch size must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Parquet batch size must be greater than 0');
 
         iterator_to_array(new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),

@@ -23,7 +23,7 @@ final class RowsExtractorTest extends FlowTestCase
     public function test_an_empty_source_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_rows() has nothing to infer a schema from: no row carries a column. Declare the schema with ->withSchema(...).',
         );
 

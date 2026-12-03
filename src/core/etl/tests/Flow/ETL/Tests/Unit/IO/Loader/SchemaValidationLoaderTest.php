@@ -29,7 +29,7 @@ final class SchemaValidationLoaderTest extends FlowTestCase
     public function test_schema_validation_failed_by_mismatching(): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage(<<<'EXCEPTION'
+        $this->expectExceptionMessageIsOrContains(<<<'EXCEPTION'
             Schema validation failed: 
               Mismatched Definitions: 
                 |-- expected: id<integer>, given: id<string>
@@ -43,7 +43,7 @@ final class SchemaValidationLoaderTest extends FlowTestCase
     public function test_schema_validation_failed_by_unexpected(): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage(<<<'EXCEPTION'
+        $this->expectExceptionMessageIsOrContains(<<<'EXCEPTION'
             Schema validation failed: 
               Missing Definitions: 
                 |-- id<integer>

@@ -51,7 +51,7 @@ final class ArrayFilterTest extends FlowTestCase
     public function test_array_filter_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context(config()))->eval(
             ref('map')->arrayFilter(lit(1)),
@@ -78,7 +78,7 @@ final class ArrayFilterTest extends FlowTestCase
     public function test_array_filter_on_non_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context())->eval(
             ref('map')->arrayFilter(lit(1)),
@@ -90,7 +90,7 @@ final class ArrayFilterTest extends FlowTestCase
     public function test_array_filter_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayFilter function requires non-null array');
+        $this->expectExceptionMessageIsOrContains('ArrayFilter function requires non-null array');
 
         new FunctionContext(flow_context())->eval(
             ref('list')->arrayFilter(lit(2)),

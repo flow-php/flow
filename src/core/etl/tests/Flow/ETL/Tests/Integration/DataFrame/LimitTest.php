@@ -76,7 +76,7 @@ final class LimitTest extends FlowIntegrationTestCase
     public function test_fetch_with_limit_below_0(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Limit can't be lower or equal zero, given: -1");
+        $this->expectExceptionMessageIsOrContains("Limit can't be lower or equal zero, given: -1");
 
         df()->read(from_rows(rows(schema())))->fetch(-1);
     }
@@ -163,7 +163,7 @@ final class LimitTest extends FlowIntegrationTestCase
     public function test_limit_below_0(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Limit can't be lower or equal zero, given: -1");
+        $this->expectExceptionMessageIsOrContains("Limit can't be lower or equal zero, given: -1");
 
         df()
             ->read(from_rows(rows(schema())))

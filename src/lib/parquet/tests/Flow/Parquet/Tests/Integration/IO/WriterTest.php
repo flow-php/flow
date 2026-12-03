@@ -94,7 +94,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertFalse($writer->isOpen());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $writer->close();
     }
@@ -225,7 +225,7 @@ class WriterTest extends ParquetIntegrationTestCase
         $writer = new Writer(engine: $engine);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $writer->close();
     }
@@ -295,7 +295,7 @@ class WriterTest extends ParquetIntegrationTestCase
         $writer->open($path, $schema);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is already open');
+        $this->expectExceptionMessageIsOrContains('Writer is already open');
 
         $writer->open($path, $schema);
     }
@@ -413,7 +413,7 @@ class WriterTest extends ParquetIntegrationTestCase
         $writer = new Writer(engine: $engine);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $writer->writeBatch([StructWithLists::row()]);
     }
@@ -890,7 +890,7 @@ class WriterTest extends ParquetIntegrationTestCase
         $writer = new Writer(engine: $engine);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $writer->writeRow(StructWithLists::row());
     }

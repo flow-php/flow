@@ -574,7 +574,7 @@ final class DeleteBuilderTest extends TestCase
     public function test_from_ast_empty_relname_throws_exception(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Missing required field "relname" in RangeVar node');
+        $this->expectExceptionMessageIsOrContains('Missing required field "relname" in RangeVar node');
 
         $deleteStmt = new DeleteStmt();
         $deleteStmt->setRelation(new RangeVar([
@@ -587,7 +587,7 @@ final class DeleteBuilderTest extends TestCase
     public function test_from_ast_missing_relation_throws_exception(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Missing required field "relation" in DeleteStmt node');
+        $this->expectExceptionMessageIsOrContains('Missing required field "relation" in DeleteStmt node');
 
         $deleteStmt = new DeleteStmt();
         DeleteBuilder::fromAst($deleteStmt);
@@ -812,7 +812,7 @@ final class DeleteBuilderTest extends TestCase
     public function test_to_ast_without_table_throws_exception(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot create DeleteStmt without table name. Call from() first.');
+        $this->expectExceptionMessageIsOrContains('Cannot create DeleteStmt without table name. Call from() first.');
 
         $builder = DeleteBuilder::create();
         assert($builder instanceof DeleteFinalStep);
@@ -873,7 +873,7 @@ final class DeleteBuilderTest extends TestCase
     public function test_returning_aliases_without_alias_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('returningAliases() needs an old or a new alias');
+        $this->expectExceptionMessageIsOrContains('returningAliases() needs an old or a new alias');
 
         delete()->from('children')->returningAliases();
     }
@@ -881,7 +881,7 @@ final class DeleteBuilderTest extends TestCase
     public function test_returning_aliases_without_returning_list_throws(): void
     {
         $this->expectException(InvalidBuilderStateException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'RETURNING WITH (OLD AS o) needs a RETURNING list. Call returning() or returningAll() after returningAliases().',
         );
 
@@ -891,7 +891,7 @@ final class DeleteBuilderTest extends TestCase
     public function test_returning_without_expressions_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'returning() needs at least one expression. Call returningAll() for RETURNING *.',
         );
 

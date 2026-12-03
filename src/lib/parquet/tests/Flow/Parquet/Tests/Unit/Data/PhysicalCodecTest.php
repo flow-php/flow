@@ -63,7 +63,7 @@ final class PhysicalCodecTest extends TestCase
     public function test_encoding_a_value_of_the_wrong_type_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "i": string is not a INT64 physical value');
+        $this->expectExceptionMessageIsOrContains('Column "i": string is not a INT64 physical value');
 
         new PhysicalCodec()->encodeStatistic(FlatColumn::int64('i'), '1');
     }

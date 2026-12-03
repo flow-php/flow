@@ -56,7 +56,7 @@ final class AdaptiveBackendTest extends TestCase
     public function test_adopt_refuses_an_untyped_column(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage('column "a": mixed cannot be a batch column');
+        $this->expectExceptionMessageIsOrContains('column "a": mixed cannot be a batch column');
 
         new AdaptiveBackend()->adopt(int_schema('a'), new ValueColumn([1]));
     }
@@ -296,7 +296,7 @@ final class AdaptiveBackendTest extends TestCase
     public function test_a_flow_php_of_another_abi_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('does not match flow-php/etl');
+        $this->expectExceptionMessageIsOrContains('does not match flow-php/etl');
 
         new AdaptiveBackend(new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'));
     }

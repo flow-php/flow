@@ -21,7 +21,7 @@ final class StringStyleTest extends FlowTestCase
     public function test_a_null_value_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringStyle function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StringStyle function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->stringStyle(StringStyles::LOWER),

@@ -125,7 +125,7 @@ final class UntilTransformerTest extends FlowTestCase
     public function test_a_non_boolean_predicate_is_rejected_at_bind(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('until() requires a predicate returning boolean');
+        $this->expectExceptionMessageIsOrContains('until() requires a predicate returning boolean');
 
         new UntilTransformer(ref('id'))->transform(array_to_rows([[
             'id' => 1,
@@ -156,7 +156,7 @@ final class UntilTransformerTest extends FlowTestCase
     public function test_bind_refuses_an_expand_in_the_predicate(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'until() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 

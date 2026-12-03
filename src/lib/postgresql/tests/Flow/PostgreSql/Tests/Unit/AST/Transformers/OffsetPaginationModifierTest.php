@@ -227,7 +227,7 @@ final class OffsetPaginationModifierTest extends TestCase
     public function test_offset_parameter_without_order_by_throws_exception(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage('OFFSET without ORDER BY produces non-deterministic results');
+        $this->expectExceptionMessageIsOrContains('OFFSET without ORDER BY produces non-deterministic results');
 
         sql_parse('SELECT * FROM users')->traverse(new OffsetPaginationModifier(
             new OffsetPaginationConfig(param(1), param(2)),
@@ -237,7 +237,7 @@ final class OffsetPaginationModifierTest extends TestCase
     public function test_offset_without_order_by_throws_exception(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage('OFFSET without ORDER BY produces non-deterministic results');
+        $this->expectExceptionMessageIsOrContains('OFFSET without ORDER BY produces non-deterministic results');
 
         $parsed = sql_parse('SELECT * FROM users');
         $parsed->traverse(new OffsetPaginationModifier(new OffsetPaginationConfig(10, 5)));

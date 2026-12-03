@@ -68,7 +68,7 @@ final class PrependTest extends FlowTestCase
     public function test_prepend_with_null_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Prepend function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Prepend function requires non-null value');
 
         static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->prepend('Hello '),

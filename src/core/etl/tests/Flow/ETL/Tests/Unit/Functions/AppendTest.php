@@ -69,7 +69,7 @@ final class AppendTest extends FlowTestCase
     public function test_append_with_null_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Append function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Append function requires non-null value');
 
         static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->append(' world'),
@@ -81,7 +81,7 @@ final class AppendTest extends FlowTestCase
     public function test_append_with_null_value_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Append function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Append function requires non-null value');
 
         new FunctionContext(flow_context(config()))->eval(
             ref('str')->append(' world'),

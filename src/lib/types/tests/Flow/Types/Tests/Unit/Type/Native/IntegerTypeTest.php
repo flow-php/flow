@@ -285,7 +285,7 @@ final class IntegerTypeTest extends TestCase
     public function test_an_out_of_range_literal_names_the_range_as_the_reason(): void
     {
         $this->expectException(CastingException::class);
-        $this->expectExceptionMessage('value is out of range for integer');
+        $this->expectExceptionMessageIsOrContains('value is out of range for integer');
 
         type_integer()->cast('9223372036854775808');
     }

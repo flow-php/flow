@@ -82,7 +82,7 @@ final class ListColumnTest extends TestCase
     public function test_with_type_refuses_another_column_kind(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('are different column kinds');
+        $this->expectExceptionMessageIsOrContains('are different column kinds');
 
         ColumnMother::of(list_schema('a', type_list(type_time_zone())), [['UTC']])->withType(type_string());
     }

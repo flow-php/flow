@@ -67,7 +67,7 @@ final class TraceableFilesystemTest extends TestCase
         $fs = new TraceableFilesystem($mockFilesystem, $config);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Append failed');
+        $this->expectExceptionMessageIsOrContains('Append failed');
 
         $fs->appendTo($path);
     }
@@ -189,7 +189,7 @@ final class TraceableFilesystemTest extends TestCase
         $fs = new TraceableFilesystem($mockFilesystem, $config);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Read failed');
+        $this->expectExceptionMessageIsOrContains('Read failed');
 
         $fs->readFrom($path);
     }
@@ -238,7 +238,7 @@ final class TraceableFilesystemTest extends TestCase
         );
         $fs->writeTo(path('memory://dir/a.txt'))->append('a')->close();
 
-        $this->expectExceptionMessage('Directory memory://dir was not removed: it is not empty');
+        $this->expectExceptionMessageIsOrContains('Directory memory://dir was not removed: it is not empty');
 
         $fs->rm(path('memory://dir'), false);
     }
@@ -314,7 +314,7 @@ final class TraceableFilesystemTest extends TestCase
         $fs = new TraceableFilesystem($mockFilesystem, $config);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Write failed');
+        $this->expectExceptionMessageIsOrContains('Write failed');
 
         $fs->writeTo($path);
     }
@@ -352,7 +352,7 @@ final class TraceableFilesystemTest extends TestCase
     public function test_a_traceable_filesystem_is_rebuilt_as_its_inner_filesystem(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('TraceableFilesystem is rebuilt as its inner filesystem');
+        $this->expectExceptionMessageIsOrContains('TraceableFilesystem is rebuilt as its inner filesystem');
 
         TraceableFilesystem::fromArray(['protocol' => 'file']);
     }

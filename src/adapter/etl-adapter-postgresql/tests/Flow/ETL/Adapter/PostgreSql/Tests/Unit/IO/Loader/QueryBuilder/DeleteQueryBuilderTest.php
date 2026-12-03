@@ -47,7 +47,7 @@ final class DeleteQueryBuilderTest extends TestCase
         $builder = new DeleteQueryBuilder('users', new TypesMap());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Primary keys must be specified for DELETE operation');
+        $this->expectExceptionMessageIsOrContains('Primary keys must be specified for DELETE operation');
 
         $builder->build(['id' => 1], schema(int_schema('id')), new DeleteOptions([]));
     }
@@ -57,7 +57,7 @@ final class DeleteQueryBuilderTest extends TestCase
         $builder = new DeleteQueryBuilder('users', new TypesMap());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Primary key "id" not found in row');
+        $this->expectExceptionMessageIsOrContains('Primary key "id" not found in row');
 
         $builder->build(['name' => 'Alice'], schema(str_schema('name')), new DeleteOptions(['id']));
     }

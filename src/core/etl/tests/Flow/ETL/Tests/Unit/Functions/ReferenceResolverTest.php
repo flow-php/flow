@@ -161,7 +161,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_an_impossible_comparison_fails_at_bind(): void
     {
         // Until 04b wires the DataFrame bind, the bind moment is resolve() + returns().
-        $this->expectExceptionMessage("Can't compare");
+        $this->expectExceptionMessageIsOrContains("Can't compare");
 
         /** @var ScalarFunction $predicate */
         $predicate = new ReferenceResolver()->resolve(
@@ -174,7 +174,9 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_assert_resolved_names_the_column_and_the_available_ones(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "scoree" not found. Did you mean one of: [score]?');
+        $this->expectExceptionMessageIsOrContains(
+            'Schema definition for column "scoree" not found. Did you mean one of: [score]?',
+        );
 
         $schema = schema(int_schema('id'), int_schema('score'));
 
@@ -225,7 +227,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_bind_refuses_an_expansion_naming_the_method(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('over() cannot contain array_expand()');
+        $this->expectExceptionMessageIsOrContains('over() cannot contain array_expand()');
 
         new ReferenceResolver()->bind(
             array_expand(ref('list')),
@@ -237,7 +239,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_bind_refuses_a_result_of_another_type_than_required(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('until() requires a predicate returning boolean');
+        $this->expectExceptionMessageIsOrContains('until() requires a predicate returning boolean');
 
         new ReferenceResolver()->bind(ref('id'), schema(int_schema('id')), 'until', type_boolean());
     }

@@ -231,7 +231,7 @@ final class HashBucketingTest extends FlowTestCase
     public function test_rows_missing_the_key_column_throw(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "id" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Column "id" does not exist.');
 
         iterator_to_array(new HashBucketing(new KeyEncoder(['id']), 4, new NativePHPRandomValueGenerator())->bucketize(
             (static function () {
@@ -245,7 +245,7 @@ final class HashBucketingTest extends FlowTestCase
     public function test_throws_when_buckets_count_below_one(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Buckets count must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('Buckets count must be greater than 0, given: 0');
 
         // @mago-ignore analysis:invalid-argument
         new HashBucketing(new KeyEncoder(['id']), 0, new NativePHPRandomValueGenerator());

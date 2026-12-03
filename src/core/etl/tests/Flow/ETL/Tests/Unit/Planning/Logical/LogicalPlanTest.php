@@ -145,7 +145,7 @@ final class LogicalPlanTest extends FlowTestCase
         $plan = new LogicalPlan(new Outputs(new Result($read), new Write($read, to_memory(new ArrayMemory()))));
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An Outputs consumer rewrite must return a Result, a Write or a Transaction, '
             . Node\Read::class
             . ' given',
@@ -264,7 +264,7 @@ final class LogicalPlanTest extends FlowTestCase
         $leaf = new ChildlessNode();
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A logical plan must end in a Read, ' . $leaf::class . ' found');
+        $this->expectExceptionMessageIsOrContains('A logical plan must end in a Read, ' . $leaf::class . ' found');
 
         NodeMother::plan(NodeMother::select($leaf))->source();
     }
@@ -326,7 +326,9 @@ final class LogicalPlanTest extends FlowTestCase
         $read = NodeMother::read();
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A logical plan must have a consumer root, ' . $read::class . ' found');
+        $this->expectExceptionMessageIsOrContains(
+            'A logical plan must have a consumer root, ' . $read::class . ' found',
+        );
 
         new LogicalPlan($read)->spine();
     }
@@ -334,7 +336,7 @@ final class LogicalPlanTest extends FlowTestCase
     public function test_spine_throws_when_the_first_consumer_is_a_transaction(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('The first consumer of a plan cannot be a Transaction');
+        $this->expectExceptionMessageIsOrContains('The first consumer of a plan cannot be a Transaction');
 
         new LogicalPlan(
             new Transaction(new RecordingTransaction(), new Write(NodeMother::read(), to_memory(new ArrayMemory()))),

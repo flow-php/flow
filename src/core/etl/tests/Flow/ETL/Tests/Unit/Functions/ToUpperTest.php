@@ -25,7 +25,7 @@ final class ToUpperTest extends FlowTestCase
     public function test_upper_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ToUpper function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('ToUpper function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             upper(ref('string')),

@@ -53,7 +53,7 @@ final class ModifyDateTimeTest extends FlowTestCase
     public function test_modify_using_invalid_modifier(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             ref('datetime')->modifyDateTime(lit(1)),
@@ -67,7 +67,7 @@ final class ModifyDateTimeTest extends FlowTestCase
     public function test_a_null_modifier_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ModifyDateTime function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('ModifyDateTime function requires non-null values');
 
         new FunctionContext(flow_context())->eval(
             ref('datetime')->modifyDateTime(ref('modifier')),

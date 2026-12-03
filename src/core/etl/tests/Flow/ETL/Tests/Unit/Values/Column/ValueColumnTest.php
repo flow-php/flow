@@ -18,7 +18,7 @@ final class ValueColumnTest extends TestCase
     public function test_concat_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An untyped function result (mixed) cannot be concatenated; it exists only inside function evaluation',
         );
 
@@ -28,7 +28,7 @@ final class ValueColumnTest extends TestCase
     public function test_encode_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An untyped function result (mixed) cannot be encoded; it exists only inside function evaluation',
         );
 
@@ -63,7 +63,7 @@ final class ValueColumnTest extends TestCase
     public function test_with_type_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An untyped function result (mixed) cannot be retyped to integer; it exists only inside function evaluation',
         );
 

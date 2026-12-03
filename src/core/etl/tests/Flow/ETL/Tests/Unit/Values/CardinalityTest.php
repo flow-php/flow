@@ -27,7 +27,7 @@ final class CardinalityTest extends FlowTestCase
     public function test_a_negative_bound_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cardinality upper bound must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Cardinality upper bound must not be negative, given: -1');
 
         new Cardinality(atMost: -1);
     }
@@ -35,7 +35,7 @@ final class CardinalityTest extends FlowTestCase
     public function test_a_negative_estimate_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cardinality estimate must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Cardinality estimate must not be negative, given: -1');
 
         new Cardinality(estimate: -1);
     }
@@ -43,7 +43,7 @@ final class CardinalityTest extends FlowTestCase
     public function test_a_negative_relative_error_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Relative error must not be negative, given: -0.1');
+        $this->expectExceptionMessageIsOrContains('Relative error must not be negative, given: -0.1');
 
         new Cardinality(relativeError: -0.1);
     }

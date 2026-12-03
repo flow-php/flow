@@ -49,7 +49,7 @@ final class StreamLoaderTest extends FlowTestCase
 
     public function test_loading_data_into_invalid_stream(): void
     {
-        $this->expectExceptionMessage("Can't open stream for url: php://qweqweqw in mode: w");
+        $this->expectExceptionMessageIsOrContains("Can't open stream for url: php://qweqweqw in mode: w");
         $this->expectException(RuntimeException::class);
 
         $loader = to_stream('php://qweqweqw', 0);

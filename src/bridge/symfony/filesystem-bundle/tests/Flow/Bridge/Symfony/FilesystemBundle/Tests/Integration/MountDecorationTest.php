@@ -137,7 +137,7 @@ final class MountDecorationTest extends KernelTestCase
     public function test_unknown_mount_fails_container_compile(): void
     {
         $this->expectException(ServiceNotFoundException::class);
-        $this->expectExceptionMessage('flow.filesystem.mount.default.typo');
+        $this->expectExceptionMessageIsOrContains('flow.filesystem.mount.default.typo');
 
         $this->symfonyContext()->bootTracedMemoryFstab(static function (ContainerBuilder $container): void {
             $container

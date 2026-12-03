@@ -638,7 +638,7 @@ final class ParameterTest extends FlowTestCase
     public function test_as_types_throws_when_no_type_matches(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected one of "integer", "boolean", got "string". (row 0)');
+        $this->expectExceptionMessageIsOrContains('Expected one of "integer", "boolean", got "string". (row 0)');
 
         new Parameter(new ReferenceResolver()->resolve(
             ref('value'),

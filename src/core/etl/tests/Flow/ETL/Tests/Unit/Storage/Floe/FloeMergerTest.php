@@ -184,7 +184,7 @@ final class FloeMergerTest extends TestCase
     public function test_empty_sources_list_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('at least one source');
+        $this->expectExceptionMessageIsOrContains('at least one source');
 
         new FloeMerger(memory_filesystem(), new AdaptiveBackend())->merge([], path('memory://out.floe'));
     }
@@ -206,7 +206,7 @@ final class FloeMergerTest extends TestCase
         // "email" is non-nullable in B but absent from A - padding A's rows with null would
         // violate its required contract, so the merge is rejected rather than silently widened.
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('Floe merge cannot reconcile the schema of');
+        $this->expectExceptionMessageIsOrContains('Floe merge cannot reconcile the schema of');
 
         new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
@@ -229,7 +229,7 @@ final class FloeMergerTest extends TestCase
         );
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('Floe merge cannot reconcile the schema of');
+        $this->expectExceptionMessageIsOrContains('Floe merge cannot reconcile the schema of');
 
         new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
@@ -315,7 +315,7 @@ final class FloeMergerTest extends TestCase
     public function test_missing_source_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('does not exist');
+        $this->expectExceptionMessageIsOrContains('does not exist');
 
         new FloeMerger(memory_filesystem(), new AdaptiveBackend())->merge([path(
             'memory://missing.floe',
@@ -468,7 +468,7 @@ final class FloeMergerTest extends TestCase
         );
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('Floe merge cannot reconcile the schema of');
+        $this->expectExceptionMessageIsOrContains('Floe merge cannot reconcile the schema of');
 
         new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
@@ -486,7 +486,7 @@ final class FloeMergerTest extends TestCase
         );
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('does not report its size');
+        $this->expectExceptionMessageIsOrContains('does not report its size');
 
         new FloeMerger(new UnsizedStreamFilesystem($fs), new AdaptiveBackend())->merge([path(
             'memory://a.floe',
@@ -502,7 +502,7 @@ final class FloeMergerTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('too small');
+        $this->expectExceptionMessageIsOrContains('too small');
 
         new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://tiny.floe')], path('memory://out.floe'));
     }
@@ -516,7 +516,7 @@ final class FloeMergerTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('written with codec 0x05');
+        $this->expectExceptionMessageIsOrContains('written with codec 0x05');
 
         new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://codec.floe')], path('memory://out.floe'));
     }
@@ -530,7 +530,7 @@ final class FloeMergerTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('footer does not fit');
+        $this->expectExceptionMessageIsOrContains('footer does not fit');
 
         new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://torn.floe')], path('memory://out.floe'));
     }

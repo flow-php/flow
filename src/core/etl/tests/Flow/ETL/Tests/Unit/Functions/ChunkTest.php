@@ -51,7 +51,7 @@ final class ChunkTest extends FlowTestCase
     public function test_chunk_negative_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Chunk function requires non-null, positive size');
+        $this->expectExceptionMessageIsOrContains('Chunk function requires non-null, positive size');
 
         new FunctionContext(flow_context())->eval(ref('str')->chunk(-1), ['str' => 'hello'], schema(str_schema('str')));
     }
@@ -59,7 +59,7 @@ final class ChunkTest extends FlowTestCase
     public function test_chunk_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Chunk function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Chunk function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->chunk(3),
@@ -83,7 +83,7 @@ final class ChunkTest extends FlowTestCase
     public function test_chunk_with_null_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Chunk function requires non-null, positive size');
+        $this->expectExceptionMessageIsOrContains('Chunk function requires non-null, positive size');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->chunk(ref('size')),
@@ -107,7 +107,7 @@ final class ChunkTest extends FlowTestCase
     public function test_chunk_zero_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Chunk function requires non-null, positive size');
+        $this->expectExceptionMessageIsOrContains('Chunk function requires non-null, positive size');
 
         new FunctionContext(flow_context())->eval(ref('str')->chunk(0), ['str' => 'hello'], schema(str_schema('str')));
     }

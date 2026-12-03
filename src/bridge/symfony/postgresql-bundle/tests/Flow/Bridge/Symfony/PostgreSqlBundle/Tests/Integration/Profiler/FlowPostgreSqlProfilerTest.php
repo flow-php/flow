@@ -139,7 +139,7 @@ final class FlowPostgreSqlProfilerTest extends KernelTestCase
     public function test_forcing_enabled_without_web_profiler_bundle_throws(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('symfony/web-profiler-bundle is not registered');
+        $this->expectExceptionMessageIsOrContains('symfony/web-profiler-bundle is not registered');
 
         $this->bootWithoutWebProfiler(['enabled' => true]);
     }

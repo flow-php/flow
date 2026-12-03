@@ -37,7 +37,7 @@ final class NullIfTest extends TestCase
     public function test_from_ast_throws_on_non_a_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected A_Expr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected A_Expr node, got unknown');
 
         $node = new Node();
         NullIf::fromAst($node);
@@ -46,7 +46,7 @@ final class NullIfTest extends TestCase
     public function test_from_ast_throws_on_wrong_a_expr_kind(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected AEXPR_NULLIF for NullIf expression');
+        $this->expectExceptionMessageIsOrContains('Expected AEXPR_NULLIF for NullIf expression');
 
         $aExpr = new A_Expr();
         $aExpr->setKind(A_Expr_Kind::AEXPR_OP);

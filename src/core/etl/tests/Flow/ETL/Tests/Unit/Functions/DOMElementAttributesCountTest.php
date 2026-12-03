@@ -119,7 +119,7 @@ final class DOMElementAttributesCountTest extends TestCase
     public function test_xml_attributes_count_on_null_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DOMElementAttributesCount requires non-null DOMElement');
+        $this->expectExceptionMessageIsOrContains('DOMElementAttributesCount requires non-null DOMElement');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->domElementAttributesCount(),

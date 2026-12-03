@@ -59,7 +59,7 @@ final class ArrayToRowsTest extends FlowTestCase
     public function test_refuses_an_undeclared_key_of_a_single_flat_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "phase" (row 0) is not declared by the schema',
         );
 
@@ -113,7 +113,7 @@ final class ArrayToRowsTest extends FlowTestCase
     public function test_refuses_an_undeclared_key(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "nmae" (row 1) is not declared by the schema',
         );
 
@@ -165,7 +165,7 @@ final class ArrayToRowsTest extends FlowTestCase
     public function test_refuses_an_undeclared_numeric_key_under_its_positional_name(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "e07" (row 0) is not declared by the schema',
         );
 

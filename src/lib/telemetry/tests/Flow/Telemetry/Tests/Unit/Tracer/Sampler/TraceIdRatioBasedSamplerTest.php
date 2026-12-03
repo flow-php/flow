@@ -33,7 +33,7 @@ final class TraceIdRatioBasedSamplerTest extends TestCase
     public function test_constructor_throws_on_invalid_ratio(float $ratio): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sampling ratio must be between 0.0 and 1.0');
+        $this->expectExceptionMessageIsOrContains('Sampling ratio must be between 0.0 and 1.0');
 
         new TraceIdRatioBasedSampler($ratio);
     }

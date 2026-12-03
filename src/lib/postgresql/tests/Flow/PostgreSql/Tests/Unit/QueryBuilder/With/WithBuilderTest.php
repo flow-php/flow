@@ -19,7 +19,7 @@ final class WithBuilderTest extends TestCase
     public function test_merge_on_recursive_with_throws(): void
     {
         $this->expectException(InvalidBuilderStateException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'MERGE does not accept WITH RECURSIVE, because PostgreSQL rejects it. Remove recursive() from the WITH clause of this MERGE, or use INSERT, UPDATE or DELETE.',
         );
 

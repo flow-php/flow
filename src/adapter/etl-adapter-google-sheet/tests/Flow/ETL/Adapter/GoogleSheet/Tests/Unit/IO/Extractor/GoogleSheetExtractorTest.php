@@ -89,7 +89,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
             ->withMetadataColumns(true);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Max rows "0" must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Max rows "0" must be greater than 0');
 
         iterator_to_array(FlowTestCase::extracted($extractor, flow_context()->backend(), new Criteria()));
     }
@@ -97,7 +97,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
     public function test_schema_fails_the_same_way_for_a_missing_sheet(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Max rows "0" must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Max rows "0" must be greater than 0');
 
         GoogleSheetFixtureContext::extractor(
             GoogleSheetFixtureContext::serviceWithoutSheets(GoogleSheetFixtureContext::values()),
@@ -107,7 +107,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
     public function test_schema_of_everything_fails_on_a_missing_sheet(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('End row "0" must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('End row "0" must be greater than 0');
 
         GoogleSheetFixtureContext::extractor(
             GoogleSheetFixtureContext::serviceWithoutSheets(GoogleSheetFixtureContext::values()),
@@ -136,7 +136,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
     public function test_a_declared_column_the_header_lacks_is_a_schema_error(): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage('"x"');
+        $this->expectExceptionMessageIsOrContains('"x"');
 
         ExtractedRows::of(GoogleSheetFixtureContext::extractor(GoogleSheetFixtureContext::service(100, GoogleSheetFixtureContext::valuesAndBatches([], [
             SheetValuesMother::batch([[['a', 'b', 'c'], ['1', '2', '3']]]),
@@ -167,7 +167,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
     public function test_rows_in_batch_must_be_positive_integer(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows per page must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Rows per page must be greater than 0');
 
         GoogleSheetFixtureContext::extractor(new Sheets())->withRowsPerPage(0);
     }
@@ -563,7 +563,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
         );
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_google_sheet() has nothing to infer a schema from: spreadsheet "spread-id" sheet "sheet" carries no '
             . 'column. Declare the schema with ->withSchema(...).',
         );

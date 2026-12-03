@@ -95,7 +95,7 @@ final class WorkbookSheetTest extends FlowTestCase
     public function test_a_format_the_workbook_is_not_is_reported_as_a_failed_open(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Failed to open file: Could not open');
+        $this->expectExceptionMessageIsOrContains('Failed to open file: Could not open');
 
         ExcelFixtureContext::sheet('fixture.xlsx', options: new ExcelReadOptions(format: ExcelReader::ODS))->columns();
     }
@@ -180,7 +180,7 @@ final class WorkbookSheetTest extends FlowTestCase
     public function test_an_unknown_sheet_name_names_the_sheet_it_looked_for(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Sheet with name: 'unknown' not found.");
+        $this->expectExceptionMessageIsOrContains("Sheet with name: 'unknown' not found.");
 
         ExcelFixtureContext::sheet('fixture.xlsx', options: new ExcelReadOptions(sheetName: 'unknown'))->columns();
     }

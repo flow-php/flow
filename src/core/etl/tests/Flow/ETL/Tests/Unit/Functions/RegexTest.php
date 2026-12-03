@@ -30,7 +30,7 @@ final class RegexTest extends FlowTestCase
     public function test_regex_expression_on_invalid_pattern(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(regex(lit(1), lit('12 apples and 45 oranges')), [], schema());
     }
@@ -38,7 +38,7 @@ final class RegexTest extends FlowTestCase
     public function test_regex_expression_on_invalid_subject(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(regex(lit('/\d+/'), lit(2)), [], schema());
     }
@@ -63,7 +63,7 @@ final class RegexTest extends FlowTestCase
     public function test_regex_expression_on_null_subject(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Regex requires non-null subject');
+        $this->expectExceptionMessageIsOrContains('Regex requires non-null subject');
 
         new FunctionContext(flow_context())->eval(
             regex(lit('/a/'), ref('subject')),
@@ -75,7 +75,9 @@ final class RegexTest extends FlowTestCase
     public function test_regex_refuses_unmatched_as_null_flag(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Regex does not support PREG_OFFSET_CAPTURE or PREG_UNMATCHED_AS_NULL flags');
+        $this->expectExceptionMessageIsOrContains(
+            'Regex does not support PREG_OFFSET_CAPTURE or PREG_UNMATCHED_AS_NULL flags',
+        );
 
         new Regex(lit('/a/'), lit('a'), PREG_UNMATCHED_AS_NULL, 0);
     }
@@ -114,7 +116,7 @@ final class RegexTest extends FlowTestCase
         ];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Regex does not support PREG_OFFSET_CAPTURE');
+        $this->expectExceptionMessageIsOrContains('Regex does not support PREG_OFFSET_CAPTURE');
 
         new Rebuild()->of($data, ScalarFunction::class);
     }

@@ -51,7 +51,7 @@ final class BatchingProcessorTest extends FlowTestCase
     public function test_a_later_batch_that_widens_the_shape_is_refused(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "extra" (row 0) is not declared by the schema');
+        $this->expectExceptionMessageIsOrContains('column "extra" (row 0) is not declared by the schema');
 
         iterator_to_array(
             new BatchingProcessor(new BatchSize(2))->process(

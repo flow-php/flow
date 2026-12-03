@@ -51,7 +51,7 @@ final class TopNTest extends FlowTestCase
     public function test_a_limit_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('TopN limit must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('TopN limit must be greater than 0, given: 0');
 
         new TopN(NodeMother::read(), [ref('id')->asc()], 0);
     }

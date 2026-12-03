@@ -150,7 +150,7 @@ final class CTETest extends TestCase
     public function test_cycle_requires_at_least_one_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('CYCLE needs at least one column');
+        $this->expectExceptionMessageIsOrContains('CYCLE needs at least one column');
 
         cte('t', select(star())->from(table('users')))->cycle([], 'is_cycle', 'path');
     }
@@ -160,7 +160,7 @@ final class CTETest extends TestCase
     public function test_cycle_requires_both_mark_value_and_mark_default_or_neither(bool $withMarkValue): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('CYCLE needs both a mark value and a mark default, or neither');
+        $this->expectExceptionMessageIsOrContains('CYCLE needs both a mark value and a mark default, or neither');
 
         cte('t', select(star())->from(table('users')))->cycle(
             ['id'],
@@ -264,7 +264,7 @@ final class CTETest extends TestCase
     public function test_search_requires_at_least_one_column(bool $breadthFirst): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('SEARCH needs at least one column');
+        $this->expectExceptionMessageIsOrContains('SEARCH needs at least one column');
 
         $cte = cte('t', select(star())->from(table('users')));
 

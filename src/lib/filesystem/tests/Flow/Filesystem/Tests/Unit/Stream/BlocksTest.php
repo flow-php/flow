@@ -35,7 +35,7 @@ final class BlocksTest extends TestCase
     public function test_constructor_rejects_non_positive_block_size(int $blockSize): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Block size must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Block size must be greater than 0');
 
         /** @mago-ignore analysis:possibly-invalid-argument */
         new Blocks($blockSize);

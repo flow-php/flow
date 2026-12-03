@@ -16,7 +16,7 @@ final class StructureElementTest extends TestCase
     public function test_rejects_empty_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Structure element name cannot be empty.');
+        $this->expectExceptionMessageIsOrContains('Structure element name cannot be empty.');
 
         structure_element('', type_string());
     }

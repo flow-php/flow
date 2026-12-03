@@ -25,7 +25,7 @@ final class CountModifierEdgeCasesTest extends TestCase
     public function test_a_statement_without_a_select_is_refused(): void
     {
         $this->expectException(InvalidStatementException::class);
-        $this->expectExceptionMessage('Expected exactly one SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('Expected exactly one SELECT or VALUES statement');
 
         sql_to_count_query('UPDATE users SET active = true RETURNING id');
     }

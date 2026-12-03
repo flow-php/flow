@@ -334,7 +334,7 @@ final class DictionaryBuilderTest extends TestCase
         $data = new WriteFlatColumnValues($column, values: [1, 2, 3]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Building dictionary for "INT96" is not supported');
+        $this->expectExceptionMessageIsOrContains('Building dictionary for "INT96" is not supported');
 
         $this->builder->build($column, $data);
     }

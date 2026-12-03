@@ -235,7 +235,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
     public function test_cache_pool_unknown_connection_throws(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('references unknown connection "missing"');
+        $this->expectExceptionMessageIsOrContains('references unknown connection "missing"');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -633,7 +633,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
     public function test_migrations_exclude_entry_without_matcher_throws(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('must define exactly one of');
+        $this->expectExceptionMessageIsOrContains('must define exactly one of');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -889,7 +889,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
     public function test_connection_rejects_unknown_libpq_option(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Connection "default" has unknown libpq keys under "options": conect_timeout. Allowed keys: application_name,',
         );
 
@@ -1089,7 +1089,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
     public function test_migrations_throw_when_configured_connection_is_unknown(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Migrations are configured to run against connection "missing"');
+        $this->expectExceptionMessageIsOrContains('Migrations are configured to run against connection "missing"');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -1741,7 +1741,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
     public function test_session_unknown_connection_throws(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Session references unknown connection "missing"');
+        $this->expectExceptionMessageIsOrContains('Session references unknown connection "missing"');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {

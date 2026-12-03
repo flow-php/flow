@@ -83,7 +83,7 @@ final class TraceStateTest extends TestCase
     public function test_from_string_throws_on_invalid_entries(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid tracestate entry');
+        $this->expectExceptionMessageIsOrContains('Invalid tracestate entry');
 
         TraceState::fromString('valid=value,invalid,also=valid');
     }
@@ -193,7 +193,7 @@ final class TraceStateTest extends TestCase
     public function test_with_throws_on_invalid_key(string $key, string $expectedMessage): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         TraceState::empty()->with($key, 'value');
     }

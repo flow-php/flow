@@ -40,7 +40,7 @@ final class PartitionHashTest extends TestCase
     public function test_from_array_names_a_missing_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A partition hash needs "hash" of type array<mixed>');
+        $this->expectExceptionMessageIsOrContains('A partition hash needs "hash" of type array<mixed>');
 
         PartitionHash::fromArray(['partitions' => ['date' => '2026-11-20']]);
     }
@@ -48,7 +48,7 @@ final class PartitionHashTest extends TestCase
     public function test_from_array_names_a_key_of_another_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A partition hash needs "partitions" of type map<string, ?string>');
+        $this->expectExceptionMessageIsOrContains('A partition hash needs "partitions" of type map<string, ?string>');
 
         PartitionHash::fromArray(['partitions' => ['date' => 1], 'hash' => ['rows' => 1, 'value' => 'ab']]);
     }
@@ -56,7 +56,7 @@ final class PartitionHashTest extends TestCase
     public function test_from_array_names_a_missing_key_of_the_hash(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A hash needs "rows" of type integer');
+        $this->expectExceptionMessageIsOrContains('A hash needs "rows" of type integer');
 
         PartitionHash::fromArray(['partitions' => ['date' => '2026-11-20'], 'hash' => ['value' => 'ab']]);
     }

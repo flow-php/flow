@@ -40,7 +40,7 @@ final class ConsoleVerbosityLevelsTest extends TestCase
     public function test_from_overrides_rejects_unknown_severity_name(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unknown severity "NOTICE"');
+        $this->expectExceptionMessageIsOrContains('Unknown severity "NOTICE"');
 
         ConsoleVerbosityLevels::fromOverrides(['VERBOSITY_NORMAL' => 'NOTICE']);
     }
@@ -48,7 +48,7 @@ final class ConsoleVerbosityLevelsTest extends TestCase
     public function test_from_overrides_rejects_unknown_verbosity_level(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unknown console verbosity level "VERBOSITY_LOUD"');
+        $this->expectExceptionMessageIsOrContains('Unknown console verbosity level "VERBOSITY_LOUD"');
 
         ConsoleVerbosityLevels::fromOverrides(['VERBOSITY_LOUD' => 'INFO']);
     }

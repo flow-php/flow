@@ -21,7 +21,7 @@ final class RegexMatchTest extends FlowTestCase
     public function test_regex_match_expression_on_invalid_pattern(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(regex_match(lit(1), lit('12 apples and 45 oranges')), [], schema());
     }
@@ -29,7 +29,7 @@ final class RegexMatchTest extends FlowTestCase
     public function test_regex_match_expression_on_invalid_subject(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(regex_match(lit('/\d+/'), lit(2)), [], schema());
     }

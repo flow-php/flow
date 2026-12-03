@@ -43,7 +43,7 @@ final class LiteralTest extends TestCase
     public function test_another_kind_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A filter literal must be a scalar, a DateTimeInterface or a Stringable, array given',
         );
 

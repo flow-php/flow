@@ -136,7 +136,7 @@ final class FileConvertCommandTest extends TestCase
         $tester = new CommandTester(new FileConvertCommand('convert'));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The Flow CLI reads and writes "file://" paths only');
+        $this->expectExceptionMessageIsOrContains('The Flow CLI reads and writes "file://" paths only');
 
         $tester->execute([
             'input-file' => 'aws-s3://bucket/orders.csv',
@@ -149,7 +149,7 @@ final class FileConvertCommandTest extends TestCase
         $tester = new CommandTester(new FileConvertCommand('convert'));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The Flow CLI reads and writes "file://" paths only');
+        $this->expectExceptionMessageIsOrContains('The Flow CLI reads and writes "file://" paths only');
 
         $tester->execute([
             'input-file' => __DIR__ . '/Fixtures/orders.csv',

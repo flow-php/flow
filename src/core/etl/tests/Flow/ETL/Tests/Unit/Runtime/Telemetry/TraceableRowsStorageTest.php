@@ -153,7 +153,7 @@ final class TraceableRowsStorageTest extends FlowTestCase
         $cache = new TraceableRowsStorage(new ThrowingRemoveRowsStorage(new MemoryRowsStorage()), $this->telemetry);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('spill clear failed');
+        $this->expectExceptionMessageIsOrContains('spill clear failed');
 
         try {
             $cache->remove('test-key');

@@ -51,7 +51,7 @@ final class ArrayKeepTest extends FlowTestCase
     public function test_array_keep_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context(config()))->eval(
             ref('map')->arrayKeep(lit(1)),
@@ -78,7 +78,7 @@ final class ArrayKeepTest extends FlowTestCase
     public function test_array_keep_on_non_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context())->eval(
             ref('map')->arrayKeep(lit(1)),
@@ -90,7 +90,7 @@ final class ArrayKeepTest extends FlowTestCase
     public function test_array_keep_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayKeep function requires non-null array');
+        $this->expectExceptionMessageIsOrContains('ArrayKeep function requires non-null array');
 
         new FunctionContext(flow_context())->eval(
             ref('list')->arrayKeep(lit(2)),

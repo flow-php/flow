@@ -76,7 +76,7 @@ final class SchemaInferenceTest extends FlowTestCase
     public function test_a_size_below_one_is_refused(int $sampleSize, int $filesToSniff, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         // @mago-expect analysis:possibly-invalid-argument(2)
         new SchemaInference($sampleSize, $filesToSniff);

@@ -105,7 +105,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_throws_when_structure_has_optional_elements(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Seal schema does not support structure optional elements, given: structure{name: string, nickname?: string}',
         );
 
@@ -124,7 +124,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_structure_with_an_interleaved_optional_element_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Seal schema does not support structure optional elements, given: structure{nickname?: string, name: string}',
         );
 

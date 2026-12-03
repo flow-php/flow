@@ -25,7 +25,7 @@ final class AnyTest extends FlowTestCase
     public function test_from_description_without_comparisons_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(Any::class . ' holds at least one comparison');
+        $this->expectExceptionMessageIsOrContains(Any::class . ' holds at least one comparison');
 
         Any::fromDescription(['comparisons' => []], new Rebuild());
     }

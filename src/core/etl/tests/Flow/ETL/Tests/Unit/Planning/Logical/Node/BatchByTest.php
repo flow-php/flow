@@ -54,7 +54,7 @@ final class BatchByTest extends FlowTestCase
     {
         $column = ref('id');
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Minimum batch size must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('Minimum batch size must be greater than 0, given: 0');
 
         // @mago-ignore analysis:invalid-argument
         new BatchBy(NodeMother::read(), $column, 0);

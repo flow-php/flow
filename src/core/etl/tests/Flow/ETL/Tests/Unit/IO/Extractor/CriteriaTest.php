@@ -36,7 +36,7 @@ final class CriteriaTest extends FlowTestCase
     public function test_a_limit_below_one_is_refused(int $limit): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Limit must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Limit must be greater than 0');
 
         new Criteria($limit);
     }
@@ -150,7 +150,7 @@ final class CriteriaTest extends FlowTestCase
     public function test_an_offset_below_zero_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Offset must be greater than or equal to 0, given: -1');
+        $this->expectExceptionMessageIsOrContains('Offset must be greater than or equal to 0, given: -1');
 
         new Criteria(offset: -1);
     }
@@ -183,7 +183,7 @@ final class CriteriaTest extends FlowTestCase
     public function test_a_negative_offset_push_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Offset must be greater than or equal to 0, given: -1');
+        $this->expectExceptionMessageIsOrContains('Offset must be greater than or equal to 0, given: -1');
 
         new Criteria(offset: 5)->withOffset(-1);
     }
@@ -191,7 +191,7 @@ final class CriteriaTest extends FlowTestCase
     public function test_a_read_with_an_offset_cannot_be_split(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A read with an offset cannot be split, given offset: 3');
+        $this->expectExceptionMessageIsOrContains('A read with an offset cannot be split, given offset: 3');
 
         new Criteria(offset: 3)->withSplit(new FileSplit(path('memory://orders.csv'), 0, 1_024));
     }
@@ -199,7 +199,7 @@ final class CriteriaTest extends FlowTestCase
     public function test_a_split_read_refuses_an_offset(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A read with an offset cannot be split, given offset: 3');
+        $this->expectExceptionMessageIsOrContains('A read with an offset cannot be split, given offset: 3');
 
         new Criteria()
             ->withSplit(new FileSplit(path('memory://orders.csv'), 0, 1_024))

@@ -180,7 +180,7 @@ final class HTMLDefinitionTest extends FlowTestCase
         $def = html_schema('content');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, content and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, content and other');
 
         $def->merge(html_schema('other'));
     }

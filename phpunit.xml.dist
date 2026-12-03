@@ -361,8 +361,23 @@
             <file>src/lib/azure-sdk/src/Flow/Azure/SDK/DSL/functions.php</file>
             <file>src/bridge/telemetry/otlp/src/Flow/Bridge/Telemetry/OTLP/DSL/functions.php</file>
             <file>src/bridge/postgresql/valinor/src/Flow/PostgreSql/Bridge/Valinor/DSL/functions.php</file>
+            <directory>src/**/**/vendor</directory>
+            <file>src/adapter/etl-adapter-postgresql/src/Flow/ETL/Adapter/PostgreSql/functions.php</file>
+            <file>src/bridge/monolog/telemetry/src/Flow/Bridge/Monolog/Telemetry/DSL/functions.php</file>
+            <file>src/bridge/phpunit/postgresql/src/Flow/Bridge/PHPUnit/PostgreSQL/DSL/functions.php</file>
+            <file>src/bridge/psr18/telemetry/src/Flow/Bridge/Psr18/Telemetry/DSL/functions.php</file>
+            <file>src/bridge/psr3/telemetry/src/Flow/Bridge/Psr3/Telemetry/DSL/functions.php</file>
+            <file>src/bridge/psr7/telemetry/src/Flow/Bridge/Psr7/Telemetry/DSL/functions.php</file>
+            <file>src/bridge/symfony/http-foundation-telemetry/src/Flow/Bridge/Symfony/HttpFoundationTelemetry/DSL/functions.php</file>
+            <file>src/bridge/symfony/telemetry-bundle/src/Flow/Bridge/Symfony/TelemetryBundle/DSL/functions.php</file>
+            <file>src/core/etl/src/Flow/Floe/DSL/functions.php</file>
+            <file>src/core/etl/src/Flow/Serializer/DSL/functions.php</file>
+            <file>src/lib/parquet/src/Flow/Parquet/Binary/functions.php</file>
+            <file>src/lib/parquet/src/Flow/Parquet/DSL/functions.php</file>
+            <file>src/lib/postgresql/src/Flow/PostgreSql/Migrations/DSL/functions.php</file>
         </exclude>
     </source>
+    <coverage driver="ShipMonk\Turbocov\TurbocovDriver"/>
     <extensions>
         <bootstrap class="Flow\Bridge\PHPUnit\Telemetry\TelemetryExtension">
             <parameter name="service_name" value="flow-php-test-suite"/>

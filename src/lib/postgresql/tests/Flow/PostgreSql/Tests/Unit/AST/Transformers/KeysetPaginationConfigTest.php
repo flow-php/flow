@@ -16,7 +16,7 @@ final class KeysetPaginationConfigTest extends TestCase
     public function test_null_cursor_value_is_rejected(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage('Keyset cursor value #2 is NULL; key columns must be non-null');
+        $this->expectExceptionMessageIsOrContains('Keyset cursor value #2 is NULL; key columns must be non-null');
 
         new KeysetPaginationConfig(
             10,

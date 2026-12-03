@@ -748,7 +748,7 @@ final class ExternalSortTest extends FlowTestCase
     public function test_throws_when_merge_fan_in_below_one(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Merge fan-in must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('Merge fan-in must be greater than 0, given: 0');
 
         // @mago-ignore analysis:invalid-argument
         ExternalSortMother::with([ref('id')->asc()], new MemoryRowsStorage(), 0);

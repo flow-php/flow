@@ -67,7 +67,9 @@ final class ReplaceNodesTest extends FlowTestCase
         $replacements = new SplObjectStorage();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Only a node of one child gives way to it, ' . $target::class . ' has 0');
+        $this->expectExceptionMessageIsOrContains(
+            'Only a node of one child gives way to it, ' . $target::class . ' has 0',
+        );
 
         new ReplaceNodes($replacements, [$target])->of($target, $target);
     }
@@ -80,7 +82,9 @@ final class ReplaceNodesTest extends FlowTestCase
         $replacements[$target] = NodeMother::read();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A node is either replaced or removed, ' . Filter::class . ' is both');
+        $this->expectExceptionMessageIsOrContains(
+            'A node is either replaced or removed, ' . Filter::class . ' is both',
+        );
 
         new ReplaceNodes($replacements, [$target]);
     }

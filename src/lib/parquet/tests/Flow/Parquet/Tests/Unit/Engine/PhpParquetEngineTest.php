@@ -43,7 +43,7 @@ final class PhpParquetEngineTest extends TestCase
     public function test_a_configuration_with_an_unknown_byte_order_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown byte order: MIDDLE');
+        $this->expectExceptionMessageIsOrContains('Unknown byte order: MIDDLE');
 
         PhpParquetEngine::fromArray(['byte_order' => 'MIDDLE', 'options' => []]);
     }
@@ -51,7 +51,7 @@ final class PhpParquetEngineTest extends TestCase
     public function test_a_configuration_without_options_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parquet engine configuration must hold an "options" array');
+        $this->expectExceptionMessageIsOrContains('Parquet engine configuration must hold an "options" array');
 
         PhpParquetEngine::fromArray(['byte_order' => 'V']);
     }

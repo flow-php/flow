@@ -152,7 +152,7 @@ final class BoundExpansionTest extends FlowTestCase
     public function test_a_function_without_an_expand_is_not_an_expansion(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('holds no array_expand(), it is not an expansion');
+        $this->expectExceptionMessageIsOrContains('holds no array_expand(), it is not an expansion');
 
         BoundExpansion::of(
             's',

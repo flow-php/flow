@@ -224,7 +224,7 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination requires unique keys, but two rows share the key');
 
         iterator_to_array(new DbalKeySetExtractor(
             $connection,
@@ -245,7 +245,7 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination requires unique keys, but two rows share the key');
 
         iterator_to_array(
             new DbalKeySetExtractor(
@@ -268,7 +268,7 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination expected the next page to start at the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination expected the next page to start at the key');
 
         iterator_to_array(new DbalKeySetExtractor(
             $connection,
@@ -287,7 +287,7 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination requires unique keys, but two rows share the key');
 
         iterator_to_array(new DbalKeySetExtractor(
             $connection,
@@ -338,7 +338,7 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $counter->reset();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires non-null keys, but a row has NULL in the key column(s) "k"',
         );
 
@@ -354,7 +354,7 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $connection = InMemorySqlite::connection();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination sets its own LIMIT and OFFSET, please remove setMaxResults()/setFirstResult() from Query Builder and use withMaximum() or DataFrame::limit()',
         );
 
@@ -370,7 +370,7 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $connection = InMemorySqlite::connection();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Keyset pagination sets its own LIMIT and OFFSET');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination sets its own LIMIT and OFFSET');
 
         new DbalKeySetExtractor(
             $connection,

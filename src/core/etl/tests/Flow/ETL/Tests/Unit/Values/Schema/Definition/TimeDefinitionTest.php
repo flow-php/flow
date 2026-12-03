@@ -210,7 +210,7 @@ final class TimeDefinitionTest extends FlowTestCase
         $def = time_schema('duration');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, duration and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, duration and other');
 
         $def->merge(time_schema('other'));
     }

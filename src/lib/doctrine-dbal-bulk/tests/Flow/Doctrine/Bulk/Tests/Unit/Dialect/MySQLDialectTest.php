@@ -172,7 +172,7 @@ final class MySQLDialectTest extends TestCase
     public function test_schema_qualified_table_name_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Table "flow.orders" has the schema qualifier "flow", but this database platform does not support schemas. Pass the table name without "flow.".',
         );
 

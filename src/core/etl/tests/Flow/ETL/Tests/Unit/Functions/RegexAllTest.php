@@ -25,7 +25,7 @@ final class RegexAllTest extends FlowTestCase
     public function test_regex_all_expression_on_invalid_subject(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(regex_all(lit('/\d+/'), lit(2)), [], schema());
     }
@@ -61,7 +61,7 @@ final class RegexAllTest extends FlowTestCase
     public function test_a_flag_that_changes_the_result_shape_is_refused(int $flag): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'RegexAll does not support PREG_OFFSET_CAPTURE, PREG_UNMATCHED_AS_NULL or PREG_SET_ORDER flags',
         );
 
@@ -79,7 +79,7 @@ final class RegexAllTest extends FlowTestCase
     public function test_a_null_subject_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('RegexAll requires non-null subject');
+        $this->expectExceptionMessageIsOrContains('RegexAll requires non-null subject');
 
         new FunctionContext(flow_context())->eval(
             regex_all(lit('/a/'), ref('subject')),
@@ -105,7 +105,7 @@ final class RegexAllTest extends FlowTestCase
     public function test_regex_expression_on_invalid_pattern(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(regex_all(lit(1), lit('12 apples and 45 oranges')), [], schema());
     }

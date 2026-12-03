@@ -16,7 +16,7 @@ final class IndexLocationTest extends TestCase
     public function test_a_location_before_the_file_or_of_no_bytes_is_refused(int $offset, int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An index location needs an offset of at least 0 and a length of at least 1, got '
             . $offset
             . ' and '

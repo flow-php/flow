@@ -36,7 +36,7 @@ final class UnicodeLengthTest extends FlowTestCase
     public function test_unicode_length_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('UnicodeLength function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('UnicodeLength function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->unicodeLength(),

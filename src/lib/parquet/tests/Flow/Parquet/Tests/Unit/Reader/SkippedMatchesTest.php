@@ -18,7 +18,7 @@ final class SkippedMatchesTest extends TestCase
     public function test_a_negative_count_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Skipped matches cannot be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Skipped matches cannot be negative, given: -1');
 
         new SkippedMatches(-1);
     }

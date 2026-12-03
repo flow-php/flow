@@ -67,7 +67,9 @@ final class ValueEqualityTest extends FlowTestCase
         $rows = array_to_rows([['a' => 'not a date']], schema(str_schema('a')));
 
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Column "a" value \'not a date\' cannot be cast to datetime to compare');
+        $this->expectExceptionMessageIsOrContains(
+            'Column "a" value \'not a date\' cannot be cast to datetime to compare',
+        );
 
         new ValueEquality()->cast($rows->column('a'), type_datetime(), 'a');
     }
@@ -160,7 +162,7 @@ final class ValueEqualityTest extends FlowTestCase
     public function test_in_names_the_row_of_a_candidate_that_does_not_cast(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Column \"h\" value 'x' cannot be cast to integer to compare: \"x\" is not a number (row 1)",
         );
 
@@ -175,7 +177,7 @@ final class ValueEqualityTest extends FlowTestCase
     public function test_in_names_the_row_of_a_needle_that_does_not_cast(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Column \"n\" value 'a' cannot be cast to integer to compare: \"a\" is not a number (row 1)",
         );
 
@@ -190,7 +192,7 @@ final class ValueEqualityTest extends FlowTestCase
     public function test_in_names_the_row_of_a_needle_that_does_not_cast_after_a_row_of_two_candidates(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Column \"n\" value 'a' cannot be cast to integer to compare: \"a\" is not a number (row 1)",
         );
 

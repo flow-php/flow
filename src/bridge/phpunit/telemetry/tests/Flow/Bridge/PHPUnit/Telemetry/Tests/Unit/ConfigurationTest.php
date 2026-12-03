@@ -72,7 +72,7 @@ final class ConfigurationTest extends TestCase
     public function test_curl_headers_empty_name_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Header name cannot be empty');
+        $this->expectExceptionMessageMatches('/Header name cannot be empty/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'headers' => '=value',
@@ -92,7 +92,7 @@ final class ConfigurationTest extends TestCase
     public function test_curl_headers_missing_equals_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid header entry "Authorization", expected format "name=value"');
+        $this->expectExceptionMessageMatches('/Invalid header entry "Authorization", expected format "name=value"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'headers' => 'Authorization',
@@ -153,7 +153,7 @@ final class ConfigurationTest extends TestCase
     public function test_curl_serializer_invalid_value_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid serializer "xml" for parameter "curl_serializer"');
+        $this->expectExceptionMessageMatches('/Invalid serializer "xml" for parameter "curl_serializer"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'curl_serializer' => 'xml',
@@ -214,7 +214,9 @@ final class ConfigurationTest extends TestCase
     public function test_curl_transport_rejects_stream_params(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "stream_file_permissions" cannot be used with transport "curl"');
+        $this->expectExceptionMessageMatches(
+            '/Parameter "stream_file_permissions" cannot be used with transport "curl"/',
+        );
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'curl',
@@ -225,7 +227,7 @@ final class ConfigurationTest extends TestCase
     public function test_curl_with_grpc_specific_param_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "grpc_insecure" cannot be used with transport "curl"');
+        $this->expectExceptionMessageMatches('/Parameter "grpc_insecure" cannot be used with transport "curl"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'curl',
@@ -236,7 +238,7 @@ final class ConfigurationTest extends TestCase
     public function test_curl_with_grpc_timeout_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "grpc_timeout_ms" cannot be used with transport "curl"');
+        $this->expectExceptionMessageMatches('/Parameter "grpc_timeout_ms" cannot be used with transport "curl"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'grpc_timeout_ms' => '500',
@@ -394,7 +396,7 @@ final class ConfigurationTest extends TestCase
 
         try {
             $this->expectException(InvalidArgumentException::class);
-            $this->expectExceptionMessage('Invalid header entry "broken"');
+            $this->expectExceptionMessageMatches('/Invalid header entry "broken"/');
 
             Configuration::fromParameters(ParameterCollection::fromArray([]));
         } finally {
@@ -503,7 +505,7 @@ final class ConfigurationTest extends TestCase
     public function test_error_log_handler_invalid_message_type_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid error_handler_message_type "smoke"');
+        $this->expectExceptionMessageMatches('/Invalid error_handler_message_type "smoke"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'error_handler_message_type' => 'smoke',
@@ -595,7 +597,7 @@ final class ConfigurationTest extends TestCase
     public function test_grpc_with_curl_specific_param_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "curl_compression" cannot be used with transport "grpc"');
+        $this->expectExceptionMessageMatches('/Parameter "curl_compression" cannot be used with transport "grpc"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'grpc',
@@ -607,7 +609,7 @@ final class ConfigurationTest extends TestCase
     public function test_grpc_with_curl_timeout_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "curl_timeout_ms" cannot be used with transport "grpc"');
+        $this->expectExceptionMessageMatches('/Parameter "curl_timeout_ms" cannot be used with transport "grpc"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'grpc',
@@ -619,7 +621,7 @@ final class ConfigurationTest extends TestCase
     public function test_invalid_boolean_value_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid boolean value "yes" for parameter "emit_traces"');
+        $this->expectExceptionMessageMatches('/Invalid boolean value "yes" for parameter "emit_traces"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'emit_traces' => 'yes',
@@ -629,8 +631,8 @@ final class ConfigurationTest extends TestCase
     public function test_invalid_error_handler_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Invalid error_handler "smoke", expected one of: error_log, noop, stream, syslog, udp_syslog',
+        $this->expectExceptionMessageMatches(
+            '/Invalid error_handler "smoke", expected one of: error_log, noop, stream, syslog, udp_syslog/',
         );
 
         Configuration::fromParameters(ParameterCollection::fromArray([
@@ -641,7 +643,7 @@ final class ConfigurationTest extends TestCase
     public function test_invalid_integer_value_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid integer value "abc" for parameter "curl_timeout_ms"');
+        $this->expectExceptionMessageMatches('/Invalid integer value "abc" for parameter "curl_timeout_ms"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'curl_timeout_ms' => 'abc',
@@ -651,7 +653,7 @@ final class ConfigurationTest extends TestCase
     public function test_invalid_transport_value_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid transport "rest", expected "curl", "grpc" or "stream"');
+        $this->expectExceptionMessageMatches('/Invalid transport "rest", expected "curl", "grpc" or "stream"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'rest',
@@ -661,8 +663,8 @@ final class ConfigurationTest extends TestCase
     public function test_legacy_otel_collector_url_combined_with_new_endpoint_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Deprecated parameter "otel_collector_url" cannot be mixed with new parameter "endpoint"',
+        $this->expectExceptionMessageMatches(
+            '/Deprecated parameter "otel_collector_url" cannot be mixed with new parameter "endpoint"/',
         );
 
         DeprecationCapture::silence(static fn() => Configuration::fromParameters(ParameterCollection::fromArray([
@@ -674,8 +676,8 @@ final class ConfigurationTest extends TestCase
     public function test_legacy_otel_collector_url_combined_with_transport_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Deprecated parameter "otel_collector_url" cannot be mixed with new parameter "transport"',
+        $this->expectExceptionMessageMatches(
+            '/Deprecated parameter "otel_collector_url" cannot be mixed with new parameter "transport"/',
         );
 
         DeprecationCapture::silence(static fn() => Configuration::fromParameters(ParameterCollection::fromArray([
@@ -701,8 +703,8 @@ final class ConfigurationTest extends TestCase
     public function test_noop_error_handler_rejects_specific_params(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Parameter "error_handler_message_prefix" cannot be used with error_handler "noop".',
+        $this->expectExceptionMessageMatches(
+            '/Parameter "error_handler_message_prefix" cannot be used with error_handler "noop"\./',
         );
 
         Configuration::fromParameters(ParameterCollection::fromArray([
@@ -723,7 +725,7 @@ final class ConfigurationTest extends TestCase
     public function test_resource_attributes_empty_name_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Resource attribute name cannot be empty');
+        $this->expectExceptionMessageMatches('/Resource attribute name cannot be empty/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'resource_attributes' => '=value',
@@ -757,7 +759,7 @@ final class ConfigurationTest extends TestCase
     public function test_resource_attributes_missing_equals_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid resource attribute entry "team", expected format "name=value"');
+        $this->expectExceptionMessageMatches('/Invalid resource attribute entry "team", expected format "name=value"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'resource_attributes' => 'team',
@@ -844,7 +846,9 @@ final class ConfigurationTest extends TestCase
     public function test_stream_error_handler_rejects_syslog_params(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "error_handler_facility" cannot be used with error_handler "stream".');
+        $this->expectExceptionMessageMatches(
+            '/Parameter "error_handler_facility" cannot be used with error_handler "stream"\./',
+        );
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'error_handler' => 'stream',
@@ -856,7 +860,9 @@ final class ConfigurationTest extends TestCase
     public function test_stream_error_handler_requires_destination(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "error_handler_destination" is required for error_handler "stream"');
+        $this->expectExceptionMessageMatches(
+            '/Parameter "error_handler_destination" is required for error_handler "stream"/',
+        );
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'error_handler' => 'stream',
@@ -894,7 +900,7 @@ final class ConfigurationTest extends TestCase
     public function test_stream_transport_rejects_curl_params(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "curl_compression" cannot be used with transport "stream"');
+        $this->expectExceptionMessageMatches('/Parameter "curl_compression" cannot be used with transport "stream"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'stream',
@@ -906,7 +912,9 @@ final class ConfigurationTest extends TestCase
     public function test_stream_transport_rejects_shutdown_timeout_ms(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "shutdown_timeout_ms" cannot be used with transport "stream"');
+        $this->expectExceptionMessageMatches(
+            '/Parameter "shutdown_timeout_ms" cannot be used with transport "stream"/',
+        );
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'stream',
@@ -918,7 +926,7 @@ final class ConfigurationTest extends TestCase
     public function test_stream_transport_requires_endpoint(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "endpoint" is required for transport "stream"');
+        $this->expectExceptionMessageMatches('/Parameter "endpoint" is required for transport "stream"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'transport' => 'stream',
@@ -928,7 +936,7 @@ final class ConfigurationTest extends TestCase
     public function test_syslog_error_handler_invalid_facility_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid error_handler_facility "invalid"');
+        $this->expectExceptionMessageMatches('/Invalid error_handler_facility "invalid"/');
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'error_handler' => 'syslog',
@@ -985,7 +993,9 @@ final class ConfigurationTest extends TestCase
     public function test_udp_syslog_error_handler_requires_host(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter "error_handler_host" is required for error_handler "udp_syslog"');
+        $this->expectExceptionMessageMatches(
+            '/Parameter "error_handler_host" is required for error_handler "udp_syslog"/',
+        );
 
         Configuration::fromParameters(ParameterCollection::fromArray([
             'error_handler' => 'udp_syslog',

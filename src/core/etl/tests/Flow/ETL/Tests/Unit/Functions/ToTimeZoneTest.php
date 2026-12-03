@@ -31,7 +31,7 @@ final class ToTimeZoneTest extends FlowTestCase
     public function test_abbreviation_zone_is_refused(): void
     {
         $this->expectException(TypesInvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Time zone "PST" cannot be a datetime column zone, use an IANA name like "Europe/Warsaw", "UTC" or an offset "+HH:MM"',
         );
 
@@ -87,7 +87,7 @@ final class ToTimeZoneTest extends FlowTestCase
     public function test_null_value_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ToTimeZone function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('ToTimeZone function requires non-null values');
 
         new FunctionContext(flow_context())->eval(
             to_timezone(ref('at'), 'UTC'),
@@ -112,7 +112,7 @@ final class ToTimeZoneTest extends FlowTestCase
     public function test_a_null_in_a_datetime_column_is_refused_at_its_row(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('ToTimeZone function requires non-null values (row 1)');
+        $this->expectExceptionMessageIsOrContains('ToTimeZone function requires non-null values (row 1)');
 
         new FunctionContext(flow_context())->column(
             to_timezone(ref('at'), 'UTC'),

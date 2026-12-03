@@ -327,7 +327,9 @@ final class TraverserTest extends TestCase
         };
 
         $this->expectException(ParserException::class);
-        $this->expectExceptionMessage(Node::class . ' cannot replace a node in ' . SelectStmt::class . '::Larg');
+        $this->expectExceptionMessageIsOrContains(
+            Node::class . ' cannot replace a node in ' . SelectStmt::class . '::Larg',
+        );
 
         sql_parse('SELECT 1 UNION SELECT 2')->traverse($modifier);
     }

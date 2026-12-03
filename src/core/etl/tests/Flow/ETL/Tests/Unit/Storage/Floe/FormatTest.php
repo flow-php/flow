@@ -36,7 +36,7 @@ final class FormatTest extends TestCase
     public function test_parse_trailer_with_unknown_magic_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('magic');
+        $this->expectExceptionMessageIsOrContains('magic');
 
         Format::parseTrailer(pack('V', 10) . 'NOPE');
     }
@@ -44,7 +44,7 @@ final class FormatTest extends TestCase
     public function test_parse_trailer_with_wrong_length_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('exactly 8 bytes');
+        $this->expectExceptionMessageIsOrContains('exactly 8 bytes');
 
         Format::parseTrailer('FLOE');
     }
@@ -65,7 +65,7 @@ final class FormatTest extends TestCase
     public function test_validate_codec_id_rejects_other_codecs(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('supports only the no-op codec');
+        $this->expectExceptionMessageIsOrContains('supports only the no-op codec');
 
         Format::validateCodecId(0x01);
     }
@@ -78,7 +78,7 @@ final class FormatTest extends TestCase
     public function test_validate_header_with_unknown_magic_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('magic');
+        $this->expectExceptionMessageIsOrContains('magic');
 
         Format::validateHeader('NOPE' . "\x01\x00");
     }
@@ -86,7 +86,7 @@ final class FormatTest extends TestCase
     public function test_validate_header_with_unsupported_version_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('version');
+        $this->expectExceptionMessageIsOrContains('version');
 
         Format::validateHeader(Format::MAGIC . "\x7F\x00");
     }
@@ -94,7 +94,7 @@ final class FormatTest extends TestCase
     public function test_validate_header_rejects_version_1(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe does not support format version 1');
+        $this->expectExceptionMessageIsOrContains('Floe does not support format version 1');
 
         Format::validateHeader(Format::MAGIC . "\x01\x00");
     }
@@ -102,7 +102,7 @@ final class FormatTest extends TestCase
     public function test_validate_truncated_header_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('header is incomplete');
+        $this->expectExceptionMessageIsOrContains('header is incomplete');
 
         Format::validateHeader('FLO');
     }

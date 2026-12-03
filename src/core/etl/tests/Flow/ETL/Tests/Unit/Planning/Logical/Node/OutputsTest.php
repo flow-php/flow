@@ -46,7 +46,7 @@ final class OutputsTest extends FlowTestCase
     public function test_it_needs_two_or_more_consumers(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('Outputs needs two or more consumers');
+        $this->expectExceptionMessageIsOrContains('Outputs needs two or more consumers');
 
         new Outputs(new Result(NodeMother::read()));
     }
@@ -65,7 +65,7 @@ final class OutputsTest extends FlowTestCase
         $read = NodeMother::read();
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('The first consumer of a plan cannot be a Transaction');
+        $this->expectExceptionMessageIsOrContains('The first consumer of a plan cannot be a Transaction');
 
         new Outputs(
             new Transaction(new RecordingTransaction(), new Write($read, to_memory(new ArrayMemory()))),
@@ -111,7 +111,7 @@ final class OutputsTest extends FlowTestCase
         $node = new Outputs(new Result($read), new Write($read, to_memory(new ArrayMemory())));
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An Outputs consumer rewrite must return a Result, a Write or a Transaction, ' . $read::class . ' given',
         );
 

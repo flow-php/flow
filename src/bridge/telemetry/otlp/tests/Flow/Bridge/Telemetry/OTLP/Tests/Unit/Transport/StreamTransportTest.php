@@ -93,7 +93,7 @@ final class StreamTransportTest extends TestCase
     public function test_empty_destination_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('non-empty');
+        $this->expectExceptionMessageIsOrContains('non-empty');
 
         new StreamTransport('');
     }
@@ -118,7 +118,7 @@ final class StreamTransportTest extends TestCase
             $transport = new StreamTransport('flow-failwrite://buf');
 
             $this->expectException(TransportException::class);
-            $this->expectExceptionMessage('Failed to write OTLP payload to "flow-failwrite://buf"');
+            $this->expectExceptionMessageIsOrContains('Failed to write OTLP payload to "flow-failwrite://buf"');
 
             $transport->send(Signals::logs([LogEntryMother::deterministic('hello', Severity::INFO)]));
         } finally {
@@ -131,7 +131,7 @@ final class StreamTransportTest extends TestCase
     public function test_out_of_range_file_permissions_throw(int $perm): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('between 0 and 0777');
+        $this->expectExceptionMessageIsOrContains('between 0 and 0777');
 
         new StreamTransport('php://memory', filePermissions: $perm);
     }
@@ -161,7 +161,7 @@ final class StreamTransportTest extends TestCase
         $transport->shutdown();
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('Cannot send after shutdown');
+        $this->expectExceptionMessageIsOrContains('Cannot send after shutdown');
 
         $transport->send(Signals::logs([LogEntryMother::deterministic('hello', Severity::INFO)]));
     }

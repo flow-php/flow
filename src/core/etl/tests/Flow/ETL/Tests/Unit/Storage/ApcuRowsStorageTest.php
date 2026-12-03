@@ -137,7 +137,7 @@ final class ApcuRowsStorageTest extends FlowTestCase
         apcu_store('flow_php_cache_test:rows:chunk:0', 42);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Rows under "rows" are corrupted or were not written by ApcuCache.');
+        $this->expectExceptionMessageIsOrContains('Rows under "rows" are corrupted or were not written by ApcuCache.');
 
         iterator_to_array($this->cache->get('rows'));
     }

@@ -36,7 +36,7 @@ final class ReverseTest extends FlowTestCase
     public function test_reverse_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Reverse function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Reverse function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->reverse(),

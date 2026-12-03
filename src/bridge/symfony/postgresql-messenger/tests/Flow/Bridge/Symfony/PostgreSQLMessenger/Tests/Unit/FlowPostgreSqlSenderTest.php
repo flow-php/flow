@@ -114,7 +114,7 @@ final class FlowPostgreSqlSenderTest extends TestCase
         $sender = new FlowPostgreSqlSender(new Connection($client), new FakeSerializer());
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('boom');
+        $this->expectExceptionMessageIsOrContains('boom');
 
         $sender->send(new Envelope((object) []));
     }

@@ -54,7 +54,7 @@ final class EnsureStartTest extends FlowTestCase
     public function test_null_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('EnsureStart function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('EnsureStart function requires non-null value');
 
         static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart('prefix_'),

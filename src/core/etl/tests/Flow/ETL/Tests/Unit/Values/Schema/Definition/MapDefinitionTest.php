@@ -282,7 +282,7 @@ final class MapDefinitionTest extends FlowTestCase
         $def = map_schema('data', type_map(type_string(), type_integer()));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, data and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, data and other');
 
         $def->merge(map_schema('other', type_map(type_string(), type_integer())));
     }
@@ -364,7 +364,7 @@ final class MapDefinitionTest extends FlowTestCase
     public function test_a_union_value_is_refused_naming_the_column(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage('Column "tags" cannot hold elements of type "integer|string"');
+        $this->expectExceptionMessageIsOrContains('Column "tags" cannot hold elements of type "integer|string"');
 
         map_schema('tags', type_map(type_string(), type_union(type_integer(), type_string())));
     }

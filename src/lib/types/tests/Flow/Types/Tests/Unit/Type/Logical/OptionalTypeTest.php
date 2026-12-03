@@ -161,7 +161,7 @@ final class OptionalTypeTest extends TestCase
     #[DataProvider('invalid_creation_data_provider')]
     public function test_invalid_creation(Type $type, string $exceptionMessage): void
     {
-        $this->expectExceptionMessage($exceptionMessage);
+        $this->expectExceptionMessageIsOrContains($exceptionMessage);
         type_optional($type);
     }
 

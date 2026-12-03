@@ -242,7 +242,7 @@ final class EnumDefinitionTest extends FlowTestCase
         $def = enum_schema('status', BackedStringEnum::class);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, status and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, status and other');
 
         $def->merge(enum_schema('other', BackedStringEnum::class));
     }

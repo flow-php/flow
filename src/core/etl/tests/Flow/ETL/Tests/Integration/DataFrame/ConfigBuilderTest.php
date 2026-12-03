@@ -85,7 +85,7 @@ final class ConfigBuilderTest extends FlowIntegrationTestCase
     public function test_heartbeat_refuses_an_interval_below_a_tenth_of_a_second(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Heartbeat interval must be at least 0.1 seconds, got 0.05');
+        $this->expectExceptionMessageIsOrContains('Heartbeat interval must be at least 0.1 seconds, got 0.05');
 
         config_builder()->heartbeat(new RecordingHeartbeat(), everySeconds: 0.05);
     }
@@ -304,7 +304,7 @@ final class ConfigBuilderTest extends FlowIntegrationTestCase
     public function test_a_heartbeat_after_a_heartbeat_to_the_parent_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'heartbeat() and heartbeatToParent() cannot be mixed on one ConfigBuilder. A worker reports to its parent through heartbeatToParent() only. Register every other heartbeat in the parent.',
         );
 
@@ -316,7 +316,7 @@ final class ConfigBuilderTest extends FlowIntegrationTestCase
     public function test_a_heartbeat_to_the_parent_after_a_heartbeat_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'heartbeat() and heartbeatToParent() cannot be mixed on one ConfigBuilder. A worker reports to its parent through heartbeatToParent() only. Register every other heartbeat in the parent.',
         );
 

@@ -108,7 +108,7 @@ final class ExplainModifierTest extends TestCase
     public function test_rejects_non_explainable_statement(string $sql, string $statement): void
     {
         $this->expectException(InvalidStatementException::class);
-        $this->expectExceptionMessage(sprintf('EXPLAIN cannot explain a "%s" statement', $statement));
+        $this->expectExceptionMessageIsOrContains(sprintf('EXPLAIN cannot explain a "%s" statement', $statement));
 
         sql_to_explain($sql);
     }

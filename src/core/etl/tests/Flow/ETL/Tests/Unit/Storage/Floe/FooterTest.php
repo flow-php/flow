@@ -58,7 +58,7 @@ final class FooterTest extends TestCase
     public function test_from_json_with_malformed_json_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('failed to decode footer JSON');
+        $this->expectExceptionMessageIsOrContains('failed to decode footer JSON');
 
         Footer::fromJson('{broken');
     }
@@ -73,7 +73,7 @@ final class FooterTest extends TestCase
     public function test_a_footer_without_a_statistics_block_is_rejected(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe footer is malformed');
+        $this->expectExceptionMessageIsOrContains('Floe footer is malformed');
 
         Footer::fromJson('{"version":2,"writer":"x","schema":[],"sections":[],"totalRows":0,"metadata":{}}');
     }
@@ -81,7 +81,7 @@ final class FooterTest extends TestCase
     public function test_malformed_statistics_are_rejected(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe footer statistics are malformed');
+        $this->expectExceptionMessageIsOrContains('Floe footer statistics are malformed');
 
         Footer::fromJson(
             '{"version":2,"writer":"x","schema":[],"sections":[],"statistics":{"rows":"0","byteSize":0},"metadata":{}}',
@@ -141,7 +141,7 @@ final class FooterTest extends TestCase
     public function test_from_json_with_non_scalar_metadata_value_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('metadata is malformed');
+        $this->expectExceptionMessageIsOrContains('metadata is malformed');
 
         Footer::fromJson(
             '{"version":1,"writer":"x","schema":[],"sections":[],"statistics":{"rows":0,"byteSize":0},"metadata":{"bad":null}}',
@@ -233,7 +233,7 @@ final class FooterTest extends TestCase
     public function test_footer_json_with_512_nested_containers_is_refused(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe failed to decode footer JSON: Maximum stack depth exceeded');
+        $this->expectExceptionMessageIsOrContains('Floe failed to decode footer JSON: Maximum stack depth exceeded');
 
         Footer::fromJson(
             '{"x":' . str_repeat('[', 511) . str_repeat(']', 511) . ',' . substr(FooterMother::footer()->toJson(), 1),

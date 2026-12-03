@@ -25,7 +25,7 @@ final class ToLowerTest extends FlowTestCase
     public function test_lower_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ToLower function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('ToLower function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             lower(ref('string')),

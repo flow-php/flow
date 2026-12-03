@@ -67,7 +67,7 @@ final class TraceableSourceStreamTest extends TestCase
         $stream->content();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Close failed');
+        $this->expectExceptionMessageIsOrContains('Close failed');
 
         try {
             $stream->close();
@@ -246,7 +246,7 @@ final class TraceableSourceStreamTest extends TestCase
 
         $mockStream = $this->createMock(SourceStream::class);
         $mockStream->method('path')->willReturn($path);
-        $mockStream->method('read')->with(10, 0)->willReturn($content);
+        $mockStream->expects(self::once())->method('read')->with(10, 0)->willReturn($content);
 
         $stream = new TraceableSourceStream($mockStream, $config);
         $result = $stream->read(10, 0);

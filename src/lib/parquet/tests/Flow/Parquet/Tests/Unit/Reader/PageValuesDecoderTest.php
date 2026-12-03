@@ -158,7 +158,7 @@ final class PageValuesDecoderTest extends TestCase
     public function test_delta_binary_packed_rejects_a_string_column(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Delta encoding only supports INT32 and INT64 physical types');
+        $this->expectExceptionMessageIsOrContains('Delta encoding only supports INT32 and INT64 physical types');
 
         iterator_to_array(new PageValuesDecoder()->decode(
             new BinaryBufferReader(new DeltaBinaryPackedEncoder()->encode([1])),
@@ -171,7 +171,7 @@ final class PageValuesDecoderTest extends TestCase
     public function test_delta_byte_array_rejects_a_fixed_len_byte_array_value_of_the_wrong_length(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "DELTA_BYTE_ARRAY value 1 of FIXED_LEN_BYTE_ARRAY column 'f' has 3 bytes, expected 4",
         );
 
@@ -186,7 +186,7 @@ final class PageValuesDecoderTest extends TestCase
     public function test_delta_byte_array_rejects_an_int32_column(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'DELTA_BYTE_ARRAY encoding only supports BYTE_ARRAY and FIXED_LEN_BYTE_ARRAY physical types',
         );
 
@@ -201,7 +201,9 @@ final class PageValuesDecoderTest extends TestCase
     public function test_delta_length_byte_array_rejects_an_int32_column(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('DELTA_LENGTH_BYTE_ARRAY encoding only supports BYTE_ARRAY physical type');
+        $this->expectExceptionMessageIsOrContains(
+            'DELTA_LENGTH_BYTE_ARRAY encoding only supports BYTE_ARRAY physical type',
+        );
 
         iterator_to_array(new PageValuesDecoder()->decode(
             new BinaryBufferReader(new DeltaLengthByteArrayEncoder()->encode(['a'])),
@@ -214,7 +216,7 @@ final class PageValuesDecoderTest extends TestCase
     public function test_rle_on_a_non_boolean_column_is_not_supported(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Encoding RLE not supported');
+        $this->expectExceptionMessageIsOrContains('Encoding RLE not supported');
 
         iterator_to_array(new PageValuesDecoder()->decode(
             new BinaryBufferReader("\x00\x00\x00\x00"),

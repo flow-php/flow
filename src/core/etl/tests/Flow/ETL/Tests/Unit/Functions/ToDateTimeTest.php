@@ -285,7 +285,7 @@ final class ToDateTimeTest extends FlowTestCase
     public function test_non_datetime_object_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ToDateTime function requires DateTimeInterface object');
+        $this->expectExceptionMessageIsOrContains('ToDateTime function requires DateTimeInterface object');
 
         new FunctionContext(flow_context())->eval(to_date_time(lit(new stdClass())), [], schema());
     }

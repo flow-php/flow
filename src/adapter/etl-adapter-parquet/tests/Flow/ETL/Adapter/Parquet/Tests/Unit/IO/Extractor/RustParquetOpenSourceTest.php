@@ -184,7 +184,7 @@ final class RustParquetOpenSourceTest extends FlowTestCase
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 10, 4);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Reading "memory://groups.parquet" failed');
+        $this->expectExceptionMessageIsOrContains('Reading "memory://groups.parquet" failed');
 
         new RustParquetOpenSource(new FlowPhpParquetFileReader(new FailingReadSourceStream($filesystem->readFrom(path(
             'memory://groups.parquet',

@@ -19,7 +19,7 @@ final class DeclaredPivotValuesTest extends FlowTestCase
     public function test_duplicate_values_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pivot values must be unique');
+        $this->expectExceptionMessageIsOrContains('Pivot values must be unique');
 
         new DeclaredPivotValues('USA', 'China', 'USA');
     }
@@ -32,7 +32,7 @@ final class DeclaredPivotValuesTest extends FlowTestCase
     public function test_no_values_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pivot requires at least one value');
+        $this->expectExceptionMessageIsOrContains('Pivot requires at least one value');
 
         new DeclaredPivotValues();
     }

@@ -83,7 +83,7 @@ final class DescriptionTest extends FlowTestCase
     public function test_two_descriptions_declaring_different_values_for_one_setting_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             Described::class
             . ' declares the worker setting "precision" as "17", '
             . NotDescribed::class
@@ -112,7 +112,7 @@ final class DescriptionTest extends FlowTestCase
     public function test_from_array_refuses_a_missing_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Description is missing the "data" key');
+        $this->expectExceptionMessageIsOrContains('Description is missing the "data" key');
 
         Description::fromArray(['class' => Described::class, 'secret' => false]);
     }
@@ -185,7 +185,7 @@ final class DescriptionTest extends FlowTestCase
     public function test_compose_refuses_an_object_that_is_not_describable(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('is neither Describable nor a Description');
+        $this->expectExceptionMessageIsOrContains('is neither Describable nor a Description');
 
         Description::compose(Described::class, ['fs' => new NativeLocalFilesystem()]);
     }
@@ -193,7 +193,7 @@ final class DescriptionTest extends FlowTestCase
     public function test_from_array_refuses_a_missing_class_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Description is missing the "class" key');
+        $this->expectExceptionMessageIsOrContains('Description is missing the "class" key');
 
         Description::fromArray(['secret' => false, 'data' => []]);
     }

@@ -149,7 +149,7 @@ final class FloeFilesTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('offset must be greater or equal to 0');
+        $this->expectExceptionMessageIsOrContains('offset must be greater or equal to 0');
 
         iterator_to_array(
             new FloeFiles($filesystem, new AdaptiveBackend())
@@ -167,7 +167,7 @@ final class FloeFilesTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('limit must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('limit must be greater than 0');
 
         iterator_to_array(
             new FloeFiles($filesystem, new AdaptiveBackend())
@@ -402,7 +402,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe BATCH frame is truncated, its directory is incomplete');
+        $this->expectExceptionMessageIsOrContains('Floe BATCH frame is truncated, its directory is incomplete');
 
         iterator_to_array(
             new FloeFiles($filesystem, new AdaptiveBackend())
@@ -424,7 +424,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('frame body is incomplete');
+        $this->expectExceptionMessageIsOrContains('frame body is incomplete');
 
         iterator_to_array(
             new FloeFiles($filesystem, new AdaptiveBackend())
@@ -534,7 +534,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('footer does not fit inside the file');
+        $this->expectExceptionMessageIsOrContains('footer does not fit inside the file');
 
         new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
@@ -550,7 +550,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('too small');
+        $this->expectExceptionMessageIsOrContains('too small');
 
         new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
@@ -567,7 +567,7 @@ final class FloeFilesTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('requires a sized stream');
+        $this->expectExceptionMessageIsOrContains('requires a sized stream');
 
         new FloeFiles(new UnsizedStreamFilesystem($filesystem), new AdaptiveBackend())
             ->read($path)
@@ -606,7 +606,7 @@ final class FloeFilesTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('supports only the no-op codec, got codec 0x09');
+        $this->expectExceptionMessageIsOrContains('supports only the no-op codec, got codec 0x09');
 
         new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x09)))->read($path);
     }
@@ -620,7 +620,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('written with codec 0x07');
+        $this->expectExceptionMessageIsOrContains('written with codec 0x07');
 
         new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
@@ -660,7 +660,7 @@ final class FloeFilesTest extends TestCase
         ]], schema(int_schema('id'))));
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('magic');
+        $this->expectExceptionMessageIsOrContains('magic');
 
         iterator_to_array(
             new FloeFiles($filesystem, new AdaptiveBackend())
@@ -682,7 +682,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('unknown frame type 0x55');
+        $this->expectExceptionMessageIsOrContains('unknown frame type 0x55');
 
         iterator_to_array(
             new FloeFiles($filesystem, new AdaptiveBackend())
@@ -790,7 +790,7 @@ final class FloeFilesTest extends TestCase
         $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('new column "name"');
+        $this->expectExceptionMessageIsOrContains('new column "name"');
 
         $writer->write(array_to_rows([['name' => 'flow']], schema(str_schema('name'))));
     }
@@ -820,7 +820,7 @@ final class FloeFilesTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('requires a sized stream');
+        $this->expectExceptionMessageIsOrContains('requires a sized stream');
 
         new FloeFiles(new UnsizedStreamFilesystem($filesystem), new AdaptiveBackend())->append($path, schema());
     }
@@ -834,7 +834,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('footer does not fit inside the file');
+        $this->expectExceptionMessageIsOrContains('footer does not fit inside the file');
 
         new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
@@ -872,7 +872,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('written with codec 0x05');
+        $this->expectExceptionMessageIsOrContains('written with codec 0x05');
 
         new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
@@ -886,7 +886,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('torn');
+        $this->expectExceptionMessageIsOrContains('torn');
 
         new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
@@ -900,7 +900,7 @@ final class FloeFilesTest extends TestCase
         $stream->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('too small');
+        $this->expectExceptionMessageIsOrContains('too small');
 
         new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
@@ -940,7 +940,7 @@ final class FloeFilesTest extends TestCase
         $writer->close();
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('new column "email"');
+        $this->expectExceptionMessageIsOrContains('new column "email"');
 
         $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 2, 'email' => 'x']], schema(int_schema('id'), str_schema('email'))));
@@ -958,7 +958,7 @@ final class FloeFilesTest extends TestCase
         $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('new column "email"');
+        $this->expectExceptionMessageIsOrContains('new column "email"');
 
         $writer->write(array_to_rows(
             [['id' => 2, 'email' => null]],
@@ -1000,7 +1000,7 @@ final class FloeFilesTest extends TestCase
         $writer->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe writer session is closed');
+        $this->expectExceptionMessageIsOrContains('Floe writer session is closed');
 
         $writer->close();
     }
@@ -1026,7 +1026,7 @@ final class FloeFilesTest extends TestCase
     public function test_create_with_non_noop_codec_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('supports only the no-op codec, got codec 0x05');
+        $this->expectExceptionMessageIsOrContains('supports only the no-op codec, got codec 0x05');
 
         new FloeFiles(memory_filesystem(), new AdaptiveBackend(), new Options(codec: new CodecStub(0x05)))->create(
             path('memory://codec.floe'),
@@ -1130,7 +1130,7 @@ final class FloeFilesTest extends TestCase
         $writer->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe writer session is closed');
+        $this->expectExceptionMessageIsOrContains('Floe writer session is closed');
 
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
     }
@@ -1147,7 +1147,7 @@ final class FloeFilesTest extends TestCase
         $writer->close();
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('Floe append schema does not match the existing file schema.');
+        $this->expectExceptionMessageIsOrContains('Floe append schema does not match the existing file schema.');
 
         new FloeFiles($filesystem, new AdaptiveBackend())->append(
             $path,

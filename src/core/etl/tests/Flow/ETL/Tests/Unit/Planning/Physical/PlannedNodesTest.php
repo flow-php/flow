@@ -40,7 +40,7 @@ final class PlannedNodesTest extends FlowTestCase
     public function test_of_throws_for_a_node_never_planned(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('was never planned');
+        $this->expectExceptionMessageIsOrContains('was never planned');
 
         new PlannedNodes()->of(NodeMother::read());
     }

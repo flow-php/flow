@@ -22,7 +22,7 @@ final class SplitTest extends FlowTestCase
     public function test_split_not_string(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(split(lit(123), ','), [], schema());
     }
@@ -46,7 +46,7 @@ final class SplitTest extends FlowTestCase
     public function test_split_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Split function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Split function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             split(ref('value'), ','),
@@ -58,7 +58,7 @@ final class SplitTest extends FlowTestCase
     public function test_a_null_separator_is_refused(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Split function requires non-null separator and limit, separator cannot be empty (row 0)',
         );
 
@@ -72,7 +72,7 @@ final class SplitTest extends FlowTestCase
     public function test_a_null_limit_is_refused(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Split function requires non-null separator and limit, separator cannot be empty (row 0)',
         );
 

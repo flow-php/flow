@@ -97,7 +97,7 @@ final class TraceableDestinationStreamTest extends TestCase
         $stream->append('data');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Close failed');
+        $this->expectExceptionMessageIsOrContains('Close failed');
 
         try {
             $stream->close();

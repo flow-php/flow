@@ -59,7 +59,7 @@ final class MySqlBulkInsertTest extends MysqlIntegrationTestCase
         ]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Table "flow.flow_bulk_orders" has the schema qualifier "flow", but this database platform does not support schemas.',
         );
 

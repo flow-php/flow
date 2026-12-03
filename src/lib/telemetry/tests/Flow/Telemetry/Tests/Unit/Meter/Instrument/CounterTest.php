@@ -49,7 +49,7 @@ final class CounterTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Counter amount must be >= 0, got -5');
+        $this->expectExceptionMessageIsOrContains('Counter amount must be >= 0, got -5');
 
         $counter->add(-5);
     }

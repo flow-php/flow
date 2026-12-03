@@ -35,7 +35,7 @@ final class Utf8LayoutTest extends TestCase
     public function test_refuses_a_last_offset_other_than_the_data_length(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Utf8 data buffer of 3 bytes, the last offset is 2');
+        $this->expectExceptionMessageIsOrContains('Utf8 data buffer of 3 bytes, the last offset is 2');
 
         new Utf8Layout()->decode(new Buffers(["\0\0\0\0\x02\0\0\0", 'abc']), 1, [true]);
     }

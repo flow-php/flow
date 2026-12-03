@@ -49,7 +49,7 @@ final class DbalPlatformTest extends TestCase
     public function test_no_supported_platform(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Database platform "Doctrine\DBAL\Platforms\OraclePlatform" is not yet supported',
         );
 

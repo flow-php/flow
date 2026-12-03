@@ -168,7 +168,7 @@ final class SuperglobalCarrierTest extends TestCase
         $carrier = new SuperglobalCarrier();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('SuperglobalCarrier is read-only');
+        $this->expectExceptionMessageIsOrContains('SuperglobalCarrier is read-only');
 
         $carrier->set('key', 'value');
     }

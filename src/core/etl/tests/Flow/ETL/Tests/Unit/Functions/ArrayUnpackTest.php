@@ -63,7 +63,7 @@ final class ArrayUnpackTest extends FlowTestCase
     public function test_array_unpack_with_null_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('array_unpack() requires a non-null array');
+        $this->expectExceptionMessageIsOrContains('array_unpack() requires a non-null array');
 
         new FunctionContext(flow_context(config()))->eval(
             new ArrayUnpack(ref('array_entry'), schema(str_schema('status'))),
@@ -78,7 +78,7 @@ final class ArrayUnpackTest extends FlowTestCase
     public function test_it_refuses_an_empty_schema(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('array_unpack() requires at least one declared column');
+        $this->expectExceptionMessageIsOrContains('array_unpack() requires at least one declared column');
 
         new ArrayUnpack(ref('array_entry'), schema());
     }

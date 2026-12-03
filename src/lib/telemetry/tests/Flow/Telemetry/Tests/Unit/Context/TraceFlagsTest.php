@@ -58,7 +58,7 @@ final class TraceFlagsTest extends TestCase
     public function test_from_byte_throws_on_invalid_byte(int $byte): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('TraceFlags byte must be between 0 and 255');
+        $this->expectExceptionMessageIsOrContains('TraceFlags byte must be between 0 and 255');
 
         TraceFlags::fromByte($byte);
     }
@@ -83,7 +83,7 @@ final class TraceFlagsTest extends TestCase
     public function test_from_hex_throws_on_invalid_hex(string $hex, string $expectedMessage): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         TraceFlags::fromHex($hex);
     }

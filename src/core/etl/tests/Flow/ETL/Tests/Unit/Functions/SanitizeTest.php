@@ -21,7 +21,7 @@ final class SanitizeTest extends FlowTestCase
     public function test_sanitize_on_non_string_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(),
@@ -69,7 +69,7 @@ final class SanitizeTest extends FlowTestCase
     public function test_sanitize_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sanitize function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Sanitize function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(),

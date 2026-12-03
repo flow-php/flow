@@ -130,7 +130,7 @@ final class ProjectionPushdownTest extends FlowTestCase
         ParquetFilesContext::orders($memory, 'memory://orders/a.parquet');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('"country"');
+        $this->expectExceptionMessageIsOrContains('"country"');
 
         foreach (FlowTestCase::extracted(
             from_parquet(path('memory://orders/a.parquet'), filesystem: $memory),

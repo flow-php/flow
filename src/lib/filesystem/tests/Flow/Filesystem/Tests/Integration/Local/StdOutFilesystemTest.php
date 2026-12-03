@@ -27,7 +27,7 @@ final class StdOutFilesystemTest extends TestCase
         $filesystem = new StdOutFilesystem();
         $filesystem->writeTo(path('stdout://a', ['stream' => 'stderr']));
 
-        $this->expectExceptionMessage('Only one stream can be open at the same time for php://stderr');
+        $this->expectExceptionMessageIsOrContains('Only one stream can be open at the same time for php://stderr');
 
         $filesystem->appendTo(path('stdout://b', ['stream' => 'stderr']));
     }
@@ -46,7 +46,7 @@ final class StdOutFilesystemTest extends TestCase
 
     public function test_create(): void
     {
-        $this->expectExceptionMessage('Cannot create files exclusively in stdout');
+        $this->expectExceptionMessageIsOrContains('Cannot create files exclusively in stdout');
 
         new StdOutFilesystem()->create(path('stdout://a.stdout'));
     }
@@ -55,7 +55,7 @@ final class StdOutFilesystemTest extends TestCase
     {
         $filesystem = new StdOutFilesystem();
 
-        $this->expectExceptionMessage('StdOut does not have a system tmp directory');
+        $this->expectExceptionMessageIsOrContains('StdOut does not have a system tmp directory');
 
         $filesystem->getSystemTmpDir();
     }
@@ -110,7 +110,7 @@ final class StdOutFilesystemTest extends TestCase
     {
         $filesystem = new StdOutFilesystem();
 
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Invalid output stream, allowed values are "stdout", "stderr" and "output", given: memory',
         );
 
@@ -137,7 +137,7 @@ final class StdOutFilesystemTest extends TestCase
     {
         $filesystem = new StdOutFilesystem();
 
-        $this->expectExceptionMessage('Cannot move files around in stdout');
+        $this->expectExceptionMessageIsOrContains('Cannot move files around in stdout');
 
         $filesystem->mv(path('stdout://a.stdout'), path('stdout://b.stdout'));
     }
@@ -146,7 +146,7 @@ final class StdOutFilesystemTest extends TestCase
     {
         $filesystem = new StdOutFilesystem();
 
-        $this->expectExceptionMessage('Cannot read from stdout');
+        $this->expectExceptionMessageIsOrContains('Cannot read from stdout');
 
         $filesystem->readFrom(path('stdout://x.stdout'));
     }
@@ -155,7 +155,7 @@ final class StdOutFilesystemTest extends TestCase
     {
         $filesystem = new StdOutFilesystem();
 
-        $this->expectExceptionMessage('Cannot remove files from stdout');
+        $this->expectExceptionMessageIsOrContains('Cannot remove files from stdout');
 
         $filesystem->rm(path('stdout://x.stdout'));
     }
@@ -190,7 +190,7 @@ final class StdOutFilesystemTest extends TestCase
     public function test_write_to_rejects_mismatched_scheme(): void
     {
         $this->expectException(InvalidSchemeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Scheme "file://" is not supported by this protocol. Expected scheme is "stdout://"',
         );
 
@@ -202,7 +202,7 @@ final class StdOutFilesystemTest extends TestCase
         $filesystem = new StdOutFilesystem();
         $filesystem->writeTo(path('stdout://a', ['stream' => 'output']));
 
-        $this->expectExceptionMessage('Only one stream can be open at the same time for php://output');
+        $this->expectExceptionMessageIsOrContains('Only one stream can be open at the same time for php://output');
 
         $filesystem->writeTo(path('stdout://b', ['stream' => 'output']));
     }
@@ -215,7 +215,7 @@ final class StdOutFilesystemTest extends TestCase
     public function test_a_stdout_filesystem_cannot_be_rebuilt_from_a_configuration(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'StdOutFilesystem holds in-process state and cannot be rebuilt from a configuration',
         );
 

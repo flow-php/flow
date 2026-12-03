@@ -51,7 +51,7 @@ final class FooterReaderTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('requires a sized stream');
+        $this->expectExceptionMessageIsOrContains('requires a sized stream');
 
         new FooterReader()->read(new UnsizedSourceStream($fs->readFrom($path)), new NoopCodec());
     }
@@ -59,7 +59,7 @@ final class FooterReaderTest extends TestCase
     public function test_stream_too_small_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('too small');
+        $this->expectExceptionMessageIsOrContains('too small');
 
         new FooterReader()->read(new MemorySourceStream('FLOE'), new NoopCodec());
     }
@@ -67,7 +67,7 @@ final class FooterReaderTest extends TestCase
     public function test_codec_mismatch_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('written with codec 0x05, expected 0x00');
+        $this->expectExceptionMessageIsOrContains('written with codec 0x05, expected 0x00');
 
         new FooterReader()->read(
             new MemorySourceStream('FLOE' . chr(Format::VERSION) . "\x05" . str_repeat("\0", 10)),
@@ -85,7 +85,7 @@ final class FooterReaderTest extends TestCase
             ->close();
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('footer does not fit inside the file');
+        $this->expectExceptionMessageIsOrContains('footer does not fit inside the file');
 
         new FooterReader()->read($fs->readFrom($path), new NoopCodec());
     }
@@ -120,7 +120,7 @@ final class FooterReaderTest extends TestCase
 
     public function test_a_footer_one_byte_too_long_to_fit_is_torn(): void
     {
-        $this->expectExceptionMessage('is torn, footer does not fit inside the file');
+        $this->expectExceptionMessageIsOrContains('is torn, footer does not fit inside the file');
 
         new FooterReader()->read(
             new MemorySourceStream(

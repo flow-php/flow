@@ -233,7 +233,7 @@ final class DateTimeDefinitionTest extends FlowTestCase
         $def = datetime_schema('created_at');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, created_at and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, created_at and other');
 
         $def->merge(datetime_schema('other'));
     }

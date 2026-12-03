@@ -150,7 +150,7 @@ final class ScalarFunctionFilterTest extends FlowTestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Partition column "year" of file "flow-file://data/year=__HIVE_DEFAULT_PARTITION__/f.csv" declares '
             . 'type integer, but its path value NULL cannot be cast to it.',
         );
@@ -167,7 +167,7 @@ final class ScalarFunctionFilterTest extends FlowTestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Partition column "year" of file "flow-file://data/year=2024a/file.csv" declares type integer, '
             . 'but its path value "2024a" cannot be cast to it.',
         );

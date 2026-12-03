@@ -280,7 +280,7 @@ final class ColumnReaderTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "tags.list.element" lies inside a list or a map, where a row holds no single value',
         );
 

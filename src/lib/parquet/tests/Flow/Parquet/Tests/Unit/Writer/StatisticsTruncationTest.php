@@ -132,7 +132,9 @@ final class StatisticsTruncationTest extends TestCase
     public function test_a_length_below_one_is_refused(int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('STATISTICS_TRUNCATE_LENGTH must be greater than 0, ' . $length . ' given');
+        $this->expectExceptionMessageIsOrContains(
+            'STATISTICS_TRUNCATE_LENGTH must be greater than 0, ' . $length . ' given',
+        );
 
         new StatisticsTruncation($length);
     }
@@ -140,7 +142,7 @@ final class StatisticsTruncationTest extends TestCase
     public function test_a_refused_length_names_the_option_it_came_from(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('COLUMN_INDEX_TRUNCATE_LENGTH must be greater than 0, 0 given');
+        $this->expectExceptionMessageIsOrContains('COLUMN_INDEX_TRUNCATE_LENGTH must be greater than 0, 0 given');
 
         new StatisticsTruncation(0, Option::COLUMN_INDEX_TRUNCATE_LENGTH);
     }

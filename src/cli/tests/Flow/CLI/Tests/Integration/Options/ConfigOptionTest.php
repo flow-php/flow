@@ -47,7 +47,7 @@ final class ConfigOptionTest extends TestCase
         $path = __DIR__ . '/Fixtures/.flow.built-config.php';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             "File '%s' returns a built Config. Return the builder instead: return config_builder()->...; without ->build().",
             $path,
         ));

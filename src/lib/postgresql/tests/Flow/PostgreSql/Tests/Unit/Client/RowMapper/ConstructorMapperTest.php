@@ -256,7 +256,7 @@ final class ConstructorMapperTest extends TestCase
     public function test_throws_for_class_without_constructor(): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Class has no constructor');
+        $this->expectExceptionMessageIsOrContains('Class has no constructor');
 
         new ConstructorMapper(NoConstructorDto::class);
     }
@@ -268,7 +268,7 @@ final class ConstructorMapperTest extends TestCase
         ];
 
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Property "name" not found');
+        $this->expectExceptionMessageIsOrContains('Property "name" not found');
 
         new ConstructorMapper(SimpleDto::class)->map($row, MapperContextMother::any());
     }

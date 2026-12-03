@@ -59,7 +59,7 @@ final class ListingsTest extends TestCase
     public function test_find_by_slug_throws_for_an_unknown_slug(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Listing not found: unknown');
+        $this->expectExceptionMessageIsOrContains('Listing not found: unknown');
 
         new Listings()->findBySlug('unknown');
     }

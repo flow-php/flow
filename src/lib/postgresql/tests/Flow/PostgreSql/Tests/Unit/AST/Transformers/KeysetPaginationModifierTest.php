@@ -324,7 +324,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_set_operation_rejects_qualified_keyset_column(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset column "t.id" is qualified; a UNION/INTERSECT/EXCEPT result exposes only unqualified column names',
         );
 
@@ -349,7 +349,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_throws_when_cursor_count_mismatch(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage('Cursor values count (1) must match columns count (2)');
+        $this->expectExceptionMessageIsOrContains('Cursor values count (1) must match columns count (2)');
 
         $parsed = sql_parse('SELECT * FROM users ORDER BY created_at, id');
 
@@ -369,7 +369,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_throws_when_no_columns(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage('Keyset pagination requires at least one column');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination requires at least one column');
 
         $parsed = sql_parse('SELECT * FROM users ORDER BY id');
 
@@ -390,7 +390,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_order_by_not_matching_keys_is_rejected(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires ORDER BY item #1 to be the key "id ASC" with no NULLS clause, ordinal, expression or USING',
         );
 
@@ -400,7 +400,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_query_limit_is_rejected(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination sets its own LIMIT; remove LIMIT and OFFSET from the query and pass the page size as the limit',
         );
 
@@ -410,7 +410,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_query_offset_is_rejected(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination sets its own LIMIT; remove LIMIT and OFFSET from the query and pass the page size as the limit',
         );
 
@@ -420,7 +420,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_set_operation_limit_is_rejected(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination sets its own LIMIT; remove LIMIT and OFFSET from the query and pass the page size as the limit',
         );
 
@@ -432,7 +432,7 @@ final class KeysetPaginationModifierTest extends TestCase
     public function test_set_operation_offset_is_rejected(): void
     {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination sets its own LIMIT; remove LIMIT and OFFSET from the query and pass the page size as the limit',
         );
 

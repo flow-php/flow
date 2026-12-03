@@ -17,7 +17,7 @@ final class PipelineRunCommandTest extends TestCase
     public function test_config_option_is_not_accepted(): void
     {
         $this->expectException(InvalidOptionException::class);
-        $this->expectExceptionMessage('The "--config" option does not exist.');
+        $this->expectExceptionMessageIsOrContains('The "--config" option does not exist.');
 
         new CommandTester(new PipelineRunCommand('run'))->execute([
             'pipeline-file' => __DIR__ . '/Fixtures/pipeline.php',
@@ -123,7 +123,7 @@ final class PipelineRunCommandTest extends TestCase
         $tester = new CommandTester(new PipelineRunCommand('run'));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Argument \'pipeline-file\' is required.');
+        $this->expectExceptionMessageIsOrContains('Argument \'pipeline-file\' is required.');
 
         $tester->execute([]);
     }

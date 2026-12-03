@@ -71,7 +71,7 @@ final class RequestCarrierTest extends TestCase
         $carrier = new RequestCarrier($request);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('RequestCarrier is read-only');
+        $this->expectExceptionMessageIsOrContains('RequestCarrier is read-only');
 
         $carrier->set('key', 'value');
     }

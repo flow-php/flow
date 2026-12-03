@@ -324,7 +324,7 @@ final class DateTimeTypeTest extends TestCase
     public function test_abbreviation_is_refused_with_its_region(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Time zone "CET" is parsed by PHP as a fixed-offset abbreviation without daylight-saving rules, use the region it links to: "Europe/Brussels"',
         );
 
@@ -437,7 +437,7 @@ final class DateTimeTypeTest extends TestCase
     public function test_unknown_zone_is_refused(string $zone): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Time zone "%s" cannot be a datetime column zone, use an IANA name like "Europe/Warsaw", "UTC" or an offset "+HH:MM"',
             $zone,
         ));

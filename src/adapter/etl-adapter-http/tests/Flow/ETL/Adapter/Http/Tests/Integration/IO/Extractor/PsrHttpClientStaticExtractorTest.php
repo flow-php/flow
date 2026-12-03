@@ -147,7 +147,7 @@ final class PsrHttpClientStaticExtractorTest extends FlowTestCase
         $client->addResponse(new Response(200, ['Content-Type' => 'application/json'], '{}'));
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('Rows do not match their schema: column "response_body" (row 0)');
+        $this->expectExceptionMessageIsOrContains('Rows do not match their schema: column "response_body" (row 0)');
 
         from_static_http_requests(
             $client,
@@ -170,7 +170,7 @@ final class PsrHttpClientStaticExtractorTest extends FlowTestCase
         ], JSON_THROW_ON_ERROR)));
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('Rows do not match their schema: column "response_body" (row 0)');
+        $this->expectExceptionMessageIsOrContains('Rows do not match their schema: column "response_body" (row 0)');
 
         from_static_http_requests(
             $client,

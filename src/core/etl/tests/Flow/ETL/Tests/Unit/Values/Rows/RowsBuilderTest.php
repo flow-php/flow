@@ -305,7 +305,9 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_refused_value_wins_over_an_earlier_absence(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "b" (row 1): could not convert null to integer, column is not nullable');
+        $this->expectExceptionMessageIsOrContains(
+            'column "b" (row 1): could not convert null to integer, column is not nullable',
+        );
 
         new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([
             ['a' => 1],
@@ -316,7 +318,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_an_absence_names_the_first_row_that_lacks_the_column(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "b" (row 0) declared by the schema is missing from the row');
+        $this->expectExceptionMessageIsOrContains('column "b" (row 0) declared by the schema is missing from the row');
 
         new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([
             ['a' => 0],
@@ -328,7 +330,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_the_lowest_absence_across_columns_wins(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "d" (row 1) declared by the schema is missing from the row');
+        $this->expectExceptionMessageIsOrContains('column "d" (row 1) declared by the schema is missing from the row');
 
         new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend())->appendRows([[
             'c' => 0,
@@ -339,7 +341,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_an_earlier_absence_stays_over_a_later_one_in_another_column(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "c" (row 1) declared by the schema is missing from the row');
+        $this->expectExceptionMessageIsOrContains('column "c" (row 1) declared by the schema is missing from the row');
 
         new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend())->appendRows([[
             'c' => 0,
@@ -350,7 +352,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_an_absence_at_the_same_row_names_the_first_column(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "c" (row 0) declared by the schema is missing from the row');
+        $this->expectExceptionMessageIsOrContains('column "c" (row 0) declared by the schema is missing from the row');
 
         new RowsBuilder(schema(int_schema('a'), int_schema('c'), int_schema('d')), new PhpBackend())->appendRows([
             ['a' => 0],
@@ -361,7 +363,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_refusal_at_the_same_row_names_the_first_column(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "a" (row 0)');
+        $this->expectExceptionMessageIsOrContains('column "a" (row 0)');
 
         new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([
             ['a' => 'x', 'b' => 'y'],
@@ -371,7 +373,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_an_absence_is_placed_after_the_rows_already_appended(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "c" (row 2) declared by the schema is missing from the row');
+        $this->expectExceptionMessageIsOrContains('column "c" (row 2) declared by the schema is missing from the row');
 
         new RowsBuilder(
             schema(int_schema('a'), int_schema('b', nullable: true), int_schema('c')),
@@ -396,7 +398,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_the_first_refused_value_in_row_order_across_columns(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "b" (row 1): could not convert \'x\' (string) to integer');
+        $this->expectExceptionMessageIsOrContains('column "b" (row 1): could not convert \'x\' (string) to integer');
 
         new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([[
             'a' => 0,
@@ -479,7 +481,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_refused_view_is_placed_at_its_output_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 1): could not convert \'x\' (string) to integer');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 1): could not convert \'x\' (string) to integer');
 
         new RowsBuilder(schema(int_schema('id')), new PhpBackend())
             ->appendFrom(array_to_rows([['id' => 1]], schema(int_schema('id'))), 0)
@@ -493,7 +495,7 @@ final class RowsBuilderTest extends FlowTestCase
         string $message,
     ): void {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new RowsBuilder($target, new PhpBackend())->appendFrom($source, 0);
     }
@@ -512,7 +514,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_missing_not_null_column_is_refused_with_its_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "name" (row 1) declared by the schema is missing from the row',
         );
 
@@ -525,7 +527,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_refused_value_in_the_first_row_reports_row_zero(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "i" (row 0): could not convert \'abc\' (string) to integer',
         );
 
@@ -535,7 +537,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_refused_value_is_reported_with_its_column_and_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "i" (row 1): could not convert \'n/a\' (string) to integer',
         );
 
@@ -552,7 +554,7 @@ final class RowsBuilderTest extends FlowTestCase
         $builder->appendRows([['i' => 1], ['i' => 2]]);
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "i" (row 3): could not convert \'x\' (string) to integer');
+        $this->expectExceptionMessageIsOrContains('column "i" (row 3): could not convert \'x\' (string) to integer');
 
         $builder->appendRows([['i' => 3], ['i' => 'x']]);
     }
@@ -560,7 +562,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_null_on_a_not_null_column_is_reported_as_a_value_that_does_not_match(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "i" (row 0): could not convert null to integer, column is not nullable',
         );
 
@@ -638,7 +640,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_from_names_the_first_column_the_schema_does_not_declare(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "c" (row 0) is not declared by the schema',
         );
 
@@ -688,7 +690,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_an_unknown_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('RowsBuilder has no column "nope"');
+        $this->expectExceptionMessageIsOrContains('RowsBuilder has no column "nope"');
 
         new RowsBuilder(schema(int_schema('id')), new PhpBackend())->column('nope');
     }
@@ -700,7 +702,7 @@ final class RowsBuilderTest extends FlowTestCase
         $builder->column('b')->append(1);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Ragged columns: 2 rows in [a], 1 rows in [b]');
+        $this->expectExceptionMessageIsOrContains('Ragged columns: 2 rows in [a], 1 rows in [b]');
 
         $builder->finish();
     }
@@ -713,7 +715,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_rows_refuses(Schema $schema, array $rows, string $exception, string $message): void
     {
         $this->expectException($exception);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new RowsBuilder($schema, new PhpBackend())
             ->appendRows($rows)
@@ -723,7 +725,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_rows_refuses_a_definition_outside_the_nineteen(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Row does not match its schema: column "a": throwing cannot be a batch column, only the 19 Flow definitions have a column kind',
         );
 
@@ -738,7 +740,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_rows_refuses_a_structure_missing_a_required_element(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('Rows do not match their schema: column "data" (row 0)');
+        $this->expectExceptionMessageIsOrContains('Rows do not match their schema: column "data" (row 0)');
 
         new RowsBuilder(
             schema(structure_schema('data', type_structure(['id' => type_integer(), 'name' => type_string()]))),
@@ -891,7 +893,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_a_refused_value_in_a_column_every_row_carries_is_placed_at_its_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 3): could not convert \'x\' (string) to integer');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 3): could not convert \'x\' (string) to integer');
 
         new RowsBuilder(schema(int_schema('id')), new PhpBackend())->appendRows([['id' => 1]])->appendRows([
             ['id' => 2],
@@ -937,7 +939,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_records_of_keyed_records_refuses_an_undeclared_key(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "bad" (row 0) is not declared by the schema',
         );
 

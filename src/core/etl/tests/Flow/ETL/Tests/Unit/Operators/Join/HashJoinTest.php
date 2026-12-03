@@ -923,7 +923,7 @@ final class HashJoinTest extends FlowTestCase
         })();
 
         $this->expectException(JoinException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column definitions must be unique, duplicated columns: [name], all: [id, name, user_id, name]',
         );
 

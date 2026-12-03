@@ -54,7 +54,7 @@ final class PlusTest extends FlowTestCase
     public function test_integer_overflow_names_its_row(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Plus function integer overflow (row 0)');
+        $this->expectExceptionMessageIsOrContains('Plus function integer overflow (row 0)');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->plus(ref('b')),
@@ -102,7 +102,7 @@ final class PlusTest extends FlowTestCase
     public function test_a_non_numeric_right_operand_refuses_to_declare(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Cannot combine types "integer", "string"');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types "integer", "string"');
 
         lit(1)->plus(lit('a'))->returns();
     }

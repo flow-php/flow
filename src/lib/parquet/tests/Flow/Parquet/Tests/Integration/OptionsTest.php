@@ -227,7 +227,7 @@ final class OptionsTest extends TestCase
     public function test_an_enum_option_of_another_class_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Option STATISTICS_LEVEL is not a Flow\\Parquet\\Writer\\StatisticsLevel, but: Flow\\Parquet\\ParquetFile\\Compressions',
         );
 
@@ -266,7 +266,7 @@ final class OptionsTest extends TestCase
     public function test_from_array_refuses_an_unknown_option(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown parquet option: NOPE');
+        $this->expectExceptionMessageIsOrContains('Unknown parquet option: NOPE');
 
         Options::fromArray(['NOPE' => 1]);
     }
@@ -274,7 +274,7 @@ final class OptionsTest extends TestCase
     public function test_from_array_refuses_a_value_naming_a_class_that_is_not_an_enum(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Option enum values must name an enum class and one of its cases');
+        $this->expectExceptionMessageIsOrContains('Option enum values must name an enum class and one of its cases');
 
         Options::fromArray(['STATISTICS_LEVEL' => ['enum' => Options::class, 'case' => 'PAGE']]);
     }
@@ -282,7 +282,7 @@ final class OptionsTest extends TestCase
     public function test_from_array_refuses_a_bloom_filter_without_fpp(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A bloom filter option must hold a numeric "fpp"');
+        $this->expectExceptionMessageIsOrContains('A bloom filter option must hold a numeric "fpp"');
 
         Options::fromArray(['COLUMNS_BLOOM_FILTERS' => ['a' => ['bloom_filter' => ['ndv' => 1]]]]);
     }

@@ -18,14 +18,14 @@ final class ColumnsTest extends TestCase
 
     public function test_prevents_creating_duplicated_columns(): void
     {
-        $this->expectExceptionMessage('All columns must be unique');
+        $this->expectExceptionMessageIsOrContains('All columns must be unique');
 
         new Columns('date', 'title', 'date');
     }
 
     public function test_prevents_creating_empty_columns(): void
     {
-        $this->expectExceptionMessage('Columns cannot be empty');
+        $this->expectExceptionMessageIsOrContains('Columns cannot be empty');
 
         new Columns();
     }

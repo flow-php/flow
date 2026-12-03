@@ -88,7 +88,7 @@ final class DecimalConverterTest extends TestCase
     public function test_to_parquet_type_refuses_a_non_number(mixed $value): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Decimal must be written as int or float, got ');
+        $this->expectExceptionMessageIsOrContains('Decimal must be written as int or float, got ');
 
         new DecimalConverter(PhysicalType::INT64, 10, 2)->toParquetType($value);
     }

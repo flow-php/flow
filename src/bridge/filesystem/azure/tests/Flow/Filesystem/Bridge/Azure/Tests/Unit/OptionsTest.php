@@ -87,7 +87,7 @@ final class OptionsTest extends TestCase
     public function test_copy_part_size_outside_1_byte_to_256_mib_is_refused(int $bytes): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Copy part size must be between 1 byte and 256 MiB, got %d bytes',
             $bytes,
         ));
@@ -112,7 +112,7 @@ final class OptionsTest extends TestCase
         unset($normalized['copy_part_size']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Azure options must hold block_location, block_permissions, block_size, bulk_delete, copy_part_size, file_fast_path, list_blob_include, list_blob_max_results, list_blob_show_only and tmp_dir',
         );
 

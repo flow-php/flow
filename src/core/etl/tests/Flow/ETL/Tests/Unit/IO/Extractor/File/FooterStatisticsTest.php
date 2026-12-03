@@ -67,7 +67,7 @@ final class FooterStatisticsTest extends FlowTestCase
     public function test_a_negative_footer_count_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Read footer count must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Read footer count must not be negative, given: -1');
 
         new FooterStatistics(new Statistics(), -1);
     }

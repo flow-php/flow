@@ -111,7 +111,9 @@ final class RustJsonRefusalTest extends FlowTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('A JSON record must be an object or an array, int given in "memory://a.jsonl".');
+        $this->expectExceptionMessageIsOrContains(
+            'A JSON record must be an object or an array, int given in "memory://a.jsonl".',
+        );
 
         try {
             iterator_to_array($open->batches(schema(int_schema('id')), 2, new PhpBackend()), false);

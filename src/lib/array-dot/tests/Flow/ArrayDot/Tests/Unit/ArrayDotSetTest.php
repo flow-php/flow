@@ -131,7 +131,7 @@ final class ArrayDotSetTest extends TestCase
     public function test_set_refuses_a_multimatch(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Path "x.{a,b}" ends with a multimatch');
+        $this->expectExceptionMessageIsOrContains('Path "x.{a,b}" ends with a multimatch');
 
         array_dot_set([], 'x.{a,b}', 1);
     }

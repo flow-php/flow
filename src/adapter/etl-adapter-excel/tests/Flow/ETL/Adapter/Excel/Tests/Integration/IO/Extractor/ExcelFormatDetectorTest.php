@@ -18,7 +18,7 @@ final class ExcelFormatDetectorTest extends FlowTestCase
     public function test_a_zip_signed_file_that_cannot_be_opened_is_an_unsupported_format(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported file format: n/a');
+        $this->expectExceptionMessageIsOrContains('Unsupported file format: n/a');
 
         new ExcelFormatDetector(native_local_filesystem())->detect(ExcelFixtureContext::path('corrupt_zip'));
     }
@@ -60,7 +60,7 @@ final class ExcelFormatDetectorTest extends FlowTestCase
     public function test_refuses_an_unknown_format(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported file format: n/a');
+        $this->expectExceptionMessageIsOrContains('Unsupported file format: n/a');
 
         new ExcelFormatDetector(native_local_filesystem())->detect(ExcelFixtureContext::path('empty_file'));
     }

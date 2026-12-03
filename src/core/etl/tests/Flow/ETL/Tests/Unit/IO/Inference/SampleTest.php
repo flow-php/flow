@@ -14,7 +14,7 @@ final class SampleTest extends FlowTestCase
     public function test_negative_bytes_are_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sampled bytes must not be negative');
+        $this->expectExceptionMessageIsOrContains('Sampled bytes must not be negative');
 
         // @mago-expect analysis:invalid-argument
         new Sample(ColumnTypesMother::fromStrings()->folded(), -1, true);

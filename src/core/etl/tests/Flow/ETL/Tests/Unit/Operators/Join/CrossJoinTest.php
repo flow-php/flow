@@ -200,7 +200,7 @@ final class CrossJoinTest extends FlowTestCase
     public function test_a_column_on_both_sides_without_a_prefix_is_refused(): void
     {
         $this->expectException(SchemaDefinitionNotUniqueException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column definitions must be unique, duplicated columns: [active], all: [id, country, active, active]',
         );
 

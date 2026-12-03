@@ -102,7 +102,7 @@ final class RustLibParityTest extends TestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Parquet column "iv" (Interval(DayTime)) is not supported by the arrow Parquet reader; read the file '
             . 'with \Flow\Parquet\Reader::php()',
         );
@@ -152,7 +152,9 @@ final class RustLibParityTest extends TestCase
         }
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Map key of Parquet column \"{$column}\" must be int or string, got {$type}");
+        $this->expectExceptionMessageIsOrContains(
+            "Map key of Parquet column \"{$column}\" must be int or string, got {$type}",
+        );
 
         ParquetRows::read(new Reader(engine: new RustParquetEngine())->read($path), 10, [$column]);
     }

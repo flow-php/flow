@@ -116,7 +116,7 @@ final class ResultSchemaTest extends FlowTestCase
     public function test_an_unmapped_postgresql_type_is_refused(string $type): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'column "value" has PostgreSQL type "%s", which Flow has no type for',
             $type,
         ));

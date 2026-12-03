@@ -240,7 +240,7 @@ final class AllFunctionsDeclareTheirTypeTest extends FlowTestCase
 
     public function test_an_unresolved_reference_refuses_to_describe_itself(): void
     {
-        $this->expectExceptionMessage('Invalid call to returns() on unresolved reference');
+        $this->expectExceptionMessageIsOrContains('Invalid call to returns() on unresolved reference');
 
         new UnresolvedReference('a')->returns();
     }

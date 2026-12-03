@@ -408,7 +408,7 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
         $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ['test']));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Flow Parquet Writer does not support given version of Parquet format, supported versions are [1,2], given: 3',
         );
 

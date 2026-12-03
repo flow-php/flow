@@ -118,7 +118,7 @@ final class SchemaTest extends TestCase
     public function test_schema_object_with_conflicting_schema_is_rejected(Closure $build, string $message): void
     {
         $this->expectException(SchemaException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         $build();
     }
@@ -764,7 +764,7 @@ final class SchemaTest extends TestCase
     public function test_table_with_conflicting_schema_is_rejected(): void
     {
         $this->expectException(SchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Table "t" declares schema "other" but is placed in schema "pivotly"; pass schema: "pivotly" to schema_table() or move it.',
         );
 

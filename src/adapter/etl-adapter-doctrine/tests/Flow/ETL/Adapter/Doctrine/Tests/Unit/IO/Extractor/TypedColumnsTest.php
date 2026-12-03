@@ -25,7 +25,7 @@ final class TypedColumnsTest extends FlowTestCase
     public function test_a_driver_type_without_a_flow_type_is_refused(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('column "tags" has driver type "_text", which Flow has no type for');
+        $this->expectExceptionMessageIsOrContains('column "tags" has driver type "_text", which Flow has no type for');
 
         new TypedColumns()->schema(
             [new ResultColumn('id', 'int4'), new ResultColumn('tags', '_text')],
@@ -37,7 +37,7 @@ final class TypedColumnsTest extends FlowTestCase
     public function test_a_mysqli_constant_without_a_flow_type_is_refused(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('column "flags" has driver type "16", which Flow has no type for');
+        $this->expectExceptionMessageIsOrContains('column "flags" has driver type "16", which Flow has no type for');
 
         new TypedColumns()->schema([new ResultColumn('flags', MYSQLI_TYPE_BIT)], new MysqliTypesMap(), self::class);
     }

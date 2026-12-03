@@ -71,7 +71,7 @@ final class XmlElementPhysicalTest extends TestCase
     public function test_a_path_outside_the_document_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Floe failed to restore DOMElement');
+        $this->expectExceptionMessageIsOrContains('Floe failed to restore DOMElement');
 
         new XmlElementPhysical()->fromPhysical("\x015\x000\x00<root/>");
     }

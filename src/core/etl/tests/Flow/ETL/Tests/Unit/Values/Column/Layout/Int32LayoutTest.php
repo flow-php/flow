@@ -40,7 +40,7 @@ final class Int32LayoutTest extends TestCase
     public function test_refuses_a_wrong_length(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Int32 values buffer of 3 bytes, expected 4 for 1 rows');
+        $this->expectExceptionMessageIsOrContains('Int32 values buffer of 3 bytes, expected 4 for 1 rows');
 
         new Int32Layout()->decode(new Buffers(["\0\0\0"]), 1, [true]);
     }
@@ -48,7 +48,7 @@ final class Int32LayoutTest extends TestCase
     public function test_refuses_a_wrong_length_for_two_rows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Int32 values buffer of 3 bytes, expected 8 for 2 rows');
+        $this->expectExceptionMessageIsOrContains('Int32 values buffer of 3 bytes, expected 8 for 2 rows');
 
         new Int32Layout()->decode(new Buffers(["\0\0\0"]), 2, [true, true]);
     }

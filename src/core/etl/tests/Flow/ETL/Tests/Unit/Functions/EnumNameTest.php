@@ -67,7 +67,7 @@ final class EnumNameTest extends FlowTestCase
     public function test_enum_name_throws_in_strict_mode(mixed $input): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('EnumName function requires a UnitEnum value');
+        $this->expectExceptionMessageIsOrContains('EnumName function requires a UnitEnum value');
 
         new FunctionContext(flow_context(config()))->eval(enum_name($input), [], schema());
     }

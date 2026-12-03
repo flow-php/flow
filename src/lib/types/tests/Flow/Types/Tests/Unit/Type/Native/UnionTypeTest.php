@@ -307,7 +307,9 @@ final class UnionTypeTest extends TestCase
     public function test_union_with_mixed_type(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('UnionType cannot be mixed with MixedType, mixed is a standalone type');
+        $this->expectExceptionMessageIsOrContains(
+            'UnionType cannot be mixed with MixedType, mixed is a standalone type',
+        );
 
         type_union(type_integer(), type_mixed());
     }

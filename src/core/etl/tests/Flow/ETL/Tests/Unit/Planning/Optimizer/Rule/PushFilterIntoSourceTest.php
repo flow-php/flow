@@ -507,7 +507,9 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     public function test_a_string_partition_compared_with_a_date_is_cast_and_a_non_date_value_fails(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "date" type (row 0)');
+        $this->expectExceptionMessageIsOrContains(
+            'Cast function failed: Can\'t cast "string" into "date" type (row 0)',
+        );
 
         df()
             ->read(PartitionedSourceMother::yearMonth())

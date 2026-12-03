@@ -197,7 +197,7 @@ final class IntegerDefinitionTest extends FlowTestCase
         $def = int_schema('id');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, id and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, id and other');
 
         $def->merge(int_schema('other'));
     }

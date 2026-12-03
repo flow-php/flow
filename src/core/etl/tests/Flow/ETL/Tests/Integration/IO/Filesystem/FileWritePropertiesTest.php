@@ -104,7 +104,7 @@ final class FileWritePropertiesTest extends FlowIntegrationTestCase
             ->run();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('already exists');
+        $this->expectExceptionMessageIsOrContains('already exists');
 
         // the first loader overwrites, the second must still refuse - the mode does not leak between them
         df()
@@ -119,7 +119,7 @@ final class FileWritePropertiesTest extends FlowIntegrationTestCase
         $destination = $this->cacheDir->suffix('two-loaders.floe');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('already exists');
+        $this->expectExceptionMessageIsOrContains('already exists');
 
         df()
             ->read(from_array([['id' => 1]]))

@@ -41,7 +41,7 @@ final class QueryCarrierTest extends TestCase
         $carrier = new QueryCarrier(Request::create('/next'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('QueryCarrier is read-only');
+        $this->expectExceptionMessageIsOrContains('QueryCarrier is read-only');
 
         $carrier->set('key', 'value');
     }

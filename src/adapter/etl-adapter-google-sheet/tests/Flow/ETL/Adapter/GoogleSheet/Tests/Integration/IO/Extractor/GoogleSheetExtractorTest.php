@@ -64,7 +64,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
     public function test_extract_refuses_a_declared_column_the_sheet_lacks(bool $nullable): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Columns "id" declared by the schema are not in the header of google-sheet://1234567890/Sheet',
         );
 
@@ -147,7 +147,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
     public function test_extract_refuses_a_row_with_an_extra_cell(): void
     {
         $this->expectException(CorruptedRecordException::class);
-        $this->expectExceptionMessage('4 fields, the header has 3');
+        $this->expectExceptionMessageIsOrContains('4 fields, the header has 3');
 
         df()
             ->read(from_google_sheet(
@@ -179,7 +179,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
     public function test_missing_columns_as_null_still_refuses_a_row_with_an_extra_cell(): void
     {
         $this->expectException(CorruptedRecordException::class);
-        $this->expectExceptionMessage('4 fields, the header has 3');
+        $this->expectExceptionMessageIsOrContains('4 fields, the header has 3');
 
         df()
             ->read(from_google_sheet(
@@ -273,7 +273,7 @@ final class GoogleSheetExtractorTest extends FlowTestCase
         static::assertCount(0, iterator_to_array($extractor->extract(flow_context()->backend(), new Criteria())));
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_google_sheet() has nothing to infer a schema from: spreadsheet "1234567890" sheet "Sheet" carries no '
             . 'column. Declare the schema with ->withSchema(...).',
         );

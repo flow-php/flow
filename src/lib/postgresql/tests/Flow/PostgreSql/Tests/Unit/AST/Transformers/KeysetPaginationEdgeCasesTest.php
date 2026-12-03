@@ -26,7 +26,7 @@ final class KeysetPaginationEdgeCasesTest extends TestCase
     public function test_a_statement_without_a_select_is_refused(): void
     {
         $this->expectException(InvalidStatementException::class);
-        $this->expectExceptionMessage('Expected exactly one SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('Expected exactly one SELECT or VALUES statement');
 
         sql_to_keyset_query('UPDATE users SET active = true RETURNING id', 10, [sql_keyset_column(
             'id',

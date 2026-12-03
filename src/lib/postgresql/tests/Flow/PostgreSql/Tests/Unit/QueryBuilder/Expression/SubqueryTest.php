@@ -88,7 +88,7 @@ final class SubqueryTest extends TestCase
     public function test_throws_exception_for_non_expr_sublink_type(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('expected EXPR_SUBLINK');
+        $this->expectExceptionMessageIsOrContains('expected EXPR_SUBLINK');
 
         $selectStmt = new SelectStmt();
         $selectNode = new Node();

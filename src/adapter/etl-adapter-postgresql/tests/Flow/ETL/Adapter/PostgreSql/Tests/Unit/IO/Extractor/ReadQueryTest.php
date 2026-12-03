@@ -64,7 +64,7 @@ final class ReadQueryTest extends FlowTestCase
     public function test_a_query_that_writes_is_refused(string $sql): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             self::class
             . ' reads exactly one read-only SELECT or VALUES statement: Expected a read-only SELECT - the query holds a data-modifying WITH or SELECT ... INTO',
         );
@@ -103,7 +103,7 @@ final class ReadQueryTest extends FlowTestCase
     public function test_anything_but_one_select_is_refused(string $sql): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(self::class
+        $this->expectExceptionMessageIsOrContains(self::class
         . ' reads exactly one read-only SELECT or VALUES statement: Expected exactly one SELECT or VALUES statement');
 
         ReadQuery::of($sql, self::class);

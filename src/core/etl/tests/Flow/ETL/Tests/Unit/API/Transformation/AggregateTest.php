@@ -64,7 +64,7 @@ final class AggregateTest extends FlowTestCase
     public function test_aggregate_after_group_by_refuses_an_algorithm(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'aggregate() after group_by() takes no bucketing algorithm. Pass it to group_by() instead.',
         );
 

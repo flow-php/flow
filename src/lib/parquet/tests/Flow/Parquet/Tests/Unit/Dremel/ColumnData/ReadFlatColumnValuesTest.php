@@ -81,7 +81,7 @@ final class ReadFlatColumnValuesTest extends TestCase
     public function test_a_selection_over_another_row_count_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A selection of 2 rows cannot select from a page of 3 rows');
+        $this->expectExceptionMessageIsOrContains('A selection of 2 rows cannot select from a page of 3 rows');
 
         new ReadFlatColumnValues(
             FlatColumn::int32('int32'),

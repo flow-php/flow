@@ -86,7 +86,7 @@ final class MultisetHashesByGroupTest extends FlowTestCase
         $backend = new PhpBackend();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Grouped multiset hashes absorb only other grouped multiset hashes');
+        $this->expectExceptionMessageIsOrContains('Grouped multiset hashes absorb only other grouped multiset hashes');
 
         new MultisetHashesByGroup([], $backend->groupedMultisetHashes(HashAlgorithm::xxh128))->absorbEarlier(
             new CountsByGroup(null, $backend->groupedCounts()),
@@ -103,7 +103,9 @@ final class MultisetHashesByGroupTest extends FlowTestCase
         $hashes = new MultisetHashesByGroup(['valu'], $backend->groupedMultisetHashes(HashAlgorithm::xxh128));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Schema definition for column "valu" not found. Did you mean one of: [value]?');
+        $this->expectExceptionMessageIsOrContains(
+            'Schema definition for column "valu" not found. Did you mean one of: [value]?',
+        );
 
         $hashes->aggregateGroups($rows, $backend->groupTable(['g'], $schema)->assign($rows), $backend);
     }

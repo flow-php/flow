@@ -129,7 +129,7 @@ final class DateTimeFormatTest extends FlowTestCase
     public function test_invalid_date_time_format(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "object<DateTimeInterface>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "object<DateTimeInterface>", got "string".');
 
         new FunctionContext(flow_context())->eval(
             date_time_format(ref('date_time'), 'Y-m-d H:i:s'),

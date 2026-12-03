@@ -102,7 +102,7 @@ final class FilesystemRowsStorageTest extends FlowTestCase
     public function test_a_batch_size_of_zero_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be at least 1');
+        $this->expectExceptionMessageIsOrContains('Batch size must be at least 1');
 
         // @mago-ignore analysis:invalid-argument
         new FilesystemRowsStorage(memory_filesystem(), path('memory://cache'), new PhpBackend(), 0);

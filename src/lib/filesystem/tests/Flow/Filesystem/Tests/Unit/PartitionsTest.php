@@ -31,7 +31,7 @@ final class PartitionsTest extends TestCase
     public function test_duplicate_partition_name_throws_naming_the_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Partition "country" is declared more than once');
+        $this->expectExceptionMessageIsOrContains('Partition "country" is declared more than once');
 
         new Partitions(new Partition('country', 'PL'), new Partition('country', 'US'));
     }

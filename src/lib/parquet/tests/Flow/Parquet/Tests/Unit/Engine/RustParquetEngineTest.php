@@ -29,7 +29,7 @@ final class RustParquetEngineTest extends TestCase
         $engine = new RustParquetEngine(Options::default()->set(Option::INT_96_AS_DATETIME, false));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parquet column "ts" holds INT96');
+        $this->expectExceptionMessageIsOrContains('Parquet column "ts" holds INT96');
 
         $engine->openForRead(NativeLocalSourceStream::open(path_real(__DIR__
         . '/../../Integration/IO/Fixtures/EdgeCases/int96.parquet')))->readColumns(
@@ -42,7 +42,7 @@ final class RustParquetEngineTest extends TestCase
     public function test_lzo_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('LZO compression is not supported by the Arrow engine');
+        $this->expectExceptionMessageIsOrContains('LZO compression is not supported by the Arrow engine');
 
         new RustParquetEngine()->openForWrite(
             new StringDestinationStream(path('memory://out.parquet')),
@@ -72,7 +72,7 @@ final class RustParquetEngineTest extends TestCase
     public function test_a_configuration_without_options_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parquet engine configuration must hold an "options" array');
+        $this->expectExceptionMessageIsOrContains('Parquet engine configuration must hold an "options" array');
 
         RustParquetEngine::fromArray([]);
     }

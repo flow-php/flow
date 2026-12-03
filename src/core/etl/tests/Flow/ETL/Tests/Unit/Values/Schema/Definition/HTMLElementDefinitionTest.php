@@ -178,7 +178,7 @@ final class HTMLElementDefinitionTest extends FlowTestCase
         $def = html_element_schema('element');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, element and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, element and other');
 
         $def->merge(html_element_schema('other'));
     }

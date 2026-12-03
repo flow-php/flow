@@ -212,7 +212,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
     public function test_a_non_boolean_predicate_is_rejected_at_bind(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('filter() requires a predicate returning boolean');
+        $this->expectExceptionMessageIsOrContains('filter() requires a predicate returning boolean');
 
         new ScalarFunctionFilterTransformer(ref('score'))->transform(array_to_rows([
             ['score' => 1],
@@ -249,7 +249,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
     public function test_bind_refuses_an_expand_in_the_predicate(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'filter() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
@@ -259,7 +259,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
     public function test_bind_refuses_a_root_expand_over_booleans(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'filter() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 

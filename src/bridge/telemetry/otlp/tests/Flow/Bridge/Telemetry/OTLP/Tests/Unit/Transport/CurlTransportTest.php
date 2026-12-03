@@ -33,7 +33,7 @@ final class CurlTransportTest extends TestCase
     {
         if (!extension_loaded('curl')) {
             $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage('ext-curl is required');
+            $this->expectExceptionMessageIsOrContains('ext-curl is required');
 
             new CurlTransport('http://localhost:4318', new JsonSerializer());
         } else {
@@ -113,7 +113,7 @@ final class CurlTransportTest extends TestCase
         );
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('curl error');
+        $this->expectExceptionMessageIsOrContains('curl error');
 
         $transport->send(Signals::traces($this->createSpans()));
     }
@@ -194,7 +194,7 @@ final class CurlTransportTest extends TestCase
         $transport->shutdown();
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('Cannot send after shutdown');
+        $this->expectExceptionMessageIsOrContains('Cannot send after shutdown');
 
         $transport->send(Signals::traces($this->createSpans()));
     }
@@ -257,7 +257,7 @@ final class CurlTransportTest extends TestCase
         );
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('failover shutdown failed: boom');
+        $this->expectExceptionMessageIsOrContains('failover shutdown failed: boom');
 
         $transport->shutdown();
     }

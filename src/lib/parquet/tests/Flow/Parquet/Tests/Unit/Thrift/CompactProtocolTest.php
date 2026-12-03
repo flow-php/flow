@@ -305,7 +305,7 @@ final class CompactProtocolTest extends TestCase
         $protocol = new CompactProtocol($buffer);
 
         $this->expectException(TProtocolException::class);
-        $this->expectExceptionMessage('Invalid state in compact protocol');
+        $this->expectExceptionMessageIsOrContains('Invalid state in compact protocol');
 
         $protocol->readBool($_bool);
     }
@@ -319,7 +319,7 @@ final class CompactProtocolTest extends TestCase
         $protocol = new CompactProtocol($buffer);
 
         $this->expectException(TProtocolException::class);
-        $this->expectExceptionMessage('Bad protocol id in TCompact message');
+        $this->expectExceptionMessageIsOrContains('Bad protocol id in TCompact message');
 
         $protocol->readMessageBegin($_name, $_type, $_seqid);
     }
@@ -333,7 +333,7 @@ final class CompactProtocolTest extends TestCase
         $protocol = new CompactProtocol($buffer);
 
         $this->expectException(TProtocolException::class);
-        $this->expectExceptionMessage('Bad version in TCompact message');
+        $this->expectExceptionMessageIsOrContains('Bad version in TCompact message');
 
         $protocol->readMessageBegin($_name, $_type, $_seqid);
     }
@@ -477,7 +477,7 @@ final class CompactProtocolTest extends TestCase
         $protocol = new CompactProtocol($buffer);
 
         $this->expectException(TProtocolException::class);
-        $this->expectExceptionMessage('Unknown field type: 99');
+        $this->expectExceptionMessageIsOrContains('Unknown field type: 99');
         $this->expectExceptionCode(TProtocolException::INVALID_DATA);
 
         $protocol->skip(99);
@@ -579,7 +579,7 @@ final class CompactProtocolTest extends TestCase
         $protocol = new CompactProtocol($buffer);
 
         $this->expectException(TProtocolException::class);
-        $this->expectExceptionMessage('Invalid state in compact protocol');
+        $this->expectExceptionMessageIsOrContains('Invalid state in compact protocol');
 
         $protocol->writeBool(true);
     }

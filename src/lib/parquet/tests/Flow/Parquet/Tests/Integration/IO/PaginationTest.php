@@ -114,7 +114,7 @@ class PaginationTest extends ParquetIntegrationTestCase
     {
         $engine = ParquetEngineMother::create($engineClass);
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0');
 
         iterator_to_array(
             new Reader(engine: $engine)
@@ -137,7 +137,7 @@ class PaginationTest extends ParquetIntegrationTestCase
     {
         $engine = ParquetEngineMother::create($engineClass);
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "nope" does not exist');
+        $this->expectExceptionMessageIsOrContains('Column "nope" does not exist');
 
         iterator_to_array(
             new Reader(engine: $engine)

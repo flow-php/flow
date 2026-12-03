@@ -421,7 +421,7 @@ final class ParquetTest extends FlowTestCase
     public function test_arrow_refuses_a_string_that_is_not_valid_utf8(): void
     {
         $this->expectException(ParquetRuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Parquet column "name" row 0 holds a string that is not valid UTF-8; Parquet STRING columns require UTF-8',
         );
 

@@ -48,7 +48,7 @@ final class ConsoleOutputTest extends TestCase
         fclose($stream);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Console output needs an open stream');
+        $this->expectExceptionMessageIsOrContains('Console output needs an open stream');
 
         new ConsoleOutput(stream: $stream);
     }

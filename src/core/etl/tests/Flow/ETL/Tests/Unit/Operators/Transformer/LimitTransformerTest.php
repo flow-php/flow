@@ -59,7 +59,7 @@ final class LimitTransformerTest extends FlowTestCase
     public function test_limit_below_one_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Limit can't be lower or equal zero, given: 0");
+        $this->expectExceptionMessageIsOrContains("Limit can't be lower or equal zero, given: 0");
 
         new LimitTransformer(0);
     }

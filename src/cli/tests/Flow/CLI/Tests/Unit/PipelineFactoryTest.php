@@ -31,7 +31,7 @@ final class PipelineFactoryTest extends FlowTestCase
 
     public function test_non_php_file(): void
     {
-        $this->expectExceptionMessage('Expected "php" file format, "txt" given.');
+        $this->expectExceptionMessageIsOrContains('Expected "php" file format, "txt" given.');
         $this->expectException(InvalidFileFormatException::class);
 
         $factory = new PipelineFactory(path(__DIR__ . '/../Fixtures/empty.txt'));
@@ -48,7 +48,7 @@ final class PipelineFactoryTest extends FlowTestCase
 
     public function test_without_data_frame_in_file(): void
     {
-        $this->expectExceptionMessage('Expecting Flow-PHP DataFrame, received: ');
+        $this->expectExceptionMessageIsOrContains('Expecting Flow-PHP DataFrame, received: ');
         $this->expectException(InvalidArgumentException::class);
 
         $factory = new PipelineFactory(path(__DIR__ . '/../Fixtures/without-dataframe.php'));

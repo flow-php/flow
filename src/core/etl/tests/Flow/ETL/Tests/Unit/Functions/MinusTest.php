@@ -54,7 +54,7 @@ final class MinusTest extends FlowTestCase
     public function test_integer_overflow_names_its_row(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Minus function integer overflow (row 0)');
+        $this->expectExceptionMessageIsOrContains('Minus function integer overflow (row 0)');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->minus(ref('b')),
@@ -101,7 +101,7 @@ final class MinusTest extends FlowTestCase
     public function test_exact_refuses_a_null_right_operand(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Minus function requires non-null values (row 0)');
+        $this->expectExceptionMessageIsOrContains('Minus function requires non-null values (row 0)');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->minus(ref('b'), exact: true),
@@ -113,7 +113,7 @@ final class MinusTest extends FlowTestCase
     public function test_a_non_numeric_right_operand_refuses_to_declare(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Cannot combine types "integer", "string"');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types "integer", "string"');
 
         lit(1)->minus(lit('a'))->returns();
     }

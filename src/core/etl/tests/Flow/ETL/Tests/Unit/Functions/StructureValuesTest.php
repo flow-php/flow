@@ -43,7 +43,7 @@ final class StructureValuesTest extends FlowTestCase
     public function test_refuses_fields_that_do_not_unify(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('whose field types do not unify');
+        $this->expectExceptionMessageIsOrContains('whose field types do not unify');
 
         StructureValues::type('fn', StructureType::fromElements([
             'a' => type_boolean(),

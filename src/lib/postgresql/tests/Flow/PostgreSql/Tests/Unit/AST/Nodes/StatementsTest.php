@@ -60,7 +60,7 @@ final class StatementsTest extends TestCase
     public function test_assert_read_only_select_refuses_a_select_that_writes(string $sql): void
     {
         $this->expectException(InvalidStatementException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected a read-only SELECT - the query holds a data-modifying WITH or SELECT ... INTO',
         );
 
@@ -71,7 +71,7 @@ final class StatementsTest extends TestCase
     public function test_assert_read_only_select_refuses_anything_but_one_select(string $sql): void
     {
         $this->expectException(InvalidStatementException::class);
-        $this->expectExceptionMessage('Expected exactly one SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('Expected exactly one SELECT or VALUES statement');
 
         sql_parse($sql)->statements()->assertReadOnlySelect();
     }

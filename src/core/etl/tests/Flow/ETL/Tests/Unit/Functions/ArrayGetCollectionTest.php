@@ -41,7 +41,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     public function test_array_get_collection_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayGetCollection function failed to evaluate parameters');
+        $this->expectExceptionMessageIsOrContains('ArrayGetCollection function failed to evaluate parameters');
 
         new FunctionContext(flow_context(config()))->eval(
             array_get_collection(ref('invalid_entry'), ['id']),
@@ -53,7 +53,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     public function test_for_not_array_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayGetCollection function failed to evaluate parameters.');
+        $this->expectExceptionMessageIsOrContains('ArrayGetCollection function failed to evaluate parameters.');
 
         new FunctionContext(flow_context())->eval(
             array_get_collection(ref('invalid_entry'), ['id']),
@@ -85,7 +85,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     public function test_getting_keys_from_simple_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayGetCollection function failed to evaluate parameters.');
+        $this->expectExceptionMessageIsOrContains('ArrayGetCollection function failed to evaluate parameters.');
 
         $rows = RowsMother::arrayColumn();
 
@@ -233,7 +233,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     public function test_a_non_scalar_key_fails(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayGetCollection function failed to evaluate parameters.');
+        $this->expectExceptionMessageIsOrContains('ArrayGetCollection function failed to evaluate parameters.');
 
         new FunctionContext(flow_context())->eval(array_get_collection(ref('array_entry'), [[
             'x',

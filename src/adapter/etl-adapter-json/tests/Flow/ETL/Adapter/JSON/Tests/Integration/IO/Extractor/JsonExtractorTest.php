@@ -62,7 +62,7 @@ final class JsonExtractorTest extends FlowTestCase
     public function test_a_key_first_seen_after_the_inference_sample_is_a_schema_error(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('"c"');
+        $this->expectExceptionMessageIsOrContains('"c"');
 
         ExtractedRows::of(from_json(
             path('memory://source.json'),
@@ -112,7 +112,7 @@ final class JsonExtractorTest extends FlowTestCase
     public function test_an_empty_glob_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_json() has nothing to infer a schema from: no file matching "memory://empty/*.json" carries a column. '
             . 'Declare the schema with ->withSchema(...).',
         );
@@ -123,7 +123,7 @@ final class JsonExtractorTest extends FlowTestCase
     public function test_an_empty_glob_with_metadata_columns_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_json() has nothing to infer a schema from: no file matching "memory://empty/*.json" carries a column. '
             . 'Declare the schema with ->withSchema(...).',
         );
@@ -148,7 +148,7 @@ final class JsonExtractorTest extends FlowTestCase
     public function test_an_empty_lines_glob_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_json_lines() has nothing to infer a schema from: no file matching "memory://empty/*.jsonl" carries a column. '
             . 'Declare the schema with ->withSchema(...).',
         );
@@ -159,7 +159,7 @@ final class JsonExtractorTest extends FlowTestCase
     public function test_an_empty_lines_glob_with_metadata_columns_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_json_lines() has nothing to infer a schema from: no file matching "memory://empty/*.jsonl" carries a column. '
             . 'Declare the schema with ->withSchema(...).',
         );
@@ -561,7 +561,7 @@ final class JsonExtractorTest extends FlowTestCase
     public function test_a_key_first_seen_past_the_sample_is_a_schema_error(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('column "extra" is not declared by the schema');
+        $this->expectExceptionMessageIsOrContains('column "extra" is not declared by the schema');
 
         df(config())
             ->read(
@@ -616,7 +616,7 @@ final class JsonExtractorTest extends FlowTestCase
         );
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_json() has nothing to infer a schema from: no file matching "'
             . path_real(JsonFixtureContext::path($fixture))->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',
@@ -730,7 +730,7 @@ final class JsonExtractorTest extends FlowTestCase
     public function test_the_filesystem_must_serve_the_paths_protocol(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pass the filesystem that handles this scheme');
+        $this->expectExceptionMessageIsOrContains('Pass the filesystem that handles this scheme');
 
         from_json(JsonFixtureContext::path('five_rows.json'), filesystem: memory_filesystem());
     }

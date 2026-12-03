@@ -196,7 +196,7 @@ final class StringDefinitionTest extends FlowTestCase
         $def = string_schema('name');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, name and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, name and other');
 
         $def->merge(string_schema('other'));
     }

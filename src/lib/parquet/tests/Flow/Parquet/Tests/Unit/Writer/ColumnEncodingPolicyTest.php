@@ -131,7 +131,7 @@ final class ColumnEncodingPolicyTest extends TestCase
         string $message,
     ): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new ColumnEncodingPolicy($writerVersion)->encodingFor($column, $encoding);
     }

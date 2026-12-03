@@ -20,7 +20,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     public function test_a_max_values_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('discover_pivot_values() must allow at least one value, given: 0');
+        $this->expectExceptionMessageIsOrContains('discover_pivot_values() must allow at least one value, given: 0');
 
         new DiscoveredPivotValues(0);
     }
@@ -56,7 +56,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     public function test_it_refuses_a_source_with_no_values_to_declare(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('found no values in column "country"');
+        $this->expectExceptionMessageIsOrContains('found no values in column "country"');
 
         new DiscoveredPivotValues()->resolve(df()->read(from_array([['country' => null]]))->get(), ref('country'));
     }
@@ -86,7 +86,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     public function test_the_default_bound_refuses_ten_thousand_and_one_distinct_values(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('found more than 10000 distinct values in column "k"');
+        $this->expectExceptionMessageIsOrContains('found more than 10000 distinct values in column "k"');
 
         new DiscoveredPivotValues()->resolve(
             df()->read(from_array(array_map(static fn(int $i): array => ['k' => $i], range(1, 10_001))))->get(),
@@ -97,7 +97,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     public function test_it_refuses_more_distinct_values_than_the_bound_allows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('found more than 1 distinct values in column "country"');
+        $this->expectExceptionMessageIsOrContains('found more than 1 distinct values in column "country"');
 
         new DiscoveredPivotValues(1)->resolve(
             df()->read(from_array([['country' => 'PL'], ['country' => 'US']]))->get(),
@@ -119,7 +119,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     public function test_only_string_and_integer_values_can_become_pivot_columns(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Expected type "integer|string", got "float".');
+        $this->expectExceptionMessageIsOrContains('Expected type "integer|string", got "float".');
 
         new DiscoveredPivotValues()->resolve(df()->read(from_array([['code' => 1.5]]))->get(), ref('code'));
     }

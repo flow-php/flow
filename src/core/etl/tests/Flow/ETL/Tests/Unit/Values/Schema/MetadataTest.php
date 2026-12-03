@@ -80,7 +80,7 @@ final class MetadataTest extends FlowTestCase
     public function test_get_non_existing_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('There no is key: test');
+        $this->expectExceptionMessageIsOrContains('There no is key: test');
 
         Metadata::empty()->get('test');
     }
@@ -117,7 +117,7 @@ final class MetadataTest extends FlowTestCase
 
     public function test_use_object_in_metadata_array(): void
     {
-        $this->expectExceptionMessage('Metadata value must be a scalar or an array of scalars');
+        $this->expectExceptionMessageIsOrContains('Metadata value must be a scalar or an array of scalars');
 
         Metadata::empty()->add('object', [new DateTimeImmutable()]);
     }

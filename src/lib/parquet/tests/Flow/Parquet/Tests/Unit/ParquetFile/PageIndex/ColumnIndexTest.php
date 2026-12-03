@@ -30,7 +30,7 @@ final class ColumnIndexTest extends TestCase
     public function test_lists_of_another_length_than_the_pages_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Every list of a column index has one entry per page');
+        $this->expectExceptionMessageIsOrContains('Every list of a column index has one entry per page');
 
         new ColumnIndex([false, false], ['a', 'b'], ['c', 'd'], BoundaryOrder::UNORDERED, null, [0]);
     }

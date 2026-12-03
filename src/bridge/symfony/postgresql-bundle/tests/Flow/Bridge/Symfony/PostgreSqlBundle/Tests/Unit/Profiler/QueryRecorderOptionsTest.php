@@ -53,7 +53,8 @@ final class QueryRecorderOptionsTest extends TestCase
     public function test_rejects_max_queries_below_one(int $maxQueries): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('QueryRecorderOptions::$maxQueries must be at least 1, got ' . $maxQueries);
+        $this->expectExceptionMessageIsOrContains('QueryRecorderOptions::$maxQueries must be at least 1, got '
+        . $maxQueries);
 
         new QueryRecorderOptions(maxQueries: $maxQueries);
     }
@@ -61,7 +62,9 @@ final class QueryRecorderOptionsTest extends TestCase
     public function test_rejects_negative_max_parameters(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('QueryRecorderOptions::$maxRetainedParameters must not be negative, got -1');
+        $this->expectExceptionMessageIsOrContains(
+            'QueryRecorderOptions::$maxRetainedParameters must not be negative, got -1',
+        );
 
         new QueryRecorderOptions(maxRetainedParameters: -1);
     }

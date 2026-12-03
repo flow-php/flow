@@ -164,7 +164,7 @@ final class SqliteDialectTest extends TestCase
     public function test_schema_qualified_table_name_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Table "main.orders" has the schema qualifier "main", but this database platform does not support schemas. Pass the table name without "main.".',
         );
 

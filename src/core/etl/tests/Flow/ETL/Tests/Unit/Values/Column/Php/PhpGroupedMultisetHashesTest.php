@@ -183,7 +183,7 @@ final class PhpGroupedMultisetHashesTest extends TestCase
     public function test_an_earlier_group_it_lacks_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Earlier group 3 has no hash');
+        $this->expectExceptionMessageIsOrContains('Earlier group 3 has no hash');
 
         new PhpGroupedMultisetHashes(HashAlgorithm::xxh128)->absorbEarlier(
             new PhpGroupedMultisetHashes(HashAlgorithm::xxh128),

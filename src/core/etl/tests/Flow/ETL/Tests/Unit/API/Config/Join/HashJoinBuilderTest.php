@@ -69,7 +69,7 @@ final class HashJoinBuilderTest extends FlowTestCase
     public function test_memory_limit_below_one_byte_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Bucketing memory limit must be greater than 0 bytes');
+        $this->expectExceptionMessageIsOrContains('Bucketing memory limit must be greater than 0 bytes');
 
         hash_join()->memoryLimit(Unit::fromBytes(0));
     }

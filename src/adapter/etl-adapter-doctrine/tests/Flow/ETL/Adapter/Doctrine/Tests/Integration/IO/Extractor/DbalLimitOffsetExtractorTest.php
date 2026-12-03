@@ -84,7 +84,7 @@ final class DbalLimitOffsetExtractorTest extends IntegrationTestCase
 
     public function test_creating_limit_offset_extractor_for_table_without_order_by(): void
     {
-        $this->expectExceptionMessage('There must be at least one column to order by, zero given');
+        $this->expectExceptionMessageIsOrContains('There must be at least one column to order by, zero given');
 
         from_dbal_limit_offset($this->pgsqlDatabaseContext->connection(), new Table('table', ['id', 'name']), []);
     }

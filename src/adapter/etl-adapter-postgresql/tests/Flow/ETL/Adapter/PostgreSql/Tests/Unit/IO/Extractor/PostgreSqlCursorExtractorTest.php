@@ -147,7 +147,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
         $client = new SpyClient();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('reads exactly one read-only SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('reads exactly one read-only SELECT or VALUES statement');
 
         try {
             iterator_to_array(
@@ -325,7 +325,9 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
         $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('column "location" has PostgreSQL type "point", which Flow has no type for');
+        $this->expectExceptionMessageIsOrContains(
+            'column "location" has PostgreSQL type "point", which Flow has no type for',
+        );
 
         try {
             iterator_to_array(from_pgsql_cursor($client, 'SELECT location FROM t')->extract(
@@ -381,7 +383,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_with_batch_size_validates_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got -1');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got -1');
 
         from_pgsql_cursor(new SpyClient(), 'SELECT id FROM t')->withBatchSize(-1);
     }
@@ -389,7 +391,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_with_batch_size_validates_positive_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got 0');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got 0');
 
         from_pgsql_cursor(new SpyClient(), 'SELECT id FROM t')->withBatchSize(0);
     }
@@ -425,7 +427,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_with_maximum_validates_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Maximum must be greater than 0, got -1');
+        $this->expectExceptionMessageIsOrContains('Maximum must be greater than 0, got -1');
 
         from_pgsql_cursor(new SpyClient(), 'SELECT id FROM t')->withMaximum(-1);
     }
@@ -433,7 +435,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_with_maximum_validates_positive_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Maximum must be greater than 0, got 0');
+        $this->expectExceptionMessageIsOrContains('Maximum must be greater than 0, got 0');
 
         from_pgsql_cursor(new SpyClient(), 'SELECT id FROM t')->withMaximum(0);
     }

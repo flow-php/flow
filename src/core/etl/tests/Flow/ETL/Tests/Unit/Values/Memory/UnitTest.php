@@ -55,7 +55,7 @@ final class UnitTest extends FlowTestCase
     public function test_rejecting_unreadable_memory_string(string $memoryString): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Can't extract memory limit in bytes from php ini value: ");
+        $this->expectExceptionMessageIsOrContains("Can't extract memory limit in bytes from php ini value: ");
 
         Unit::fromString($memoryString);
     }

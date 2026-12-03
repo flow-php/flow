@@ -25,7 +25,7 @@ final class MigrationContextTest extends TestCase
         $context = new MigrationContext(new SpyClient());
 
         $this->expectException(MigrationException::class);
-        $this->expectExceptionMessage('Migration context attribute "missing" not found.');
+        $this->expectExceptionMessageIsOrContains('Migration context attribute "missing" not found.');
 
         $context->attribute('missing');
     }

@@ -89,7 +89,7 @@ final class CatalogTest extends TestCase
     public function test_extension_in_undeclared_schema_is_rejected(): void
     {
         $this->expectException(SchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Extension "pgcrypto" is placed in schema "public", which the catalog does not declare; add schema("public") to catalog().',
         );
 

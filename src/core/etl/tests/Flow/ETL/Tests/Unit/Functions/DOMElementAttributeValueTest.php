@@ -105,7 +105,7 @@ final class DOMElementAttributeValueTest extends TestCase
     public function test_xml_extracting_attribute_from_null_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DOMElementAttributeValue requires non-null DOMNode');
+        $this->expectExceptionMessageIsOrContains('DOMElementAttributeValue requires non-null DOMNode');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->domElementAttributeValue('baz'),

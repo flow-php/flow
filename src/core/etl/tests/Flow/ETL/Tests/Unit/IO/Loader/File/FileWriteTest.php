@@ -146,7 +146,7 @@ final class FileWriteTest extends FlowTestCase
         $filesystem->writeTo(path('memory://out/part-00007.txt'))->append('old')->close();
 
         $this->expectException(FlowRuntimeException::class);
-        $this->expectExceptionMessage('already exists');
+        $this->expectExceptionMessageIsOrContains('already exists');
 
         new FileWrite(
             $filesystem,

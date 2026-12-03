@@ -20,7 +20,7 @@ final class FlowBufferedResponseTest extends TestCase
     public function test_a_buffered_response_refuses_a_config_for_a_data_frame_source(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A DataFrame source carries its own config');
+        $this->expectExceptionMessageIsOrContains('A DataFrame source carries its own config');
 
         new FlowBufferedResponse(df()->read(from_array([['id' => 1]])), http_csv_output(), config: config_builder());
     }

@@ -9,8 +9,7 @@
   "runner.php_config": {
     "memory_limit": "-1",
     "opcache.enable": "1",
-    "opcache.enable_cli": "1",
-    "pcov.enabled": "0"
+    "opcache.enable_cli": "1"
   },
   "report.generators": {
     "flow-report": {

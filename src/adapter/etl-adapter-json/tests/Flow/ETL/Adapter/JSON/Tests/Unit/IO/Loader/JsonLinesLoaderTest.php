@@ -80,7 +80,7 @@ final class JsonLinesLoaderTest extends FlowTestCase
     public function test_rows_in_new_lines_is_refused_for_json_lines(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('withRowsInNewLines() applies to to_json(), not to_json_lines()');
+        $this->expectExceptionMessageIsOrContains('withRowsInNewLines() applies to to_json(), not to_json_lines()');
 
         to_json_lines(path('memory://out.jsonl'), filesystem: memory_filesystem())->withRowsInNewLines(true);
     }

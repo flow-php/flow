@@ -36,7 +36,7 @@ final class MathTest extends FlowTestCase
     public function test_divide_with_null_right_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Divide function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('Divide function requires non-null values');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->divide(ref('b')),
@@ -48,7 +48,7 @@ final class MathTest extends FlowTestCase
     public function test_divide_by_zero(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Divide function cannot divide by zero');
+        $this->expectExceptionMessageIsOrContains('Divide function cannot divide by zero');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->divide(ref('b')),

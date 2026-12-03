@@ -293,7 +293,7 @@ final class TypeProjectionTest extends FlowTestCase
     public function test_a_multi_member_union_element_is_refused(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "col" cannot hold elements of type "integer|string": a column holds exactly one type, and so '
             . 'does every element inside it.'
             . "\n"
@@ -312,7 +312,7 @@ final class TypeProjectionTest extends FlowTestCase
     public function test_a_union_nested_deeper_is_refused(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage('Column "col" cannot hold elements of type "integer|string"');
+        $this->expectExceptionMessageIsOrContains('Column "col" cannot hold elements of type "integer|string"');
 
         new TypeProjection(ref('col')->name())->structure(type_structure([
             'x' => type_list(type_union(type_integer(), type_string())),

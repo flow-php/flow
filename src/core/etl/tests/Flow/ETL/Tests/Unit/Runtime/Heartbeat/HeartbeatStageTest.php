@@ -279,7 +279,7 @@ final class HeartbeatStageTest extends FlowTestCase
     public function test_from_description_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(HeartbeatStage::class . ' is rebuilt by Rebuild::progress()');
+        $this->expectExceptionMessageIsOrContains(HeartbeatStage::class . ' is rebuilt by Rebuild::progress()');
 
         HeartbeatStage::fromDescription([], new Rebuild());
     }

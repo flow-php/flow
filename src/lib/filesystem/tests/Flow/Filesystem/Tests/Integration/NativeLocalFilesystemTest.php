@@ -63,7 +63,7 @@ final class NativeLocalFilesystemTest extends NativeLocalFilesystemTestCase
     public function test_append_to_rejects_mismatched_scheme(): void
     {
         $this->expectException(InvalidSchemeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Scheme "memory://" is not supported by this protocol. Expected scheme is "file://"',
         );
 
@@ -857,7 +857,7 @@ final class NativeLocalFilesystemTest extends NativeLocalFilesystemTestCase
     {
         $fs = native_local_filesystem();
 
-        $this->expectExceptionMessage('Cannot write to system tmp directory');
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
 
         $fs->writeTo($fs->getSystemTmpDir());
     }
@@ -934,7 +934,7 @@ final class NativeLocalFilesystemTest extends NativeLocalFilesystemTestCase
     public function test_a_configuration_without_a_protocol_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('NativeLocalFilesystem configuration must hold a "protocol" string');
+        $this->expectExceptionMessageIsOrContains('NativeLocalFilesystem configuration must hold a "protocol" string');
 
         NativeLocalFilesystem::fromArray([]);
     }

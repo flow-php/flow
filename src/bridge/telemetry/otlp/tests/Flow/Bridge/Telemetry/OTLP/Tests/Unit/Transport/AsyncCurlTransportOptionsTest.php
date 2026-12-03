@@ -78,7 +78,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
     public function test_with_pump_timeout_rejects_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pump timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Pump timeout must be non-negative');
 
         new AsyncCurlTransportOptions()->withPumpTimeout(-1);
     }
@@ -195,7 +195,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
     public function test_with_connect_timeout_rejects_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Connect timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Connect timeout must be non-negative');
 
         new AsyncCurlTransportOptions()->withConnectTimeout(-1);
     }
@@ -218,7 +218,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
     public function test_with_follow_redirects_rejects_negative_max_redirects(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Max redirects must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Max redirects must be non-negative');
 
         new AsyncCurlTransportOptions()->withFollowRedirects(true, -1);
     }
@@ -280,7 +280,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
     public function test_with_shutdown_timeout_rejects_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Shutdown timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Shutdown timeout must be non-negative');
 
         new AsyncCurlTransportOptions()->withShutdownTimeout(-1);
     }
@@ -327,7 +327,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
     public function test_with_timeout_rejects_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Timeout must be non-negative');
 
         new AsyncCurlTransportOptions()->withTimeout(-1);
     }

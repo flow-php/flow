@@ -73,7 +73,7 @@ final class PartTest extends FlowTestCase
     public function test_a_placeholder_in_a_directory_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('names a file, not a directory');
+        $this->expectExceptionMessageIsOrContains('names a file, not a directory');
 
         new Part(3, 10, 'abcd', false)->fill(path('file:///out/{part}/orders.csv'));
     }
@@ -113,7 +113,7 @@ final class PartTest extends FlowTestCase
     public function test_refuse_reserved_throws_for_a_part_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('cannot name the partition column "part"');
+        $this->expectExceptionMessageIsOrContains('cannot name the partition column "part"');
 
         Part::refuseReserved(path('file:///out/{part}/orders-{part}.csv'), Partitioning::by('part'));
     }

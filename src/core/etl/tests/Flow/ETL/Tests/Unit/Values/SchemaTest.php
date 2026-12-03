@@ -313,7 +313,7 @@ final class SchemaTest extends FlowTestCase
     public function test_adding_duplicated_definitions(): void
     {
         $this->expectException(SchemaDefinitionNotUniqueException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column definitions must be unique, duplicated columns: [str], all: [id, str, str]',
         );
         schema(int_schema('id'), str_schema('str', true))->add(int_schema('str'));
@@ -342,7 +342,7 @@ final class SchemaTest extends FlowTestCase
     public function test_creating_schema_from_corrupted_json(): void
     {
         $this->expectException(JsonException::class);
-        $this->expectExceptionMessage('Syntax error');
+        $this->expectExceptionMessageIsOrContains('Syntax error');
 
         schema_from_json('{"ref": "id", "type": {"type": "integer", "nullable": false}, "metadata": []');
     }
@@ -350,7 +350,7 @@ final class SchemaTest extends FlowTestCase
     public function test_creating_schema_from_invalid_json_format(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Schema definition must be an array');
+        $this->expectExceptionMessageIsOrContains('Schema definition must be an array');
 
         schema_from_json('{"ref": "id", "type": {"type": "integer", "nullable": false}, "metadata": []}');
     }
@@ -358,7 +358,7 @@ final class SchemaTest extends FlowTestCase
     public function test_creating_schema_from_invalid_json_format_at_definition_level(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Definition array must have an array "type" key');
+        $this->expectExceptionMessageIsOrContains('Definition array must have an array "type" key');
 
         schema_from_json('[{"ref": "id", "type": "test", "metadata": []}]');
     }
@@ -422,7 +422,7 @@ final class SchemaTest extends FlowTestCase
     public function test_insert_at_negative_index(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot insert definitions at index -1, schema has 2 definitions');
+        $this->expectExceptionMessageIsOrContains('Cannot insert definitions at index -1, schema has 2 definitions');
 
         schema(int_schema('id'), str_schema('name'))->insertAt(-1, bool_schema('active'));
     }
@@ -430,7 +430,7 @@ final class SchemaTest extends FlowTestCase
     public function test_insert_at_out_of_range(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot insert definitions at index 3, schema has 2 definitions');
+        $this->expectExceptionMessageIsOrContains('Cannot insert definitions at index 3, schema has 2 definitions');
 
         schema(int_schema('id'), str_schema('name'))->insertAt(3, bool_schema('active'));
     }
@@ -606,7 +606,7 @@ final class SchemaTest extends FlowTestCase
     public function test_move_relative_to_itself(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot move column "id" relative to itself');
+        $this->expectExceptionMessageIsOrContains('Cannot move column "id" relative to itself');
 
         schema(int_schema('id'), str_schema('name'))->moveBefore('id', 'id');
     }
@@ -641,7 +641,7 @@ final class SchemaTest extends FlowTestCase
     public function test_move_to_out_of_range(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot move column "id" to index 2, schema has 2 definitions');
+        $this->expectExceptionMessageIsOrContains('Cannot move column "id" to index 2, schema has 2 definitions');
 
         schema(int_schema('id'), str_schema('name'))->moveTo('id', 2);
     }
@@ -748,7 +748,7 @@ final class SchemaTest extends FlowTestCase
     public function test_reorder_duplicate_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot reorder column "id" more than once');
+        $this->expectExceptionMessageIsOrContains('Cannot reorder column "id" more than once');
 
         schema(int_schema('id'), str_schema('name'))->reorder('id', 'id');
     }

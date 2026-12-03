@@ -110,7 +110,7 @@ final class PathTest extends TestCase
     public function test_rejects_an_invalid_string(string $path, string $message): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         Path::fromString($path);
     }
@@ -118,7 +118,7 @@ final class PathTest extends TestCase
     public function test_rejects_no_steps(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage("Path can't be empty.");
+        $this->expectExceptionMessageIsOrContains("Path can't be empty.");
 
         new Path([]);
     }
@@ -131,7 +131,7 @@ final class PathTest extends TestCase
     public function test_rejects_a_multimatch_before_the_last_step(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Multimatch must be used at the end of path');
+        $this->expectExceptionMessageIsOrContains('Multimatch must be used at the end of path');
 
         new Path([new Multimatch([new Path([new Key('a')])]), new Key('b')]);
     }

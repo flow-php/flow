@@ -116,7 +116,7 @@ final class ExamplesTest extends TestCase
         $service = new Examples($path);
 
         $this->expectException(ExampleNotFound::class);
-        $this->expectExceptionMessage('Example "topic_1/example_1" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Example "topic_1/example_1" does not exist.');
 
         $service->code('topic_1', 'example_1');
     }
@@ -127,7 +127,7 @@ final class ExamplesTest extends TestCase
         $service = new Examples($path);
 
         $this->expectException(ExampleNotFound::class);
-        $this->expectExceptionMessage('Topic "non_existing_topic" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Topic "non_existing_topic" does not exist.');
 
         $service->examples('non_existing_topic');
     }
@@ -138,7 +138,7 @@ final class ExamplesTest extends TestCase
         $service = new Examples($path);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Topic "topic_1" doesn\'t have any example, there should be at least one example in path',
         );
 
@@ -238,7 +238,7 @@ final class ExamplesTest extends TestCase
         $service = new Examples(__DIR__ . '/../Fixtures/Valid');
 
         $this->expectException(ExampleNotFound::class);
-        $this->expectExceptionMessage('Example "topic_1/example_9" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Example "topic_1/example_9" does not exist.');
 
         $service->meta('topic_1', 'example_9');
     }
@@ -248,7 +248,7 @@ final class ExamplesTest extends TestCase
         $service = new Examples(__DIR__ . '/../Fixtures/WithDataFiles');
 
         $this->expectException(ExampleNotFound::class);
-        $this->expectExceptionMessage('Option "data_topic/option_example/missing" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Option "data_topic/option_example/missing" does not exist.');
 
         $service->meta('data_topic', 'option_example', 'missing');
     }
@@ -268,7 +268,9 @@ final class ExamplesTest extends TestCase
         $service = new Examples($path);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Topics root directory doesn\'t exists, it should be located in path:');
+        $this->expectExceptionMessageIsOrContains(
+            'Topics root directory doesn\'t exists, it should be located in path:',
+        );
 
         $service->topics();
     }

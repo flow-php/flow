@@ -89,7 +89,7 @@ final class WindowFunctionsTest extends FlowTestCase
         AggregatingFunction&WindowFunction $function,
     ): void {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "missing" not found.');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "missing" not found.');
 
         data_frame()
             ->read(from_array([['id' => 1], ['id' => 2]]))

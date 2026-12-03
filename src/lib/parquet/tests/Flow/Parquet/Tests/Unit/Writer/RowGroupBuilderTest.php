@@ -468,7 +468,9 @@ final class RowGroupBuilderTest extends TestCase
         $options = new Options()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, $rows);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ROW_GROUP_MAXIMUM_ROWS_COUNT must be greater than 0, ' . $rows . ' given');
+        $this->expectExceptionMessageIsOrContains(
+            'ROW_GROUP_MAXIMUM_ROWS_COUNT must be greater than 0, ' . $rows . ' given',
+        );
 
         new RowGroupBuilder(
             Schema::with(FlatColumn::int32('id')),
@@ -485,7 +487,9 @@ final class RowGroupBuilderTest extends TestCase
         $options = new Options()->set(Option::PAGE_MAXIMUM_ROWS_COUNT, $rows);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('PAGE_MAXIMUM_ROWS_COUNT must be greater than 0, ' . $rows . ' given');
+        $this->expectExceptionMessageIsOrContains(
+            'PAGE_MAXIMUM_ROWS_COUNT must be greater than 0, ' . $rows . ' given',
+        );
 
         new RowGroupBuilder(
             Schema::with(FlatColumn::int32('id')),
@@ -502,7 +506,7 @@ final class RowGroupBuilderTest extends TestCase
         $options = new Options()->set(Option::ROW_GROUP_SIZE_BYTES, $bytes);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ROW_GROUP_SIZE_BYTES must be greater than 0, ' . $bytes . ' given');
+        $this->expectExceptionMessageIsOrContains('ROW_GROUP_SIZE_BYTES must be greater than 0, ' . $bytes . ' given');
 
         new RowGroupBuilder(
             Schema::with(FlatColumn::int32('id')),

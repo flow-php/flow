@@ -38,7 +38,7 @@ final class SchemaInferenceBuilderTest extends FlowTestCase
     public function test_an_empty_candidate_set_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('At least one type is required');
+        $this->expectExceptionMessageIsOrContains('At least one type is required');
 
         infer_schema()->types();
     }
@@ -46,7 +46,7 @@ final class SchemaInferenceBuilderTest extends FlowTestCase
     public function test_a_container_type_is_not_a_candidate(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('cannot be inferred from a candidate list');
+        $this->expectExceptionMessageIsOrContains('cannot be inferred from a candidate list');
 
         infer_schema()->types(type_list(type_string()));
     }
@@ -87,7 +87,7 @@ final class SchemaInferenceBuilderTest extends FlowTestCase
     public function test_files_to_sniff_rejects_anything_below_one(int $filesToSniff): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Use everySource() to infer from every source.');
+        $this->expectExceptionMessageIsOrContains('Use everySource() to infer from every source.');
 
         // @mago-ignore analysis:possibly-invalid-argument
         infer_schema()->filesToSniff($filesToSniff);
@@ -107,7 +107,7 @@ final class SchemaInferenceBuilderTest extends FlowTestCase
     public function test_sample_size_rejects_anything_below_one(int $sampleSize): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Use everyRow() to infer from every row.');
+        $this->expectExceptionMessageIsOrContains('Use everyRow() to infer from every row.');
 
         // @mago-ignore analysis:possibly-invalid-argument
         infer_schema()->sampleSize($sampleSize);

@@ -346,7 +346,7 @@ final class TracerTest extends TestCase
     public function test_trace_rethrows_exception(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Test error');
+        $this->expectExceptionMessageIsOrContains('Test error');
 
         TracerMother::create()->trace('test-span', static function (): void {
             throw new RuntimeException('Test error');

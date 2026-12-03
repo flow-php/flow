@@ -57,7 +57,7 @@ final class DefinitionFromTypeTest extends FlowTestCase
     public function test_definition_from_type_refuses_an_empty_array_type(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "tags" cannot be typed as array{} - an empty array is a value, not a column type. '
             . 'Declare the element type, e.g. type_list(type_string()).',
         );
@@ -68,7 +68,7 @@ final class DefinitionFromTypeTest extends FlowTestCase
     public function test_definition_from_type_names_the_column_it_was_given_as_a_reference(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column "labels" cannot be typed as array{}');
+        $this->expectExceptionMessageIsOrContains('Column "labels" cannot be typed as array{}');
 
         definition_from_type(ref('labels'), type_empty_array());
     }
@@ -84,7 +84,7 @@ final class DefinitionFromTypeTest extends FlowTestCase
     public function test_definition_from_type_refuses_a_non_optional_union(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "value" cannot be typed as "integer|string": a column holds exactly one type.'
             . "\n"
             . 'Only "null|T" is a valid union - that is a nullable column.'

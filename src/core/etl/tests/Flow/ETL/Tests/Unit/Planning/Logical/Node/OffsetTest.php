@@ -55,7 +55,7 @@ final class OffsetTest extends FlowTestCase
     public function test_a_negative_offset_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Offset must be greater than or equal to 0, given: -1');
+        $this->expectExceptionMessageIsOrContains('Offset must be greater than or equal to 0, given: -1');
 
         // @mago-ignore analysis:invalid-argument
         new Offset(NodeMother::read(), -1);

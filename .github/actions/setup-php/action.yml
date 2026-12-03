@@ -22,7 +22,7 @@ inputs:
     required: false
     default: ""
   coverage:
-    description: "Coverage driver: none, pcov or xdebug"
+    description: "Coverage driver: none, turbocov or xdebug"
     required: false
     default: "none"
 
@@ -70,8 +70,15 @@ runs:
         php-version: ${{ inputs.php-version }}
         extensions: ${{ inputs.extensions }}
         ini-values: ${{ inputs.ini-values }}
-        tools: ${{ inputs.tools }}
-        coverage: ${{ inputs.coverage }}
+        tools: ${{ inputs.coverage == 'turbocov' && (inputs.tools != '' && format('{0}, pie:1.6.1', inputs.tools) || 'pie:1.6.1') || inputs.tools }}
+        coverage: ${{ inputs.coverage == 'turbocov' && 'none' || inputs.coverage }}
+
+    - name: "Install Turbocov"
+      if: ${{ inputs.coverage == 'turbocov' }}
+      shell: bash
+      run: |
+        sudo pie install shipmonk/turbocov:0.1.2
+        php --ri turbocov
 
     # setup-php must not fall back to the other build without a failure
     - name: "Fail on a wrong thread safety"

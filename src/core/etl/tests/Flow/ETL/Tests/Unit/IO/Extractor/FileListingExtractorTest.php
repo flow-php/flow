@@ -32,7 +32,7 @@ final class FileListingExtractorTest extends FlowTestCase
     public function test_a_path_the_filesystem_does_not_serve_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('paths, given: "memory://dir"');
+        $this->expectExceptionMessageIsOrContains('paths, given: "memory://dir"');
 
         files('memory://dir');
     }

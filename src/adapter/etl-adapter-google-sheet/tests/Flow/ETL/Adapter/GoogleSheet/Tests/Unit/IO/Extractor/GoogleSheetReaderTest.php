@@ -145,7 +145,7 @@ final class GoogleSheetReaderTest extends FlowTestCase
     public function test_sample_of_an_absent_sheet_fails(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Max rows "0" must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Max rows "0" must be greater than 0');
 
         GoogleSheetFixtureContext::reader(
             GoogleSheetFixtureContext::serviceWithoutSheets(GoogleSheetFixtureContext::values()),
@@ -155,7 +155,7 @@ final class GoogleSheetReaderTest extends FlowTestCase
     public function test_sample_of_everything_on_an_absent_sheet_fails(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('End row "0" must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('End row "0" must be greater than 0');
 
         GoogleSheetFixtureContext::reader(
             GoogleSheetFixtureContext::serviceWithoutSheets(GoogleSheetFixtureContext::values()),

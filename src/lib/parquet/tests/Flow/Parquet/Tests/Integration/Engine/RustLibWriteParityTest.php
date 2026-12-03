@@ -118,7 +118,7 @@ final class RustLibWriteParityTest extends TestCase
     public function test_the_php_engine_refuses_what_it_used_to_write_wrongly(string $target, string $input): void
     {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Column "c" row 0: ');
+        $this->expectExceptionMessageIsOrContains('Column "c" row 0: ');
 
         MemoryParquetFile::written(Writer::php(), Schema::with(WriteAcceptance::target($target)), [[
             'c' => WriteAcceptance::input($input),

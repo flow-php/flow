@@ -31,7 +31,9 @@ final class ReadPlanTest extends TestCase
     public function test_matched_rows_over_another_row_count_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A read plan selection and its matched rows must cover the same rows');
+        $this->expectExceptionMessageIsOrContains(
+            'A read plan selection and its matched rows must cover the same rows',
+        );
 
         new ReadPlan(RowSelection::all(3), RowSelection::all(2), new InMemoryIndexes());
     }
@@ -39,7 +41,7 @@ final class ReadPlanTest extends TestCase
     public function test_matched_rows_outside_the_selection_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A read plan can match only rows it selects');
+        $this->expectExceptionMessageIsOrContains('A read plan can match only rows it selects');
 
         new ReadPlan(RowSelection::window(5, 2), RowSelection::all(5), new InMemoryIndexes());
     }
@@ -81,7 +83,7 @@ final class ReadPlanTest extends TestCase
     public function test_a_negative_offset_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A read plan offset cannot be negative, got -1');
+        $this->expectExceptionMessageIsOrContains('A read plan offset cannot be negative, got -1');
 
         new ReadPlan(RowSelection::all(3), RowSelection::none(3), new InMemoryIndexes(), offset: -1);
     }
@@ -89,7 +91,9 @@ final class ReadPlanTest extends TestCase
     public function test_an_offset_without_a_row_filter_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A read plan offset counts the rows its row filter keeps, and it has none');
+        $this->expectExceptionMessageIsOrContains(
+            'A read plan offset counts the rows its row filter keeps, and it has none',
+        );
 
         new ReadPlan(RowSelection::all(3), RowSelection::none(3), new InMemoryIndexes(), offset: 1);
     }
@@ -110,7 +114,7 @@ final class ReadPlanTest extends TestCase
     public function test_an_offset_without_a_filter_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An offset counts the rows returned, which a plan cannot honour unless the file answers every conjunct of '
             . 'its filter exactly',
         );
@@ -124,7 +128,7 @@ final class ReadPlanTest extends TestCase
         $footer = new SpyFooter(Schema::with(FlatColumn::int64('id')), 10);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'An offset counts the rows returned, which a plan cannot honour unless the file answers every conjunct of '
             . 'its filter exactly',
         );
@@ -184,7 +188,7 @@ final class ReadPlanTest extends TestCase
         $footer = new SpyFooter(Schema::with(FlatColumn::int64('id')), 10);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A limit counts the rows returned, which a plan cannot honour unless the file answers every conjunct of '
             . 'its filter exactly',
         );

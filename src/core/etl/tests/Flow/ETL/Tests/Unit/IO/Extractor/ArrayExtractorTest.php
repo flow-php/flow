@@ -53,7 +53,7 @@ final class ArrayExtractorTest extends FlowTestCase
     public function test_a_key_first_seen_after_the_inference_sample_is_a_schema_error(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('"c"');
+        $this->expectExceptionMessageIsOrContains('"c"');
 
         ExtractedRows::of(from_array([
             ['a' => 1, 'b' => 2],
@@ -85,7 +85,7 @@ final class ArrayExtractorTest extends FlowTestCase
     public function test_an_empty_source_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_array() has nothing to infer a schema from: no row carries a column. Declare the schema with ->withSchema(...).',
         );
 
@@ -108,7 +108,7 @@ final class ArrayExtractorTest extends FlowTestCase
     public function test_an_empty_generator_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_array() has nothing to infer a schema from: no row carries a column. Declare the schema with '
             . '->withSchema(...).',
         );
@@ -201,7 +201,7 @@ final class ArrayExtractorTest extends FlowTestCase
         $extractor->schema();
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('cannot change its inference options');
+        $this->expectExceptionMessageIsOrContains('cannot change its inference options');
 
         $extractor->inferSchema(infer_schema()->allStrings());
     }
@@ -292,7 +292,7 @@ final class ArrayExtractorTest extends FlowTestCase
         // Re-reading the half-consumed source would answer with 0 columns and extract 0 rows, silently,
         // for every shape whose exhaustion is quiet.
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('The dataset was already consumed');
+        $this->expectExceptionMessageIsOrContains('The dataset was already consumed');
 
         $extractor->schema();
     }
@@ -366,7 +366,9 @@ final class ArrayExtractorTest extends FlowTestCase
         );
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('Row 3 of from_array() does not fit the schema inferred from its first 3 rows');
+        $this->expectExceptionMessageIsOrContains(
+            'Row 3 of from_array() does not fit the schema inferred from its first 3 rows',
+        );
 
         iterator_to_array(
             from_array($dataset)
@@ -386,7 +388,7 @@ final class ArrayExtractorTest extends FlowTestCase
         static::assertSame('integer', from_array($dataset)->schema()->get('code')->type()->toString());
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Row 20480 of from_array() does not fit the schema inferred from its first 20480 rows',
         );
 
@@ -467,7 +469,7 @@ final class ArrayExtractorTest extends FlowTestCase
     public function test_an_empty_memory_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_memory() has nothing to infer a schema from: no row carries a column. Declare the schema with ->withSchema(...).',
         );
 
@@ -492,7 +494,9 @@ final class ArrayExtractorTest extends FlowTestCase
     public function test_a_bounded_sample_of_a_memory_names_from_memory_when_outrun(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('Row 2 of from_memory() does not fit the schema inferred from its first 2 rows');
+        $this->expectExceptionMessageIsOrContains(
+            'Row 2 of from_memory() does not fit the schema inferred from its first 2 rows',
+        );
 
         iterator_to_array(
             from_memory(new ArrayMemory([['code' => 1000], ['code' => 1001], ['code' => 'AB-01']]))

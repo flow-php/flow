@@ -32,7 +32,7 @@ final class FileSourceFilesystemTest extends FlowIntegrationTestCase
     public function test_every_family_rejects_a_path_its_filesystem_does_not_serve(array $dsl): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem Flow\Filesystem\Local\NativeLocalFilesystem serves "file://" paths, '
             . 'given: "aws-s3://bucket/orders.dat".',
         );

@@ -156,7 +156,7 @@ final class DsnParserTest extends TestCase
     public function test_throws_on_missing_database(): void
     {
         $this->expectException(DsnParserException::class);
-        $this->expectExceptionMessage('must specify a database name');
+        $this->expectExceptionMessageIsOrContains('must specify a database name');
 
         $this->parser->parse('postgres://localhost/');
     }
@@ -164,7 +164,7 @@ final class DsnParserTest extends TestCase
     public function test_throws_on_missing_database_without_slash(): void
     {
         $this->expectException(DsnParserException::class);
-        $this->expectExceptionMessage('must specify a database name');
+        $this->expectExceptionMessageIsOrContains('must specify a database name');
 
         $this->parser->parse('postgres://localhost');
     }
@@ -172,7 +172,7 @@ final class DsnParserTest extends TestCase
     public function test_throws_on_unsupported_scheme(): void
     {
         $this->expectException(DsnParserException::class);
-        $this->expectExceptionMessage('Unsupported DSN scheme');
+        $this->expectExceptionMessageIsOrContains('Unsupported DSN scheme');
 
         $this->parser->parse('mysql://localhost/testdb');
     }

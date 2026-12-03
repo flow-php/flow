@@ -27,7 +27,7 @@ final class PivotedTableTest extends FlowTestCase
         $table = PivotedTableMother::boundTo(PivotedTableMother::floatCountrySchema(), sum(ref('amount')), 'USA');
 
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Expected type "integer|string", got "float".');
+        $this->expectExceptionMessageIsOrContains('Expected type "integer|string", got "float".');
 
         $table->accumulate(array_to_rows([[
             'product' => 'Banana',

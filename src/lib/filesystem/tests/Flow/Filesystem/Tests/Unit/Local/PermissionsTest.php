@@ -34,7 +34,7 @@ final class PermissionsTest extends TestCase
     public function test_from_array_refuses_an_invalid_shape(array $data): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Permissions must hold file (int) and directory (int)');
+        $this->expectExceptionMessageIsOrContains('Permissions must hold file (int) and directory (int)');
 
         Permissions::fromArray($data);
     }
@@ -54,7 +54,7 @@ final class PermissionsTest extends TestCase
     public function test_rejects_modes_out_of_range(int $file, int $directory, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new Permissions($file, $directory);
     }

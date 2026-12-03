@@ -25,7 +25,9 @@ final class MemoryExporterTest extends TestCase
     public function test_constructor_rejects_non_positive_max_entries(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('MemoryExporter maxEntriesPerSignal must be a positive integer, got 0');
+        $this->expectExceptionMessageIsOrContains(
+            'MemoryExporter maxEntriesPerSignal must be a positive integer, got 0',
+        );
 
         new MemoryExporter(0);
     }

@@ -92,7 +92,7 @@ final class SeverityMapperTest extends TestCase
         $mapper = new SeverityMapper();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown PSR-3 log level: verbose');
+        $this->expectExceptionMessageIsOrContains('Unknown PSR-3 log level: verbose');
 
         $mapper->map('verbose');
     }

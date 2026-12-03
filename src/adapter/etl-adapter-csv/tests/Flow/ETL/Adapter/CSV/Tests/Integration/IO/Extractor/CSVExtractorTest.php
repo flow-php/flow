@@ -163,7 +163,7 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_a_declared_column_the_header_lacks_is_a_schema_error(): void
     {
         $this->expectException(SchemaValidationException::class);
-        $this->expectExceptionMessage('"x"');
+        $this->expectExceptionMessageIsOrContains('"x"');
 
         ExtractedRows::of(from_csv(
             'memory://source.csv',
@@ -174,7 +174,7 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_an_empty_glob_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_csv() has nothing to infer a schema from: no file matching "memory://empty/*.csv" carries a column. '
             . 'Declare the schema with ->withSchema(...).',
         );
@@ -185,7 +185,7 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_an_empty_glob_with_metadata_columns_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_csv() has nothing to infer a schema from: no file matching "memory://empty/*.csv" carries a column. '
             . 'Declare the schema with ->withSchema(...).',
         );
@@ -288,7 +288,7 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_characters_read_in_line_must_be_greater_than_zero(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Characters read in line must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Characters read in line must be greater than 0');
 
         from_csv(CSVFixtureContext::path('two_rows.csv'))->withCharactersReadInLine(0);
     }
@@ -759,7 +759,7 @@ final class CSVExtractorTest extends FlowTestCase
         );
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_csv() has nothing to infer a schema from: no file matching "'
             . path_real(CSVFixtureContext::path('empty.csv'))->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',
@@ -771,7 +771,7 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_a_glob_of_only_empty_files_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_csv() has nothing to infer a schema from: no file matching "'
             . path_real(CSVFixtureContext::path('two_empty/*.csv'))->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',
@@ -1251,7 +1251,7 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_extracting_csv_with_corrupted_row(): void
     {
         $this->expectException(CorruptedRecordException::class);
-        $this->expectExceptionMessage('5 fields, the header has 2');
+        $this->expectExceptionMessageIsOrContains('5 fields, the header has 2');
 
         df()->read(from_csv(__DIR__ . '/../../../Fixtures/corrupted_row.csv'))->fetch();
     }
@@ -1259,7 +1259,7 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_extracting_csv_with_more_columns_than_headers(): void
     {
         $this->expectException(CorruptedRecordException::class);
-        $this->expectExceptionMessage('3 fields, the header has 2');
+        $this->expectExceptionMessageIsOrContains('3 fields, the header has 2');
 
         ExtractedRows::of(from_csv(__DIR__ . '/../../../Fixtures/more_columns_than_headers.csv'));
     }

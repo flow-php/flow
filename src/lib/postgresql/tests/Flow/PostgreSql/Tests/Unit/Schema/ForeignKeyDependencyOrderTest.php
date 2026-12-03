@@ -37,7 +37,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
         );
 
         $this->expectException(SchemaException::class);
-        $this->expectExceptionMessage('Circular foreign key dependency');
+        $this->expectExceptionMessageIsOrContains('Circular foreign key dependency');
 
         new ForeignKeyDependencyOrder()->order([$tableA, $tableB]);
     }

@@ -665,7 +665,7 @@ final class TypeDetectorTest extends TestCase
     public function test_closure_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Closure is not a supported value type.');
+        $this->expectExceptionMessageIsOrContains('Closure is not a supported value type.');
 
         new TypeDetector()->detectType(static fn(): int => 1);
     }

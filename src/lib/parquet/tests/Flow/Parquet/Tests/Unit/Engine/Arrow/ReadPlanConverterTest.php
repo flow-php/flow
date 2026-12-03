@@ -205,7 +205,9 @@ final class ReadPlanConverterTest extends TestCase
     public function test_a_row_filter_holding_a_leaf_not_answered_exactly_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows are evaluated on leaves answered exactly, the leaf on "id" is not');
+        $this->expectExceptionMessageIsOrContains(
+            'Rows are evaluated on leaves answered exactly, the leaf on "id" is not',
+        );
 
         ReadPlanConverter::toExtension(
             new ReadPlan(

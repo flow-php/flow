@@ -89,7 +89,7 @@ final class ColumnConcatTest extends TestCase
     public function test_a_mixed_class_concat_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('cannot concat');
+        $this->expectExceptionMessageIsOrContains('cannot concat');
 
         ColumnMother::of(int_schema('a'), [1])->concat(new PhpBackend()->constant(int_schema('a'), 7, 2));
     }
