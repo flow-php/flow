@@ -49,6 +49,7 @@ fn start(extension: &Path) {
     let sapi = Box::leak(Box::new(
         SapiBuilder::new("zts-request-threads", "ZTS request threads")
             .ub_write_function(discard_output)
+            .php_ini_ignore(1)
             .build()
             .expect("the SAPI module builds"),
     )) as *mut SapiModule;
