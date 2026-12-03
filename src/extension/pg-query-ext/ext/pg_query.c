@@ -12,6 +12,10 @@
 
 #include <string.h>
 
+#ifdef COMPILE_DL_PG_QUERY
+#include <dlfcn.h>
+#endif
+
 #include "php.h"
 #include "php_ini.h"
 #include "ext/standard/info.h"
@@ -48,6 +52,15 @@ ZEND_GET_MODULE(pg_query)
 
 PHP_MINIT_FUNCTION(pg_query)
 {
+#ifdef COMPILE_DL_PG_QUERY
+    Dl_info self;
+
+    /* libpg_query registers a per-thread key destructor in this library; it must stay mapped until every thread exits */
+    if (dladdr((void *) zm_startup_pg_query, &self) == 0 || dlopen(self.dli_fname, RTLD_NOW | RTLD_NODELETE) == NULL) {
+        return FAILURE;
+    }
+#endif
+
     pg_query_init();
 
     /* Parse mode constants */
@@ -68,11 +81,7 @@ PHP_MINIT_FUNCTION(pg_query)
 
 PHP_MSHUTDOWN_FUNCTION(pg_query)
 {
-    /* Deliberately no pg_query_exit(). It frees libpg_query's TopMemoryContext, but pg_query_init()
-     * guards on a flag it never resets, so the contexts are gone and cannot be validly rebuilt.
-     * SAPIs that start the engine more than once per process -- embed, which the WASM playground
-     * uses -- then crash on the second startup. MSHUTDOWN runs at process teardown, so freeing
-     * here bought nothing anyway. */
+    /* No pg_query_exit(): it frees only the calling thread's context and never resets its per-thread guard, so a later engine startup on this thread crashes */
     return SUCCESS;
 }
 
