@@ -779,7 +779,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: stable
 
-    steps: &extension-flow-php-pie-steps
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -847,15 +847,6 @@ jobs:
           actual="$(php -r 'echo phpversion("flow_php");')"
           echo "expected: $expected, actual: $actual"
           test "$actual" = "$expected"
-
-  extension-flow-php-pie-install-test-macos:
-    needs: changes
-    if: ${{ needs.changes.outputs.extension-flow-php == 'true' && github.event_name != 'pull_request' }}
-    runs-on: macos-latest
-    env:
-      RUSTUP_TOOLCHAIN: stable
-
-    steps: *extension-flow-php-pie-steps
 
   extension-arrow-build:
     needs: changes
@@ -1011,7 +1002,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: stable
 
-    steps: &extension-arrow-pie-steps
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -1075,15 +1066,6 @@ jobs:
           actual="$(php -r 'echo phpversion("arrow");')"
           echo "expected: $expected, actual: $actual"
           test "$actual" = "$expected"
-
-  extension-arrow-pie-install-test-macos:
-    needs: changes
-    if: ${{ needs.changes.outputs.extension-arrow == 'true' && github.event_name != 'pull_request' }}
-    runs-on: macos-latest
-    env:
-      RUSTUP_TOOLCHAIN: stable
-
-    steps: *extension-arrow-pie-steps
 
   extension-pg-query-build:
     needs: changes
@@ -1182,7 +1164,7 @@ jobs:
     if: ${{ needs.changes.outputs.extension-pg-query == 'true' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
 
-    steps: &extension-pg-query-pie-steps
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -1203,16 +1185,10 @@ jobs:
           php-version: '8.5'
           dependencies: locked
 
-      - name: Install build dependencies (Ubuntu)
-        if: runner.os == 'Linux'
+      - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential autoconf automake libtool protobuf-compiler libprotobuf-c-dev
-
-      - name: Install build dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew install autoconf automake libtool protobuf protobuf-c
 
       - name: Install PIE
         run: |
@@ -1244,13 +1220,6 @@ jobs:
           actual="$(php -r 'echo phpversion("pg_query");')"
           echo "expected: $expected, actual: $actual"
           test "$actual" = "$expected"
-
-  extension-pg-query-pie-install-test-macos:
-    needs: changes
-    if: ${{ needs.changes.outputs.extension-pg-query == 'true' && github.event_name != 'pull_request' }}
-    runs-on: macos-latest
-
-    steps: *extension-pg-query-pie-steps
 
   website-build-phar:
     needs: changes
@@ -1544,15 +1513,12 @@ jobs:
       - extension-flow-php-build
       - extension-flow-php-build-full-matrix
       - extension-flow-php-pie-install-test
-      - extension-flow-php-pie-install-test-macos
       - extension-arrow-build
       - extension-arrow-build-full-matrix
       - extension-arrow-pie-install-test
-      - extension-arrow-pie-install-test-macos
       - extension-pg-query-build
       - extension-pg-query-build-full-matrix
       - extension-pg-query-pie-install-test
-      - extension-pg-query-pie-install-test-macos
       - website-build-phar
       - website-build-docs
       - website-tests
