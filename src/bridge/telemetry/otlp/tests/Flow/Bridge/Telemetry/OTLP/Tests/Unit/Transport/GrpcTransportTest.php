@@ -33,7 +33,7 @@ final class GrpcTransportTest extends TestCase
         $this->skipIfGrpcDependenciesNotAvailable();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Shutdown timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Shutdown timeout must be non-negative');
 
         new GrpcTransport('localhost:4317', shutdownTimeoutMs: -1);
     }
@@ -44,7 +44,7 @@ final class GrpcTransportTest extends TestCase
         $this->skipIfGrpcDependenciesNotAvailable();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Timeout must be non-negative');
 
         new GrpcTransport('localhost:4317', timeoutMs: -1);
     }
@@ -56,7 +56,7 @@ final class GrpcTransportTest extends TestCase
         }
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('grpc PHP extension is required');
+        $this->expectExceptionMessageIsOrContains('grpc PHP extension is required');
 
         new GrpcTransport('localhost:4317');
     }
@@ -160,7 +160,7 @@ final class GrpcTransportTest extends TestCase
         $transport->shutdown();
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('Cannot send after shutdown');
+        $this->expectExceptionMessageIsOrContains('Cannot send after shutdown');
 
         $transport->send(Signals::traces([]));
     }
@@ -225,7 +225,7 @@ final class GrpcTransportTest extends TestCase
         $transport = new GrpcTransport(endpoint: 'localhost:4317', failover: $failover);
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('failover shutdown failed: boom');
+        $this->expectExceptionMessageIsOrContains('failover shutdown failed: boom');
 
         $transport->shutdown();
     }

@@ -76,7 +76,7 @@ final class FstabResolverTest extends TestCase
     public function test_resolve_throws_on_unknown_fstab(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown fstab "nope"');
+        $this->expectExceptionMessageIsOrContains('Unknown fstab "nope"');
 
         $this->context->resolver()->resolve('nope');
     }

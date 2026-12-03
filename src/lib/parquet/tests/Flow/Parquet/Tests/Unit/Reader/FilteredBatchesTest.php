@@ -145,7 +145,7 @@ final class FilteredBatchesTest extends TestCase
     public function test_no_returned_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A filtered read returns at least one column');
+        $this->expectExceptionMessageIsOrContains('A filtered read returns at least one column');
 
         new FilteredBatches(
             new FilterEvaluator(BoundFilter::bind(

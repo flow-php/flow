@@ -79,7 +79,7 @@ final class IndexOfLastTest extends FlowTestCase
     public function test_index_of_last_throws_on_null_needle(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('IndexOfLast function requires non-null string and needle');
+        $this->expectExceptionMessageIsOrContains('IndexOfLast function requires non-null string and needle');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast(ref('needle')),
@@ -91,7 +91,7 @@ final class IndexOfLastTest extends FlowTestCase
     public function test_index_of_last_throws_on_null_string(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('IndexOfLast function requires non-null string and needle');
+        $this->expectExceptionMessageIsOrContains('IndexOfLast function requires non-null string and needle');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast('l'),

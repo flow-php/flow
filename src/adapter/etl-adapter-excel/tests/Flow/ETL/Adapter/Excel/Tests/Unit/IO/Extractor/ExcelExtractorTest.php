@@ -20,7 +20,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_invalid_sheet_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sheet name must be a valid Excel sheet name');
+        $this->expectExceptionMessageIsOrContains('Sheet name must be a valid Excel sheet name');
 
         from_excel(__DIR__ . '/../../../Fixtures/unknown')->withSheetName(
             'This is veeeeeery long excel sheet name, longer than 32 characters',
@@ -30,7 +30,7 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_non_local_file(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem Flow\\Filesystem\\Local\\NativeLocalFilesystem serves "file://" paths, '
             . 'given: "remote://unknown_file.xlsx".',
         );
@@ -42,7 +42,7 @@ final class ExcelExtractorTest extends FlowTestCase
     {
         // the supports() guard passes because the mount matches; isLocal() is what rejects it
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'ExcelExtractor reads local files only: OpenSpout opens them with ZipArchive, which needs a local path. '
             . 'Copy the file to a local path first.',
         );

@@ -49,7 +49,7 @@ final class SFTPLostSessionTest extends SFTPTestCase
         $sftp->disconnect();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('SFTP session is no longer usable');
+        $this->expectExceptionMessageIsOrContains('SFTP session is no longer usable');
 
         $filesystem->readFrom(path('sftp:///upload/orders.csv'))->content();
     }
@@ -99,7 +99,7 @@ final class SFTPLostSessionTest extends SFTPTestCase
         $sftp->disconnect();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('SFTP session is no longer usable');
+        $this->expectExceptionMessageIsOrContains('SFTP session is no longer usable');
 
         $stream->close();
     }

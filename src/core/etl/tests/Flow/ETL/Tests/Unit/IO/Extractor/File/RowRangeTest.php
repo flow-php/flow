@@ -13,7 +13,7 @@ final class RowRangeTest extends FlowTestCase
     public function test_a_negative_count_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Row range count must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Row range count must not be negative, given: -1');
 
         new RowRange(0, -1);
     }
@@ -21,7 +21,7 @@ final class RowRangeTest extends FlowTestCase
     public function test_a_negative_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Row range offset must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Row range offset must not be negative, given: -1');
 
         new RowRange(-1, 0);
     }

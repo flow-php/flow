@@ -408,7 +408,7 @@ final class PostgreSqlKeySetExtractorTest extends IntegrationTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination requires unique keys, but two rows share the key');
 
         df()
             ->read(from_pgsql_key_set(
@@ -434,7 +434,7 @@ final class PostgreSqlKeySetExtractorTest extends IntegrationTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination expected the next page to start at the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination expected the next page to start at the key');
 
         df()
             ->read(from_pgsql_key_set(
@@ -471,7 +471,7 @@ final class PostgreSqlKeySetExtractorTest extends IntegrationTestCase
             ->extract(flow_context()->backend(), new Criteria());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires non-null keys, but a row has NULL in the key column(s) "a", "b"',
         );
 
@@ -504,7 +504,7 @@ final class PostgreSqlKeySetExtractorTest extends IntegrationTestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires non-null keys, but a row has NULL in the key column(s) "k"',
         );
 

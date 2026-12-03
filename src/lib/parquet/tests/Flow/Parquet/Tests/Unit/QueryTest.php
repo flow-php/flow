@@ -59,7 +59,7 @@ final class QueryTest extends TestCase
     public function test_select_without_columns_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A query selects at least one column');
+        $this->expectExceptionMessageIsOrContains('A query selects at least one column');
 
         parquet_query()->select();
     }
@@ -67,7 +67,7 @@ final class QueryTest extends TestCase
     public function test_an_empty_column_name_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A query column name cannot be empty');
+        $this->expectExceptionMessageIsOrContains('A query column name cannot be empty');
 
         parquet_query()->select('id', '');
     }
@@ -75,7 +75,7 @@ final class QueryTest extends TestCase
     public function test_a_column_selected_twice_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A query selects each column once');
+        $this->expectExceptionMessageIsOrContains('A query selects each column once');
 
         parquet_query()->select('id', 'id');
     }
@@ -84,7 +84,7 @@ final class QueryTest extends TestCase
     public function test_a_negative_offset_is_refused(int $offset, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         parquet_query()->offset($offset);
     }
@@ -93,7 +93,7 @@ final class QueryTest extends TestCase
     public function test_a_negative_limit_is_refused(int $limit, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         parquet_query()->limit($limit);
     }

@@ -141,7 +141,7 @@ final class CSVRecordResyncTest extends TestCase
     public function test_it_refuses_a_count_below_one(int $fields, int $confirmations, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new CSVRecordResync(new CSVDialect(',', '"', '\\'), $fields, $confirmations);
     }

@@ -99,7 +99,7 @@ final class ReadTest extends FlowTestCase
     public function test_with_limit_refuses_zero_or_less(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Limit must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Limit must be greater than 0');
 
         new Read(from_array([['id' => 1]]))->withLimit(0);
     }
@@ -107,7 +107,7 @@ final class ReadTest extends FlowTestCase
     public function test_a_filter_is_refused_for_an_extractor_that_is_no_file_extractor(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Only a FileExtractor reads a pushed filter, Flow\ETL\IO\Extractor\ArrayExtractor does not',
         );
 
@@ -117,7 +117,7 @@ final class ReadTest extends FlowTestCase
     public function test_a_path_filter_is_refused_for_an_extractor_that_is_no_file_extractor(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Only a FileExtractor reads a pushed filter, Flow\ETL\IO\Extractor\ArrayExtractor does not',
         );
 
@@ -127,7 +127,7 @@ final class ReadTest extends FlowTestCase
     public function test_pushed_columns_are_refused_for_an_extractor_that_is_no_file_extractor(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Only a FileExtractor reads a pushed filter, Flow\ETL\IO\Extractor\ArrayExtractor does not',
         );
 

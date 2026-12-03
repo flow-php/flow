@@ -32,7 +32,7 @@ final class BlockTest extends TestCase
         fclose($handle);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Failed to write to block');
+        $this->expectExceptionMessageIsOrContains('Failed to write to block');
 
         $block->append('more data');
     }

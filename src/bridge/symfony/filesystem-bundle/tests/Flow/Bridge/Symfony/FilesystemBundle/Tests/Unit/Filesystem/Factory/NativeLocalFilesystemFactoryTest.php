@@ -26,7 +26,7 @@ final class NativeLocalFilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_options(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem factory for type "file" does not accept any options. Unknown keys: [foo, bar].',
         );
 

@@ -148,7 +148,7 @@ final class DistinctProcessorTest extends FlowTestCase
     public function test_no_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DistinctProcessor requires at least one column');
+        $this->expectExceptionMessageIsOrContains('DistinctProcessor requires at least one column');
 
         new DistinctProcessor([]);
     }

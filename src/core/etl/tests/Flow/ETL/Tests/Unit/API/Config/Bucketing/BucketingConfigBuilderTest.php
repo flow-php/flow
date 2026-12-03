@@ -22,7 +22,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
     public function test_batch_size_below_one_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be at least 1');
+        $this->expectExceptionMessageIsOrContains('Batch size must be at least 1');
 
         // @mago-ignore analysis:invalid-argument
         new BucketingConfigBuilder('/flow-php-join/', 64)->batchSize(0);
@@ -42,7 +42,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
     public function test_buckets_count_below_one_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Buckets count must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Buckets count must be greater than 0');
 
         // @mago-ignore analysis:invalid-argument
         new BucketingConfigBuilder('/flow-php-join/', 64)->bucketsCount(0);
@@ -92,7 +92,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
     public function test_memory_limit_below_one_byte_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Bucketing memory limit must be greater than 0 bytes');
+        $this->expectExceptionMessageIsOrContains('Bucketing memory limit must be greater than 0 bytes');
 
         new BucketingConfigBuilder('/flow-php-join/', 64)->memoryLimit(Unit::fromBytes(0));
     }

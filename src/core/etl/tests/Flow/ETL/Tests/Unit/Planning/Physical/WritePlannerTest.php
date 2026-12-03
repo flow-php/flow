@@ -119,7 +119,9 @@ final class WritePlannerTest extends FlowTestCase
         [$planner, $onSpine] = WritePlannerMother::over($writes, $read);
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A write outside a transaction cannot share a node with one of its children');
+        $this->expectExceptionMessageIsOrContains(
+            'A write outside a transaction cannot share a node with one of its children',
+        );
 
         $planner->attach($writes, $onSpine);
     }
@@ -138,7 +140,7 @@ final class WritePlannerTest extends FlowTestCase
         [$planner, $onSpine] = WritePlannerMother::over($writes, $read, $select);
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('Every write of one transaction must attach to the same node');
+        $this->expectExceptionMessageIsOrContains('Every write of one transaction must attach to the same node');
 
         $planner->attach($writes, $onSpine);
     }
@@ -150,7 +152,7 @@ final class WritePlannerTest extends FlowTestCase
         [$planner, $onSpine] = WritePlannerMother::over($writes, $read);
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A write root shares no node with the plan: ' . MemoryLoader::class);
+        $this->expectExceptionMessageIsOrContains('A write root shares no node with the plan: ' . MemoryLoader::class);
 
         $planner->attach($writes, $onSpine);
     }

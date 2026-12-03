@@ -208,7 +208,7 @@ final class TimeTypeTest extends TestCase
     public function test_time_type_cast_rejects_relative_interval(): void
     {
         $this->expectException(CastingException::class);
-        $this->expectExceptionMessage("Relative DateInterval (with months/years) can't be cast to time");
+        $this->expectExceptionMessageIsOrContains("Relative DateInterval (with months/years) can't be cast to time");
 
         type_time()->cast(new DateInterval('P1M'));
     }

@@ -99,7 +99,7 @@ final class WindowsPathTest extends PathTestCase
         $path = new WindowsPath('C:/output/{order-name}.csv');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Path partition placeholder {order-name} does not match any partition, available partitions: 'order-year'",
         );
 
@@ -459,7 +459,7 @@ final class WindowsPathTest extends PathTestCase
         $patternPath = new WindowsPath('/path/*/file.txt');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Can't add partitions to path pattern.");
+        $this->expectExceptionMessageIsOrContains("Can't add partitions to path pattern.");
 
         $patternPath->addPartitions(partition('group', 'a'));
     }
@@ -469,7 +469,7 @@ final class WindowsPathTest extends PathTestCase
         $patternPath = new WindowsPath('/path/*/file.txt');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Can't take directory from path pattern.");
+        $this->expectExceptionMessageIsOrContains("Can't take directory from path pattern.");
 
         $patternPath->parentDirectory();
     }
@@ -604,7 +604,7 @@ final class WindowsPathTest extends PathTestCase
         $path = new WindowsPath('/path/to/file.txt');
 
         $this->expectException(BaseInvalidArgumentException::class);
-        $this->expectExceptionMessage('The number of folders to skip must be non-negative.');
+        $this->expectExceptionMessageIsOrContains('The number of folders to skip must be non-negative.');
 
         $path->skipDirectories(-1);
     }

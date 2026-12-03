@@ -39,7 +39,7 @@ final class AvroTest extends FlowTestCase
 
     public function test_using_pattern_path(): void
     {
-        $this->expectExceptionMessage("AvroLoader path can't be pattern, given: /path/*/pattern.avro");
+        $this->expectExceptionMessageIsOrContains("AvroLoader path can't be pattern, given: /path/*/pattern.avro");
 
         to_avro(path('/path/*/pattern.avro'));
     }

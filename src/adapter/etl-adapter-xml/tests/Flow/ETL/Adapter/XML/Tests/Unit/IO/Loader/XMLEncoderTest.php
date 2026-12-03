@@ -208,7 +208,7 @@ final class XMLEncoderTest extends FlowTestCase
         $encoder = new XMLEncoder(new DOMDocumentWriter());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'XML encoder does not support structure optional elements, given: structure{city: string, zip?: string}',
         );
 
@@ -225,7 +225,7 @@ final class XMLEncoderTest extends FlowTestCase
         $encoder = new XMLEncoder(new DOMDocumentWriter());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'XML encoder does not support structure optional elements, given: structure{zip?: string, city: string}',
         );
 

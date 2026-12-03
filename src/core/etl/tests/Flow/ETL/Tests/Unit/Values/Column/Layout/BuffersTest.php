@@ -27,7 +27,7 @@ final class BuffersTest extends TestCase
         $buffers->next();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column buffers exhausted');
+        $this->expectExceptionMessageIsOrContains('Column buffers exhausted');
 
         $buffers->next();
     }

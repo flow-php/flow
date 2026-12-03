@@ -332,7 +332,7 @@ final class RowOrderTest extends FlowTestCase
     public function test_a_key_the_batch_lacks_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "c" does not exist');
+        $this->expectExceptionMessageIsOrContains('Column "c" does not exist');
 
         new RowOrder([ref('c')->asc()])->keys(array_to_rows([['a' => 1]], schema(int_schema('a'))));
     }

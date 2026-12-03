@@ -46,7 +46,7 @@ final class FloeExtractorTest extends FlowTestCase
     public function test_a_path_the_filesystem_does_not_serve_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('paths, given: "memory://data.floe"');
+        $this->expectExceptionMessageIsOrContains('paths, given: "memory://data.floe"');
 
         new FloeExtractor(path('memory://data.floe'));
     }
@@ -66,7 +66,7 @@ final class FloeExtractorTest extends FlowTestCase
         ]);
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Columns of memory://glob/b.floe do not match the schema read from memory://glob/a.floe:\n"
             . "  Unexpected Definitions: \n"
             . '    |-- extra<string>',
@@ -88,7 +88,7 @@ final class FloeExtractorTest extends FlowTestCase
         ]);
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('|-- expected: id<integer>, given: id<string>');
+        $this->expectExceptionMessageIsOrContains('|-- expected: id<integer>, given: id<string>');
 
         iterator_to_array(FlowTestCase::extracted(
             from_floe(path('memory://glob/*.floe'), filesystem: $memory),

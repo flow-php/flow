@@ -324,7 +324,9 @@ final class RowEvaluatorTest extends TestCase
     public function test_a_leaf_not_answered_exactly_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows are evaluated on leaves answered exactly, the leaf on "i" is not');
+        $this->expectExceptionMessageIsOrContains(
+            'Rows are evaluated on leaves answered exactly, the leaf on "i" is not',
+        );
 
         RowEvaluator::evaluate(
             BoundFilter::bind(parquet_column('i')->equals('1'), Schema::with(FlatColumn::int64('i')), new Options()),
@@ -358,7 +360,7 @@ final class RowEvaluatorTest extends TestCase
     public function test_a_bound_column_without_values_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('No physical values of column "i"');
+        $this->expectExceptionMessageIsOrContains('No physical values of column "i"');
 
         RowEvaluator::evaluate(
             BoundFilter::bind(parquet_column('i')->isNull(), Schema::with(FlatColumn::int64('i')), new Options()),
@@ -370,7 +372,7 @@ final class RowEvaluatorTest extends TestCase
     public function test_values_for_another_row_count_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "i" holds 1 physical values for 2 rows');
+        $this->expectExceptionMessageIsOrContains('Column "i" holds 1 physical values for 2 rows');
 
         RowEvaluator::evaluate(
             BoundFilter::bind(parquet_column('i')->isNull(), Schema::with(FlatColumn::int64('i')), new Options()),

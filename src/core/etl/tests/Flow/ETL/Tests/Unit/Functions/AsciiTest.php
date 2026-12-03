@@ -27,7 +27,7 @@ final class AsciiTest extends FlowTestCase
     public function test_ascii_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Ascii function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Ascii function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->ascii(),

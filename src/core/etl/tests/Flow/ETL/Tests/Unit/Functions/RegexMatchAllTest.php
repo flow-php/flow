@@ -21,7 +21,7 @@ final class RegexMatchAllTest extends FlowTestCase
     public function test_regex_match_all_expression_on_invalid_flags(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "integer", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "integer", got "string".');
 
         new FunctionContext(flow_context())->eval(
             regex_match_all(lit('/\d+/'), lit('12 apples and 45 oranges'), lit('invalid')),
@@ -33,7 +33,7 @@ final class RegexMatchAllTest extends FlowTestCase
     public function test_regex_match_all_expression_on_invalid_pattern(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             regex_match_all(lit(1), lit('12 apples and 45 oranges')),
@@ -45,7 +45,7 @@ final class RegexMatchAllTest extends FlowTestCase
     public function test_regex_match_all_expression_on_invalid_subject(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "string", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "string", got "integer".');
 
         new FunctionContext(flow_context())->eval(regex_match_all(lit('/\d+/'), lit(2)), [], schema());
     }

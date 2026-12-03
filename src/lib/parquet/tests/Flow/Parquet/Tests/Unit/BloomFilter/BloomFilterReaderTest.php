@@ -67,7 +67,7 @@ final class BloomFilterReaderTest extends TestCase
         $bytes = BloomFilterBytes::of('', 0);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The bloom filter at offset 4 declares 0 bytes');
+        $this->expectExceptionMessageIsOrContains('The bloom filter at offset 4 declares 0 bytes');
 
         new BloomFilterReader(new MemorySourceStream('PAR1' . $bytes))->read(ColumnChunkMother::withBloomFilter(
             FlatColumn::int64('id'),
@@ -119,7 +119,7 @@ final class BloomFilterReaderTest extends TestCase
         $bytes = BloomFilterBytes::of(str_repeat("\0", 32), 64);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The bloom filter at offset 4 declares 64 bytes, 32 were read');
+        $this->expectExceptionMessageIsOrContains('The bloom filter at offset 4 declares 64 bytes, 32 were read');
 
         new BloomFilterReader(new MemorySourceStream('PAR1' . $bytes))->read(ColumnChunkMother::withBloomFilter(
             FlatColumn::int64('id'),

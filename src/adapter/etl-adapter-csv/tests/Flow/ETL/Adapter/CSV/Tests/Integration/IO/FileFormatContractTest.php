@@ -164,7 +164,7 @@ final class FileFormatContractTest extends FlowIntegrationTestCase
     public function test_reading_a_remote_path_without_a_filesystem_throws_naming_the_argument(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem Flow\Filesystem\Local\NativeLocalFilesystem serves "file://" paths, '
             . 'given: "aws-s3://bucket/orders.csv". Pass the filesystem that handles this scheme, '
             . 'e.g. from_csv($path, filesystem: aws_s3_filesystem(...)).',
@@ -176,7 +176,7 @@ final class FileFormatContractTest extends FlowIntegrationTestCase
     public function test_writing_a_remote_path_without_a_filesystem_throws_naming_the_argument(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem Flow\Filesystem\Local\NativeLocalFilesystem serves "file://" paths, '
             . 'given: "aws-s3://bucket/orders.csv". Pass the filesystem that handles this scheme, '
             . 'e.g. to_csv($path, filesystem: aws_s3_filesystem(...)).',

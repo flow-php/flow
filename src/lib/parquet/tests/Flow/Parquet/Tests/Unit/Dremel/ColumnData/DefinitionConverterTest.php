@@ -23,7 +23,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(1, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -50,7 +50,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(2, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -76,7 +76,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(3, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -110,7 +110,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(5, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -148,7 +148,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(7, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -174,7 +174,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(2, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -199,7 +199,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(1, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -220,7 +220,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(0, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -244,7 +244,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(1, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -275,7 +275,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(2, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(
@@ -299,7 +299,7 @@ final class DefinitionConverterTest extends TestCase
         static::assertSame(0, $repetitions->maxDefinitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
             static::assertEquals($result, new DefinitionConverter()->toValue(

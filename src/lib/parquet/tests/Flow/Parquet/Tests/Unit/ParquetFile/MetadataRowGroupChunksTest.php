@@ -28,7 +28,7 @@ final class MetadataRowGroupChunksTest extends TestCase
         $metadata = MemoryParquetFile::read(Reader::php(), MemoryParquetFile::threeRowGroups())->metadata();
 
         $this->expectException(OutOfBoundsException::class);
-        $this->expectExceptionMessage('Row group 3 does not exist');
+        $this->expectExceptionMessageIsOrContains('Row group 3 does not exist');
 
         new MetadataRowGroupChunks($metadata)->chunk(3, $metadata->schema()->getFlat('id'));
     }

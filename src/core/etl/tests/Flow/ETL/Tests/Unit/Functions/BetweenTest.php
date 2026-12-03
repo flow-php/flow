@@ -144,7 +144,9 @@ final class BetweenTest extends FlowTestCase
     public function test_between_with_invalid_boundary_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "object<Flow\ETL\Functions\Between\Boundary>", got "string".');
+        $this->expectExceptionMessageIsOrContains(
+            'Expected type "object<Flow\ETL\Functions\Between\Boundary>", got "string".',
+        );
 
         new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), lit('invalid')),
@@ -158,7 +160,7 @@ final class BetweenTest extends FlowTestCase
     public function test_between_refuses_incomparable_bounds_at_bind(): void
     {
         $this->expectException(TypesInvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Can't compare '(date >= integer)' due to data type mismatch - an explicit cast is required.",
         );
 
@@ -171,7 +173,7 @@ final class BetweenTest extends FlowTestCase
     public function test_between_refuses_a_value_incomparable_with_its_bounds(): void
     {
         $this->expectException(TypesInvalidArgumentException::class);
-        $this->expectExceptionMessage('due to data type mismatch - an explicit cast is required.');
+        $this->expectExceptionMessageIsOrContains('due to data type mismatch - an explicit cast is required.');
 
         between(lit(new DateTimeImmutable('2024-01-01')), lit(1), lit(2))->returns();
     }

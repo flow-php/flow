@@ -50,7 +50,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
     public function test_bind_refuses_two_references_that_output_one_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('select() would output column "name" twice');
+        $this->expectExceptionMessageIsOrContains('select() would output column "name" twice');
 
         new SelectColumnsTransformer(ref('id')->as('name'), 'name')->bind(schema(int_schema('id'), str_schema('name')));
     }
@@ -58,7 +58,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
     public function test_bind_refuses_a_column_missing_from_the_input(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "not_existing" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "not_existing" not found');
 
         new SelectColumnsTransformer('not_existing')->bind(schema(int_schema('id')));
     }
@@ -89,7 +89,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
         );
 
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "not_existing" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "not_existing" not found');
 
         new SelectColumnsTransformer('not_existing')->transform($rows, flow_context(config())->backend());
     }

@@ -195,7 +195,7 @@ final class BoundFilterTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The leaf is not part of the bound filter');
+        $this->expectExceptionMessageIsOrContains('The leaf is not part of the bound filter');
 
         $bound->leaf(parquet_column('id')->equals(1));
     }
@@ -280,7 +280,9 @@ final class BoundFilterTest extends TestCase
         static::assertSame($bound->leaf($missing), $bound->rowLeaf($missing));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rows are evaluated on leaves answered exactly, the leaf on "id" is not');
+        $this->expectExceptionMessageIsOrContains(
+            'Rows are evaluated on leaves answered exactly, the leaf on "id" is not',
+        );
 
         $bound->rowLeaf($refused);
     }

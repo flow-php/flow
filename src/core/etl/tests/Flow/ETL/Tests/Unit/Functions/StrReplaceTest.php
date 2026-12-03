@@ -37,7 +37,7 @@ final class StrReplaceTest extends FlowTestCase
     public function test_str_replace_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StrReplace function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StrReplace function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->strReplace('test', '1'),
@@ -49,7 +49,7 @@ final class StrReplaceTest extends FlowTestCase
     public function test_a_null_search_is_refused(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('StrReplace function requires non-null search and replace (row 0)');
+        $this->expectExceptionMessageIsOrContains('StrReplace function requires non-null search and replace (row 0)');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->strReplace(ref('search'), 'x'),

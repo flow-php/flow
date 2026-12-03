@@ -104,7 +104,7 @@ final class ConnectionParametersFactoryTest extends TestCase
         string $type,
     ): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'Connection option "keepalives_idle" must be a string or an integer, %s given.',
             $type,
         ));
@@ -117,7 +117,7 @@ final class ConnectionParametersFactoryTest extends TestCase
     public function test_create_rejects_session_setting_value_that_is_not_string_or_integer(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Session setting "statement_timeout" must be a string or an integer, bool given.',
         );
 

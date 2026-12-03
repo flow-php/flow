@@ -35,7 +35,7 @@ final class FrameBoundTest extends FlowTestCase
     public function test_current_row_with_an_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Frame bound of type CURRENT_ROW must not define an offset.');
+        $this->expectExceptionMessageIsOrContains('Frame bound of type CURRENT_ROW must not define an offset.');
 
         new FrameBound(FrameBoundType::CURRENT_ROW, 1);
     }
@@ -66,7 +66,7 @@ final class FrameBoundTest extends FlowTestCase
     public function test_following_without_an_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Frame bound of type FOLLOWING requires an offset.');
+        $this->expectExceptionMessageIsOrContains('Frame bound of type FOLLOWING requires an offset.');
 
         new FrameBound(FrameBoundType::FOLLOWING);
     }
@@ -74,7 +74,7 @@ final class FrameBoundTest extends FlowTestCase
     public function test_negative_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Frame bound offset must not be negative, got -1.');
+        $this->expectExceptionMessageIsOrContains('Frame bound offset must not be negative, got -1.');
 
         new FrameBound(FrameBoundType::PRECEDING, -1);
     }
@@ -92,7 +92,7 @@ final class FrameBoundTest extends FlowTestCase
     public function test_preceding_without_an_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Frame bound of type PRECEDING requires an offset.');
+        $this->expectExceptionMessageIsOrContains('Frame bound of type PRECEDING requires an offset.');
 
         new FrameBound(FrameBoundType::PRECEDING);
     }
@@ -105,7 +105,7 @@ final class FrameBoundTest extends FlowTestCase
     public function test_unbounded_following_with_an_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Frame bound of type UNBOUNDED_FOLLOWING must not define an offset.');
+        $this->expectExceptionMessageIsOrContains('Frame bound of type UNBOUNDED_FOLLOWING must not define an offset.');
 
         new FrameBound(FrameBoundType::UNBOUNDED_FOLLOWING, 5);
     }
@@ -118,7 +118,7 @@ final class FrameBoundTest extends FlowTestCase
     public function test_unbounded_preceding_with_an_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Frame bound of type UNBOUNDED_PRECEDING must not define an offset.');
+        $this->expectExceptionMessageIsOrContains('Frame bound of type UNBOUNDED_PRECEDING must not define an offset.');
 
         new FrameBound(FrameBoundType::UNBOUNDED_PRECEDING, 0);
     }

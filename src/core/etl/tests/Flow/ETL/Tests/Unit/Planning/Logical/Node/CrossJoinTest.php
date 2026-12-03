@@ -72,7 +72,7 @@ final class CrossJoinTest extends FlowTestCase
         $input = NodeMother::read();
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The right side of a join must be a frame\'s plan root (Result or Outputs), ' . Read::class . ' given',
         );
 
@@ -85,7 +85,7 @@ final class CrossJoinTest extends FlowTestCase
         $node = new CrossJoin($input, NodeMother::joinRight(NodeMother::plan(NodeMother::read())), 'r_');
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The right side of a join must be a frame\'s plan root (Result or Outputs), ' . Read::class . ' given',
         );
 

@@ -172,7 +172,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_accessing_array_scalar_value_by_path_with_asterix_and_different_elements(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Path \"user.name\" does not exists in array \"array('user'=>array('id'=>2,),)\"",
         );
 
@@ -264,7 +264,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_accessing_array_value_by_invalid_path(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Path \"invalid_path\" does not exists in array \"array('user'=>array('id'=>1,),)\"",
         );
 
@@ -344,7 +344,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_accessing_empty_array_value_by_invalid_path(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Path "invalid_path" does not exists in array "array()"');
+        $this->expectExceptionMessageIsOrContains('Path "invalid_path" does not exists in array "array()"');
 
         static::assertSame(array_dot_get([], 'invalid_path'), 1);
     }
@@ -565,7 +565,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_get_nullsafe_wildcard_from_not_array(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Expected array under path, "?*", but got: integer');
+        $this->expectExceptionMessageIsOrContains('Expected array under path, "?*", but got: integer');
 
         array_dot_get([
             'id' => 1,
@@ -576,7 +576,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_get_wildcard_from_not_array(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Expected array under path, "*", but got: integer');
+        $this->expectExceptionMessageIsOrContains('Expected array under path, "*", but got: integer');
 
         array_dot_get([
             'id' => 1,
@@ -587,7 +587,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_get_traversing_past_scalar_leaf(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Expected array under path, "user", but got: integer');
+        $this->expectExceptionMessageIsOrContains('Expected array under path, "user", but got: integer');
 
         array_dot_get(['user' => 1], 'user.name');
     }
@@ -595,7 +595,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_get_traversing_past_scalar_leaf_with_nullsafe_next_step(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Expected array under path, "user", but got: string');
+        $this->expectExceptionMessageIsOrContains('Expected array under path, "user", but got: string');
 
         array_dot_get(['user' => 'admin'], 'user.?role');
     }
@@ -603,7 +603,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_get_traversing_past_null_leaf(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Expected array under path, "user", but got: NULL');
+        $this->expectExceptionMessageIsOrContains('Expected array under path, "user", but got: NULL');
 
         array_dot_get(['user' => null], 'user.name');
     }
@@ -667,7 +667,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_escaped_dot_after_a_wildcard_does_not_read_a_nested_key(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Path "a\\.b" does not exists in array');
+        $this->expectExceptionMessageIsOrContains('Path "a\\.b" does not exists in array');
 
         array_dot_get(['x' => [['a' => ['b' => 9]]]], 'x.*.a\\.b');
     }
@@ -708,7 +708,7 @@ final class ArrayDotGetTest extends TestCase
         string $message,
     ): void {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         array_dot_get($array, $path);
     }
@@ -726,7 +726,7 @@ final class ArrayDotGetTest extends TestCase
     public function test_multimatch_on_an_empty_array_names_the_missing_path(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Path "a" does not exists in array "array()".');
+        $this->expectExceptionMessageIsOrContains('Path "a" does not exists in array "array()".');
 
         array_dot_get([], '{a}');
     }

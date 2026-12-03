@@ -87,7 +87,7 @@ final class ArrayExpandTest extends FlowTestCase
     public function test_for_not_array_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             array_expand(ref('integer_entry')),
@@ -99,7 +99,7 @@ final class ArrayExpandTest extends FlowTestCase
     public function test_for_not_array_entry_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context(config()))->eval(
             array_expand(ref('integer_entry')),

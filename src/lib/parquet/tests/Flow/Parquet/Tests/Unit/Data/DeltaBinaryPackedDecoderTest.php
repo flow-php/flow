@@ -17,7 +17,7 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
     public function test_constructor_validates_block_miniblock_relationship(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Block size must be a multiple of miniblock size');
+        $this->expectExceptionMessageIsOrContains('Block size must be a multiple of miniblock size');
 
         new DeltaBinaryPackedDecoder(128, 96);
     }
@@ -25,7 +25,7 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
     public function test_constructor_validates_block_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Block size must be a multiple of 128');
+        $this->expectExceptionMessageIsOrContains('Block size must be a multiple of 128');
 
         new DeltaBinaryPackedDecoder(100);
     }
@@ -33,7 +33,7 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
     public function test_constructor_validates_miniblock_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Miniblock size must be a multiple of 32');
+        $this->expectExceptionMessageIsOrContains('Miniblock size must be a multiple of 32');
 
         new DeltaBinaryPackedDecoder(128, 30);
     }
@@ -62,7 +62,7 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
         $decoder = new DeltaBinaryPackedDecoder();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot decode empty data when value count is greater than 0');
+        $this->expectExceptionMessageIsOrContains('Cannot decode empty data when value count is greater than 0');
 
         $decoder->decode(new BinaryBufferReader(''), 5);
     }
@@ -225,7 +225,7 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
         $encoded = $encoder->encode($values);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Value count mismatch: expected 10, got 5');
+        $this->expectExceptionMessageIsOrContains('Value count mismatch: expected 10, got 5');
 
         $decoder->decode(new BinaryBufferReader($encoded), 10);
     }

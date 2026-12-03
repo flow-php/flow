@@ -70,7 +70,7 @@ final class DerivedColumnsTest extends FlowTestCase
     public function test_stored_names_the_row_of_a_null_under_a_not_null_definition(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Rows do not match their schema: column "a" (row 3): could not convert null to integer, column is not nullable',
         );
 

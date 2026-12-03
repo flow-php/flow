@@ -64,7 +64,9 @@ final class TemporalStringComparisonTest extends FlowIntegrationTestCase
     public function test_a_string_that_is_not_a_date_fails_the_evaluation(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "datetime" type (row 0)');
+        $this->expectExceptionMessageIsOrContains(
+            'Cast function failed: Can\'t cast "string" into "datetime" type (row 0)',
+        );
 
         df()
             ->read(from_array(

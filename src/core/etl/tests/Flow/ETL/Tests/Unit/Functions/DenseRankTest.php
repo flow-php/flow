@@ -66,7 +66,7 @@ final class DenseRankTest extends FlowTestCase
 
     public function test_dense_rank_requires_an_order_by(): void
     {
-        $this->expectExceptionMessage('Dens Rank window function requires to be ordered by one column');
+        $this->expectExceptionMessageIsOrContains('Dens Rank window function requires to be ordered by one column');
 
         dense_rank()
             ->over(window())
@@ -79,7 +79,7 @@ final class DenseRankTest extends FlowTestCase
 
     public function test_dense_rank_without_over_clause(): void
     {
-        $this->expectExceptionMessage('Window function "dens_rank()" requires an OVER clause.');
+        $this->expectExceptionMessageIsOrContains('Window function "dens_rank()" requires an OVER clause.');
 
         dense_rank()->values(RankingContext::salariesDescending(), flow_context()->backend(), new VoidProgress());
     }

@@ -198,7 +198,7 @@ final class SelectedPagesTest extends TestCase
         $metadata = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer()->metadata();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Row group 0 decodes more than the 1 rows its metadata declares');
+        $this->expectExceptionMessageIsOrContains('Row group 0 decodes more than the 1 rows its metadata declares');
 
         iterator_to_array(new SelectedPages(
             new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),

@@ -173,7 +173,7 @@ final class ComparisonTest extends TestCase
     public function test_from_ast_throws_on_non_a_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected A_Expr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected A_Expr node, got unknown');
 
         $node = new Node();
         Comparison::fromAst($node);
@@ -182,7 +182,7 @@ final class ComparisonTest extends TestCase
     public function test_from_ast_throws_on_wrong_kind(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected AEXPR_OP for Comparison');
+        $this->expectExceptionMessageIsOrContains('Expected AEXPR_OP for Comparison');
 
         $aExpr = new A_Expr();
         $aExpr->setKind(A_Expr_Kind::AEXPR_IN);

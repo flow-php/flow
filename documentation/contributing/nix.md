@@ -49,18 +49,15 @@ The nix shell has a predefined php.ini. If it is not sufficient for you, create 
 
 If that file is not there, the shell uses the default php.ini.dist from the same location.
 
-## Pcov
+## Turbocov
 
-- `pcov`: necessary for code coverage
+- `turbocov`: necessary for code coverage
 
-To start the nix shell without the pcov extension, use the `--arg with-pcov false` flag:
+To start the nix shell without the Turbocov extension, use the `--arg with-turbocov false` flag:
 
 ```shell
-
-nix-shell --arg with-pcov false
+nix-shell --arg with-turbocov false
 ```
-
-To configure pcov, create a file `./.nix/php/lib/pcov.ini` with your pcov configuration.
 
 ## Xdebug
 
@@ -138,13 +135,13 @@ it.
 ## Benchmarking PHP
 
 The default shell runs PHP with a development configuration. OPcache is off for the CLI, so the JIT is also off.
-`zend.assertions` is `1`. pcov is loaded. To time Flow with a production configuration:
+`zend.assertions` is `1`. Turbocov is loaded. To time Flow with a production configuration:
 
 ```shell
 nix-shell --arg with-php-benchmark true
 ```
 
-The flag removes pcov, xdebug and blackfire. If you combine the flag with one of them, the shell fails at evaluation.
+The flag removes Turbocov, xdebug and blackfire. If you combine the flag with one of them, the shell fails at evaluation.
 The flag appends `./.nix/php/lib/benchmark.ini.dist` to `php.ini`:
 
 ```ini
@@ -169,7 +166,7 @@ To change the PHP version, start the nix shell with the `--arg php-version 8.6` 
 nix-shell --arg php-version 8.6
 ```
 
-On PHP 8.6 the shell starts without pcov and protobuf, because nixpkgs does not build them for PHP 8.6 yet.
+On PHP 8.6 the shell starts without protobuf, because nixpkgs does not build it for PHP 8.6 yet.
 
 > Usually, do not change the PHP version. Development must always use the lowest supported PHP version.
 >

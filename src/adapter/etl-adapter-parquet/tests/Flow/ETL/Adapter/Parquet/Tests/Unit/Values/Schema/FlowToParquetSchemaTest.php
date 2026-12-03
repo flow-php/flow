@@ -90,7 +90,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
     public function test_converting_structure_with_optional_elements_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Parquet schema does not support structure optional elements, given: structure{a: string, b?: string}',
         );
 
@@ -103,7 +103,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
     public function test_converting_structure_with_an_interleaved_optional_element_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Parquet schema does not support structure optional elements, given: structure{b?: string, a: string}',
         );
 
@@ -116,7 +116,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
     public function test_converting_nested_structure_with_optional_elements_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Parquet schema does not support structure optional elements, given: structure{b: string, c?: string}',
         );
 

@@ -83,7 +83,7 @@ final class RowPartitionsTest extends FlowTestCase
     public function test_a_list_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('can\'t be used as a partition');
+        $this->expectExceptionMessageIsOrContains('can\'t be used as a partition');
 
         new RowPartitions(refs(ref('v')))->of(array_to_rows([['v' => [
             1,
@@ -94,7 +94,7 @@ final class RowPartitionsTest extends FlowTestCase
     public function test_a_structure_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('can\'t be used as a partition');
+        $this->expectExceptionMessageIsOrContains('can\'t be used as a partition');
 
         $structure = type_structure(['a' => type_string()]);
 
@@ -106,7 +106,7 @@ final class RowPartitionsTest extends FlowTestCase
     public function test_an_aliased_reference_needs_a_column_of_the_alias_name(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "day" not found.');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "day" not found.');
 
         new RowPartitions(refs(ref('date')->as('day')))->of(array_to_rows([[
             'date' => '2026-11-20',

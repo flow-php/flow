@@ -99,7 +99,7 @@ final class RetypeTest extends TestCase
     public function test_refuses(Type $from, Type $to, int $nullCount, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new Retype()->assert($from, $to, $nullCount);
     }

@@ -41,7 +41,7 @@ The defaults are in `phpbench.json.dist`:
 - The remote executor. It isolates each iteration in its own process, and it is the only executor that measures
   `mem_peak`.
 - `revs=1`, because one end-to-end pipeline is one measurement.
-- `iterations=3`, `warmup=1`, `opcache.enable_cli=1`, `pcov.enabled=0` and no `memory_limit`.
+- `iterations=3`, `warmup=1`, `opcache.enable_cli=1` and no `memory_limit`.
 
 ## Row-count
 
@@ -129,7 +129,7 @@ hyperfine --runs 1 --prepare 'sync && echo 3 | sudo tee /proc/sys/vm/drop_caches
 - Give each engine the same N. DuckDB takes `SET threads TO N`, Polars `POLARS_MAX_THREADS=N`, Spark `local[N]`
   and Flow N workers. The Flow coordinator process also uses CPU in addition to its N workers. Write this next to
   each table.
-- Time Flow in a `--arg with-php-benchmark true` shell, without pcov or blackfire.
+- Time Flow in a `--arg with-php-benchmark true` shell, without Turbocov or blackfire.
 - Spark starts a JVM for each submission. The warmup run takes this cost.
 - DuckDB and Polars infer the column types from the CSV. Spark runs with `inferSchema=True`, which reads the file a
   second time.

@@ -53,7 +53,7 @@ final class IsInTest extends FlowTestCase
     public function test_a_heterogeneous_haystack_casts_every_candidate_to_the_needle_type(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Column \"needle\" value 'a' cannot be cast to integer to compare: \"a\" is not a number (row 0)",
         );
 
@@ -132,7 +132,7 @@ final class IsInTest extends FlowTestCase
     public function test_a_candidate_that_does_not_cast_to_the_needle_type_throws(array $haystack): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage("value 'x' cannot be cast to integer to compare");
+        $this->expectExceptionMessageIsOrContains("value 'x' cannot be cast to integer to compare");
 
         new FunctionContext(flow_context())->eval(ref('n')->isIn(lit($haystack)), ['n' => 1], schema(int_schema('n')));
     }
@@ -140,7 +140,7 @@ final class IsInTest extends FlowTestCase
     public function test_a_cast_error_names_the_needle_column_read_never_the_alias(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage("Column \"n\" value 'x' cannot be cast to integer to compare");
+        $this->expectExceptionMessageIsOrContains("Column \"n\" value 'x' cannot be cast to integer to compare");
 
         new FunctionContext(flow_context())->eval(
             ref('n')->as('m')->isIn(lit([1])),
@@ -152,7 +152,7 @@ final class IsInTest extends FlowTestCase
     public function test_is_in_refuses_an_incomparable_element_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Can't compare '(string == date)' due to data type mismatch - an explicit cast is required.",
         );
 

@@ -163,7 +163,7 @@ final class CurlTransportOptionsTest extends TestCase
     public function test_with_connect_timeout_rejects_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Connect timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Connect timeout must be non-negative');
 
         new CurlTransportOptions()->withConnectTimeout(-1);
     }
@@ -186,7 +186,7 @@ final class CurlTransportOptionsTest extends TestCase
     public function test_with_follow_redirects_rejects_negative_max_redirects(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Max redirects must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Max redirects must be non-negative');
 
         new CurlTransportOptions()->withFollowRedirects(true, -1);
     }
@@ -248,7 +248,7 @@ final class CurlTransportOptionsTest extends TestCase
     public function test_with_shutdown_timeout_rejects_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Shutdown timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Shutdown timeout must be non-negative');
 
         new CurlTransportOptions()->withShutdownTimeout(-1);
     }
@@ -295,7 +295,7 @@ final class CurlTransportOptionsTest extends TestCase
     public function test_with_timeout_rejects_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Timeout must be non-negative');
+        $this->expectExceptionMessageIsOrContains('Timeout must be non-negative');
 
         new CurlTransportOptions()->withTimeout(-1);
     }

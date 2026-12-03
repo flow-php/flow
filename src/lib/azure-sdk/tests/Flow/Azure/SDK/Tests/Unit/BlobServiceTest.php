@@ -40,7 +40,7 @@ final class BlobServiceTest extends TestCase
     public function test_delete_blobs_refuses_more_than_256_blobs(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Blob Batch accepts at most 256 blobs, got 257');
+        $this->expectExceptionMessageIsOrContains('Blob Batch accepts at most 256 blobs, got 257');
 
         BlobServiceContext::service()->deleteBlobs(array_map(
             static fn(int $index): string => "{$index}.txt",

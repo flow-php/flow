@@ -145,7 +145,7 @@ final class ExpandingProcessorTest extends FlowTestCase
     public function test_an_expanded_null_under_a_not_null_declaration_names_its_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "out" (row 1)');
+        $this->expectExceptionMessageIsOrContains('column "out" (row 1)');
 
         ExpandingProcessorContext::rows(
             flow_context(config()),
@@ -347,7 +347,7 @@ final class ExpandingProcessorTest extends FlowTestCase
         $input = schema(list_schema('tags', type_list(type_optional(type_string()))));
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "s" (row 1)');
+        $this->expectExceptionMessageIsOrContains('column "s" (row 1)');
 
         ExpandingProcessorContext::rows(
             flow_context(config()),
@@ -449,7 +449,7 @@ final class ExpandingProcessorTest extends FlowTestCase
     public function test_a_padded_null_follows_the_null_rule_of_the_function_reading_it(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Plus function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('Plus function requires non-null values');
 
         ExpandingProcessorContext::rows(
             flow_context(config()),
@@ -503,7 +503,7 @@ final class ExpandingProcessorTest extends FlowTestCase
     public function test_bind_refuses_an_expand_inside_an_expand(ScalarFunction $function): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'array_expand() cannot contain another array_expand(). Expand one level per withColumn().',
         );
 
@@ -522,7 +522,7 @@ final class ExpandingProcessorTest extends FlowTestCase
     public function test_an_unbound_expand_inside_an_expand_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'array_expand() cannot contain another array_expand(). Expand one level per withColumn().',
         );
 

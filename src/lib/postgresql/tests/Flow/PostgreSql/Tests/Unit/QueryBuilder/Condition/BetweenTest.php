@@ -155,7 +155,7 @@ final class BetweenTest extends TestCase
     public function test_from_ast_throws_on_non_a_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected A_Expr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected A_Expr node, got unknown');
 
         $node = new Node();
         Between::fromAst($node);
@@ -164,7 +164,7 @@ final class BetweenTest extends TestCase
     public function test_from_ast_throws_on_wrong_kind(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected BETWEEN variant for Between condition');
+        $this->expectExceptionMessageIsOrContains('Expected BETWEEN variant for Between condition');
 
         $aExpr = new A_Expr();
         $aExpr->setKind(A_Expr_Kind::AEXPR_OP);

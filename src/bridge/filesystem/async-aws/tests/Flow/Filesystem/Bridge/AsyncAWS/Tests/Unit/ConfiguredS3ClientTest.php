@@ -101,7 +101,7 @@ final class ConfiguredS3ClientTest extends TestCase
     public function test_unknown_http_key_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'S3 client "http" holds unknown keys: timeouts. Allowed: timeout, max_duration, max_retries',
         );
 
@@ -111,7 +111,7 @@ final class ConfiguredS3ClientTest extends TestCase
     public function test_an_unknown_client_option_is_reported_by_async_aws(): void
     {
         $this->expectException(InvalidArgument::class);
-        $this->expectExceptionMessage('Invalid option(s) "regions"');
+        $this->expectExceptionMessageIsOrContains('Invalid option(s) "regions"');
 
         AsyncAWSS3Filesystem::fromArray([
             'protocol' => 'aws-s3',
@@ -124,7 +124,7 @@ final class ConfiguredS3ClientTest extends TestCase
     public function test_http_that_is_not_an_array_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'S3 client "http" must be an array of timeout, max_duration and max_retries, got string',
         );
 
@@ -160,7 +160,7 @@ final class ConfiguredS3ClientTest extends TestCase
     public function test_invalid_http_limit_is_rejected(array $http, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new ConfiguredS3Client(['region' => 'x', 'http' => $http]);
     }

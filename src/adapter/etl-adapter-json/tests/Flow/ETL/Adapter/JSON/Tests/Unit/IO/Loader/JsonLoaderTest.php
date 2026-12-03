@@ -339,7 +339,7 @@ final class JsonLoaderTest extends FlowTestCase
     public function test_a_flow_php_of_another_abi_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('does not match flow-php/etl');
+        $this->expectExceptionMessageIsOrContains('does not match flow-php/etl');
 
         new JsonLoader(
             path('memory://out.json'),
@@ -352,7 +352,7 @@ final class JsonLoaderTest extends FlowTestCase
     public function test_in_task_keeps_the_lane_override(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('does not match flow-php/etl');
+        $this->expectExceptionMessageIsOrContains('does not match flow-php/etl');
 
         new JsonLoader(
             path('memory://out.json'),

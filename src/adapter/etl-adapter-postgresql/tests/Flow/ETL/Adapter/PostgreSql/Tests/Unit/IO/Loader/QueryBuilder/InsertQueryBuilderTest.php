@@ -103,7 +103,7 @@ final class InsertQueryBuilderTest extends TestCase
     public function test_build_refuses_a_column_of_another_length(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "name" holds 1 values, the insert 2 rows');
+        $this->expectExceptionMessageIsOrContains('Column "name" holds 1 values, the insert 2 rows');
 
         new InsertQueryBuilder('users', new TypesMap())->build(
             ['id' => [1, 2], 'name' => ['Alice']],

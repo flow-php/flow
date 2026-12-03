@@ -36,7 +36,7 @@ final class ArraySortTest extends FlowTestCase
     public function test_array_sort_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context(config()))->eval(
             ref('array')->arraySort(),
@@ -236,7 +236,7 @@ final class ArraySortTest extends FlowTestCase
     public function test_sorting_non_array_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context())->eval(
             ref('array')->arraySort(),
@@ -248,7 +248,7 @@ final class ArraySortTest extends FlowTestCase
     public function test_sorting_null_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArraySort function requires non-null array');
+        $this->expectExceptionMessageIsOrContains('ArraySort function requires non-null array');
 
         new FunctionContext(flow_context())->eval(
             ref('array')->arraySort(),

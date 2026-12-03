@@ -78,7 +78,9 @@ final class OnEachElementSchemaTest extends FlowTestCase
     public function test_an_operand_with_no_element_type_is_refused(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('the array operand declares "array<mixed>", which has no element type');
+        $this->expectExceptionMessageIsOrContains(
+            'the array operand declares "array<mixed>", which has no element type',
+        );
 
         new OnEachElementSchema()->of(type_array());
     }
@@ -86,7 +88,7 @@ final class OnEachElementSchemaTest extends FlowTestCase
     public function test_a_scalar_operand_is_refused(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('the array operand declares "float", which has no element type');
+        $this->expectExceptionMessageIsOrContains('the array operand declares "float", which has no element type');
 
         new OnEachElementSchema()->of(type_float());
     }

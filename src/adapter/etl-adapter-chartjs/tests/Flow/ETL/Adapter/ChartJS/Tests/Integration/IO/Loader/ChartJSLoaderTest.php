@@ -36,7 +36,7 @@ final class ChartJSLoaderTest extends FlowTestCase
     public function test_chartjs_output_path_on_a_mismatched_filesystem_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Filesystem Flow\\Filesystem\\Local\\NativeLocalFilesystem serves "file://" paths, '
+        $this->expectExceptionMessageIsOrContains('Filesystem Flow\\Filesystem\\Local\\NativeLocalFilesystem serves "file://" paths, '
         . 'given: "memory://chart.html".');
 
         to_chartjs(bar_chart(ref('Date'), refs(ref('Revenue'))))->withOutputPath(path('memory://chart.html'));
@@ -65,7 +65,7 @@ final class ChartJSLoaderTest extends FlowTestCase
     public function test_chartjs_output_path_without_an_extension_throws_at_build(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Stream path must have an extension, given: ');
+        $this->expectExceptionMessageIsOrContains('Stream path must have an extension, given: ');
 
         to_chartjs(bar_chart(ref('Date'), refs(ref('Revenue'))))->withOutputPath(path(__DIR__ . '/var/no-extension'));
     }

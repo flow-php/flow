@@ -78,7 +78,7 @@ final class StatisticsCounterTest extends TestCase
     public function test_negative_null_count_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Null count cannot be negative.');
+        $this->expectExceptionMessageIsOrContains('Null count cannot be negative.');
 
         StatisticsCounterMother::counted(FlatColumn::int32('c'))->addNulls(-1);
     }
@@ -86,7 +86,7 @@ final class StatisticsCounterTest extends TestCase
     public function test_an_object_is_not_a_physical_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "c" statistics take physical values, got stdClass');
+        $this->expectExceptionMessageIsOrContains('Column "c" statistics take physical values, got stdClass');
 
         StatisticsCounterMother::counted(FlatColumn::string('c'))->addBatch([new stdClass()]);
     }
@@ -151,7 +151,7 @@ final class StatisticsCounterTest extends TestCase
     public function test_merge_of_different_columns_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot merge statistics for different columns.');
+        $this->expectExceptionMessageIsOrContains('Cannot merge statistics for different columns.');
 
         StatisticsCounterMother::counted(FlatColumn::string(
             'a',

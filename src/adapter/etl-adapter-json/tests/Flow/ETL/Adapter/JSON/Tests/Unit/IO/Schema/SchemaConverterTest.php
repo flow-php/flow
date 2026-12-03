@@ -79,7 +79,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_all_of_with_conflicting_types_throws_exception(): void
     {
         $this->expectException(UnsupportedKeywordException::class);
-        $this->expectExceptionMessage('JSON Schema keyword "allOf" at path "value"');
+        $this->expectExceptionMessageIsOrContains('JSON Schema keyword "allOf" at path "value"');
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -163,7 +163,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_circular_reference_throws_exception(): void
     {
         $this->expectException(CircularReferenceException::class);
-        $this->expectExceptionMessage('Circular reference detected: "#/$defs/node"');
+        $this->expectExceptionMessageIsOrContains('Circular reference detected: "#/$defs/node"');
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -196,7 +196,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_boolean_false_property_schema_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JSON Schema "false" at path "nothing" rejects all values');
+        $this->expectExceptionMessageIsOrContains('JSON Schema "false" at path "nothing" rejects all values');
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -286,7 +286,9 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_enum_with_non_scalar_values_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JSON Schema "enum" at path "value" must contain only scalar or null values');
+        $this->expectExceptionMessageIsOrContains(
+            'JSON Schema "enum" at path "value" must contain only scalar or null values',
+        );
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -371,7 +373,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_invalid_json_string_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JSON Schema document is not valid JSON');
+        $this->expectExceptionMessageIsOrContains('JSON Schema document is not valid JSON');
 
         new SchemaConverter()->toFlowSchema('{invalid');
     }
@@ -411,7 +413,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_nested_union_inside_structure_is_refused(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage('Column "config" cannot hold elements of type "integer|string"');
+        $this->expectExceptionMessageIsOrContains('Column "config" cannot hold elements of type "integer|string"');
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -431,7 +433,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_items_any_of_is_refused(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage('Column "tags" cannot hold elements of type "integer|string"');
+        $this->expectExceptionMessageIsOrContains('Column "tags" cannot hold elements of type "integer|string"');
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -578,7 +580,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_remote_reference_without_client_throws_exception(): void
     {
         $this->expectException(UnresolvableReferenceException::class);
-        $this->expectExceptionMessage('resolving remote references requires a PSR-18 http client');
+        $this->expectExceptionMessageIsOrContains('resolving remote references requires a PSR-18 http client');
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -591,7 +593,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_root_without_object_type_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JSON Schema root must have type "object"');
+        $this->expectExceptionMessageIsOrContains('JSON Schema root must have type "object"');
 
         new SchemaConverter()->toFlowSchema(['type' => 'array', 'items' => ['type' => 'string']]);
     }
@@ -599,7 +601,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_root_without_properties_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('JSON Schema root must have "properties"');
+        $this->expectExceptionMessageIsOrContains('JSON Schema root must have "properties"');
 
         new SchemaConverter()->toFlowSchema(['type' => 'object']);
     }
@@ -671,7 +673,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_unknown_type_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported JSON Schema type "money" at path "value"');
+        $this->expectExceptionMessageIsOrContains('Unsupported JSON Schema type "money" at path "value"');
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -697,7 +699,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_flow_unsupported_keywords_throw_exception(string $keyword): void
     {
         $this->expectException(UnsupportedKeywordException::class);
-        $this->expectExceptionMessage(sprintf('JSON Schema keyword "%s" at path "value"', $keyword));
+        $this->expectExceptionMessageIsOrContains(sprintf('JSON Schema keyword "%s" at path "value"', $keyword));
 
         new SchemaConverter()->toFlowSchema([
             'type' => 'object',
@@ -820,7 +822,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_json_schema_empty_schema_throws_exception(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot convert empty Flow schema to JSON Schema');
+        $this->expectExceptionMessageIsOrContains('Cannot convert empty Flow schema to JSON Schema');
 
         new SchemaConverter()->toJsonSchema(schema());
     }
@@ -924,7 +926,7 @@ final class SchemaConverterTest extends FlowTestCase
     public function test_to_json_schema_map_with_non_string_keys_throws_exception(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Only maps with string keys can be converted to JSON Schema');
+        $this->expectExceptionMessageIsOrContains('Only maps with string keys can be converted to JSON Schema');
 
         new SchemaConverter()->toJsonSchema(schema(map_schema('lookup', type_map(type_integer(), type_string()))));
     }

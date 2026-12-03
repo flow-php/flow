@@ -59,7 +59,7 @@ final class MetadataTest extends TestCase
         $thrift->column_orders = [ColumnOrder::TypeDefined->toThrift()];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Footer holds 1 column orders for 2 leaf columns');
+        $this->expectExceptionMessageIsOrContains('Footer holds 1 column orders for 2 leaf columns');
 
         Metadata::fromThrift($thrift);
     }
@@ -78,7 +78,7 @@ final class MetadataTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "b" is not a leaf of the schema');
+        $this->expectExceptionMessageIsOrContains('Column "b" is not a leaf of the schema');
 
         $metadata->columnOrder(FlatColumn::string('b'));
     }

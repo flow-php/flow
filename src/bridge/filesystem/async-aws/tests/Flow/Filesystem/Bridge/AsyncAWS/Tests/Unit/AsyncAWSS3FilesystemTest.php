@@ -28,7 +28,7 @@ final class AsyncAWSS3FilesystemTest extends TestCase
     public function test_append_to_rejects_mismatched_scheme(): void
     {
         $this->expectException(InvalidSchemeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Scheme "file://" is not supported by this protocol. Expected scheme is "aws-s3://"',
         );
 

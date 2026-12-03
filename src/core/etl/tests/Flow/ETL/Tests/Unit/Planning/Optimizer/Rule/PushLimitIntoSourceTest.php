@@ -206,7 +206,9 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     public function test_a_row_input_chain_that_does_not_end_in_a_read_throws(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A logical plan must end in a Read, ' . ChildlessNode::class . ' found');
+        $this->expectExceptionMessageIsOrContains(
+            'A logical plan must end in a Read, ' . ChildlessNode::class . ' found',
+        );
 
         new PushLimitIntoSource()->apply(
             NodeMother::plan(NodeMother::limit(NodeMother::select(new ChildlessNode()), 10)),

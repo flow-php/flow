@@ -188,7 +188,7 @@ final class TraceableClientTest extends TestCase
         $client = traceable_postgresql_client($mockClient, $config);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Query failed');
+        $this->expectExceptionMessageIsOrContains('Query failed');
 
         try {
             $client->execute('UPDATE users SET active = $1', [true]);
@@ -209,7 +209,7 @@ final class TraceableClientTest extends TestCase
         $mockClient->method('commit')->willThrowException(new RuntimeException('Commit failed'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Commit failed');
+        $this->expectExceptionMessageIsOrContains('Commit failed');
 
         traceable_postgresql_client($mockClient, $config)->commit();
     }
@@ -222,7 +222,7 @@ final class TraceableClientTest extends TestCase
         $mockClient->method('rollBack')->willThrowException(new RuntimeException('Rollback failed'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Rollback failed');
+        $this->expectExceptionMessageIsOrContains('Rollback failed');
 
         traceable_postgresql_client($mockClient, $config)->rollBack();
     }

@@ -233,7 +233,7 @@ final class CacheExtractorTest extends FlowIntegrationTestCase
     public function test_schema_is_not_derivable_without_a_cache_instance(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Flow\\ETL\\IO\\Extractor\\CacheExtractor cannot describe what it will produce before producing it: no cache was '
             . 'handed to from_cache(), and the one in the FlowContext is known only when the pipeline runs. Declare the '
             . 'schema with ->withSchema().',
@@ -245,7 +245,7 @@ final class CacheExtractorTest extends FlowIntegrationTestCase
     public function test_schema_refuses_to_infer_when_the_injected_cache_does_not_hold_the_id(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_cache() has nothing to infer a schema from: the cache holds no entry "non_existing_cache_key" and '
             . 'no fallback extractor is set. Declare the schema with ->withSchema(...).',
         );

@@ -117,7 +117,7 @@ final class DremelFlatTest extends TestCase
         static::assertEquals(0, $schema->get('int32')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
             $shredder->shred($schema, [$row], 0);
         } else {
             $shredResult = $shredder->shred($schema, [$row], 0);

@@ -55,7 +55,7 @@ final class StringAfterLastTest extends FlowTestCase
     public function test_string_after_last_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringAfterLast function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StringAfterLast function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->stringAfterLast('x'),

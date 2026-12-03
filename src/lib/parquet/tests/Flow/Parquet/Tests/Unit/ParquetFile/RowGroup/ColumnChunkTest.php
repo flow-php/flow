@@ -20,7 +20,7 @@ final class ColumnChunkTest extends TestCase
     public function test_a_column_chunk_without_metadata_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column chunk at offset 4 has no metadata (an encrypted column is not supported)',
         );
 
@@ -107,7 +107,7 @@ final class ColumnChunkTest extends TestCase
     public function test_a_bloom_filter_length_without_its_offset_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A column chunk records a bloom filter length without its offset');
+        $this->expectExceptionMessageIsOrContains('A column chunk records a bloom filter length without its offset');
 
         new ColumnChunk(
             PhysicalType::INT64,

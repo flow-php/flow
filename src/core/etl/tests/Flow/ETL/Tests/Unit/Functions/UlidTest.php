@@ -68,7 +68,7 @@ final class UlidTest extends FlowTestCase
     public function test_ulid_with_invalid_value_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Ulid requires valid ULID string: Invalid ULID');
+        $this->expectExceptionMessageIsOrContains('Ulid requires valid ULID string: Invalid ULID');
 
         new FunctionContext(flow_context())->eval(ulid(lit('')), [], schema());
     }

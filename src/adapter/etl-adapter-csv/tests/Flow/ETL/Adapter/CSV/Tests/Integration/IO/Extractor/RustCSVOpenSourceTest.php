@@ -364,7 +364,7 @@ final class RustCSVOpenSourceTest extends FlowTestCase
         $open = CSVFixtureContext::openNative('five_rows.csv');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Row budget must be 0 or more. Use null for every row.');
+        $this->expectExceptionMessageIsOrContains('Row budget must be 0 or more. Use null for every row.');
 
         try {
             // @mago-expect analysis:invalid-argument

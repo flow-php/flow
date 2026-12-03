@@ -66,7 +66,7 @@ final class RankTest extends FlowTestCase
 
     public function test_rank_requires_an_order_by(): void
     {
-        $this->expectExceptionMessage('Rank window function requires to be ordered by one column');
+        $this->expectExceptionMessageIsOrContains('Rank window function requires to be ordered by one column');
 
         rank()
             ->over(window())
@@ -79,7 +79,7 @@ final class RankTest extends FlowTestCase
 
     public function test_rank_without_over_clause(): void
     {
-        $this->expectExceptionMessage('Window function "rank()" requires an OVER clause.');
+        $this->expectExceptionMessageIsOrContains('Window function "rank()" requires an OVER clause.');
 
         rank()->values(RankingContext::salariesDescending(), flow_context()->backend(), new VoidProgress());
     }

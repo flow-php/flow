@@ -14,7 +14,7 @@ final class CSVDialectTest extends TestCase
     public function test_a_separator_of_more_than_one_character_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Separator must be a single character');
+        $this->expectExceptionMessageIsOrContains('Separator must be a single character');
 
         new CSVDialect('||', '"', '\\');
     }

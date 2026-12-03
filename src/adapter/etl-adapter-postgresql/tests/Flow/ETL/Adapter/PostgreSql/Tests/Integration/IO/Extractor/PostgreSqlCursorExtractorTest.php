@@ -225,7 +225,7 @@ final class PostgreSqlCursorExtractorTest extends IntegrationTestCase
     {
         // raw SQL on purpose: the query builder cannot express two statements
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('reads exactly one read-only SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('reads exactly one read-only SELECT or VALUES statement');
 
         df()->read(from_pgsql_cursor($this->client, 'SELECT id FROM ' . $this->tableName . '; SELECT 1'))->fetch();
     }

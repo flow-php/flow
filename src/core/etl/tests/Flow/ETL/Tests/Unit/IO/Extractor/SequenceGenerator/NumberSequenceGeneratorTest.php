@@ -89,7 +89,7 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
     public function test_generate_rejects_a_step_wider_than_the_span(): void
     {
         $this->expectException(ValueError::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)',
         );
 
@@ -99,7 +99,7 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
     public function test_generate_rejects_a_zero_step_the_way_range_does(): void
     {
         $this->expectException(ValueError::class);
-        $this->expectExceptionMessage('range(): Argument #3 ($step) cannot be 0');
+        $this->expectExceptionMessageIsOrContains('range(): Argument #3 ($step) cannot be 0');
 
         iterator_to_array(new NumberSequenceGenerator(1, 10, 0)->generate());
     }

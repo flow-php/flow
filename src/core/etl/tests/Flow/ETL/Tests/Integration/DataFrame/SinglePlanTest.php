@@ -87,7 +87,7 @@ final class SinglePlanTest extends FlowTestCase
             ->onError(new IgnoreError());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('right boom');
+        $this->expectExceptionMessageIsOrContains('right boom');
 
         df()
             ->read(from_array([['id' => 1]]))

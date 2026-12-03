@@ -44,7 +44,7 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     public function test_bind_refuses_an_entry_without_a_common_type_with_the_column_it_overwrites(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Cannot combine types "integer", "list<integer>" - an explicit cast is required.',
         );
 
@@ -312,7 +312,7 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     public function test_bind_refuses_an_expand_in_the_condition(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'duplicateRow() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
@@ -325,7 +325,7 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     public function test_bind_refuses_an_expand_in_an_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'duplicateRow() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
@@ -338,7 +338,7 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     public function test_an_unbound_transform_refuses_an_expand_in_an_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'duplicateRow() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 

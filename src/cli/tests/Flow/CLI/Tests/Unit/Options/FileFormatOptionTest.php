@@ -51,7 +51,7 @@ final class FileFormatOptionTest extends TestCase
         $option = new InputOption('format', null, InputOption::VALUE_OPTIONAL);
         $definition = new InputDefinition([$option]);
 
-        $this->expectExceptionMessage("Option 'format' is required");
+        $this->expectExceptionMessageIsOrContains("Option 'format' is required");
         new FileFormatOption(path(__DIR__ . '/file'), 'format')->get(new ArrayInput([], $definition));
     }
 }

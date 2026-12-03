@@ -36,7 +36,7 @@ final class StringWidthTest extends FlowTestCase
     public function test_width_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringWidth function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StringWidth function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->stringWidth(),

@@ -140,7 +140,7 @@ final class TransformedBranchBlockingOperationsTest extends FlowIntegrationTestC
             new CallbackTransformation(static fn(DataFrame $df): DataFrame => $df->constrain(constraint_unique('g')));
 
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessage('in row: 2');
+        $this->expectExceptionMessageIsOrContains('in row: 2');
 
         df()
             ->read(from_rows(...RowsMother::interleavedGroupBatches()))

@@ -121,7 +121,7 @@ final class ParquetFileTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Column "missing" does not exist');
 
         iterator_to_array($file->columns(parquet_query()->select('missing')));
     }
@@ -135,7 +135,7 @@ final class ParquetFileTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0');
 
         iterator_to_array($file->columns(batchSize: 0));
     }
@@ -310,7 +310,7 @@ final class ParquetFileTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "id" (INT64) cannot hold the string literal \'1\'');
+        $this->expectExceptionMessageIsOrContains('Column "id" (INT64) cannot hold the string literal \'1\'');
 
         iterator_to_array($file->values(parquet_query()->where(parquet_column('id')->equals('1'))));
     }

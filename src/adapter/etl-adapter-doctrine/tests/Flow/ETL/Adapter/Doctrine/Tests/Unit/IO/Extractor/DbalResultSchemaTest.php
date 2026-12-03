@@ -23,7 +23,7 @@ final class DbalResultSchemaTest extends FlowTestCase
     public function test_a_missing_sqlite_column_rethrows_what_the_read_throws(): void
     {
         $this->expectException(DriverException::class);
-        $this->expectExceptionMessage('no such column: nope');
+        $this->expectExceptionMessageIsOrContains('no such column: nope');
 
         new DbalResultSchema()->of(
             InMemorySqlite::withUsers(InMemorySqlite::connection(), 1),
@@ -67,7 +67,9 @@ final class DbalResultSchemaTest extends FlowTestCase
         // pdo_pgsql and pdo_mysql hand out a plain PDO with no arm; describing them as all-string
         // would be a wrong schema, which is worse than none.
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('reports no column types for a query result, so this query cannot be typed');
+        $this->expectExceptionMessageIsOrContains(
+            'reports no column types for a query result, so this query cannot be typed',
+        );
 
         new DbalResultSchema()->of(
             InMemorySqlite::withUsers(InMemorySqlite::connection(new NativeHandleStub(new NonSqlitePdo())), 1),
@@ -79,7 +81,7 @@ final class DbalResultSchemaTest extends FlowTestCase
     public function test_an_unsupported_driver_is_refused_by_name(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'the stdClass driver reports no column types for a query result, so this query cannot be typed',
         );
 

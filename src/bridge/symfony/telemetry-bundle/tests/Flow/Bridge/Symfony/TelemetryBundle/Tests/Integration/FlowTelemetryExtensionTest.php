@@ -387,7 +387,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
     public function test_composite_referencing_unknown_child_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unknown error_handler "ghost"');
+        $this->expectExceptionMessageIsOrContains('Unknown error_handler "ghost"');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -1285,7 +1285,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
     public function test_processor_referencing_unknown_exporter_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('references unknown exporter "missing"');
+        $this->expectExceptionMessageIsOrContains('references unknown exporter "missing"');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -1436,7 +1436,9 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
     public function test_service_error_handler_missing_service_id_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('error_handler "custom" of type "service" requires a non-empty "service_id"');
+        $this->expectExceptionMessageIsOrContains(
+            'error_handler "custom" of type "service" requires a non-empty "service_id"',
+        );
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -1647,7 +1649,9 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
     public function test_stream_handler_missing_destination_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('error_handler "to_file" of type "stream" requires a non-empty "destination"');
+        $this->expectExceptionMessageIsOrContains(
+            'error_handler "to_file" of type "stream" requires a non-empty "destination"',
+        );
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -1829,7 +1833,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
     public function test_unknown_error_handler_reference_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unknown error_handler "missing"');
+        $this->expectExceptionMessageIsOrContains('Unknown error_handler "missing"');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {
@@ -1985,7 +1989,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
     public function test_env_placeholder_for_enabled_is_rejected(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('flow_telemetry.enabled is evaluated when the container is compiled');
+        $this->expectExceptionMessageIsOrContains('flow_telemetry.enabled is evaluated when the container is compiled');
 
         $this->bootKernel([
             'config' => static function (TestKernel $kernel): void {

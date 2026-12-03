@@ -37,7 +37,7 @@ final class StringContainsAnyTest extends FlowTestCase
     public function test_contains_any_empty_needles_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringContainsAny function requires a non-empty needles array');
+        $this->expectExceptionMessageIsOrContains('StringContainsAny function requires a non-empty needles array');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->stringContainsAny([]),

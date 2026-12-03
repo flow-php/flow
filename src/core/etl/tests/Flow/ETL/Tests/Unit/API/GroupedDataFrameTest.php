@@ -27,7 +27,7 @@ final class GroupedDataFrameTest extends FlowTestCase
     public function test_a_grouped_aggregate_without_aggregations_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Aggregations can't be empty");
+        $this->expectExceptionMessageIsOrContains("Aggregations can't be empty");
 
         df()
             ->read(from_array([['a' => 1]]))
@@ -38,7 +38,7 @@ final class GroupedDataFrameTest extends FlowTestCase
     public function test_a_frame_aggregate_without_aggregations_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Aggregations can't be empty");
+        $this->expectExceptionMessageIsOrContains("Aggregations can't be empty");
 
         df()
             ->read(from_array([['a' => 1]]))
@@ -69,7 +69,7 @@ final class GroupedDataFrameTest extends FlowTestCase
     public function test_discovered_pivot_values_refuse_a_source_that_cannot_be_read_twice(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('cannot read its dataset twice');
+        $this->expectExceptionMessageIsOrContains('cannot read its dataset twice');
 
         df()
             ->read(new RowLessExtractor(schema(str_schema('country'), str_schema('code'))))

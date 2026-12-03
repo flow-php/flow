@@ -514,7 +514,7 @@ final class ColumnTypesTest extends FlowTestCase
     public function test_a_negative_row_budget_is_refused_instead_of_read_as_a_budget(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Row budget must be 0 or more. Use null for every row.');
+        $this->expectExceptionMessageIsOrContains('Row budget must be 0 or more. Use null for every row.');
 
         // @mago-expect analysis:invalid-argument
         ColumnTypes::sniff(

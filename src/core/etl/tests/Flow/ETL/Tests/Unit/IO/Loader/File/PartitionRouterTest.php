@@ -98,7 +98,9 @@ final class PartitionRouterTest extends FlowTestCase
     public function test_partitioning_by_every_column_leaves_nothing_to_write(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('No column left to write, every column is a partition column: "region"');
+        $this->expectExceptionMessageIsOrContains(
+            'No column left to write, every column is a partition column: "region"',
+        );
 
         PartitionRoutingContext::route(
             Partitioning::by('region'),

@@ -73,7 +73,7 @@ final class FlowCodeRendererTest extends TestCase
     public function test_throws_on_incompatible_node_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Incompatible node type: ' . Paragraph::class);
+        $this->expectExceptionMessageIsOrContains('Incompatible node type: ' . Paragraph::class);
 
         new FlowCodeRenderer(new Packages(new PathPackage('/', new EmptyVersionStrategy())))->render(
             new Paragraph(),

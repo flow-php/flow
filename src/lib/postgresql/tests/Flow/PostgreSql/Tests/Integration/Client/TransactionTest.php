@@ -93,7 +93,7 @@ final class TransactionTest extends PostgreSqlTestCase
     public function test_commit_without_transaction_throws(): void
     {
         $this->expectException(TransactionException::class);
-        $this->expectExceptionMessage('no active transaction');
+        $this->expectExceptionMessageIsOrContains('no active transaction');
 
         $this->pgsqlContext()->client()->commit();
     }
@@ -299,7 +299,7 @@ final class TransactionTest extends PostgreSqlTestCase
     public function test_rollback_without_transaction_throws(): void
     {
         $this->expectException(TransactionException::class);
-        $this->expectExceptionMessage('no active transaction');
+        $this->expectExceptionMessageIsOrContains('no active transaction');
 
         $this->pgsqlContext()->client()->rollBack();
     }

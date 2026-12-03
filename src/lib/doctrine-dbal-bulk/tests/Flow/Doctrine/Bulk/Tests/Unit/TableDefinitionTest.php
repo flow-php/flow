@@ -84,7 +84,7 @@ final class TableDefinitionTest extends TestCase
         $tableDefinition = new TableDefinition('test_table', $connection);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name ID, not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains('Column with name ID, not found in table: test_table');
 
         $tableDefinition->dbalColumn('ID');
     }
@@ -153,7 +153,7 @@ final class TableDefinitionTest extends TestCase
         $tableDefinition = new TableDefinition('test_table', $this->createConnectionWithTable('test_table'));
 
         $this->expectException(UnknownColumnType::class);
-        $this->expectExceptionMessage('Unknown column type "unknown_type" requested.');
+        $this->expectExceptionMessageIsOrContains('Unknown column type "unknown_type" requested.');
 
         $tableDefinition->dbalType('unknown_type');
     }
@@ -186,7 +186,7 @@ final class TableDefinitionTest extends TestCase
         $tableDefinition = new TableDefinition('test_table', $connection);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name , not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains('Column with name , not found in table: test_table');
 
         $tableDefinition->dbalColumn('');
     }
@@ -197,7 +197,9 @@ final class TableDefinitionTest extends TestCase
         $tableDefinition = new TableDefinition('test_table', $connection);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name nonexistent_column, not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains(
+            'Column with name nonexistent_column, not found in table: test_table',
+        );
 
         $tableDefinition->dbalColumn('nonexistent_column');
     }
@@ -255,7 +257,7 @@ final class TableDefinitionTest extends TestCase
         ]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name invalid_column, not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains('Column with name invalid_column, not found in table: test_table');
 
         $tableDefinition->dbalTypes($bulkData);
     }
@@ -290,7 +292,7 @@ final class TableDefinitionTest extends TestCase
         new TableDefinition('test_table', $connection);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Bulk data cannot be empty');
+        $this->expectExceptionMessageIsOrContains('Bulk data cannot be empty');
 
         new BulkData([]);
     }
@@ -399,7 +401,7 @@ final class TableDefinitionTest extends TestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name invalid_column, not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains('Column with name invalid_column, not found in table: test_table');
 
         $bulkData->toSqlCastedPlaceholders($tableDefinition);
     }
@@ -430,7 +432,7 @@ final class TableDefinitionTest extends TestCase
         $tableDefinition->platform();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Bulk data cannot be empty');
+        $this->expectExceptionMessageIsOrContains('Bulk data cannot be empty');
 
         new BulkData([]);
     }

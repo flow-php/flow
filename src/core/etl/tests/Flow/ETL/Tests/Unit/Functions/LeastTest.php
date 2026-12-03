@@ -42,14 +42,14 @@ final class LeastTest extends FlowTestCase
 
     public function test_least_with_non_comparable_values(): void
     {
-        $this->expectExceptionMessage('Cannot combine types');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types');
 
         least(null, 20, lit(new DateTimeImmutable('now')))->returns();
     }
 
     public function test_an_integer_and_a_string_column_have_no_common_type(): void
     {
-        $this->expectExceptionMessage('Cannot combine types "integer", "string"');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types "integer", "string"');
 
         least(5, 'apple')->returns();
     }

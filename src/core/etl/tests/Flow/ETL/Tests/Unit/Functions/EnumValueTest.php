@@ -63,7 +63,7 @@ final class EnumValueTest extends FlowTestCase
     public function test_enum_value_throws_in_strict_mode(mixed $input): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('EnumValue function requires a BackedEnum value');
+        $this->expectExceptionMessageIsOrContains('EnumValue function requires a BackedEnum value');
 
         new FunctionContext(flow_context(config()))->eval(enum_value($input), [], schema());
     }
@@ -74,7 +74,7 @@ final class EnumValueTest extends FlowTestCase
         $resolved = new ReferenceResolver()->resolve(enum_value(ref('e')), schema(str_schema('e')));
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('which is not an enum');
+        $this->expectExceptionMessageIsOrContains('which is not an enum');
 
         $resolved->returns();
     }

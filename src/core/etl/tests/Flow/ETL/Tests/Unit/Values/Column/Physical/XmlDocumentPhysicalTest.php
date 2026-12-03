@@ -45,7 +45,7 @@ final class XmlDocumentPhysicalTest extends TestCase
     public function test_malformed_markup_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Floe failed to restore DOMDocument from "<root>"');
+        $this->expectExceptionMessageIsOrContains('Floe failed to restore DOMDocument from "<root>"');
 
         new XmlDocumentPhysical()->fromPhysical('<root>');
     }

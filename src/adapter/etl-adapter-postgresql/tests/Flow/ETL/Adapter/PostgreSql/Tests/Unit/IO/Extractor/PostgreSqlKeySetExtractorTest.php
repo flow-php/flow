@@ -123,7 +123,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
         $client = new SpyClient();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('reads exactly one read-only SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('reads exactly one read-only SELECT or VALUES statement');
 
         try {
             iterator_to_array(
@@ -248,7 +248,9 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
         $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('column "location" has PostgreSQL type "point", which Flow has no type for');
+        $this->expectExceptionMessageIsOrContains(
+            'column "location" has PostgreSQL type "point", which Flow has no type for',
+        );
 
         try {
             iterator_to_array(from_pgsql_key_set(
@@ -324,7 +326,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_with_maximum_validates_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Maximum must be greater than 0, got -1');
+        $this->expectExceptionMessageIsOrContains('Maximum must be greater than 0, got -1');
 
         from_pgsql_key_set(
             new SpyClient(),
@@ -336,7 +338,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_with_maximum_validates_positive_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Maximum must be greater than 0, got 0');
+        $this->expectExceptionMessageIsOrContains('Maximum must be greater than 0, got 0');
 
         from_pgsql_key_set(
             new SpyClient(),
@@ -348,7 +350,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_with_batch_size_validates_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got -1');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got -1');
 
         from_pgsql_key_set(
             new SpyClient(),
@@ -360,7 +362,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_with_batch_size_validates_positive_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got 0');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got 0');
 
         from_pgsql_key_set(
             new SpyClient(),
@@ -476,7 +478,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_duplicate_keys_throw_at_every_batch_size(int $batchSize): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination requires unique keys, but two rows share the key');
 
         iterator_to_array(
             from_pgsql_key_set(
@@ -507,7 +509,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
         $client = new SortedRowsClient(['k'], $rows, 'k', $order);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires non-null keys, but a row has NULL in the key column(s) "k"',
         );
 
@@ -545,7 +547,9 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_duplicate_keys_within_the_maximum_throw(int $batchSize): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key (id = 2)');
+        $this->expectExceptionMessageIsOrContains(
+            'Keyset pagination requires unique keys, but two rows share the key (id = 2)',
+        );
 
         iterator_to_array(
             from_pgsql_key_set(
@@ -620,7 +624,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
             ->willFindNullKey();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires non-null keys, but a row has NULL in the key column(s) "created_at", "id"; filter them out with IS NOT NULL or choose non-null keys',
         );
 

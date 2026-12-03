@@ -58,7 +58,7 @@ final class DecimalFunctionsTest extends TestCase
     public function test_encode_over_precision_throws(): void
     {
         $this->expectException(OverflowException::class);
-        $this->expectExceptionMessage('Decimal value 1234567890 exceeds maximum precision of 9 digits');
+        $this->expectExceptionMessageIsOrContains('Decimal value 1234567890 exceeds maximum precision of 9 digits');
 
         encode_decimal(12345678.9, 9, 2, 4);
     }
@@ -78,7 +78,7 @@ final class DecimalFunctionsTest extends TestCase
     public function test_unscaled_rejects_non_finite_values(float $value): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('is not a finite number');
+        $this->expectExceptionMessageIsOrContains('is not a finite number');
 
         decimal_unscaled($value, 9, 2);
     }

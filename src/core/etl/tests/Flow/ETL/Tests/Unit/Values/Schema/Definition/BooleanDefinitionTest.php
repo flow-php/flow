@@ -177,7 +177,7 @@ final class BooleanDefinitionTest extends FlowTestCase
         $def = bool_schema('flag');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, flag and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, flag and other');
 
         $def->merge(bool_schema('other'));
     }

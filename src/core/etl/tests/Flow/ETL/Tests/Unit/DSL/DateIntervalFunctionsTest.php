@@ -96,7 +96,7 @@ final class DateIntervalFunctionsTest extends FlowTestCase
         DateInterval $interval,
         string $exceptionMessage,
     ): void {
-        $this->expectExceptionMessage($exceptionMessage);
+        $this->expectExceptionMessageIsOrContains($exceptionMessage);
         date_interval_to_microseconds($interval);
     }
 
@@ -112,7 +112,7 @@ final class DateIntervalFunctionsTest extends FlowTestCase
         DateInterval $interval,
         string $exceptionMessage,
     ): void {
-        $this->expectExceptionMessage($exceptionMessage);
+        $this->expectExceptionMessageIsOrContains($exceptionMessage);
         date_interval_to_milliseconds($interval);
     }
 
@@ -122,7 +122,7 @@ final class DateIntervalFunctionsTest extends FlowTestCase
         DateInterval $interval,
         string $exceptionMessage,
     ): void {
-        $this->expectExceptionMessage($exceptionMessage);
+        $this->expectExceptionMessageIsOrContains($exceptionMessage);
         date_interval_to_seconds($interval);
     }
 

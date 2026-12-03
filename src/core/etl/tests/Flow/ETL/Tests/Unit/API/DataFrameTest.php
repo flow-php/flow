@@ -226,7 +226,7 @@ final class DataFrameTest extends FlowTestCase
     public function test_duplicate_row_refuses_a_definition_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'duplicateRow() takes a column name and a scalar function. '
             . 'Add a typed or window column with withColumn() first, then duplicate rows.',
         );
@@ -240,7 +240,7 @@ final class DataFrameTest extends FlowTestCase
     public function test_duplicate_row_refuses_a_window_function(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'duplicateRow() takes a column name and a scalar function. '
             . 'Add a typed or window column with withColumn() first, then duplicate rows.',
         );
@@ -1171,7 +1171,7 @@ final class DataFrameTest extends FlowTestCase
             ->run();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('boom');
+        $this->expectExceptionMessageIsOrContains('boom');
 
         $other->with(new ThrowingTransformer(new RuntimeException('boom')))->run();
     }
@@ -1188,7 +1188,7 @@ final class DataFrameTest extends FlowTestCase
             ->run();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('boom');
+        $this->expectExceptionMessageIsOrContains('boom');
 
         $other->with(new ThrowingTransformer(new RuntimeException('boom')))->run();
     }
@@ -1296,7 +1296,7 @@ final class DataFrameTest extends FlowTestCase
     public function test_on_error_inside_a_branchs_transformation_is_refused(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A branch must return a frame built from the prefix it was given: '
             . TransformedBranch::class
             . ' returned another frame. Build on $prefix, and call onError() on the frame you write to, not inside '
@@ -1317,7 +1317,7 @@ final class DataFrameTest extends FlowTestCase
     public function test_a_branch_returning_a_frame_not_built_from_its_prefix_is_refused(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A branch must return a frame built from the prefix it was given: '
             . TransformedBranch::class
             . ' returned another frame. Build on $prefix, and call onError() on the frame you write to, not inside '
@@ -1596,7 +1596,7 @@ final class DataFrameTest extends FlowTestCase
     public function test_cache_refuses_a_batch_size_below_one(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache batch size must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Cache batch size must be greater than 0');
 
         df()
             ->read(from_array([['id' => 1]]))
@@ -1607,7 +1607,7 @@ final class DataFrameTest extends FlowTestCase
     public function test_cache_refuses_an_empty_id(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache id must not be an empty string, pass null to use the run id');
+        $this->expectExceptionMessageIsOrContains('Cache id must not be an empty string, pass null to use the run id');
 
         df()
             ->read(from_array([['id' => 1]]))
@@ -1630,7 +1630,7 @@ final class DataFrameTest extends FlowTestCase
     public function test_join_each_refuses_an_unsupported_join_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported join type');
+        $this->expectExceptionMessageIsOrContains('Unsupported join type');
 
         df()
             ->read(from_array([['id' => 1]]))
@@ -1660,7 +1660,7 @@ final class DataFrameTest extends FlowTestCase
         $right->onError(new IgnoreError())->fetch();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('right boom');
+        $this->expectExceptionMessageIsOrContains('right boom');
 
         $left->fetch();
     }
@@ -1675,7 +1675,7 @@ final class DataFrameTest extends FlowTestCase
         $right->onError(new IgnoreError())->fetch();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('right boom');
+        $this->expectExceptionMessageIsOrContains('right boom');
 
         $left->fetch();
     }
@@ -1902,7 +1902,7 @@ final class DataFrameTest extends FlowTestCase
         $guarded->run();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('boom');
+        $this->expectExceptionMessageIsOrContains('boom');
 
         $df->run();
     }

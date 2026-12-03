@@ -132,7 +132,7 @@ final class FloeWriteContractTest extends FlowIntegrationTestCase
         $writer->write(array_to_rows([['id' => 1, 'name' => 'a']], schema(int_schema('id'), str_schema('name'))));
 
         $this->expectException(IncompatibleSchemaException::class);
-        $this->expectExceptionMessage('Missing Definitions');
+        $this->expectExceptionMessageIsOrContains('Missing Definitions');
 
         $writer->write(array_to_rows([['id' => 2]], schema(int_schema('id'))));
     }

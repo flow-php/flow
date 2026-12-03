@@ -55,7 +55,7 @@ final class ConditionFactoryTest extends TestCase
     public function test_from_ast_names_unsupported_a_expr_kind(): void
     {
         $this->expectException(UnsupportedNodeException::class);
-        $this->expectExceptionMessage('Unsupported node type: A_Expr kind: AEXPR_NULLIF');
+        $this->expectExceptionMessageIsOrContains('Unsupported node type: A_Expr kind: AEXPR_NULLIF');
 
         ConditionFactory::fromAst(new ExpressionParser()->parse('NULLIF(a, b)'));
     }
@@ -63,7 +63,7 @@ final class ConditionFactoryTest extends TestCase
     public function test_from_ast_names_unsupported_bool_expr_type(): void
     {
         $this->expectException(UnsupportedNodeException::class);
-        $this->expectExceptionMessage('Unsupported node type: BoolExpr type: BOOL_EXPR_TYPE_UNDEFINED');
+        $this->expectExceptionMessageIsOrContains('Unsupported node type: BoolExpr type: BOOL_EXPR_TYPE_UNDEFINED');
 
         ConditionFactory::fromAst(new Node(['bool_expr' => new BoolExpr([
             'boolop' => BoolExprType::BOOL_EXPR_TYPE_UNDEFINED,
@@ -73,7 +73,7 @@ final class ConditionFactoryTest extends TestCase
     public function test_from_ast_names_unsupported_sub_link_type(): void
     {
         $this->expectException(UnsupportedNodeException::class);
-        $this->expectExceptionMessage('Unsupported node type: SubLink type: ARRAY_SUBLINK');
+        $this->expectExceptionMessageIsOrContains('Unsupported node type: SubLink type: ARRAY_SUBLINK');
 
         ConditionFactory::fromAst(new ExpressionParser()->parse('ARRAY(SELECT 1)'));
     }

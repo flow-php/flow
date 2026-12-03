@@ -66,7 +66,7 @@ final class PostgreSqlBulkInsertTest extends PostgreSqlIntegrationTestCase
         ]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Table "FlowBulkMixedCase" not found, no table has the exact name "FlowBulkMixedCase".',
         );
 

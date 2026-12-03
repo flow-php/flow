@@ -58,14 +58,14 @@ final class SFTPFilesystemTest extends SFTPTestCase
         static::assertTrue($filesystem->getSystemTmpDir()->isEqual($tmpDir));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot write to system tmp directory');
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
 
         $filesystem->writeTo($tmpDir);
     }
 
     public function test_creating_a_file_exclusively_is_not_supported(): void
     {
-        $this->expectExceptionMessage('SFTP does not support creating files exclusively');
+        $this->expectExceptionMessageIsOrContains('SFTP does not support creating files exclusively');
 
         $this->sftpContext()->filesystem()->create(path('sftp:///upload/claim.csv'));
     }

@@ -101,7 +101,7 @@ final class TraceIdTest extends TestCase
     public function test_from_bytes_throws_on_invalid_length(int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('TraceId must be exactly 16 bytes');
+        $this->expectExceptionMessageIsOrContains('TraceId must be exactly 16 bytes');
 
         TraceId::fromBytes(str_repeat("\x01", $length));
     }
@@ -127,7 +127,7 @@ final class TraceIdTest extends TestCase
     public function test_from_hex_throws_on_invalid_hex_strings(string $hex, string $expectedMessage): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         TraceId::fromHex($hex);
     }

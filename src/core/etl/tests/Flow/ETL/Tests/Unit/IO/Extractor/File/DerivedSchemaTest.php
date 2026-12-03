@@ -27,7 +27,7 @@ final class DerivedSchemaTest extends FlowTestCase
     public function test_a_file_of_another_schema_is_refused_naming_both_files(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('memory://b.floe');
+        $this->expectExceptionMessageIsOrContains('memory://b.floe');
 
         new DerivedSchema(schema(int_schema('id')), 'memory://a.floe')->refuseDivergence(
             'memory://b.floe',

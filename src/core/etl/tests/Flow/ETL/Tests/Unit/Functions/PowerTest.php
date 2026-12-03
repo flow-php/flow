@@ -24,7 +24,7 @@ final class PowerTest extends FlowTestCase
     public function test_power_non_numeric_values(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "integer", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "integer", got "string".');
 
         new FunctionContext(flow_context())->eval(
             ref('int')->power(lit('non numeric')),
@@ -68,7 +68,9 @@ final class PowerTest extends FlowTestCase
     public function test_a_negative_exponent_of_an_integer_is_refused(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Power function of an integer requires a non-negative exponent (row 0)');
+        $this->expectExceptionMessageIsOrContains(
+            'Power function of an integer requires a non-negative exponent (row 0)',
+        );
 
         new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),
@@ -89,7 +91,7 @@ final class PowerTest extends FlowTestCase
     public function test_a_null_exponent_is_refused(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Power function requires non-null values (row 0)');
+        $this->expectExceptionMessageIsOrContains('Power function requires non-null values (row 0)');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),
@@ -115,7 +117,7 @@ final class PowerTest extends FlowTestCase
     public function test_a_non_numeric_exponent_refuses_to_declare(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Cannot combine types "integer", "string"');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types "integer", "string"');
 
         lit(2)->power(lit('a'))->returns();
     }
@@ -128,7 +130,7 @@ final class PowerTest extends FlowTestCase
     public function test_integer_overflow_names_its_row(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Power function integer overflow (row 0)');
+        $this->expectExceptionMessageIsOrContains('Power function integer overflow (row 0)');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),

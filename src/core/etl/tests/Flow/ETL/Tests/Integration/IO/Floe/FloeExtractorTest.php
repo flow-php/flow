@@ -128,7 +128,7 @@ final class FloeExtractorTest extends FlowIntegrationTestCase
     public function test_a_glob_without_files_refuses_to_infer(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_floe() has nothing to infer a schema from: no file matching "'
             . $this->cacheDir->suffix('**/*.floe')->uri()
             . '" carries a column. Declare the schema with ->withSchema(...).',

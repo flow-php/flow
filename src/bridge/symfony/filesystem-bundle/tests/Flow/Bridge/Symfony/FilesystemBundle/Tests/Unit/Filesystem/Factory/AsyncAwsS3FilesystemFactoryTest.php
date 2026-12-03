@@ -81,7 +81,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_on_invalid_block_size_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options.block_size` must be an integer');
+        $this->expectExceptionMessageIsOrContains('`options.block_size` must be an integer');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -93,7 +93,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_on_missing_bucket(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('non-empty `bucket`');
+        $this->expectExceptionMessageIsOrContains('non-empty `bucket`');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', ['client' => []]);
     }
@@ -101,7 +101,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_client_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client` contains unknown keys: [nope]');
+        $this->expectExceptionMessageIsOrContains('`client` contains unknown keys: [nope]');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -112,7 +112,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_options_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options` contains unknown keys: [nope]');
+        $this->expectExceptionMessageIsOrContains('`options` contains unknown keys: [nope]');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -124,7 +124,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_top_level_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('received unknown keys: [container]');
+        $this->expectExceptionMessageIsOrContains('received unknown keys: [container]');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -136,7 +136,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_when_client_is_invalid_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client` must be an array or AsyncAws\\S3\\S3Client instance');
+        $this->expectExceptionMessageIsOrContains('`client` must be an array or AsyncAws\\S3\\S3Client instance');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -147,7 +147,9 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_when_http_client_is_wrong_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client.http_client_service_id` must reference a service implementing');
+        $this->expectExceptionMessageIsOrContains(
+            '`client.http_client_service_id` must reference a service implementing',
+        );
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -161,7 +163,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_when_logger_is_wrong_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client.logger_service_id` must reference a service implementing');
+        $this->expectExceptionMessageIsOrContains('`client.logger_service_id` must reference a service implementing');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -175,7 +177,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_when_no_client_supplied(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('exactly one of');
+        $this->expectExceptionMessageIsOrContains('exactly one of');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', ['bucket' => 'b']);
     }
@@ -183,7 +185,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_throws_when_options_is_not_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options` must be an array');
+        $this->expectExceptionMessageIsOrContains('`options` must be an array');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -264,7 +266,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_client_http_with_an_injected_http_client_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem factory for backend "aws_s3": client.http cannot be used together with client.http_client_service_id or client.logger_service_id, because the limits apply only to the client the bundle builds.',
         );
 
@@ -277,7 +279,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_client_http_with_an_injected_logger_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem factory for backend "aws_s3": client.http cannot be used together with client.http_client_service_id or client.logger_service_id, because the limits apply only to the client the bundle builds.',
         );
 
@@ -290,7 +292,9 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_client_http_must_be_an_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Filesystem factory for backend "aws_s3" `client.http` must be an array.');
+        $this->expectExceptionMessageIsOrContains(
+            'Filesystem factory for backend "aws_s3" `client.http` must be an array.',
+        );
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -315,7 +319,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_options_bulk_delete_must_be_a_boolean(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options.bulk_delete` must be a boolean.');
+        $this->expectExceptionMessageIsOrContains('`options.bulk_delete` must be a boolean.');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -341,7 +345,9 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_options_copy_part_size_above_5_gb_is_rejected(): void
     {
         $this->expectException(FilesystemInvalidArgumentException::class);
-        $this->expectExceptionMessage('Copy part size must be between 5 MiB and 5 GB, got 5000000001 bytes');
+        $this->expectExceptionMessageIsOrContains(
+            'Copy part size must be between 5 MiB and 5 GB, got 5000000001 bytes',
+        );
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
@@ -353,7 +359,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_options_copy_part_size_must_be_an_integer(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options.copy_part_size` must be an integer.');
+        $this->expectExceptionMessageIsOrContains('`options.copy_part_size` must be an integer.');
 
         new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',

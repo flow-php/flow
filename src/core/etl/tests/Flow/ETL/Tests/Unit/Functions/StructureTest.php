@@ -74,7 +74,7 @@ final class StructureTest extends FlowTestCase
     public function test_list_shaped_keys_are_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Structure keys cannot be a list (0, 1, 2, ...). Name the elements or use non-sequential keys.',
         );
 
@@ -158,7 +158,7 @@ final class StructureTest extends FlowTestCase
     public function test_with_children_rejects_arity_change(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('Structure expects 2 children, got 0.');
+        $this->expectExceptionMessageIsOrContains('Structure expects 2 children, got 0.');
 
         structure(['id' => ref('line_id'), 'quantity' => ref('quantity')])->withChildren([]);
     }
@@ -166,7 +166,7 @@ final class StructureTest extends FlowTestCase
     public function test_empty_elements_are_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Structure requires at least one element.');
+        $this->expectExceptionMessageIsOrContains('Structure requires at least one element.');
 
         structure([]);
     }
@@ -203,7 +203,7 @@ final class StructureTest extends FlowTestCase
         ];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Structure keys cannot be a list');
+        $this->expectExceptionMessageIsOrContains('Structure keys cannot be a list');
 
         new Rebuild()->of($data, ScalarFunction::class);
     }

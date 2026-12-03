@@ -69,7 +69,7 @@ final class BinaryExpressionTest extends TestCase
     public function test_from_ast_throws_on_non_a_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected A_Expr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected A_Expr node, got unknown');
 
         $node = new Node();
         BinaryExpression::fromAst($node);
@@ -78,7 +78,7 @@ final class BinaryExpressionTest extends TestCase
     public function test_from_ast_throws_on_wrong_kind(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('must be AEXPR_OP for binary expression');
+        $this->expectExceptionMessageIsOrContains('must be AEXPR_OP for binary expression');
 
         $aExpr = new A_Expr();
         $aExpr->setKind(A_Expr_Kind::AEXPR_DISTINCT);
@@ -92,7 +92,7 @@ final class BinaryExpressionTest extends TestCase
     public function test_from_ast_throws_when_lexpr_missing(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Missing required field "lexpr"');
+        $this->expectExceptionMessageIsOrContains('Missing required field "lexpr"');
 
         $operatorNode = new Node();
         $operatorString = new PBString();
@@ -113,7 +113,7 @@ final class BinaryExpressionTest extends TestCase
     public function test_from_ast_throws_when_name_missing(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Missing required field "name"');
+        $this->expectExceptionMessageIsOrContains('Missing required field "name"');
 
         $aExpr = new A_Expr();
         $aExpr->setKind(A_Expr_Kind::AEXPR_OP);
@@ -129,7 +129,7 @@ final class BinaryExpressionTest extends TestCase
     public function test_from_ast_throws_when_rexpr_missing(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Missing required field "rexpr"');
+        $this->expectExceptionMessageIsOrContains('Missing required field "rexpr"');
 
         $operatorNode = new Node();
         $operatorString = new PBString();

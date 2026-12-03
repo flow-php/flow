@@ -39,7 +39,7 @@ final class BatchingByProcessorTest extends FlowTestCase
     public function test_a_later_batch_that_widens_the_shape_is_refused(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "extra" (row 0) is not declared by the schema');
+        $this->expectExceptionMessageIsOrContains('column "extra" (row 0) is not declared by the schema');
 
         iterator_to_array(
             new BatchingByProcessor(ref('g'))->process(
@@ -233,7 +233,7 @@ final class BatchingByProcessorTest extends FlowTestCase
     public function test_throws_exception_for_invalid_min_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Minimum batch size must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Minimum batch size must be greater than 0');
         // @mago-ignore analysis:invalid-argument
         new BatchingByProcessor(ref('group'), minSize: 0);
     }

@@ -107,7 +107,7 @@ final class StructureSelectTest extends FlowTestCase
         );
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('which is not a structure');
+        $this->expectExceptionMessageIsOrContains('which is not a structure');
 
         $resolved->returns();
     }

@@ -166,7 +166,7 @@ final class FilterTest extends FlowTestCase
     public function test_an_expanding_predicate_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'filter() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
@@ -176,7 +176,7 @@ final class FilterTest extends FlowTestCase
     public function test_a_predicate_returning_no_boolean_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('filter() requires a predicate returning boolean');
+        $this->expectExceptionMessageIsOrContains('filter() requires a predicate returning boolean');
 
         Filter::bind(schema(int_schema('a')), ref('a'));
     }

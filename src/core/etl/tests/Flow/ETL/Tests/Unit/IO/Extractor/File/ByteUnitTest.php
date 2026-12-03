@@ -17,7 +17,7 @@ final class ByteUnitTest extends FlowTestCase
     public function test_a_negative_value_is_rejected(int $start, int $bytes, int $rows, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new ByteUnit($start, $bytes, $rows);
     }

@@ -33,7 +33,7 @@ final class SheetNameAssertionTest extends FlowTestCase
     public function test_assert_throws_for_invalid_name(string $invalidName): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sheet name must be a valid Excel sheet name');
+        $this->expectExceptionMessageIsOrContains('Sheet name must be a valid Excel sheet name');
 
         SheetNameAssertion::assert($invalidName);
     }

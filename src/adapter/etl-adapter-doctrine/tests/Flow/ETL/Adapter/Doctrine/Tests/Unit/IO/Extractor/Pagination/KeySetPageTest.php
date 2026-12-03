@@ -18,7 +18,7 @@ final class KeySetPageTest extends FlowTestCase
     public function test_a_composite_tie_with_mixed_directions_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires unique keys, but two rows share the key (a = 2, b = 1)',
         );
 
@@ -47,7 +47,7 @@ final class KeySetPageTest extends FlowTestCase
         $keySet = pagination_key_set(pagination_key_asc('k'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "Keyset pagination expected the next page to start at the key (k = 'A'), but it did not.",
         );
 
@@ -72,7 +72,7 @@ final class KeySetPageTest extends FlowTestCase
     public function test_a_tie_inside_the_page_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires unique keys, but two rows share the key (id = 1); add a unique column (for example the primary key) to the key set as its least significant key',
         );
 
@@ -88,7 +88,9 @@ final class KeySetPageTest extends FlowTestCase
     public function test_a_tie_with_the_lookahead_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key (id = 2)');
+        $this->expectExceptionMessageIsOrContains(
+            'Keyset pagination requires unique keys, but two rows share the key (id = 2)',
+        );
 
         KeySetPage::of(
             pagination_key_set(pagination_key_asc('id')),
@@ -104,7 +106,7 @@ final class KeySetPageTest extends FlowTestCase
         $keySet = pagination_key_set(pagination_key_asc('id'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination expected the next page to start at the key (id = 3), but it did not.',
         );
 
@@ -133,7 +135,7 @@ final class KeySetPageTest extends FlowTestCase
     public function test_a_missing_key_column_in_a_middle_row_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column "id" not found in result row for keyset pagination');
+        $this->expectExceptionMessageIsOrContains('Column "id" not found in result row for keyset pagination');
 
         KeySetPage::of(
             pagination_key_set(pagination_key_asc('id')),
@@ -147,7 +149,7 @@ final class KeySetPageTest extends FlowTestCase
     public function test_a_null_key_in_a_middle_row_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'NULL value found in column "id" for keyset pagination; key columns must be non-null',
         );
 
@@ -163,7 +165,7 @@ final class KeySetPageTest extends FlowTestCase
     public function test_an_invalid_key_after_a_tie_is_rejected_before_the_tie(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'NULL value found in column "id" for keyset pagination; key columns must be non-null',
         );
 
@@ -179,7 +181,9 @@ final class KeySetPageTest extends FlowTestCase
     public function test_an_unsupported_key_type_in_a_middle_row_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unsupported value type "array" in column "id" for keyset pagination');
+        $this->expectExceptionMessageIsOrContains(
+            'Unsupported value type "array" in column "id" for keyset pagination',
+        );
 
         KeySetPage::of(
             pagination_key_set(pagination_key_asc('id')),

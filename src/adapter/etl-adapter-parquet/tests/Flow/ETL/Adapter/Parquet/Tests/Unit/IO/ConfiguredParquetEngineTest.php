@@ -96,7 +96,9 @@ final class ConfiguredParquetEngineTest extends FlowTestCase
     public function test_a_class_that_is_not_an_engine_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Flow\ETL\Foundation\Describe\Rebuild is not a concrete ParquetEngine');
+        $this->expectExceptionMessageIsOrContains(
+            'Flow\ETL\Foundation\Describe\Rebuild is not a concrete ParquetEngine',
+        );
 
         ConfiguredParquetEngine::fromDescription(['engine' => Rebuild::class, 'configuration' => []], new Rebuild());
     }

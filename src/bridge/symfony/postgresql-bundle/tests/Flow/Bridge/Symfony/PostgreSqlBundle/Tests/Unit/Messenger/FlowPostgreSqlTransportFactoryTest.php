@@ -73,7 +73,7 @@ final class FlowPostgreSqlTransportFactoryTest extends TestCase
         $factory = new FlowPostgreSqlTransportFactory(new ArrayClientLocator());
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('Invalid Flow PostgreSQL Messenger DSN');
+        $this->expectExceptionMessageIsOrContains('Invalid Flow PostgreSQL Messenger DSN');
 
         $factory->createTransport('flow-pgsql://', [], new FakeSerializer());
     }
@@ -83,7 +83,7 @@ final class FlowPostgreSqlTransportFactoryTest extends TestCase
         $factory = new FlowPostgreSqlTransportFactory(new ArrayClientLocator());
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('connection "missing" not found');
+        $this->expectExceptionMessageIsOrContains('connection "missing" not found');
 
         $factory->createTransport('flow-pgsql://missing', [], new FakeSerializer());
     }
@@ -93,7 +93,7 @@ final class FlowPostgreSqlTransportFactoryTest extends TestCase
         $factory = new FlowPostgreSqlTransportFactory(new ArrayClientLocator(['default' => new stdClass()]));
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('must be an instance of');
+        $this->expectExceptionMessageIsOrContains('must be an instance of');
 
         $factory->createTransport('flow-pgsql://default', [], new FakeSerializer());
     }

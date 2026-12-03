@@ -25,7 +25,7 @@ final class FilesystemTableTest extends TestCase
         $fstab = new FilesystemTable($first);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Mount 'warehouse' is already registered.");
+        $this->expectExceptionMessageIsOrContains("Mount 'warehouse' is already registered.");
 
         $fstab->mount($second);
     }
@@ -43,7 +43,7 @@ final class FilesystemTableTest extends TestCase
         $fstab = new FilesystemTable();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Filesystem with protocol missing is not mounted.');
+        $this->expectExceptionMessageIsOrContains('Filesystem with protocol missing is not mounted.');
 
         $fstab->for('missing');
     }
@@ -94,7 +94,7 @@ final class FilesystemTableTest extends TestCase
         $fstab->unmount($fs);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Filesystem with protocol warehouse is not mounted.');
+        $this->expectExceptionMessageIsOrContains('Filesystem with protocol warehouse is not mounted.');
 
         $fstab->for('warehouse');
     }
@@ -104,7 +104,7 @@ final class FilesystemTableTest extends TestCase
         $fstab = new FilesystemTable();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Filesystem with protocol missing is not mounted.');
+        $this->expectExceptionMessageIsOrContains('Filesystem with protocol missing is not mounted.');
 
         $fstab->unmount($this->filesystem('missing'));
     }

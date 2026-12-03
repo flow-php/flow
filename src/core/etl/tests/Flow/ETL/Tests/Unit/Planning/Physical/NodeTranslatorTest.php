@@ -723,7 +723,7 @@ final class NodeTranslatorTest extends FlowTestCase
     public function test_a_node_without_a_translation_throws(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('No physical steps are known for node ' . ChildlessNode::class);
+        $this->expectExceptionMessageIsOrContains('No physical steps are known for node ' . ChildlessNode::class);
 
         NodeTranslatorMother::of(config())->steps(new ChildlessNode());
     }
@@ -742,7 +742,7 @@ final class NodeTranslatorTest extends FlowTestCase
     public function test_a_write_partitioned_by_part_into_a_part_destination_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('cannot name the partition column "part"');
+        $this->expectExceptionMessageIsOrContains('cannot name the partition column "part"');
 
         NodeTranslatorMother::of(config())->steps(
             new Write(

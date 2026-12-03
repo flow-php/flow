@@ -393,7 +393,7 @@ final class TopNProcessorTest extends FlowTestCase
         $data = type_array()->assert(Json::decode(Json::encode($described->normalize()))['data'] ?? null);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A top-N config is a memory or an external sort config');
+        $this->expectExceptionMessageIsOrContains('A top-N config is a memory or an external sort config');
 
         TopNProcessor::fromDescription(['config' => $data['random'] ?? null] + $data, new Rebuild());
     }
@@ -401,7 +401,7 @@ final class TopNProcessorTest extends FlowTestCase
     public function test_a_limit_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('TopN limit must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('TopN limit must be greater than 0, given: 0');
 
         new TopNProcessor([ref('score')->asc()], 0, new MemorySortConfig(), new NativePHPRandomValueGenerator());
     }

@@ -105,7 +105,7 @@ final class AdaptiveParquetEngineTest extends TestCase
     public function test_an_arrow_extension_of_another_abi_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('does not match flow-php/parquet');
+        $this->expectExceptionMessageIsOrContains('does not match flow-php/parquet');
 
         new AdaptiveParquetEngine(extension: new ArrowExtension(true, ArrowExtension::ABI + 1, '0.46.0'));
     }
@@ -137,7 +137,7 @@ final class AdaptiveParquetEngineTest extends TestCase
     public function test_a_configuration_without_a_byte_order_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parquet engine configuration must hold a "byte_order" value');
+        $this->expectExceptionMessageIsOrContains('Parquet engine configuration must hold a "byte_order" value');
 
         AdaptiveParquetEngine::fromArray(['options' => []]);
     }

@@ -192,7 +192,7 @@ final class ConfigurationTest extends TestCase
     public function test_exporter_with_multiple_blocks_throws(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('Exporter must declare exactly one of');
+        $this->expectExceptionMessageIsOrContains('Exporter must declare exactly one of');
 
         $this->context->processConfig([
             'resource' => [],
@@ -208,7 +208,7 @@ final class ConfigurationTest extends TestCase
     public function test_exporter_with_no_block_throws(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('Exporter must declare exactly one of');
+        $this->expectExceptionMessageIsOrContains('Exporter must declare exactly one of');
 
         $this->context->processConfig([
             'resource' => [],
@@ -241,7 +241,7 @@ final class ConfigurationTest extends TestCase
     public function test_grpc_transport_rejects_connect_timeout_ms(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The "connect_timeout_ms" parameter is not supported when transport.type is "grpc"',
         );
 
@@ -264,7 +264,9 @@ final class ConfigurationTest extends TestCase
     public function test_grpc_transport_rejects_encoding_field(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('"encoding" parameter is not supported when transport.type is "grpc"');
+        $this->expectExceptionMessageIsOrContains(
+            '"encoding" parameter is not supported when transport.type is "grpc"',
+        );
 
         $this->context->processConfig([
             'resource' => [],
@@ -384,7 +386,7 @@ final class ConfigurationTest extends TestCase
     public function test_pump_timeout_ms_is_rejected_for_non_async_curl_transports(string $type): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The "pump_timeout_ms" parameter is only supported when transport.type is "async_curl"',
         );
 
@@ -423,7 +425,7 @@ final class ConfigurationTest extends TestCase
     public function test_otlp_exporter_without_transport_block_throws(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('OTLP exporter requires a "transport" configuration block');
+        $this->expectExceptionMessageIsOrContains('OTLP exporter requires a "transport" configuration block');
 
         $this->context->processConfig([
             'resource' => [],
@@ -469,7 +471,7 @@ final class ConfigurationTest extends TestCase
     public function test_service_exporter_requires_id(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('id');
+        $this->expectExceptionMessageIsOrContains('id');
 
         $this->context->processConfig([
             'resource' => [],
@@ -580,7 +582,9 @@ final class ConfigurationTest extends TestCase
     public function test_stream_transport_rejects_encoding_field(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('"encoding" parameter is not supported when transport.type is "stream"');
+        $this->expectExceptionMessageIsOrContains(
+            '"encoding" parameter is not supported when transport.type is "stream"',
+        );
 
         $this->context->processConfig([
             'resource' => [],
@@ -607,7 +611,7 @@ final class ConfigurationTest extends TestCase
     public function test_stream_transport_rejects_http_specific_options(string $key, mixed $value): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage(sprintf(
+        $this->expectExceptionMessageIsOrContains(sprintf(
             'The "%s" parameter is not supported when transport.type is "stream".',
             $key,
         ));
@@ -631,7 +635,7 @@ final class ConfigurationTest extends TestCase
     public function test_stream_transport_requires_non_empty_endpoint(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('endpoint');
+        $this->expectExceptionMessageIsOrContains('endpoint');
 
         $this->context->processConfig([
             'resource' => [],
@@ -672,7 +676,7 @@ final class ConfigurationTest extends TestCase
     public function test_transport_failover_rejected_for_stream_primary(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             '"failover" block is only supported for transport.type "curl", "async_curl" or "grpc"',
         );
 
@@ -698,7 +702,7 @@ final class ConfigurationTest extends TestCase
     public function test_transport_failover_rejects_nested_failover(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Unrecognized option "failover" under "flow_telemetry.exporters.otlp.otlp.transport.failover"',
         );
 
@@ -1005,7 +1009,9 @@ final class ConfigurationTest extends TestCase
     public function test_root_shorthand_false_is_rejected(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Invalid type for path "flow_telemetry". Expected "array", but got "bool"');
+        $this->expectExceptionMessageIsOrContains(
+            'Invalid type for path "flow_telemetry". Expected "array", but got "bool"',
+        );
 
         $this->context->processRawConfig(false);
     }

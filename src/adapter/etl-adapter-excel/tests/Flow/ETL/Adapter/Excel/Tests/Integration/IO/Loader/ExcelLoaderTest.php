@@ -425,7 +425,7 @@ final class ExcelLoaderTest extends FlowTestCase
     public function test_sheet_name_and_sheet_name_from_entry_are_mutually_exclusive(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot set both sheetName and sheetNameFromColumn');
+        $this->expectExceptionMessageIsOrContains('Cannot set both sheetName and sheetNameFromColumn');
 
         to_excel('/tmp/test.xlsx')->withSheetName('MySheet')->withSheetNameFromColumn('category');
     }
@@ -433,7 +433,7 @@ final class ExcelLoaderTest extends FlowTestCase
     public function test_sheet_name_from_entry_and_sheet_name_are_mutually_exclusive(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot set both sheetName and sheetNameFromColumn');
+        $this->expectExceptionMessageIsOrContains('Cannot set both sheetName and sheetNameFromColumn');
 
         to_excel('/tmp/test.xlsx')->withSheetNameFromColumn('category')->withSheetName('MySheet');
     }

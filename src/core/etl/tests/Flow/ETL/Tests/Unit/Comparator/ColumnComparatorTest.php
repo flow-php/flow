@@ -44,7 +44,7 @@ final class ColumnComparatorTest extends TestCase
         $comparator->setFactory(Factory::getInstance());
 
         $this->expectException(ComparisonFailure::class);
-        $this->expectExceptionMessage('Failed asserting that two columns are equal.');
+        $this->expectExceptionMessageIsOrContains('Failed asserting that two columns are equal.');
 
         $comparator->assertEquals(
             new PhpBackend()->constant(int_schema('a'), 1, 2),
@@ -58,7 +58,7 @@ final class ColumnComparatorTest extends TestCase
         $comparator->setFactory(Factory::getInstance());
 
         $this->expectException(ComparisonFailure::class);
-        $this->expectExceptionMessage('Failed asserting that two columns have the same type.');
+        $this->expectExceptionMessageIsOrContains('Failed asserting that two columns have the same type.');
 
         $comparator->assertEquals(ColumnMother::of(int_schema('a'), [1]), ColumnMother::of(str_schema('a'), ['1']));
     }

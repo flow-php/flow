@@ -51,14 +51,14 @@ final class GreatestTest extends FlowTestCase
 
     public function test_greatest_with_non_comparable_values(): void
     {
-        $this->expectExceptionMessage('Cannot combine types');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types');
 
         greatest(null, 20, lit(new DateTimeImmutable('now')))->returns();
     }
 
     public function test_an_integer_and_a_string_column_have_no_common_type(): void
     {
-        $this->expectExceptionMessage('Cannot combine types "integer", "string"');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types "integer", "string"');
 
         greatest(5, 'apple')->returns();
     }

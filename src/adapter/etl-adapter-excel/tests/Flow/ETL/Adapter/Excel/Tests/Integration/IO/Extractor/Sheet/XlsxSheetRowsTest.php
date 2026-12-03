@@ -151,7 +151,7 @@ final class XlsxSheetRowsTest extends FlowTestCase
         try {
             foreach ($reader->getSheetIterator() as $sheet) {
                 $this->expectException(XMLProcessingException::class);
-                $this->expectExceptionMessage('Opening and ending tag mismatch: c line 1 and row');
+                $this->expectExceptionMessageIsOrContains('Opening and ending tag mismatch: c line 1 and row');
 
                 iterator_to_array(new XlsxSheetRows($sheet)->values(), false);
             }

@@ -198,7 +198,7 @@ final class ConnectionParametersTest extends TestCase
     public function test_from_string_throws_exception_when_dbname_missing(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing dbname in connection string');
+        $this->expectExceptionMessageIsOrContains('Missing dbname in connection string');
 
         ConnectionParameters::fromString('host=localhost port=5432');
     }
@@ -206,7 +206,7 @@ final class ConnectionParametersTest extends TestCase
     public function test_from_string_throws_when_equal_sign_is_missing(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing "=" after "port" in connection string');
+        $this->expectExceptionMessageIsOrContains('Missing "=" after "port" in connection string');
 
         pgsql_connection('dbname=app port');
     }
@@ -214,7 +214,7 @@ final class ConnectionParametersTest extends TestCase
     public function test_from_string_throws_when_quoted_value_ends_with_backslash(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unterminated quoted value in connection string');
+        $this->expectExceptionMessageIsOrContains('Unterminated quoted value in connection string');
 
         pgsql_connection("dbname='app\\");
     }
@@ -222,7 +222,7 @@ final class ConnectionParametersTest extends TestCase
     public function test_from_string_throws_when_quoted_value_is_not_terminated(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unterminated quoted value in connection string');
+        $this->expectExceptionMessageIsOrContains('Unterminated quoted value in connection string');
 
         pgsql_connection("dbname='app");
     }
@@ -472,7 +472,7 @@ final class ConnectionParametersTest extends TestCase
     public function test_with_session_settings_rejects_invalid_name(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf('Session setting name "%s" is invalid.', $name));
+        $this->expectExceptionMessageIsOrContains(sprintf('Session setting name "%s" is invalid.', $name));
 
         pgsql_connection_params(database: 'app')->withSessionSettings([$name => '1']);
     }

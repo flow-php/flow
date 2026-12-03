@@ -19,7 +19,7 @@ final class BlockCachedSourceStreamTest extends TestCase
     public function test_a_block_size_below_one_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Block size must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('Block size must be greater than 0, given: 0');
 
         new BlockCachedSourceStream(new StringSourceStream(path('memory://cache.bin'), 'abc'), 0);
     }

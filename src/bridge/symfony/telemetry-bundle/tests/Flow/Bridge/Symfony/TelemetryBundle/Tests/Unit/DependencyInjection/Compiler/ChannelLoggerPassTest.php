@@ -113,7 +113,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container = ChannelLoggerMother::taggedConsumerContainer('');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('missing the required non-empty "channel" attribute');
+        $this->expectExceptionMessageIsOrContains('missing the required non-empty "channel" attribute');
 
         new ChannelLoggerPass()->process($container);
     }
@@ -124,7 +124,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container->setParameter('flow.test.channel', '');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('did not resolve to a non-empty string');
+        $this->expectExceptionMessageIsOrContains('did not resolve to a non-empty string');
 
         new ChannelLoggerPass()->process($container);
     }
@@ -137,7 +137,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container->setDefinition('consumer', $consumer);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Service "consumer" is tagged');
+        $this->expectExceptionMessageIsOrContains('Service "consumer" is tagged');
 
         new ChannelLoggerPass()->process($container);
     }

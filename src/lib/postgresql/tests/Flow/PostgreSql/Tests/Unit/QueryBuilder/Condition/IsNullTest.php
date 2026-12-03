@@ -76,7 +76,7 @@ final class IsNullTest extends TestCase
     public function test_from_ast_throws_on_non_null_test(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected NullTest node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected NullTest node, got unknown');
 
         $node = new Node();
         IsNull::fromAst($node);

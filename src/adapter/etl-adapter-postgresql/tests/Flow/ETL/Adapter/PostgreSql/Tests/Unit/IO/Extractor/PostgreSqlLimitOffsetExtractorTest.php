@@ -51,7 +51,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
         // the SELECT guard runs before the ORDER BY guard, so an INSERT is not told it lacks an ORDER BY
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('reads exactly one read-only SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('reads exactly one read-only SELECT or VALUES statement');
 
         try {
             iterator_to_array(
@@ -69,7 +69,9 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
         $client = new SpyClient();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('LIMIT/OFFSET pagination requires ORDER BY clause for deterministic results');
+        $this->expectExceptionMessageIsOrContains(
+            'LIMIT/OFFSET pagination requires ORDER BY clause for deterministic results',
+        );
 
         try {
             iterator_to_array(from_pgsql_limit_offset(
@@ -191,7 +193,9 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
         $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('column "location" has PostgreSQL type "point", which Flow has no type for');
+        $this->expectExceptionMessageIsOrContains(
+            'column "location" has PostgreSQL type "point", which Flow has no type for',
+        );
 
         try {
             iterator_to_array(from_pgsql_limit_offset($client, 'SELECT location FROM t ORDER BY location')->extract(
@@ -229,7 +233,9 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_throws_exception_when_query_has_no_order_by(): void
     {
-        $this->expectExceptionMessage('LIMIT/OFFSET pagination requires ORDER BY clause for deterministic results');
+        $this->expectExceptionMessageIsOrContains(
+            'LIMIT/OFFSET pagination requires ORDER BY clause for deterministic results',
+        );
 
         iterator_to_array(from_pgsql_limit_offset(new SpyClient(), 'SELECT id FROM t')->extract(
             flow_context()->backend(),
@@ -261,7 +267,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
     public function test_with_maximum_validates_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Maximum must be greater than 0, got -1');
+        $this->expectExceptionMessageIsOrContains('Maximum must be greater than 0, got -1');
 
         from_pgsql_limit_offset(new SpyClient(), 'SELECT id FROM t ORDER BY id')->withMaximum(-1);
     }
@@ -269,7 +275,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
     public function test_with_maximum_validates_positive_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Maximum must be greater than 0, got 0');
+        $this->expectExceptionMessageIsOrContains('Maximum must be greater than 0, got 0');
 
         from_pgsql_limit_offset(new SpyClient(), 'SELECT id FROM t ORDER BY id')->withMaximum(0);
     }
@@ -277,7 +283,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
     public function test_with_batch_size_validates_negative_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got -1');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got -1');
 
         from_pgsql_limit_offset(new SpyClient(), 'SELECT id FROM t ORDER BY id')->withBatchSize(-1);
     }
@@ -285,7 +291,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
     public function test_with_batch_size_validates_positive_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got 0');
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got 0');
 
         from_pgsql_limit_offset(new SpyClient(), 'SELECT id FROM t ORDER BY id')->withBatchSize(0);
     }

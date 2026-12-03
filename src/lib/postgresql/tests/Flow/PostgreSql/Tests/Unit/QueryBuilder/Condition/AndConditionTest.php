@@ -175,7 +175,7 @@ final class AndConditionTest extends TestCase
     public function test_from_ast_throws_on_non_bool_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected BoolExpr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected BoolExpr node, got unknown');
 
         $node = new Node();
         AndCondition::fromAst($node);
@@ -184,7 +184,7 @@ final class AndConditionTest extends TestCase
     public function test_from_ast_throws_on_wrong_bool_type(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected BoolExpr with AND_EXPR');
+        $this->expectExceptionMessageIsOrContains('Expected BoolExpr with AND_EXPR');
 
         $boolExpr = new BoolExpr();
         $boolExpr->setBoolop(BoolExprType::OR_EXPR);

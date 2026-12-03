@@ -574,7 +574,9 @@ final class CanonicalEncodingTest extends TestCase
     public function test_type_outside_the_table_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('type mixed has no canonical encoding, declare the type of the column');
+        $this->expectExceptionMessageIsOrContains(
+            'type mixed has no canonical encoding, declare the type of the column',
+        );
 
         new CanonicalEncoding()->ordered([new MistypedColumnStub(
             ColumnMother::of(int_schema('a'), [1]),

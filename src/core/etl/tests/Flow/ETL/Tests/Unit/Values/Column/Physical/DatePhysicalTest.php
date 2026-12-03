@@ -39,7 +39,7 @@ final class DatePhysicalTest extends TestCase
     public function test_refuses_a_day_outside_the_i32_range(): void
     {
         $this->expectException(CastingException::class);
-        $this->expectExceptionMessage('outside the day range of a date column');
+        $this->expectExceptionMessageIsOrContains('outside the day range of a date column');
 
         new DatePhysical()->toPhysical(new DateTimeImmutable('@' . ((2 ** 31) * 86_400)));
     }

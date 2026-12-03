@@ -111,7 +111,9 @@ final class ConfigIsolationTest extends FlowIntegrationTestCase
 
         $this->fs()->writeTo($destination)->append('pre-existing')->close();
 
-        $this->expectExceptionMessage('already exists, please change path to different or set different SaveMode');
+        $this->expectExceptionMessageIsOrContains(
+            'already exists, please change path to different or set different SaveMode',
+        );
 
         data_frame($config)
             ->read(from_array([['id' => 2]]))

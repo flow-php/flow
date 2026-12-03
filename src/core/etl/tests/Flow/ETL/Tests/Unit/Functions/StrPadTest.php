@@ -29,7 +29,7 @@ final class StrPadTest extends FlowTestCase
     public function test_str_pad_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StrPad function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StrPad function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->strPad(5, '-', STR_PAD_LEFT),

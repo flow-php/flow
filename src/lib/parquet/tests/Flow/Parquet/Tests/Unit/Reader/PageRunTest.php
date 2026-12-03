@@ -20,7 +20,7 @@ final class PageRunTest extends TestCase
     public function test_a_run_of_no_bytes_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The offset index locates a page of no bytes at offset 100');
+        $this->expectExceptionMessageIsOrContains('The offset index locates a page of no bytes at offset 100');
 
         new PageRun(100, 100);
     }

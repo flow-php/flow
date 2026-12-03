@@ -81,7 +81,7 @@ final class SeverityMapperTest extends TestCase
         $mapper = new SeverityMapper($customMapping);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('No mapping defined for Monolog level: Info');
+        $this->expectExceptionMessageIsOrContains('No mapping defined for Monolog level: Info');
 
         $mapper->map(Level::Info);
     }

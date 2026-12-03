@@ -50,7 +50,7 @@ final class InferredTypesTest extends FlowTestCase
     public function test_a_container_or_open_type_cannot_be_inferred(Type $type): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('cannot be inferred from a candidate list');
+        $this->expectExceptionMessageIsOrContains('cannot be inferred from a candidate list');
 
         new InferredTypes($type);
     }
@@ -58,7 +58,7 @@ final class InferredTypesTest extends FlowTestCase
     public function test_an_empty_list_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('At least one type is required');
+        $this->expectExceptionMessageIsOrContains('At least one type is required');
 
         new InferredTypes();
     }

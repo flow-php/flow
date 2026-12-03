@@ -40,7 +40,7 @@ final class Int64LayoutTest extends TestCase
     public function test_refuses_a_wrong_length(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Int64 values buffer of 7 bytes, expected 8 for 1 rows');
+        $this->expectExceptionMessageIsOrContains('Int64 values buffer of 7 bytes, expected 8 for 1 rows');
 
         new Int64Layout()->decode(new Buffers(["\0\0\0\0\0\0\0"]), 1, [true]);
     }

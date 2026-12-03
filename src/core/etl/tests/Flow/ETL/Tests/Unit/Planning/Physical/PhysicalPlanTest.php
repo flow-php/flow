@@ -71,7 +71,7 @@ final class PhysicalPlanTest extends FlowTestCase
     public function test_a_plan_without_a_schema_or_a_refusal_is_refused(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A plan without a schema requires a refusal');
+        $this->expectExceptionMessageIsOrContains('A plan without a schema requires a refusal');
 
         new PhysicalPlan(PipelinesMother::root(from_array([['id' => 1]]), []), null);
     }

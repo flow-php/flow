@@ -33,7 +33,7 @@ final class CombineTest extends FlowTestCase
         );
 
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('both operands must declare list types');
+        $this->expectExceptionMessageIsOrContains('both operands must declare list types');
 
         $resolved->returns();
     }
@@ -71,7 +71,7 @@ final class CombineTest extends FlowTestCase
     public function test_array_combine_when_keys_are_not_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context())->eval(combine(lit('a'), lit([1, 2, 3])), [], schema());
     }
@@ -91,7 +91,9 @@ final class CombineTest extends FlowTestCase
     public function test_array_combine_when_one_of_arrays_is_empty(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Combine function requires keys and values arrays to have the same length');
+        $this->expectExceptionMessageIsOrContains(
+            'Combine function requires keys and values arrays to have the same length',
+        );
 
         new FunctionContext(flow_context())->eval(combine(lit(['a', 'b', 'c']), lit([])), [], schema());
     }
@@ -107,7 +109,7 @@ final class CombineTest extends FlowTestCase
     public function test_array_combine_when_keys_are_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Combine function requires non-null arrays');
+        $this->expectExceptionMessageIsOrContains('Combine function requires non-null arrays');
 
         new FunctionContext(flow_context())->eval(
             combine(ref('keys'), ref('values')),
@@ -122,7 +124,7 @@ final class CombineTest extends FlowTestCase
     public function test_array_combine_when_first_key_is_a_float_and_second_an_integer(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Combine function requires keys to be strings or integers');
+        $this->expectExceptionMessageIsOrContains('Combine function requires keys to be strings or integers');
 
         new FunctionContext(flow_context())->eval(combine(lit([1.5, 2]), lit([1, 2])), [], schema());
     }
@@ -130,7 +132,7 @@ final class CombineTest extends FlowTestCase
     public function test_array_combine_when_the_only_key_is_a_float(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Combine function requires keys to be strings or integers');
+        $this->expectExceptionMessageIsOrContains('Combine function requires keys to be strings or integers');
 
         new FunctionContext(flow_context())->eval(combine(lit([1.5]), lit([1])), [], schema());
     }
@@ -138,7 +140,7 @@ final class CombineTest extends FlowTestCase
     public function test_array_combine_when_a_later_key_is_a_float(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Combine function requires keys to be strings or integers');
+        $this->expectExceptionMessageIsOrContains('Combine function requires keys to be strings or integers');
 
         new FunctionContext(flow_context())->eval(combine(lit(['a', 1.5]), lit([1, 2])), [], schema());
     }
@@ -146,7 +148,7 @@ final class CombineTest extends FlowTestCase
     public function test_array_combine_when_a_later_key_is_a_boolean(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Combine function requires keys to be strings or integers');
+        $this->expectExceptionMessageIsOrContains('Combine function requires keys to be strings or integers');
 
         new FunctionContext(flow_context())->eval(combine(lit(['a', true]), lit([1, 2])), [], schema());
     }

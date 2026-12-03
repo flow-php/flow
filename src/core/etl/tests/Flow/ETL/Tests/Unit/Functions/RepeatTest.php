@@ -28,7 +28,7 @@ final class RepeatTest extends FlowTestCase
     public function test_repeat_negative_times(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Repeat function requires non-null, positive times');
+        $this->expectExceptionMessageIsOrContains('Repeat function requires non-null, positive times');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->repeat(-1),
@@ -40,7 +40,7 @@ final class RepeatTest extends FlowTestCase
     public function test_repeat_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Repeat function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Repeat function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->repeat(3),
@@ -61,7 +61,7 @@ final class RepeatTest extends FlowTestCase
     public function test_repeat_with_null_times(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Repeat function requires non-null, positive times');
+        $this->expectExceptionMessageIsOrContains('Repeat function requires non-null, positive times');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->repeat(ref('times')),
@@ -82,7 +82,7 @@ final class RepeatTest extends FlowTestCase
     public function test_repeat_zero_times(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Repeat function requires non-null, positive times');
+        $this->expectExceptionMessageIsOrContains('Repeat function requires non-null, positive times');
 
         new FunctionContext(flow_context())->eval(ref('str')->repeat(0), ['str' => 'hello'], schema(str_schema('str')));
     }

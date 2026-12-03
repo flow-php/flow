@@ -77,7 +77,7 @@ final class StringNormalizeTest extends FlowTestCase
     public function test_normalize_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringNormalize function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StringNormalize function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->stringNormalize(),

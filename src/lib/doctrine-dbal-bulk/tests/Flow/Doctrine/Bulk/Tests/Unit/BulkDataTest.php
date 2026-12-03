@@ -76,7 +76,7 @@ final class BulkDataTest extends TestCase
 
     public function test_prevents_creating_bulk_data_for_different_rows(): void
     {
-        $this->expectExceptionMessage('Each row must be have the same keys in the same order');
+        $this->expectExceptionMessageIsOrContains('Each row must be have the same keys in the same order');
 
         new BulkData([
             [
@@ -96,14 +96,14 @@ final class BulkDataTest extends TestCase
 
     public function test_prevents_creating_bulk_data_from_invalid_rows(): void
     {
-        $this->expectExceptionMessage('Each row must be an array');
+        $this->expectExceptionMessageIsOrContains('Each row must be an array');
 
         new BulkData([1, 2, 3]);
     }
 
     public function test_prevents_creating_bulk_data_from_invalid_rows_when_first_row_is_an_array(): void
     {
-        $this->expectExceptionMessage('Each row must be an array');
+        $this->expectExceptionMessageIsOrContains('Each row must be an array');
 
         new BulkData([
             [
@@ -118,21 +118,21 @@ final class BulkDataTest extends TestCase
 
     public function test_prevents_creating_bulk_data_whose_rows_share_an_integer_key(): void
     {
-        $this->expectExceptionMessage('Each row must be an array');
+        $this->expectExceptionMessageIsOrContains('Each row must be an array');
 
         new BulkData([[0 => 'a', 'title' => 'One'], [0 => 'b', 'title' => 'Two']]);
     }
 
     public function test_an_invalid_row_is_reported_before_an_earlier_key_mismatch(): void
     {
-        $this->expectExceptionMessage('Each row must be an array');
+        $this->expectExceptionMessageIsOrContains('Each row must be an array');
 
         new BulkData([['title' => 'One'], ['date' => 'today'], [0 => 'three']]);
     }
 
     public function test_prevents_creating_empty_bulk_data(): void
     {
-        $this->expectExceptionMessage('Bulk data cannot be empty');
+        $this->expectExceptionMessageIsOrContains('Bulk data cannot be empty');
 
         new BulkData([]);
     }
@@ -307,7 +307,7 @@ final class BulkDataTest extends TestCase
         ]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name invalid_column, not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains('Column with name invalid_column, not found in table: test_table');
 
         $bulkData->toSqlCastedPlaceholders($tableDefinition);
     }
@@ -475,7 +475,7 @@ final class BulkDataTest extends TestCase
         ]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name unknown_field, not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains('Column with name unknown_field, not found in table: test_table');
 
         $bulkData->toSqlNamedCastedPlaceholders($tableDefinition);
     }
@@ -644,7 +644,7 @@ final class BulkDataTest extends TestCase
         ]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column with name missing_column, not found in table: test_table');
+        $this->expectExceptionMessageIsOrContains('Column with name missing_column, not found in table: test_table');
 
         $bulkData->toSqlPositionalCastedPlaceholders($tableDefinition);
     }

@@ -103,7 +103,9 @@ final class PivotProcessorTest extends FlowTestCase
     public function test_bind_refuses_a_pivot_value_colliding_with_a_group_by_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pivot value "date" collides with the group-by column of the same name');
+        $this->expectExceptionMessageIsOrContains(
+            'Pivot value "date" collides with the group-by column of the same name',
+        );
 
         new PivotProcessor(
             new GroupBy(

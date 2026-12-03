@@ -81,7 +81,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
         ];
 
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected type "map<string, array<mixed>>", got "structure{invalid_prop: string}".',
         );
 
@@ -97,7 +97,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
         ];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('OpenAPI specification must have type "object"');
+        $this->expectExceptionMessageIsOrContains('OpenAPI specification must have type "object"');
 
         $converter->fromOpenAPI($openApiSpec);
     }
@@ -110,7 +110,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
         ];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('OpenAPI specification must have properties array');
+        $this->expectExceptionMessageIsOrContains('OpenAPI specification must have properties array');
 
         $converter->fromOpenAPI($openApiSpec);
     }
@@ -126,7 +126,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
         ];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Property 'no_type' must have a type");
+        $this->expectExceptionMessageIsOrContains("Property 'no_type' must have a type");
 
         $converter->fromOpenAPI($openApiSpec);
     }
@@ -142,7 +142,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
         ];
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported OpenAPI type: binary');
+        $this->expectExceptionMessageIsOrContains('Unsupported OpenAPI type: binary');
 
         $converter->fromOpenAPI($openApiSpec);
     }

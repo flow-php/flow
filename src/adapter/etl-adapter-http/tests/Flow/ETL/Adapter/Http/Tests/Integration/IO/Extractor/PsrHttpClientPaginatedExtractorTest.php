@@ -395,7 +395,7 @@ final class PsrHttpClientPaginatedExtractorTest extends FlowTestCase
         $client->addResponse(PaginationMother::jsonResponse(['login' => 'flow-php']));
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('Rows do not match their schema: column "response_body" (row 0)');
+        $this->expectExceptionMessageIsOrContains('Rows do not match their schema: column "response_body" (row 0)');
 
         iterator_to_array(from_http_paginated(
             $client,

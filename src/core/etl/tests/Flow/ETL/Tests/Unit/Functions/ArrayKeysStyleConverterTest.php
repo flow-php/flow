@@ -31,7 +31,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
     public function test_for_invalid_style(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unrecognized style invalid, please use one of following:');
+        $this->expectExceptionMessageIsOrContains('Unrecognized style invalid, please use one of following:');
 
         new FunctionContext(flow_context())->eval(
             array_keys_style_convert(ref('invalid_entry'), 'invalid'),
@@ -43,7 +43,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
     public function test_for_not_array_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             array_keys_style_convert(ref('invalid_entry'), 'snake'),
@@ -55,7 +55,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
     public function test_for_null_array_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayKeysStyleConvert function requires non-null array');
+        $this->expectExceptionMessageIsOrContains('ArrayKeysStyleConvert function requires non-null array');
 
         new FunctionContext(flow_context())->eval(
             array_keys_style_convert(ref('array_entry'), 'snake'),
@@ -126,7 +126,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
     public function test_colliding_converted_field_names_are_refused_instead_of_silently_dropped(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'fields "foo_bar" and "fooBar" of "structure{foo_bar: integer, fooBar: string}" both convert to "fooBar"',
         );
 

@@ -55,7 +55,9 @@ final class ConfiguredSFTPClientTest extends FlowTestCase
     public function test_both_credentials_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('SFTP client configuration must hold exactly one of "password" or "private_key"');
+        $this->expectExceptionMessageIsOrContains(
+            'SFTP client configuration must hold exactly one of "password" or "private_key"',
+        );
 
         ConfiguredSFTPClient::fromArray(['host' => 'h', 'user' => 'u', 'password' => 'p', 'private_key' => 'k']);
     }
@@ -70,7 +72,7 @@ final class ConfiguredSFTPClientTest extends FlowTestCase
     public function test_a_passphrase_with_a_password_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('SFTP client "passphrase" belongs to a "private_key"');
+        $this->expectExceptionMessageIsOrContains('SFTP client "passphrase" belongs to a "private_key"');
 
         ConfiguredSFTPClient::fromArray(['host' => 'h', 'user' => 'u', 'password' => 'p', 'passphrase' => 'x']);
     }
@@ -78,7 +80,7 @@ final class ConfiguredSFTPClientTest extends FlowTestCase
     public function test_an_unknown_key_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('SFTP client configuration holds unknown keys: fingerprint');
+        $this->expectExceptionMessageIsOrContains('SFTP client configuration holds unknown keys: fingerprint');
 
         ConfiguredSFTPClient::fromArray(['host' => 'h', 'user' => 'u', 'password' => 'p', 'fingerprint' => 'x']);
     }
@@ -86,7 +88,7 @@ final class ConfiguredSFTPClientTest extends FlowTestCase
     public function test_an_empty_host_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('SFTP host can not be empty');
+        $this->expectExceptionMessageIsOrContains('SFTP host can not be empty');
 
         new ConfiguredSFTPClient('', 'u', new SFTPPassword('p'));
     }
@@ -94,7 +96,7 @@ final class ConfiguredSFTPClientTest extends FlowTestCase
     public function test_a_port_out_of_range_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('SFTP port must be between 1 and 65535, given: 70000');
+        $this->expectExceptionMessageIsOrContains('SFTP port must be between 1 and 65535, given: 70000');
 
         new ConfiguredSFTPClient('h', 'u', new SFTPPassword('p'), 70000);
     }

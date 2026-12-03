@@ -106,7 +106,7 @@ final class OptimizerTest extends FlowTestCase
     public function test_without_throws_on_an_unregistered_rule_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(RecordingRule::class . ' is not a registered optimizer rule');
+        $this->expectExceptionMessageIsOrContains(RecordingRule::class . ' is not a registered optimizer rule');
 
         Optimizer::default()->without(RecordingRule::class);
     }
@@ -137,7 +137,7 @@ final class OptimizerTest extends FlowTestCase
     public function test_with_throws_on_a_rule_class_already_registered(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(CombineLimits::class . ' is already a registered optimizer rule');
+        $this->expectExceptionMessageIsOrContains(CombineLimits::class . ' is already a registered optimizer rule');
 
         Optimizer::default()->with(new CombineLimits());
     }
@@ -145,7 +145,7 @@ final class OptimizerTest extends FlowTestCase
     public function test_with_throws_on_the_same_rule_class_given_twice(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(CombineLimits::class . ' is already a registered optimizer rule');
+        $this->expectExceptionMessageIsOrContains(CombineLimits::class . ' is already a registered optimizer rule');
 
         new Optimizer()->with(new CombineLimits(), new CombineLimits());
     }

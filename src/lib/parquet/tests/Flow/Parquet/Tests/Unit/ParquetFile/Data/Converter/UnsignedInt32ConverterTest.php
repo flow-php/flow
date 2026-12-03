@@ -28,7 +28,7 @@ final class UnsignedInt32ConverterTest extends TestCase
     public function test_a_value_that_is_not_an_int_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected int, got string');
+        $this->expectExceptionMessageIsOrContains('Expected int, got string');
 
         new UnsignedInt32Converter()->fromParquetType('1');
     }

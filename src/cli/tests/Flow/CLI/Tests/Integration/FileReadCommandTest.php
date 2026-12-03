@@ -337,7 +337,7 @@ final class FileReadCommandTest extends TestCase
         // selecting a column the schema does not declare is an error, not an empty column - there is
         // no type to give it and no reader could see a value that row storage does not carry
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "nonexistent_column" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "nonexistent_column" not found');
 
         $tester->execute([
             'input-file' => __DIR__ . '/Fixtures/orders.csv',

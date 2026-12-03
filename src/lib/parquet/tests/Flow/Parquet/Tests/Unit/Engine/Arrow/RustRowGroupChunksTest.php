@@ -36,7 +36,7 @@ final class RustRowGroupChunksTest extends TestCase
         static::assertSame(ColumnOrder::TypeDefined, $chunks->columnOrder($id));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column chunk at offset 7 has no metadata (an encrypted column is not supported)',
         );
 
@@ -63,7 +63,7 @@ final class RustRowGroupChunksTest extends TestCase
         }
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "name" was not read from the footer');
+        $this->expectExceptionMessageIsOrContains('Column "name" was not read from the footer');
 
         $chunks->chunk(0, FlatColumn::int64('name'));
     }
@@ -73,7 +73,7 @@ final class RustRowGroupChunksTest extends TestCase
         $chunks = RustRowGroupChunks::fromThrift([1], ['id' => ['']], ['id' => null]);
 
         $this->expectException(OutOfBoundsException::class);
-        $this->expectExceptionMessage('Row group 1 does not exist');
+        $this->expectExceptionMessageIsOrContains('Row group 1 does not exist');
 
         $chunks->chunk(1, FlatColumn::int64('id'));
     }

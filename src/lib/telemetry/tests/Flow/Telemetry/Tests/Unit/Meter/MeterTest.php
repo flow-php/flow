@@ -221,7 +221,7 @@ final class MeterTest extends TestCase
         $counter = $meter->createCounter('counter');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Counter amount must be >= 0');
+        $this->expectExceptionMessageIsOrContains('Counter amount must be >= 0');
 
         $counter->add($amount);
     }

@@ -267,7 +267,7 @@ final class ListDefinitionTest extends FlowTestCase
         $def = list_schema('items', type_list(type_integer()));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, items and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, items and other');
 
         $def->merge(list_schema('other', type_list(type_integer())));
     }
@@ -351,7 +351,7 @@ final class ListDefinitionTest extends FlowTestCase
     public function test_a_union_element_is_refused_naming_the_column(): void
     {
         $this->expectException(UnsupportedUnionTypeException::class);
-        $this->expectExceptionMessage('Column "tags" cannot hold elements of type "integer|string"');
+        $this->expectExceptionMessageIsOrContains('Column "tags" cannot hold elements of type "integer|string"');
 
         list_schema('tags', type_list(type_union(type_integer(), type_string())));
     }

@@ -85,7 +85,7 @@ final class DOMElementNamespaceValueTest extends TestCase
     public function test_xml_getting_namespace_of_null_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DOMElementNamespaceValue requires non-null DOMNode');
+        $this->expectExceptionMessageIsOrContains('DOMElementNamespaceValue requires non-null DOMNode');
 
         new FunctionContext(flow_context())->eval(
             ref('node')->domElementNamespace(),

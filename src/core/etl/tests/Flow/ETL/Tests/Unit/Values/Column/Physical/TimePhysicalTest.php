@@ -90,7 +90,9 @@ final class TimePhysicalTest extends TestCase
     public function test_refuses_months(): void
     {
         $this->expectException(CastingException::class);
-        $this->expectExceptionMessage("Relative DateInterval (with months/years) can't be stored in a time column");
+        $this->expectExceptionMessageIsOrContains(
+            "Relative DateInterval (with months/years) can't be stored in a time column",
+        );
 
         new TimePhysical()->toPhysical(new DateInterval('P1Y'));
     }
@@ -98,7 +100,7 @@ final class TimePhysicalTest extends TestCase
     public function test_refuses_a_duration_outside_the_microsecond_range(): void
     {
         $this->expectException(CastingException::class);
-        $this->expectExceptionMessage('outside the microsecond range of a time column');
+        $this->expectExceptionMessageIsOrContains('outside the microsecond range of a time column');
 
         $interval = new DateInterval('PT0S');
         $interval->s = 9_223_372_036_855;

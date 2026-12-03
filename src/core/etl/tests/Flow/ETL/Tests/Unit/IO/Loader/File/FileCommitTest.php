@@ -183,7 +183,7 @@ final class FileCommitTest extends FlowTestCase
     public function test_a_destination_with_a_query_is_refused_before_it_has_a_location(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage("Destination path can't be pattern");
+        $this->expectExceptionMessageIsOrContains("Destination path can't be pattern");
 
         new FileCommit($this->memory, path('sftp://user:secret@host/out/rows.csv?token=t'), overwrite(), 'r1');
     }
@@ -267,7 +267,7 @@ final class FileCommitTest extends FlowTestCase
     public function test_a_destination_without_an_extension_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Stream path must have an extension');
+        $this->expectExceptionMessageIsOrContains('Stream path must have an extension');
 
         new FileCommit(memory_filesystem(), path('memory://out'), exception_if_exists(), 'r1');
     }
@@ -275,7 +275,7 @@ final class FileCommitTest extends FlowTestCase
     public function test_a_pattern_destination_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage("Destination path can't be pattern");
+        $this->expectExceptionMessageIsOrContains("Destination path can't be pattern");
 
         new FileCommit(memory_filesystem(), path('memory://out/*.csv'), exception_if_exists(), 'r1');
     }
@@ -283,7 +283,7 @@ final class FileCommitTest extends FlowTestCase
     public function test_a_placeholder_destination_without_partitions_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('contains partition placeholders but rows are not partitioned');
+        $this->expectExceptionMessageIsOrContains('contains partition placeholders but rows are not partitioned');
 
         new FileCommit(memory_filesystem(), path('memory://out/{name}.csv'), exception_if_exists(), 'r1')->open();
     }
@@ -353,7 +353,7 @@ final class FileCommitTest extends FlowTestCase
         $filesystem->writeTo(path('memory://out/orders.csv'))->append('old')->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Destination path "memory://out/orders.csv" already exists');
+        $this->expectExceptionMessageIsOrContains('Destination path "memory://out/orders.csv" already exists');
 
         new FileCommit($filesystem, path('memory://out/orders.csv'), exception_if_exists(), 'r1')->admit(false);
     }
@@ -374,7 +374,7 @@ final class FileCommitTest extends FlowTestCase
         static::assertFalse(new FileCommit($filesystem, path('memory://out/orders.csv'), ignore(), 'r1')->admit(true));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Destination path "memory://out/**/orders.csv" already exists');
+        $this->expectExceptionMessageIsOrContains('Destination path "memory://out/**/orders.csv" already exists');
 
         new FileCommit($filesystem, path('memory://out/orders.csv'), exception_if_exists(), 'r1')->admit(true);
     }
@@ -426,7 +426,7 @@ final class FileCommitTest extends FlowTestCase
         $filesystem->writeTo(path('memory://out/part-00003.csv'))->append('x')->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Destination path "memory://out/part-*.csv" already exists, please change path to different or set different SaveMode',
         );
 
@@ -452,7 +452,7 @@ final class FileCommitTest extends FlowTestCase
         $filesystem->writeTo(path('memory://out'))->append('a file')->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('is a file');
+        $this->expectExceptionMessageIsOrContains('is a file');
 
         new FileCommit($filesystem, path('memory://out/orders-{part}.csv'), append(), 'r1')->admit(false);
     }

@@ -31,7 +31,7 @@ final class BloomFilterOptionsTest extends TestCase
     public function test_a_false_positive_probability_outside_zero_and_one_is_refused(float $fpp): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A bloom filter false positive probability must be between 0 and 1');
+        $this->expectExceptionMessageIsOrContains('A bloom filter false positive probability must be between 0 and 1');
 
         new BloomFilterOptions($fpp);
     }
@@ -39,7 +39,7 @@ final class BloomFilterOptionsTest extends TestCase
     public function test_an_ndv_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A bloom filter ndv must be at least 1, got 0');
+        $this->expectExceptionMessageIsOrContains('A bloom filter ndv must be at least 1, got 0');
 
         new BloomFilterOptions(ndv: 0);
     }
@@ -58,7 +58,7 @@ final class BloomFilterOptionsTest extends TestCase
     public function test_a_columns_option_value_that_is_not_bloom_filter_options_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Option COLUMNS_BLOOM_FILTERS takes BloomFilterOptions, got string for column "id"',
         );
 

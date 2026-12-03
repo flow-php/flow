@@ -861,7 +861,7 @@ final class MergeBuilderTest extends TestCase
     public function test_merge_returning_aliases_without_alias_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('returningAliases() needs an old or a new alias');
+        $this->expectExceptionMessageIsOrContains('returningAliases() needs an old or a new alias');
 
         merge('children', 'c')
             ->using('parents', 'p')
@@ -872,7 +872,7 @@ final class MergeBuilderTest extends TestCase
     public function test_merge_returning_aliases_without_returning_list_throws(): void
     {
         $this->expectException(InvalidBuilderStateException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'RETURNING WITH (OLD AS o) needs a RETURNING list. Call returning() or returningAll() after returningAliases().',
         );
 
@@ -888,7 +888,7 @@ final class MergeBuilderTest extends TestCase
     public function test_merge_returning_without_expressions_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'returning() needs at least one expression. Call returningAll() for RETURNING *.',
         );
 

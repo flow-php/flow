@@ -46,7 +46,7 @@ final class CapitalizeTest extends FlowTestCase
     public function test_capitalize_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Capitalize function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Capitalize function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('string')->capitalize(),

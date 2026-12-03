@@ -50,7 +50,7 @@ final class HTMLQuerySelectorTest extends TestCase
     public function test_invalid_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected one of');
+        $this->expectExceptionMessageIsOrContains('Expected one of');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->htmlQuerySelector('body div span'),

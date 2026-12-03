@@ -57,7 +57,7 @@ final class KeyValuesTest extends FlowTestCase
     public function test_missing_alias_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column "id" not found in result row for keyset pagination');
+        $this->expectExceptionMessageIsOrContains('Column "id" not found in result row for keyset pagination');
 
         KeyValues::of(pagination_key_set(pagination_key_asc('id')), ['key_id'], ['id' => 1]);
     }
@@ -65,7 +65,7 @@ final class KeyValuesTest extends FlowTestCase
     public function test_null_value_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'NULL value found in column "id" for keyset pagination; key columns must be non-null',
         );
 
@@ -75,7 +75,9 @@ final class KeyValuesTest extends FlowTestCase
     public function test_unsupported_value_type_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unsupported value type "array" in column "id" for keyset pagination');
+        $this->expectExceptionMessageIsOrContains(
+            'Unsupported value type "array" in column "id" for keyset pagination',
+        );
 
         KeyValues::of(pagination_key_set(pagination_key_asc('id')), ['key_id'], ['key_id' => [1]]);
     }

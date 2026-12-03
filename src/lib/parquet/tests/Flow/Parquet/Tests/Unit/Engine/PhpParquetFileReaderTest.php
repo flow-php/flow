@@ -221,7 +221,7 @@ final class PhpParquetFileReaderTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A read plan over 5 rows cannot read a file of 6 rows');
+        $this->expectExceptionMessageIsOrContains('A read plan over 5 rows cannot read a file of 6 rows');
 
         iterator_to_array($reader->readColumns(['id'], 10, ReadPlanMother::window(5)));
     }
@@ -254,7 +254,7 @@ final class PhpParquetFileReaderTest extends TestCase
     public function test_a_file_without_the_parquet_magic_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Given file is not valid Parquet file');
+        $this->expectExceptionMessageIsOrContains('Given file is not valid Parquet file');
 
         new PhpParquetFileReader(
             new MemorySourceStream('not a parquet file'),

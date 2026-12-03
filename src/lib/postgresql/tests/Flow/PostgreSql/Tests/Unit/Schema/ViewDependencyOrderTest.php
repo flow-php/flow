@@ -20,7 +20,7 @@ final class ViewDependencyOrderTest extends TestCase
         $viewB = new View('view_b', 'SELECT * FROM view_a');
 
         $this->expectException(SchemaException::class);
-        $this->expectExceptionMessage('Circular view dependency');
+        $this->expectExceptionMessageIsOrContains('Circular view dependency');
 
         new ViewDependencyOrder(new Parser())->order([$viewA, $viewB]);
     }

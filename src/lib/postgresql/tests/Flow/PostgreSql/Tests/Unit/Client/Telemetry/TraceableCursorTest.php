@@ -83,7 +83,7 @@ final class TraceableCursorTest extends TestCase
         $cursor = new TraceableCursor($mockCursor, $config, $this->connectionParams(), 'SELECT * FROM users');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Free failed');
+        $this->expectExceptionMessageIsOrContains('Free failed');
 
         try {
             $cursor->free();

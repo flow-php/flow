@@ -128,7 +128,9 @@ final class CoalesceTest extends FlowTestCase
     public function test_branches_without_a_common_type_refuse_to_declare(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Cannot combine types "integer", "list<string>" - an explicit cast is required.');
+        $this->expectExceptionMessageIsOrContains(
+            'Cannot combine types "integer", "list<string>" - an explicit cast is required.',
+        );
 
         new ReferenceResolver()
             ->resolve(

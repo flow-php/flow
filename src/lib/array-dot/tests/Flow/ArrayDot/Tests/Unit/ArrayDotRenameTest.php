@@ -190,7 +190,7 @@ final class ArrayDotRenameTest extends TestCase
     public function test_rename_refuses_a_path_not_ending_with_a_key(string $path): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('does not end with a key');
+        $this->expectExceptionMessageIsOrContains('does not end with a key');
 
         array_dot_rename(['x' => ['a' => 1, 'b' => 2]], $path, 'c');
     }
@@ -203,7 +203,7 @@ final class ArrayDotRenameTest extends TestCase
     public function test_rename_of_a_missing_path_fails(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Path "b" does not exists in array');
+        $this->expectExceptionMessageIsOrContains('Path "b" does not exists in array');
 
         array_dot_rename(['a' => 1], 'b', 'c');
     }

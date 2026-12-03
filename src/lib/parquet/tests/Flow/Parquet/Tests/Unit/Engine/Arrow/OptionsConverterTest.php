@@ -149,7 +149,7 @@ final class OptionsConverterTest extends TestCase
         $options->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => 0.01]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Option COLUMNS_BLOOM_FILTERS takes BloomFilterOptions, got float for column "id"',
         );
 

@@ -20,7 +20,7 @@ final class MaterializedViewDependencyOrderTest extends TestCase
         $viewB = new MaterializedView('mv_b', 'SELECT * FROM mv_a');
 
         $this->expectException(SchemaException::class);
-        $this->expectExceptionMessage('Circular dependency detected between materialized views');
+        $this->expectExceptionMessageIsOrContains('Circular dependency detected between materialized views');
 
         new MaterializedViewDependencyOrder(new Parser())->order([$viewA, $viewB]);
     }

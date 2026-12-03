@@ -192,7 +192,7 @@ final class PartitionedOutputHasherTest extends TestCase
     public function test_a_float_partition_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'analyze()->withDatasetHash() cannot group by the float column "price": 0.0 and -0.0 are one value but two '
             . 'partition names. Cast it to a decimal string or an integer first.',
         );
@@ -205,7 +205,7 @@ final class PartitionedOutputHasherTest extends TestCase
     public function test_a_json_partition_column_is_refused(): void
     {
         $this->expectException(PartitionException::class);
-        $this->expectExceptionMessage('Column "payload" of type json can\'t be used as a partition');
+        $this->expectExceptionMessageIsOrContains('Column "payload" of type json can\'t be used as a partition');
 
         new PartitionedOutputHasher(refs('payload'), HashAlgorithm::xxh128)->add(array_to_rows([[
             'payload' => '{"a":1}',
@@ -215,7 +215,7 @@ final class PartitionedOutputHasherTest extends TestCase
     public function test_a_first_batch_without_a_named_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'analyze()->withDatasetHash() groups by "country", but a batch has no column "country". Name only columns '
             . 'that every row of the output has.',
         );
@@ -250,7 +250,7 @@ final class PartitionedOutputHasherTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'analyze()->withDatasetHash() groups by "country", but a batch has no column "country".',
         );
 
@@ -337,7 +337,7 @@ final class PartitionedOutputHasherTest extends TestCase
     public function test_an_aliased_partition_reference_fails_as_the_partitioned_loader_fails(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "day" not found.');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "day" not found.');
 
         new PartitionedOutputHasher(refs(ref('date')->as('day')), HashAlgorithm::xxh128)->add(
             array_to_rows([['date' => '2026-11-20', 'id' => 1]], schema(str_schema('date'), int_schema('id'))),

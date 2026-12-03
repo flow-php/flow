@@ -20,7 +20,7 @@ final class ScheduledHeartbeatTest extends FlowTestCase
     public function test_refuses_a_zero_interval(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Heartbeat interval must be at least 0.1 seconds, got 0');
+        $this->expectExceptionMessageIsOrContains('Heartbeat interval must be at least 0.1 seconds, got 0');
 
         new ScheduledHeartbeat(new RecordingHeartbeat(), 0);
     }
@@ -137,7 +137,7 @@ final class ScheduledHeartbeatTest extends FlowTestCase
     public function test_an_interval_below_a_tenth_of_a_second_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Heartbeat interval must be at least 0.1 seconds, got 0.05');
+        $this->expectExceptionMessageIsOrContains('Heartbeat interval must be at least 0.1 seconds, got 0.05');
 
         new ScheduledHeartbeat(new RecordingHeartbeat(), 0.05);
     }

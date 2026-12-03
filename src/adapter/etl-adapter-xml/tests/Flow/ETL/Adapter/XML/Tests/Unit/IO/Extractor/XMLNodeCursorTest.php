@@ -60,7 +60,7 @@ final class XMLNodeCursorTest extends FlowTestCase
     public function test_a_malformed_document_is_refused_at_its_end(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('XML Error: Extra content at the end of the document at line 1');
+        $this->expectExceptionMessageIsOrContains('XML Error: Extra content at the end of the document at line 1');
 
         iterator_to_array(new XMLNodeCursor('root/item')->of(
             new StringSourceStream(path('memory://a.xml'), '<root><item/></root>junk'),

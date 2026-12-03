@@ -93,7 +93,7 @@ final class FlowTelemetryProfilerTest extends KernelTestCase
     public function test_forcing_enabled_without_web_profiler_bundle_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Profiler integration requires symfony/web-profiler-bundle');
+        $this->expectExceptionMessageIsOrContains('Profiler integration requires symfony/web-profiler-bundle');
 
         $this->bootWithoutWebProfiler(['enabled' => true]);
     }

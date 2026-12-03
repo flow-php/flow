@@ -98,7 +98,7 @@ final class HighResolutionTimeTest extends FlowTestCase
     public function test_to_string_refuses_a_precision_outside_zero_to_nine(int $precision, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new HighResolutionTime(1, 5)->toString($precision);
     }

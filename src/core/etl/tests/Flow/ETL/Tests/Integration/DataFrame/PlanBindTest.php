@@ -202,7 +202,7 @@ final class PlanBindTest extends FlowTestCase
         $extractor = new CountingExtractor(schema(int_schema('a'), datetime_schema('b')));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('due to data type mismatch - an explicit cast is required');
+        $this->expectExceptionMessageIsOrContains('due to data type mismatch - an explicit cast is required');
 
         try {
             df()
@@ -219,7 +219,7 @@ final class PlanBindTest extends FlowTestCase
         $extractor = new CountingExtractor(schema(int_schema('a'), int_schema('b')));
 
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "nope" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "nope" not found');
 
         try {
             df()->read($extractor)->select('nope')->fetch();
@@ -266,7 +266,7 @@ final class PlanBindTest extends FlowTestCase
     public function test_a_discovering_pivot_over_a_non_repeatable_source_is_refused(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('cannot read its dataset twice');
+        $this->expectExceptionMessageIsOrContains('cannot read its dataset twice');
 
         df()
             ->read(new RepeatableExtractor(false))
@@ -277,7 +277,7 @@ final class PlanBindTest extends FlowTestCase
     public function test_a_discovering_pivot_over_a_join_with_a_non_repeatable_side_is_refused(): void
     {
         $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessage('cannot read its dataset twice');
+        $this->expectExceptionMessageIsOrContains('cannot read its dataset twice');
 
         df()
             ->read(from_array([['k' => 'a', 'v' => 1], ['k' => 'b', 'v' => 2]]))

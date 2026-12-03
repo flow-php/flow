@@ -150,7 +150,7 @@ final class MultisetHashTest extends FlowTestCase
     public function test_with_children_refuses_another_number_of_children(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'multiset_hash() has 1 reference children; withChildren() must receive them back.',
         );
 
@@ -160,7 +160,9 @@ final class MultisetHashTest extends FlowTestCase
     public function test_a_named_column_the_batch_lacks_is_refused_with_a_suggestion(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Schema definition for column "emal" not found. Did you mean one of: [email]?');
+        $this->expectExceptionMessageIsOrContains(
+            'Schema definition for column "emal" not found. Did you mean one of: [email]?',
+        );
 
         multiset_hash(ref('emal'))
             ->aggregate(array_to_rows([['email' => 'x']], schema(str_schema('email'))), [0], new PhpBackend());

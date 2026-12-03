@@ -23,7 +23,7 @@ final class SkippedRowsTest extends FlowTestCase
     public function test_a_negative_count_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Skipped rows cannot be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Skipped rows cannot be negative, given: -1');
 
         new SkippedRows(-1);
     }

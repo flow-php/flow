@@ -249,7 +249,7 @@ final class DatasetHashTest extends TestCase
     public function test_from_array_needs_the_algorithm(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A dataset hash needs "algorithm" of type string');
+        $this->expectExceptionMessageIsOrContains('A dataset hash needs "algorithm" of type string');
 
         DatasetHash::fromArray(['total' => ['rows' => 0, 'value' => ''], 'partitions' => []]);
     }
@@ -257,7 +257,7 @@ final class DatasetHashTest extends TestCase
     public function test_from_array_refuses_an_unknown_algorithm(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown hash algorithm "crc32", use one of: md5, sha256, xxh128');
+        $this->expectExceptionMessageIsOrContains('Unknown hash algorithm "crc32", use one of: md5, sha256, xxh128');
 
         DatasetHash::fromArray([
             'algorithm' => 'crc32',
@@ -269,7 +269,7 @@ final class DatasetHashTest extends TestCase
     public function test_plus_refuses_a_hash_of_another_algorithm(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A sha256 dataset hash cannot be added to a xxh128 dataset hash, hash both datasets with the same algorithm',
         );
 
@@ -281,7 +281,7 @@ final class DatasetHashTest extends TestCase
     public function test_from_array_names_a_missing_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A dataset hash needs "total" of type array<mixed>');
+        $this->expectExceptionMessageIsOrContains('A dataset hash needs "total" of type array<mixed>');
 
         DatasetHash::fromArray(['algorithm' => 'xxh128', 'partitions' => []]);
     }
@@ -289,7 +289,7 @@ final class DatasetHashTest extends TestCase
     public function test_from_array_names_a_key_of_another_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A dataset hash needs "partitions" of type list<array<mixed>>');
+        $this->expectExceptionMessageIsOrContains('A dataset hash needs "partitions" of type list<array<mixed>>');
 
         DatasetHash::fromArray([
             'algorithm' => 'xxh128',
@@ -301,7 +301,7 @@ final class DatasetHashTest extends TestCase
     public function test_from_array_names_a_missing_key_of_the_total(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A hash needs "value" of type string');
+        $this->expectExceptionMessageIsOrContains('A hash needs "value" of type string');
 
         DatasetHash::fromArray(['algorithm' => 'xxh128', 'total' => ['rows' => 3], 'partitions' => []]);
     }

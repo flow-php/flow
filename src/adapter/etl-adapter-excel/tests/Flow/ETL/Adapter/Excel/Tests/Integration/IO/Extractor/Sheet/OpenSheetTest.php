@@ -44,7 +44,7 @@ final class OpenSheetTest extends FlowTestCase
         )->close();
 
         $this->expectException(ReaderNotOpenedException::class);
-        $this->expectExceptionMessage('Reader should be opened first.');
+        $this->expectExceptionMessageIsOrContains('Reader should be opened first.');
 
         $reader->getSheetIterator();
     }

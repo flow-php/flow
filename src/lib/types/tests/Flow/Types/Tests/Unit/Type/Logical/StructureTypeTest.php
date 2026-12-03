@@ -617,7 +617,7 @@ final class StructureTypeTest extends TestCase
     public function test_structure_element_value_must_match_its_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Structure element name "nick" does not match its key "nickname"');
+        $this->expectExceptionMessageIsOrContains('Structure element name "nick" does not match its key "nickname"');
 
         type_structure(['nickname' => structure_element('nick', type_string(), optional: true)]);
     }
@@ -633,7 +633,7 @@ final class StructureTypeTest extends TestCase
     public function test_constructor_rejects_duplicate_element_names(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Structure element names must be unique: id');
+        $this->expectExceptionMessageIsOrContains('Structure element names must be unique: id');
 
         new StructureType([
             new StructureElement('id', type_integer()),
@@ -664,7 +664,7 @@ final class StructureTypeTest extends TestCase
     public function test_constructor_requires_at_least_one_element(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Structure must receive at least one element (required or optional)');
+        $this->expectExceptionMessageIsOrContains('Structure must receive at least one element (required or optional)');
 
         type_structure([]);
     }
@@ -763,7 +763,7 @@ final class StructureTypeTest extends TestCase
     public function test_from_array_refuses_allow_extra_true(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Structure "allow_extra": true is no longer supported');
+        $this->expectExceptionMessageIsOrContains('Structure "allow_extra": true is no longer supported');
 
         StructureType::fromArray([
             'type' => 'structure_v2',

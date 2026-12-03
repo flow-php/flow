@@ -304,7 +304,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
     public function test_a_not_finite_float_is_refused(int $flags): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Failed to encode JSON: Inf and NaN cannot be JSON encoded');
+        $this->expectExceptionMessageIsOrContains('Failed to encode JSON: Inf and NaN cannot be JSON encoded');
 
         new PhpJsonEncoder($flags)->encode(array_to_rows([['f' => NAN]], schema(float_schema('f'))), ',');
     }
@@ -312,7 +312,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
     public function test_malformed_utf8_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Failed to encode JSON: Malformed UTF-8 characters, possibly incorrectly encoded',
         );
 

@@ -56,7 +56,7 @@ final class BatchByTest extends FlowTestCase
     public function test_a_minimum_size_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Minimum batch size must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('Minimum batch size must be greater than 0, given: 0');
 
         // @mago-ignore analysis:invalid-argument
         batch_by('order_id', 0);

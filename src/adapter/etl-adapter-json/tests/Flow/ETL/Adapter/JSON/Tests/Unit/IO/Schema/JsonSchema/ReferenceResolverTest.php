@@ -50,7 +50,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_resolve_anchor_reference_is_not_supported(): void
     {
         $this->expectException(UnsupportedKeywordException::class);
-        $this->expectExceptionMessage('JSON Schema keyword "$anchor"');
+        $this->expectExceptionMessageIsOrContains('JSON Schema keyword "$anchor"');
 
         new ReferenceResolver()->resolve('#address', '', ['$defs' => []]);
     }
@@ -112,7 +112,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_resolve_pointer_to_missing_segment_throws_exception(): void
     {
         $this->expectException(UnresolvableReferenceException::class);
-        $this->expectExceptionMessage('pointer segment "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('pointer segment "missing" does not exist');
 
         new ReferenceResolver()->resolve('#/$defs/missing', '', ['$defs' => []]);
     }
@@ -120,7 +120,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_resolve_pointer_to_scalar_throws_exception(): void
     {
         $this->expectException(UnresolvableReferenceException::class);
-        $this->expectExceptionMessage('reference target is not a schema object');
+        $this->expectExceptionMessageIsOrContains('reference target is not a schema object');
 
         new ReferenceResolver()->resolve('#/$defs/name', '', ['$defs' => ['name' => 'scalar']]);
     }
@@ -162,7 +162,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_resolve_relative_reference_without_base_uri_throws_exception(): void
     {
         $this->expectException(UnresolvableReferenceException::class);
-        $this->expectExceptionMessage('relative reference cannot be resolved without a base URI');
+        $this->expectExceptionMessageIsOrContains('relative reference cannot be resolved without a base URI');
 
         new ReferenceResolver()->resolve('address.json#/properties/street', '', []);
     }
@@ -220,7 +220,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $client->addResponse(new Response(200, [], '{invalid'));
 
         $this->expectException(UnresolvableReferenceException::class);
-        $this->expectExceptionMessage('is not a valid JSON object');
+        $this->expectExceptionMessageIsOrContains('is not a valid JSON object');
 
         new ReferenceResolver($client, new Psr17Factory())->resolve(
             'https://example.com/common.json#/$defs/status',
@@ -235,7 +235,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $client->addResponse(new Response(404, [], ''));
 
         $this->expectException(UnresolvableReferenceException::class);
-        $this->expectExceptionMessage('returned status code 404');
+        $this->expectExceptionMessageIsOrContains('returned status code 404');
 
         new ReferenceResolver($client, new Psr17Factory())->resolve(
             'https://example.com/common.json#/$defs/status',
@@ -247,7 +247,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_resolve_remote_reference_without_client_throws_exception(): void
     {
         $this->expectException(UnresolvableReferenceException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'resolving remote references requires a PSR-18 http client and a PSR-17 request factory',
         );
 

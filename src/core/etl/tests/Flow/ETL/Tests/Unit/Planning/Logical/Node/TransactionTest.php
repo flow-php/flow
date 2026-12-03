@@ -47,7 +47,7 @@ final class TransactionTest extends FlowTestCase
     public function test_a_transaction_without_a_write_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('At least one write must be provided');
+        $this->expectExceptionMessageIsOrContains('At least one write must be provided');
 
         new Transaction(new RecordingTransaction());
     }
@@ -81,7 +81,7 @@ final class TransactionTest extends FlowTestCase
         );
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A write root rewrite must return a Write or a Transaction, ' . Read::class . ' given',
         );
 

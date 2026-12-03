@@ -25,7 +25,7 @@ final class ToDateTest extends FlowTestCase
     public function test_null_value_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ToDate function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('ToDate function requires non-null values');
 
         new FunctionContext(flow_context())->eval(
             to_date(ref('value')),
@@ -37,7 +37,7 @@ final class ToDateTest extends FlowTestCase
     public function test_null_format_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ToDate function requires non-null values');
+        $this->expectExceptionMessageIsOrContains('ToDate function requires non-null values');
 
         new FunctionContext(flow_context())->eval(
             to_date(ref('value'), ref('format')),

@@ -6,10 +6,11 @@
     php-lz4,
     php-brotli,
     php-zstd,
+    php-turbocov,
     php-pg-query-ext,
     php-arrow-ext,
     php-flow-php-ext,
-    with-pcov ? true,
+    with-turbocov ? true,
     with-xdebug ? false,
     with-blackfire ? false,
     with-php-benchmark ? false,
@@ -63,7 +64,7 @@ let
         ]
         ++ (if all ? opcache then [opcache] else [])
         ++ (if with-xdebug then [xdebug] else [])
-        ++ (if with-pcov then [pcov] else [])
+        ++ (if with-turbocov then [(php-turbocov.override { inherit php; })] else [])
         ++ (if with-blackfire then [blackfire] else [])
         ++ (if with-pg-query-ext then [(php-pg-query-ext.override { inherit php; })] else [])
         ++ (if with-arrow-ext then [(php-arrow-ext.override { inherit php; })] else [])
@@ -103,15 +104,6 @@ flowPHP.buildEnv {
             if builtins.pathExists ./../../php/lib/blackfire.ini
                 then builtins.readFile ./../../php/lib/blackfire.ini
                 else builtins.readFile ./../../php/lib/blackfire.ini.dist
-        else ""
-      )
-    + "\n"
-    + (
-        if with-pcov
-        then
-            if builtins.pathExists ./../../php/lib/pcov.ini
-                then builtins.readFile ./../../php/lib/pcov.ini
-                else builtins.readFile ./../../php/lib/pcov.ini.dist
         else ""
       )
     + "\n"

@@ -139,7 +139,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(1, $schema->get('m.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -348,7 +348,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(2, $schema->get('m.key_value.value.list.element')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -610,7 +610,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(2, $schema->get('m.key_value.value.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -839,7 +839,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(1, $schema->get('m.key_value.value.string')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -956,7 +956,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(2, $schema->get('m.key_value.value.l.list.element')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -1053,7 +1053,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(1, $schema->get('m.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -1147,7 +1147,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(1, $schema->get('m.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -1246,7 +1246,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(2, $schema->get('m.key_value.value.list.element')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -1375,7 +1375,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(2, $schema->get('m.key_value.value.key_value.value')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {
@@ -1526,7 +1526,7 @@ final class DremelMapsTest extends TestCase
         static::assertEquals(1, $schema->get('m.key_value.value.string')->repetitions()->maxRepetitionLevel());
 
         if ($exceptionMessage) {
-            $this->expectExceptionMessage($exceptionMessage);
+            $this->expectExceptionMessageIsOrContains($exceptionMessage);
 
             $shredder->shred($schema, $rows, 0);
         } else {

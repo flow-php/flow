@@ -54,7 +54,7 @@ final class RowExpressionTest extends TestCase
     public function test_constructor_throws_on_empty_args(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('RowExpression requires at least 1 expression');
+        $this->expectExceptionMessageIsOrContains('RowExpression requires at least 1 expression');
 
         new RowExpression([]);
     }
@@ -75,7 +75,7 @@ final class RowExpressionTest extends TestCase
     public function test_from_ast_throws_on_empty_args(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('must have at least 1 argument');
+        $this->expectExceptionMessageIsOrContains('must have at least 1 argument');
 
         $rowExpr = new RowExpr();
         $rowExpr->setArgs([]);
@@ -89,7 +89,7 @@ final class RowExpressionTest extends TestCase
     public function test_from_ast_throws_on_non_row_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected RowExpr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected RowExpr node, got unknown');
 
         $node = new Node();
         RowExpression::fromAst($node);

@@ -25,7 +25,7 @@ final class MemoryFilesystemTest extends NativeLocalFilesystemTestCase
     public function test_append_to_rejects_mismatched_scheme(): void
     {
         $this->expectException(InvalidSchemeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Scheme "file://" is not supported by this protocol. Expected scheme is "memory://"',
         );
 
@@ -389,7 +389,7 @@ final class MemoryFilesystemTest extends NativeLocalFilesystemTestCase
     {
         $fs = memory_filesystem();
 
-        $this->expectExceptionMessage('Memory does not have a system tmp directory');
+        $this->expectExceptionMessageIsOrContains('Memory does not have a system tmp directory');
 
         $fs->getSystemTmpDir();
     }
@@ -409,7 +409,7 @@ final class MemoryFilesystemTest extends NativeLocalFilesystemTestCase
     public function test_a_memory_filesystem_cannot_be_rebuilt_from_a_configuration(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'MemoryFilesystem holds in-process state and cannot be rebuilt from a configuration',
         );
 

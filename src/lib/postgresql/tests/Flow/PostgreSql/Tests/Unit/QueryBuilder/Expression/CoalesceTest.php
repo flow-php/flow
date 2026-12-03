@@ -68,7 +68,7 @@ final class CoalesceTest extends TestCase
     public function test_constructor_throws_on_less_than_two_expressions(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('COALESCE requires at least 2 expressions');
+        $this->expectExceptionMessageIsOrContains('COALESCE requires at least 2 expressions');
 
         new Coalesce([new MockExpression()]);
     }
@@ -92,7 +92,7 @@ final class CoalesceTest extends TestCase
     public function test_from_ast_throws_on_insufficient_args(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('must have at least 2 arguments');
+        $this->expectExceptionMessageIsOrContains('must have at least 2 arguments');
 
         $coalesceExpr = new CoalesceExpr();
         $coalesceExpr->setArgs([new Node()]);
@@ -106,7 +106,7 @@ final class CoalesceTest extends TestCase
     public function test_from_ast_throws_on_non_coalesce_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected CoalesceExpr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected CoalesceExpr node, got unknown');
 
         $node = new Node();
         Coalesce::fromAst($node);

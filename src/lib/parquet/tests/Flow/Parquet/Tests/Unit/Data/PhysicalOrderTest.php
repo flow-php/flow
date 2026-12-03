@@ -163,7 +163,7 @@ final class PhysicalOrderTest extends TestCase
     public function test_unordered_columns_have_no_order(FlatColumn $column): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('INT96 and INTERVAL have no physical order');
+        $this->expectExceptionMessageIsOrContains('INT96 and INTERVAL have no physical order');
 
         PhysicalOrder::forColumn($column)->compare("\x00", "\x01");
     }
@@ -198,7 +198,7 @@ final class PhysicalOrderTest extends TestCase
     public function test_a_non_floating_point_order_has_no_signed_zero(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Signed has no signed zero');
+        $this->expectExceptionMessageIsOrContains('Signed has no signed zero');
 
         PhysicalOrder::Signed->zero(negative: true);
     }

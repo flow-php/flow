@@ -121,7 +121,7 @@ final class KeysetSortClauseTest extends TestCase
         string $message,
     ): void {
         $this->expectException(PaginationException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new KeysetSortClause($columns)->assertMatches(
             sql_parse($sql)->statements()->assertReadOnlySelect()->raw()->getSortClause(),

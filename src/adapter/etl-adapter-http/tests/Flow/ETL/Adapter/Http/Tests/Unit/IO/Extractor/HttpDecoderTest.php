@@ -131,7 +131,7 @@ final class HttpDecoderTest extends FlowTestCase
     public function test_invalid_json_body_throws_runtime_exception(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('status 503');
+        $this->expectExceptionMessageIsOrContains('status 503');
 
         new HttpDecoder()->structuredBody(new Response(503, ['Content-Type' => 'application/json'], 'not json {'));
     }

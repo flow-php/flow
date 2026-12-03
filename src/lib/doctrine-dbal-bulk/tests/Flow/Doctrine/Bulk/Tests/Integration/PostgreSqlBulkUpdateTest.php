@@ -260,7 +260,7 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
         ]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('All columns from primary_key_columns must be in bulk data columns.');
+        $this->expectExceptionMessageIsOrContains('All columns from primary_key_columns must be in bulk data columns.');
 
         Bulk::create()->update(
             $this->databaseContext->connection(),
@@ -362,7 +362,7 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
         ]));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('primary_key_columns option is required for update');
+        $this->expectExceptionMessageIsOrContains('primary_key_columns option is required for update');
 
         Bulk::create()->update($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 2, 'name' => 'Changed name Two', 'description' => 'Changed description Two', 'active' => true],

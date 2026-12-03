@@ -110,7 +110,7 @@ final class PathTest extends TestCase
 
     public function test_add_partitions_to_path_pattern(): void
     {
-        $this->expectExceptionMessage("Can't add partitions to path pattern.");
+        $this->expectExceptionMessageIsOrContains("Can't add partitions to path pattern.");
 
         path('/path/to/group=*/file.txt')->addPartitions(partition('group', 'a'));
     }
@@ -420,7 +420,7 @@ final class PathTest extends TestCase
     public function test_from_array_refuses_an_option_naming_a_class_that_is_not_an_enum(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Path option "x" names a class that is not an enum');
+        $this->expectExceptionMessageIsOrContains('Path option "x" names a class that is not an enum');
 
         Path::fromArray([
             'uri' => 'file:///a.csv',
@@ -432,7 +432,7 @@ final class PathTest extends TestCase
     public function test_from_array_refuses_a_missing_uri(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Path data must hold a "uri" string');
+        $this->expectExceptionMessageIsOrContains('Path data must hold a "uri" string');
 
         Path::fromArray(['options' => [], 'partitions' => []]);
     }
@@ -440,7 +440,7 @@ final class PathTest extends TestCase
     public function test_from_array_refuses_a_malformed_partition(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Path partitions must be a list of {name: string, value: ?string}');
+        $this->expectExceptionMessageIsOrContains('Path partitions must be a list of {name: string, value: ?string}');
 
         Path::fromArray(['uri' => 'file:///a.csv', 'options' => [], 'partitions' => [['name' => 1]]]);
     }

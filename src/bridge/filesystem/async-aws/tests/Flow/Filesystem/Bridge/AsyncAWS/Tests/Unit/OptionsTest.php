@@ -94,7 +94,7 @@ final class OptionsTest extends TestCase
     public function test_copy_part_size_outside_5_mib_and_5_gb_is_rejected(int $bytes): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Copy part size must be between 5 MiB and 5 GB, got {$bytes} bytes");
+        $this->expectExceptionMessageIsOrContains("Copy part size must be between 5 MiB and 5 GB, got {$bytes} bytes");
 
         new Options()->withCopyPartSize($bytes);
     }

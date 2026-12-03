@@ -25,7 +25,7 @@ final class FlowPhpExtensionTest extends TestCase
     public function test_a_loaded_extension_of_another_abi_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The loaded flow_php extension (0.46.0, ABI '
             . (FlowPhpExtension::ABI + 1)
             . ') does not match flow-php/etl (ABI '
@@ -40,7 +40,9 @@ final class FlowPhpExtensionTest extends TestCase
     public function test_a_loaded_extension_without_an_abi_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The loaded flow_php extension (0.44.1, ABI none) does not match flow-php/etl');
+        $this->expectExceptionMessageIsOrContains(
+            'The loaded flow_php extension (0.44.1, ABI none) does not match flow-php/etl',
+        );
 
         new FlowPhpExtension(true, null, '0.44.1')->available();
     }

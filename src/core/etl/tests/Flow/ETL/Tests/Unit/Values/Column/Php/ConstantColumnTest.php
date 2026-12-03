@@ -117,7 +117,7 @@ final class ConstantColumnTest extends TestCase
     public function test_with_type_refuses_another_column_kind(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('integer and string are different column kinds');
+        $this->expectExceptionMessageIsOrContains('integer and string are different column kinds');
 
         new PhpBackend()
             ->constant(int_schema('a'), 1, 2)

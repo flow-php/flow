@@ -71,7 +71,7 @@ final class InTest extends TestCase
     public function test_from_ast_throws_on_non_a_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected A_Expr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected A_Expr node, got unknown');
 
         $node = new Node();
         In::fromAst($node);
@@ -80,7 +80,7 @@ final class InTest extends TestCase
     public function test_from_ast_throws_on_wrong_kind(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected AEXPR_IN for In condition');
+        $this->expectExceptionMessageIsOrContains('Expected AEXPR_IN for In condition');
 
         $aExpr = new A_Expr();
         $aExpr->setKind(A_Expr_Kind::AEXPR_OP);
@@ -94,7 +94,7 @@ final class InTest extends TestCase
     public function test_in_empty_values_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('IN condition requires at least 1 value');
+        $this->expectExceptionMessageIsOrContains('IN condition requires at least 1 value');
 
         new In(Column::name('id'), []);
     }
@@ -170,7 +170,7 @@ final class InTest extends TestCase
     public function test_in_with_single_subquery_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'in_() does not support subqueries; use in_subquery($expr, $subquery) for "IN (subquery)".',
         );
 

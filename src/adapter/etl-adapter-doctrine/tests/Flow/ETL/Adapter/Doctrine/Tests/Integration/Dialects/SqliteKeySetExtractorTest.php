@@ -427,7 +427,7 @@ final class SqliteKeySetExtractorTest extends IntegrationTestCase
             ->extract(flow_context()->backend(), new Criteria());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires non-null keys, but a row has NULL in the key column(s) "a", "b"',
         );
 

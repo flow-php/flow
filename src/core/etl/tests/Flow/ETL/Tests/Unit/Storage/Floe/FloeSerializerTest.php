@@ -164,7 +164,7 @@ final class FloeSerializerTest extends TestCase
     public function test_batch_size_below_one_throws(): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Serializer batch size must be at least 1');
+        $this->expectExceptionMessageIsOrContains('Serializer batch size must be at least 1');
 
         // @mago-ignore analysis:invalid-argument
         new FloeSerializer(new AdaptiveBackend(), 0);
@@ -180,7 +180,7 @@ final class FloeSerializerTest extends TestCase
     public function test_unserialize_rejects_empty_payload(): void
     {
         $this->expectException(SerializationException::class);
-        $this->expectExceptionMessage('too small');
+        $this->expectExceptionMessageIsOrContains('too small');
 
         unserialize_from_string(new FloeSerializer(new AdaptiveBackend()), '');
     }
@@ -199,7 +199,7 @@ final class FloeSerializerTest extends TestCase
         );
 
         $this->expectException(SerializationException::class);
-        $this->expectExceptionMessage('decoded 1 of 2 rows');
+        $this->expectExceptionMessageIsOrContains('decoded 1 of 2 rows');
 
         unserialize_from_string(new FloeSerializer(new AdaptiveBackend()), $corrupted);
     }
@@ -207,7 +207,7 @@ final class FloeSerializerTest extends TestCase
     public function test_unserialize_rejects_payload_smaller_than_header_and_trailer(): void
     {
         $this->expectException(SerializationException::class);
-        $this->expectExceptionMessage('too small');
+        $this->expectExceptionMessageIsOrContains('too small');
 
         unserialize_from_string(new FloeSerializer(new AdaptiveBackend()), 'tiny');
     }
@@ -215,7 +215,7 @@ final class FloeSerializerTest extends TestCase
     public function test_unserialize_rejects_footer_that_does_not_fit(): void
     {
         $this->expectException(SerializationException::class);
-        $this->expectExceptionMessage('footer does not fit');
+        $this->expectExceptionMessageIsOrContains('footer does not fit');
 
         unserialize_from_string(
             new FloeSerializer(new AdaptiveBackend()),

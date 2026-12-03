@@ -52,7 +52,7 @@ final class DeltaByteArrayDecoderTest extends TestCase
         $encoder = new DeltaBinaryPackedEncoder();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Invalid DELTA_BYTE_ARRAY prefix length 5 of value 1, the previous value has 2 bytes',
         );
 
@@ -67,7 +67,7 @@ final class DeltaByteArrayDecoderTest extends TestCase
         $encoder = new DeltaBinaryPackedEncoder();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Invalid DELTA_BYTE_ARRAY prefix length -1 of value 0, the previous value has 0 bytes',
         );
 

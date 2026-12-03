@@ -201,7 +201,7 @@ final class FloatDefinitionTest extends FlowTestCase
         $def = float_schema('amount');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, amount and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, amount and other');
 
         $def->merge(float_schema('other'));
     }

@@ -78,7 +78,7 @@ final class RowSelectionTest extends TestCase
     public function test_selections_of_other_row_counts_cannot_be_intersected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Row selections of 10 and 9 rows cannot be combined');
+        $this->expectExceptionMessageIsOrContains('Row selections of 10 and 9 rows cannot be combined');
 
         RowSelection::all(10)->intersection(RowSelection::all(9));
     }
@@ -158,7 +158,7 @@ final class RowSelectionTest extends TestCase
     public function test_a_mask_of_another_row_count_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A mask of 2 rows cannot narrow a selection of 3 rows');
+        $this->expectExceptionMessageIsOrContains('A mask of 2 rows cannot narrow a selection of 3 rows');
 
         RowSelection::window(5, 1, 3)->masked([true, false]);
     }
@@ -166,7 +166,7 @@ final class RowSelectionTest extends TestCase
     public function test_selections_of_other_row_counts_cannot_be_united(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Row selections of 10 and 9 rows cannot be combined');
+        $this->expectExceptionMessageIsOrContains('Row selections of 10 and 9 rows cannot be combined');
 
         RowSelection::all(10)->union(RowSelection::all(9));
     }
@@ -226,7 +226,7 @@ final class RowSelectionTest extends TestCase
     public function test_a_split_into_parts_of_another_row_count_is_refused(array $rowCounts): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A selection of 9 rows cannot be split into parts of');
+        $this->expectExceptionMessageIsOrContains('A selection of 9 rows cannot be split into parts of');
 
         RowSelection::all(9)->split($rowCounts);
     }
@@ -260,7 +260,7 @@ final class RowSelectionTest extends TestCase
     public function test_a_slice_outside_the_selection_is_refused(int $offset, int $rows): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('lie outside a selection of 10 rows');
+        $this->expectExceptionMessageIsOrContains('lie outside a selection of 10 rows');
 
         RowSelection::all(10)->slice($offset, $rows);
     }

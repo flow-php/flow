@@ -44,7 +44,7 @@ final class ArrayReverseTest extends FlowTestCase
     public function test_array_reverse_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context(config()))->eval(
             ref('a')->arrayReverse(),
@@ -56,7 +56,7 @@ final class ArrayReverseTest extends FlowTestCase
     public function test_array_reverse_non_array_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context())->eval(ref('a')->arrayReverse(), ['a' => 123], schema(int_schema('a')));
     }
@@ -117,7 +117,7 @@ final class ArrayReverseTest extends FlowTestCase
     public function test_array_reverse_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayReverse function requires non-null array');
+        $this->expectExceptionMessageIsOrContains('ArrayReverse function requires non-null array');
 
         new FunctionContext(flow_context())->eval(
             ref('list')->arrayReverse(),

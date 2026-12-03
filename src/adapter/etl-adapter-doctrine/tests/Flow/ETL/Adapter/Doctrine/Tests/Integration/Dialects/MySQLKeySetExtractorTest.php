@@ -422,7 +422,7 @@ final class MySQLKeySetExtractorTest extends IntegrationTestCase
         $this->mysqlDatabaseContext->insert($table, ['id' => 3, 'k' => 'b']);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Keyset pagination expected the next page to start at the key');
+        $this->expectExceptionMessageIsOrContains('Keyset pagination expected the next page to start at the key');
 
         df()
             ->read(from_dbal_key_set_qb(
@@ -452,7 +452,7 @@ final class MySQLKeySetExtractorTest extends IntegrationTestCase
             ->extract(flow_context()->backend(), new Criteria());
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Keyset pagination requires non-null keys, but a row has NULL in the key column(s) "a", "b"',
         );
 

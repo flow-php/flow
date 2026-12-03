@@ -37,7 +37,7 @@ final class DatabaseTableListCommandTest extends FlowTestCase
     public function test_config_option_is_not_accepted(): void
     {
         $this->expectException(InvalidOptionException::class);
-        $this->expectExceptionMessage('The "--config" option does not exist.');
+        $this->expectExceptionMessageIsOrContains('The "--config" option does not exist.');
 
         new CommandTester(new DatabaseTableListCommand('db:table:list'))->execute([
             '--db-connection-file' => __DIR__ . '/Fixtures/connection.php',

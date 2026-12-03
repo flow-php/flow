@@ -66,7 +66,7 @@ final class ArrayExpressionTest extends TestCase
     public function test_from_ast_throws_on_non_array_expr(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected A_ArrayExpr node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected A_ArrayExpr node, got unknown');
 
         $node = new Node();
         ArrayExpression::fromAst($node);

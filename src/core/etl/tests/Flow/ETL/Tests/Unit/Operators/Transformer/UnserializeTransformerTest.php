@@ -35,7 +35,7 @@ final class UnserializeTransformerTest extends FlowTestCase
         ]], schema(str_schema('id')))));
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 0): could not convert \'12\' (string) to integer');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 0): could not convert \'12\' (string) to integer');
 
         new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer())->transform(
             array_to_rows([[

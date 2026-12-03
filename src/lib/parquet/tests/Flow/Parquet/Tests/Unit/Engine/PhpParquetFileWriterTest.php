@@ -45,7 +45,7 @@ final class PhpParquetFileWriterTest extends TestCase
         }
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $file->close();
     }
@@ -59,7 +59,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $file->close();
     }
@@ -93,7 +93,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $file->writeBatch([['id' => 1]]);
     }
@@ -107,7 +107,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $file->writeRow(['id' => 1]);
     }
@@ -238,7 +238,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file = ColumnDoor::open(new PhpParquetEngine(), ColumnDoor::stream(), Schema::with(FlatColumn::int32('id')));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('writeColumns() takes lists of one length, got "id": 2, "other": 1');
+        $this->expectExceptionMessageIsOrContains('writeColumns() takes lists of one length, got "id": 2, "other": 1');
 
         $file->writeColumns(['id' => [1, 2], 'other' => [1]]);
     }
@@ -265,7 +265,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Writer is not open');
+        $this->expectExceptionMessageIsOrContains('Writer is not open');
 
         $file->writeColumns(['id' => [1]]);
     }

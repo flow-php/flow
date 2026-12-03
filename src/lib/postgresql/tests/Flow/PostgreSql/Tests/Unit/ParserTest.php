@@ -350,7 +350,7 @@ final class ParserTest extends TestCase
         $parser = sql_parser();
 
         $this->expectException(ParserException::class);
-        $this->expectExceptionMessage('syntax error');
+        $this->expectExceptionMessageIsOrContains('syntax error');
 
         $parser->parse('SELECT FROM WHERE');
     }

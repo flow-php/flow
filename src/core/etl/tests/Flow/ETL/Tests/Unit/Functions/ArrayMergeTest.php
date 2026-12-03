@@ -32,7 +32,7 @@ final class ArrayMergeTest extends FlowTestCase
     public function test_array_merge_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context(config()))->eval(
             ref('a')->arrayMerge(ref('b')),
@@ -67,7 +67,7 @@ final class ArrayMergeTest extends FlowTestCase
     public function test_array_merge_when_left_side_is_not_an_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->arrayMerge(ref('b')),
@@ -79,7 +79,7 @@ final class ArrayMergeTest extends FlowTestCase
     public function test_array_merge_when_right_side_is_not_an_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->arrayMerge(ref('b')),
@@ -107,7 +107,7 @@ final class ArrayMergeTest extends FlowTestCase
     public function test_lists_without_a_common_element_type_refuse_to_declare(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Cannot combine types "boolean", "datetime"');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types "boolean", "datetime"');
 
         new ReferenceResolver()
             ->resolve(
@@ -120,7 +120,7 @@ final class ArrayMergeTest extends FlowTestCase
     public function test_array_merge_when_left_side_is_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayMerge function requires two non-null arrays');
+        $this->expectExceptionMessageIsOrContains('ArrayMerge function requires two non-null arrays');
 
         new FunctionContext(flow_context())->eval(
             ref('a')->arrayMerge(ref('b')),

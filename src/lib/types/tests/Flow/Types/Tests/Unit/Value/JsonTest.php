@@ -114,7 +114,7 @@ final class JsonTest extends TestCase
         static::assertSame('{"1":"a"}', Json::fromArray([1 => 'a'])->toString());
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('All keys of a JSON object must be strings');
+        $this->expectExceptionMessageIsOrContains('All keys of a JSON object must be strings');
 
         Json::fromArray([1 => 'a'], asObject: true);
     }

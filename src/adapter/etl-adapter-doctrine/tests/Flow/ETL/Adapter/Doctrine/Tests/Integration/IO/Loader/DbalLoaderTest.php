@@ -35,7 +35,7 @@ final class DbalLoaderTest extends IntegrationTestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Operation can be insert, update, or delete, invalid given.');
+        $this->expectExceptionMessageIsOrContains('Operation can be insert, update, or delete, invalid given.');
 
         new DbalLoader($table, $this->postgresqlConnectionParams())->withOperation('invalid');
     }
@@ -54,7 +54,7 @@ final class DbalLoaderTest extends IntegrationTestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Operation can be insert, update, or delete, invalid given.');
+        $this->expectExceptionMessageIsOrContains('Operation can be insert, update, or delete, invalid given.');
 
         DbalLoader::fromConnection(
             $this->pgsqlDatabaseContext->connection(),

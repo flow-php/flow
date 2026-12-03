@@ -213,7 +213,7 @@ final class DomainDiffTest extends TestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot add unnamed check constraint on domain "positive_int"');
+        $this->expectExceptionMessageIsOrContains('Cannot add unnamed check constraint on domain "positive_int"');
         $diff->generate();
     }
 
@@ -226,7 +226,7 @@ final class DomainDiffTest extends TestCase
         );
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot drop unnamed check constraint on domain "positive_int"');
+        $this->expectExceptionMessageIsOrContains('Cannot drop unnamed check constraint on domain "positive_int"');
         $diff->generate();
     }
 }

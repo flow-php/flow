@@ -38,7 +38,7 @@ final class NotTest extends TestCase
     public function test_a_null_literal_is_refused_in_favour_of_is_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A filter literal cannot be null, use isNull()');
+        $this->expectExceptionMessageIsOrContains('A filter literal cannot be null, use isNull()');
 
         parquet_column('id')->notEquals(null);
     }
@@ -47,7 +47,7 @@ final class NotTest extends TestCase
     public function test_a_nan_literal_is_refused(float $nan): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A filter literal cannot be NaN');
+        $this->expectExceptionMessageIsOrContains('A filter literal cannot be NaN');
 
         parquet_column('score')->notIn([1.0, $nan]);
     }

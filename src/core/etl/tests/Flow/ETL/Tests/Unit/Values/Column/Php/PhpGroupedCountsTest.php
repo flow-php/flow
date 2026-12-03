@@ -57,7 +57,7 @@ final class PhpGroupedCountsTest extends FlowTestCase
     public function test_absorbing_an_earlier_group_it_never_counted_fails(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Earlier group 3 has no count');
+        $this->expectExceptionMessageIsOrContains('Earlier group 3 has no count');
 
         new PhpGroupedCounts()->absorbEarlier(new PhpGroupedCounts(), [3 => 0]);
     }

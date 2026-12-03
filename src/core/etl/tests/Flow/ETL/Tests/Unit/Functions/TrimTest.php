@@ -46,7 +46,7 @@ final class TrimTest extends FlowTestCase
     public function test_trim_on_null(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Trim function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Trim function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('string')->trim(),

@@ -100,7 +100,7 @@ final class JsonDefinitionTest extends FlowTestCase
     public function test_empty_array_type_is_refused_rather_than_typed_as_json(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Column "data" cannot be typed as array{}');
+        $this->expectExceptionMessageIsOrContains('Column "data" cannot be typed as array{}');
 
         definition_from_type('data', type_empty_array());
     }
@@ -188,7 +188,7 @@ final class JsonDefinitionTest extends FlowTestCase
         $def = json_schema('data');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, data and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, data and other');
 
         $def->merge(json_schema('other'));
     }

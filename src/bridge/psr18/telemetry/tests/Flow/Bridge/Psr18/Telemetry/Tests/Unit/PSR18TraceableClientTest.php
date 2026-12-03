@@ -119,7 +119,7 @@ final class PSR18TraceableClientTest extends TestCase
         $request = new Request('GET', 'https://api.example.com/users');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Connection failed');
+        $this->expectExceptionMessageIsOrContains('Connection failed');
 
         try {
             $traceableClient->sendRequest($request);

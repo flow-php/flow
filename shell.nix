@@ -2,7 +2,7 @@
     php-version ? 8.5,
     with-blackfire ? false,
     with-xdebug ? false,
-    with-pcov ? php-version != 8.6 && !with-blackfire && !with-php-benchmark,
+    with-turbocov ? !with-blackfire && !with-php-benchmark && !with-xdebug,
     with-php-benchmark ? false,
     with-duckdb ? false,
     with-polars ? false,
@@ -22,7 +22,8 @@
 assert (!(with-rust && with-arrow-ext)) || builtins.throw "Cannot use --arg with-rust true and --arg with-arrow-ext true together. Use: --arg with-arrow-ext false --arg with-rust true";
 assert (!(with-rust && with-flow-php-ext)) || builtins.throw "Cannot use --arg with-rust true and --arg with-flow-php-ext true together. Use: --arg with-flow-php-ext false --arg with-rust true";
 assert (!(with-c && with-pg-query-ext)) || builtins.throw "Cannot use --arg with-c true and --arg with-pg-query-ext true together. Use: --arg with-pg-query-ext false --arg with-c true";
-assert (!(with-php-benchmark && with-pcov)) || builtins.throw "Cannot use --arg with-php-benchmark true and --arg with-pcov true together: pcov distorts timings.";
+assert (!(with-php-benchmark && with-turbocov)) || builtins.throw "Cannot use --arg with-php-benchmark true and --arg with-turbocov true together: Turbocov distorts timings.";
+assert (!(with-turbocov && with-xdebug)) || builtins.throw "Turbocov cannot run together with Xdebug";
 assert (!(with-php-benchmark && with-xdebug)) || builtins.throw "Cannot use --arg with-php-benchmark true and --arg with-xdebug true together: xdebug distorts timings.";
 assert (!(with-php-benchmark && with-blackfire)) || builtins.throw "Cannot use --arg with-php-benchmark true and --arg with-blackfire true together: time without the probe, profile with --arg with-blackfire true alone.";
 
@@ -59,6 +60,7 @@ let
         throw "Unsupported php version, Flow supports 8.5 and 8.6";
 
     php-brotli = pkgs.callPackage ./.nix/pkgs/php-brotli/package.nix { php = base-php; };
+    php-turbocov = pkgs.callPackage ./.nix/pkgs/php-turbocov/package.nix { php = base-php; };
     php-snappy = pkgs.callPackage ./.nix/pkgs/php-snappy/package.nix { php = base-php; };
     php-lz4 = pkgs.callPackage ./.nix/pkgs/php-lz4/package.nix { php = base-php; };
     php-zstd = pkgs.callPackage ./.nix/pkgs/php-zstd/package.nix { php = base-php; };
@@ -101,8 +103,8 @@ let
 
     php = pkgs.callPackage ./.nix/pkgs/flow-php/package.nix {
         php = base-php;
-        inherit php-snappy php-lz4 php-brotli php-zstd php-pg-query-ext php-arrow-ext php-flow-php-ext
-                with-pcov with-xdebug with-blackfire with-php-benchmark with-pg-query-ext with-arrow-ext with-flow-php-ext with-grpc with-protobuf;
+        inherit php-snappy php-lz4 php-brotli php-zstd php-turbocov php-pg-query-ext php-arrow-ext php-flow-php-ext
+                with-turbocov with-xdebug with-blackfire with-php-benchmark with-pg-query-ext with-arrow-ext with-flow-php-ext with-grpc with-protobuf;
     };
 
     polars-python = pkgs.python3.withPackages (ps: [ ps.polars ps.pyarrow ]);

@@ -15,7 +15,7 @@ final class DeclareCursorBuilderTest extends TestCase
     public function test_a_non_select_statement_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DECLARE CURSOR takes exactly one SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('DECLARE CURSOR takes exactly one SELECT or VALUES statement');
 
         declare_cursor('c', 'INSERT INTO t VALUES (1) RETURNING id');
     }
@@ -23,7 +23,7 @@ final class DeclareCursorBuilderTest extends TestCase
     public function test_a_parsed_non_select_statement_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DECLARE CURSOR takes exactly one SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('DECLARE CURSOR takes exactly one SELECT or VALUES statement');
 
         declare_cursor('c', sql_parse('INSERT INTO t VALUES (1) RETURNING id'));
     }
@@ -49,7 +49,7 @@ final class DeclareCursorBuilderTest extends TestCase
     public function test_more_than_one_statement_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('DECLARE CURSOR takes exactly one SELECT or VALUES statement');
+        $this->expectExceptionMessageIsOrContains('DECLARE CURSOR takes exactly one SELECT or VALUES statement');
 
         declare_cursor('c', 'SELECT 1; SELECT 2');
     }

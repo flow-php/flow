@@ -225,7 +225,7 @@ final class ListTypeTest extends TestCase
     public function test_a_scalar_is_not_wrapped_into_a_container(): void
     {
         $this->expectException(CastingException::class);
-        $this->expectExceptionMessage('wrap the value first, e.g. type_list(type_string())');
+        $this->expectExceptionMessageIsOrContains('wrap the value first, e.g. type_list(type_string())');
 
         type_list(type_integer())->cast(5);
     }

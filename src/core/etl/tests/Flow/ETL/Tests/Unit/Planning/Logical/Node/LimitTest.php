@@ -50,7 +50,7 @@ final class LimitTest extends FlowTestCase
     public function test_a_limit_of_zero_or_less_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Limit can\'t be lower or equal zero, given: 0');
+        $this->expectExceptionMessageIsOrContains('Limit can\'t be lower or equal zero, given: 0');
 
         new Limit(NodeMother::read(), 0);
     }

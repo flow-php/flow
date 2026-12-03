@@ -48,7 +48,7 @@ final class WordwrapTest extends FlowTestCase
     public function test_null_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Wordwrap function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Wordwrap function requires non-null value');
 
         static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->wordwrap(10),

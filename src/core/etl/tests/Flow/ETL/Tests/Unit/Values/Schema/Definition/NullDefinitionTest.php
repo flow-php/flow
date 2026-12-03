@@ -175,7 +175,7 @@ final class NullDefinitionTest extends FlowTestCase
     public function test_merge_with_a_different_name_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, id and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, id and other');
 
         null_schema('id')->merge(null_schema('other'));
     }

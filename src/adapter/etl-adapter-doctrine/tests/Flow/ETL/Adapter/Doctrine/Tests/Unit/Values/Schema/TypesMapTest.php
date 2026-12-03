@@ -71,7 +71,7 @@ final class TypesMapTest extends TestCase
     public function test_constructor_refuses_an_empty_dbal_type_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Doctrine DBAL type name for "' . StringType::class . '" must be a non-empty string.',
         );
 
@@ -83,7 +83,7 @@ final class TypesMapTest extends TestCase
     public function test_constructor_validates_flow_type_class_names(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('"InvalidClass" is not a valid type.');
+        $this->expectExceptionMessageIsOrContains('"InvalidClass" is not a valid type.');
 
         new TypesMap([
             'InvalidClass' => Types::STRING,
@@ -93,7 +93,7 @@ final class TypesMapTest extends TestCase
     public function test_constructor_validates_flow_type_with_non_string_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('"stdClass" is not a valid type.');
+        $this->expectExceptionMessageIsOrContains('"stdClass" is not a valid type.');
 
         new TypesMap([
             stdClass::class => Types::STRING,
@@ -128,7 +128,7 @@ final class TypesMapTest extends TestCase
     public function test_constructor_with_mixed_valid_and_invalid_types(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('"InvalidFlowType" is not a valid type.');
+        $this->expectExceptionMessageIsOrContains('"InvalidFlowType" is not a valid type.');
 
         new TypesMap([
             StringType::class => Types::TEXT,
@@ -149,7 +149,7 @@ final class TypesMapTest extends TestCase
         static::assertSame(Types::BIGINT, $typesMap->toDbalType(IntegerType::class));
 
         $this->expectException(BaseInvalidArgumentException::class);
-        $this->expectExceptionMessage('"' . BooleanType::class . '" is not a valid type.');
+        $this->expectExceptionMessageIsOrContains('"' . BooleanType::class . '" is not a valid type.');
 
         $typesMap->toDbalType(BooleanType::class);
     }
@@ -226,7 +226,7 @@ final class TypesMapTest extends TestCase
         ]);
 
         $this->expectException(BaseInvalidArgumentException::class);
-        $this->expectExceptionMessage('"' . IntegerType::class . '" is not a valid type.');
+        $this->expectExceptionMessageIsOrContains('"' . IntegerType::class . '" is not a valid type.');
 
         $typesMap->toDbalType(IntegerType::class);
     }
@@ -256,7 +256,7 @@ final class TypesMapTest extends TestCase
         $typesMap = new TypesMap([]);
 
         $this->expectException(BaseInvalidArgumentException::class);
-        $this->expectExceptionMessage('"UnknownType" is not a valid Doctrine DBAL type.');
+        $this->expectExceptionMessageIsOrContains('"UnknownType" is not a valid Doctrine DBAL type.');
 
         $typesMap->toFlowType('UnknownType');
     }

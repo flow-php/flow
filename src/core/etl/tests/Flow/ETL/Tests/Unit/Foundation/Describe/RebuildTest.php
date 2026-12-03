@@ -26,7 +26,7 @@ final class RebuildTest extends FlowTestCase
     public function test_a_memory_share_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Rebuild memory share must be at least 1, given: 0');
+        $this->expectExceptionMessageIsOrContains('Rebuild memory share must be at least 1, given: 0');
 
         // @mago-ignore analysis:invalid-argument
         new Rebuild(memoryShare: 0);
@@ -35,7 +35,7 @@ final class RebuildTest extends FlowTestCase
     public function test_an_unknown_class_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Class Flow\\Nope\\Missing is not autoloadable here: install the package that provides it',
         );
 
@@ -48,7 +48,7 @@ final class RebuildTest extends FlowTestCase
     public function test_a_class_that_is_none_of_the_three_kinds_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Flow\\ETL\\Foundation\\Describe\\Rebuild is not Describable');
+        $this->expectExceptionMessageIsOrContains('Flow\\ETL\\Foundation\\Describe\\Rebuild is not Describable');
 
         new Rebuild()->object(new Description(Rebuild::class, []), Describable::class);
     }
@@ -56,7 +56,9 @@ final class RebuildTest extends FlowTestCase
     public function test_an_interface_name_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Flow\\ETL\\Foundation\\Describe\\Describable is not a concrete class');
+        $this->expectExceptionMessageIsOrContains(
+            'Flow\\ETL\\Foundation\\Describe\\Describable is not a concrete class',
+        );
 
         new Rebuild()->object(new Description(Describable::class, []), Describable::class);
     }
@@ -64,7 +66,7 @@ final class RebuildTest extends FlowTestCase
     public function test_the_wrong_type_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Flow\\ETL\\Tests\\Double\\Described is not a Flow\\ETL\\Foundation\\Describe\\ConfiguredFilesystem',
         );
 

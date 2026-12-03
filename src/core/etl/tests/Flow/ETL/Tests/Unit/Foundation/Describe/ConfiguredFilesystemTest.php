@@ -41,7 +41,7 @@ final class ConfiguredFilesystemTest extends FlowTestCase
     public function test_a_class_that_is_not_a_filesystem_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Flow\ETL\Tests\Double\Described is not a concrete Filesystem');
+        $this->expectExceptionMessageIsOrContains('Flow\ETL\Tests\Double\Described is not a concrete Filesystem');
 
         ConfiguredFilesystem::fromDescription(['filesystem' => Described::class, 'configuration' => []], new Rebuild());
     }

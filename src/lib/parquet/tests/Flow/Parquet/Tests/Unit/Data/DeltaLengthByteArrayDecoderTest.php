@@ -27,7 +27,7 @@ final class DeltaLengthByteArrayDecoderTest extends TestCase
     public function test_decode_throws_on_a_negative_length(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Invalid DELTA_LENGTH_BYTE_ARRAY length -1 of value 0');
+        $this->expectExceptionMessageIsOrContains('Invalid DELTA_LENGTH_BYTE_ARRAY length -1 of value 0');
 
         new DeltaLengthByteArrayDecoder()->decode(
             new BinaryBufferReader(new DeltaBinaryPackedEncoder()->encode([-1]) . 'x'),
@@ -38,7 +38,7 @@ final class DeltaLengthByteArrayDecoderTest extends TestCase
     public function test_decode_throws_when_the_data_ends_early(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('DELTA_LENGTH_BYTE_ARRAY data ends before value 0');
+        $this->expectExceptionMessageIsOrContains('DELTA_LENGTH_BYTE_ARRAY data ends before value 0');
 
         new DeltaLengthByteArrayDecoder()->decode(
             new BinaryBufferReader(new DeltaBinaryPackedEncoder()->encode([5]) . 'abc'),

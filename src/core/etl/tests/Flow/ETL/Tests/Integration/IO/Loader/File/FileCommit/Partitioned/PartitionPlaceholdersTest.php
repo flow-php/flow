@@ -162,7 +162,7 @@ final class PartitionPlaceholdersTest extends FlowIntegrationTestCase
         $file = $this->context->path(__FUNCTION__ . '/{order-name}.csv');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('contains partition placeholders but rows are not partitioned');
+        $this->expectExceptionMessageIsOrContains('contains partition placeholders but rows are not partitioned');
 
         $this->context->commit($file, exception_if_exists())->open();
     }

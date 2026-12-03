@@ -262,7 +262,7 @@ final class TypeMapperTest extends TestCase
     public function test_invalid_mapping(array $data, Type $type): void
     {
         $this->expectException(MappingException::class);
-        $this->expectExceptionMessage('Failed to map database row to type:');
+        $this->expectExceptionMessageIsOrContains('Failed to map database row to type:');
         type_mapper($type)->map($data, MapperContextMother::any());
     }
 

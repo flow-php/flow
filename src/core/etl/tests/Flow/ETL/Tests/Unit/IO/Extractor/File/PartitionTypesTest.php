@@ -51,7 +51,7 @@ final class PartitionTypesTest extends FlowTestCase
     public function test_naming_a_column_that_is_not_a_partition_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "month" is not a partition of this read, discovered partitions: ["year"]',
         );
 
@@ -61,7 +61,7 @@ final class PartitionTypesTest extends FlowTestCase
     public function test_an_undeclared_name_is_refused_by_get(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('No partition type declared for "month"');
+        $this->expectExceptionMessageIsOrContains('No partition type declared for "month"');
 
         new PartitionTypes()->get('month');
     }

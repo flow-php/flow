@@ -57,7 +57,7 @@ final class CollateTest extends TestCase
     public function test_from_ast_throws_on_non_collate_node(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Expected CollateClause node, got unknown');
+        $this->expectExceptionMessageIsOrContains('Expected CollateClause node, got unknown');
 
         Collate::fromAst(new Node());
     }
@@ -65,7 +65,9 @@ final class CollateTest extends TestCase
     public function test_from_ast_throws_on_non_string_collname(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Invalid value for field "collname" in CollateClause node: expected String node');
+        $this->expectExceptionMessageIsOrContains(
+            'Invalid value for field "collname" in CollateClause node: expected String node',
+        );
 
         Collate::fromAst(new Node()->setCollateClause(new CollateClause()
             ->setArg(col('name')->toAst())
@@ -77,7 +79,7 @@ final class CollateTest extends TestCase
     public function test_from_ast_throws_without_arg(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Missing required field "arg" in CollateClause node');
+        $this->expectExceptionMessageIsOrContains('Missing required field "arg" in CollateClause node');
 
         Collate::fromAst(new Node()->setCollateClause(new CollateClause()));
     }
@@ -85,7 +87,7 @@ final class CollateTest extends TestCase
     public function test_from_ast_throws_without_collname(): void
     {
         $this->expectException(InvalidAstException::class);
-        $this->expectExceptionMessage('Missing required field "collname" in CollateClause node');
+        $this->expectExceptionMessageIsOrContains('Missing required field "collname" in CollateClause node');
 
         Collate::fromAst(new Node()->setCollateClause(new CollateClause()->setArg(col('name')->toAst())));
     }

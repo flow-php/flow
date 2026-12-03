@@ -40,7 +40,7 @@ final class StackTest extends TestCase
     {
         $stack = new Stack(0);
 
-        $this->expectExceptionMessage('Given level "1"  is greater than max level, "0"');
+        $this->expectExceptionMessageIsOrContains('Given level "1"  is greater than max level, "0"');
         $stack->push(1, 1);
     }
 

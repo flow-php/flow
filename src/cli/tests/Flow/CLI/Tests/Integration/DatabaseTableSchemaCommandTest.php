@@ -37,7 +37,7 @@ final class DatabaseTableSchemaCommandTest extends FlowTestCase
     public function test_config_option_is_not_accepted(): void
     {
         $this->expectException(InvalidOptionException::class);
-        $this->expectExceptionMessage('The "--config" option does not exist.');
+        $this->expectExceptionMessageIsOrContains('The "--config" option does not exist.');
 
         new CommandTester(new DatabaseTableSchemaCommand('db:table:schema'))->execute([
             'input-db-table' => 'table_01',

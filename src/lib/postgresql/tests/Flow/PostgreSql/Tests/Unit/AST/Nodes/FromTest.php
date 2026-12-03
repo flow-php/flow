@@ -208,7 +208,7 @@ final class FromTest extends TestCase
         $invalidNode = new Node();
 
         $this->expectException(InvalidFromNodeException::class);
-        $this->expectExceptionMessage('Invalid FROM clause node type');
+        $this->expectExceptionMessageIsOrContains('Invalid FROM clause node type');
 
         new From([$invalidNode]);
     }

@@ -17,7 +17,7 @@ final class ReadWindowTest extends FlowTestCase
     public function test_a_negative_offset_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ReadWindow offset must be 0 or more, got -1');
+        $this->expectExceptionMessageIsOrContains('ReadWindow offset must be 0 or more, got -1');
 
         new ReadWindow(offset: -1);
     }
@@ -25,7 +25,7 @@ final class ReadWindowTest extends FlowTestCase
     public function test_a_negative_limit_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ReadWindow limit must be 0 or more, got -1');
+        $this->expectExceptionMessageIsOrContains('ReadWindow limit must be 0 or more, got -1');
 
         new ReadWindow(limit: -1);
     }

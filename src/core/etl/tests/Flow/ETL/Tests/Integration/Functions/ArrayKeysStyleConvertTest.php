@@ -42,7 +42,7 @@ final class ArrayKeysStyleConvertTest extends FlowTestCase
     public function test_array_keys_style_convert_in_strict_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "string".');
 
         new FunctionContext(flow_context(config()))->eval(
             array_keys_style_convert(ref('string'), 'camel'),

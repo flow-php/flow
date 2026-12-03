@@ -211,7 +211,7 @@ final class PhysicalForTest extends TestCase
     public function test_refuses(Type $type, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new PhysicalFor()->physical($type);
     }
@@ -264,7 +264,7 @@ final class PhysicalForTest extends TestCase
     public function test_a_container_has_no_scalar_layout(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('type list<integer> has no scalar layout');
+        $this->expectExceptionMessageIsOrContains('type list<integer> has no scalar layout');
 
         new PhysicalFor()->layout(type_list(type_integer()));
     }
@@ -297,7 +297,7 @@ final class PhysicalForTest extends TestCase
     public function test_refuses_a_mixed_element(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('a mixed element has no column kind');
+        $this->expectExceptionMessageIsOrContains('a mixed element has no column kind');
 
         new PhysicalFor()->builder(type_list(type_mixed()));
     }

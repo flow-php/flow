@@ -204,7 +204,7 @@ final class DiffMigrationGeneratorTest extends TestCase
         );
 
         $this->expectException(MigrationException::class);
-        $this->expectExceptionMessage('No changes detected');
+        $this->expectExceptionMessageIsOrContains('No changes detected');
 
         $diffGenerator->generate('empty_migration');
     }

@@ -779,7 +779,7 @@ final class PlannerTest extends FlowTestCase
         $planned->add($leaf, new PlannedNode([], [], null));
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A logical plan must end in a Read, ' . $leaf::class . ' found');
+        $this->expectExceptionMessageIsOrContains('A logical plan must end in a Read, ' . $leaf::class . ' found');
 
         config()->planner()->pipelines(new LogicalPlan(new Result($leaf)), $planned);
     }
@@ -1061,7 +1061,9 @@ final class PlannerTest extends FlowTestCase
         $shared = NodeMother::select($read);
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A write outside a transaction cannot share a node with one of its children');
+        $this->expectExceptionMessageIsOrContains(
+            'A write outside a transaction cannot share a node with one of its children',
+        );
 
         config_builder()
             ->optimizer(new Optimizer())
@@ -1127,7 +1129,7 @@ final class PlannerTest extends FlowTestCase
     public function test_a_write_sharing_no_node_with_the_spine_is_refused(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A write root shares no node with the plan: ' . MemoryLoader::class);
+        $this->expectExceptionMessageIsOrContains('A write root shares no node with the plan: ' . MemoryLoader::class);
 
         config_builder()
             ->optimizer(new Optimizer())
@@ -1150,7 +1152,7 @@ final class PlannerTest extends FlowTestCase
         $select = NodeMother::select($read);
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('Every write of one transaction must attach to the same node');
+        $this->expectExceptionMessageIsOrContains('Every write of one transaction must attach to the same node');
 
         config_builder()
             ->optimizer(new Optimizer())
@@ -1217,7 +1219,7 @@ final class PlannerTest extends FlowTestCase
         $planned->add($write, new PlannedNode([], [], null));
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A Write must translate to a Loader, null given');
+        $this->expectExceptionMessageIsOrContains('A Write must translate to a Loader, null given');
 
         config()->planner()->pipelines($logical, $planned);
     }

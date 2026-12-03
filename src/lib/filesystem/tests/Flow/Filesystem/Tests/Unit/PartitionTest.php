@@ -49,7 +49,7 @@ final class PartitionTest extends TestCase
     public function test_assert_partitionable_refuses_a_type_without_a_folder_name(Type $type, string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "c" of type ' . $name . ' can\'t be used as a partition');
+        $this->expectExceptionMessageIsOrContains('Column "c" of type ' . $name . ' can\'t be used as a partition');
 
         Partition::assertPartitionable('c', $type);
     }
@@ -183,14 +183,14 @@ final class PartitionTest extends TestCase
 
     public function test_creating_partition_value_from_html(): void
     {
-        $this->expectExceptionMessage('Column "html" of type html can\'t be used as a partition');
+        $this->expectExceptionMessageIsOrContains('Column "html" of type html can\'t be used as a partition');
 
         Partition::fromValue('html', type_html(), '<!DOCTYPE html><html><head></head><body></body></html>');
     }
 
     public function test_creating_partition_value_from_xml(): void
     {
-        $this->expectExceptionMessage('Column "xml" of type xml can\'t be used as a partition');
+        $this->expectExceptionMessageIsOrContains('Column "xml" of type xml can\'t be used as a partition');
 
         Partition::fromValue('xml', type_xml(), '<xml></xml>');
     }
@@ -242,7 +242,7 @@ final class PartitionTest extends TestCase
     public function test_an_empty_name_is_still_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Partition name can't be empty");
+        $this->expectExceptionMessageIsOrContains("Partition name can't be empty");
 
         new Partition('', 'value');
     }

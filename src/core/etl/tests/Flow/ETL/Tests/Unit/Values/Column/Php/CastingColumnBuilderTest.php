@@ -49,7 +49,7 @@ final class CastingColumnBuilderTest extends TestCase
     public function test_append_refuses_a_value_it_cannot_cast_as_append_many_does(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage("column \"a\": could not convert 'abc' (string) to integer");
+        $this->expectExceptionMessageIsOrContains("column \"a\": could not convert 'abc' (string) to integer");
 
         new PhpBackend()
             ->builder(int_schema('a'))
@@ -59,7 +59,9 @@ final class CastingColumnBuilderTest extends TestCase
     public function test_append_many_refuses_null_under_not_null(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "a" (row 1): could not convert null to integer, column is not nullable');
+        $this->expectExceptionMessageIsOrContains(
+            'column "a" (row 1): could not convert null to integer, column is not nullable',
+        );
 
         new PhpBackend()
             ->builder(int_schema('a'))
@@ -89,7 +91,7 @@ final class CastingColumnBuilderTest extends TestCase
     public function test_append_from_refuses_null_under_not_null(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage('could not convert null to integer, column is not nullable');
+        $this->expectExceptionMessageIsOrContains('could not convert null to integer, column is not nullable');
 
         new PhpBackend()
             ->builder(int_schema('a'))
@@ -99,7 +101,7 @@ final class CastingColumnBuilderTest extends TestCase
     public function test_append_take_refuses_null_under_not_null(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage('could not convert null to integer, column is not nullable');
+        $this->expectExceptionMessageIsOrContains('could not convert null to integer, column is not nullable');
 
         new PhpBackend()
             ->builder(int_schema('a'))

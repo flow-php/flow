@@ -33,7 +33,7 @@ final class PartitioningTest extends FlowTestCase
     public function test_by_an_empty_list_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('partitionBy() needs at least one column, an empty list was given');
+        $this->expectExceptionMessageIsOrContains('partitionBy() needs at least one column, an empty list was given');
 
         // @mago-ignore analysis:invalid-argument
         Partitioning::by([]);

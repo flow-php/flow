@@ -99,7 +99,7 @@ final class BuildFstabsPassTelemetryTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('clock_service_id');
+        $this->expectExceptionMessageIsOrContains('clock_service_id');
 
         new BuildFstabsPass()->process($container);
     }
@@ -122,7 +122,7 @@ final class BuildFstabsPassTelemetryTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('telemetry_service_id');
+        $this->expectExceptionMessageIsOrContains('telemetry_service_id');
 
         new BuildFstabsPass()->process($container);
     }

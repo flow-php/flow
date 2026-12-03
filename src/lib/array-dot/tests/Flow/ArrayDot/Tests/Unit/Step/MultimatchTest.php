@@ -41,7 +41,7 @@ final class MultimatchTest extends TestCase
     public function test_rejects_no_paths(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Multimatch needs at least one path.');
+        $this->expectExceptionMessageIsOrContains('Multimatch needs at least one path.');
 
         new Multimatch([]);
     }
@@ -49,7 +49,7 @@ final class MultimatchTest extends TestCase
     public function test_rejects_a_nested_multimatch(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Multimatch cannot contain another multimatch.');
+        $this->expectExceptionMessageIsOrContains('Multimatch cannot contain another multimatch.');
 
         new Multimatch([new Path([new Key('a'), new Multimatch([new Path([new Key('b')])])])]);
     }

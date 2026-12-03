@@ -137,7 +137,7 @@ final class TransactionalTest extends FlowTestCase
     public function test_a_transaction_without_a_write_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('At least one write must be provided');
+        $this->expectExceptionMessageIsOrContains('At least one write must be provided');
 
         new Transactional(new RecordingTransaction());
     }
@@ -156,7 +156,7 @@ final class TransactionalTest extends FlowTestCase
     public function test_a_transaction_inside_a_branch_inside_a_transaction_is_refused(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('A transaction cannot contain another transaction');
+        $this->expectExceptionMessageIsOrContains('A transaction cannot contain another transaction');
 
         df()
             ->read(from_array([['id' => 1]]))

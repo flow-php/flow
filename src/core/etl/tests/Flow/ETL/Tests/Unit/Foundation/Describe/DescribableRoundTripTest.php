@@ -65,7 +65,7 @@ final class DescribableRoundTripTest extends FlowTestCase
 
         if (in_array($class, DescribableFixtures::rebuiltByProgress(), true)) {
             $this->expectException(InvalidArgumentException::class);
-            $this->expectExceptionMessage($class . ' is rebuilt by Rebuild::progress()');
+            $this->expectExceptionMessageIsOrContains($class . ' is rebuilt by Rebuild::progress()');
         }
 
         static::assertEquals($describable, DescribeRoundTrip::rebuilt($describable));

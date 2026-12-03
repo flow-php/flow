@@ -32,7 +32,7 @@ final class ExplainConfigTest extends TestCase
     public function test_constructor_throws_when_buffers_enabled_without_analyze(): void
     {
         $this->expectException(InvalidExplainConfigException::class);
-        $this->expectExceptionMessage('BUFFERS option requires ANALYZE to be enabled');
+        $this->expectExceptionMessageIsOrContains('BUFFERS option requires ANALYZE to be enabled');
 
         new ExplainConfig(analyze: false, buffers: true);
     }
@@ -40,7 +40,7 @@ final class ExplainConfigTest extends TestCase
     public function test_constructor_throws_when_timing_enabled_without_analyze(): void
     {
         $this->expectException(InvalidExplainConfigException::class);
-        $this->expectExceptionMessage('TIMING option requires ANALYZE to be enabled');
+        $this->expectExceptionMessageIsOrContains('TIMING option requires ANALYZE to be enabled');
 
         new ExplainConfig(analyze: false, buffers: false, timing: true);
     }
@@ -48,7 +48,7 @@ final class ExplainConfigTest extends TestCase
     public function test_constructor_throws_when_wal_enabled_without_analyze(): void
     {
         $this->expectException(InvalidExplainConfigException::class);
-        $this->expectExceptionMessage('WAL option requires ANALYZE to be enabled');
+        $this->expectExceptionMessageIsOrContains('WAL option requires ANALYZE to be enabled');
 
         new ExplainConfig(analyze: false, buffers: false, timing: false, wal: true);
     }
@@ -203,7 +203,7 @@ final class ExplainConfigTest extends TestCase
         ];
 
         $this->expectException(InvalidExplainConfigException::class);
-        $this->expectExceptionMessage('BUFFERS option requires ANALYZE to be enabled');
+        $this->expectExceptionMessageIsOrContains('BUFFERS option requires ANALYZE to be enabled');
 
         ExplainConfig::fromArray($data);
     }
@@ -277,7 +277,7 @@ final class ExplainConfigTest extends TestCase
         $config = ExplainConfig::forEstimate();
 
         $this->expectException(InvalidExplainConfigException::class);
-        $this->expectExceptionMessage('BUFFERS option requires ANALYZE to be enabled');
+        $this->expectExceptionMessageIsOrContains('BUFFERS option requires ANALYZE to be enabled');
 
         $config->withBuffers();
     }
@@ -341,7 +341,7 @@ final class ExplainConfigTest extends TestCase
         $config = ExplainConfig::forEstimate();
 
         $this->expectException(InvalidExplainConfigException::class);
-        $this->expectExceptionMessage('TIMING option requires ANALYZE to be enabled');
+        $this->expectExceptionMessageIsOrContains('TIMING option requires ANALYZE to be enabled');
 
         $config->withTiming();
     }
@@ -369,7 +369,7 @@ final class ExplainConfigTest extends TestCase
         $config = ExplainConfig::forEstimate();
 
         $this->expectException(InvalidExplainConfigException::class);
-        $this->expectExceptionMessage('WAL option requires ANALYZE to be enabled');
+        $this->expectExceptionMessageIsOrContains('WAL option requires ANALYZE to be enabled');
 
         $config->withWal();
     }

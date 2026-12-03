@@ -84,7 +84,7 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
         $container->setDefinition('.flow.filesystem.factory.b', $b);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Duplicate filesystem factory for type "memory"');
+        $this->expectExceptionMessageIsOrContains('Duplicate filesystem factory for type "memory"');
 
         new RegisterFilesystemFactoriesPass()->process($container);
     }
@@ -101,7 +101,7 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
         $container->setDefinition('.flow.filesystem.factory.memory', $memory);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('missing a non-empty "type" attribute');
+        $this->expectExceptionMessageIsOrContains('missing a non-empty "type" attribute');
 
         new RegisterFilesystemFactoriesPass()->process($container);
     }

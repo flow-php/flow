@@ -18,7 +18,7 @@ final class DataStreamTest extends TestCase
     public function test_a_config_is_refused_for_a_data_frame_source(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A DataFrame source carries its own config');
+        $this->expectExceptionMessageIsOrContains('A DataFrame source carries its own config');
 
         http_stream_open(df()->read(from_array([['id' => 1]])))->config(config_builder());
     }

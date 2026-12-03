@@ -192,7 +192,7 @@ final class MemoryBufferTest extends TestCase
         $buffer = new MemoryBuffer();
 
         $this->expectException(TTransportException::class);
-        $this->expectExceptionMessage('TMemoryBuffer: Could not read 5 bytes from buffer.');
+        $this->expectExceptionMessageIsOrContains('TMemoryBuffer: Could not read 5 bytes from buffer.');
 
         $buffer->read(5);
     }
@@ -203,7 +203,7 @@ final class MemoryBufferTest extends TestCase
         $buffer->read(4); // Exhaust the buffer
 
         $this->expectException(TTransportException::class);
-        $this->expectExceptionMessage('TMemoryBuffer: Could not read 3 bytes from buffer.');
+        $this->expectExceptionMessageIsOrContains('TMemoryBuffer: Could not read 3 bytes from buffer.');
 
         $buffer->read(3);
     }

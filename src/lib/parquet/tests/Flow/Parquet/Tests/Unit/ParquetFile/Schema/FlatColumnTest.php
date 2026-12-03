@@ -59,7 +59,7 @@ final class FlatColumnTest extends TestCase
     public function test_decimal_rejects_precision_out_of_range(int $precision): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Precision must be between 1 and 38, {$precision} given.");
+        $this->expectExceptionMessageIsOrContains("Precision must be between 1 and 38, {$precision} given.");
 
         FlatColumn::decimal('x', $precision, 2);
     }
@@ -230,7 +230,7 @@ final class FlatColumnTest extends TestCase
     public function test_contradicting_annotations_are_refused(ConvertedType $converted, LogicalType $logical): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "c": converted type ' . $converted->name . ' contradicts logical type ' . $logical->name(),
         );
 
@@ -240,7 +240,7 @@ final class FlatColumnTest extends TestCase
     public function test_a_leaf_without_a_physical_type_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Schema element "c" is a leaf without a physical type');
+        $this->expectExceptionMessageIsOrContains('Schema element "c" is a leaf without a physical type');
 
         FlatColumn::fromThrift(new SchemaElement(['name' => 'c']));
     }

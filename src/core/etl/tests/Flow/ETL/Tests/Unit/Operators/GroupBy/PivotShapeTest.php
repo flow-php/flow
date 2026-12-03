@@ -55,7 +55,7 @@ final class PivotShapeTest extends FlowTestCase
     public function test_it_refuses_a_group_by_that_does_not_pivot(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('GroupBy does not pivot, there is no pivot shape to derive');
+        $this->expectExceptionMessageIsOrContains('GroupBy does not pivot, there is no pivot shape to derive');
 
         PivotShape::of(
             new GroupBy(refs(ref('k')), new Aggregators(sum(ref('a')))),
@@ -66,7 +66,7 @@ final class PivotShapeTest extends FlowTestCase
     public function test_it_refuses_an_unknown_group_by_column(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "nope" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "nope" not found');
 
         PivotShape::of(
             new GroupBy(refs(ref('nope')), new Aggregators(sum(ref('a'))), new Pivot(ref('p'), pivot_values('p1'))),
@@ -77,7 +77,7 @@ final class PivotShapeTest extends FlowTestCase
     public function test_it_refuses_an_unknown_aggregate_column(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "nope" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "nope" not found');
 
         PivotShape::of(
             new GroupBy(refs(ref('k')), new Aggregators(min(ref('nope'))), new Pivot(ref('p'), pivot_values('p1'))),

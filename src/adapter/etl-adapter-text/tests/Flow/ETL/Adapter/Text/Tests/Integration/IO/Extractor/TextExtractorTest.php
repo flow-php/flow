@@ -238,7 +238,7 @@ final class TextExtractorTest extends FlowTestCase
     public function test_a_schema_without_the_text_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'from_text() reads every line into the "text" column, the schema declares no such column: line',
         );
 

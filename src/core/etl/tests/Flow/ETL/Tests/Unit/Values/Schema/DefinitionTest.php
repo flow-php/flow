@@ -106,7 +106,7 @@ final class DefinitionTest extends FlowTestCase
     public function test_merging_different_entries(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, int and string');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, int and string');
 
         integer_schema('int')->merge(string_schema('string'));
     }

@@ -701,7 +701,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
         $converter = new OpenAPIConverter();
         $schema = schema(map_schema('callback', type_map(type_string(), type_callable()), false));
 
-        $this->expectExceptionMessage('Unsupported type: Flow\Types\Type\Native\CallableType');
+        $this->expectExceptionMessageIsOrContains('Unsupported type: Flow\Types\Type\Native\CallableType');
         $converter->toOpenAPI($schema);
     }
 

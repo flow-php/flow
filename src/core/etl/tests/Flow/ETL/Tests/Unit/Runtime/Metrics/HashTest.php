@@ -44,7 +44,7 @@ final class HashTest extends TestCase
     public function test_from_array_names_a_missing_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A hash needs "rows" of type integer');
+        $this->expectExceptionMessageIsOrContains('A hash needs "rows" of type integer');
 
         Hash::fromArray(['value' => 'ab8476f29c95212a306bffff897d7afb']);
     }
@@ -52,7 +52,7 @@ final class HashTest extends TestCase
     public function test_from_array_names_a_key_of_another_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A hash needs "value" of type string');
+        $this->expectExceptionMessageIsOrContains('A hash needs "value" of type string');
 
         Hash::fromArray(['rows' => 120, 'value' => 7]);
     }

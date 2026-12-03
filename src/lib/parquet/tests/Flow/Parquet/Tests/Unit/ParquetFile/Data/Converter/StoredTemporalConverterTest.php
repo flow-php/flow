@@ -123,7 +123,7 @@ final class StoredTemporalConverterTest extends TestCase
     public function test_an_instant_outside_the_nanosecond_range_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('outside the TIMESTAMP(NANOS) range');
+        $this->expectExceptionMessageIsOrContains('outside the TIMESTAMP(NANOS) range');
 
         StoredTemporalConverter::micros(TimeUnit::NANOSECONDS)->toParquetType(9_300_000_000_000_000);
     }
@@ -131,7 +131,7 @@ final class StoredTemporalConverterTest extends TestCase
     public function test_a_value_that_is_no_integer_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected int, got string');
+        $this->expectExceptionMessageIsOrContains('Expected int, got string');
 
         StoredTemporalConverter::micros(TimeUnit::MICROSECONDS)->toParquetType('1');
     }
@@ -147,7 +147,7 @@ final class StoredTemporalConverterTest extends TestCase
     public function test_int96_bytes_of_another_length_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected 12 INT96 bytes');
+        $this->expectExceptionMessageIsOrContains('Expected 12 INT96 bytes');
 
         StoredTemporalConverter::int96()->fromParquetType('short');
     }
@@ -155,7 +155,7 @@ final class StoredTemporalConverterTest extends TestCase
     public function test_an_int96_write_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('INT96 timestamps are read only');
+        $this->expectExceptionMessageIsOrContains('INT96 timestamps are read only');
 
         StoredTemporalConverter::int96()->toParquetType(1);
     }

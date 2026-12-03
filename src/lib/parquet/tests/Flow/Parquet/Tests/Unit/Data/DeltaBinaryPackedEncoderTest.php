@@ -13,7 +13,7 @@ final class DeltaBinaryPackedEncoderTest extends TestCase
     public function test_constructor_validates_block_miniblock_relationship(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Block size must be a multiple of miniblock size');
+        $this->expectExceptionMessageIsOrContains('Block size must be a multiple of miniblock size');
 
         new DeltaBinaryPackedEncoder(128, 96);
     }
@@ -21,7 +21,7 @@ final class DeltaBinaryPackedEncoderTest extends TestCase
     public function test_constructor_validates_block_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Block size must be a multiple of 128');
+        $this->expectExceptionMessageIsOrContains('Block size must be a multiple of 128');
 
         new DeltaBinaryPackedEncoder(100);
     }
@@ -29,7 +29,7 @@ final class DeltaBinaryPackedEncoderTest extends TestCase
     public function test_constructor_validates_miniblock_size(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Miniblock size must be a multiple of 32');
+        $this->expectExceptionMessageIsOrContains('Miniblock size must be a multiple of 32');
 
         new DeltaBinaryPackedEncoder(128, 30);
     }

@@ -19,7 +19,7 @@ final class ReturningClauseTest extends TestCase
     public function test_aliases_without_alias_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('returningAliases() needs an old or a new alias');
+        $this->expectExceptionMessageIsOrContains('returningAliases() needs an old or a new alias');
 
         new ReturningClause()->aliases(null, null);
     }
@@ -27,7 +27,7 @@ final class ReturningClauseTest extends TestCase
     public function test_aliases_without_expressions_throw_at_to_ast(): void
     {
         $this->expectException(InvalidBuilderStateException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'RETURNING WITH (OLD AS o, NEW AS n) needs a RETURNING list. Call returning() or returningAll() after returningAliases().',
         );
 
@@ -55,7 +55,7 @@ final class ReturningClauseTest extends TestCase
     public function test_returning_without_expressions_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'returning() needs at least one expression. Call returningAll() for RETURNING *.',
         );
 

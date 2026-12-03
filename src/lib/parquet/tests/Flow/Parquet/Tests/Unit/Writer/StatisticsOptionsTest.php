@@ -68,7 +68,7 @@ final class StatisticsOptionsTest extends TestCase
     public function test_a_column_index_truncate_length_below_one_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('COLUMN_INDEX_TRUNCATE_LENGTH must be greater than 0, 0 given');
+        $this->expectExceptionMessageIsOrContains('COLUMN_INDEX_TRUNCATE_LENGTH must be greater than 0, 0 given');
 
         StatisticsOptions::fromOptions(new Options()->set(Option::COLUMN_INDEX_TRUNCATE_LENGTH, 0));
     }

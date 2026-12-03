@@ -20,7 +20,7 @@ build: lint analyze test test-mutation
 # Run PHPUnit. Extra arguments are forwarded (e.g. `just test --filter=foo`).
 [positional-arguments]
 test *args:
-    tools/phpunit/vendor/bin/phpunit "$@"
+    php -d turbocov.collect_paths=src tools/phpunit/vendor/bin/phpunit "$@"
 
 # Run mutation testing with Infection.
 [positional-arguments]

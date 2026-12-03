@@ -1163,7 +1163,9 @@ final class ExecutorTest extends FlowTestCase
         $read = NodeMother::read();
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('Cannot run this plan: it reads from a DataFrame that reads back from it.');
+        $this->expectExceptionMessageIsOrContains(
+            'Cannot run this plan: it reads from a DataFrame that reads back from it.',
+        );
 
         iterator_to_array(ExecutedPlan::of(
             NodeMother::plan(new Transform($read, new PlanDrainingTransformer(NodeMother::plan($read), $context))),

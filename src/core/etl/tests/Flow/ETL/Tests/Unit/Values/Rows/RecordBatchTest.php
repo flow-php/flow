@@ -158,7 +158,7 @@ final class RecordBatchTest extends FlowTestCase
         $batch->add(['id' => 3], 3);
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Record at offset 4 of file:///orders.csv does not fit the schema inferred from a sample of 2 rows',
         );
 
@@ -173,7 +173,7 @@ final class RecordBatchTest extends FlowTestCase
         $batch->add(['id' => 3], 3);
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "id" (row 3)');
+        $this->expectExceptionMessageIsOrContains('column "id" (row 3)');
 
         $batch->add(['id' => 'x'], 4);
     }
@@ -183,7 +183,7 @@ final class RecordBatchTest extends FlowTestCase
         $batch = RecordBatch::inferred(schema(int_schema('a')), new PhpBackend(), 1, null, 1, schema(int_schema('a')));
 
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "c" (row 0) is not declared by the schema');
+        $this->expectExceptionMessageIsOrContains('column "c" (row 0) is not declared by the schema');
 
         $batch->add(['a' => 1, 'c' => 2], 1);
     }
@@ -217,7 +217,7 @@ final class RecordBatchTest extends FlowTestCase
         );
 
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Record at offset 23, line 2, of file:///b.jsonl does not fit the schema inferred from a sample of 1000 rows: '
             . 'column "c"',
         );

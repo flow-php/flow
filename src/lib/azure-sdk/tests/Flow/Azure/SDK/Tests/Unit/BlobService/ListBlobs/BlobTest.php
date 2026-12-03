@@ -18,7 +18,7 @@ final class BlobTest extends TestCase
     public function test_name_throws_when_blob_name_missing(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Blob name must be a string');
+        $this->expectExceptionMessageIsOrContains('Blob name must be a string');
 
         new Blob([])->name();
     }
@@ -26,7 +26,7 @@ final class BlobTest extends TestCase
     public function test_name_throws_when_blob_name_is_not_string(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Blob name must be a string');
+        $this->expectExceptionMessageIsOrContains('Blob name must be a string');
 
         new Blob(['Name' => 123])->name();
     }
@@ -44,7 +44,7 @@ final class BlobTest extends TestCase
     public function test_size_throws_when_properties_missing(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Blob properties must be an array');
+        $this->expectExceptionMessageIsOrContains('Blob properties must be an array');
 
         new Blob([])->size();
     }
@@ -52,7 +52,7 @@ final class BlobTest extends TestCase
     public function test_size_throws_when_content_length_missing(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Content-Length must be a string or integer');
+        $this->expectExceptionMessageIsOrContains('Content-Length must be a string or integer');
 
         new Blob(['Properties' => []])->size();
     }
@@ -60,7 +60,7 @@ final class BlobTest extends TestCase
     public function test_size_throws_when_content_length_wrong_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Content-Length must be a string or integer');
+        $this->expectExceptionMessageIsOrContains('Content-Length must be a string or integer');
 
         new Blob(['Properties' => ['Content-Length' => 1.5]])->size();
     }

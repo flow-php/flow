@@ -20,7 +20,7 @@ final class SFTPFilesystemTest extends FlowTestCase
     public function test_append_to_rejects_mismatched_scheme(): void
     {
         $this->expectException(InvalidSchemeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Scheme "aws-s3://" is not supported by this protocol. Expected scheme is "sftp://"',
         );
 
@@ -32,7 +32,7 @@ final class SFTPFilesystemTest extends FlowTestCase
         $filesystem = sftp_filesystem(new SFTP('localhost'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot write to system tmp directory');
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
 
         $filesystem->appendTo($filesystem->getSystemTmpDir());
     }
@@ -118,7 +118,7 @@ final class SFTPFilesystemTest extends FlowTestCase
         $filesystem = sftp_filesystem(new SFTP('localhost'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot write to system tmp directory');
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
 
         $filesystem->writeTo($filesystem->getSystemTmpDir());
     }

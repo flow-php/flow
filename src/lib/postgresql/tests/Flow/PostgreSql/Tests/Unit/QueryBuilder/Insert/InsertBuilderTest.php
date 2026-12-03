@@ -804,7 +804,7 @@ final class InsertBuilderTest extends TestCase
     public function test_returning_aliases_without_alias_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('returningAliases() needs an old or a new alias');
+        $this->expectExceptionMessageIsOrContains('returningAliases() needs an old or a new alias');
 
         insert()->into('children')->columns('id')->values(literal(12))->returningAliases();
     }
@@ -812,7 +812,7 @@ final class InsertBuilderTest extends TestCase
     public function test_returning_aliases_without_returning_list_throws(): void
     {
         $this->expectException(InvalidBuilderStateException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'RETURNING WITH (NEW AS n) needs a RETURNING list. Call returning() or returningAll() after returningAliases().',
         );
 
@@ -822,7 +822,7 @@ final class InsertBuilderTest extends TestCase
     public function test_returning_without_expressions_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'returning() needs at least one expression. Call returningAll() for RETURNING *.',
         );
 

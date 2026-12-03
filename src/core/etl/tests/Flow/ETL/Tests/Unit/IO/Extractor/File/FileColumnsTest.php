@@ -61,7 +61,7 @@ final class FileColumnsTest extends FlowTestCase
         $fileColumns = FileColumnsContext::discovering(types: partition_types(year: type_integer()));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Partition column "year" of file "memory://orders/year=abc/part-0.parquet" declares type integer, '
             . 'but its path value "abc" cannot be cast to it.',
         );
@@ -97,7 +97,7 @@ final class FileColumnsTest extends FlowTestCase
         $fileColumns = FileColumnsContext::discovering(names: ['year' => true]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Partition column "year" of file "memory://orders/data.csv" declares type string, '
             . 'but its path value NULL cannot be cast to it.',
         );
@@ -113,7 +113,7 @@ final class FileColumnsTest extends FlowTestCase
         $fileColumns = FileColumnsContext::discovering(names: ['year' => true]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Partition column "year" of file "memory://orders/year=__HIVE_DEFAULT_PARTITION__/data.csv" declares '
             . 'type string, but its path value NULL cannot be cast to it.',
         );

@@ -28,7 +28,7 @@ final class PipelineTest extends FlowTestCase
         ], 'r_'));
 
         $this->expectException(DataDependentSchemaException::class);
-        $this->expectExceptionMessage('JoinEachRowsTransformer');
+        $this->expectExceptionMessageIsOrContains('JoinEachRowsTransformer');
 
         $frame->schema();
     }
@@ -53,7 +53,9 @@ final class PipelineTest extends FlowTestCase
         $transformer->readBackFrom($frame);
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('Cannot run this plan: it reads from a DataFrame that reads back from it.');
+        $this->expectExceptionMessageIsOrContains(
+            'Cannot run this plan: it reads from a DataFrame that reads back from it.',
+        );
 
         $frame->fetch();
     }

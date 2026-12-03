@@ -327,7 +327,7 @@ final class PhpBackendTest extends TestCase
     public function test_refuses_null_under_a_not_null_definition(Definition $definition): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage('could not convert null to');
+        $this->expectExceptionMessageIsOrContains('could not convert null to');
 
         new PhpBackend()
             ->builder($definition)
@@ -390,7 +390,7 @@ final class PhpBackendTest extends TestCase
     public function test_refuses(Definition $definition, string $message): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new PhpBackend()->builder($definition);
     }
@@ -398,7 +398,9 @@ final class PhpBackendTest extends TestCase
     public function test_time_refuses_months(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage("Relative DateInterval (with months/years) can't be stored in a time column");
+        $this->expectExceptionMessageIsOrContains(
+            "Relative DateInterval (with months/years) can't be stored in a time column",
+        );
 
         new PhpBackend()
             ->builder(time_schema('a'))
@@ -413,7 +415,7 @@ final class PhpBackendTest extends TestCase
     {
         if (!$accepted) {
             $this->expectException(SchemaMismatchException::class);
-            $this->expectExceptionMessage('outside the');
+            $this->expectExceptionMessageIsOrContains('outside the');
         }
 
         static::assertIsInt(ColumnMother::of($definition, [$value])->at(0));
@@ -478,7 +480,9 @@ final class PhpBackendTest extends TestCase
     public function test_constant_refuses_null_under_a_not_null_definition(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage('column "a": could not convert null to integer, column is not nullable');
+        $this->expectExceptionMessageIsOrContains(
+            'column "a": could not convert null to integer, column is not nullable',
+        );
 
         new PhpBackend()->constant(int_schema('a'), null, 2);
     }
@@ -616,7 +620,7 @@ final class PhpBackendTest extends TestCase
         string $message,
     ): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new PhpBackend()->decode($definition, $buffers, $count, $nullCount);
     }
@@ -699,7 +703,9 @@ final class PhpBackendTest extends TestCase
         $foreign = new ForeignColumnStub(ColumnMother::of(int_schema('a', nullable: true), [1, null]));
 
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage(ColumnMismatchException::valueDoesNotMatch('a', 'integer', null)->getMessage());
+        $this->expectExceptionMessageIsOrContains(
+            ColumnMismatchException::valueDoesNotMatch('a', 'integer', null)->getMessage(),
+        );
 
         new PhpBackend()->adopt(int_schema('a'), $foreign);
     }
@@ -707,7 +713,7 @@ final class PhpBackendTest extends TestCase
     public function test_adopt_refuses_an_untyped_column(): void
     {
         $this->expectException(ColumnMismatchException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'column "a": mixed cannot be a batch column, an untyped function result exists only inside function evaluation',
         );
 
@@ -1096,7 +1102,7 @@ final class PhpBackendTest extends TestCase
     public function test_decode_frame_refuses(string $body, string $message): void
     {
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         new PhpBackend()->decodeFrame($body, RowsMother::workedExample()->schema(), new NoopCodec());
     }
@@ -1106,7 +1112,9 @@ final class PhpBackendTest extends TestCase
         $body = new PhpBackend()->encodeFrame(RowsMother::workedExample(), new TrailingZerosCodecStub());
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe BATCH frame buffer 1 decodes to 16 bytes, its prefix declares 15');
+        $this->expectExceptionMessageIsOrContains(
+            'Floe BATCH frame buffer 1 decodes to 16 bytes, its prefix declares 15',
+        );
 
         new PhpBackend()->decodeFrame(
             substr_replace($body, pack('P', 15), 72, 8),
@@ -1123,7 +1131,9 @@ final class PhpBackendTest extends TestCase
         ], schema(list_schema('l', type_list(type_integer()), nullable: true)));
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe BATCH frame column "l" declares nodes that disagree with its buffers');
+        $this->expectExceptionMessageIsOrContains(
+            'Floe BATCH frame column "l" declares nodes that disagree with its buffers',
+        );
 
         new PhpBackend()->decodeFrame(FrameContext::patch(new PhpBackend()->encodeFrame($rows, new NoopCodec()), [
             5 => 3,
@@ -1156,7 +1166,7 @@ final class PhpBackendTest extends TestCase
         ], schema(int_schema('id', nullable: true))), new NoopCodec());
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Floe BATCH frame is malformed: Rows do not match their schema: column "id" (row 1): could not convert null to integer, column is not nullable',
         );
 
@@ -1350,7 +1360,7 @@ final class PhpBackendTest extends TestCase
     public function test_compare_refuses_the_different_operator(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Comparison was built with an unsupported operator');
+        $this->expectExceptionMessageIsOrContains('Comparison was built with an unsupported operator');
 
         new PhpBackend()->compare(
             ColumnMother::of(int_schema('a'), [1]),
@@ -1364,7 +1374,7 @@ final class PhpBackendTest extends TestCase
     public function test_compare_refuses_an_operator_a_comparison_does_not_support(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Comparison was built with an unsupported operator');
+        $this->expectExceptionMessageIsOrContains('Comparison was built with an unsupported operator');
 
         new PhpBackend()->compare(
             ColumnMother::of(int_schema('a'), [1]),
@@ -1400,7 +1410,7 @@ final class PhpBackendTest extends TestCase
     public function test_multiply_refuses_an_integer_overflow_at_its_row(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('Multiply function integer overflow (row 1)');
+        $this->expectExceptionMessageIsOrContains('Multiply function integer overflow (row 1)');
 
         new PhpBackend()->multiply(
             ColumnMother::of(int_schema('a'), [2, PHP_INT_MAX]),
@@ -1672,7 +1682,7 @@ final class PhpBackendTest extends TestCase
         $rows = Rows::empty(schema(int_schema('k')), new PhpBackend());
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Buckets count must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('Buckets count must be greater than 0, given: 0');
 
         // @mago-ignore analysis:invalid-argument
         new PhpBackend()->partition($rows, [$rows->column('k')], 0, 0);
@@ -1683,7 +1693,7 @@ final class PhpBackendTest extends TestCase
         $rows = Rows::empty(schema(int_schema('k')), new PhpBackend());
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Hash offset must be between 0 and 24, given: 25');
+        $this->expectExceptionMessageIsOrContains('Hash offset must be between 0 and 24, given: 25');
 
         // @mago-ignore analysis:invalid-argument
         new PhpBackend()->partition($rows, [$rows->column('k')], 4, 25);

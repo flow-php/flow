@@ -87,7 +87,7 @@ final class ChainExtractorTest extends FlowTestCase
     public function test_a_chain_without_extractors_refuses_to_infer_a_schema(): void
     {
         $this->expectException(InferredSchemaException::class);
-        $this->expectExceptionMessage('from_all() has nothing to infer a schema from: it chains no extractor. Declare the schema with '
+        $this->expectExceptionMessageIsOrContains('from_all() has nothing to infer a schema from: it chains no extractor. Declare the schema with '
         . '->withSchema(...).');
 
         from_all()->schema();

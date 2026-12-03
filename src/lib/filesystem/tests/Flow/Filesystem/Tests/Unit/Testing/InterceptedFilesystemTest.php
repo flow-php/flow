@@ -73,7 +73,7 @@ final class InterceptedFilesystemTest extends TestCase
     public function test_cannot_be_rebuilt_from_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'InterceptedFilesystem holds a test hook and cannot be rebuilt from a configuration',
         );
 

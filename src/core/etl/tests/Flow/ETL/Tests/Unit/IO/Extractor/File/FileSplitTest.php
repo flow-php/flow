@@ -26,7 +26,7 @@ final class FileSplitTest extends FlowTestCase
     public function test_a_negative_start_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('File split start must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('File split start must not be negative, given: -1');
 
         new FileSplit(path('memory://orders.csv'), -1, null);
     }
@@ -39,7 +39,7 @@ final class FileSplitTest extends FlowTestCase
     public function test_a_zero_length_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('File split length must be greater than 0, given: 0');
+        $this->expectExceptionMessageIsOrContains('File split length must be greater than 0, given: 0');
 
         new FileSplit(path('memory://orders.csv'), 0, 0);
     }
@@ -88,7 +88,7 @@ final class FileSplitTest extends FlowTestCase
     public function test_a_negative_size_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('File split size must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('File split size must not be negative, given: -1');
 
         new FileSplit(path('memory://orders.csv'), 0, null, -1);
     }

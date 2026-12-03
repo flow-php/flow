@@ -63,7 +63,7 @@ final class ColumnOrderTest extends TestCase
     public function test_absent_cannot_be_written(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column order Absent cannot be written');
+        $this->expectExceptionMessageIsOrContains('Column order Absent cannot be written');
 
         ColumnOrder::Absent->toThrift();
     }

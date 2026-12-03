@@ -542,7 +542,7 @@ final class JoinerTest extends FlowTestCase
         };
 
         $this->expectException(SchemaDefinitionNotUniqueException::class);
-        $this->expectExceptionMessage('Column definitions must be unique, duplicated columns: [left_name]');
+        $this->expectExceptionMessageIsOrContains('Column definitions must be unique, duplicated columns: [left_name]');
 
         $joiner = JoinerMother::of(
             join_on(['id' => 'user_id'], join_prefix: 'left_'),
@@ -1048,7 +1048,7 @@ final class JoinerTest extends FlowTestCase
     public function test_a_probe_batch_missing_the_key_column_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "id" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Column "id" does not exist.');
 
         iterator_to_array(JoinerMother::of(join_on(['id' => 'user_id']), JoinType::inner)->join(
             JoinSide::of(

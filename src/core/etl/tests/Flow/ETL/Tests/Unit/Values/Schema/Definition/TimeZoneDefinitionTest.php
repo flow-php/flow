@@ -118,7 +118,7 @@ final class TimeZoneDefinitionTest extends FlowTestCase
     public function test_merge_with_a_different_name_throws(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot merge different definitions, tz and other');
+        $this->expectExceptionMessageIsOrContains('Cannot merge different definitions, tz and other');
 
         time_zone_schema('tz')->merge(time_zone_schema('other'));
     }

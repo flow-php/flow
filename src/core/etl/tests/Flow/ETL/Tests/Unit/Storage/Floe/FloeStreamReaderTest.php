@@ -70,7 +70,7 @@ final class FloeStreamReaderTest extends TestCase
         );
 
         $this->expectException(FloeException::class);
-        $this->expectExceptionMessage('Floe found unknown frame type 0x02');
+        $this->expectExceptionMessageIsOrContains('Floe found unknown frame type 0x02');
 
         iterator_to_array(
             new FloeFiles($filesystem, new AdaptiveBackend())

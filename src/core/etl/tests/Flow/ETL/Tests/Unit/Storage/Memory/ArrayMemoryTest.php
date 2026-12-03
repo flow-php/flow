@@ -15,7 +15,7 @@ final class ArrayMemoryTest extends FlowTestCase
     public function test_chunk_size_must_be_greater_than_0(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Chunk size must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Chunk size must be greater than 0');
 
         new ArrayMemory()->chunks(0);
     }
@@ -33,7 +33,7 @@ final class ArrayMemoryTest extends FlowTestCase
     public function test_create_memory_from_invalid_data_structure(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Memory expects nested array data structure: array<array<mixed>>');
+        $this->expectExceptionMessageIsOrContains('Memory expects nested array data structure: array<array<mixed>>');
 
         // @mago-ignore analysis:invalid-argument
         new ArrayMemory([1, 2, 3]);
@@ -60,7 +60,7 @@ final class ArrayMemoryTest extends FlowTestCase
     public function test_save_memory_from_invalid_data_structure(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Memory expects nested array data structure: array<array<mixed>>');
+        $this->expectExceptionMessageIsOrContains('Memory expects nested array data structure: array<array<mixed>>');
 
         // @mago-ignore analysis:invalid-argument
         new ArrayMemory()->save([1, 2, 3]);

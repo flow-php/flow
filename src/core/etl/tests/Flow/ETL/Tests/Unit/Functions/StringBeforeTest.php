@@ -61,7 +61,7 @@ final class StringBeforeTest extends FlowTestCase
     public function test_string_before_throws_on_null_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('StringBefore function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('StringBefore function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             ref('str')->stringBefore(ref('needle')),

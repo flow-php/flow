@@ -24,7 +24,9 @@ final class ColumnListsTest extends TestCase
     public function test_lists_of_different_lengths_are_refused_with_every_length(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('writeColumns() takes lists of one length, got "id": 3, "name": 2, "tags": 3');
+        $this->expectExceptionMessageIsOrContains(
+            'writeColumns() takes lists of one length, got "id": 3, "name": 2, "tags": 3',
+        );
 
         new ColumnLists()->length(['id' => [1, 2, 3], 'name' => ['a', 'b'], 'tags' => [[], [], []]]);
     }

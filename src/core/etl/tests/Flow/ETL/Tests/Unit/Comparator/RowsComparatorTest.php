@@ -64,7 +64,7 @@ final class RowsComparatorTest extends TestCase
         $comparator->setFactory(Factory::getInstance());
 
         $this->expectException(ComparisonFailure::class);
-        $this->expectExceptionMessage('Failed asserting that two Rows have the same schema.');
+        $this->expectExceptionMessageIsOrContains('Failed asserting that two Rows have the same schema.');
 
         $comparator->assertEquals(
             array_to_rows([['id' => 1]], schema(int_schema('id'))),

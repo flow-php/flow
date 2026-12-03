@@ -108,7 +108,7 @@ final class BufferLayoutTest extends TestCase
     public function test_refuses_a_buffer_count_other_than_the_layout(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column of type integer holds 1 buffers, its layout needs 2');
+        $this->expectExceptionMessageIsOrContains('Column of type integer holds 1 buffers, its layout needs 2');
 
         new BufferLayout()->nodes(type_integer(), 1, 0, ['']);
     }
@@ -116,7 +116,7 @@ final class BufferLayoutTest extends TestCase
     public function test_refuses_an_offsets_buffer_of_another_length(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('List offsets buffer of 4 bytes, expected 8 for 1 rows');
+        $this->expectExceptionMessageIsOrContains('List offsets buffer of 4 bytes, expected 8 for 1 rows');
 
         new BufferLayout()->nodes(type_list(type_integer()), 1, 0, ['', pack('V', 0), '', '']);
     }
@@ -124,7 +124,7 @@ final class BufferLayoutTest extends TestCase
     public function test_refuses_a_map_entries_validity(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Map entries validity must be omitted, got 1 bytes');
+        $this->expectExceptionMessageIsOrContains('Map entries validity must be omitted, got 1 bytes');
 
         new BufferLayout()->nodes(type_map(type_string(), type_integer()), 1, 0, [
             '',
@@ -141,7 +141,7 @@ final class BufferLayoutTest extends TestCase
     public function test_refuses_a_short_child_validity(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Validity bitmap of 1 bytes is too short for 9 rows');
+        $this->expectExceptionMessageIsOrContains('Validity bitmap of 1 bytes is too short for 9 rows');
 
         new BufferLayout()->nodes(type_list(type_optional(type_integer())), 1, 0, ['', pack('V2', 0, 9), "\x01", '']);
     }

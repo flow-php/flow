@@ -332,7 +332,7 @@ final class DremelShredderTest extends TestCase
     public function test_shred_columns_names_the_writer_row_in_a_refusal(): void
     {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Column "id" row 12: ');
+        $this->expectExceptionMessageIsOrContains('Column "id" row 12: ');
 
         new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()))->shredColumns(
             Schema::with(FlatColumn::int32('id')),

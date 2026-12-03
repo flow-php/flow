@@ -49,7 +49,7 @@ final class ColumnsTest extends FlowTestCase
         $columns = new Columns();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "non_existing" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Column "non_existing" does not exist.');
 
         $columns->get('non_existing');
     }

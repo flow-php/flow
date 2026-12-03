@@ -104,7 +104,7 @@ final class MapColumnTest extends TestCase
     public function test_with_type_refuses_another_column_kind(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('are different column kinds');
+        $this->expectExceptionMessageIsOrContains('are different column kinds');
 
         ColumnMother::of(map_schema('a', type_map(type_string(), type_string())), [[
             'a' => 'x',

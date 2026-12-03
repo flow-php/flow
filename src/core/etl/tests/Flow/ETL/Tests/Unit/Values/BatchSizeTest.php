@@ -26,7 +26,7 @@ final class BatchSizeTest extends FlowTestCase
     public function test_a_size_below_one_is_refused(int $size): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Batch size must be greater than 0, got ' . $size);
+        $this->expectExceptionMessageIsOrContains('Batch size must be greater than 0, got ' . $size);
 
         new BatchSize($size);
     }

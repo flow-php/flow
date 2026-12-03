@@ -33,7 +33,7 @@ final class ConstraintTest extends FlowTestCase
     public function test_sorted_ascending_integers_violation(): void
     {
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessage('Constraint violation: Sorted constraint on [id ASC]');
+        $this->expectExceptionMessageIsOrContains('Constraint violation: Sorted constraint on [id ASC]');
 
         df()
             ->read(from_array([
@@ -77,7 +77,7 @@ final class ConstraintTest extends FlowTestCase
     public function test_sorted_descending_violation(): void
     {
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessage('Constraint violation: Sorted constraint on [price DESC]');
+        $this->expectExceptionMessageIsOrContains('Constraint violation: Sorted constraint on [price DESC]');
 
         df()
             ->read(from_array([
@@ -115,7 +115,9 @@ final class ConstraintTest extends FlowTestCase
     public function test_sorted_multiple_columns_violation(): void
     {
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessage('Constraint violation: Sorted constraint on [category ASC, price DESC]');
+        $this->expectExceptionMessageIsOrContains(
+            'Constraint violation: Sorted constraint on [category ASC, price DESC]',
+        );
 
         df()
             ->read(from_array([
@@ -225,7 +227,7 @@ final class ConstraintTest extends FlowTestCase
     public function test_unique_on_multiple_fields(): void
     {
         $this->expectException(ConstraintViolationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Constraint violation: Unique constraint on [id, sub_id] - Values: [id<integer> = 4, sub_id<integer> = 4] in row: 5',
         );
 

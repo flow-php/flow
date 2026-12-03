@@ -63,7 +63,9 @@ final class ColumnDecoderTest extends TestCase
     public function test_refuses_a_null_count_other_than_the_bitmap(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column null count 1 disagrees with its validity bitmap (0 nulls in 1 rows)');
+        $this->expectExceptionMessageIsOrContains(
+            'Column null count 1 disagrees with its validity bitmap (0 nulls in 1 rows)',
+        );
 
         new ColumnDecoder()->decode(type_integer(), new Buffers(['', "\0\0\0\0\0\0\0\0"]), 1, 1);
     }
@@ -71,7 +73,7 @@ final class ColumnDecoderTest extends TestCase
     public function test_refuses_nulls_in_a_non_optional_list_element(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('List child holds 1 nulls in a non-nullable integer');
+        $this->expectExceptionMessageIsOrContains('List child holds 1 nulls in a non-nullable integer');
 
         new ColumnDecoder()->decode(
             type_list(type_integer()),
@@ -84,7 +86,7 @@ final class ColumnDecoderTest extends TestCase
     public function test_refuses_nulls_in_a_map_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Map key child holds 1 nulls in a non-nullable string');
+        $this->expectExceptionMessageIsOrContains('Map key child holds 1 nulls in a non-nullable string');
 
         new ColumnDecoder()->decode(
             type_map(type_string(), type_integer()),
@@ -97,7 +99,7 @@ final class ColumnDecoderTest extends TestCase
     public function test_refuses_nulls_in_a_non_optional_map_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Map value child holds 1 nulls in a non-nullable integer');
+        $this->expectExceptionMessageIsOrContains('Map value child holds 1 nulls in a non-nullable integer');
 
         new ColumnDecoder()->decode(
             type_map(type_string(), type_integer()),

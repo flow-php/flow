@@ -175,7 +175,7 @@ final class ConnectionTest extends TestCase
         $connection = new Connection($client, redeliverTimeout: 60);
 
         $this->expectException(TransportException::class);
-        $this->expectExceptionMessage('cannot be smaller than the keepalive interval');
+        $this->expectExceptionMessageIsOrContains('cannot be smaller than the keepalive interval');
 
         $connection->keepalive('123', seconds: 120);
     }

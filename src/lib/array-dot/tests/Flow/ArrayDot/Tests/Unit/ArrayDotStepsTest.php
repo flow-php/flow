@@ -15,7 +15,7 @@ final class ArrayDotStepsTest extends TestCase
     public function test_empty_path(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage("Path can't be empty");
+        $this->expectExceptionMessageIsOrContains("Path can't be empty");
 
         // @mago-ignore analysis:deprecated-function
         array_dot_steps('');
@@ -42,7 +42,7 @@ final class ArrayDotStepsTest extends TestCase
     public function test_multimatch_not_closed(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Multimatch must be used at the end of path');
+        $this->expectExceptionMessageIsOrContains('Multimatch must be used at the end of path');
 
         // @mago-ignore analysis:deprecated-function
         static::assertSame(['foo', 'bar', '{bas, bai}'], array_dot_steps('foo.bar.{bas, bai.id'));
@@ -51,7 +51,7 @@ final class ArrayDotStepsTest extends TestCase
     public function test_multimatch_not_closed_at_the_end_of_path(): void
     {
         $this->expectException(InvalidPathException::class);
-        $this->expectExceptionMessage('Multimatch must be used at the end of path');
+        $this->expectExceptionMessageIsOrContains('Multimatch must be used at the end of path');
 
         // @mago-ignore analysis:deprecated-function
         static::assertSame(['foo', 'bar', '{bas, bai}'], array_dot_steps('foo.bar.{bas, bai}.id'));

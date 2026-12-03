@@ -34,7 +34,7 @@ final class DeltaBinaryPackedValueStorageTest extends TestCase
     public function test_rejects_a_non_integer_value(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Delta encoding requires integer values, got string');
+        $this->expectExceptionMessageIsOrContains('Delta encoding requires integer values, got string');
 
         new DeltaBinaryPackedValueStorage()->addValues(FlatColumn::int32('c'), ['1']);
     }
@@ -42,7 +42,7 @@ final class DeltaBinaryPackedValueStorageTest extends TestCase
     public function test_rejects_a_non_integer_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Delta encoding only supports INT32 and INT64 physical types');
+        $this->expectExceptionMessageIsOrContains('Delta encoding only supports INT32 and INT64 physical types');
 
         new DeltaBinaryPackedValueStorage()->addValues(FlatColumn::string('c'), ['a']);
     }

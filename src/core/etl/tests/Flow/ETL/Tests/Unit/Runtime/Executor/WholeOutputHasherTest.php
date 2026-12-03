@@ -54,7 +54,7 @@ final class WholeOutputHasherTest extends TestCase
     public function test_absorb_refuses_a_partial_of_another_algorithm(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A md5 dataset hash cannot be added to a xxh128 dataset hash');
+        $this->expectExceptionMessageIsOrContains('A md5 dataset hash cannot be added to a xxh128 dataset hash');
 
         new WholeOutputHasher(HashAlgorithm::xxh128)->absorb(new DatasetHash(Hash::empty(), [], HashAlgorithm::md5));
     }

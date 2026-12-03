@@ -470,7 +470,7 @@ final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
     {
         $fs = azure_filesystem($this->blobService('flow-php'));
 
-        $this->expectExceptionMessage('Cannot write to system tmp directory');
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
 
         $fs->writeTo($fs->getSystemTmpDir());
     }

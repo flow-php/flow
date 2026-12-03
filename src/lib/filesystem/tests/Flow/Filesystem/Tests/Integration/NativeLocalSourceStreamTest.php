@@ -64,7 +64,7 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
         $stream->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot read from closed stream');
+        $this->expectExceptionMessageIsOrContains('Cannot read from closed stream');
 
         $lines->next();
     }
@@ -81,7 +81,7 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
         $stream->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot read from closed stream');
+        $this->expectExceptionMessageIsOrContains('Cannot read from closed stream');
 
         $chunks->next();
     }
@@ -162,7 +162,7 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
         $stream->close();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot read from closed stream');
+        $this->expectExceptionMessageIsOrContains('Cannot read from closed stream');
 
         $stream->readLines()->current();
     }

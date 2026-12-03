@@ -46,7 +46,7 @@ final class UnsignedInt64ConverterTest extends TestCase
     public function test_a_value_out_of_uint64_is_refused(mixed $value, string $shown): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected an int >= 0 or a digit string up to 18446744073709551615, got '
+        $this->expectExceptionMessageIsOrContains('Expected an int >= 0 or a digit string up to 18446744073709551615, got '
         . $shown);
 
         new UnsignedInt64Converter()->toParquetType($value);
@@ -55,7 +55,7 @@ final class UnsignedInt64ConverterTest extends TestCase
     public function test_reading_anything_but_an_int_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected int, got string');
+        $this->expectExceptionMessageIsOrContains('Expected int, got string');
 
         new UnsignedInt64Converter()->fromParquetType('1');
     }

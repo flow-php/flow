@@ -28,7 +28,7 @@ final class SniffedColumnsTest extends FlowTestCase
     public function test_negative_rows_are_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sniffed rows must not be negative');
+        $this->expectExceptionMessageIsOrContains('Sniffed rows must not be negative');
 
         // @mago-expect analysis:invalid-argument
         new SniffedColumns([], -1);

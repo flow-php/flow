@@ -93,7 +93,7 @@ final class Int64DateTimeConverterTest extends TestCase
     public function test_to_parquet_type_outside_nanos_range_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'DateTime 2262-04-12T00:00:00+00:00 is outside the TIMESTAMP(NANOS) range 1677-09-21 – 2262-04-11',
         );
 

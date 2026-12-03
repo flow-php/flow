@@ -113,7 +113,7 @@ final class ValidityTest extends TestCase
     public function test_refuses_a_short_bitmap(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Validity bitmap of 1 bytes is too short for 9 rows');
+        $this->expectExceptionMessageIsOrContains('Validity bitmap of 1 bytes is too short for 9 rows');
 
         new Validity()->valid("\xFF", 9);
     }

@@ -148,7 +148,7 @@ final class ErrorHandlingTest extends FlowTestCase
         };
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Transformer Exception');
+        $this->expectExceptionMessageIsOrContains('Transformer Exception');
 
         data_frame()->read($extractor)->onError(throw_error_handler())->with($brokenTransformer)->write($loader)->run();
     }

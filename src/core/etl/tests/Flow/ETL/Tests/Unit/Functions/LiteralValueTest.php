@@ -118,7 +118,7 @@ final class LiteralValueTest extends FlowTestCase
     public function test_decode_refuses_a_missing_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('A literal value is encoded as {type, value}');
+        $this->expectExceptionMessageIsOrContains('A literal value is encoded as {type, value}');
 
         new LiteralValue()->decode(['type' => ['type' => 'integer']]);
     }

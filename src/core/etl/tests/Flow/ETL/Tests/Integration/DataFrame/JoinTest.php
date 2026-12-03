@@ -562,7 +562,7 @@ final class JoinTest extends FlowIntegrationTestCase
     public function test_a_string_key_that_does_not_cast_to_the_int_key_throws(): void
     {
         $this->expectException(EvaluationException::class);
-        $this->expectExceptionMessage('value \'x\' cannot be cast to integer');
+        $this->expectExceptionMessageIsOrContains('value \'x\' cannot be cast to integer');
 
         df()
             ->read(from_rows(array_to_rows([['id' => 1]], schema(int_schema('id')))))

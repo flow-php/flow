@@ -19,7 +19,7 @@ final class CacheDirContextTest extends FlowTestCase
     public function test_the_filesystem_root_is_refused(string $cacheDir): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Refusing to run integration tests with cache dir resolved to "/" — would delete root.',
         );
 
@@ -29,7 +29,7 @@ final class CacheDirContextTest extends FlowTestCase
     public function test_the_current_working_directory_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Refusing to run integration tests with cache dir equal to the current working directory ("'
             . (string) getcwd()
             . '"). Set FLOW_LOCAL_FILESYSTEM_CACHE_DIR to a dedicated temp directory.',

@@ -123,7 +123,7 @@ final class AttributeFilterTest extends TestCase
     public function test_cache_dir_permissions_out_of_range_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache directory permissions must be between 0 and 0777');
+        $this->expectExceptionMessageIsOrContains('Cache directory permissions must be between 0 and 0777');
 
         attribute_filter(attribute_rule('x', MatchMode::EQUAL, 'y'), cacheDirPermissions: 0o1000);
     }

@@ -56,7 +56,7 @@ final class CastTest extends FlowTestCase
     public function test_cast_of_a_null_value_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function requires non-null value');
+        $this->expectExceptionMessageIsOrContains('Cast function requires non-null value');
 
         new FunctionContext(flow_context())->eval(
             cast(ref('value'), 'int'),
@@ -252,7 +252,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_an_unconvertible_value_to_an_optional_target_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "datetime" type');
+        $this->expectExceptionMessageIsOrContains('Cast function failed: Can\'t cast "string" into "datetime" type');
 
         new FunctionContext(flow_context())->eval(
             cast(ref('value'), type_optional(type_datetime())),
@@ -266,7 +266,7 @@ final class CastTest extends FlowTestCase
     public function test_constructor_rejects_a_non_representable_target(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function does not support type: object');
+        $this->expectExceptionMessageIsOrContains('Cast function does not support type: object');
 
         cast(ref('value'), 'object');
     }
@@ -292,7 +292,7 @@ final class CastTest extends FlowTestCase
     public function test_constructor_rejects_json_pretty(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function does not support type: json_pretty');
+        $this->expectExceptionMessageIsOrContains('Cast function does not support type: json_pretty');
 
         cast(ref('value'), 'json_pretty');
     }
@@ -316,7 +316,7 @@ final class CastTest extends FlowTestCase
     public function test_constructor_rejects_a_union_target(Type $type, string $described): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function does not support type: ' . $described);
+        $this->expectExceptionMessageIsOrContains('Cast function does not support type: ' . $described);
 
         cast(ref('value'), $type);
     }
@@ -425,7 +425,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_a_scalar_to_array_names_the_remedy(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Cast function failed: Can\'t cast "string" into "array<mixed>" type: wrap the value first, e.g. type_list(type_string())',
         );
 
@@ -439,7 +439,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_integer_to_timezone(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "int" into "timezone" type');
+        $this->expectExceptionMessageIsOrContains('Cast function failed: Can\'t cast "int" into "timezone" type');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->cast('timezone'),
@@ -451,7 +451,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_integer_to_xml(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "int" into "xml" type');
+        $this->expectExceptionMessageIsOrContains('Cast function failed: Can\'t cast "int" into "xml" type');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->cast('xml'),
@@ -463,7 +463,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_invalid_string_to_timezone(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "timezone" type');
+        $this->expectExceptionMessageIsOrContains('Cast function failed: Can\'t cast "string" into "timezone" type');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->cast('timezone'),
@@ -475,7 +475,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_non_xml_string_to_xml(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "xml" type');
+        $this->expectExceptionMessageIsOrContains('Cast function failed: Can\'t cast "string" into "xml" type');
 
         new FunctionContext(flow_context())->eval(
             ref('value')->cast('xml'),

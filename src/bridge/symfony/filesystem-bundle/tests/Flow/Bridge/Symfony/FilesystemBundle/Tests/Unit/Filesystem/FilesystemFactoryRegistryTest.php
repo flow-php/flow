@@ -53,7 +53,7 @@ final class FilesystemFactoryRegistryTest extends TestCase
     public function test_create_throws_when_factory_missing_for_type(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Fstab "primary" mount "memory": No filesystem factory registered for type "memory". Available types: [].',
         );
 
@@ -63,7 +63,7 @@ final class FilesystemFactoryRegistryTest extends TestCase
     public function test_create_wraps_factory_error_with_fstab_and_mount(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Fstab "primary" mount "memory": Filesystem factory for type "memory" does not accept any options. Unknown keys: [foo].',
         );
 
@@ -78,7 +78,9 @@ final class FilesystemFactoryRegistryTest extends TestCase
         $registry = new FilesystemFactoryRegistry([new StubFilesystemFactory('memory')]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('No filesystem factory registered for type "file". Available types: [memory].');
+        $this->expectExceptionMessageIsOrContains(
+            'No filesystem factory registered for type "file". Available types: [memory].',
+        );
 
         $registry->get('file');
     }
@@ -107,7 +109,7 @@ final class FilesystemFactoryRegistryTest extends TestCase
     public function test_throws_on_duplicate_factory_type(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Duplicate filesystem factory for type "memory".');
+        $this->expectExceptionMessageIsOrContains('Duplicate filesystem factory for type "memory".');
 
         new FilesystemFactoryRegistry([
             new StubFilesystemFactory('memory'),

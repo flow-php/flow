@@ -77,7 +77,7 @@ final class SpilledRowsTest extends FlowTestCase
         $spill->sniff(0, null, new VoidProgress());
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('The dataset was already consumed');
+        $this->expectExceptionMessageIsOrContains('The dataset was already consumed');
 
         $spill->sniff(0, null, new VoidProgress());
     }
@@ -266,7 +266,7 @@ final class SpilledRowsTest extends FlowTestCase
         }
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('The dataset was already consumed');
+        $this->expectExceptionMessageIsOrContains('The dataset was already consumed');
 
         $spill->rows();
     }
@@ -289,7 +289,7 @@ final class SpilledRowsTest extends FlowTestCase
         $spill->sniff(0, null, new VoidProgress());
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage('The dataset was already consumed');
+        $this->expectExceptionMessageIsOrContains('The dataset was already consumed');
 
         $spill->sniff(0, null, new VoidProgress());
     }

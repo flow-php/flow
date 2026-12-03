@@ -230,7 +230,7 @@ final class PgSqlClientTest extends PostgreSqlTestCase
     public function test_fetch_one_throws_when_multiple_rows(): void
     {
         $this->expectException(TooManyRowsException::class);
-        $this->expectExceptionMessage('Expected at most one row, but 3 were returned');
+        $this->expectExceptionMessageIsOrContains('Expected at most one row, but 3 were returned');
 
         $this
             ->pgsqlContext()
@@ -346,7 +346,7 @@ final class PgSqlClientTest extends PostgreSqlTestCase
     public function test_fetch_single_into_throws_when_no_rows(): void
     {
         $this->expectException(NoResultException::class);
-        $this->expectExceptionMessage('Expected at least one row, but none were returned');
+        $this->expectExceptionMessageIsOrContains('Expected at least one row, but none were returned');
 
         $this
             ->pgsqlContext()
@@ -373,7 +373,7 @@ final class PgSqlClientTest extends PostgreSqlTestCase
     public function test_fetch_single_throws_when_multiple_rows(): void
     {
         $this->expectException(TooManyRowsException::class);
-        $this->expectExceptionMessage('Expected at most one row, but 3 were returned');
+        $this->expectExceptionMessageIsOrContains('Expected at most one row, but 3 were returned');
 
         $this
             ->pgsqlContext()
@@ -384,7 +384,7 @@ final class PgSqlClientTest extends PostgreSqlTestCase
     public function test_fetch_single_throws_when_no_rows(): void
     {
         $this->expectException(NoResultException::class);
-        $this->expectExceptionMessage('Expected at least one row, but none were returned');
+        $this->expectExceptionMessageIsOrContains('Expected at least one row, but none were returned');
 
         $this
             ->pgsqlContext()
@@ -431,7 +431,7 @@ final class PgSqlClientTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute(create()->temporarySequence('test_unused_seq'));
 
         $this->expectException(QueryException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Query execution failed [55000]: Object not in prerequisite state. SQL: SELECT currval($1)',
         );
 

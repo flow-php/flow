@@ -98,7 +98,7 @@ final class SpanIdTest extends TestCase
     public function test_from_bytes_throws_on_invalid_length(int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('SpanId must be exactly 8 bytes');
+        $this->expectExceptionMessageIsOrContains('SpanId must be exactly 8 bytes');
 
         SpanId::fromBytes(str_repeat("\x01", $length));
     }
@@ -124,7 +124,7 @@ final class SpanIdTest extends TestCase
     public function test_from_hex_throws_on_invalid_hex_strings(string $hex, string $expectedMessage): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($expectedMessage);
+        $this->expectExceptionMessageIsOrContains($expectedMessage);
 
         SpanId::fromHex($hex);
     }

@@ -51,7 +51,7 @@ final class ExpandingFunctionsTest extends FlowTestCase
     public function test_refuse_names_the_site(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'filter() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
@@ -69,7 +69,7 @@ final class ExpandingFunctionsTest extends FlowTestCase
     public function test_refuse_nested_refuses_an_expand_below_an_expand(ScalarFunction $tree): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'array_expand() cannot contain another array_expand(). Expand one level per withColumn().',
         );
 

@@ -53,7 +53,7 @@ final class ArrayLiteralParserTest extends TestCase
     public function test_a_malformed_literal_is_refused(string $literal, string $reason): void
     {
         $this->expectException(ValueConversionException::class);
-        $this->expectExceptionMessage($reason);
+        $this->expectExceptionMessageIsOrContains($reason);
 
         new ArrayLiteralParser()->parse($literal);
     }

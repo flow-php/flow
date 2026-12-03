@@ -92,7 +92,7 @@ final class RustJsonEncoderTest extends FlowTestCase
     public function test_the_writer_refuses_a_flag_it_does_not_render(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('flow_php JSON writer supports only the JSON_THROW_ON_ERROR');
+        $this->expectExceptionMessageIsOrContains('flow_php JSON writer supports only the JSON_THROW_ON_ERROR');
 
         JsonEncoderMother::native(JSON_PRETTY_PRINT);
     }

@@ -129,7 +129,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     public function test_plus_expression_on_non_existing_rows(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Schema definition for column "num" not found.');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "num" not found.');
 
         static::assertEquals(
             [
@@ -246,7 +246,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     public function test_a_null_produced_under_a_not_null_declaration_names_its_row(): void
     {
         $this->expectException(SchemaMismatchException::class);
-        $this->expectExceptionMessage('column "out" (row 1)');
+        $this->expectExceptionMessageIsOrContains('column "out" (row 1)');
 
         new ScalarFunctionTransformer(int_schema('out'), ref('v'))->transform(array_to_rows([
             ['v' => 1],
@@ -299,7 +299,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     public function test_bind_refuses_an_expanding_function(ScalarFunction $function): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'transform() cannot contain array_expand(), it turns one row into many rows. '
             . 'Expand with withColumn() first, then use the new column.',
         );
@@ -320,7 +320,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     public function test_transform_refuses_an_expanding_function(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('transform() cannot contain array_expand()');
+        $this->expectExceptionMessageIsOrContains('transform() cannot contain array_expand()');
 
         new ScalarFunctionTransformer('v', ref('tags')->expand())->transform(
             ListColumnsMother::rows()->matchTo(ListColumnsMother::schema(), new AdaptiveBackend()),
@@ -331,7 +331,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     public function test_bind_refuses_an_unpack_whose_type_is_not_a_structure(): void
     {
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(NonStructureUnpackStub::class
+        $this->expectExceptionMessageIsOrContains(NonStructureUnpackStub::class
         . ' unpacks into N columns, so returns() must be a StructureType, got "string".');
 
         new ScalarFunctionTransformer('u', new NonStructureUnpackStub())->bind(schema());

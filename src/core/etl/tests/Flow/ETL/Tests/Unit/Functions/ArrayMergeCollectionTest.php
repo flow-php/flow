@@ -30,7 +30,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     public function test_array_merge_collection_in_strict_mode_with_non_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context(config()))->eval(
             array_merge_collection(ref('invalid_entry')),
@@ -42,7 +42,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     public function test_array_merge_collection_in_strict_mode_with_non_array_elements(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayMergeCollection function requires array elements to be arrays');
+        $this->expectExceptionMessageIsOrContains('ArrayMergeCollection function requires array elements to be arrays');
 
         new FunctionContext(flow_context(config()))->eval(
             array_merge_collection(ref('array_entry')),
@@ -59,7 +59,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     public function test_attempt_of_merging_collection_where_not_every_element_is_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('ArrayMergeCollection function requires array elements to be arrays');
+        $this->expectExceptionMessageIsOrContains('ArrayMergeCollection function requires array elements to be arrays');
 
         new FunctionContext(flow_context())->eval(
             array_merge_collection(ref('array_entry')),
@@ -76,7 +76,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     public function test_for_not_array_entry(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
+        $this->expectExceptionMessageIsOrContains('Expected type "array<mixed>", got "integer".');
 
         new FunctionContext(flow_context())->eval(
             array_merge_collection(ref('invalid_entry')),

@@ -13,7 +13,7 @@ final class MaskTest extends FlowTestCase
     public function test_from_array_throws_exception_when_character_is_not_a_string(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected type "structure{type: \'mask\', character?: string, offset?: integer}", got "structure{type: string, character: integer}"',
         );
 
@@ -26,7 +26,7 @@ final class MaskTest extends FlowTestCase
     public function test_from_array_throws_exception_when_offset_is_not_an_integer(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Expected type "structure{type: \'mask\', character?: string, offset?: integer}", got "structure{type: string, character: string, offset: string}"',
         );
 

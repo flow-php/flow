@@ -57,7 +57,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_invalid_bulk_delete_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options.bulk_delete` must be a boolean.');
+        $this->expectExceptionMessageIsOrContains('`options.bulk_delete` must be a boolean.');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -69,7 +69,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_invalid_copy_part_size_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options.copy_part_size` must be an integer.');
+        $this->expectExceptionMessageIsOrContains('`options.copy_part_size` must be an integer.');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -136,7 +136,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_invalid_block_size_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('block_size');
+        $this->expectExceptionMessageIsOrContains('block_size');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -148,7 +148,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_invalid_list_blob_max_results_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('list_blob_max_results');
+        $this->expectExceptionMessageIsOrContains('list_blob_max_results');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -160,7 +160,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_missing_container(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('non-empty `container`');
+        $this->expectExceptionMessageIsOrContains('non-empty `container`');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', ['client' => []]);
     }
@@ -168,7 +168,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_auth_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client.auth` contains unknown keys: [sas_token]');
+        $this->expectExceptionMessageIsOrContains('`client.auth` contains unknown keys: [sas_token]');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -179,7 +179,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_client_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client` contains unknown keys: [nope]');
+        $this->expectExceptionMessageIsOrContains('`client` contains unknown keys: [nope]');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -190,7 +190,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_options_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options` contains unknown keys: [nope]');
+        $this->expectExceptionMessageIsOrContains('`options` contains unknown keys: [nope]');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -202,7 +202,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_on_unknown_top_level_keys(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('received unknown keys: [bucket]');
+        $this->expectExceptionMessageIsOrContains('received unknown keys: [bucket]');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -214,7 +214,9 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_when_client_is_invalid_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client` must be an array or Flow\\Azure\\SDK\\BlobServiceInterface instance');
+        $this->expectExceptionMessageIsOrContains(
+            '`client` must be an array or Flow\\Azure\\SDK\\BlobServiceInterface instance',
+        );
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -225,7 +227,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_when_http_client_is_wrong_type(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client.http_client_service` must reference a service implementing');
+        $this->expectExceptionMessageIsOrContains('`client.http_client_service` must reference a service implementing');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -240,7 +242,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_when_mode_b_missing_account_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client.account_name`');
+        $this->expectExceptionMessageIsOrContains('`client.account_name`');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -251,7 +253,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_when_mode_b_missing_shared_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`client.auth.shared_key`');
+        $this->expectExceptionMessageIsOrContains('`client.auth.shared_key`');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -262,7 +264,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_when_no_client_supplied(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('exactly one of');
+        $this->expectExceptionMessageIsOrContains('exactly one of');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', ['container' => 'c']);
     }
@@ -270,7 +272,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_throws_when_options_is_not_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('`options` must be an array');
+        $this->expectExceptionMessageIsOrContains('`options` must be an array');
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -369,7 +371,9 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_client_http_must_be_an_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Filesystem factory for backend "azure_blob" `client.http` must be an array.');
+        $this->expectExceptionMessageIsOrContains(
+            'Filesystem factory for backend "azure_blob" `client.http` must be an array.',
+        );
 
         new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
@@ -381,7 +385,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_client_http_with_an_injected_service_is_rejected(string $service, object $instance): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Filesystem factory for backend "azure_blob": client.http cannot be used together with client.http_client_service, client.request_factory_service, client.stream_factory_service or client.logger_service_id, because the limits apply only to the client the bundle builds.',
         );
 

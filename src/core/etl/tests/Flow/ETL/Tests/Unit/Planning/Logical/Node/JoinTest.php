@@ -82,7 +82,7 @@ final class JoinTest extends FlowTestCase
         $input = NodeMother::read();
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The right side of a join must be a frame\'s plan root (Result or Outputs), ' . Read::class . ' given',
         );
 
@@ -101,7 +101,7 @@ final class JoinTest extends FlowTestCase
         );
 
         $this->expectException(InvalidLogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'The right side of a join must be a frame\'s plan root (Result or Outputs), ' . Read::class . ' given',
         );
 

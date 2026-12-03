@@ -98,7 +98,7 @@ final class SbbfTest extends TestCase
     public function test_a_bitset_of_no_whole_blocks_is_refused(int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A bloom filter bitset holds whole blocks of 32 bytes, got ' . $length . ' bytes',
         );
 

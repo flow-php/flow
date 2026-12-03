@@ -23,7 +23,7 @@ final class WriteOffsetTest extends FlowTestCase
     public function test_advancing_by_a_negative_value_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot advance write offset by a negative value, got: -1');
+        $this->expectExceptionMessageIsOrContains('Cannot advance write offset by a negative value, got: -1');
 
         new WriteOffset()->advance(-1);
     }
@@ -31,7 +31,7 @@ final class WriteOffsetTest extends FlowTestCase
     public function test_negative_starting_offset_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Write offset cannot be negative, got: -5');
+        $this->expectExceptionMessageIsOrContains('Write offset cannot be negative, got: -5');
 
         new WriteOffset(-5);
     }

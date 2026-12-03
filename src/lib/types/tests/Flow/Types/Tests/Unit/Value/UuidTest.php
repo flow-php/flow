@@ -26,7 +26,7 @@ final class UuidTest extends TestCase
     public function test_from_bytes_refuses_fifteen_bytes(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Uuid::fromBytes() expects 16 bytes, got 15');
+        $this->expectExceptionMessageIsOrContains('Uuid::fromBytes() expects 16 bytes, got 15');
 
         Uuid::fromBytes(str_repeat('a', 15));
     }
@@ -34,7 +34,7 @@ final class UuidTest extends TestCase
     public function test_from_bytes_refuses_seventeen_bytes(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Uuid::fromBytes() expects 16 bytes, got 17');
+        $this->expectExceptionMessageIsOrContains('Uuid::fromBytes() expects 16 bytes, got 17');
 
         Uuid::fromBytes(str_repeat('a', 17));
     }

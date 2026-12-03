@@ -63,7 +63,7 @@ final class FlowPostgreSqlSessionHandlerTest extends TestCase
     public function test_constructor_rejects_invalid_lock_mode(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid lock_mode "99"');
+        $this->expectExceptionMessageIsOrContains('Invalid lock_mode "99"');
 
         $this->context->handler(['lock_mode' => 99]);
     }
@@ -177,7 +177,7 @@ final class FlowPostgreSqlSessionHandlerTest extends TestCase
         $handler = $this->context->handler(['lock_mode' => FlowPostgreSqlSessionHandler::LOCK_NONE]);
 
         $this->expectException(SessionException::class);
-        $this->expectExceptionMessage('Unexpected session row shape: field "sess_data"');
+        $this->expectExceptionMessageIsOrContains('Unexpected session row shape: field "sess_data"');
 
         $handler->read('sid-bad-data');
     }
@@ -188,7 +188,7 @@ final class FlowPostgreSqlSessionHandlerTest extends TestCase
         $handler = $this->context->handler(['lock_mode' => FlowPostgreSqlSessionHandler::LOCK_NONE]);
 
         $this->expectException(SessionException::class);
-        $this->expectExceptionMessage('Unexpected session row shape: field "sess_lifetime"');
+        $this->expectExceptionMessageIsOrContains('Unexpected session row shape: field "sess_lifetime"');
 
         $handler->read('sid-bad-lifetime');
     }

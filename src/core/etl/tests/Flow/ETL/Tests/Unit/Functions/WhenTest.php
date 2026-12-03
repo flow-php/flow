@@ -102,7 +102,7 @@ final class WhenTest extends FlowTestCase
     public function test_branches_without_a_common_type_refuse_to_declare(): void
     {
         $this->expectException(InvalidTypeException::class);
-        $this->expectExceptionMessage('Cannot combine types');
+        $this->expectExceptionMessageIsOrContains('Cannot combine types');
 
         new When(lit(true), lit(true), lit(new DateTimeImmutable()))->returns();
     }

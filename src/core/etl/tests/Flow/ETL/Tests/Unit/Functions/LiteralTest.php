@@ -25,7 +25,7 @@ final class LiteralTest extends FlowTestCase
     public function test_constructor_rejects_a_closure_nested_in_an_array(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A Closure cannot be used as a literal value: pipeline objects must not hold executable state.',
         );
 
@@ -35,7 +35,7 @@ final class LiteralTest extends FlowTestCase
     public function test_constructor_rejects_a_closure(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'A Closure cannot be used as a literal value: pipeline objects must not hold executable state.',
         );
 

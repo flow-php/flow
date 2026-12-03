@@ -25,7 +25,7 @@ final class ExcelReadOptionsTest extends FlowTestCase
     public function test_an_invalid_sheet_name_is_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sheet name must be a valid Excel sheet name');
+        $this->expectExceptionMessageIsOrContains('Sheet name must be a valid Excel sheet name');
 
         new ExcelReadOptions(sheetName: 'This is veeeeeery long excel sheet name, longer than 32 characters');
     }
@@ -33,7 +33,7 @@ final class ExcelReadOptionsTest extends FlowTestCase
     public function test_an_invalid_sheet_name_is_refused_by_the_wither_too(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Sheet name must be a valid Excel sheet name');
+        $this->expectExceptionMessageIsOrContains('Sheet name must be a valid Excel sheet name');
 
         new ExcelReadOptions()->withSheetName('This is veeeeeery long excel sheet name, longer than 32 characters');
     }

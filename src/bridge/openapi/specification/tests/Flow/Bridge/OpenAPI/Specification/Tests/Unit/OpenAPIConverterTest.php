@@ -85,7 +85,7 @@ final class OpenAPIConverterTest extends TestCase
         $converter = new OpenAPIConverter();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('OpenAPI specification must have type "object"');
+        $this->expectExceptionMessageIsOrContains('OpenAPI specification must have type "object"');
 
         $converter->fromOpenAPI(['type' => 'array']);
     }

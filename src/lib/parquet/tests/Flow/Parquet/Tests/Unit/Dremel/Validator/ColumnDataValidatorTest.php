@@ -110,7 +110,7 @@ final class ColumnDataValidatorTest extends TestCase
         string $message,
     ): void {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Column "c" row 3: ' . $message);
+        $this->expectExceptionMessageIsOrContains('Column "c" row 3: ' . $message);
 
         new ColumnDataValidator()->validate($column, $value, 3);
     }
@@ -156,7 +156,7 @@ final class ColumnDataValidatorTest extends TestCase
         string $shown,
     ): void {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Column "c" row 2: ' . $shown . ' is out of the UINT_64 range [0, 18446744073709551615]',
         );
 
@@ -202,7 +202,9 @@ final class ColumnDataValidatorTest extends TestCase
     public function test_a_uuid_that_is_not_32_hex_digits_is_refused(mixed $value, string $type): void
     {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Column "c" row 1: ' . $type . ' is not a UUID of 32 hexadecimal digits');
+        $this->expectExceptionMessageIsOrContains(
+            'Column "c" row 1: ' . $type . ' is not a UUID of 32 hexadecimal digits',
+        );
 
         new ColumnDataValidator()->validate(FlatColumn::uuid('c'), $value, 1);
     }
@@ -217,7 +219,7 @@ final class ColumnDataValidatorTest extends TestCase
     public function test_a_fixed_length_value_of_another_length_is_refused(): void
     {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Column "c" row 2: a FIXED_LEN_BYTE_ARRAY(4) value is 5 bytes long');
+        $this->expectExceptionMessageIsOrContains('Column "c" row 2: a FIXED_LEN_BYTE_ARRAY(4) value is 5 bytes long');
 
         new ColumnDataValidator()->validate(FlatColumn::fixedSizeByteArray('c', 4), '12345', 2);
     }
@@ -236,7 +238,7 @@ final class ColumnDataValidatorTest extends TestCase
     public function test_invalid_utf8_is_refused(FlatColumn $column): void
     {
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Column "c" row 0: the string is not valid UTF-8');
+        $this->expectExceptionMessageIsOrContains('Column "c" row 0: the string is not valid UTF-8');
 
         new ColumnDataValidator()->validate($column, "\xFF\xFE", 0);
     }

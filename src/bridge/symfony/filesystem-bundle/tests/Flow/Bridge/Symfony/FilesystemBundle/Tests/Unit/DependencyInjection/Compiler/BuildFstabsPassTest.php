@@ -210,7 +210,7 @@ final class BuildFstabsPassTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('flow_filesystem: default_fstab "nope"');
+        $this->expectExceptionMessageIsOrContains('flow_filesystem: default_fstab "nope"');
 
         new BuildFstabsPass()->process($container);
     }
@@ -229,7 +229,7 @@ final class BuildFstabsPassTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             'Fstab "default" mount "ftp": no filesystem factory registered for type "aws_s3"',
         );
 

@@ -21,7 +21,7 @@ final class RangeSourceStreamTest extends TestCase
     public function test_a_negative_start_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Range start must not be negative, given: -1');
+        $this->expectExceptionMessageIsOrContains('Range start must not be negative, given: -1');
 
         new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abc'), -1, 2);
     }
@@ -29,7 +29,7 @@ final class RangeSourceStreamTest extends TestCase
     public function test_an_end_before_the_start_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Range end must not precede its start, given: 2..1');
+        $this->expectExceptionMessageIsOrContains('Range end must not precede its start, given: 2..1');
 
         new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abc'), 2, 1);
     }

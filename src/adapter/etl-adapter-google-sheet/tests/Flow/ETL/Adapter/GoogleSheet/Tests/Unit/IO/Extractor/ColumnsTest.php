@@ -72,7 +72,7 @@ final class ColumnsTest extends FlowTestCase
         string $expectedExceptionMessage,
     ): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($expectedExceptionMessage);
+        $this->expectExceptionMessageIsOrContains($expectedExceptionMessage);
 
         new Columns($sheetName, $startColumn, $endColumn);
     }

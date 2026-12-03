@@ -155,7 +155,7 @@ final class GroupByTest extends FlowTestCase
     public function test_a_pivot_without_an_aggregation_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Pivot requires exactly one aggregation in group by, given: 0');
+        $this->expectExceptionMessageIsOrContains('Pivot requires exactly one aggregation in group by, given: 0');
 
         new GroupBy(refs(ref('product')), new Aggregators(), new Pivot(ref('country'), pivot_values('USA')));
     }
@@ -163,7 +163,7 @@ final class GroupByTest extends FlowTestCase
     public function test_a_pivot_with_more_than_one_aggregation_is_refused(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Pivot requires exactly one aggregation in group by, given: 2');
+        $this->expectExceptionMessageIsOrContains('Pivot requires exactly one aggregation in group by, given: 2');
 
         new GroupBy(
             refs(ref('product')),
@@ -353,7 +353,7 @@ final class GroupByTest extends FlowTestCase
     public function test_a_group_column_absent_from_the_schema_is_refused_at_bind(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
-        $this->expectExceptionMessage('Schema definition for column "missing" not found');
+        $this->expectExceptionMessageIsOrContains('Schema definition for column "missing" not found');
 
         GroupByContext::aggregated(
             new GroupBy(refs('missing'), new Aggregators(count())),
@@ -389,7 +389,7 @@ final class GroupByTest extends FlowTestCase
     public function test_keys_throws_when_a_row_lacks_a_not_null_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Column "country" does not exist.');
+        $this->expectExceptionMessageIsOrContains('Column "country" does not exist.');
 
         GroupByContext::keys(
             new GroupBy(refs('country')),
@@ -560,7 +560,9 @@ final class GroupByTest extends FlowTestCase
     public function test_pivot_schema_refuses_a_pivot_value_colliding_with_a_group_by_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pivot value "product" collides with the group-by column of the same name');
+        $this->expectExceptionMessageIsOrContains(
+            'Pivot value "product" collides with the group-by column of the same name',
+        );
 
         new GroupBy(refs('product'))->pivotSchema(
             schema(str_schema('product'), int_schema('amount')),
