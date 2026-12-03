@@ -1,6 +1,8 @@
-## [Unreleased] - 2026-12-02
+## [Unreleased] - 2026-12-03
 
 ### Added
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - PHP versions policy page in the documentation** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/doctrine-dbal-bulk - TableDefinition::quotedName()** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **website - examples hub with action and format filters** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **website - links between guides and examples** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **website - reading progress bar on guides** - [@norberttech](https://github.com/norberttech)
@@ -76,6 +78,17 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - all packages require PHP 8.5 or 8.6** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - the code uses the PHP 8.5 syntax** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - the CI matrix runs on PHP 8.5 and 8.6** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - the website runs on Symfony 8** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/etl - requires brick/math ^0.14.2** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/etl-adapter-doctrine - requires doctrine/dbal ^4.6** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/etl-adapter-doctrine - TypesMap takes DBAL type names** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/doctrine-dbal-bulk - requires doctrine/dbal ^4.6** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/doctrine-dbal-bulk - BulkData takes DBAL type names** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/doctrine-dbal-bulk - the table name is the exact stored name** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/symfony-telemetry-bundle - supports doctrine/dbal ^4.6 only** - [@norberttech](https://github.com/norberttech)
 - [#2792](https://github.com/flow-php/flow/pull/2792) - **flow-php/flow - development tools updated, including mago 1.62** - [@norberttech](https://github.com/norberttech)
 - [5bd8f0](https://github.com/flow-php/flow/commit/5bd8f0414911fd79cf882a044c9fff961b6910a4) - **docs: correct two memory claims in the Excel export and Symfony download guides** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **website - example pages show the code first, with a side column and menus like the hub** - [@norberttech](https://github.com/norberttech)
@@ -204,6 +217,11 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/cli - phar build with a composer wrapper** - [@norberttech](https://github.com/norberttech)
 
 ### Removed
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - support for PHP 8.3 and 8.4** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - support for Symfony 6.4** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - the contributors section of the website** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/etl - RequiredPHPVersionException** - [@norberttech](https://github.com/norberttech)
+- [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/etl-adapter-parquet - empty_generator()** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/etl - dead code and redundant checks in scalar functions** - [@norberttech](https://github.com/norberttech)
 - [#2786](https://github.com/flow-php/flow/pull/2786) - **flow-php/flow - ext-grpc from the default nix shell** - [@norberttech](https://github.com/norberttech)
 - [#2782](https://github.com/flow-php/flow/pull/2782) - **flow-php/flow - test runs on push to 1.x** - [@norberttech](https://github.com/norberttech)
