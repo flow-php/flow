@@ -308,20 +308,22 @@ impl RustColumn {
     }
 
     pub fn concat(&self, others: &[&Zval]) -> PhpResult<RustColumn> {
+        let natives = others
+            .iter()
+            .map(|other| {
+                other
+                    .extract::<ClassRef<RustColumn>>()
+                    .filter(|native| native.data.data_type() == self.data.data_type())
+                    .ok_or_else(|| {
+                        invalid_argument(format!(
+                            "Flow\\ETL\\Values\\Column\\RustColumn cannot concat {}",
+                            class_name(other)
+                        ))
+                    })
+            })
+            .collect::<Result<Vec<_>, _>>()?;
         let mut arrays: Vec<&dyn Array> = vec![self.data.as_ref()];
-
-        for other in others {
-            let native = other
-                .extract::<&RustColumn>()
-                .filter(|native| native.data.data_type() == self.data.data_type())
-                .ok_or_else(|| {
-                    invalid_argument(format!(
-                        "Flow\\ETL\\Values\\Column\\RustColumn cannot concat {}",
-                        class_name(other)
-                    ))
-                })?;
-            arrays.push(native.data.as_ref());
-        }
+        arrays.extend(natives.iter().map(|native| native.data.as_ref()));
 
         let data = arrow_select::concat::concat(&arrays).map_err(|e| match e {
             ArrowError::OffsetOverflowError(last) => offset_overflow(last as u64),

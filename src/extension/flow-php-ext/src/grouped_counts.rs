@@ -39,7 +39,7 @@ impl RustGroupedCounts {
             }
         }
 
-        match values.extract::<&RustColumn>() {
+        match values.extract::<ClassRef<RustColumn>>() {
             Some(native) => {
                 for (row, id) in ids.iter().enumerate() {
                     self.counts[*id] += i64::from(!native.is_null_at(row));
@@ -68,7 +68,7 @@ impl RustGroupedCounts {
 
     #[php(name = "absorbEarlier")]
     pub fn absorb_earlier(&mut self, earlier: &Zval, into: &ZendHashTable) -> PhpResult<()> {
-        let counts = match earlier.extract::<&RustGroupedCounts>() {
+        let counts = match earlier.extract::<ClassRef<RustGroupedCounts>>() {
             Some(native) => native.counts.clone(),
             None => call_method(earlier, "partials", &mut [])?
                 .array()

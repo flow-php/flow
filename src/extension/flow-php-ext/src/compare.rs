@@ -7,7 +7,7 @@ use arrow_array::cast::AsArray;
 use arrow_array::types::{Float64Type, Int64Type};
 use arrow_array::{ArrayRef, BooleanArray, Float64Array, LargeBinaryArray};
 use ext_php_rs::exception::PhpException;
-use ext_php_rs::types::Zval;
+use ext_php_rs::types::{ClassRef, Zval};
 use flow_column_kernels::compare::{compare_floats, compare_ordered, floats_of_ints, Operator};
 use flow_column_kernels::digest::{hex_digests, HexDigest};
 
@@ -25,8 +25,8 @@ const ORDERED: [&str; 8] = [
 
 pub fn native_comparison(left: &Zval, operator: &Zval, right: &Zval) -> Result<Option<RustColumn>, PhpException> {
     let (Some(left), Some(right), Some(operator)) = (
-        left.extract::<&RustColumn>(),
-        right.extract::<&RustColumn>(),
+        left.extract::<ClassRef<RustColumn>>(),
+        right.extract::<ClassRef<RustColumn>>(),
         native_operator(operator)?,
     ) else {
         return Ok(None);
@@ -52,7 +52,10 @@ pub fn native_text_match(
     needle: &Zval,
     kernel: fn(&LargeBinaryArray, &LargeBinaryArray) -> BooleanArray,
 ) -> Result<Option<RustColumn>, PhpException> {
-    let (Some(haystack), Some(needle)) = (haystack.extract::<&RustColumn>(), needle.extract::<&RustColumn>()) else {
+    let (Some(haystack), Some(needle)) = (
+        haystack.extract::<ClassRef<RustColumn>>(),
+        needle.extract::<ClassRef<RustColumn>>(),
+    ) else {
         return Ok(None);
     };
 
@@ -72,7 +75,7 @@ pub fn native_text_match(
 
 // None sends the call to PhpBackend, as native_text_match does
 pub fn native_hash(strings: &Zval, digest: HexDigest) -> Result<Option<RustColumn>, PhpException> {
-    let Some(strings) = strings.extract::<&RustColumn>() else {
+    let Some(strings) = strings.extract::<ClassRef<RustColumn>>() else {
         return Ok(None);
     };
 
