@@ -25,14 +25,14 @@ final class InMemoryRowsTest extends FlowTestCase
     {
         static::assertSame(
             ['e00', 'e01'],
-            array_keys(iterator_to_array((new InMemoryRows([[1, 2]]))->values(), false)[0]),
+            array_keys(iterator_to_array(new InMemoryRows([[1, 2]])->values(), false)[0]),
         );
     }
 
     public function test_the_dataset_is_one_unit_without_a_header(): void
     {
-        static::assertSame(1, (new InMemoryRows([['id' => 1]]))->units());
-        static::assertSame([], (new InMemoryRows([['id' => 1]]))->names());
+        static::assertSame(1, new InMemoryRows([['id' => 1]])->units());
+        static::assertSame([], new InMemoryRows([['id' => 1]])->names());
     }
 
     public function test_a_sample_is_complete_only_below_its_budget_and_has_no_bytes(): void
@@ -50,11 +50,11 @@ final class InMemoryRowsTest extends FlowTestCase
     {
         static::assertSame(
             1,
-            (new InMemoryRows([['id' => 1], ['id' => 2], ['id' => 3]]))->sniff(0, 1, new VoidProgress())->columns->rows,
+            new InMemoryRows([['id' => 1], ['id' => 2], ['id' => 3]])->sniff(0, 1, new VoidProgress())->columns->rows,
         );
         static::assertSame(
             3,
-            (new InMemoryRows([['id' => 1], ['id' => 2], ['id' => 3]]))
+            new InMemoryRows([['id' => 1], ['id' => 2], ['id' => 3]])
                 ->sniff(0, null, new VoidProgress())
                 ->columns
                 ->rows,

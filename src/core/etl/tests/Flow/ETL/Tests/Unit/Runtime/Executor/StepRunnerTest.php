@@ -114,7 +114,7 @@ final class StepRunnerTest extends FlowTestCase
         })();
         $input->current();
 
-        (new StepRunner())->unwind($input, new RuntimeException('failed'), $telemetry->flowContext);
+        new StepRunner()->unwind($input, new RuntimeException('failed'), $telemetry->flowContext);
 
         static::assertSame([['finally'], 0], [
             $ended->getArrayCopy(),
@@ -135,7 +135,7 @@ final class StepRunnerTest extends FlowTestCase
         })();
         $input->current();
 
-        (new StepRunner())->unwind($input, new RuntimeException('failed'), $telemetry->flowContext);
+        new StepRunner()->unwind($input, new RuntimeException('failed'), $telemetry->flowContext);
 
         static::assertSame([], $telemetry->logs->entriesContaining('The input of a failed run failed to end'));
     }
@@ -153,7 +153,7 @@ final class StepRunnerTest extends FlowTestCase
         })();
         $input->current();
 
-        (new StepRunner())->unwind($input, new RuntimeException('failed'), $telemetry->flowContext);
+        new StepRunner()->unwind($input, new RuntimeException('failed'), $telemetry->flowContext);
 
         static::assertCount(1, $telemetry->logs->entriesContaining('The input of a failed run failed to end'));
     }
@@ -168,7 +168,7 @@ final class StepRunnerTest extends FlowTestCase
         iterator_to_array($input);
         $failure = new RuntimeException('failed');
 
-        (new StepRunner())->unwind($input, $failure, $telemetry->flowContext);
+        new StepRunner()->unwind($input, $failure, $telemetry->flowContext);
 
         static::assertSame([null, []], [
             $failure->getPrevious(),
@@ -194,7 +194,7 @@ final class StepRunnerTest extends FlowTestCase
 
         $failure = new RuntimeException('failed');
 
-        (new StepRunner())->unwind($input, $failure, $telemetry->flowContext);
+        new StepRunner()->unwind($input, $failure, $telemetry->flowContext);
 
         static::assertSame([null, []], [
             $failure->getPrevious(),
@@ -215,10 +215,10 @@ final class StepRunnerTest extends FlowTestCase
                 $ended->append('processor finally');
             }
         })();
-        $operator = (new StepTelemetry())->operator(VoidProcessor::class, $processor, $telemetry->flowContext);
+        $operator = new StepTelemetry()->operator(VoidProcessor::class, $processor, $telemetry->flowContext);
         unset($processor);
         $operator->current();
-        (new StepRunner())->unwind($operator, new RuntimeException('failed'), $telemetry->flowContext);
+        new StepRunner()->unwind($operator, new RuntimeException('failed'), $telemetry->flowContext);
 
         static::assertSame(['processor finally'], $ended->getArrayCopy());
     }
@@ -228,7 +228,7 @@ final class StepRunnerTest extends FlowTestCase
     public function test_a_failed_run_throws_its_failure_into_a_processor_before_it_ends_the_source(bool $traced): void
     {
         $log = new ArrayObject();
-        $steps = (new StepRunner())->steps(
+        $steps = new StepRunner()->steps(
             new PipelineSteps([new RecordingProcessor($log), new TracedFailureTransformer()]),
             (static function () use ($log): Generator {
                 try {
@@ -238,7 +238,7 @@ final class StepRunnerTest extends FlowTestCase
                     $log->append('source finally');
                 }
             })(),
-            (new MemoryTelemetryContext(new TelemetryOptions(traceTransformations: $traced)))->flowContext,
+            new MemoryTelemetryContext(new TelemetryOptions(traceTransformations: $traced))->flowContext,
         );
 
         try {
@@ -292,7 +292,7 @@ final class StepRunnerTest extends FlowTestCase
             }
         })();
         $operator->current();
-        (new StepRunner())->unwind($operator, new RuntimeException('failed'), flow_context());
+        new StepRunner()->unwind($operator, new RuntimeException('failed'), flow_context());
 
         static::assertSame(['buckets cleared', 'reader closed'], $ended->getArrayCopy());
     }
@@ -323,7 +323,7 @@ final class StepRunnerTest extends FlowTestCase
             })(),
         );
         $processor->current();
-        (new StepRunner())->unwind($processor, new RuntimeException('failed'), flow_context());
+        new StepRunner()->unwind($processor, new RuntimeException('failed'), flow_context());
 
         static::assertSame(['input finally'], $ended->getArrayCopy());
     }
@@ -337,7 +337,7 @@ final class StepRunnerTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new StepRunner())->run(
+                    new StepRunner()->run(
                         [$loader],
                         (static function (): Generator {
                             yield rows(schema(int_schema('id')));
@@ -356,7 +356,7 @@ final class StepRunnerTest extends FlowTestCase
     {
         $loader = new RecordingLoader();
 
-        static::assertSame([], (new StepRunner())->endLoaders([$loader], flow_context(config()), false));
+        static::assertSame([], new StepRunner()->endLoaders([$loader], flow_context(config()), false));
         static::assertSame(['discard'], $loader->log);
     }
 
@@ -365,7 +365,7 @@ final class StepRunnerTest extends FlowTestCase
         $failure = new RuntimeException('closure failed');
         $loader = new RecordingLoader(closureFailure: $failure);
 
-        static::assertSame([$failure], (new StepRunner())->endLoaders([$loader], flow_context(config()), true));
+        static::assertSame([$failure], new StepRunner()->endLoaders([$loader], flow_context(config()), true));
         static::assertSame(['closure THROW', 'discard'], $loader->log);
     }
 
@@ -375,7 +375,7 @@ final class StepRunnerTest extends FlowTestCase
         $failing = new ClosureThrowingLoader($failure);
         $next = new RecordingLoader();
 
-        static::assertSame([$failure], (new StepRunner())->endLoaders([$failing, $next], flow_context(config()), true));
+        static::assertSame([$failure], new StepRunner()->endLoaders([$failing, $next], flow_context(config()), true));
         static::assertSame(1, $failing->discarded);
         static::assertSame(['closure'], $next->log);
     }
@@ -397,7 +397,7 @@ final class StepRunnerTest extends FlowTestCase
             $loader->load(RowsMother::sequentialIds(2), $context->backend());
         }
 
-        (new StepRunner())->endLoaders($loaders, $context, true);
+        new StepRunner()->endLoaders($loaders, $context, true);
         $context->config->heartbeat()?->completed();
 
         static::assertSame(
@@ -417,7 +417,7 @@ final class StepRunnerTest extends FlowTestCase
         $thrown = null;
 
         try {
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps(),
                 (static function () use ($failure): Generator {
                     yield RowsMother::sequentialIds(1);
@@ -445,7 +445,7 @@ final class StepRunnerTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new StepRunner())->steps(
+                    new StepRunner()->steps(
                         new PipelineSteps([$loader]),
                         (static function (): Generator {
                             yield RowsMother::sequentialIds(2);
@@ -474,7 +474,7 @@ final class StepRunnerTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('source failed');
 
-        iterator_to_array((new StepRunner())->steps(
+        iterator_to_array(new StepRunner()->steps(
             $steps,
             (static function (): Generator {
                 yield from [];
@@ -494,7 +494,7 @@ final class StepRunnerTest extends FlowTestCase
 
         static::assertSame(
             [],
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps([$loader]),
                 (static function (): Generator {
                     yield from [];
@@ -517,12 +517,12 @@ final class StepRunnerTest extends FlowTestCase
 
         static::assertSame(
             [],
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps([
                     new ThrowingTransformer(new RuntimeException('first')),
                     new ThrowingTransformer(new RuntimeException('second')),
                 ]),
-                (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))->extract(
+                new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))->extract(
                     flow_context()->backend(),
                     new Criteria(),
                 ),
@@ -540,9 +540,9 @@ final class StepRunnerTest extends FlowTestCase
         $throwing = new ThrowingLoader(new RuntimeException('write failed'));
         $spy = new SpyLoader();
 
-        iterator_to_array((new StepRunner())->steps(
+        iterator_to_array(new StepRunner()->steps(
             new PipelineSteps([$throwing, $spy]),
-            (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))->extract(
+            new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))->extract(
                 flow_context()->backend(),
                 new Criteria(),
             ),
@@ -563,9 +563,9 @@ final class StepRunnerTest extends FlowTestCase
             array_merge(...array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new StepRunner())->steps(
+                    new StepRunner()->steps(
                         new PipelineSteps([new ThrowWhenRowMatches('id', 2, new RuntimeException('boom'))]),
-                        (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+                        new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                             ->withBatchSize(1)
                             ->extract(flow_context()->backend(), new Criteria()),
                         flow_context(config())->withErrorHandler(new SkipRows()),
@@ -578,10 +578,10 @@ final class StepRunnerTest extends FlowTestCase
 
     public function test_stop_is_forwarded_upstream_without_pulling_another_batch(): void
     {
-        $extractor = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))->withBatchSize(1);
+        $extractor = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))->withBatchSize(1);
 
         static::assertCount(1, iterator_to_array(
-            (new StepRunner())->steps(
+            new StepRunner()->steps(
                 new PipelineSteps([new LimitTransformer(1)]),
                 $extractor->extract(flow_context()->backend(), new Criteria()),
                 flow_context(config()),
@@ -593,14 +593,14 @@ final class StepRunnerTest extends FlowTestCase
 
     public function test_a_limit_reached_at_a_batch_boundary_stops_the_source_before_the_next_batch(): void
     {
-        $extractor = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(6)))->withBatchSize(2);
+        $extractor = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(6))->withBatchSize(2);
 
         static::assertSame(
             [['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]],
             array_merge(...array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new StepRunner())->steps(
+                    new StepRunner()->steps(
                         new PipelineSteps([new LimitTransformer(4)]),
                         $extractor->extract(flow_context()->backend(), new Criteria()),
                         flow_context(config()),
@@ -614,12 +614,12 @@ final class StepRunnerTest extends FlowTestCase
 
     public function test_until_failing_on_the_first_row_yields_nothing_and_stops_the_source(): void
     {
-        $extractor = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))->withBatchSize(1);
+        $extractor = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))->withBatchSize(1);
         $loader = new SpyLoader();
 
         static::assertSame(
             [],
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps([new UntilTransformer(ref('id')->lessThan(lit(1))), $loader]),
                 $extractor->extract(flow_context()->backend(), new Criteria()),
                 flow_context(config()),
@@ -631,11 +631,11 @@ final class StepRunnerTest extends FlowTestCase
 
     public function test_a_batch_skipped_after_a_reached_limit_still_stops_the_source(): void
     {
-        $extractor = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(6)))->withBatchSize(2);
+        $extractor = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(6))->withBatchSize(2);
 
         static::assertSame(
             [],
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps([
                     new LimitTransformer(2),
                     new ThrowingTransformer(new RuntimeException('after the limit')),
@@ -656,9 +656,9 @@ final class StepRunnerTest extends FlowTestCase
             array_merge(...array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new StepRunner())->steps(
+                    new StepRunner()->steps(
                         new PipelineSteps([new LimitTransformer(5), new LimitTransformer(3)]),
-                        (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(10)))->extract(
+                        new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(10))->extract(
                             flow_context()->backend(),
                             new Criteria(),
                         ),
@@ -685,7 +685,7 @@ final class StepRunnerTest extends FlowTestCase
         $thrown = null;
 
         try {
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 $steps,
                 (static function (): Generator {
                     yield from [];
@@ -708,7 +708,7 @@ final class StepRunnerTest extends FlowTestCase
         static::assertSame(
             [['id' => 1, 'r_name' => 'Alice'], ['id' => 2, 'r_name' => 'Alice']],
             iterator_to_array(
-                (new StepRunner())->steps(
+                new StepRunner()->steps(
                     new PipelineSteps([new JoinStep(
                         new CrossJoin('r_'),
                         PhysicalPlanMother::reading(from_rows(array_to_rows([[
@@ -734,9 +734,9 @@ final class StepRunnerTest extends FlowTestCase
             array_map(
                 static fn(Rows $batch): array => $batch->toArray(),
                 iterator_to_array(
-                    (new StepRunner())->steps(
+                    new StepRunner()->steps(
                         new PipelineSteps([new OffsetProcessor(2), $spy], new CollectingProcessor()),
-                        (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))
+                        new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5))
                             ->withBatchSize(2)
                             ->extract(flow_context()->backend(), new Criteria()),
                         flow_context(config()),
@@ -753,9 +753,9 @@ final class StepRunnerTest extends FlowTestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new StepRunner())->steps(
+                new StepRunner()->steps(
                     new PipelineSteps([], new VoidProcessor()),
-                    (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2)))->extract(
+                    new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2))->extract(
                         flow_context()->backend(),
                         new Criteria(),
                     ),
@@ -769,9 +769,9 @@ final class StepRunnerTest extends FlowTestCase
     public function test_a_loader_before_a_processor_is_closed_before_the_processor_emits(): void
     {
         $spy = new SpyLoader();
-        $steps = (new StepRunner())->steps(
+        $steps = new StepRunner()->steps(
             new PipelineSteps([$spy, new BatchingProcessor(new BatchSize(10))]),
-            (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+            new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                 ->withBatchSize(1)
                 ->extract(flow_context()->backend(), new Criteria()),
             flow_context(config()),
@@ -791,7 +791,7 @@ final class StepRunnerTest extends FlowTestCase
             ->withBatchSize(2)
             ->withCorruptedRecords($rejects);
 
-        iterator_to_array((new StepRunner())->steps(
+        iterator_to_array(new StepRunner()->steps(
             new PipelineSteps([$loader]),
             $extractor->extract(flow_context()->backend(), new Criteria()),
             flow_context(config()),
@@ -822,7 +822,7 @@ final class StepRunnerTest extends FlowTestCase
 
         static::assertSame(
             [],
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps(),
                 $extractor->extract(flow_context()->backend(), new Criteria()),
                 flow_context(config()),
@@ -838,7 +838,7 @@ final class StepRunnerTest extends FlowTestCase
 
         $this->expectException(CorruptedRecordException::class);
 
-        iterator_to_array((new StepRunner())->steps(
+        iterator_to_array(new StepRunner()->steps(
             new PipelineSteps(),
             $extractor->extract(flow_context()->backend(), new Criteria()),
             flow_context(config())->withErrorHandler(new ThrowError()),
@@ -864,7 +864,7 @@ final class StepRunnerTest extends FlowTestCase
         $thrown = null;
 
         try {
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps(),
                 $extractor->extract(flow_context()->backend(), new Criteria()),
                 flow_context(config())->withErrorHandler($handler),
@@ -886,7 +886,7 @@ final class StepRunnerTest extends FlowTestCase
             ->withCorruptedRecords($rejects);
 
         try {
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps([new RecordingLoader(new RuntimeException('write failed'))]),
                 $extractor->extract(flow_context()->backend(), new Criteria()),
                 flow_context(config())->withErrorHandler(new ThrowError()),
@@ -909,7 +909,7 @@ final class StepRunnerTest extends FlowTestCase
 
         static::assertCount(
             1,
-            iterator_to_array((new StepRunner())->steps(
+            iterator_to_array(new StepRunner()->steps(
                 new PipelineSteps(),
                 $extractor->extract(flow_context()->backend(), new Criteria()),
                 flow_context(config())->withErrorHandler($handler),
@@ -930,7 +930,7 @@ final class StepRunnerTest extends FlowTestCase
             ['id' => 'y'],
         ], schema(int_schema('id')))->withCorruptedRecords(new SpyLoader());
 
-        iterator_to_array((new StepRunner())->steps(
+        iterator_to_array(new StepRunner()->steps(
             new PipelineSteps(),
             $extractor->extract(flow_context()->backend(), new Criteria()),
             $telemetry->flowContext,
@@ -960,7 +960,7 @@ final class StepRunnerTest extends FlowTestCase
             $loader->load(RowsMother::sequentialIds(2), $context->backend());
         }
 
-        (new StepRunner())->endLoaders($loaders, $context, true);
+        new StepRunner()->endLoaders($loaders, $context, true);
         $context->config->heartbeat()?->beatNow();
 
         static::assertSame(
@@ -979,9 +979,9 @@ final class StepRunnerTest extends FlowTestCase
     {
         ini_set('zend.exception_ignore_args', $ignoreArgs);
         $processor = new FrameRecordingProcessor(FailsWhen::secondBatch);
-        $steps = (new StepRunner())->steps(
+        $steps = new StepRunner()->steps(
             new PipelineSteps([$processor]),
-            (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+            new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                 ->withBatchSize(1)
                 ->extract(flow_context()->backend(), new Criteria()),
             flow_context(config()),
@@ -1007,12 +1007,12 @@ final class StepRunnerTest extends FlowTestCase
     ): void {
         ini_set('zend.exception_ignore_args', $ignoreArgs);
         $processor = new FrameRecordingProcessor(FailsWhen::secondBatch);
-        $steps = (new StepRunner())->steps(
+        $steps = new StepRunner()->steps(
             new PipelineSteps([$processor]),
-            (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+            new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                 ->withBatchSize(1)
                 ->extract(flow_context()->backend(), new Criteria()),
-            (new MemoryTelemetryContext(telemetry_options(trace_transformations: true)))->flowContext,
+            new MemoryTelemetryContext(telemetry_options(trace_transformations: true))->flowContext,
         );
         VmStackContext::fillWithInts();
 
@@ -1034,9 +1034,9 @@ final class StepRunnerTest extends FlowTestCase
     {
         ini_set('zend.exception_ignore_args', $ignoreArgs);
         $processor = new FrameRecordingProcessor(FailsWhen::stop);
-        $steps = (new StepRunner())->steps(
+        $steps = new StepRunner()->steps(
             new PipelineSteps([$processor, new LimitTransformer(1)]),
-            (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+            new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                 ->withBatchSize(1)
                 ->extract(flow_context()->backend(), new Criteria()),
             flow_context(config()),
@@ -1061,9 +1061,9 @@ final class StepRunnerTest extends FlowTestCase
     {
         ini_set('zend.exception_ignore_args', $ignoreArgs);
         $telemetry = new MemoryTelemetryContext();
-        $steps = (new StepRunner())->steps(
+        $steps = new StepRunner()->steps(
             new PipelineSteps([new SwallowingProcessor(), new ThrowingLoader(new RuntimeException('write failed'))]),
-            (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+            new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                 ->withBatchSize(1)
                 ->extract(flow_context()->backend(), new Criteria()),
             $telemetry->flowContext,
@@ -1090,7 +1090,7 @@ final class StepRunnerTest extends FlowTestCase
         string $ignoreArgs,
     ): void {
         ini_set('zend.exception_ignore_args', $ignoreArgs);
-        $steps = (new StepRunner())->steps(
+        $steps = new StepRunner()->steps(
             new PipelineSteps([new class() implements Processor {
                 public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
                 {
@@ -1123,7 +1123,7 @@ final class StepRunnerTest extends FlowTestCase
                     return $batches;
                 }
             }]),
-            (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+            new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                 ->withBatchSize(1)
                 ->extract(flow_context()->backend(), new Criteria()),
             flow_context(config()),
@@ -1141,7 +1141,7 @@ final class StepRunnerTest extends FlowTestCase
         $received = new ArrayObject();
 
         iterator_to_array(
-            (new StepRunner())->steps(
+            new StepRunner()->steps(
                 new PipelineSteps([
                     new class($received) implements Processor {
                         /**
@@ -1196,10 +1196,10 @@ final class StepRunnerTest extends FlowTestCase
                     },
                     new LimitTransformer(1),
                 ]),
-                (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))
+                new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))
                     ->withBatchSize(1)
                     ->extract(flow_context()->backend(), new Criteria()),
-                (new MemoryTelemetryContext(telemetry_options(trace_transformations: true)))->flowContext,
+                new MemoryTelemetryContext(telemetry_options(trace_transformations: true))->flowContext,
             ),
             false,
         );
@@ -1216,7 +1216,7 @@ final class StepRunnerTest extends FlowTestCase
         $writes->offsetSet($loader, $stage);
 
         iterator_to_array(
-            (new StepRunner())->run(
+            new StepRunner()->run(
                 [$loader],
                 (static function (): Generator {
                     yield RowsMother::sequentialIds(2);

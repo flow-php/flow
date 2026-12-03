@@ -17,7 +17,7 @@ final class BinaryLengthTest extends FlowTestCase
 {
     public function test_binary_length_ascii_string(): void
     {
-        static::assertSame(5, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(5, new FunctionContext(flow_context())->eval(
             ref('str')->binaryLength(),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -26,7 +26,7 @@ final class BinaryLengthTest extends FlowTestCase
 
     public function test_binary_length_binary_data(): void
     {
-        static::assertSame(5, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(5, new FunctionContext(flow_context())->eval(
             ref('str')->binaryLength(),
             ['str' => "\x00\x01\x02\x03\xFF"],
             schema(str_schema('str')),
@@ -35,7 +35,7 @@ final class BinaryLengthTest extends FlowTestCase
 
     public function test_binary_length_empty_string(): void
     {
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('str')->binaryLength(),
             ['str' => ''],
             schema(str_schema('str')),
@@ -47,7 +47,7 @@ final class BinaryLengthTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('BinaryLength function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->binaryLength(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -56,7 +56,7 @@ final class BinaryLengthTest extends FlowTestCase
 
     public function test_binary_length_string_with_newlines_and_tabs(): void
     {
-        static::assertSame(12, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(12, new FunctionContext(flow_context())->eval(
             ref('str')->binaryLength(),
             ['str' => "hello\nworld\t"],
             schema(str_schema('str')),

@@ -192,7 +192,7 @@ final class JsonExtractor implements
         $derived = $this->derived->schema();
 
         if ($derived === null) {
-            $inferred = (new SchemaInferrer($this->inference))->infer(
+            $inferred = new SchemaInferrer($this->inference)->infer(
                 new JsonSniffer(
                     new JsonFileReader($this->filesystem, $this->format, $this->pointer, $this->pointerToColumnName),
                     $this->files->of(new Criteria()),

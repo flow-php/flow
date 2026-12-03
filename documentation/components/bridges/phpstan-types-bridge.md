@@ -56,7 +56,7 @@ $schema = type_structure([
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.5+
 - flow-php/types
 - phpstan/phpstan ^2.1
 

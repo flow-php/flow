@@ -17,7 +17,7 @@ final class ArrayMemoryTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Chunk size must be greater than 0');
 
-        (new ArrayMemory())->chunks(0);
+        new ArrayMemory()->chunks(0);
     }
 
     public function test_chunks(): void
@@ -43,7 +43,7 @@ final class ArrayMemoryTest extends FlowTestCase
     {
         static::assertSame(
             [1, 2, 3, 4],
-            (new ArrayMemory([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]]))->flatValues(),
+            new ArrayMemory([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]])->flatValues(),
         );
     }
 
@@ -51,7 +51,7 @@ final class ArrayMemoryTest extends FlowTestCase
     {
         static::assertSame(
             [1, 2],
-            (new ArrayMemory([['id' => 1], ['id' => 2]]))->map(static fn(?array $data): int => type_integer()->assert(
+            new ArrayMemory([['id' => 1], ['id' => 2]])->map(static fn(?array $data): int => type_integer()->assert(
                 $data['id'] ?? null,
             )),
         );
@@ -63,7 +63,7 @@ final class ArrayMemoryTest extends FlowTestCase
         $this->expectExceptionMessage('Memory expects nested array data structure: array<array<mixed>>');
 
         // @mago-ignore analysis:invalid-argument
-        (new ArrayMemory())->save([1, 2, 3]);
+        new ArrayMemory()->save([1, 2, 3]);
     }
 
     public function test_saving_multiple_entries_into_memory(): void

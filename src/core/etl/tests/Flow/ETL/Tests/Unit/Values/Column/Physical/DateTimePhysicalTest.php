@@ -34,7 +34,7 @@ final class DateTimePhysicalTest extends TestCase
     {
         static::assertEquals(
             [null, new DateTimeImmutable('@0')],
-            (new DateTimePhysical(new DateTimeZone('UTC')))->fromPhysicalAll([null, 0]),
+            new DateTimePhysical(new DateTimeZone('UTC'))->fromPhysicalAll([null, 0]),
         );
     }
 
@@ -53,6 +53,6 @@ final class DateTimePhysicalTest extends TestCase
         $this->expectException(CastingException::class);
         $this->expectExceptionMessage('outside the microsecond range of a datetime column');
 
-        (new DateTimePhysical(new DateTimeZone('UTC')))->toPhysical(new DateTimeImmutable('@9223372036855'));
+        new DateTimePhysical(new DateTimeZone('UTC'))->toPhysical(new DateTimeImmutable('@9223372036855'));
     }
 }

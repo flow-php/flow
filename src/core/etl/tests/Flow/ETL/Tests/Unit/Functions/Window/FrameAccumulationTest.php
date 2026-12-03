@@ -211,7 +211,7 @@ final class FrameAccumulationTest extends FlowTestCase
         WindowFrame $frame,
         array $expected,
     ): void {
-        static::assertSame($expected, (new FrameAccumulation($frame))->values(
+        static::assertSame($expected, new FrameAccumulation($frame)->values(
             $function,
             array_to_rows(
                 [
@@ -239,7 +239,7 @@ final class FrameAccumulationTest extends FlowTestCase
         WindowFrame $frame,
         array $expected,
     ): void {
-        static::assertSame($expected, (new FrameAccumulation($frame))->values(
+        static::assertSame($expected, new FrameAccumulation($frame)->values(
             $function,
             array_to_rows([
                 ['v' => PHP_INT_MAX],
@@ -257,7 +257,7 @@ final class FrameAccumulationTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new FrameAccumulation(new RowsFrame(preceding(1), following(1))))->values(
+            new FrameAccumulation(new RowsFrame(preceding(1), following(1)))->values(
                 sum(ref('id')),
                 RowsMother::empty(),
                 flow_context()->backend(),
@@ -272,7 +272,7 @@ final class FrameAccumulationTest extends FlowTestCase
 
         static::assertSame(
             [1.0],
-            (new FrameAccumulation(new RowsFrame(preceding(1), following(1))))->values(
+            new FrameAccumulation(new RowsFrame(preceding(1), following(1)))->values(
                 sum(ref('id')),
                 $one,
                 flow_context()->backend(),
@@ -281,7 +281,7 @@ final class FrameAccumulationTest extends FlowTestCase
         );
         static::assertSame(
             [0],
-            (new FrameAccumulation(new RowsFrame(preceding(1), preceding(1))))->values(
+            new FrameAccumulation(new RowsFrame(preceding(1), preceding(1)))->values(
                 count(),
                 $one,
                 flow_context()->backend(),
@@ -296,7 +296,7 @@ final class FrameAccumulationTest extends FlowTestCase
 
         static::assertSame(
             [15.0, 15.0, 15.0, 15.0, 15.0],
-            (new FrameAccumulation(new WholePartitionFrame()))->values(
+            new FrameAccumulation(new WholePartitionFrame())->values(
                 $function,
                 RowsMother::sequentialIds(5),
                 flow_context()->backend(),
@@ -312,7 +312,7 @@ final class FrameAccumulationTest extends FlowTestCase
 
         static::assertSame(
             [1.0, 3.0, 5.0, 7.0, 9.0],
-            (new FrameAccumulation(new RowsFrame(preceding(1), current_row())))->values(
+            new FrameAccumulation(new RowsFrame(preceding(1), current_row()))->values(
                 $function,
                 RowsMother::sequentialIds(5),
                 flow_context()->backend(),
@@ -326,7 +326,7 @@ final class FrameAccumulationTest extends FlowTestCase
     {
         static::assertSame(
             [1.0, 3.0, 6.0, 9.0, 12.0],
-            (new FrameAccumulation(new RowsFrame(preceding(2), current_row())))->values(
+            new FrameAccumulation(new RowsFrame(preceding(2), current_row()))->values(
                 new CountingFrameAccumulating(ref('id')),
                 RowsMother::sequentialIds(5),
                 flow_context()->backend(),
@@ -341,7 +341,7 @@ final class FrameAccumulationTest extends FlowTestCase
 
         static::assertSame(
             [3.0, 3.0, 10.0, 10.0, 15.0],
-            (new FrameAccumulation(new PeerFrame([ref('d')->asc()])))->values(
+            new FrameAccumulation(new PeerFrame([ref('d')->asc()]))->values(
                 $function,
                 array_to_rows(
                     [
@@ -364,7 +364,7 @@ final class FrameAccumulationTest extends FlowTestCase
     {
         static::assertSame(
             [null, null, null],
-            (new FrameAccumulation(new RowsFrame(preceding(10), preceding(5))))->values(
+            new FrameAccumulation(new RowsFrame(preceding(10), preceding(5)))->values(
                 sum(ref('id'))->over(window()),
                 RowsMother::sequentialIds(3),
                 flow_context()->backend(),
@@ -391,7 +391,7 @@ final class FrameAccumulationTest extends FlowTestCase
         $calls = new ArrayObject();
         $schema = schema(int_schema('v'));
 
-        static::assertSame($expected, (new FrameAccumulation(new RowsFrame(preceding(2), current_row())))->values(
+        static::assertSame($expected, new FrameAccumulation(new RowsFrame(preceding(2), current_row()))->values(
             $function,
             Rows::fromColumns(
                 $schema,
@@ -415,7 +415,7 @@ final class FrameAccumulationTest extends FlowTestCase
 
         static::assertSame(
             [6.0, 6.0, 6.0, 6.0, 6.0],
-            (new FrameAccumulation($frame))->values(
+            new FrameAccumulation($frame)->values(
                 new CountingFrameAccumulating(ref('id')),
                 RowsMother::sequentialIds(5),
                 flow_context()->backend(),
@@ -430,7 +430,7 @@ final class FrameAccumulationTest extends FlowTestCase
         $progress = new ProgressSpy();
         $function = new CountingFrameAccumulating(ref('id'));
 
-        (new FrameAccumulation(new RowsFrame(preceding(1), current_row())))->values(
+        new FrameAccumulation(new RowsFrame(preceding(1), current_row()))->values(
             $function,
             RowsMother::sequentialIds(2500),
             flow_context()->backend(),

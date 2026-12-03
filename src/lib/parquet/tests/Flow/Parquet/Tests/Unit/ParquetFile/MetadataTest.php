@@ -22,7 +22,7 @@ final class MetadataTest extends TestCase
             NestedColumn::struct('point', [FlatColumn::double('x'), FlatColumn::int64('y')]),
         );
         $read = Metadata::fromThrift(
-            (new Metadata(
+            new Metadata(
                 $schema,
                 new RowGroups([]),
                 0,
@@ -33,7 +33,7 @@ final class MetadataTest extends TestCase
                     ColumnOrder::Ieee754TotalOrder,
                     ColumnOrder::TypeDefined,
                 ],
-            ))->toThrift(),
+            )->toThrift(),
         );
 
         static::assertSame(ColumnOrder::TypeDefined, $read->columnOrder($schema->getFlat('name')));
@@ -47,7 +47,7 @@ final class MetadataTest extends TestCase
         static::assertSame(
             ColumnOrder::Absent,
             Metadata::fromThrift(
-                (new Metadata($schema, new RowGroups([]), 0, 1, null))->toThrift(),
+                new Metadata($schema, new RowGroups([]), 0, 1, null)->toThrift(),
             )->columnOrder($schema->getFlat('name')),
         );
     }
@@ -55,7 +55,7 @@ final class MetadataTest extends TestCase
     public function test_footer_with_fewer_column_orders_than_leaves_is_refused(): void
     {
         $schema = Schema::with(FlatColumn::string('a'), FlatColumn::string('b'));
-        $thrift = (new Metadata($schema, new RowGroups([]), 0, 1, null))->toThrift();
+        $thrift = new Metadata($schema, new RowGroups([]), 0, 1, null)->toThrift();
         $thrift->column_orders = [ColumnOrder::TypeDefined->toThrift()];
 
         $this->expectException(InvalidArgumentException::class);
@@ -87,7 +87,7 @@ final class MetadataTest extends TestCase
     {
         $schema = Schema::with(FlatColumn::string('a'), FlatColumn::double('b'));
         $read = Metadata::fromThrift(
-            (new Metadata(
+            new Metadata(
                 $schema,
                 new RowGroups([]),
                 0,
@@ -97,7 +97,7 @@ final class MetadataTest extends TestCase
                     ColumnOrder::Unknown,
                     ColumnOrder::Ieee754TotalOrder,
                 ],
-            ))->toThrift(),
+            )->toThrift(),
         );
 
         static::assertSame(ColumnOrder::Unknown, $read->columnOrder($schema->getFlat('a')));

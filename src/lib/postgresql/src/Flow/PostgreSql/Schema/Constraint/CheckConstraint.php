@@ -21,7 +21,7 @@ final readonly class CheckConstraint
         public bool $noInherit = false,
     ) {
         $this->expression = $expression;
-        $this->expressionKey = (new ExpressionParser())->normalize($expression);
+        $this->expressionKey = new ExpressionParser()->normalize($expression);
     }
 
     /**

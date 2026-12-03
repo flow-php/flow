@@ -17,7 +17,7 @@ final class StringFoldTest extends FlowTestCase
 {
     public function test_string_folded(): void
     {
-        static::assertSame("die o'brian strasse", (new FunctionContext(flow_context()))->eval(
+        static::assertSame("die o'brian strasse", new FunctionContext(flow_context())->eval(
             ref('str')->stringFold(),
             ['str' => "Die O'Brian Straße"],
             schema(str_schema('str')),
@@ -29,7 +29,7 @@ final class StringFoldTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringFold function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->stringFold(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

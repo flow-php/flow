@@ -41,7 +41,7 @@ final readonly class DelegatingLauncher implements Launcher
         return new Launch(
             1,
             $this->rest,
-            $this->delegated($this->delegated((new StepRunner())->steps(
+            $this->delegated($this->delegated(new StepRunner()->steps(
                 new PipelineSteps(),
                 $source->extract($context->backend(), $criteria),
                 $context,

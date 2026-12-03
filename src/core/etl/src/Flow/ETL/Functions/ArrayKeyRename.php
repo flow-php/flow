@@ -75,7 +75,7 @@ final class ArrayKeyRename implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->ref))->asArrays($rows, $backend);
+        $values = new Parameter($this->ref)->asArrays($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -91,6 +91,6 @@ final class ArrayKeyRename implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

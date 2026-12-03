@@ -41,10 +41,7 @@ final class TracingArgumentResolverTest extends TestCase
         $request = new Request();
         $request->attributes->set(HttpKernelSpanSubscriber::SPAN_ATTRIBUTE, $requestSpan);
 
-        $arguments = (new TracingArgumentResolver($inner, $telemetry))->getArguments(
-            $request,
-            static fn(): null => null,
-        );
+        $arguments = new TracingArgumentResolver($inner, $telemetry)->getArguments($request, static fn(): null => null);
 
         static::assertSame(['a', 'b'], $arguments);
 
@@ -63,7 +60,7 @@ final class TracingArgumentResolverTest extends TestCase
         $inner = $this->createStub(ArgumentResolverInterface::class);
         $inner->method('getArguments')->willReturn(['a']);
 
-        $arguments = (new TracingArgumentResolver($inner, $telemetry))->getArguments(
+        $arguments = new TracingArgumentResolver($inner, $telemetry)->getArguments(
             new Request(),
             static fn(): null => null,
         );
@@ -96,7 +93,7 @@ final class TracingArgumentResolverTest extends TestCase
         $caught = false;
 
         try {
-            (new TracingArgumentResolver($inner, $telemetry))->getArguments($request, static fn(): null => null);
+            new TracingArgumentResolver($inner, $telemetry)->getArguments($request, static fn(): null => null);
         } catch (RuntimeException) {
             $caught = true;
         }

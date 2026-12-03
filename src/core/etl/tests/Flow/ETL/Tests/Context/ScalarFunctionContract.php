@@ -32,7 +32,7 @@ final class ScalarFunctionContract
 {
     public static function returnsItsDeclaredType(ScalarFunction $function, Type $expected): void
     {
-        $returns = (new ReferenceResolver())
+        $returns = new ReferenceResolver()
             ->resolve($function, ScalarFunctionFixtures::schema())
             ->returns();
 

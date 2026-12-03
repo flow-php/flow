@@ -320,7 +320,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [['id' => 1], ['id' => 3]],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->readStream($memory->readFrom(path('memory://first.parquet')))
                     ->values(),
                 false,
@@ -329,7 +329,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [['id' => 2]],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->readStream($memory->readFrom(path('memory://second.parquet')))
                     ->values(),
                 false,
@@ -394,12 +394,12 @@ class WriterTest extends ParquetIntegrationTestCase
 
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: $engine))->write($path, $schema, $rows);
+        new Writer(engine: $engine)->write($path, $schema, $rows);
 
         static::assertSame(
             $rows,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -430,7 +430,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
         $writer->write($path, $schema, array_map(static fn($i) => ['int32' => $i], range(1, 100)));
 
-        $statistics = (new Reader(engine: $engine))
+        $statistics = new Reader(engine: $engine)
             ->read($path)
             ->metadata()
             ->columnChunks()[0]->statistics();
@@ -451,7 +451,7 @@ class WriterTest extends ParquetIntegrationTestCase
     {
         $engine = ParquetEngineMother::create($engineClass);
         $path = TestParquetFile::path($this);
-        (new Writer(engine: $engine))->write(
+        new Writer(engine: $engine)->write(
             $path,
             Schema::with(
                 FlatColumn::string('string'),
@@ -473,7 +473,7 @@ class WriterTest extends ParquetIntegrationTestCase
             ]],
         );
 
-        $metadata = (new Reader(engine: $engine))
+        $metadata = new Reader(engine: $engine)
             ->read($path)
             ->metadata();
 
@@ -506,7 +506,7 @@ class WriterTest extends ParquetIntegrationTestCase
         $path = TestParquetFile::path($this);
         $column = FlatColumn::double('double');
 
-        (new Writer(engine: $engine))->write(
+        new Writer(engine: $engine)->write(
             $path,
             Schema::with($column),
             array_map(static fn(float $value): array => [
@@ -514,7 +514,7 @@ class WriterTest extends ParquetIntegrationTestCase
             ], [NAN, 0.0, -0.0, 1.5, NAN]),
         );
 
-        $statistics = (new Reader(engine: $engine))
+        $statistics = new Reader(engine: $engine)
             ->read($path)
             ->metadata()
             ->columnChunks()[0]->statistics();
@@ -536,7 +536,7 @@ class WriterTest extends ParquetIntegrationTestCase
     ): void {
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: ParquetEngineMother::create($writerEngine)))->write(
+        new Writer(engine: ParquetEngineMother::create($writerEngine))->write(
             $path,
             Schema::with(new FlatColumn('u', PhysicalType::INT64, logicalType: LogicalType::integer(64, false))),
             [['u' => 0], ['u' => '9223372036854775808'], ['u' => '18446744073709551615']],
@@ -544,7 +544,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
         static::assertSame(
             [['u' => '0'], ['u' => '9223372036854775808'], ['u' => '18446744073709551615']],
-            ParquetRows::read((new Reader(engine: ParquetEngineMother::create($readerEngine)))->read($path), 10),
+            ParquetRows::read(new Reader(engine: ParquetEngineMother::create($readerEngine))->read($path), 10),
         );
     }
 
@@ -625,7 +625,7 @@ class WriterTest extends ParquetIntegrationTestCase
     ): void {
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: new PhpParquetEngine()))->write($path, Schema::with($column), []);
+        new Writer(engine: new PhpParquetEngine())->write($path, Schema::with($column), []);
 
         static::assertSame(
             $expected?->value,
@@ -638,7 +638,7 @@ class WriterTest extends ParquetIntegrationTestCase
     {
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: ParquetEngineMother::create($writerEngine)))->write(
+        new Writer(engine: ParquetEngineMother::create($writerEngine))->write(
             $path,
             Schema::with(new FlatColumn('s', PhysicalType::INT32, ConvertedType::INT_16)),
             [['s' => 1], ['s' => -2], ['s' => 32_767], ['s' => null]],
@@ -646,7 +646,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
         static::assertSame(
             [['s' => 1], ['s' => -2], ['s' => 32_767], ['s' => null]],
-            ParquetRows::read((new Reader(engine: ParquetEngineMother::create($readerEngine)))->read($path), 10),
+            ParquetRows::read(new Reader(engine: ParquetEngineMother::create($readerEngine))->read($path), 10),
         );
     }
 
@@ -668,11 +668,11 @@ class WriterTest extends ParquetIntegrationTestCase
 
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: $engine))->write($path, $schema, $rows);
+        new Writer(engine: $engine)->write($path, $schema, $rows);
 
         $chunks = [];
 
-        foreach ((new Reader(engine: $engine))
+        foreach (new Reader(engine: $engine)
             ->read($path)
             ->metadata()
             ->columnChunks() as $chunk) {
@@ -695,7 +695,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
         $writer->write($path, $schema, array_map(static fn($i) => ['int32' => $i], range(1, 100)));
 
-        foreach ((new Reader(options: $options, engine: new PhpParquetEngine()))
+        foreach (new Reader(options: $options, engine: new PhpParquetEngine())
             ->read($path)
             ->pageHeaders() as $pageHeader) {
             if (!$pageHeader->pageHeader->type()->isDataPage()) {
@@ -740,7 +740,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [$row, $row, $row, $row, $row, $row, $row, $row, $row, $row],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -750,7 +750,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
     public function test_writer_options_apply_on_open_as_on_write(): void
     {
-        $options = (new Options())->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
+        $options = new Options()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
             Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
             1,
         )->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1);
@@ -798,7 +798,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [$row, $row, $row, $row, $row, $row, $row, $row, $row, $row],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -831,7 +831,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [$row, $row, $row, $row, $row, $row, $row, $row, $row, $row],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -855,16 +855,16 @@ class WriterTest extends ParquetIntegrationTestCase
             ],
         ]);
 
-        static::assertNull((new Reader(engine: $engine))
+        static::assertNull(new Reader(engine: $engine)
             ->read($path)
             ->metadata()
             ->columnChunks()[0]->statistics()?->max($column));
-        static::assertNull((new Reader(engine: $engine))
+        static::assertNull(new Reader(engine: $engine)
             ->read($path)
             ->metadata()
             ->columnChunks()[0]->statistics()?->min($column));
         static::assertNull(
-            (new Reader(engine: $engine))
+            new Reader(engine: $engine)
                 ->read($path)
                 ->metadata()
                 ->columnChunks()[0]
@@ -872,7 +872,7 @@ class WriterTest extends ParquetIntegrationTestCase
                 ?->maxValue($column),
         );
         static::assertNull(
-            (new Reader(engine: $engine))
+            new Reader(engine: $engine)
                 ->read($path)
                 ->metadata()
                 ->columnChunks()[0]
@@ -911,7 +911,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [$row, $row, $row, $row, $row, $row, $row, $row, $row, $row],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -951,7 +951,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
         static::assertSame(
             2,
-            (new Reader(engine: $engine))
+            new Reader(engine: $engine)
                 ->read($path)
                 ->metadata()
                 ->version(),
@@ -959,7 +959,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [$row, $row, $row, $row, $row, $row, $row, $row, $row, $row],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -996,7 +996,7 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame(
             [$row, $row, $row, $row, $row, $row, $row, $row, $row, $row],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -1019,12 +1019,12 @@ class WriterTest extends ParquetIntegrationTestCase
 
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: $engine))->write($path, $schema, $rows);
+        new Writer(engine: $engine)->write($path, $schema, $rows);
 
         static::assertSame(
             $rows,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -1045,12 +1045,12 @@ class WriterTest extends ParquetIntegrationTestCase
 
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: $engine))->write($path, $schema, $rows);
+        new Writer(engine: $engine)->write($path, $schema, $rows);
 
         static::assertSame(
             $rows,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -1076,12 +1076,12 @@ class WriterTest extends ParquetIntegrationTestCase
 
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: $engine))->write($path, $schema, $rows);
+        new Writer(engine: $engine)->write($path, $schema, $rows);
 
         static::assertSame(
             $rows,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -1091,7 +1091,7 @@ class WriterTest extends ParquetIntegrationTestCase
     public function test_the_page_index_is_written_and_reads_back_on_both_engines(): void
     {
         $bytes = MemoryParquetFile::written(
-            Writer::php(options: (new Options())->set(Option::PAGE_SIZE_BYTES, 8)->set(
+            Writer::php(options: new Options()->set(Option::PAGE_SIZE_BYTES, 8)->set(
                 Option::PAGE_SIZE_CHECK_INTERVAL,
                 2,
             )),
@@ -1144,7 +1144,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
     public function test_bloom_filters_are_written_after_each_row_group_for_the_columns_asked(): void
     {
-        $bytes = MemoryParquetFile::written(Writer::php(options: (new Options())
+        $bytes = MemoryParquetFile::written(Writer::php(options: new Options()
             ->set(Option::ROW_GROUP_SIZE_BYTES, 1)
             ->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 3)
             ->set(Option::PAGE_SIZE_BYTES, 1)
@@ -1162,7 +1162,7 @@ class WriterTest extends ParquetIntegrationTestCase
             static::assertGreaterThan($chunks[1]->fileOffset(), $chunks[0]->bloomFilterOffset());
 
             foreach ($ids as $value) {
-                static::assertTrue($bloomFilter->check((new BloomHash())->of($id, $value)));
+                static::assertTrue($bloomFilter->check(new BloomHash()->of($id, $value)));
             }
 
             static::assertNull($file->indexes()->bloomFilter($rowGroup, $name));
@@ -1175,7 +1175,7 @@ class WriterTest extends ParquetIntegrationTestCase
             static::markTestSkipped('arrow is not loaded');
         }
 
-        $options = (new Options())->set(Option::COLUMNS_BLOOM_FILTERS, [
+        $options = new Options()->set(Option::COLUMNS_BLOOM_FILTERS, [
             'id' => new BloomFilterOptions(0.05, 5000),
             'name' => new BloomFilterOptions(0.01),
         ]);
@@ -1200,7 +1200,7 @@ class WriterTest extends ParquetIntegrationTestCase
     public function test_pages_of_a_list_column_start_at_row_boundaries(): void
     {
         $file = MemoryParquetFile::read(Reader::php(), MemoryParquetFile::written(
-            Writer::php(options: (new Options())->set(Option::PAGE_SIZE_BYTES, 16)->set(
+            Writer::php(options: new Options()->set(Option::PAGE_SIZE_BYTES, 16)->set(
                 Option::PAGE_SIZE_CHECK_INTERVAL,
                 1,
             )),
@@ -1242,7 +1242,7 @@ class WriterTest extends ParquetIntegrationTestCase
             static fn(
                 StatisticsLevel $level,
             ): ParquetFile => MemoryParquetFile::read(Reader::php(), MemoryParquetFile::written(
-                Writer::php(options: (new Options())->set(Option::STATISTICS_LEVEL, $level)),
+                Writer::php(options: new Options()->set(Option::STATISTICS_LEVEL, $level)),
                 Schema::with(FlatColumn::int64('id')),
                 [['id' => 1], ['id' => 2]],
             ));
@@ -1284,11 +1284,11 @@ class WriterTest extends ParquetIntegrationTestCase
         static::assertSame([null], $headers(new Options()));
         static::assertSame(
             2,
-            $headers((new Options())->set(Option::PAGE_HEADER_STATISTICS, true))[0]?->maxValue(FlatColumn::int64('id')),
+            $headers(new Options()->set(Option::PAGE_HEADER_STATISTICS, true))[0]?->maxValue(FlatColumn::int64('id')),
         );
         static::assertSame(
             [null],
-            $headers((new Options())->set(Option::PAGE_HEADER_STATISTICS, true)->set(
+            $headers(new Options()->set(Option::PAGE_HEADER_STATISTICS, true)->set(
                 Option::STATISTICS_LEVEL,
                 StatisticsLevel::CHUNK,
             )),

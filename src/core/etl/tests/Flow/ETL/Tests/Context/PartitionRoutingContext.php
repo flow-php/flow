@@ -21,7 +21,7 @@ final class PartitionRoutingContext
      */
     public static function route(Partitioning $partitioning, Rows $rows): array
     {
-        $groups = iterator_to_array((new PartitionRouter($partitioning))->route($rows), preserve_keys: false);
+        $groups = iterator_to_array(new PartitionRouter($partitioning)->route($rows), preserve_keys: false);
 
         usort($groups, static fn(array $a, array $b): int => self::sortKey($a[0]) <=> self::sortKey($b[0]));
 

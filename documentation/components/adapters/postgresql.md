@@ -17,7 +17,7 @@ For the installation instructions, read the [installation page](/documentation/i
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.5+
 - ext-pgsql
 - ext-pg_query (optional, for query builder support)
 

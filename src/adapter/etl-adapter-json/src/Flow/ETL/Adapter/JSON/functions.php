@@ -78,7 +78,7 @@ function to_json(
     bool $put_rows_in_new_lines = false,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): JsonLoader {
-    return (new JsonLoader(is_string($path) ? path_real($path) : $path, $filesystem))
+    return new JsonLoader(is_string($path) ? path_real($path) : $path, $filesystem)
         ->withFlags($flags)
         ->withDateTimeFormat($date_time_format)
         ->withRowsInNewLines($put_rows_in_new_lines);
@@ -112,7 +112,7 @@ function schema_from_json_schema(
     ?RequestFactoryInterface $request_factory = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): Schema {
-    return (new SchemaConverter(new ReferenceResolver($client, $request_factory, $filesystem)))->toFlowSchema(
+    return new SchemaConverter(new ReferenceResolver($client, $request_factory, $filesystem))->toFlowSchema(
         $json_schema,
     );
 }
@@ -125,5 +125,5 @@ function schema_from_json_schema(
 #[DocumentationDSL(module: Module::JSON, type: Type::HELPER)]
 function schema_to_json_schema(Schema $schema): array
 {
-    return (new SchemaConverter())->toJsonSchema($schema);
+    return new SchemaConverter()->toJsonSchema($schema);
 }

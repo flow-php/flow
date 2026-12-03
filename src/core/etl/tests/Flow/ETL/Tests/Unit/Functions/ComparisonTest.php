@@ -66,12 +66,12 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_equality_casts_a_temporal_string(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('d')->equals(lit('2024-01-01')),
             ['d' => new DateTimeImmutable('2024-01-01')],
             schema(date_schema('d')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('d')->notEquals(lit('2024-01-01')),
             ['d' => new DateTimeImmutable('2024-01-01')],
             schema(date_schema('d')),
@@ -89,7 +89,7 @@ final class ComparisonTest extends FlowTestCase
             . " string)' due to data type mismatch - an explicit cast is required.",
         );
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(new Comparison(ref('d'), $operator, lit('2024-01-01')), schema(date_schema('d')))
             ->returns();
     }
@@ -99,7 +99,7 @@ final class ComparisonTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage("Column \"a\" value 'x' cannot be cast to integer to compare");
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->as('b')->equals(lit(1)),
             ['a' => 'x'],
             schema(str_schema('a')),
@@ -110,7 +110,7 @@ final class ComparisonTest extends FlowTestCase
     public function test_a_cast_error_message(Backend $backend): void
     {
         try {
-            (new FunctionContext(flow_context(config_builder()->backend($backend)->build())))->eval(
+            new FunctionContext(flow_context(config_builder()->backend($backend)->build()))->eval(
                 ref('a')->equals(lit(1)),
                 ['a' => 'x'],
                 schema(str_schema('a')),
@@ -126,12 +126,12 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_negations_keep_null_unknown_and_identity_defined(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('a')->notEquals(lit(1)),
             ['a' => null],
             schema(int_schema('a', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->notSame(lit(1)),
             ['a' => null],
             schema(int_schema('a', nullable: true)),
@@ -140,12 +140,12 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_null_operand_yields_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('a')->equals(lit(1)),
             ['a' => null],
             schema(str_schema('a', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('a')->equals(ref('b')),
             ['a' => null, 'b' => null],
             schema(str_schema('a', nullable: true), str_schema('b', nullable: true)),
@@ -154,17 +154,17 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_equal_values(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->equals(lit(1)),
             ['a' => 1],
             schema(int_schema('a')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->equals(lit('x')),
             ['a' => 'x'],
             schema(str_schema('a')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('a')->equals(lit(2)),
             ['a' => 1],
             schema(int_schema('a')),
@@ -219,7 +219,7 @@ final class ComparisonTest extends FlowTestCase
     #[DataProvider('values_of_one_type')]
     public function test_values_of_one_type_compare_by_value(Type $type, mixed $left, mixed $right, bool $equal): void
     {
-        static::assertSame($equal, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($equal, new FunctionContext(flow_context())->eval(
             ref('a')->equals(ref('b')),
             ['a' => $left, 'b' => $right],
             schema(definition_from_type('a', $type), definition_from_type('b', $type)),
@@ -228,7 +228,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_a_datetime_equals_a_literal_of_the_same_instant_in_another_zone(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->equals(lit(new DateTimeImmutable('2024-01-01 13:00:00', new DateTimeZone('Europe/Warsaw')))),
             ['a' => new DateTimeImmutable('2024-01-01 12:00:00', new DateTimeZone('UTC'))],
             schema(definition_from_type('a', type_datetime())),
@@ -240,7 +240,7 @@ final class ComparisonTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Can't compare '(uuid == string)' due to data type mismatch");
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 ref('u')->equals(lit('00000000-0000-4000-8000-000000000001')),
                 schema(definition_from_type('u', type_uuid())),
@@ -251,12 +251,12 @@ final class ComparisonTest extends FlowTestCase
     public function test_null_is_identical_to_null(): void
     {
         // PHP identity, not SQL equality - ->same() is the migration path for both-null checks.
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->same(lit(null)),
             ['a' => null],
             schema(str_schema('a', nullable: true)),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('a')->same(lit(1)),
             ['a' => null],
             schema(str_schema('a', nullable: true)),
@@ -303,7 +303,7 @@ final class ComparisonTest extends FlowTestCase
         mixed $right,
         bool $same,
     ): void {
-        static::assertSame($same, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($same, new FunctionContext(flow_context())->eval(
             ref('a')->same(ref('b')),
             ['a' => $left, 'b' => $right],
             schema(definition_from_type('a', $type), definition_from_type('b', $type)),
@@ -313,7 +313,7 @@ final class ComparisonTest extends FlowTestCase
     public function test_an_integer_column_compared_to_a_string_literal_still_works(): void
     {
         // Comparator::comparable(integer, string) stays deliberately loose - 5 > '3' keeps working.
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->greaterThan(lit('3')),
             ['a' => 5],
             schema(int_schema('a')),
@@ -324,17 +324,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit([1, 0])),
             ['v' => [1, 9]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit([1, 9])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit([1, 0])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
@@ -345,21 +345,21 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-06-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2023-06-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-01-01'),
@@ -372,17 +372,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(1.5)),
             ['v' => 2.5],
             schema(float_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(2.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(1.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
@@ -393,17 +393,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(10)),
             ['v' => 20],
             schema(int_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(20)),
             ['v' => 10],
             schema(int_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(10)),
             ['v' => 10],
             schema(int_schema('v')),
@@ -412,7 +412,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_returns_null_for_null_left(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThan(lit(10)),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -421,7 +421,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_returns_null_for_null_right(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThan(ref('other')),
             ['v' => 10, 'other' => null],
             schema(int_schema('v'), str_schema('other', nullable: true)),
@@ -430,7 +430,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_returns_null_for_null_string(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThan(lit('a')),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -439,7 +439,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_returns_null_for_null_datetime(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThan(lit(new DateTimeImmutable('2024-01-01'))),
             ['v' => null],
             schema(datetime_schema('v', nullable: true)),
@@ -448,7 +448,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_returns_null_for_null_time_interval(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThan(lit(new DateInterval('PT1H'))),
             ['v' => null],
             schema(time_schema('v', nullable: true)),
@@ -457,7 +457,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_returns_null_for_null_array(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThan(lit([1, 0])),
             ['v' => null],
             schema(list_schema('v', type_list(type_integer()), nullable: true)),
@@ -468,17 +468,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit('apple')),
             ['v' => 'banana'],
             schema(str_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit('banana')),
             ['v' => 'apple'],
             schema(str_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit('apple')),
             ['v' => 'apple'],
             schema(str_schema('v')),
@@ -496,17 +496,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT5H')],
             schema(time_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(new DateInterval('PT5H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThan(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
@@ -515,7 +515,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_orders_strings_by_bytes(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->greaterThan(lit('10')),
             ['a' => '9'],
             schema(str_schema('a')),
@@ -526,12 +526,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->greaterThan(lit('10')),
             ['a' => '9'],
             schema(definition_from_type('a', type_numeric_string())),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('a')->greaterThan(lit('18446744073709551614')),
             ['a' => '18446744073709551615'],
             schema(definition_from_type('a', type_numeric_string())),
@@ -542,12 +542,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('a')->greaterThan(lit(1.0)),
             ['a' => NAN],
             schema(float_schema('a')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             lit(1.0)->greaterThan(ref('a')),
             ['a' => NAN],
             schema(float_schema('a')),
@@ -558,17 +558,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit([1, 0])),
             ['v' => [1, 9]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit([1, 0])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit([1, 9])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
@@ -579,21 +579,21 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-06-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-01-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(new DateTimeImmutable('2024-06-01'))),
             [
                 'v' => new DateTimeImmutable('2024-01-01'),
@@ -606,17 +606,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(1.5)),
             ['v' => 2.5],
             schema(float_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(1.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(2.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
@@ -627,17 +627,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(10)),
             ['v' => 20],
             schema(int_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(10)),
             ['v' => 10],
             schema(int_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(20)),
             ['v' => 10],
             schema(int_schema('v')),
@@ -646,7 +646,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_equal_returns_null_for_null_array(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThanEqual(lit([1, 0])),
             ['v' => null],
             schema(list_schema('v', type_list(type_integer()), nullable: true)),
@@ -655,7 +655,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_equal_returns_null_for_null_datetime(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThanEqual(lit(new DateTimeImmutable('2024-01-01'))),
             ['v' => null],
             schema(datetime_schema('v', nullable: true)),
@@ -664,7 +664,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_equal_returns_null_for_null_left(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThanEqual(lit(10)),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -673,7 +673,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_equal_returns_null_for_null_right(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThanEqual(ref('other')),
             ['v' => 10, 'other' => null],
             schema(int_schema('v'), str_schema('other', nullable: true)),
@@ -682,7 +682,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_equal_returns_null_for_null_string(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThanEqual(lit('a')),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -691,7 +691,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_equal_returns_null_for_null_time_interval(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->greaterThanEqual(lit(new DateInterval('PT1H'))),
             ['v' => null],
             schema(time_schema('v', nullable: true)),
@@ -702,17 +702,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit('apple')),
             ['v' => 'banana'],
             schema(str_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit('apple')),
             ['v' => 'apple'],
             schema(str_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit('banana')),
             ['v' => 'apple'],
             schema(str_schema('v')),
@@ -730,17 +730,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT5H')],
             schema(time_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->greaterThanEqual(lit(new DateInterval('PT5H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
@@ -749,7 +749,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_greater_than_equal_orders_strings_by_bytes(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->greaterThanEqual(lit('10')),
             ['a' => '9'],
             schema(str_schema('a')),
@@ -760,12 +760,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->greaterThanEqual(lit('10')),
             ['a' => '9'],
             schema(definition_from_type('a', type_numeric_string())),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('a')->greaterThanEqual(lit('18446744073709551614')),
             ['a' => '18446744073709551615'],
             schema(definition_from_type('a', type_numeric_string())),
@@ -776,12 +776,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('a')->greaterThanEqual(lit(1.0)),
             ['a' => NAN],
             schema(float_schema('a')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             lit(1.0)->greaterThanEqual(ref('a')),
             ['a' => NAN],
             schema(float_schema('a')),
@@ -792,17 +792,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit([1, 9])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit([1, 0])),
             ['v' => [1, 9]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit([1, 0])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
@@ -813,21 +813,21 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(new DateTimeImmutable('2024-06-01'))),
             [
                 'v' => new DateTimeImmutable('2024-01-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-06-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-01-01'),
@@ -840,17 +840,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(2.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(1.5)),
             ['v' => 2.5],
             schema(float_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(1.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
@@ -861,17 +861,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(20)),
             ['v' => 10],
             schema(int_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(10)),
             ['v' => 20],
             schema(int_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(10)),
             ['v' => 10],
             schema(int_schema('v')),
@@ -880,7 +880,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_returns_null_for_null_array(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThan(lit([1, 0])),
             ['v' => null],
             schema(list_schema('v', type_list(type_integer()), nullable: true)),
@@ -889,7 +889,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_returns_null_for_null_datetime(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThan(lit(new DateTimeImmutable('2024-01-01'))),
             ['v' => null],
             schema(datetime_schema('v', nullable: true)),
@@ -898,7 +898,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_returns_null_for_null_left(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThan(lit(10)),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -907,7 +907,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_returns_null_for_null_right(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThan(ref('other')),
             ['v' => 10, 'other' => null],
             schema(int_schema('v'), str_schema('other', nullable: true)),
@@ -916,7 +916,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_returns_null_for_null_string(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThan(lit('a')),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -925,7 +925,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_returns_null_for_null_time_interval(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThan(lit(new DateInterval('PT1H'))),
             ['v' => null],
             schema(time_schema('v', nullable: true)),
@@ -936,17 +936,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit('banana')),
             ['v' => 'apple'],
             schema(str_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit('apple')),
             ['v' => 'banana'],
             schema(str_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit('apple')),
             ['v' => 'apple'],
             schema(str_schema('v')),
@@ -964,17 +964,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(new DateInterval('PT5H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT5H')],
             schema(time_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThan(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
@@ -983,7 +983,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_orders_strings_by_bytes(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('a')->lessThan(lit('10')),
             ['a' => '9'],
             schema(str_schema('a')),
@@ -994,12 +994,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('a')->lessThan(lit('10')),
             ['a' => '9'],
             schema(definition_from_type('a', type_numeric_string())),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->lessThan(lit('18446744073709551614')),
             ['a' => '18446744073709551615'],
             schema(definition_from_type('a', type_numeric_string())),
@@ -1010,12 +1010,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->lessThan(lit(1.0)),
             ['a' => NAN],
             schema(float_schema('a')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             lit(1.0)->lessThan(ref('a')),
             ['a' => NAN],
             schema(float_schema('a')),
@@ -1026,17 +1026,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit([1, 9])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit([1, 0])),
             ['v' => [1, 0]],
             schema(list_schema('v', type_list(type_integer()))),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit([1, 0])),
             ['v' => [1, 9]],
             schema(list_schema('v', type_list(type_integer()))),
@@ -1047,21 +1047,21 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(new DateTimeImmutable('2024-06-01'))),
             [
                 'v' => new DateTimeImmutable('2024-01-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-01-01'),
             ],
             schema(datetime_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(new DateTimeImmutable('2024-01-01'))),
             [
                 'v' => new DateTimeImmutable('2024-06-01'),
@@ -1074,17 +1074,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(2.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(1.5)),
             ['v' => 1.5],
             schema(float_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(1.5)),
             ['v' => 2.5],
             schema(float_schema('v')),
@@ -1095,17 +1095,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(20)),
             ['v' => 10],
             schema(int_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(10)),
             ['v' => 10],
             schema(int_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(10)),
             ['v' => 20],
             schema(int_schema('v')),
@@ -1114,7 +1114,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_equal_returns_null_for_null_array(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThanEqual(lit([1, 0])),
             ['v' => null],
             schema(list_schema('v', type_list(type_integer()), nullable: true)),
@@ -1123,7 +1123,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_equal_returns_null_for_null_datetime(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThanEqual(lit(new DateTimeImmutable('2024-01-01'))),
             ['v' => null],
             schema(datetime_schema('v', nullable: true)),
@@ -1132,7 +1132,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_equal_returns_null_for_null_left(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThanEqual(lit(10)),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -1141,7 +1141,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_equal_returns_null_for_null_right(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThanEqual(ref('other')),
             ['v' => 10, 'other' => null],
             schema(int_schema('v'), str_schema('other', nullable: true)),
@@ -1150,7 +1150,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_equal_returns_null_for_null_string(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThanEqual(lit('a')),
             ['v' => null],
             schema(str_schema('v', nullable: true)),
@@ -1159,7 +1159,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_equal_returns_null_for_null_time_interval(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('v')->lessThanEqual(lit(new DateInterval('PT1H'))),
             ['v' => null],
             schema(time_schema('v', nullable: true)),
@@ -1170,17 +1170,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit('banana')),
             ['v' => 'apple'],
             schema(str_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit('apple')),
             ['v' => 'apple'],
             schema(str_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit('apple')),
             ['v' => 'banana'],
             schema(str_schema('v')),
@@ -1198,17 +1198,17 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(new DateInterval('PT5H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT1H')],
             schema(time_schema('v')),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('v')->lessThanEqual(lit(new DateInterval('PT1H'))),
             ['v' => new DateInterval('PT5H')],
             schema(time_schema('v')),
@@ -1217,7 +1217,7 @@ final class ComparisonTest extends FlowTestCase
 
     public function test_less_than_equal_orders_strings_by_bytes(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('a')->lessThanEqual(lit('10')),
             ['a' => '9'],
             schema(str_schema('a')),
@@ -1228,12 +1228,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('a')->lessThanEqual(lit('10')),
             ['a' => '9'],
             schema(definition_from_type('a', type_numeric_string())),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->lessThanEqual(lit('18446744073709551614')),
             ['a' => '18446744073709551615'],
             schema(definition_from_type('a', type_numeric_string())),
@@ -1244,12 +1244,12 @@ final class ComparisonTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->lessThanEqual(lit(1.0)),
             ['a' => NAN],
             schema(float_schema('a')),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             lit(1.0)->lessThanEqual(ref('a')),
             ['a' => NAN],
             schema(float_schema('a')),

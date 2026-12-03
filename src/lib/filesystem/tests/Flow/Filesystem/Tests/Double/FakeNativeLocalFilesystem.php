@@ -108,7 +108,7 @@ final class FakeNativeLocalFilesystem implements Filesystem
             return;
         }
 
-        foreach ((new GlobWalker())->walk($path) as $filePath) {
+        foreach (new GlobWalker()->walk($path) as $filePath) {
             $status = new FileStatus(path_real($filePath, $path->options()), is_file($filePath));
 
             if ($pathFilter->accept($status)) {
@@ -192,7 +192,7 @@ final class FakeNativeLocalFilesystem implements Filesystem
 
         $deletedCount = 0;
 
-        foreach (array_reverse((new GlobWalker())->walk($path)) as $filePath) {
+        foreach (array_reverse(new GlobWalker()->walk($path)) as $filePath) {
             if (is_dir($filePath)) {
                 $this->rmdir($filePath);
             } else {
@@ -215,7 +215,7 @@ final class FakeNativeLocalFilesystem implements Filesystem
             return new FileStatus($path, is_file($path->path()));
         }
 
-        $filePath = (new GlobWalker())->walk($path)[0] ?? null;
+        $filePath = new GlobWalker()->walk($path)[0] ?? null;
 
         return $filePath === null ? null : new FileStatus(path($filePath, $path->options()), true);
     }

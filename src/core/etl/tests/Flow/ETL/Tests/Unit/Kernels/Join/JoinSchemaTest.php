@@ -24,7 +24,7 @@ final class JoinSchemaTest extends FlowTestCase
 
         static::assertSame(
             [['2024' => 1, '2025' => 2]],
-            (new JoinSchema(type: JoinType::inner))
+            new JoinSchema(type: JoinType::inner)
                 ->merger($left, $right)
                 ->merge(array_to_rows([['2024' => 1]], $left), array_to_rows([['2025' => 2]], $right))
                 ->toArray(),
@@ -37,8 +37,8 @@ final class JoinSchemaTest extends FlowTestCase
         $right = schema(str_schema('code'), str_schema('name'));
 
         static::assertEquals(
-            (new JoinSchema(type: JoinType::inner))->output($left, $right),
-            (new JoinSchema())->cross($left, $right),
+            new JoinSchema(type: JoinType::inner)->output($left, $right),
+            new JoinSchema()->cross($left, $right),
         );
     }
 
@@ -49,11 +49,11 @@ final class JoinSchemaTest extends FlowTestCase
 
         static::assertEquals(
             schema(int_schema('id'), str_schema('country'), str_schema('code')),
-            (new JoinSchema(dropRight: ['name'], type: JoinType::inner))->output($left, $right),
+            new JoinSchema(dropRight: ['name'], type: JoinType::inner)->output($left, $right),
         );
         static::assertEquals(
             schema(int_schema('id'), str_schema('code'), str_schema('name')),
-            (new JoinSchema(dropLeft: ['country'], type: JoinType::inner))->output($left, $right),
+            new JoinSchema(dropLeft: ['country'], type: JoinType::inner)->output($left, $right),
         );
     }
 
@@ -63,8 +63,8 @@ final class JoinSchemaTest extends FlowTestCase
         $right = schema(str_schema('code'), str_schema('name'));
 
         static::assertEquals(
-            (new JoinSchema(type: JoinType::inner))->output($left, $right),
-            (new JoinSchema(dropLeft: ['nope'], dropRight: ['nope'], type: JoinType::inner))->output($left, $right),
+            new JoinSchema(type: JoinType::inner)->output($left, $right),
+            new JoinSchema(dropLeft: ['nope'], dropRight: ['nope'], type: JoinType::inner)->output($left, $right),
         );
     }
 
@@ -72,7 +72,7 @@ final class JoinSchemaTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('country'), str_schema('code'), str_schema('name')),
-            (new JoinSchema(type: JoinType::inner))->output(
+            new JoinSchema(type: JoinType::inner)->output(
                 schema(int_schema('id'), str_schema('country')),
                 schema(str_schema('code'), str_schema('name')),
             ),
@@ -83,7 +83,7 @@ final class JoinSchemaTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('country')),
-            (new JoinSchema(type: JoinType::left_anti))->output(
+            new JoinSchema(type: JoinType::left_anti)->output(
                 schema(int_schema('id'), str_schema('country')),
                 schema(str_schema('code'), str_schema('name')),
             ),
@@ -99,7 +99,7 @@ final class JoinSchemaTest extends FlowTestCase
                 str_schema('code', nullable: true),
                 str_schema('name', nullable: true),
             ),
-            (new JoinSchema(type: JoinType::left))->output(
+            new JoinSchema(type: JoinType::left)->output(
                 schema(int_schema('id'), str_schema('country')),
                 schema(str_schema('code'), str_schema('name')),
             ),
@@ -110,7 +110,7 @@ final class JoinSchemaTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('country'), str_schema('r_code'), str_schema('r_name')),
-            (new JoinSchema('r_', type: JoinType::inner))->output(
+            new JoinSchema('r_', type: JoinType::inner)->output(
                 schema(int_schema('id'), str_schema('country')),
                 schema(str_schema('code'), str_schema('name')),
             ),
@@ -126,7 +126,7 @@ final class JoinSchemaTest extends FlowTestCase
                 str_schema('code'),
                 str_schema('name'),
             ),
-            (new JoinSchema(type: JoinType::right))->output(
+            new JoinSchema(type: JoinType::right)->output(
                 schema(int_schema('id'), str_schema('country')),
                 schema(str_schema('code'), str_schema('name')),
             ),
@@ -140,7 +140,7 @@ final class JoinSchemaTest extends FlowTestCase
             '/Column definitions must be unique.*\. Please consider using join prefix option$/',
         );
 
-        (new JoinSchema())->cross(schema(int_schema('id')), schema(int_schema('id')));
+        new JoinSchema()->cross(schema(int_schema('id')), schema(int_schema('id')));
     }
 
     public function test_a_keyed_join_name_collision_suggests_a_prefix(): void
@@ -150,7 +150,7 @@ final class JoinSchemaTest extends FlowTestCase
             '/Column definitions must be unique.*\. Please consider using join prefix option$/',
         );
 
-        (new JoinSchema(type: JoinType::left))->output(
+        new JoinSchema(type: JoinType::left)->output(
             schema(int_schema('id'), str_schema('name')),
             schema(str_schema('name')),
         );

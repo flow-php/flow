@@ -65,7 +65,7 @@ final class RootlessDocumentTest extends FlowTestCase
     #[DataProvider('rootlessDocuments')]
     public function test_a_document_without_a_root_matches(string $xml, int $bufferSize): void
     {
-        static::assertTrue((new RootlessDocument())->matches(
+        static::assertTrue(new RootlessDocument()->matches(
             new StringSourceStream(path('memory://a.xml'), $xml),
             $bufferSize,
         ));
@@ -77,7 +77,7 @@ final class RootlessDocumentTest extends FlowTestCase
     #[DataProvider('documentsWithMore')]
     public function test_a_document_with_more_does_not_match(string $xml, int $bufferSize): void
     {
-        static::assertFalse((new RootlessDocument())->matches(
+        static::assertFalse(new RootlessDocument()->matches(
             new StringSourceStream(path('memory://a.xml'), $xml),
             $bufferSize,
         ));

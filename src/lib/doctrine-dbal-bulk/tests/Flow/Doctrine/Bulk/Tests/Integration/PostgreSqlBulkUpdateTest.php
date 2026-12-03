@@ -7,8 +7,8 @@ namespace Flow\Doctrine\Bulk\Tests\Integration;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\Doctrine\Bulk\Bulk;
 use Flow\Doctrine\Bulk\BulkData;
@@ -20,15 +20,21 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
 {
     public function test_update_multiple_rows_with_all_columns_and_multiple_primary_keys_at_once(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('account', Type::getType(Types::STRING), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-            new Column('created_at', Type::getType(Types::DATETIME_MUTABLE), ['notnull' => true]),
-        ]))->setPrimaryKey(['id', 'account']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('account', Types::STRING, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+                new Column('created_at', 'datetime', ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(
+                    PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id', 'account')->create(),
+                )
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             [
@@ -94,7 +100,7 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
                     'description' => 'Description One',
                     'active' => false,
                     'account' => 'Bob',
-                    'created_at' => (new DateTimeImmutable('2021-01-01 10:00:00'))->format('Y-m-d H:i:s'),
+                    'created_at' => new DateTimeImmutable('2021-01-01 10:00:00')->format('Y-m-d H:i:s'),
                 ],
                 [
                     'id' => 2,
@@ -102,7 +108,7 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
                     'description' => 'Changed description Two',
                     'active' => false,
                     'account' => 'Bob',
-                    'created_at' => (new DateTimeImmutable('2021-01-02 10:00:00'))->format('Y-m-d H:i:s'),
+                    'created_at' => new DateTimeImmutable('2021-01-02 10:00:00')->format('Y-m-d H:i:s'),
                 ],
                 [
                     'id' => 3,
@@ -110,7 +116,7 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
                     'description' => 'Changed description Three',
                     'active' => true,
                     'account' => 'Joe',
-                    'created_at' => (new DateTimeImmutable('2021-01-02 20:00:00'))->format('Y-m-d H:i:s'),
+                    'created_at' => new DateTimeImmutable('2021-01-02 20:00:00')->format('Y-m-d H:i:s'),
                 ],
             ],
             $this->databaseContext->selectAll($table),
@@ -119,13 +125,17 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
 
     public function test_update_multiple_rows_with_all_columns_at_once(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => false],
@@ -179,13 +189,17 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
 
     public function test_update_multiple_rows_with_selected_columns_at_once(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => false],
@@ -227,13 +241,17 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
 
     public function test_update_when_bulk_data_has_not_all_columns_from_primary_key_columns(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => false],
@@ -264,13 +282,19 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
 
     public function test_update_with_custom_types_using_casted_placeholders_works_with_postgresql(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('category', Type::getType(Types::STRING), ['notnull' => true, 'length' => 100]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id', 'name']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('category', Types::STRING, ['notnull' => true, 'length' => 100]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(
+                    PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id', 'name')->create(),
+                )
+                ->create(),
+        );
 
         $this->databaseContext->connection()->executeStatement("INSERT INTO {$table} (id, name, category, active) VALUES
             (1, 'Product One', 'Electronics', true),
@@ -281,10 +305,10 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
         static::assertEquals(4, $this->databaseContext->tableCount($table));
 
         $customTypes = [
-            'id' => Type::getType(Types::INTEGER),
-            'name' => Type::getType(Types::STRING),
-            'category' => Type::getType(Types::STRING),
-            'active' => Type::getType(Types::BOOLEAN),
+            'id' => Types::INTEGER,
+            'name' => Types::STRING,
+            'category' => Types::STRING,
+            'active' => Types::BOOLEAN,
         ];
 
         $bulkData = new BulkData([
@@ -319,13 +343,17 @@ final class PostgreSqlBulkUpdateTest extends PostgreSqlIntegrationTestCase
 
     public function test_update_with_empty_primary_key_columns(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => false],

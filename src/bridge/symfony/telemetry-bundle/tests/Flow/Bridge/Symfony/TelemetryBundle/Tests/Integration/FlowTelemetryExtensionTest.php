@@ -609,7 +609,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -640,7 +640,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -666,7 +666,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -696,7 +696,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -716,7 +716,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -748,7 +748,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([['resource' => []]], $container);
 
@@ -761,7 +761,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([['resource' => []]], $container);
 
@@ -781,7 +781,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([['resource' => []]], $container);
 
@@ -1024,7 +1024,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1057,7 +1057,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1087,7 +1087,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1104,7 +1104,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([['resource' => []]], $container);
 
@@ -1120,7 +1120,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1139,7 +1139,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1159,7 +1159,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1182,7 +1182,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1202,7 +1202,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1305,7 +1305,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1336,7 +1336,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1365,7 +1365,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],
@@ -1394,7 +1394,7 @@ final class FlowTelemetryExtensionTest extends KernelTestCase
         $container->setParameter('kernel.environment', 'test');
         $container->setParameter('kernel.project_dir', sys_get_temp_dir());
         $container->setParameter('kernel.build_dir', sys_get_temp_dir());
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
         assert($extension !== null);
         $extension->load([[
             'resource' => [],

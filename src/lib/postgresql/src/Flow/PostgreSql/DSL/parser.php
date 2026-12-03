@@ -38,7 +38,7 @@ function sql_parser(): Parser
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_parse(string $sql): ParsedQuery
 {
-    return (new Parser())->parse($sql);
+    return new Parser()->parse($sql);
 }
 
 /**
@@ -48,7 +48,7 @@ function sql_parse(string $sql): ParsedQuery
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_fingerprint(string $sql): ?string
 {
-    return (new Parser())->fingerprint($sql);
+    return new Parser()->fingerprint($sql);
 }
 
 /**
@@ -59,7 +59,7 @@ function sql_fingerprint(string $sql): ?string
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_normalize(string $sql): ?string
 {
-    return (new Parser())->normalize($sql);
+    return new Parser()->normalize($sql);
 }
 
 /**
@@ -69,7 +69,7 @@ function sql_normalize(string $sql): ?string
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_normalize_utility(string $sql): ?string
 {
-    return (new Parser())->normalizeUtility($sql);
+    return new Parser()->normalizeUtility($sql);
 }
 
 /**
@@ -80,7 +80,7 @@ function sql_normalize_utility(string $sql): ?string
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_split(string $sql): array
 {
-    return (new Parser())->split($sql);
+    return new Parser()->split($sql);
 }
 
 /**
@@ -119,7 +119,7 @@ function sql_deparse(ParsedQuery $query, ?DeparseOptions $options = null): strin
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_format(string $sql, ?DeparseOptions $options = null): string
 {
-    return (new Parser())
+    return new Parser()
         ->parse($sql)
         ->deparse($options ?? DeparseOptions::new());
 }
@@ -131,7 +131,7 @@ function sql_format(string $sql, ?DeparseOptions $options = null): string
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_summary(string $sql, int $options = 0, int $truncateLimit = 0): string
 {
-    return (new Parser())->summary($sql, $options, $truncateLimit);
+    return new Parser()->summary($sql, $options, $truncateLimit);
 }
 
 /**
@@ -146,7 +146,7 @@ function sql_summary(string $sql, int $options = 0, int $truncateLimit = 0): str
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_to_paginated_query(string $sql, int $limit, int $offset = 0): string
 {
-    $query = (new Parser())->parse($sql);
+    $query = new Parser()->parse($sql);
     $query->traverse(new OffsetPaginationModifier(new OffsetPaginationConfig($limit, $offset)));
 
     return $query->deparse();
@@ -163,7 +163,7 @@ function sql_to_paginated_query(string $sql, int $limit, int $offset = 0): strin
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_to_limited_query(string $sql, int $limit): string
 {
-    $query = (new Parser())->parse($sql);
+    $query = new Parser()->parse($sql);
     $query->traverse(new OffsetPaginationModifier(new OffsetPaginationConfig($limit)));
 
     return $query->deparse();
@@ -182,7 +182,7 @@ function sql_to_limited_query(string $sql, int $limit): string
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_to_count_query(string $sql): string
 {
-    $query = (new Parser())->parse($sql);
+    $query = new Parser()->parse($sql);
     $query->traverse(new CountModifier());
 
     return $query->deparse();
@@ -204,7 +204,7 @@ function sql_to_count_query(string $sql): string
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_to_keyset_query(string $sql, int $limit, array $columns, ?array $cursor = null): string
 {
-    $query = (new Parser())->parse($sql);
+    $query = new Parser()->parse($sql);
     $query->traverse(new KeysetPaginationModifier(new KeysetPaginationConfig($limit, $columns, $cursor)));
 
     return $query->deparse();
@@ -269,7 +269,7 @@ function sql_query_order_by(ParsedQuery $query): OrderByExtractor
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_query_depth(string $sql): int
 {
-    return (new QueryDepth(sql_parse($sql)))->depth();
+    return new QueryDepth(sql_parse($sql))->depth();
 }
 
 /**
@@ -287,7 +287,7 @@ function sql_query_depth(string $sql): int
 function sql_to_explain(string $sql, ?ExplainConfig $config = null): string
 {
     $config ??= ExplainConfig::forAnalysis();
-    $query = (new Parser())->parse($sql);
+    $query = new Parser()->parse($sql);
     $query->traverse(new ExplainModifier($config));
 
     return $query->deparse();
@@ -341,7 +341,7 @@ function sql_explain_modifier(ExplainConfig $config): ExplainModifier
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function sql_explain_parse(string $jsonOutput): Plan
 {
-    return (new ExplainParser())->parse($jsonOutput);
+    return new ExplainParser()->parse($jsonOutput);
 }
 
 /**

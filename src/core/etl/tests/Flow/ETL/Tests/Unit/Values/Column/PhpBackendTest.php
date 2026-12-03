@@ -49,7 +49,6 @@ use Flow\Types\Value\Json;
 use Flow\Types\Value\Uuid;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -330,7 +329,7 @@ final class PhpBackendTest extends TestCase
         $this->expectException(ColumnMismatchException::class);
         $this->expectExceptionMessage('could not convert null to');
 
-        (new PhpBackend())
+        new PhpBackend()
             ->builder($definition)
             ->append(null);
     }
@@ -349,13 +348,12 @@ final class PhpBackendTest extends TestCase
     ): void {
         static::assertSame(
             [$test, null, $empty],
-            (new PhpBackend())
+            new PhpBackend()
                 ->hash(ColumnMother::of(str_schema('value', nullable: true), ['test', null, '']), $algorithm)
                 ->physicals(),
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_round_trips(): void
     {
         $document = type_instance_of(HTMLDocument::class)->assert(ColumnMother::of(
@@ -368,13 +366,11 @@ final class PhpBackendTest extends TestCase
 
         static::assertStringContainsString(
             '<p>a</p>',
-            type_string()->assert((new HtmlDocumentPhysical())->toPhysical($document)),
+            type_string()->assert(new HtmlDocumentPhysical()->toPhysical($document)),
         );
         static::assertSame(
             '<p>a</p>',
-            (new HtmlElementPhysical())->markup(type_string()->assert((new HtmlElementPhysical())->toPhysical(
-                $element,
-            ))),
+            new HtmlElementPhysical()->markup(type_string()->assert(new HtmlElementPhysical()->toPhysical($element))),
         );
     }
 
@@ -396,7 +392,7 @@ final class PhpBackendTest extends TestCase
         $this->expectException(ColumnMismatchException::class);
         $this->expectExceptionMessage($message);
 
-        (new PhpBackend())->builder($definition);
+        new PhpBackend()->builder($definition);
     }
 
     public function test_time_refuses_months(): void
@@ -404,7 +400,7 @@ final class PhpBackendTest extends TestCase
         $this->expectException(ColumnMismatchException::class);
         $this->expectExceptionMessage("Relative DateInterval (with months/years) can't be stored in a time column");
 
-        (new PhpBackend())
+        new PhpBackend()
             ->builder(time_schema('a'))
             ->append('P1M');
     }
@@ -461,7 +457,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_constant_holds_one_value(): void
     {
-        $column = (new PhpBackend())->constant(int_schema('a'), '7', 3);
+        $column = new PhpBackend()->constant(int_schema('a'), '7', 3);
 
         static::assertSame(3, $column->count());
         static::assertSame(0, $column->nullCount());
@@ -472,7 +468,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_constant_null(): void
     {
-        $column = (new PhpBackend())->constant(int_schema('a', nullable: true), null, 2);
+        $column = new PhpBackend()->constant(int_schema('a', nullable: true), null, 2);
 
         static::assertSame(2, $column->nullCount());
         static::assertSame([null, null], $column->values());
@@ -484,14 +480,14 @@ final class PhpBackendTest extends TestCase
         $this->expectException(ColumnMismatchException::class);
         $this->expectExceptionMessage('column "a": could not convert null to integer, column is not nullable');
 
-        (new PhpBackend())->constant(int_schema('a'), null, 2);
+        new PhpBackend()->constant(int_schema('a'), null, 2);
     }
 
     public function test_constant_null_under_the_null_definition(): void
     {
         static::assertSame(
             2,
-            (new PhpBackend())
+            new PhpBackend()
                 ->constant(null_schema('a'), null, 2)
                 ->nullCount(),
         );
@@ -530,7 +526,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [null, null],
-            (new PhpBackend())
+            new PhpBackend()
                 ->decode(null_schema('a'), ColumnMother::of(null_schema('a'), [null, null])->encode(), 2, 2)
                 ->values(),
         );
@@ -622,14 +618,14 @@ final class PhpBackendTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
 
-        (new PhpBackend())->decode($definition, $buffers, $count, $nullCount);
+        new PhpBackend()->decode($definition, $buffers, $count, $nullCount);
     }
 
     public function test_adopt_returns_its_own_column(): void
     {
         $column = ColumnMother::of(int_schema('a'), [1, 2]);
 
-        static::assertSame($column, (new PhpBackend())->adopt(int_schema('a'), $column));
+        static::assertSame($column, new PhpBackend()->adopt(int_schema('a'), $column));
     }
 
     /**
@@ -637,7 +633,7 @@ final class PhpBackendTest extends TestCase
      */
     public static function own_nested_and_constant_columns(): Generator
     {
-        yield 'constant' => [int_schema('v'), (new PhpBackend())->constant(int_schema('v'), 1, 2)];
+        yield 'constant' => [int_schema('v'), new PhpBackend()->constant(int_schema('v'), 1, 2)];
         yield 'list' => [
             list_schema('v', type_list(type_integer())),
             array_to_rows(
@@ -674,14 +670,14 @@ final class PhpBackendTest extends TestCase
     #[DataProvider('own_nested_and_constant_columns')]
     public function test_adopt_returns_its_own_nested_or_constant_column(Definition $definition, Column $column): void
     {
-        static::assertSame($column, (new PhpBackend())->adopt($definition, $column));
+        static::assertSame($column, new PhpBackend()->adopt($definition, $column));
     }
 
     public function test_adopt_copies_a_foreign_column(): void
     {
         $foreign = new ForeignColumnStub(ColumnMother::of(str_schema('a', nullable: true), ['x', null, 'z']));
 
-        $adopted = (new PhpBackend())->adopt(str_schema('a', nullable: true), $foreign);
+        $adopted = new PhpBackend()->adopt(str_schema('a', nullable: true), $foreign);
 
         static::assertNotSame($foreign, $adopted);
         static::assertSame(['x', null, 'z'], $adopted->values());
@@ -692,7 +688,7 @@ final class PhpBackendTest extends TestCase
     {
         $foreign = new ForeignColumnStub(ColumnMother::of(int_schema('a'), []));
 
-        $adopted = (new PhpBackend())->adopt(int_schema('a'), $foreign);
+        $adopted = new PhpBackend()->adopt(int_schema('a'), $foreign);
 
         static::assertNotSame($foreign, $adopted);
         static::assertSame(0, $adopted->count());
@@ -705,7 +701,7 @@ final class PhpBackendTest extends TestCase
         $this->expectException(ColumnMismatchException::class);
         $this->expectExceptionMessage(ColumnMismatchException::valueDoesNotMatch('a', 'integer', null)->getMessage());
 
-        (new PhpBackend())->adopt(int_schema('a'), $foreign);
+        new PhpBackend()->adopt(int_schema('a'), $foreign);
     }
 
     public function test_adopt_refuses_an_untyped_column(): void
@@ -715,17 +711,17 @@ final class PhpBackendTest extends TestCase
             'column "a": mixed cannot be a batch column, an untyped function result exists only inside function evaluation',
         );
 
-        (new PhpBackend())->adopt(int_schema('a'), new ValueColumn([1, 2]));
+        new PhpBackend()->adopt(int_schema('a'), new ValueColumn([1, 2]));
     }
 
     public function test_allocated_bytes_is_zero(): void
     {
-        static::assertSame(0, (new PhpBackend())->allocatedBytes());
+        static::assertSame(0, new PhpBackend()->allocatedBytes());
     }
 
     public function test_allocated_peak_bytes_is_zero(): void
     {
-        static::assertSame(0, (new PhpBackend())->allocatedPeakBytes());
+        static::assertSame(0, new PhpBackend()->allocatedPeakBytes());
     }
 
     public function test_modulo_and_row_hashes_have_no_nulls(): void
@@ -743,7 +739,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [2.5],
-            (new PhpBackend())->add(
+            new PhpBackend()->add(
                 ColumnMother::of(int_schema('a'), [1]),
                 ColumnMother::of(float_schema('b'), [1.5]),
             )->values(),
@@ -752,7 +748,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_sort_working_bytes_add_up_every_column(): void
     {
-        static::assertSame(88, (new PhpBackend())->sortWorkingBytes(
+        static::assertSame(88, new PhpBackend()->sortWorkingBytes(
             array_to_rows([['a' => 1, 'b' => null]], schema(int_schema('a'), int_schema('b', true))),
             [],
         ));
@@ -943,16 +939,13 @@ final class PhpBackendTest extends TestCase
     ): void {
         $column = array_to_rows($data, $schema, new PhpBackend())->column('v');
 
-        static::assertSame($gathered, (new PhpBackend())->gatheredBytes($column));
-        static::assertSame($ordered, (new PhpBackend())->orderedBytes($column));
+        static::assertSame($gathered, new PhpBackend()->gatheredBytes($column));
+        static::assertSame($ordered, new PhpBackend()->orderedBytes($column));
     }
 
     public function test_gathered_bytes_of_a_constant_column_are_none(): void
     {
-        static::assertSame(
-            0,
-            (new PhpBackend())->gatheredBytes((new PhpBackend())->constant(int_schema('id'), 1, 4097)),
-        );
+        static::assertSame(0, new PhpBackend()->gatheredBytes(new PhpBackend()->constant(int_schema('id'), 1, 4097)));
     }
 
     /**
@@ -1021,11 +1014,7 @@ final class PhpBackendTest extends TestCase
     #[DataProvider('frame_round_trips')]
     public function test_decode_frame_round_trips(Rows $rows, Codec $codec): void
     {
-        $decoded = (new PhpBackend())->decodeFrame(
-            (new PhpBackend())->encodeFrame($rows, $codec),
-            $rows->schema(),
-            $codec,
-        );
+        $decoded = new PhpBackend()->decodeFrame(new PhpBackend()->encodeFrame($rows, $codec), $rows->schema(), $codec);
 
         static::assertSame($rows->count(), $decoded->count());
         static::assertEquals($rows->toArray(), $decoded->toArray());
@@ -1037,8 +1026,8 @@ final class PhpBackendTest extends TestCase
 
         static::assertSame(
             $rows->toArray(),
-            (new PhpBackend())
-                ->decodeFrame((new PhpBackend())->encodeFrame($rows, new NoopCodec()), $rows->schema(), new NoopCodec())
+            new PhpBackend()
+                ->decodeFrame(new PhpBackend()->encodeFrame($rows, new NoopCodec()), $rows->schema(), new NoopCodec())
                 ->toArray(),
         );
     }
@@ -1052,8 +1041,8 @@ final class PhpBackendTest extends TestCase
 
         static::assertSame(
             $rows->toArray(),
-            (new PhpBackend())
-                ->decodeFrame((new PhpBackend())->encodeFrame($rows, new NoopCodec()), $rows->schema(), new NoopCodec())
+            new PhpBackend()
+                ->decodeFrame(new PhpBackend()->encodeFrame($rows, new NoopCodec()), $rows->schema(), new NoopCodec())
                 ->toArray(),
         );
     }
@@ -1063,7 +1052,7 @@ final class PhpBackendTest extends TestCase
      */
     public static function frame_refusals(): Generator
     {
-        $body = (new PhpBackend())->encodeFrame(RowsMother::workedExample(), new NoopCodec());
+        $body = new PhpBackend()->encodeFrame(RowsMother::workedExample(), new NoopCodec());
 
         yield 'a body shorter than the directory counts' => [
             substr($body, 0, 11),
@@ -1109,17 +1098,17 @@ final class PhpBackendTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage($message);
 
-        (new PhpBackend())->decodeFrame($body, RowsMother::workedExample()->schema(), new NoopCodec());
+        new PhpBackend()->decodeFrame($body, RowsMother::workedExample()->schema(), new NoopCodec());
     }
 
     public function test_decode_frame_refuses_a_buffer_that_decodes_to_another_length_than_its_prefix(): void
     {
-        $body = (new PhpBackend())->encodeFrame(RowsMother::workedExample(), new TrailingZerosCodecStub());
+        $body = new PhpBackend()->encodeFrame(RowsMother::workedExample(), new TrailingZerosCodecStub());
 
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('Floe BATCH frame buffer 1 decodes to 16 bytes, its prefix declares 15');
 
-        (new PhpBackend())->decodeFrame(
+        new PhpBackend()->decodeFrame(
             substr_replace($body, pack('P', 15), 72, 8),
             RowsMother::workedExample()->schema(),
             new TrailingZerosCodecStub(),
@@ -1136,19 +1125,19 @@ final class PhpBackendTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('Floe BATCH frame column "l" declares nodes that disagree with its buffers');
 
-        (new PhpBackend())->decodeFrame(FrameContext::patch((new PhpBackend())->encodeFrame($rows, new NoopCodec()), [
+        new PhpBackend()->decodeFrame(FrameContext::patch(new PhpBackend()->encodeFrame($rows, new NoopCodec()), [
             5 => 3,
         ]), $rows->schema(), new NoopCodec());
     }
 
     public function test_decode_frame_refuses_a_column_refusal_as_malformed(): void
     {
-        $body = FrameContext::patch((new PhpBackend())->encodeFrame(RowsMother::workedExample(), new NoopCodec()), [
+        $body = FrameContext::patch(new PhpBackend()->encodeFrame(RowsMother::workedExample(), new NoopCodec()), [
             10 => 10,
         ]);
 
         try {
-            (new PhpBackend())->decodeFrame($body, RowsMother::workedExample()->schema(), new NoopCodec());
+            new PhpBackend()->decodeFrame($body, RowsMother::workedExample()->schema(), new NoopCodec());
             static::fail('A cut values buffer must be refused');
         } catch (FloeException $e) {
             static::assertSame(
@@ -1161,7 +1150,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_decode_frame_refuses_a_not_null_column_with_a_null_node(): void
     {
-        $body = (new PhpBackend())->encodeFrame(array_to_rows([
+        $body = new PhpBackend()->encodeFrame(array_to_rows([
             ['id' => 1],
             ['id' => null],
         ], schema(int_schema('id', nullable: true))), new NoopCodec());
@@ -1171,22 +1160,18 @@ final class PhpBackendTest extends TestCase
             'Floe BATCH frame is malformed: Rows do not match their schema: column "id" (row 1): could not convert null to integer, column is not nullable',
         );
 
-        (new PhpBackend())->decodeFrame($body, schema(int_schema('id')), new NoopCodec());
+        new PhpBackend()->decodeFrame($body, schema(int_schema('id')), new NoopCodec());
     }
 
     public function test_decode_frame_refuses_a_null_in_a_non_optional_list_element(): void
     {
-        $body = (new PhpBackend())->encodeFrame(array_to_rows([['l' => [
+        $body = new PhpBackend()->encodeFrame(array_to_rows([['l' => [
             1,
             null,
         ]]], schema(list_schema('l', type_list(type_optional(type_integer()))))), new NoopCodec());
 
         try {
-            (new PhpBackend())->decodeFrame(
-                $body,
-                schema(list_schema('l', type_list(type_integer()))),
-                new NoopCodec(),
-            );
+            new PhpBackend()->decodeFrame($body, schema(list_schema('l', type_list(type_integer()))), new NoopCodec());
             static::fail('A null list element must be refused');
         } catch (FloeException $e) {
             static::assertSame(
@@ -1202,8 +1187,8 @@ final class PhpBackendTest extends TestCase
         $rows = array_to_rows([['m' => [
             1 => null,
         ]]], schema(map_schema('m', type_map(type_integer(), type_optional(type_integer())))));
-        $words = FrameContext::directory((new PhpBackend())->encodeFrame($rows, new NoopCodec()));
-        $body = FrameContext::patch((new PhpBackend())->encodeFrame($rows, new NoopCodec()), [
+        $words = FrameContext::directory(new PhpBackend()->encodeFrame($rows, new NoopCodec()));
+        $body = FrameContext::patch(new PhpBackend()->encodeFrame($rows, new NoopCodec()), [
             8 => 1,
             10 => 0,
             17 => $words[21],
@@ -1213,7 +1198,7 @@ final class PhpBackendTest extends TestCase
         ]);
 
         try {
-            (new PhpBackend())->decodeFrame($body, $rows->schema(), new NoopCodec());
+            new PhpBackend()->decodeFrame($body, $rows->schema(), new NoopCodec());
             static::fail('A null map key must be refused');
         } catch (FloeException $e) {
             static::assertSame(
@@ -1228,7 +1213,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             '020000000200000005000000020000000000000002000000010000000000000000000000000000001800000018000000090000002800000014000000400000000a00000000000000ffffffffffffffff01000000000000000200000000000000ffffffffffffffff0100000000000000ffffffffffffffff00000000020000000200000000000000ffffffffffffffff6162000000000000',
-            bin2hex((new PhpBackend())->encodeFrame(RowsMother::workedExample(), new NoopCodec())),
+            bin2hex(new PhpBackend()->encodeFrame(RowsMother::workedExample(), new NoopCodec())),
         );
     }
 
@@ -1236,15 +1221,15 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             '020000000200000005000000020000000000000002000000010000000000000000000000000000001200000018000000090000002800000012000000400000000a00000000000000100000000000000001000000000000000207000000000000ffffffffffffffff01000000000000000c0000000000000000000000020000000203000000000000ffffffffffffffff6162000000000000',
-            bin2hex((new PhpBackend())->encodeFrame(RowsMother::workedExample(), new TrailingZerosCodecStub())),
+            bin2hex(new PhpBackend()->encodeFrame(RowsMother::workedExample(), new TrailingZerosCodecStub())),
         );
     }
 
     public function test_encode_frame_stores_raw_when_the_codec_output_is_not_smaller(): void
     {
         static::assertSame(
-            (new PhpBackend())->encodeFrame(RowsMother::workedExample(), new NoopCodec()),
-            (new PhpBackend())->encodeFrame(RowsMother::workedExample(), new PrefixingCodecStub()),
+            new PhpBackend()->encodeFrame(RowsMother::workedExample(), new NoopCodec()),
+            new PhpBackend()->encodeFrame(RowsMother::workedExample(), new PrefixingCodecStub()),
         );
     }
 
@@ -1252,7 +1237,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [2, 2, 4, 2, 1, 2, 0, 0, 9, 16, 20, 0, 0, 40, 24],
-            FrameContext::directory((new PhpBackend())->encodeFrame(array_to_rows([
+            FrameContext::directory(new PhpBackend()->encodeFrame(array_to_rows([
                 ['l' => [1, 2]],
                 ['l' => null],
             ], schema(list_schema('l', type_list(type_integer()), nullable: true))), new NoopCodec())),
@@ -1263,7 +1248,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [2, 4, 8, 2, 0, 3, 0, 3, 0, 3, 0, 0, 0, 0, 20, 0, 0, 0, 0, 24, 24, 48, 11, 0, 0, 64, 32],
-            FrameContext::directory((new PhpBackend())->encodeFrame(array_to_rows([
+            FrameContext::directory(new PhpBackend()->encodeFrame(array_to_rows([
                 ['m' => ['a' => 1]],
                 ['m' => ['b' => 2, 'c' => 3]],
             ], schema(map_schema('m', type_map(type_string(), type_integer())))), new NoopCodec())),
@@ -1274,7 +1259,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [2, 2, 3, 2, 1, 2, 1, 0, 9, 16, 9, 32, 24],
-            FrameContext::directory((new PhpBackend())->encodeFrame(array_to_rows([
+            FrameContext::directory(new PhpBackend()->encodeFrame(array_to_rows([
                 ['s' => ['a' => 1]],
                 ['s' => null],
             ], schema(structure_schema('s', type_structure(['a' => type_integer()]), nullable: true))), new NoopCodec())),
@@ -1285,7 +1270,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             '020000000100000000000000020000000200000000000000',
-            bin2hex((new PhpBackend())->encodeFrame(array_to_rows([
+            bin2hex(new PhpBackend()->encodeFrame(array_to_rows([
                 ['n' => null],
                 ['n' => null],
             ], schema(null_schema('n'))), new NoopCodec())),
@@ -1296,13 +1281,13 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             '03000000000000000000000000000000',
-            bin2hex((new PhpBackend())->encodeFrame(array_to_rows([[], [], []], schema()), new NoopCodec())),
+            bin2hex(new PhpBackend()->encodeFrame(array_to_rows([[], [], []], schema()), new NoopCodec())),
         );
     }
 
     public function test_is_null_of_a_column_without_nulls_is_a_constant_column(): void
     {
-        $column = (new PhpBackend())->isNull(ColumnMother::of(int_schema('a', nullable: true), [1, 2]));
+        $column = new PhpBackend()->isNull(ColumnMother::of(int_schema('a', nullable: true), [1, 2]));
 
         static::assertInstanceOf(ConstantColumn::class, $column);
         static::assertSame([false, false], $column->values());
@@ -1310,7 +1295,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_is_not_null_of_a_column_without_nulls_is_a_constant_column(): void
     {
-        $column = (new PhpBackend())->isNotNull(ColumnMother::of(int_schema('a', nullable: true), [1, 2]));
+        $column = new PhpBackend()->isNotNull(ColumnMother::of(int_schema('a', nullable: true), [1, 2]));
 
         static::assertInstanceOf(ConstantColumn::class, $column);
         static::assertSame([true, true], $column->values());
@@ -1318,7 +1303,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_is_null_answers_per_row_and_never_null(): void
     {
-        $column = (new PhpBackend())->isNull(ColumnMother::of(int_schema('a', nullable: true), [1, null]));
+        $column = new PhpBackend()->isNull(ColumnMother::of(int_schema('a', nullable: true), [1, null]));
 
         static::assertSame([false, true], $column->values());
         static::assertSame(0, $column->nullCount());
@@ -1326,7 +1311,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_is_not_null_answers_per_row_and_never_null(): void
     {
-        $column = (new PhpBackend())->isNotNull(ColumnMother::of(int_schema('a', nullable: true), [1, null]));
+        $column = new PhpBackend()->isNotNull(ColumnMother::of(int_schema('a', nullable: true), [1, null]));
 
         static::assertSame([true, false], $column->values());
         static::assertSame(0, $column->nullCount());
@@ -1334,7 +1319,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_compare_negates_equality_and_keeps_null_unknown(): void
     {
-        $column = (new PhpBackend())->compare(
+        $column = new PhpBackend()->compare(
             ColumnMother::of(int_schema('a', nullable: true), [1, null, 3]),
             Operator::NOT_EQUAL,
             ColumnMother::of(int_schema('b'), [1, 2, 4]),
@@ -1350,7 +1335,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [false, true, false],
-            (new PhpBackend())
+            new PhpBackend()
                 ->compare(
                     ColumnMother::of(int_schema('a'), [1, 2, 3]),
                     Operator::GREATER_THAN,
@@ -1367,7 +1352,7 @@ final class PhpBackendTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Comparison was built with an unsupported operator');
 
-        (new PhpBackend())->compare(
+        new PhpBackend()->compare(
             ColumnMother::of(int_schema('a'), [1]),
             Operator::DIFFERENT,
             ColumnMother::of(int_schema('b'), [1]),
@@ -1381,7 +1366,7 @@ final class PhpBackendTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Comparison was built with an unsupported operator');
 
-        (new PhpBackend())->compare(
+        new PhpBackend()->compare(
             ColumnMother::of(int_schema('a'), [1]),
             Operator::SPACE_SHIP,
             ColumnMother::of(int_schema('b'), [1]),
@@ -1392,7 +1377,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_add_of_two_integer_columns_is_an_integer_column(): void
     {
-        $column = (new PhpBackend())->add(
+        $column = new PhpBackend()->add(
             ColumnMother::of(int_schema('a'), [1, -2]),
             ColumnMother::of(int_schema('b'), [2, 2]),
         );
@@ -1403,7 +1388,7 @@ final class PhpBackendTest extends TestCase
 
     public function test_subtract_with_a_float_side_is_a_float_column(): void
     {
-        $column = (new PhpBackend())->subtract(
+        $column = new PhpBackend()->subtract(
             ColumnMother::of(int_schema('a'), [1, 3]),
             ColumnMother::of(float_schema('b'), [0.5, 3.0]),
         );
@@ -1417,7 +1402,7 @@ final class PhpBackendTest extends TestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Multiply function integer overflow (row 1)');
 
-        (new PhpBackend())->multiply(
+        new PhpBackend()->multiply(
             ColumnMother::of(int_schema('a'), [2, PHP_INT_MAX]),
             ColumnMother::of(int_schema('b'), [2, 2]),
         );
@@ -1427,7 +1412,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [2, 1],
-            (new PhpBackend())
+            new PhpBackend()
                 ->modulo(ColumnMother::of(int_schema('a'), [-7, 7]), ColumnMother::of(int_schema('b'), [3, 3]))
                 ->values(),
         );
@@ -1439,17 +1424,17 @@ final class PhpBackendTest extends TestCase
     public static function text_matches(): Generator
     {
         yield 'starts with' => [
-            (new PhpBackend())->startsWith(...),
+            new PhpBackend()->startsWith(...),
             ['ab', 'a', null, '', 'xx', 'żó', 'bc'],
             [true, null, null, true, false, true, false],
         ];
         yield 'ends with' => [
-            (new PhpBackend())->endsWith(...),
+            new PhpBackend()->endsWith(...),
             ['bc', 'a', null, '', 'xx', 'łw', 'ab'],
             [true, null, null, true, false, true, false],
         ];
         yield 'contains' => [
-            (new PhpBackend())->contains(...),
+            new PhpBackend()->contains(...),
             ['b', 'a', null, '', 'xx', 'ół', 'ca'],
             [true, null, null, true, false, true, false],
         ];
@@ -1488,9 +1473,9 @@ final class PhpBackendTest extends TestCase
      */
     public static function constant_needle_matches(): Generator
     {
-        yield 'starts with' => [(new PhpBackend())->startsWith(...), [true, false, null]];
-        yield 'ends with' => [(new PhpBackend())->endsWith(...), [false, true, null]];
-        yield 'contains' => [(new PhpBackend())->contains(...), [true, true, null]];
+        yield 'starts with' => [new PhpBackend()->startsWith(...), [true, false, null]];
+        yield 'ends with' => [new PhpBackend()->endsWith(...), [false, true, null]];
+        yield 'contains' => [new PhpBackend()->contains(...), [true, true, null]];
     }
 
     /**
@@ -1504,7 +1489,7 @@ final class PhpBackendTest extends TestCase
             $expected,
             $match(
                 ColumnMother::of(str_schema('h', nullable: true), ['abc', 'cab', null]),
-                (new PhpBackend())->constant(str_schema('n'), 'ab', 3),
+                new PhpBackend()->constant(str_schema('n'), 'ab', 3),
             )->values(),
         );
     }
@@ -1514,9 +1499,9 @@ final class PhpBackendTest extends TestCase
      */
     public static function text_match_kernels(): Generator
     {
-        yield 'starts with' => [(new PhpBackend())->startsWith(...)];
-        yield 'ends with' => [(new PhpBackend())->endsWith(...)];
-        yield 'contains' => [(new PhpBackend())->contains(...)];
+        yield 'starts with' => [new PhpBackend()->startsWith(...)];
+        yield 'ends with' => [new PhpBackend()->endsWith(...)];
+        yield 'contains' => [new PhpBackend()->contains(...)];
     }
 
     /**
@@ -1534,7 +1519,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             ['b', 'd', 'a', 'c'],
-            (new PhpBackend())
+            new PhpBackend()
                 ->sort(
                     array_to_rows(
                         [
@@ -1556,7 +1541,7 @@ final class PhpBackendTest extends TestCase
     {
         static::assertSame(
             [3, 1, null],
-            (new PhpBackend())
+            new PhpBackend()
                 ->sort(
                     array_to_rows(
                         [['k' => 1], ['k' => null], ['k' => 3]],
@@ -1652,7 +1637,7 @@ final class PhpBackendTest extends TestCase
 
         static::assertSame($expected, array_map(
             static fn(Rows $part): array => $part->reduceToArray('v'),
-            (new PhpBackend())->partition(
+            new PhpBackend()->partition(
                 $rows,
                 array_map(static fn(string $name) => $rows->column($name), $keyColumns),
                 $buckets,
@@ -1665,21 +1650,21 @@ final class PhpBackendTest extends TestCase
     {
         $rows = array_to_rows([['k' => 1], ['k' => 2]], schema(int_schema('k')), new PhpBackend());
 
-        static::assertSame([0 => $rows], (new PhpBackend())->partition($rows, [$rows->column('k')], 1, 0));
+        static::assertSame([0 => $rows], new PhpBackend()->partition($rows, [$rows->column('k')], 1, 0));
     }
 
     public function test_partition_of_an_empty_batch_has_no_bucket(): void
     {
         $rows = Rows::empty(schema(int_schema('k')), new PhpBackend());
 
-        static::assertSame([], (new PhpBackend())->partition($rows, [$rows->column('k')], 4, 0));
+        static::assertSame([], new PhpBackend()->partition($rows, [$rows->column('k')], 4, 0));
     }
 
     public function test_partition_of_an_empty_batch_into_one_bucket_has_no_bucket(): void
     {
         $rows = Rows::empty(schema(int_schema('k')), new PhpBackend());
 
-        static::assertSame([], (new PhpBackend())->partition($rows, [$rows->column('k')], 1, 0));
+        static::assertSame([], new PhpBackend()->partition($rows, [$rows->column('k')], 1, 0));
     }
 
     public function test_partition_refuses_a_bucket_count_below_one_even_for_an_empty_batch(): void
@@ -1690,7 +1675,7 @@ final class PhpBackendTest extends TestCase
         $this->expectExceptionMessage('Buckets count must be greater than 0, given: 0');
 
         // @mago-ignore analysis:invalid-argument
-        (new PhpBackend())->partition($rows, [$rows->column('k')], 0, 0);
+        new PhpBackend()->partition($rows, [$rows->column('k')], 0, 0);
     }
 
     public function test_partition_refuses_a_hash_offset_outside_zero_to_twenty_four_even_for_an_empty_batch(): void
@@ -1701,7 +1686,7 @@ final class PhpBackendTest extends TestCase
         $this->expectExceptionMessage('Hash offset must be between 0 and 24, given: 25');
 
         // @mago-ignore analysis:invalid-argument
-        (new PhpBackend())->partition($rows, [$rows->column('k')], 4, 25);
+        new PhpBackend()->partition($rows, [$rows->column('k')], 4, 25);
     }
 
     public function test_row_hashes_are_the_xxh128_of_the_row_form(): void
@@ -1713,13 +1698,13 @@ final class PhpBackendTest extends TestCase
 
         static::assertSame(
             ['8e18789eac90baf2a1f6bc7cceafa11a', 'e406cdb168be00960a58088d91a960c5'],
-            (new PhpBackend())
+            new PhpBackend()
                 ->rowHashes($rows->columns(), 2)
                 ->physicals(),
         );
         static::assertSame(
             ['99aa06d3014798d86001c324468d497f'],
-            (new PhpBackend())
+            new PhpBackend()
                 ->rowHashes([], 1)
                 ->physicals(),
         );
@@ -1730,10 +1715,10 @@ final class PhpBackendTest extends TestCase
         $rows = array_to_rows([['a' => 1, 'b' => 'x']], schema(int_schema('a'), str_schema('b')));
 
         static::assertSame(
-            (new PhpBackend())
+            new PhpBackend()
                 ->rowHashes(['a' => $rows->column('a'), 'b' => $rows->column('b')], 1)
                 ->physicals(),
-            (new PhpBackend())
+            new PhpBackend()
                 ->rowHashes(['b' => $rows->column('b'), 'a' => $rows->column('a')], 1)
                 ->physicals(),
         );

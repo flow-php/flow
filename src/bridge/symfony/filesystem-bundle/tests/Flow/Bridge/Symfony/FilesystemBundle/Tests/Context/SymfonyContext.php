@@ -68,7 +68,7 @@ final class SymfonyContext
                 ): void {
                     $container->setDefinition(
                         'app.telemetry',
-                        (new Definition(Telemetry::class))->setFactory([TelemetryStubFactory::class, 'create']),
+                        new Definition(Telemetry::class)->setFactory([TelemetryStubFactory::class, 'create']),
                     );
                     $container->setDefinition('app.clock', new Definition(SystemClock::class));
                     $configurator($container);

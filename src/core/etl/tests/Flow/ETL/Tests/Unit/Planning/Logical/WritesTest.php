@@ -43,7 +43,7 @@ final class WritesTest extends FlowTestCase
         $first = new Write($read, to_memory(new ArrayMemory()));
         $second = new Write($read, to_memory(new ArrayMemory()));
 
-        static::assertSame([$first, $second], (new Writes(...['a' => $first, 'b' => $second]))->all());
+        static::assertSame([$first, $second], new Writes(...['a' => $first, 'b' => $second])->all());
     }
 
     public function test_merge_appends_the_given_writes_after_its_own(): void

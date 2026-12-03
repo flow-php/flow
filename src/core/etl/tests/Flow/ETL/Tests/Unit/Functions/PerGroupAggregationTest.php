@@ -82,8 +82,8 @@ final class PerGroupAggregationTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new PerGroupAggregation(string_agg(ref('note')), Definitions::of('n', type_string(), true)))->absorbEarlier(
-            new CountsByGroup(null, (new PhpBackend())->groupedCounts()),
+        new PerGroupAggregation(string_agg(ref('note')), Definitions::of('n', type_string(), true))->absorbEarlier(
+            new CountsByGroup(null, new PhpBackend()->groupedCounts()),
             [],
             new PhpBackend(),
         );

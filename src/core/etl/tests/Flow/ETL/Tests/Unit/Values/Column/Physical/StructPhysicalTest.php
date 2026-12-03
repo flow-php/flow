@@ -16,7 +16,7 @@ final class StructPhysicalTest extends TestCase
     {
         static::assertEquals(
             [null, ['zone' => new DateTimeZone('UTC')]],
-            (new StructPhysical(['zone' => new TimeZonePhysical()]))->fromPhysicalAll([null, ['zone' => 'UTC']]),
+            new StructPhysical(['zone' => new TimeZonePhysical()])->fromPhysicalAll([null, ['zone' => 'UTC']]),
         );
     }
 

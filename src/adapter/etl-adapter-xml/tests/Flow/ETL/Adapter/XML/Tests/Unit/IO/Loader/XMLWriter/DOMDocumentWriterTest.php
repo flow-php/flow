@@ -22,25 +22,25 @@ final class DOMDocumentWriterTest extends FlowTestCase
     {
         static::assertEquals(
             '<root><child/></root>',
-            (new DOMDocumentWriter())->write(XMLNode::nestedNode('root')->append(XMLNode::nestedNode('child'))),
+            new DOMDocumentWriter()->write(XMLNode::nestedNode('root')->append(XMLNode::nestedNode('child'))),
         );
     }
 
     public function test_writing_empty_node(): void
     {
-        static::assertEquals('<root/>', (new DOMDocumentWriter())->write(XMLNode::nestedNode('root')));
+        static::assertEquals('<root/>', new DOMDocumentWriter()->write(XMLNode::nestedNode('root')));
     }
 
     public function test_writing_node_with_empty_string_value(): void
     {
-        static::assertEquals('<root></root>', (new DOMDocumentWriter())->write(XMLNode::flatNode('root', '')));
+        static::assertEquals('<root></root>', new DOMDocumentWriter()->write(XMLNode::flatNode('root', '')));
     }
 
     public function test_writing_xml(): void
     {
         static::assertEquals(
             '<root><child>value</child><child_with_children><child>value</child><child>value</child></child_with_children></root>',
-            (new DOMDocumentWriter())->write(
+            new DOMDocumentWriter()->write(
                 XMLNode::nestedNode('root')
                     ->append(XMLNode::flatNode('child', 'value'))
                     ->append(
@@ -56,7 +56,7 @@ final class DOMDocumentWriterTest extends FlowTestCase
     {
         static::assertEquals(
             '<root attribute="value">value</root>',
-            (new DOMDocumentWriter())->write(XMLNode::flatNode('root', 'value')->appendAttribute(new XMLAttribute(
+            new DOMDocumentWriter()->write(XMLNode::flatNode('root', 'value')->appendAttribute(new XMLAttribute(
                 'attribute',
                 'value',
             ))),
@@ -67,7 +67,7 @@ final class DOMDocumentWriterTest extends FlowTestCase
     {
         static::assertEquals(
             '<root attribute="">value</root>',
-            (new DOMDocumentWriter())->write(XMLNode::flatNode('root', 'value')->appendAttribute(new XMLAttribute(
+            new DOMDocumentWriter()->write(XMLNode::flatNode('root', 'value')->appendAttribute(new XMLAttribute(
                 'attribute',
                 '',
             ))),
@@ -101,37 +101,34 @@ final class DOMDocumentWriterTest extends FlowTestCase
 
     public function test_a_null_element_is_an_empty_element(): void
     {
-        static::assertSame(
-            ['<v></v>', '<v>x</v>', '<v></v>'],
-            (new DOMDocumentWriter())->elements('v', [null, 'x', '']),
-        );
+        static::assertSame(['<v></v>', '<v>x</v>', '<v></v>'], new DOMDocumentWriter()->elements('v', [null, 'x', '']));
     }
 
     public function test_a_null_attribute_is_refused(): void
     {
         $this->expectException(CastingException::class);
 
-        (new DOMDocumentWriter())->attributes('a', ['x', null]);
+        new DOMDocumentWriter()->attributes('a', ['x', null]);
     }
 
     public function test_no_values_give_no_elements_and_no_attributes(): void
     {
-        static::assertSame([], (new DOMDocumentWriter())->elements('v', []));
-        static::assertSame([], (new DOMDocumentWriter())->attributes('a', []));
+        static::assertSame([], new DOMDocumentWriter()->elements('v', []));
+        static::assertSame([], new DOMDocumentWriter()->attributes('a', []));
     }
 
     public function test_elements_of_a_name_dom_refuses_are_refused_with_its_exception(): void
     {
         $this->expectException(DOMException::class);
 
-        (new DOMDocumentWriter())->elements('1 bad', ['x']);
+        new DOMDocumentWriter()->elements('1 bad', ['x']);
     }
 
     public function test_attributes_of_a_name_dom_refuses_are_refused_with_its_exception(): void
     {
         $this->expectException(DOMException::class);
 
-        (new DOMDocumentWriter())->attributes('1 bad', ['x']);
+        new DOMDocumentWriter()->attributes('1 bad', ['x']);
     }
 
     public function test_describe_round_trips(): void
@@ -151,7 +148,7 @@ final class DOMDocumentWriterTest extends FlowTestCase
     {
         static::assertSame(
             ['dom', 'xml', 'xmlreader', 'xmlwriter'],
-            (new DOMDocumentWriter())->describe()?->extensions(),
+            new DOMDocumentWriter()->describe()?->extensions(),
         );
     }
 }

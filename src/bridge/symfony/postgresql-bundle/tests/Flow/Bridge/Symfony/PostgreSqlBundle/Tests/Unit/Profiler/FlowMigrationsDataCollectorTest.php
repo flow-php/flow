@@ -46,7 +46,7 @@ final class FlowMigrationsDataCollectorTest extends TestCase
 
         static::assertSame(
             'flow_postgresql_migrations',
-            (new FlowMigrationsDataCollector('default', $migrator, $configuration))->getName(),
+            new FlowMigrationsDataCollector('default', $migrator, $configuration)->getName(),
         );
     }
 

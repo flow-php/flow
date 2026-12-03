@@ -21,7 +21,7 @@ final class DateFormatPatternTest extends TestCase
     #[TestWith(['Y\\', ['Y']])]
     public function test_letters(string $format, array $letters): void
     {
-        static::assertSame($letters, (new DateFormatPattern($format))->letters());
+        static::assertSame($letters, new DateFormatPattern($format)->letters());
     }
 
     /**
@@ -43,6 +43,6 @@ final class DateFormatPatternTest extends TestCase
     #[TestWith(['Y\\', [['Y\\', '']]])]
     public function test_segments(string $format, array $segments): void
     {
-        static::assertSame($segments, (new DateFormatPattern($format))->segments());
+        static::assertSame($segments, new DateFormatPattern($format)->segments());
     }
 }

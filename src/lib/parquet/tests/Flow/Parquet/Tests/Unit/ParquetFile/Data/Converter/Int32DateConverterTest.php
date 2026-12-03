@@ -42,7 +42,7 @@ final class Int32DateConverterTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new Int32DateConverter())->toParquetType(new DateTimeImmutable($dateTime, new DateTimeZone($timeZone))),
+            new Int32DateConverter()->toParquetType(new DateTimeImmutable($dateTime, new DateTimeZone($timeZone))),
         );
     }
 }

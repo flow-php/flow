@@ -18,7 +18,7 @@ final class StrReplaceTest extends FlowTestCase
 {
     public function test_str_replace_on_valid_string(): void
     {
-        static::assertSame('1', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1', new FunctionContext(flow_context())->eval(
             ref('value')->strReplace('test', '1'),
             ['value' => 'test'],
             schema(str_schema('value')),
@@ -27,7 +27,7 @@ final class StrReplaceTest extends FlowTestCase
 
     public function test_str_replace_on_valid_string_with_array_of_replacements(): void
     {
-        static::assertSame('test was successful', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('test was successful', new FunctionContext(flow_context())->eval(
             ref('value')->strReplace(['is', 'broken'], ['was', 'successful']),
             ['value' => 'test is broken'],
             schema(str_schema('value')),
@@ -39,7 +39,7 @@ final class StrReplaceTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StrReplace function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->strReplace('test', '1'),
             ['value' => null],
             schema(str_schema('value', nullable: true)),
@@ -51,7 +51,7 @@ final class StrReplaceTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('StrReplace function requires non-null search and replace (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->strReplace(ref('search'), 'x'),
             ['value' => 'abc', 'search' => null],
             schema(str_schema('value'), str_schema('search', nullable: true)),

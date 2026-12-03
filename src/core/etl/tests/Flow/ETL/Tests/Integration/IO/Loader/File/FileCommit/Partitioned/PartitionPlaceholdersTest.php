@@ -64,7 +64,7 @@ final class PartitionPlaceholdersTest extends FlowIntegrationTestCase
         ]);
 
         $listed = iterator_to_array(
-            (new FileListing($this->fs))->list(
+            new FileListing($this->fs)->list(
                 $this->context->path(__FUNCTION__ . '/order-year=*/{order-name}.csv'),
                 new OnlyFiles(),
             ),

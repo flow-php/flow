@@ -33,7 +33,7 @@ final class FileSplitTest extends FlowTestCase
 
     public function test_a_null_length_means_to_the_end_of_the_file(): void
     {
-        static::assertNull((new FileSplit(path('memory://orders.csv'), 0, null))->length);
+        static::assertNull(new FileSplit(path('memory://orders.csv'), 0, null)->length);
     }
 
     public function test_a_zero_length_is_rejected(): void
@@ -55,23 +55,23 @@ final class FileSplitTest extends FlowTestCase
 
     public function test_only_the_window_at_the_start_of_the_file_is_first(): void
     {
-        static::assertTrue((new FileSplit(path('memory://orders.csv'), 0, null))->isFirst());
-        static::assertFalse((new FileSplit(path('memory://orders.csv'), 1, null))->isFirst());
+        static::assertTrue(new FileSplit(path('memory://orders.csv'), 0, null)->isFirst());
+        static::assertFalse(new FileSplit(path('memory://orders.csv'), 1, null)->isFirst());
     }
 
     public function test_the_bytes_a_launcher_sizes_by_are_the_window_length(): void
     {
-        static::assertSame(8_388_608, (new FileSplit(path('memory://orders.csv'), 0, 8_388_608, 20_000_000))->bytes());
+        static::assertSame(8_388_608, new FileSplit(path('memory://orders.csv'), 0, 8_388_608, 20_000_000)->bytes());
     }
 
     public function test_the_bytes_of_a_whole_file_split_are_the_listed_file_size(): void
     {
-        static::assertSame(20_000_000, (new FileSplit(path('memory://orders.csv'), 0, null, 20_000_000))->bytes());
+        static::assertSame(20_000_000, new FileSplit(path('memory://orders.csv'), 0, null, 20_000_000)->bytes());
     }
 
     public function test_the_bytes_of_an_unlisted_whole_file_split_are_unknown(): void
     {
-        static::assertSame(0, (new FileSplit(path('memory://orders.csv'), 0, null))->bytes());
+        static::assertSame(0, new FileSplit(path('memory://orders.csv'), 0, null)->bytes());
     }
 
     public function test_it_is_a_window_of_one_file(): void
@@ -107,7 +107,7 @@ final class FileSplitTest extends FlowTestCase
             $split->describe()->data,
         );
         static::assertFalse($split->describe()->sensitive());
-        static::assertEquals($split, (new Rebuild())->object(
+        static::assertEquals($split, new Rebuild()->object(
             Description::fromArray($split->describe()->normalize()),
             Split::class,
         ));
@@ -117,7 +117,7 @@ final class FileSplitTest extends FlowTestCase
     {
         $split = new FileSplit(path('memory://orders.csv'), 0, null);
 
-        static::assertEquals($split, (new Rebuild())->object($split->describe(), FileSplit::class));
+        static::assertEquals($split, new Rebuild()->object($split->describe(), FileSplit::class));
     }
 
     public function test_a_file_smaller_than_the_target_is_one_window(): void
@@ -165,7 +165,7 @@ final class FileSplitTest extends FlowTestCase
     {
         static::assertEquals(
             new RowRange(0, 30),
-            (new FileSplit(path('memory://a.parquet'), 0, null))->owns([
+            new FileSplit(path('memory://a.parquet'), 0, null)->owns([
                 new ByteUnit(4, 100, 10),
                 new ByteUnit(104, 100, 20),
             ]),
@@ -189,7 +189,7 @@ final class FileSplitTest extends FlowTestCase
     {
         static::assertEquals(
             new RowRange(10, 0),
-            (new FileSplit(path('memory://a.parquet'), 100, 10))->owns([
+            new FileSplit(path('memory://a.parquet'), 100, 10)->owns([
                 new ByteUnit(4, 100, 10),
                 new ByteUnit(104, 100, 20),
             ]),
@@ -236,7 +236,7 @@ final class FileSplitTest extends FlowTestCase
 
         static::assertSame(
             '01234',
-            (new FileSplit(path('memory://f.txt'), 0, 4))
+            new FileSplit(path('memory://f.txt'), 0, 4)
                 ->window($stream, 2, 5)
                 ->content(),
         );
@@ -246,7 +246,7 @@ final class FileSplitTest extends FlowTestCase
     {
         static::assertSame(
             '23456789',
-            (new FileSplit(path('memory://f.txt'), 1, null))
+            new FileSplit(path('memory://f.txt'), 1, null)
                 ->window(self::content('0123456789'), 2, null)
                 ->content(),
         );
@@ -256,7 +256,7 @@ final class FileSplitTest extends FlowTestCase
     {
         static::assertSame(
             '',
-            (new FileSplit(path('memory://f.txt'), 3, 2))
+            new FileSplit(path('memory://f.txt'), 3, 2)
                 ->window(self::content('0123456789'), null, 7)
                 ->content(),
         );

@@ -16,7 +16,7 @@ final class SampledUnitsTest extends FlowTestCase
     {
         static::assertEquals(
             Cardinality::approximately(100),
-            (new SampledUnits([new Sample(new SniffedColumns([], 10), 100, false)]))->estimatedRows(
+            new SampledUnits([new Sample(new SniffedColumns([], 10), 100, false)])->estimatedRows(
                 1,
                 Cardinality::exact(1000),
             ),
@@ -27,20 +27,20 @@ final class SampledUnitsTest extends FlowTestCase
     {
         static::assertEquals(
             Cardinality::approximately(200),
-            (new SampledUnits([
+            new SampledUnits([
                 new Sample(new SniffedColumns([], 10), 100, false),
                 new Sample(new SniffedColumns([], 30), 100, false),
-            ]))->estimatedRows(1, Cardinality::exact(1000)),
+            ])->estimatedRows(1, Cardinality::exact(1000)),
         );
     }
 
     public function test_sampled_bytes_without_rows_are_unknown(): void
     {
-        static::assertEquals(Cardinality::unknown(), (new SampledUnits([new Sample(
+        static::assertEquals(Cardinality::unknown(), new SampledUnits([new Sample(
             new SniffedColumns([], 0),
             100,
             false,
-        )]))->estimatedRows(1, Cardinality::exact(100)));
+        )])->estimatedRows(1, Cardinality::exact(100)));
     }
 
     public function test_the_estimate_rounds_to_the_nearest_row(): void
@@ -74,32 +74,32 @@ final class SampledUnitsTest extends FlowTestCase
     {
         static::assertEquals(
             Cardinality::unknown(),
-            (new SampledUnits([new Sample(new SniffedColumns([], 10), 0, false)]))->exactRows(1),
+            new SampledUnits([new Sample(new SniffedColumns([], 10), 0, false)])->exactRows(1),
         );
     }
 
     public function test_no_listed_bytes_or_no_sampled_bytes_is_unknown(): void
     {
-        static::assertEquals(Cardinality::unknown(), (new SampledUnits([new Sample(
+        static::assertEquals(Cardinality::unknown(), new SampledUnits([new Sample(
             new SniffedColumns([], 10),
             100,
             false,
-        )]))->estimatedRows(1, Cardinality::unknown()));
-        static::assertEquals(Cardinality::unknown(), (new SampledUnits([new Sample(
+        )])->estimatedRows(1, Cardinality::unknown()));
+        static::assertEquals(Cardinality::unknown(), new SampledUnits([new Sample(
             new SniffedColumns([], 10),
             0,
             false,
-        )]))->estimatedRows(1, Cardinality::exact(100)));
-        static::assertEquals(Cardinality::unknown(), (new SampledUnits([new Sample(
+        )])->estimatedRows(1, Cardinality::exact(100)));
+        static::assertEquals(Cardinality::unknown(), new SampledUnits([new Sample(
             new SniffedColumns([], 0),
             0,
             false,
-        )]))->estimatedRows(1, Cardinality::exact(100)));
+        )])->estimatedRows(1, Cardinality::exact(100)));
     }
 
     public function test_no_samples_over_no_listed_units_is_exactly_nothing(): void
     {
-        static::assertEquals(Cardinality::exact(0), (new SampledUnits([]))->exactRows(0));
-        static::assertEquals(Cardinality::unknown(), (new SampledUnits([]))->exactRows(1));
+        static::assertEquals(Cardinality::exact(0), new SampledUnits([])->exactRows(0));
+        static::assertEquals(Cardinality::unknown(), new SampledUnits([])->exactRows(1));
     }
 }

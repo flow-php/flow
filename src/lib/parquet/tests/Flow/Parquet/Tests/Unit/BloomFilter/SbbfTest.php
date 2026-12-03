@@ -55,7 +55,7 @@ final class SbbfTest extends TestCase
         ));
 
         for ($a = 0; $a < 10; $a++) {
-            static::assertTrue($sbbf->check((new BloomHash())->of(FlatColumn::string('a'), 'a' . $a)));
+            static::assertTrue($sbbf->check(new BloomHash()->of(FlatColumn::string('a'), 'a' . $a)));
         }
     }
 

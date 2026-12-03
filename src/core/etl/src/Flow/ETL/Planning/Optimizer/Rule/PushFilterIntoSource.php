@@ -143,7 +143,7 @@ final readonly class PushFilterIntoSource implements Rule
                 }
 
                 $below = $redefined->aliasOf($name);
-                $renamed = $below === null ? null : (new ReferenceRename($name, $below))->in($predicate);
+                $renamed = $below === null ? null : new ReferenceRename($name, $below)->in($predicate);
 
                 if (!$renamed instanceof ScalarFunction) {
                     return null;

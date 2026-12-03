@@ -50,7 +50,7 @@ final class OptionsTest extends FlowTestCase
 
     public function test_block_permissions_round_trip(): void
     {
-        $options = (new Options())->withBlockFactory(
+        $options = new Options()->withBlockFactory(
             new NativeLocalFileBlocksFactory(sys_get_temp_dir(), Permissions::private()),
         );
         $normalized = $options->normalize();

@@ -39,7 +39,7 @@ final class EngineParityTest extends TestCase
     {
         $path = TestParquetFile::path($this);
 
-        (new Writer())->write($path, Schema::with(FlatColumn::float('v')), [
+        new Writer()->write($path, Schema::with(FlatColumn::float('v')), [
             ['v' => 0.1],
             ['v' => 18.52],
             ['v' => 1 / 3],
@@ -52,7 +52,7 @@ final class EngineParityTest extends TestCase
 
         static::assertSame(
             iterator_to_array(
-                (new Reader(engine: new RustParquetEngine()))
+                new Reader(engine: new RustParquetEngine())
                     ->read($path)
                     ->values(),
             ),

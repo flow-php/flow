@@ -26,7 +26,7 @@ final class PhysicalOutlineTest extends FlowTestCase
 {
     public function test_a_plan_without_a_breaker_is_one_pipeline(): void
     {
-        $root = (new PhysicalOutline())->of(PhysicalPlanMother::reading(from_array([['id' => 1]])));
+        $root = new PhysicalOutline()->of(PhysicalPlanMother::reading(from_array([['id' => 1]])));
 
         static::assertSame('Physical plan', $root->name);
         static::assertSame(['Columns: id'], $root->lines);
@@ -53,7 +53,7 @@ final class PhysicalOutlineTest extends FlowTestCase
                          Processor: CollectingProcessor
                             Schema: declared
                 PLAN,
-            (new TreeLayout())->render((new PhysicalOutline())->of(PhysicalPlanMother::of(
+            new TreeLayout()->render(new PhysicalOutline()->of(PhysicalPlanMother::of(
                 data_frame()
                     ->read(from_array([['id' => 1]]))
                     ->collect()
@@ -88,7 +88,7 @@ final class PhysicalOutlineTest extends FlowTestCase
                                Extractor: ArrayExtractor
                                   Statistics: rows exact 1 · size unknown
                 PLAN,
-            (new TreeLayout())->render((new PhysicalOutline())->of(PhysicalPlanMother::of(
+            new TreeLayout()->render(new PhysicalOutline()->of(PhysicalPlanMother::of(
                 data_frame()
                     ->read(from_array([['id' => 1]]))
                     ->join(
@@ -111,7 +111,7 @@ final class PhysicalOutlineTest extends FlowTestCase
                 '   Limit: 1',
                 'Transformer: LimitTransformer',
             ],
-            (new PhysicalOutline())->of(PhysicalPlanMother::of(
+            new PhysicalOutline()->of(PhysicalPlanMother::of(
                 data_frame()->read(from_array([['id' => 1], ['id' => 2]]))->limit(1),
             ))->children[0]->lines,
         );
@@ -124,9 +124,9 @@ final class PhysicalOutlineTest extends FlowTestCase
                 'Extractor: RecordingFileExtractor',
                 '   Filter: id > 1',
             ],
-            (new PhysicalOutline())->of(PhysicalPlanMother::of(
+            new PhysicalOutline()->of(PhysicalPlanMother::of(
                 data_frame()
-                    ->read((new RecordingFileExtractor(schema(int_schema('id'))))->withPruning())
+                    ->read(new RecordingFileExtractor(schema(int_schema('id')))->withPruning())
                     ->filter(ref('id')->greaterThan(lit(1))),
             ))->children[0]->lines,
         );
@@ -139,7 +139,7 @@ final class PhysicalOutlineTest extends FlowTestCase
                 'Extractor: RecordingFileExtractor',
                 'Transformer: ScalarFunctionFilterTransformer',
             ],
-            (new PhysicalOutline())->of(PhysicalPlanMother::of(
+            new PhysicalOutline()->of(PhysicalPlanMother::of(
                 data_frame()
                     ->read(new RecordingFileExtractor(schema(int_schema('id'))))
                     ->filter(ref('id')->greaterThan(lit(1))),
@@ -151,7 +151,7 @@ final class PhysicalOutlineTest extends FlowTestCase
     {
         static::assertStringStartsWith(
             'Schema: not derivable - ',
-            (new PhysicalOutline())->of(PhysicalPlanMother::reading(new UndescribableRowLessExtractor()))->lines[0],
+            new PhysicalOutline()->of(PhysicalPlanMother::reading(new UndescribableRowLessExtractor()))->lines[0],
         );
     }
 }

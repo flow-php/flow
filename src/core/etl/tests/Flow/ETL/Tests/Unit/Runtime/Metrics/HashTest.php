@@ -14,7 +14,7 @@ final class HashTest extends TestCase
     {
         static::assertSame(
             ['rows' => 120, 'value' => 'ab8476f29c95212a306bffff897d7afb'],
-            (new Hash(120, 'ab8476f29c95212a306bffff897d7afb'))->normalize(),
+            new Hash(120, 'ab8476f29c95212a306bffff897d7afb')->normalize(),
         );
     }
 
@@ -22,7 +22,7 @@ final class HashTest extends TestCase
     {
         static::assertEquals(
             new Hash(5, 'ffffffffffffffff0000000000000000'),
-            (new Hash(2, 'ffffffffffffffffffffffffffffffff'))->plus(new Hash(3, '00000000000000000000000000000001')),
+            new Hash(2, 'ffffffffffffffffffffffffffffffff')->plus(new Hash(3, '00000000000000000000000000000001')),
         );
     }
 

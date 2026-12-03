@@ -109,7 +109,7 @@ final class MatchCases implements ScalarFunction
         }
 
         return (
-            (new PromotingUnifier())->unifyAll(
+            new PromotingUnifier()->unifyAll(
                 NullabilityRule::ANY,
                 ...$branches,
             ) ?? throw InvalidTypeException::noCommonType(...$branches)
@@ -139,7 +139,7 @@ final class MatchCases implements ScalarFunction
 
             if ($taken !== []) {
                 // @mago-ignore analysis:mixed-assignment
-                foreach ((new Selection($taken))
+                foreach (new Selection($taken)
                     ->evaluate($case, $rows, $backend)
                     ->values() as $k => $value) {
                     $values[$taken[$k]] = $value;
@@ -161,7 +161,7 @@ final class MatchCases implements ScalarFunction
             }
 
             // @mago-ignore analysis:mixed-assignment
-            foreach ((new Selection($pending))
+            foreach (new Selection($pending)
                 ->evaluate($this->default, $rows, $backend)
                 ->values() as $k => $value) {
                 $values[$pending[$k]] = $value;
@@ -174,6 +174,6 @@ final class MatchCases implements ScalarFunction
             $results[] = $values[$i] ?? null;
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

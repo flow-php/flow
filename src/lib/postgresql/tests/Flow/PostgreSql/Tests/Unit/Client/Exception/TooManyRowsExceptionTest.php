@@ -12,10 +12,7 @@ final class TooManyRowsExceptionTest extends TestCase
 {
     public function test_count_in_message(): void
     {
-        static::assertSame(
-            'Expected at most one row, but 5 were returned',
-            (new TooManyRowsException(5))->getMessage(),
-        );
+        static::assertSame('Expected at most one row, but 5 were returned', new TooManyRowsException(5)->getMessage());
     }
 
     public function test_extends_data_access_exception(): void

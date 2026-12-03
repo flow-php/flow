@@ -80,13 +80,13 @@ final class JsonLoader implements Closure, Discardable, FileLoader, FileWriterFa
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        $loader = (new self(
+        $loader = new self(
             Path::fromArray(type_array()->assert($data['path'] ?? null)),
             $rebuild->of($data['filesystem'] ?? null, ConfiguredFilesystem::class)->filesystem(),
             type_enum(JsonFraming::class)->assert(constant(
                 JsonFraming::class . '::' . type_string()->assert($data['framing'] ?? null),
             )),
-        ))
+        )
             ->saveMode(type_enum(SaveMode::class)->assert(constant(
                 SaveMode::class . '::' . type_string()->assert($data['save_mode'] ?? null),
             )))
@@ -167,7 +167,7 @@ final class JsonLoader implements Closure, Discardable, FileLoader, FileWriterFa
 
     public function inTask(Part $task): static
     {
-        $loader = (new self($this->path, $this->filesystem, $this->framing, $this->extension))
+        $loader = new self($this->path, $this->filesystem, $this->framing, $this->extension)
             ->saveMode($this->saveMode)
             ->withFlags($this->flags)
             ->withDateFormat($this->dateFormat)

@@ -108,18 +108,18 @@ final class ParquetFileBatches implements OffsetSkippingFileBatches
         ReadWindow $window,
     ): Generator {
         if ($this->translatedFor !== $criteria) {
-            $this->conjuncts = (new FilterTranslator())->translate($criteria->conjuncts, $body);
+            $this->conjuncts = new FilterTranslator()->translate($criteria->conjuncts, $body);
             $this->translatedFor = $criteria;
         }
 
         $split = $criteria->split;
-        $file = $this->firstFile?->forSource($source) ?? (new ParquetSourceFileOpener(
+        $file = $this->firstFile?->forSource($source) ?? new ParquetSourceFileOpener(
             $read->files->filesystem,
             $this->engine,
             $this->options,
             $this->schemaConverter,
             $this->columns,
-        ))->open($source);
+        )->open($source);
         $this->firstFile = null;
         $opened = null;
 
@@ -166,7 +166,7 @@ final class ParquetFileBatches implements OffsetSkippingFileBatches
                 // a conjunct over partition columns is one value per file, so TRUE for the file is TRUE for every row
                 if (
                     $partitionOnly
-                    && (new ScalarFunctionFilter($conjunct, $partitions, $backend))->accept(
+                    && new ScalarFunctionFilter($conjunct, $partitions, $backend)->accept(
                         new FileStatus($source->path, true),
                     )
                 ) {

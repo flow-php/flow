@@ -25,7 +25,7 @@ final class MultiplyTest extends FlowTestCase
 {
     public function test_exact_keeps_decimal_arithmetic(): void
     {
-        static::assertSame(0.3, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0.3, new FunctionContext(flow_context())->eval(
             ref('a')->multiply(ref('b'), exact: true),
             ['a' => 0.1, 'b' => 3],
             schema(float_schema('a'), int_schema('b')),
@@ -34,7 +34,7 @@ final class MultiplyTest extends FlowTestCase
 
     public function test_floats_use_ieee_arithmetic(): void
     {
-        static::assertSame(0.30000000000000004, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0.30000000000000004, new FunctionContext(flow_context())->eval(
             ref('a')->multiply(ref('b')),
             ['a' => 0.1, 'b' => 3],
             schema(float_schema('a'), int_schema('b')),
@@ -43,7 +43,7 @@ final class MultiplyTest extends FlowTestCase
 
     public function test_integers_stay_integers(): void
     {
-        static::assertSame(15, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(15, new FunctionContext(flow_context())->eval(
             ref('a')->multiply(ref('b')),
             ['a' => 5, 'b' => 3],
             schema(int_schema('a'), int_schema('b')),
@@ -55,7 +55,7 @@ final class MultiplyTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Multiply function integer overflow (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->multiply(ref('b')),
             ['a' => PHP_INT_MAX, 'b' => 2],
             schema(int_schema('a'), int_schema('b')),
@@ -86,7 +86,7 @@ final class MultiplyTest extends FlowTestCase
     public function test_a_refusal_message(Backend $backend, array $row, string $message): void
     {
         try {
-            (new FunctionContext(flow_context(config_builder()->backend($backend)->build())))->eval(
+            new FunctionContext(flow_context(config_builder()->backend($backend)->build()))->eval(
                 ref('a')->multiply(ref('b')),
                 $row,
                 schema(int_schema('a', nullable: true), int_schema('b', nullable: true)),
@@ -102,7 +102,7 @@ final class MultiplyTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Multiply function requires non-null values (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->multiply(ref('b'), exact: true),
             ['a' => 5, 'b' => null],
             schema(int_schema('a'), int_schema('b', nullable: true)),

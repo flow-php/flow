@@ -143,11 +143,11 @@ final class JsonFileBatchesTest extends FlowTestCase
         $filesystem = new CountingFilesystem(new NativeLocalFilesystem());
 
         try {
-            (new JsonFileBatches(
+            new JsonFileBatches(
                 $filesystem,
                 JsonFixtureContext::reader(JsonFraming::Lines, $filesystem),
                 extension: new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'),
-            ))->open(JsonFixtureContext::source('five_rows.jsonl'));
+            )->open(JsonFixtureContext::source('five_rows.jsonl'));
             static::fail('a skewed flow_php must be refused');
         } catch (RuntimeException $e) {
             static::assertStringContainsString('does not match flow-php/etl', $e->getMessage());
@@ -158,11 +158,11 @@ final class JsonFileBatchesTest extends FlowTestCase
 
     public function test_without_flow_php_a_file_is_read_by_the_php_lane_whatever_is_loaded(): void
     {
-        $open = (new JsonFileBatches(
+        $open = new JsonFileBatches(
             new NativeLocalFilesystem(),
             JsonFixtureContext::reader(JsonFraming::Lines, new NativeLocalFilesystem()),
             extension: new FlowPhpExtension(false, null),
-        ))->open(JsonFixtureContext::source('five_rows.jsonl'));
+        )->open(JsonFixtureContext::source('five_rows.jsonl'));
 
         static::assertInstanceOf(Generator::class, $open->batches(schema(int_schema('id')), 2, new PhpBackend()));
         $open->close();

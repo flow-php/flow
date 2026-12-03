@@ -25,7 +25,7 @@ final class AddRowIndexTransformerTest extends FlowTestCase
         $this->expectException(SchemaDefinitionNotUniqueException::class);
         $this->expectExceptionMessage('Column definitions must be unique, duplicated columns: [id]');
 
-        (new AddRowIndexTransformer('id', StartFrom::ZERO))->transform(array_to_rows([[
+        new AddRowIndexTransformer('id', StartFrom::ZERO)->transform(array_to_rows([[
             'id' => 1,
         ]], schema(int_schema('id'))), flow_context()->backend());
     }
@@ -34,7 +34,7 @@ final class AddRowIndexTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), int_schema('idx')),
-            (new AddRowIndexTransformer('idx', StartFrom::ZERO))->bind(schema(int_schema('id')))->output,
+            new AddRowIndexTransformer('idx', StartFrom::ZERO)->bind(schema(int_schema('id')))->output,
         );
     }
 
@@ -90,7 +90,7 @@ final class AddRowIndexTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'idx' => 1]],
-            (new AddRowIndexTransformer('idx', StartFrom::ONE))
+            new AddRowIndexTransformer('idx', StartFrom::ONE)
                 ->transform(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend())
                 ->toArray(),
         );

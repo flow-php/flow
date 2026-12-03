@@ -373,7 +373,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
         $dictionary = $this->dictionary;
         $pageBuffer = '';
         $pageWriter = new BinaryBufferWriter($pageBuffer);
-        (new PlainValuesPacker($pageWriter, $this->byteOrder))->packValues($this->column, $dictionary->dictionary);
+        new PlainValuesPacker($pageWriter, $this->byteOrder)->packValues($this->column, $dictionary->dictionary);
 
         $compressedBuffer = $codec->compress($pageBuffer, $compression);
 
@@ -397,7 +397,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
      */
     private function dictionaryIndices(): ?array
     {
-        $extended = (new DictionaryBuilder())->build(
+        $extended = new DictionaryBuilder()->build(
             $this->column,
             new WriteFlatColumnValues(
                 $this->column,

@@ -232,11 +232,11 @@ final class CSVSnifferTest extends FlowTestCase
     public function test_a_sniffer_over_a_memory_filesystem_does_not_describe(): void
     {
         static::assertNull(
-            (new CSVSniffer(
+            new CSVSniffer(
                 new CSVSourceOpener(CSVFixtureContext::memory("id,name\n1,a\n"), new CSVReadOptions()),
                 [CSVFixtureContext::memorySource()],
                 InferredTypes::default(),
-            ))->describe(),
+            )->describe(),
         );
     }
 
@@ -247,11 +247,11 @@ final class CSVSnifferTest extends FlowTestCase
 
     public function test_unbounded_inference_is_independent_of_execution_order(): void
     {
-        $inference = (new SchemaInference(unionByName: true))->everyRow()->everySource();
+        $inference = new SchemaInference(unionByName: true)->everyRow()->everySource();
         $fixtures = ['five_rows.csv', 'ragged.csv', 'orders_flow.csv'];
 
         static::assertEquals(
-            (new SchemaInferrer($inference))->infer(
+            new SchemaInferrer($inference)->infer(
                 CSVFixtureContext::sniffer($fixtures, $inference),
                 new VoidProgress(),
             )->schema,

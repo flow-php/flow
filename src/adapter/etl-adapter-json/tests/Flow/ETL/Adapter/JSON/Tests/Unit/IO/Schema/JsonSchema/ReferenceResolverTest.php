@@ -21,7 +21,7 @@ final class ReferenceResolverTest extends FlowTestCase
 {
     public function test_load_from_path(): void
     {
-        $loaded = (new ReferenceResolver())->load(path(__DIR__ . '/../../../../Fixtures/json-schema/address.json'));
+        $loaded = new ReferenceResolver()->load(path(__DIR__ . '/../../../../Fixtures/json-schema/address.json'));
 
         static::assertSame('object', $loaded->schema['type']);
         static::assertSame($loaded->schema, $loaded->document);
@@ -42,7 +42,7 @@ final class ReferenceResolverTest extends FlowTestCase
             ),
         );
 
-        $loaded = (new ReferenceResolver($client, new Psr17Factory()))->load('https://cdn.example.com/root.json');
+        $loaded = new ReferenceResolver($client, new Psr17Factory())->load('https://cdn.example.com/root.json');
 
         static::assertSame('https://example.com/schemas/root.json', $loaded->baseUri);
     }
@@ -52,12 +52,12 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(UnsupportedKeywordException::class);
         $this->expectExceptionMessage('JSON Schema keyword "$anchor"');
 
-        (new ReferenceResolver())->resolve('#address', '', ['$defs' => []]);
+        new ReferenceResolver()->resolve('#address', '', ['$defs' => []]);
     }
 
     public function test_resolve_deep_pointer_with_escaped_segments(): void
     {
-        $resolved = (new ReferenceResolver())->resolve('#/$defs/paths/~1users~1id/schema', '', [
+        $resolved = new ReferenceResolver()->resolve('#/$defs/paths/~1users~1id/schema', '', [
             '$defs' => ['paths' => ['/users/id' => ['schema' => ['type' => 'string']]]],
         ]);
 
@@ -92,7 +92,7 @@ final class ReferenceResolverTest extends FlowTestCase
     {
         $document = ['$defs' => ['money' => ['type' => 'object']]];
 
-        $resolved = (new ReferenceResolver())->resolve('#/$defs/money', 'file://schemas/root.json', $document);
+        $resolved = new ReferenceResolver()->resolve('#/$defs/money', 'file://schemas/root.json', $document);
 
         static::assertSame(['type' => 'object'], $resolved->schema);
         static::assertSame($document, $resolved->document);
@@ -102,7 +102,7 @@ final class ReferenceResolverTest extends FlowTestCase
 
     public function test_resolve_internal_pointer_via_legacy_definitions(): void
     {
-        $resolved = (new ReferenceResolver())->resolve('#/definitions/status', '', [
+        $resolved = new ReferenceResolver()->resolve('#/definitions/status', '', [
             'definitions' => ['status' => ['type' => 'string']],
         ]);
 
@@ -114,7 +114,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(UnresolvableReferenceException::class);
         $this->expectExceptionMessage('pointer segment "missing" does not exist');
 
-        (new ReferenceResolver())->resolve('#/$defs/missing', '', ['$defs' => []]);
+        new ReferenceResolver()->resolve('#/$defs/missing', '', ['$defs' => []]);
     }
 
     public function test_resolve_pointer_to_scalar_throws_exception(): void
@@ -122,7 +122,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(UnresolvableReferenceException::class);
         $this->expectExceptionMessage('reference target is not a schema object');
 
-        (new ReferenceResolver())->resolve('#/$defs/name', '', ['$defs' => ['name' => 'scalar']]);
+        new ReferenceResolver()->resolve('#/$defs/name', '', ['$defs' => ['name' => 'scalar']]);
     }
 
     public function test_resolve_relative_file_reference(): void
@@ -164,7 +164,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(UnresolvableReferenceException::class);
         $this->expectExceptionMessage('relative reference cannot be resolved without a base URI');
 
-        (new ReferenceResolver())->resolve('address.json#/properties/street', '', []);
+        new ReferenceResolver()->resolve('address.json#/properties/street', '', []);
     }
 
     public function test_resolve_remote_reference(): void
@@ -180,7 +180,7 @@ final class ReferenceResolverTest extends FlowTestCase
             ),
         );
 
-        $resolved = (new ReferenceResolver($client, new Psr17Factory()))->resolve(
+        $resolved = new ReferenceResolver($client, new Psr17Factory())->resolve(
             'https://example.com/common.json#/$defs/status',
             '',
             [],
@@ -204,7 +204,7 @@ final class ReferenceResolverTest extends FlowTestCase
             ),
         );
 
-        $resolved = (new ReferenceResolver($client, new Psr17Factory()))->resolve(
+        $resolved = new ReferenceResolver($client, new Psr17Factory())->resolve(
             'common.json#/$defs/status',
             'https://example.com/schemas/root.json',
             [],
@@ -222,7 +222,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(UnresolvableReferenceException::class);
         $this->expectExceptionMessage('is not a valid JSON object');
 
-        (new ReferenceResolver($client, new Psr17Factory()))->resolve(
+        new ReferenceResolver($client, new Psr17Factory())->resolve(
             'https://example.com/common.json#/$defs/status',
             '',
             [],
@@ -237,7 +237,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(UnresolvableReferenceException::class);
         $this->expectExceptionMessage('returned status code 404');
 
-        (new ReferenceResolver($client, new Psr17Factory()))->resolve(
+        new ReferenceResolver($client, new Psr17Factory())->resolve(
             'https://example.com/common.json#/$defs/status',
             '',
             [],
@@ -251,7 +251,7 @@ final class ReferenceResolverTest extends FlowTestCase
             'resolving remote references requires a PSR-18 http client and a PSR-17 request factory',
         );
 
-        (new ReferenceResolver())->resolve('https://example.com/common.json#/$defs/status', '', []);
+        new ReferenceResolver()->resolve('https://example.com/common.json#/$defs/status', '', []);
     }
 
     public function test_resolve_whole_document_reference_without_pointer(): void
@@ -259,7 +259,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $client = new Client();
         $client->addResponse(new Response(200, [], (string) json_encode(['type' => 'object'])));
 
-        $resolved = (new ReferenceResolver($client, new Psr17Factory()))->resolve(
+        $resolved = new ReferenceResolver($client, new Psr17Factory())->resolve(
             'https://example.com/common.json',
             '',
             [],

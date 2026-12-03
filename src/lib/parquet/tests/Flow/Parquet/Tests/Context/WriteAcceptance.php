@@ -52,7 +52,7 @@ final class WriteAcceptance
             ),
             'DateInterval PT25H' => new DateInterval('PT25H'),
             'DateInterval P1M' => new DateInterval('P1M'),
-            'DateInterval -PT1H' => (new DateTimeImmutable('@3600'))->diff(new DateTimeImmutable('@0')),
+            'DateInterval -PT1H' => new DateTimeImmutable('@3600')->diff(new DateTimeImmutable('@0')),
             'toString() uuid object' => new ToStringUuid('0190a6b0-6b1f-7c5e-9a3b-0123456789ab'),
             'array [1]' => [1],
             'array [a=>1]' => ['a' => 1],

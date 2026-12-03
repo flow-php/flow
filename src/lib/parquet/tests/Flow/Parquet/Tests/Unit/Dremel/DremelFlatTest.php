@@ -86,7 +86,7 @@ final class DremelFlatTest extends TestCase
             [
                 $row,
             ],
-            iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+            iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                 $schema->get('int32'),
                 new ReadColumnData($schema->get('int32'), $readFlatValues),
             )),
@@ -154,7 +154,7 @@ final class DremelFlatTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('int32'),
                     new ReadColumnData($schema->get('int32'), $readFlatValues),
                 )),

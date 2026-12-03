@@ -18,7 +18,7 @@ final class RLEBooleanValueStorageTest extends TestCase
 {
     public function test_encoding(): void
     {
-        static::assertSame(Encodings::RLE, (new RLEBooleanValueStorage())->encoding());
+        static::assertSame(Encodings::RLE, new RLEBooleanValueStorage()->encoding());
     }
 
     public function test_get_buffer_is_the_length_prefixed_hybrid_of_the_non_null_values(): void
@@ -27,14 +27,14 @@ final class RLEBooleanValueStorageTest extends TestCase
         $storage->addValues(FlatColumn::boolean('c'), [true, null, false, true]);
 
         static::assertSame(
-            (new RLEBitPackedPacker(new RLEBitPackedHybrid()))->packWithLength(1, [1, 0, 1]),
+            new RLEBitPackedPacker(new RLEBitPackedHybrid())->packWithLength(1, [1, 0, 1]),
             $storage->getBuffer(),
         );
     }
 
     public function test_get_buffer_without_values_is_an_empty_run(): void
     {
-        static::assertSame("\x00\x00\x00\x00", (new RLEBooleanValueStorage())->getBuffer());
+        static::assertSame("\x00\x00\x00\x00", new RLEBooleanValueStorage()->getBuffer());
     }
 
     public function test_reset_clears_the_values(): void

@@ -43,7 +43,7 @@ final class StatisticFormatterTest extends TestCase
     #[DataProvider('statistics')]
     public function test_format(FlatColumn $column, bool|float|int|string|null $physical, string $expected): void
     {
-        static::assertSame($expected, (new StatisticFormatter(DataConverter::initialize(Options::default())))->format(
+        static::assertSame($expected, new StatisticFormatter(DataConverter::initialize(Options::default()))->format(
             $column,
             $physical,
         ));

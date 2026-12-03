@@ -52,7 +52,7 @@ final class WindowProcessorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('n'), int_schema('rank')),
-            (new WindowProcessor('rank', rank()->over(window()->orderBy(ref('n')))))->bind(schema(
+            new WindowProcessor('rank', rank()->over(window()->orderBy(ref('n'))))->bind(schema(
                 int_schema('n'),
                 str_schema('rank'),
             ))->output,
@@ -63,7 +63,7 @@ final class WindowProcessorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('group'), int_schema('value'), int_schema('rn')),
-            (new WindowProcessor('rn', row_number()->over(window()->partitionBy(ref('group')))))->bind(schema(
+            new WindowProcessor('rn', row_number()->over(window()->partitionBy(ref('group'))))->bind(schema(
                 str_schema('group'),
                 int_schema('value'),
             ))->output,
@@ -74,7 +74,7 @@ final class WindowProcessorTest extends FlowTestCase
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new WindowProcessor('rn', row_number()->over(window()->partitionBy(ref('missing')))))->bind(schema(int_schema(
+        new WindowProcessor('rn', row_number()->over(window()->partitionBy(ref('missing'))))->bind(schema(int_schema(
             'value',
         )));
     }
@@ -268,10 +268,10 @@ final class WindowProcessorTest extends FlowTestCase
     public function test_applies_window_function(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new WindowProcessor(
+        $result = iterator_to_array(new WindowProcessor(
             'rank',
             rank()->over(window()->partitionBy(ref('category'))->orderBy(ref('amount')->desc())),
-        ))->process(
+        )->process(
             (static function () {
                 yield array_to_rows(
                     [
@@ -301,7 +301,7 @@ final class WindowProcessorTest extends FlowTestCase
     {
         static::assertCount(
             0,
-            iterator_to_array((new WindowProcessor('rank', rank()->over(window()->orderBy(ref('amount')))))->process(
+            iterator_to_array(new WindowProcessor('rank', rank()->over(window()->orderBy(ref('amount'))))->process(
                 (static function () {
                     yield from [];
                 })(),
@@ -313,10 +313,10 @@ final class WindowProcessorTest extends FlowTestCase
     public function test_handles_single_partition(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new WindowProcessor(
+        $result = iterator_to_array(new WindowProcessor(
             'rank',
             rank()->over(window()->orderBy(ref('amount')->desc())),
-        ))->process(
+        )->process(
             (static function () {
                 yield array_to_rows([
                     ['amount' => 300],
@@ -397,10 +397,10 @@ final class WindowProcessorTest extends FlowTestCase
     public function test_processes_multiple_partitions(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new WindowProcessor(
+        $result = iterator_to_array(new WindowProcessor(
             'rank',
             rank()->over(window()->partitionBy(ref('group'))->orderBy(ref('value'))),
-        ))->process(
+        )->process(
             (static function () {
                 yield array_to_rows(
                     [
@@ -434,7 +434,7 @@ final class WindowProcessorTest extends FlowTestCase
     public function test_a_leading_empty_batch_is_yielded_under_the_bound_schema(): void
     {
         $batches = iterator_to_array(
-            (new WindowProcessor('row_number', row_number()->over(window()->orderBy(ref('value')))))->process(
+            new WindowProcessor('row_number', row_number()->over(window()->orderBy(ref('value'))))->process(
                 (static function () {
                     yield rows(schema(int_schema('value')));
                     yield array_to_rows([['value' => 10], ['value' => 20]], schema(int_schema('value')));
@@ -459,10 +459,10 @@ final class WindowProcessorTest extends FlowTestCase
     {
         $schema = schema(str_schema('dept'), int_schema('salary'));
         $result = iterator_to_array(
-            (new WindowProcessor(
+            new WindowProcessor(
                 'row_num',
                 row_number()->over(window()->partitionBy(ref('dept'))->orderBy(ref('salary'))),
-            ))->process(
+            )->process(
                 (static function () use ($schema) {
                     yield array_to_rows([
                         ['dept' => 'IT', 'salary' => 5000],
@@ -483,7 +483,7 @@ final class WindowProcessorTest extends FlowTestCase
     public function test_row_number_counts_the_rows_in_order_without_a_partition(): void
     {
         $result = iterator_to_array(
-            (new WindowProcessor('row_num', row_number()->over(window()->orderBy(ref('id')))))->process(
+            new WindowProcessor('row_num', row_number()->over(window()->orderBy(ref('id'))))->process(
                 (static function () {
                     yield array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
                 })(),
@@ -503,10 +503,10 @@ final class WindowProcessorTest extends FlowTestCase
     public function test_rows_come_out_sorted_by_the_order_by(): void
     {
         $result = iterator_to_array(
-            (new WindowProcessor(
+            new WindowProcessor(
                 'row_num',
                 row_number()->over(window()->partitionBy(ref('dept'))->orderBy(ref('salary'))),
-            ))->process(
+            )->process(
                 (static function () {
                     yield array_to_rows(
                         [
@@ -543,12 +543,12 @@ final class WindowProcessorTest extends FlowTestCase
             'over() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new WindowProcessor(
+        new WindowProcessor(
             's',
-            (new WindowFunctionOverOperand(ref('flags')->expand()->equals(lit(true))))->over(window()->partitionBy(ref(
+            new WindowFunctionOverOperand(ref('flags')->expand()->equals(lit(true)))->over(window()->partitionBy(ref(
                 'n',
             ))),
-        ))->bind(ListColumnsMother::numberAndFlagsSchema());
+        )->bind(ListColumnsMother::numberAndFlagsSchema());
     }
 
     public function test_rebuilds_with_the_rebuild_progress(): void
@@ -577,11 +577,11 @@ final class WindowProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new WindowProcessor(
+            new WindowProcessor(
                 'rank',
                 rank()->over(window()->orderBy(ref('n'))),
                 progress: $progress->stage(StageName::window),
-            ))
+            )
                 ->bind(schema(int_schema('n')))
                 ->step->process(
                     (static function (): Generator {
@@ -614,11 +614,11 @@ final class WindowProcessorTest extends FlowTestCase
     public function test_window_processor_is_done_after_its_last_batch(): void
     {
         $progress = new ProgressSpy();
-        $output = (new WindowProcessor(
+        $output = new WindowProcessor(
             'rank',
             rank()->over(window()->orderBy(ref('n'))),
             progress: $progress->stage(StageName::window),
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows([['n' => 2], ['n' => 1]], schema(int_schema('n')));
             })(),

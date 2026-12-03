@@ -29,27 +29,22 @@ final class SelectedPagesTest extends TestCase
     public function test_only_the_pages_holding_a_selected_row_are_yielded_with_their_rows(): void
     {
         $bytes = MemoryParquetFile::pagedColumns();
-        $footer = (new PhpParquetFileReader(
+        $footer = new PhpParquetFileReader(
             new MemorySourceStream($bytes),
             ByteOrder::LITTLE_ENDIAN,
             new Options(),
-        ))->footer();
+        )->footer();
         $indexes = new StreamIndexes($footer, new MemorySourceStream($bytes));
         $id = $footer->metadata()->schema()->getFlat('id');
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
         $offsetIndex = $indexes->offsetIndex(0, $id) ?? static::fail('No offset index');
 
-        $pages = iterator_to_array((new SelectedPages(
+        $pages = iterator_to_array(new SelectedPages(
             new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
-        ))->read(
-            $id,
-            $footer->metadata()->rowGroups()->all()[0],
-            0,
-            $stream,
-            RowSelection::window(12, 3, 2),
-            $indexes,
-            ['pages' => [], 'dictionary' => null],
-        ));
+        )->read($id, $footer->metadata()->rowGroups()->all()[0], 0, $stream, RowSelection::window(12, 3, 2), $indexes, [
+            'pages' => [],
+            'dictionary' => null,
+        ]));
 
         static::assertSame(
             [2 => [[2, 3], 1], 4 => [[4, 5], 1]],
@@ -67,20 +62,20 @@ final class SelectedPagesTest extends TestCase
     public function test_trimmed_pages_hold_only_the_selected_rows(): void
     {
         $bytes = MemoryParquetFile::pagedColumns();
-        $footer = (new PhpParquetFileReader(
+        $footer = new PhpParquetFileReader(
             new MemorySourceStream($bytes),
             ByteOrder::LITTLE_ENDIAN,
             new Options(),
-        ))->footer();
+        )->footer();
         $stream = new MemorySourceStream($bytes);
 
         static::assertSame(
             [[3], [4]],
             array_map(
                 static fn(ReadFlatColumnValues $page): array => $page->rawValues(),
-                iterator_to_array((new SelectedPages(
+                iterator_to_array(new SelectedPages(
                     new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
-                ))->trimmed(
+                )->trimmed(
                     $footer->metadata()->schema()->getFlat('id'),
                     $footer->metadata()->rowGroups()->all()[0],
                     0,
@@ -96,11 +91,11 @@ final class SelectedPagesTest extends TestCase
     public function test_a_decoded_page_is_served_and_only_the_other_selected_page_read(): void
     {
         $bytes = MemoryParquetFile::pagedColumns();
-        $footer = (new PhpParquetFileReader(
+        $footer = new PhpParquetFileReader(
             new MemorySourceStream($bytes),
             ByteOrder::LITTLE_ENDIAN,
             new Options(),
-        ))->footer();
+        )->footer();
         $indexes = new StreamIndexes($footer, new MemorySourceStream($bytes));
         $id = $footer->metadata()->schema()->getFlat('id');
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
@@ -109,9 +104,9 @@ final class SelectedPagesTest extends TestCase
             [[50], [6]],
             array_map(
                 static fn(ReadFlatColumnValues $page): array => $page->rawValues(),
-                iterator_to_array((new SelectedPages(
+                iterator_to_array(new SelectedPages(
                     new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
-                ))->trimmed(
+                )->trimmed(
                     $id,
                     $footer->metadata()->rowGroups()->all()[0],
                     0,
@@ -131,16 +126,16 @@ final class SelectedPagesTest extends TestCase
     public function test_when_every_selected_page_is_decoded_nothing_is_read_and_the_given_dictionary_returned(): void
     {
         $bytes = MemoryParquetFile::pagedColumns();
-        $footer = (new PhpParquetFileReader(
+        $footer = new PhpParquetFileReader(
             new MemorySourceStream($bytes),
             ByteOrder::LITTLE_ENDIAN,
             new Options(),
-        ))->footer();
+        )->footer();
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
 
-        $pages = (new SelectedPages(
+        $pages = new SelectedPages(
             new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
-        ))->read(
+        )->read(
             $footer->metadata()->schema()->getFlat('word'),
             $footer->metadata()->rowGroups()->all()[0],
             0,
@@ -166,7 +161,7 @@ final class SelectedPagesTest extends TestCase
     public function test_without_an_offset_index_the_decoded_pages_are_served_alone(): void
     {
         $bytes = MemoryParquetFile::pagedColumns();
-        $metadata = (new PhpParquetFileReader(new MemorySourceStream($bytes), ByteOrder::LITTLE_ENDIAN, new Options()))
+        $metadata = new PhpParquetFileReader(new MemorySourceStream($bytes), ByteOrder::LITTLE_ENDIAN, new Options())
             ->footer()
             ->metadata();
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
@@ -175,9 +170,9 @@ final class SelectedPagesTest extends TestCase
             [[40, 50], [60]],
             array_map(
                 static fn(ReadFlatColumnValues $page): array => $page->rawValues(),
-                iterator_to_array((new SelectedPages(
+                iterator_to_array(new SelectedPages(
                     new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
-                ))->trimmed(
+                )->trimmed(
                     $metadata->schema()->getFlat('id'),
                     $metadata->rowGroups()->all()[0],
                     0,
@@ -200,14 +195,14 @@ final class SelectedPagesTest extends TestCase
     public function test_a_row_group_decoding_more_rows_than_its_selection_is_refused(): void
     {
         $stream = new MemorySourceStream(MemoryParquetFile::threeRowGroups());
-        $metadata = (new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options()))->footer()->metadata();
+        $metadata = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer()->metadata();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Row group 0 decodes more than the 1 rows its metadata declares');
 
-        iterator_to_array((new SelectedPages(
+        iterator_to_array(new SelectedPages(
             new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
-        ))->read(
+        )->read(
             $metadata->schema()->getFlat('id'),
             $metadata->rowGroups()->all()[0],
             0,

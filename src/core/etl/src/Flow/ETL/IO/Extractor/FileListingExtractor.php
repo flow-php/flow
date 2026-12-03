@@ -64,7 +64,7 @@ final class FileListingExtractor implements BatchableExtractor, Extractor, FileE
      */
     public function extract(Backend $backend, Criteria $criteria): Generator
     {
-        return (new ListingScan($this->files, $this->fileColumns->columns(), $this->row))->scan(
+        return new ListingScan($this->files, $this->fileColumns->columns(), $this->row)->scan(
             $backend,
             $criteria,
             $this->schema(),

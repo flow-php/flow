@@ -23,7 +23,7 @@ final class RegexMatchAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "integer", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             regex_match_all(lit('/\d+/'), lit('12 apples and 45 oranges'), lit('invalid')),
             [],
             schema(),
@@ -35,7 +35,7 @@ final class RegexMatchAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             regex_match_all(lit(1), lit('12 apples and 45 oranges')),
             [],
             schema(),
@@ -47,14 +47,14 @@ final class RegexMatchAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(regex_match_all(lit('/\d+/'), lit(2)), [], schema());
+        new FunctionContext(flow_context())->eval(regex_match_all(lit('/\d+/'), lit(2)), [], schema());
     }
 
     public function test_any_null_argument_gives_null_and_the_next_row_still_matches(): void
     {
         static::assertSame(
             [null, null, null, null, true],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     regex_match_all(ref('pattern'), ref('subject'), ref('flags'), ref('offset')),
                     [
@@ -77,7 +77,7 @@ final class RegexMatchAllTest extends FlowTestCase
 
     public function test_regex_match_all_expression_on_valid_strings(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             regex_match_all(lit('/\d+/'), lit('12 apples and 45 oranges')),
             [],
             schema(),
@@ -86,7 +86,7 @@ final class RegexMatchAllTest extends FlowTestCase
 
     public function test_regex_match_all_expression_without_a_match_is_false(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             regex_match_all(lit('/\d+/'), lit('apples')),
             [],
             schema(),
@@ -95,7 +95,7 @@ final class RegexMatchAllTest extends FlowTestCase
 
     public function test_regex_match_all_expression_on_valid_strings_with_flags(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             regex_match_all(
                 lit('/(\d+(?:\.\d+)?)\s+([A-Z]{3})/'),
                 lit('124.23 EUR 12 USD 45 PLN'),

@@ -92,7 +92,7 @@ final class TraverserTest extends TestCase
 
             public function modify(object $node, ModificationContext $context): Node
             {
-                return (new Node())->setResTarget(new ResTarget());
+                return new Node()->setResTarget(new ResTarget());
             }
         };
         $spy = new class implements NodeModifier {
@@ -213,7 +213,7 @@ final class TraverserTest extends TestCase
 
             public function modify(object $node, ModificationContext $context): ParamRef
             {
-                return (new ParamRef())->setNumber(99);
+                return new ParamRef()->setNumber(99);
             }
         };
 
@@ -363,7 +363,7 @@ final class TraverserTest extends TestCase
         $parseResult = sql_parse('SELECT a FROM t')->raw();
         $parseResult->setStmts([new RawStmt(), ...iterator_to_array($parseResult->getStmts())]);
 
-        (new Traverser($collector))->traverse($parseResult);
+        new Traverser($collector)->traverse($parseResult);
 
         static::assertSame(
             ['t'],
@@ -385,18 +385,18 @@ final class TraverserTest extends TestCase
 
     public function test_walks_a_hand_built_five_thousand_deep_expression(): void
     {
-        $expression = (new Node())->setParamRef((new ParamRef())->setNumber(1));
+        $expression = new Node()->setParamRef(new ParamRef()->setNumber(1));
 
         for ($i = 0; $i < 5000; $i++) {
-            $expression = (new Node())->setAExpr((new A_Expr())->setLexpr($expression));
+            $expression = new Node()->setAExpr(new A_Expr()->setLexpr($expression));
         }
 
         $collector = new ParamRefCollector();
 
-        (new Traverser(
+        new Traverser(
             $collector,
-        ))->traverse((new ParseResult())->setStmts([(new RawStmt())->setStmt((new Node())->setSelectStmt((new SelectStmt())->setTargetList([
-            (new Node())->setResTarget((new ResTarget())->setVal($expression)),
+        )->traverse(new ParseResult()->setStmts([new RawStmt()->setStmt(new Node()->setSelectStmt(new SelectStmt()->setTargetList([
+            new Node()->setResTarget(new ResTarget()->setVal($expression)),
         ])))]));
 
         static::assertCount(1, $collector->getParamRefs());
@@ -529,7 +529,7 @@ final class TraverserTest extends TestCase
             }
         };
 
-        (new Traverser($visitor))->traverse($this->parseQuery('SELECT id FROM users'));
+        new Traverser($visitor)->traverse($this->parseQuery('SELECT id FROM users'));
 
         static::assertSame(['enter ' . ParseResult::class, 'leave ' . ParseResult::class], $visitor->visits);
     }
@@ -560,7 +560,7 @@ final class TraverserTest extends TestCase
             }
         };
 
-        (new Traverser($visitor))->traverse($this->parseQuery('SELECT id FROM users'));
+        new Traverser($visitor)->traverse($this->parseQuery('SELECT id FROM users'));
 
         static::assertSame(
             [
@@ -599,7 +599,7 @@ final class TraverserTest extends TestCase
             }
         };
 
-        (new Traverser($visitor))->traverse($this->parseQuery('SELECT id FROM users'));
+        new Traverser($visitor)->traverse($this->parseQuery('SELECT id FROM users'));
 
         static::assertSame(['enter ' . ParseResult::class], $visitor->visits);
     }
@@ -727,7 +727,7 @@ final class TraverserTest extends TestCase
             }
         };
 
-        (new Traverser($modifier))->traverse($this->parseQuery('SELECT id FROM users; SELECT id FROM admins'));
+        new Traverser($modifier)->traverse($this->parseQuery('SELECT id FROM users; SELECT id FROM admins'));
 
         static::assertSame(
             [ParseResult::class . '@0', SelectStmt::class . '@1', SelectStmt::class . '@1'],
@@ -757,7 +757,7 @@ final class TraverserTest extends TestCase
             }
         };
 
-        (new Traverser($modifier))->traverse($this->parseQuery('SELECT id FROM users'));
+        new Traverser($modifier)->traverse($this->parseQuery('SELECT id FROM users'));
 
         static::assertSame(0, $modifier->statements);
     }
@@ -784,7 +784,7 @@ final class TraverserTest extends TestCase
             }
         };
 
-        (new Traverser($modifier))->traverse($this->parseQuery('SELECT id FROM users'));
+        new Traverser($modifier)->traverse($this->parseQuery('SELECT id FROM users'));
 
         static::assertSame(0, $modifier->statements);
     }

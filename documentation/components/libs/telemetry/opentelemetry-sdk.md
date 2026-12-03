@@ -44,7 +44,7 @@ $client = psr18_traceable_client($client, $telemetry);
 | Composer packages    | `open-telemetry/sdk` requires 13 packages, with a PSR-18 client and PSR-17 factories | `psr/clock` and `symfony/polyfill-mbstring`                |
 | HTTP export          | A PSR-18 client found with `php-http/discovery`                              | A curl transport in the OTLP bridge                                |
 | Protobuf             | The OTLP exporter always installs `google/protobuf`                          | Optional. OTLP over HTTP with JSON needs no package                |
-| PHP version          | 8.2 or newer                                                                 | 8.3 or newer                                                       |
+| PHP version          | 8.2 or newer                                                                 | 8.5 or newer                                                       |
 
 The SDK column describes `open-telemetry/sdk` 1.18.0 and the `open-telemetry/opentelemetry-php-contrib`
 instrumentation packages, as read in their source on 2026-12-01.

@@ -167,15 +167,15 @@ final class SequenceExtractorTest extends FlowTestCase
 
     public function test_a_bounded_sample_types_only_its_prefix(): void
     {
-        $extractor = (new SequenceExtractor(
+        $extractor = new SequenceExtractor(
             new MixedSequenceGenerator(),
             'code',
-        ))->inferSchema(infer_schema()->sampleSize(1));
+        )->inferSchema(infer_schema()->sampleSize(1));
 
         static::assertSame('integer', $extractor->schema()->get('code')->type()->toString());
         static::assertSame(
             'string',
-            (new SequenceExtractor(new MixedSequenceGenerator(), 'code'))
+            new SequenceExtractor(new MixedSequenceGenerator(), 'code')
                 ->schema()
                 ->get('code')
                 ->type()

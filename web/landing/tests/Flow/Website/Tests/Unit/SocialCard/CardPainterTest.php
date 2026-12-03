@@ -16,7 +16,7 @@ final class CardPainterTest extends TestCase
 {
     public function test_canvas_has_open_graph_dimensions_and_brand_background_gradient(): void
     {
-        $canvas = (new CardPainter(dirname(__DIR__, levels: 6) . '/resources'))->canvas();
+        $canvas = new CardPainter(dirname(__DIR__, levels: 6) . '/resources')->canvas();
 
         static::assertSame(CardPainter::WIDTH, imagesx($canvas));
         static::assertSame(CardPainter::HEIGHT, imagesy($canvas));

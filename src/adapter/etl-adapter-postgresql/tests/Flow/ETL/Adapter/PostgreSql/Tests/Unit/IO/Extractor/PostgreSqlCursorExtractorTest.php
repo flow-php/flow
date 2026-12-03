@@ -33,7 +33,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 {
     public function test_a_close_failure_never_replaces_the_read_failure(): void
     {
-        $client = (new SpyClient(transactionNestingLevel: 1))
+        $client = new SpyClient(transactionNestingLevel: 1)
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => 'abc']]))
             ->willFailExecute(2, QueryException::executionFailed('CLOSE c', PostgreSqlError::fromDiagnostics(
@@ -51,7 +51,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_a_declare_that_fails_inside_a_callers_transaction_closes_nothing(): void
     {
-        $client = (new SpyClient(transactionNestingLevel: 1))
+        $client = new SpyClient(transactionNestingLevel: 1)
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willFailExecute(1, QueryException::executionFailed('DECLARE c', PostgreSqlError::fromDiagnostics(
                 '42P01',
@@ -73,7 +73,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_a_failed_declare_rolls_back_its_own_transaction_and_rethrows_it(): void
     {
         $failure = QueryException::executionFailed('DECLARE c', PostgreSqlError::fromDiagnostics('42P01', 'x'));
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willFailExecute(1, $failure);
 
@@ -92,7 +92,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_a_failed_read_inside_a_callers_transaction_closes_its_cursor(): void
     {
-        $client = (new SpyClient(transactionNestingLevel: 1))
+        $client = new SpyClient(transactionNestingLevel: 1)
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => 'abc']]));
 
@@ -112,7 +112,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_a_failed_read_rolls_back_its_own_transaction_instead_of_committing(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => 'abc']]));
 
@@ -129,7 +129,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_a_failing_read_probes_once(): void
     {
-        $client = (new SpyClient())->willRefuseDescribe(QueryException::executionFailed(
+        $client = new SpyClient()->willRefuseDescribe(QueryException::executionFailed(
             'SELECT id FROM t ORDER BY id',
             PostgreSqlError::unknown('boom'),
         ));
@@ -163,7 +163,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_a_rollback_failure_never_replaces_the_read_failure(): void
     {
         $failure = QueryException::executionFailed('DECLARE c', PostgreSqlError::fromDiagnostics('42P01', 'x'));
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willFailExecute(1, $failure)
             ->willFailRollBack(new RuntimeException('connection lost'));
@@ -192,10 +192,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id')),
-            from_pgsql_cursor(
-                (new SpyClient())->willDescribe(ColumnMother::of(['other' => 'text'])),
-                'SELECT id FROM t',
-            )
+            from_pgsql_cursor(new SpyClient()->willDescribe(ColumnMother::of(['other' => 'text'])), 'SELECT id FROM t')
                 ->withSchema(schema(int_schema('id')))
                 ->schema(),
         );
@@ -203,7 +200,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_cursor_loop_breaks_immediately_when_empty_result(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor());
 
@@ -219,7 +216,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_cursor_loop_breaks_when_rows_less_than_batch_size(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]));
 
@@ -229,7 +226,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_cursor_loop_fetches_multiple_batches_when_needed(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]), new StubCursor([['id' => '3']]));
 
@@ -239,7 +236,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_cursor_loop_with_exact_batch_size_multiple_does_extra_fetch(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]), new StubCursor());
 
@@ -249,7 +246,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_extract_declares_and_closes_its_own_cursor_in_its_own_transaction(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1']]));
 
@@ -265,7 +262,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_extract_joins_a_callers_transaction_instead_of_opening_its_own(): void
     {
-        $client = (new SpyClient(transactionNestingLevel: 1))
+        $client = new SpyClient(transactionNestingLevel: 1)
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1']]));
 
@@ -284,7 +281,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_extract_casts_an_array_column_through_the_derived_schema(): void
     {
-        static::assertSame(['a', 'b'], iterator_to_array(from_pgsql_cursor((new SpyClient())
+        static::assertSame(['a', 'b'], iterator_to_array(from_pgsql_cursor(new SpyClient()
             ->willDescribe(ColumnMother::of(['tags' => '_text']))
             ->willReturnCursors(new StubCursor([['tags' => [
                 'a',
@@ -294,7 +291,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_extract_casts_through_the_derived_schema(): void
     {
-        $rows = iterator_to_array(from_pgsql_cursor((new SpyClient())
+        $rows = iterator_to_array(from_pgsql_cursor(new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8', 'amount' => 'numeric']))
             ->willReturnCursors(new StubCursor([[
                 'id' => '1',
@@ -307,7 +304,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_extract_derives_the_schema_once_and_reuses_it_across_batches(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]), new StubCursor([['id' => '3']]));
 
@@ -325,7 +322,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_extract_refuses_to_read_when_the_schema_cannot_be_derived(): void
     {
-        $client = (new SpyClient())->willDescribe(ColumnMother::of(['location' => 'point']));
+        $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('column "location" has PostgreSQL type "point", which Flow has no type for');
@@ -342,7 +339,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_pushed_limit_issues_no_query_once_satisfied(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(
                 new StubCursor(array_map(static fn(int $id): array => ['id' => (string) $id], range(1, 1000))),
@@ -362,7 +359,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_schema_is_derived_from_result_metadata(): void
     {
         $schema = from_pgsql_cursor(
-            (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8', 'label' => 'text'])),
+            new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8', 'label' => 'text'])),
             'SELECT id, label FROM t',
         )->schema();
 
@@ -372,7 +369,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_the_derived_schema_is_memoised(): void
     {
-        $client = (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8']));
+        $client = new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8']));
         $extractor = from_pgsql_cursor($client, 'SELECT id FROM t');
 
         $extractor->schema();
@@ -448,7 +445,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_statistics_are_the_planner_estimate_without_analyze(): void
     {
-        $client = (new SpyClient())->willExplain(42);
+        $client = new SpyClient()->willExplain(42);
 
         static::assertEquals(
             Cardinality::approximately(42),
@@ -462,7 +459,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_statistics_are_explained_once(): void
     {
-        $client = (new SpyClient())->willExplain(42);
+        $client = new SpyClient()->willExplain(42);
         $extractor = from_pgsql_cursor($client, 'SELECT * FROM t WHERE id > $1', [1]);
 
         static::assertSame($extractor->statistics(), $extractor->statistics());
@@ -472,7 +469,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
     public function test_a_maximum_bounds_and_caps_the_estimate_and_a_new_one_drops_the_statistics(): void
     {
         $extractor = from_pgsql_cursor(
-            (new SpyClient())->willExplain(42),
+            new SpyClient()->willExplain(42),
             'SELECT * FROM t WHERE id > $1',
             [1],
         )->withMaximum(10);
@@ -492,7 +489,7 @@ final class PostgreSqlCursorExtractorTest extends FlowTestCase
 
     public function test_extract_builds_through_the_config_backend(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1']]), new StubCursor());
         $backend = new SpyBackend();

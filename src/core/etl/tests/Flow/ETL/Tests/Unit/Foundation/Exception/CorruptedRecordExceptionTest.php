@@ -20,7 +20,7 @@ final class CorruptedRecordExceptionTest extends FlowTestCase
         static::assertSame(
             'Corrupted record at offset 12, line 3, of file:///a.csv: 3 fields, the header has 2: "1,a,x". Route '
             . 'corrupted records to a loader with ->withCorruptedRecords($loader).',
-            (new CorruptedRecordException('file:///a.csv', 12, 3, '3 fields, the header has 2', '1,a,x'))->getMessage(),
+            new CorruptedRecordException('file:///a.csv', 12, 3, '3 fields, the header has 2', '1,a,x')->getMessage(),
         );
     }
 
@@ -31,7 +31,7 @@ final class CorruptedRecordExceptionTest extends FlowTestCase
             . str_repeat('ü', 120)
             . '…". Route corrupted '
             . 'records to a loader with ->withCorruptedRecords($loader).',
-            (new CorruptedRecordException(null, 4, null, 'reason', str_repeat('ü', 121)))->getMessage(),
+            new CorruptedRecordException(null, 4, null, 'reason', str_repeat('ü', 121))->getMessage(),
         );
     }
 
@@ -42,7 +42,7 @@ final class CorruptedRecordExceptionTest extends FlowTestCase
             . str_repeat('ü', 120)
             . '". Route corrupted '
             . 'records to a loader with ->withCorruptedRecords($loader).',
-            (new CorruptedRecordException(null, 4, null, 'reason', str_repeat('ü', 120)))->getMessage(),
+            new CorruptedRecordException(null, 4, null, 'reason', str_repeat('ü', 120))->getMessage(),
         );
     }
 
@@ -53,7 +53,7 @@ final class CorruptedRecordExceptionTest extends FlowTestCase
             . str_repeat('ü', 119)
             . '…". Route corrupted '
             . 'records to a loader with ->withCorruptedRecords($loader).',
-            (new CorruptedRecordException(null, 4, null, 'reason', 'a' . str_repeat('ü', 120)))->getMessage(),
+            new CorruptedRecordException(null, 4, null, 'reason', 'a' . str_repeat('ü', 120))->getMessage(),
         );
     }
 

@@ -55,7 +55,7 @@ final class FloeStreamReaderContext
     public static function dataBytes(Filesystem $filesystem, Path $path): int
     {
         return (
-            (new FooterReader())->read($filesystem->readFrom($path), new NoopCodec())->footerFrameStart
+            new FooterReader()->read($filesystem->readFrom($path), new NoopCodec())->footerFrameStart
             - Format::HEADER_LENGTH
         );
     }
@@ -86,12 +86,12 @@ final class FloeStreamReaderContext
         $filesystem = memory_filesystem();
         $path = path('memory://round-trip.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $rows->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $rows->schema());
         $writer->write($rows);
         $writer->close();
 
         $batches = iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
         );
@@ -118,7 +118,7 @@ final class FloeStreamReaderContext
      */
     public static function reconstruct(Filesystem $filesystem, Path $path): Rows
     {
-        $file = (new FloeFiles($filesystem, new AdaptiveBackend()))->read($path);
+        $file = new FloeFiles($filesystem, new AdaptiveBackend())->read($path);
         $rows = rows($file->footer()->schema());
 
         foreach ($file->rows() as $batch) {
@@ -140,7 +140,7 @@ final class FloeStreamReaderContext
     {
         $merged = null;
 
-        foreach ((new FloeFiles($filesystem, new AdaptiveBackend()))
+        foreach (new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->rows() as $batch) {
             $merged = $merged === null ? $batch : Rows::concat($merged->schema(), new PhpBackend(), $merged, $batch);
@@ -159,7 +159,7 @@ final class FloeStreamReaderContext
         array $metadata = [],
         Codec $codec = new NoopCodec(),
     ): void {
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: $codec)))->create(
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: $codec))->create(
             $path,
             $rows->schema(),
             Metadata::fromArray($metadata),
@@ -180,14 +180,14 @@ final class FloeStreamReaderContext
     ): void {
         /** @var array<int, array<string, mixed>> $normalized */
         $normalized = $schema->normalize();
-        $footerJson = (new Footer(
+        $footerJson = new Footer(
             Format::VERSION,
             'test',
             $normalized,
             [new Section(Format::HEADER_LENGTH, $rowCount)],
             new FooterStatistics($rowCount, strlen($frames)),
             Metadata::empty(),
-        ))->toJson();
+        )->toJson();
 
         $stream = $filesystem->writeTo($path);
         $stream->append(
@@ -228,7 +228,7 @@ final class FloeStreamReaderContext
 
     public static function writeWithoutFooter(Filesystem $filesystem, Path $path, Rows $rows): void
     {
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $rows->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $rows->schema());
         $writer->write($rows);
         $writer->close();
 

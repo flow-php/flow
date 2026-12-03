@@ -121,7 +121,7 @@ final class SealEncoder
         if (
             $bare instanceof TimeType
             || $bare instanceof NullType
-            || (new PhysicalFor())->physical($bare) instanceof IdentityPhysical
+            || new PhysicalFor()->physical($bare) instanceof IdentityPhysical
         ) {
             return $column->physicals();
         }

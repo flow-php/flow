@@ -20,7 +20,7 @@ final class FileFormatOptionTest extends TestCase
         $option = new InputOption('format', null, InputOption::VALUE_OPTIONAL);
         $definition = new InputDefinition([$option]);
 
-        static::assertSame(FileFormat::JSON, (new FileFormatOption(path(__DIR__ . '/file.csv'), 'format'))->get(
+        static::assertSame(FileFormat::JSON, new FileFormatOption(path(__DIR__ . '/file.csv'), 'format')->get(
             new ArrayInput(['--format' => 'json'], $definition),
         ));
     }
@@ -30,7 +30,7 @@ final class FileFormatOptionTest extends TestCase
         $option = new InputOption('format', null, InputOption::VALUE_OPTIONAL);
         $definition = new InputDefinition([$option]);
 
-        static::assertSame(FileFormat::JSON, (new FileFormatOption(path(__DIR__ . '/file'), 'format'))->get(
+        static::assertSame(FileFormat::JSON, new FileFormatOption(path(__DIR__ . '/file'), 'format')->get(
             new ArrayInput(['--format' => 'json'], $definition),
         ));
     }
@@ -42,7 +42,7 @@ final class FileFormatOptionTest extends TestCase
 
         static::assertSame(
             FileFormat::CSV,
-            (new FileFormatOption(path(__DIR__ . '/file.csv'), 'format'))->get(new ArrayInput([], $definition)),
+            new FileFormatOption(path(__DIR__ . '/file.csv'), 'format')->get(new ArrayInput([], $definition)),
         );
     }
 
@@ -52,6 +52,6 @@ final class FileFormatOptionTest extends TestCase
         $definition = new InputDefinition([$option]);
 
         $this->expectExceptionMessage("Option 'format' is required");
-        (new FileFormatOption(path(__DIR__ . '/file'), 'format'))->get(new ArrayInput([], $definition));
+        new FileFormatOption(path(__DIR__ . '/file'), 'format')->get(new ArrayInput([], $definition));
     }
 }

@@ -20,14 +20,14 @@ final class DoctrineWriteBench
 
     public function setUpWrite(array $params): void
     {
-        (new DoctrineWriteScenario((int) $params['rows']))->setUp();
+        new DoctrineWriteScenario((int) $params['rows'])->setUp();
     }
 
     public static function dropWrite(): void
     {
-        (new DoctrineWriteScenario(100_000))->dropTable();
+        new DoctrineWriteScenario(100_000)->dropTable();
 
-        (new DoctrineWriteScenario(BenchmarkRows::count()))->dropTable();
+        new DoctrineWriteScenario(BenchmarkRows::count())->dropTable();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -35,7 +35,7 @@ final class DoctrineWriteBench
     #[Bench\BeforeMethods('setUpWrite')]
     public function bench_doctrine_write(array $params): void
     {
-        (new DoctrineWriteScenario((int) $params['rows']))->run();
+        new DoctrineWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

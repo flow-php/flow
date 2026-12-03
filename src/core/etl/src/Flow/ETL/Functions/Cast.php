@@ -140,7 +140,7 @@ final class Cast implements ScalarFunction
                     /** @var list<?string> $bytes */
                     $bytes = $column->physicals();
                     $builder = $backend->builder(Definitions::of('value', type_string(), true));
-                    $builder->appendPhysicals((new TextValues())->uuids($bytes), $column->nullCount());
+                    $builder->appendPhysicals(new TextValues()->uuids($bytes), $column->nullCount());
 
                     return $builder->finish();
                 }
@@ -148,7 +148,7 @@ final class Cast implements ScalarFunction
                 /** @var list<?int> $physicals */
                 $physicals = $column->physicals();
 
-                return (new ResultColumn($backend))->of($this, (new TextValues())->dateTimes(
+                return new ResultColumn($backend)->of($this, new TextValues()->dateTimes(
                     $type,
                     $physicals,
                     DateTimeInterface::RFC3339,
@@ -168,7 +168,7 @@ final class Cast implements ScalarFunction
 
         try {
             // @mago-ignore analysis:mixed-assignment
-            foreach ($values ?? (new Parameter($this->value))->values($rows, $backend) as $i => $value) {
+            foreach ($values ?? new Parameter($this->value)->values($rows, $backend) as $i => $value) {
                 if ($documents !== null && is_string($value)) {
                     // @mago-ignore analysis:mixed-assignment
                     $value = $documents->text($value) ?? $documents->fromPhysical($value);
@@ -188,6 +188,6 @@ final class Cast implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

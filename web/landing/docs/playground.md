@@ -276,7 +276,7 @@ code-editor:code-changed event
 ## External Dependencies
 
 - **CodeMirror 6** - Code editor with PHP support
-- **PHP WASM** - PHP 8.3 compiled to WebAssembly
+- **PHP WASM** - PHP 8.5 compiled to WebAssembly
 - **Cloudflare Turnstile** - Bot protection
 - **Cloudflare R2** - Snippet storage (S3-compatible)
 - **Stimulus** - JavaScript framework

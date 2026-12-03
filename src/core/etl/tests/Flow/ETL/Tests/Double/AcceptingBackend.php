@@ -37,52 +37,52 @@ final readonly class AcceptingBackend implements Backend
         string $leftName,
         string $rightName,
     ): Column {
-        return (new PhpBackend())->compare($left, $operator, $right, $leftName, $rightName);
+        return new PhpBackend()->compare($left, $operator, $right, $leftName, $rightName);
     }
 
     public function isNull(Column $column): Column
     {
-        return (new PhpBackend())->isNull($column);
+        return new PhpBackend()->isNull($column);
     }
 
     public function isNotNull(Column $column): Column
     {
-        return (new PhpBackend())->isNotNull($column);
+        return new PhpBackend()->isNotNull($column);
     }
 
     public function add(Column $left, Column $right): Column
     {
-        return (new PhpBackend())->add($left, $right);
+        return new PhpBackend()->add($left, $right);
     }
 
     public function subtract(Column $left, Column $right): Column
     {
-        return (new PhpBackend())->subtract($left, $right);
+        return new PhpBackend()->subtract($left, $right);
     }
 
     public function multiply(Column $left, Column $right): Column
     {
-        return (new PhpBackend())->multiply($left, $right);
+        return new PhpBackend()->multiply($left, $right);
     }
 
     public function modulo(Column $left, Column $right): Column
     {
-        return (new PhpBackend())->modulo($left, $right);
+        return new PhpBackend()->modulo($left, $right);
     }
 
     public function startsWith(Column $haystack, Column $needle): Column
     {
-        return (new PhpBackend())->startsWith($haystack, $needle);
+        return new PhpBackend()->startsWith($haystack, $needle);
     }
 
     public function endsWith(Column $haystack, Column $needle): Column
     {
-        return (new PhpBackend())->endsWith($haystack, $needle);
+        return new PhpBackend()->endsWith($haystack, $needle);
     }
 
     public function contains(Column $haystack, Column $needle): Column
     {
-        return (new PhpBackend())->contains($haystack, $needle);
+        return new PhpBackend()->contains($haystack, $needle);
     }
 
     /**
@@ -90,7 +90,7 @@ final readonly class AcceptingBackend implements Backend
      */
     public function sort(Rows $rows, array $columns): Rows
     {
-        return (new PhpBackend())->sort($rows, $columns);
+        return new PhpBackend()->sort($rows, $columns);
     }
 
     /**
@@ -98,32 +98,32 @@ final readonly class AcceptingBackend implements Backend
      */
     public function sortWorkingBytes(Rows $rows, array $columns): int
     {
-        return (new PhpBackend())->sortWorkingBytes($rows, $columns);
+        return new PhpBackend()->sortWorkingBytes($rows, $columns);
     }
 
     public function groupedTotals(): GroupedTotals
     {
-        return (new PhpBackend())->groupedTotals();
+        return new PhpBackend()->groupedTotals();
     }
 
     public function groupedCounts(): GroupedCounts
     {
-        return (new PhpBackend())->groupedCounts();
+        return new PhpBackend()->groupedCounts();
     }
 
     public function rowHashes(array $columns, int $count): Column
     {
-        return (new PhpBackend())->rowHashes($columns, $count);
+        return new PhpBackend()->rowHashes($columns, $count);
     }
 
     public function hash(Column $strings, HashAlgorithm $algorithm): Column
     {
-        return (new PhpBackend())->hash($strings, $algorithm);
+        return new PhpBackend()->hash($strings, $algorithm);
     }
 
     public function groupedMultisetHashes(HashAlgorithm $algorithm): GroupedMultisetHashes
     {
-        return (new PhpBackend())->groupedMultisetHashes($algorithm);
+        return new PhpBackend()->groupedMultisetHashes($algorithm);
     }
 
     /**
@@ -131,32 +131,32 @@ final readonly class AcceptingBackend implements Backend
      */
     public function groupTable(array $columns, Schema $declared): GroupTable
     {
-        return (new PhpBackend())->groupTable($columns, $declared);
+        return new PhpBackend()->groupTable($columns, $declared);
     }
 
     public function partition(Rows $rows, array $keys, int $buckets, int $hashOffset): array
     {
-        return (new PhpBackend())->partition($rows, $keys, $buckets, $hashOffset);
+        return new PhpBackend()->partition($rows, $keys, $buckets, $hashOffset);
     }
 
     public function constant(Definition $definition, mixed $value, int $count): Column
     {
-        return (new PhpBackend())->constant($definition, $value, $count);
+        return new PhpBackend()->constant($definition, $value, $count);
     }
 
     public function decode(Definition $definition, array $buffers, int $count, int $nullCount): Column
     {
-        return (new PhpBackend())->decode($definition, $buffers, $count, $nullCount);
+        return new PhpBackend()->decode($definition, $buffers, $count, $nullCount);
     }
 
     public function decodeFrame(string $body, Schema $schema, Codec $codec): Rows
     {
-        return (new PhpBackend())->decodeFrame($body, $schema, $codec);
+        return new PhpBackend()->decodeFrame($body, $schema, $codec);
     }
 
     public function encodeFrame(Rows $rows, Codec $codec): string
     {
-        return (new PhpBackend())->encodeFrame($rows, $codec);
+        return new PhpBackend()->encodeFrame($rows, $codec);
     }
 
     public function adopt(Definition $definition, Column $column): Column

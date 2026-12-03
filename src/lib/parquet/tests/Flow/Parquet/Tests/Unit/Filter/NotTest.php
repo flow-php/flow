@@ -23,7 +23,7 @@ final class NotTest extends TestCase
         $child = parquet_column('id')->lessThan(5);
 
         static::assertSame($child, $child->negate()->negate());
-        static::assertSame($child, (new Not($child))->negate());
+        static::assertSame($child, new Not($child)->negate());
     }
 
     public function test_a_not_visits_as_a_not(): void

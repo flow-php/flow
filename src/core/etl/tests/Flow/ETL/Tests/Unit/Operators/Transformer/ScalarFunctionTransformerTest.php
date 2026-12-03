@@ -54,7 +54,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('a'), str_schema('b')),
-            (new ScalarFunctionTransformer('b', lit('x')))->bind(schema(int_schema('a')))->output,
+            new ScalarFunctionTransformer('b', lit('x'))->bind(schema(int_schema('a')))->output,
         );
     }
 
@@ -62,10 +62,10 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), int_schema('data.a', nullable: true), str_schema('data.b', nullable: true)),
-            (new ScalarFunctionTransformer(
+            new ScalarFunctionTransformer(
                 'data',
                 new ArrayUnpack(lit(['a' => 1, 'b' => 'x']), schema(int_schema('a'), str_schema('b'))),
-            ))->bind(schema(int_schema('id')))->output,
+            )->bind(schema(int_schema('id')))->output,
         );
     }
 
@@ -73,7 +73,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('a')),
-            (new ScalarFunctionTransformer('a', lit('x')))->bind(schema(int_schema('a')))->output,
+            new ScalarFunctionTransformer('a', lit('x'))->bind(schema(int_schema('a')))->output,
         );
     }
 
@@ -81,7 +81,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             [],
-            (new ScalarFunctionTransformer('number', lit(1_000)))
+            new ScalarFunctionTransformer('number', lit(1_000))
                 ->transform(rows(schema()), flow_context(config())->backend())
                 ->toArray(),
         );
@@ -93,7 +93,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
             [
                 ['name' => 'Norbert', 'number' => 1],
             ],
-            (new ScalarFunctionTransformer('number', lit(1)))
+            new ScalarFunctionTransformer('number', lit(1))
                 ->transform(array_to_rows([[
                     'name' => 'Norbert',
                 ]], schema(str_schema('name'))), flow_context(config())->backend())
@@ -105,7 +105,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             [],
-            (new ScalarFunctionTransformer('number', ref('num')->plus(ref('num1'))))
+            new ScalarFunctionTransformer('number', ref('num')->plus(ref('num1')))
                 ->transform(rows(schema(int_schema('num'), int_schema('num1'))), flow_context(config())->backend())
                 ->toArray(),
         );
@@ -117,7 +117,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 2, 'c' => 3],
             ],
-            (new ScalarFunctionTransformer('c', ref('a')->plus(ref('b'))))
+            new ScalarFunctionTransformer('c', ref('a')->plus(ref('b')))
                 ->transform(
                     array_to_rows([['a' => 1, 'b' => 2]], schema(int_schema('a'), int_schema('b'))),
                     flow_context(config())->backend(),
@@ -135,7 +135,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'number' => 0],
             ],
-            (new ScalarFunctionTransformer('number', ref('num')->plus(ref('num1'))))
+            new ScalarFunctionTransformer('number', ref('num')->plus(ref('num1')))
                 ->transform(array_to_rows([['a' => 1]], schema(int_schema('a'))), flow_context(config())->backend())
                 ->toArray(),
         );
@@ -147,10 +147,10 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
             [
                 ['array.id' => 1],
             ],
-            (new ScalarFunctionTransformer(
+            new ScalarFunctionTransformer(
                 'array',
                 new ArrayUnpack(lit(['id' => 1, 'secret' => 'dropped']), schema(int_schema('id'))),
-            ))
+            )
                 ->transform(array_to_rows([[]], schema()), flow_context(config())->backend())
                 ->toArray(),
         );
@@ -160,10 +160,10 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         // a Definition passed to withColumn() cannot describe an N-column result, so unpack's own
         // declared Schema is what names and types the produced columns
-        $result = (new ScalarFunctionTransformer(
+        $result = new ScalarFunctionTransformer(
             str_schema('array'),
             new ArrayUnpack(lit(['id' => 1, 'name' => 'Norbert']), schema(int_schema('id'), str_schema('name'))),
-        ))->transform(array_to_rows([[]], schema()), flow_context(config())->backend());
+        )->transform(array_to_rows([[]], schema()), flow_context(config())->backend());
 
         static::assertEquals([['array.id' => 1, 'array.name' => 'Norbert']], $result->toArray());
         static::assertEquals(
@@ -177,10 +177,10 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
         $xml = '<root><foo baz="buz">bar</foo><foo>baz</foo></root>';
         $document = new DOMDocument();
         $document->loadXML($xml);
-        $nodes = type_instance_of(DOMNodeList::class)->assert((new DOMXPath($document))->query('/root/foo'));
+        $nodes = type_instance_of(DOMNodeList::class)->assert(new DOMXPath($document)->query('/root/foo'));
         $expected = [$nodes->item(0), $nodes->item(1)];
 
-        $result = (new ScalarFunctionTransformer('xpath', ref('xml')->xpath('/root/foo')))->transform(array_to_rows([[
+        $result = new ScalarFunctionTransformer('xpath', ref('xml')->xpath('/root/foo'))->transform(array_to_rows([[
             'xml' => type_xml()->cast($xml),
         ]], schema(xml_schema('xml'))), flow_context(config())->backend());
 
@@ -196,7 +196,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
                 ['v' => 1, 'out' => '1'],
                 ['v' => 2, 'out' => '2'],
             ],
-            (new ScalarFunctionTransformer(str_schema('out'), ref('v')))
+            new ScalarFunctionTransformer(str_schema('out'), ref('v'))
                 ->transform(array_to_rows([
                     ['v' => 1],
                     ['v' => 2],
@@ -209,7 +209,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             type_string(),
-            (new ScalarFunctionTransformer(str_schema('out'), ref('v')))
+            new ScalarFunctionTransformer(str_schema('out'), ref('v'))
                 ->transform(array_to_rows([
                     ['v' => 1],
                     ['v' => 2],
@@ -222,7 +222,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
 
     public function test_the_produced_definition_does_not_depend_on_batch_size(): void
     {
-        $wholeBatch = (new ScalarFunctionTransformer('out', ref('v')->plus(lit(1))))->transform(array_to_rows([
+        $wholeBatch = new ScalarFunctionTransformer('out', ref('v')->plus(lit(1)))->transform(array_to_rows([
             ['v' => 1],
             ['v' => 2],
         ], schema(int_schema('v'))), flow_context(config())->backend());
@@ -248,7 +248,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "out" (row 1)');
 
-        (new ScalarFunctionTransformer(int_schema('out'), ref('v')))->transform(array_to_rows([
+        new ScalarFunctionTransformer(int_schema('out'), ref('v'))->transform(array_to_rows([
             ['v' => 1],
             ['v' => null],
         ], schema(int_schema('v', nullable: true))), flow_context(config())->backend());
@@ -259,7 +259,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
         static::assertSame(
             [['id' => 1, 'name' => null, 'out' => 'x']],
             type_instance_of(ScalarFunctionTransformer::class)
-                ->assert((new ScalarFunctionTransformer('out', lit('x')))->bind(schema(
+                ->assert(new ScalarFunctionTransformer('out', lit('x'))->bind(schema(
                     int_schema('id'),
                     str_schema('name', nullable: true),
                 ))->step)
@@ -272,7 +272,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new ScalarFunctionTransformer('out', ref('missing')->upper()))->transform(
+        new ScalarFunctionTransformer('out', ref('missing')->upper())->transform(
             rows(schema()),
             flow_context(config())->backend(),
         );
@@ -283,7 +283,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertInstanceOf(
             ScalarFunctionTransformer::class,
-            (new ScalarFunctionTransformer('s', $function))->bind(ListColumnsMother::schema())->step,
+            new ScalarFunctionTransformer('s', $function)->bind(ListColumnsMother::schema())->step,
         );
     }
 
@@ -304,7 +304,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
             . 'Expand with withColumn() first, then use the new column.',
         );
 
-        (new ScalarFunctionTransformer('v', $function))->bind(ListColumnsMother::schema());
+        new ScalarFunctionTransformer('v', $function)->bind(ListColumnsMother::schema());
     }
 
     /**
@@ -322,7 +322,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('transform() cannot contain array_expand()');
 
-        (new ScalarFunctionTransformer('v', ref('tags')->expand()))->transform(
+        new ScalarFunctionTransformer('v', ref('tags')->expand())->transform(
             ListColumnsMother::rows()->matchTo(ListColumnsMother::schema(), new AdaptiveBackend()),
             flow_context(config())->backend(),
         );
@@ -334,14 +334,14 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
         $this->expectExceptionMessage(NonStructureUnpackStub::class
         . ' unpacks into N columns, so returns() must be a StructureType, got "string".');
 
-        (new ScalarFunctionTransformer('u', new NonStructureUnpackStub()))->bind(schema());
+        new ScalarFunctionTransformer('u', new NonStructureUnpackStub())->bind(schema());
     }
 
     public function test_an_unpack_fills_one_column_per_declared_element_for_every_row(): void
     {
         static::assertSame(
             [['s.a' => 1, 's.b' => 'x'], ['s.a' => 2, 's.b' => null]],
-            (new ScalarFunctionTransformer('s', ref('s')->unpack(schema(int_schema('a'), str_schema('b')))))
+            new ScalarFunctionTransformer('s', ref('s')->unpack(schema(int_schema('a'), str_schema('b'))))
                 ->transform(array_to_rows([
                     ['s' => ['a' => 1, 'b' => 'x']],
                     ['s' => ['a' => 2, 'b' => null]],
@@ -374,7 +374,7 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['ref' => 'a', 'type' => ['type' => 'integer'], 'nullable' => true, 'metadata' => []]],
-            (new ScalarFunctionTransformer('s', ref('s')->unpack(schema(int_schema('a')))))
+            new ScalarFunctionTransformer('s', ref('s')->unpack(schema(int_schema('a'))))
                 ->bind(schema(json_schema('s')))
                 ->step
                 ->describe()
@@ -384,10 +384,10 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
 
     public function test_an_unpack_of_no_rows_keeps_every_declared_column(): void
     {
-        $unpacked = (new ScalarFunctionTransformer(
+        $unpacked = new ScalarFunctionTransformer(
             's',
             ref('s')->unpack(schema(int_schema('a'), str_schema('b'))),
-        ))->transform(
+        )->transform(
             array_to_rows(
                 [],
                 schema(structure_schema('s', type_structure([

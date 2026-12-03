@@ -26,11 +26,11 @@ final class DbalExtractorBatchContractTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 5);
 
         self::assertExtractorHonoursMaximum(
-            static fn(int $maximum): DbalKeySetExtractor => (new DbalKeySetExtractor(
+            static fn(int $maximum): DbalKeySetExtractor => new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('id')->from('users'),
                 pagination_key_set(pagination_key_asc('id')),
-            ))->withSchema(schema(int_schema('id')))->withMaximum($maximum),
+            )->withSchema(schema(int_schema('id')))->withMaximum($maximum),
             3,
         );
     }
@@ -40,11 +40,11 @@ final class DbalExtractorBatchContractTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 5);
 
         self::assertExtractorHonoursBatchContract(
-            static fn(): DbalKeySetExtractor => (new DbalKeySetExtractor(
+            static fn(): DbalKeySetExtractor => new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('id')->from('users'),
                 pagination_key_set(pagination_key_asc('id')),
-            ))->withSchema(schema(int_schema('id'))),
+            )->withSchema(schema(int_schema('id'))),
             RowsMother::sequentialIds(5),
         );
     }
@@ -54,10 +54,10 @@ final class DbalExtractorBatchContractTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 5);
 
         self::assertExtractorHonoursMaximum(
-            static fn(int $maximum): DbalLimitOffsetExtractor => (new DbalLimitOffsetExtractor(
+            static fn(int $maximum): DbalLimitOffsetExtractor => new DbalLimitOffsetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('id')->from('users')->orderBy('id'),
-            ))
+            )
                 ->withSchema(schema(int_schema('id')))
                 ->withMaximum($maximum),
             3,
@@ -69,10 +69,10 @@ final class DbalExtractorBatchContractTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 5);
 
         self::assertExtractorHonoursBatchContract(
-            static fn(): DbalLimitOffsetExtractor => (new DbalLimitOffsetExtractor(
+            static fn(): DbalLimitOffsetExtractor => new DbalLimitOffsetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('id')->from('users')->orderBy('id'),
-            ))->withSchema(schema(int_schema('id'))),
+            )->withSchema(schema(int_schema('id'))),
             RowsMother::sequentialIds(5),
         );
     }
@@ -82,10 +82,10 @@ final class DbalExtractorBatchContractTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 5);
 
         self::assertExtractorHonoursBatchContract(
-            static fn(): DbalQueryExtractor => (new DbalQueryExtractor(
+            static fn(): DbalQueryExtractor => new DbalQueryExtractor(
                 $connection,
                 'SELECT id FROM users ORDER BY id',
-            ))->withSchema(schema(int_schema('id'))),
+            )->withSchema(schema(int_schema('id'))),
             RowsMother::sequentialIds(5),
         );
     }

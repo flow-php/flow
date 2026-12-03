@@ -404,7 +404,7 @@ final readonly class Table
 
             if ($col->default !== null) {
                 $colDef = $colDef->defaultRaw(ExpressionFactory::fromAst(
-                    (new ExpressionParser())->parse($col->default->applicableSql()),
+                    new ExpressionParser()->parse($col->default->applicableSql()),
                 ));
             }
 
@@ -413,7 +413,7 @@ final readonly class Table
             }
 
             if ($col->isGenerated && $col->generationExpression !== null) {
-                $colDef = $colDef->generatedAs(ExpressionFactory::fromAst((new ExpressionParser())->parse($col->generationExpression)));
+                $colDef = $colDef->generatedAs(ExpressionFactory::fromAst(new ExpressionParser()->parse($col->generationExpression)));
             }
 
             $tableBuilder = $tableBuilder->column($colDef);
@@ -442,7 +442,7 @@ final readonly class Table
         }
 
         foreach ($this->checkConstraints as $cc) {
-            $constraint = CheckConstraintBuilder::create(ConditionFactory::fromAst((new ExpressionParser())->parse($cc->expression)));
+            $constraint = CheckConstraintBuilder::create(ConditionFactory::fromAst(new ExpressionParser()->parse($cc->expression)));
 
             if ($cc->name !== null) {
                 $constraint = $constraint->name($cc->name);

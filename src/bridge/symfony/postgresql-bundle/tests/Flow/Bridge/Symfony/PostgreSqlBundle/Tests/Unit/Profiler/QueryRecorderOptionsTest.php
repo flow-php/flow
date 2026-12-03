@@ -68,12 +68,12 @@ final class QueryRecorderOptionsTest extends TestCase
 
     public function test_allows_null_max_parameters_as_unlimited(): void
     {
-        static::assertNull((new QueryRecorderOptions(maxRetainedParameters: null))->maxRetainedParameters);
+        static::assertNull(new QueryRecorderOptions(maxRetainedParameters: null)->maxRetainedParameters);
     }
 
     public function test_retains_parameters_within_limit(): void
     {
-        static::assertTrue((new QueryRecorderOptions(maxRetainedParameters: 100))->retainsParameters(array_fill(
+        static::assertTrue(new QueryRecorderOptions(maxRetainedParameters: 100)->retainsParameters(array_fill(
             0,
             5,
             'v',
@@ -82,7 +82,7 @@ final class QueryRecorderOptionsTest extends TestCase
 
     public function test_retains_parameters_at_exact_limit(): void
     {
-        static::assertTrue((new QueryRecorderOptions(maxRetainedParameters: 100))->retainsParameters(array_fill(
+        static::assertTrue(new QueryRecorderOptions(maxRetainedParameters: 100)->retainsParameters(array_fill(
             0,
             100,
             'v',
@@ -91,7 +91,7 @@ final class QueryRecorderOptionsTest extends TestCase
 
     public function test_does_not_retain_parameters_over_limit(): void
     {
-        static::assertFalse((new QueryRecorderOptions(maxRetainedParameters: 100))->retainsParameters(array_fill(
+        static::assertFalse(new QueryRecorderOptions(maxRetainedParameters: 100)->retainsParameters(array_fill(
             0,
             101,
             'v',
@@ -100,7 +100,7 @@ final class QueryRecorderOptionsTest extends TestCase
 
     public function test_retains_everything_when_max_parameters_is_null(): void
     {
-        static::assertTrue((new QueryRecorderOptions(maxRetainedParameters: null))->retainsParameters(array_fill(
+        static::assertTrue(new QueryRecorderOptions(maxRetainedParameters: null)->retainsParameters(array_fill(
             0,
             17_000,
             'v',
@@ -109,11 +109,11 @@ final class QueryRecorderOptionsTest extends TestCase
 
     public function test_does_not_retain_parameters_when_include_parameters_disabled(): void
     {
-        static::assertFalse((new QueryRecorderOptions(includeParameters: false))->retainsParameters([42]));
+        static::assertFalse(new QueryRecorderOptions(includeParameters: false)->retainsParameters([42]));
     }
 
     public function test_retains_empty_parameters_when_include_parameters_disabled(): void
     {
-        static::assertTrue((new QueryRecorderOptions(includeParameters: false))->retainsParameters([]));
+        static::assertTrue(new QueryRecorderOptions(includeParameters: false)->retainsParameters([]));
     }
 }

@@ -82,7 +82,7 @@ final readonly class BufferLayout
             return $buffers;
         }
 
-        return (new PhysicalFor())->layout($type) instanceof Utf8Layout ? 3 : 2;
+        return new PhysicalFor()->layout($type) instanceof Utf8Layout ? 3 : 2;
     }
 
     /**
@@ -158,7 +158,7 @@ final readonly class BufferLayout
                 $childLength,
                 ($childType instanceof OptionalType ? $childType->base() : $childType) instanceof NullType
                     ? $childLength
-                    : (new Validity())->nullCount($childBuffers[0], $childLength),
+                    : new Validity()->nullCount($childBuffers[0], $childLength),
                 $childBuffers,
             ));
         }

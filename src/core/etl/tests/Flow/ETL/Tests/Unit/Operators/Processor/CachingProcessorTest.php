@@ -28,8 +28,8 @@ final class CachingProcessorTest extends FlowTestCase
     public function test_a_stop_still_completes_the_cache(): void
     {
         $cache = new MemoryRowsStorage();
-        $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
-        $processed = (new CachingProcessor('stop-cache', $cache))->process(
+        $upstream = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5))->withBatchSize(1);
+        $processed = new CachingProcessor('stop-cache', $cache)->process(
             FlowTestCase::extracted($upstream, flow_context()->backend(), new Criteria()),
             flow_context()->backend(),
         );
@@ -48,7 +48,7 @@ final class CachingProcessorTest extends FlowTestCase
     {
         $cache = new SpyRowsStorage(new MemoryRowsStorage());
 
-        iterator_to_array((new CachingProcessor('closed-cache', $cache))->process(
+        iterator_to_array(new CachingProcessor('closed-cache', $cache)->process(
             (static function () {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
             })(),
@@ -63,10 +63,7 @@ final class CachingProcessorTest extends FlowTestCase
     {
         $input = schema(int_schema('id'), str_schema('name'));
 
-        static::assertEquals(
-            $input,
-            (new CachingProcessor('bind-cache', new MemoryRowsStorage()))->bind($input)->output,
-        );
+        static::assertEquals($input, new CachingProcessor('bind-cache', new MemoryRowsStorage())->bind($input)->output);
     }
 
     public function test_caches_batches_and_yields_them(): void
@@ -75,7 +72,7 @@ final class CachingProcessorTest extends FlowTestCase
 
         static::assertCount(
             2,
-            iterator_to_array((new CachingProcessor('test-cache', $cache))->process(
+            iterator_to_array(new CachingProcessor('test-cache', $cache)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                     yield array_to_rows([['id' => 2]], schema(int_schema('id')));
@@ -98,7 +95,7 @@ final class CachingProcessorTest extends FlowTestCase
 
         static::assertCount(
             0,
-            iterator_to_array((new CachingProcessor('test-cache', $cache))->process(
+            iterator_to_array(new CachingProcessor('test-cache', $cache)->process(
                 (static function () {
                     yield from [];
                 })(),
@@ -115,7 +112,7 @@ final class CachingProcessorTest extends FlowTestCase
 
         static::assertCount(
             1,
-            iterator_to_array((new CachingProcessor('test-cache', $cache))->process(
+            iterator_to_array(new CachingProcessor('test-cache', $cache)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                 })(),
@@ -129,7 +126,7 @@ final class CachingProcessorTest extends FlowTestCase
         $cache = new MemoryRowsStorage();
 
         try {
-            iterator_to_array((new CachingProcessor('failing-cache', $cache))->process(
+            iterator_to_array(new CachingProcessor('failing-cache', $cache)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1]], schema(int_schema('id')));
 

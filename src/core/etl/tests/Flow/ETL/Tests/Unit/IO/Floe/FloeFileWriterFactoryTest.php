@@ -43,7 +43,7 @@ final class FloeFileWriterFactoryTest extends FlowTestCase
     {
         $filesystem = memory_filesystem();
         $declared = schema(int_schema('id', nullable: true));
-        $writer = (new FloeFileWriterFactory($declared, null, new Options()))->writer(
+        $writer = new FloeFileWriterFactory($declared, null, new Options())->writer(
             $filesystem->writeTo(path('memory://a.floe')),
             schema(int_schema('id')),
             new PhpBackend(),

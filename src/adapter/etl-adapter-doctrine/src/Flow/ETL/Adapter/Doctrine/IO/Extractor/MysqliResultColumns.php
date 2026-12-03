@@ -26,7 +26,7 @@ final readonly class MysqliResultColumns
     public function of(mysqli $connection, string $sql, string $extractor): array
     {
         try {
-            $statement = $connection->prepare((new NativePlaceholders())->toMysqli($sql)->sql)
+            $statement = $connection->prepare(new NativePlaceholders()->toMysqli($sql)->sql)
             ?: throw new ProbeRefusal(
                 sprintf('MySQL refused to prepare this query (%s)', $connection->error),
                 $connection->errno,

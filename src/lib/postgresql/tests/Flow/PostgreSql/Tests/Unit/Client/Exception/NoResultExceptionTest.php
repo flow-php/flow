@@ -12,10 +12,7 @@ final class NoResultExceptionTest extends TestCase
 {
     public function test_default_message(): void
     {
-        static::assertSame(
-            'Expected at least one row, but none were returned',
-            (new NoResultException())->getMessage(),
-        );
+        static::assertSame('Expected at least one row, but none were returned', new NoResultException()->getMessage());
     }
 
     public function test_extends_data_access_exception(): void

@@ -47,7 +47,7 @@ final class ConsoleHeartbeatFactoryTest extends FlowTestCase
     #[TestWith([ConsoleStyle::line])]
     public function test_a_non_terminal_gets_the_log(ConsoleStyle $style): void
     {
-        static::assertInstanceOf(LogHeartbeat::class, (new ConsoleHeartbeatFactory())->create(
+        static::assertInstanceOf(LogHeartbeat::class, new ConsoleHeartbeatFactory()->create(
             new BufferedOutput(),
             $style,
         ));
@@ -60,7 +60,7 @@ final class ConsoleHeartbeatFactoryTest extends FlowTestCase
         $terminal = new TerminalContext(100);
 
         try {
-            static::assertInstanceOf(StatusLineHeartbeat::class, (new ConsoleHeartbeatFactory())->create(
+            static::assertInstanceOf(StatusLineHeartbeat::class, new ConsoleHeartbeatFactory()->create(
                 $terminal->section(),
                 $style,
             ));

@@ -13,63 +13,63 @@ final class PipelineReadBench
 {
     public function warm(array $params): void
     {
-        (new SourceFixture(Source::from((string) $params['source']), (int) $params['rows']))->warm();
+        new SourceFixture(Source::from((string) $params['source']), (int) $params['rows'])->warm();
     }
 
     #[Bench\ParamProviders(['rows', 'source_csv'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-csv'])]
     public function bench_read_csv(array $params): void
     {
-        (new ReadScenario(Source::csv, (int) $params['rows']))->run();
+        new ReadScenario(Source::csv, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_json'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-json'])]
     public function bench_read_json(array $params): void
     {
-        (new ReadScenario(Source::json, (int) $params['rows']))->run();
+        new ReadScenario(Source::json, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_json_lines'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-json-lines'])]
     public function bench_read_json_lines(array $params): void
     {
-        (new ReadScenario(Source::json_lines, (int) $params['rows']))->run();
+        new ReadScenario(Source::json_lines, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_excel'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-excel'])]
     public function bench_read_excel(array $params): void
     {
-        (new ReadScenario(Source::excel, (int) $params['rows']))->run();
+        new ReadScenario(Source::excel, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_parquet'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-parquet'])]
     public function bench_read_parquet(array $params): void
     {
-        (new ReadScenario(Source::parquet, (int) $params['rows']))->run();
+        new ReadScenario(Source::parquet, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_floe'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-floe'])]
     public function bench_read_floe(array $params): void
     {
-        (new ReadScenario(Source::floe, (int) $params['rows']))->run();
+        new ReadScenario(Source::floe, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_array'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-array'])]
     public function bench_read_array(array $params): void
     {
-        (new ReadScenario(Source::array, (int) $params['rows']))->run();
+        new ReadScenario(Source::array, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_memory'])]
     #[Bench\Groups(['pipeline-read', 'pipeline-memory'])]
     public function bench_read_memory(array $params): void
     {
-        (new ReadScenario(Source::memory, (int) $params['rows']))->run();
+        new ReadScenario(Source::memory, (int) $params['rows'])->run();
     }
 
     public function rows(): Generator

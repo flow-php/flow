@@ -21,7 +21,7 @@ final class InferredTypesTest extends TestCase
     {
         static::assertSame(
             ['a.md:1' => ['Flow\ETL\Flow::thereIsNoSuchMethod()']],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php(
                     "<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\ndata_frame()->thereIsNoSuchMethod();",
                 ),
@@ -33,7 +33,7 @@ final class InferredTypesTest extends TestCase
     {
         static::assertSame(
             ['a.md:1' => ['Flow\ETL\API\DataFrame::thereIsNoSuchMethod()']],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php(
                     "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\n"
                     . 'data_frame()->read(from_array([]))->thereIsNoSuchMethod();',
@@ -46,7 +46,7 @@ final class InferredTypesTest extends TestCase
     {
         static::assertSame(
             ['a.md:1' => ['Flow\Parquet\ParquetFile\Schema::thereIsNoSuchMethod()']],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\n\\Flow\\Parquet\\ParquetFile\\Schema::with()->thereIsNoSuchMethod();"),
             ]),
         );
@@ -56,7 +56,7 @@ final class InferredTypesTest extends TestCase
     {
         static::assertSame(
             ['a.md:1' => ['Flow\ETL\Flow::thereIsNoSuchMethod()']],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php(
                     "<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\ndata_frame()?->thereIsNoSuchMethod();",
                 ),
@@ -68,7 +68,7 @@ final class InferredTypesTest extends TestCase
     {
         static::assertSame(
             ['a.md:1' => ['Flow\PostgreSql\QueryBuilder\Schema\CreateTable\CreateTableFinalStep::column()']],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\nuse function Flow\\PostgreSql\\DSL\\create;\n\n"
                 . "create()->table('t')->ifNotExists()->column(\$c);"),
             ]),
@@ -79,7 +79,7 @@ final class InferredTypesTest extends TestCase
     {
         static::assertSame(
             ['a.md:1' => ['Flow\Documentation\Tests\Double\FluentChild::thereIsNoSuchMethod()']],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php(
                     "<?php\n\nuse Flow\\Documentation\\Tests\\Double\\FluentChild;\n\n"
                     . '(new FluentChild())->fluent()->thereIsNoSuchMethod();',
@@ -92,7 +92,7 @@ final class InferredTypesTest extends TestCase
     {
         static::assertSame(
             [],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\ndata_frame()->read(\$e);"),
             ]),
         );

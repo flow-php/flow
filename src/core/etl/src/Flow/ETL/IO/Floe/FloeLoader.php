@@ -74,7 +74,7 @@ final class FloeLoader implements Closure, Discardable, FileLoader
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        $loader = (new self(
+        $loader = new self(
             Path::fromArray(type_array()->assert($data['path'] ?? null)),
             ($data['metadata'] ?? null) === null
                 ? null
@@ -87,7 +87,7 @@ final class FloeLoader implements Closure, Discardable, FileLoader
                 ))->assert($data['metadata'])),
             new Options(type_integer()->assert($data['buffer_size'] ?? null)),
             $rebuild->of($data['filesystem'] ?? null, ConfiguredFilesystem::class)->filesystem(),
-        ))->saveMode(type_enum(SaveMode::class)->assert(constant(
+        )->saveMode(type_enum(SaveMode::class)->assert(constant(
             SaveMode::class . '::' . type_string()->assert($data['save_mode'] ?? null),
         )));
 
@@ -174,12 +174,7 @@ final class FloeLoader implements Closure, Discardable, FileLoader
 
     public function inTask(Part $task): static
     {
-        $loader = (new self(
-            $this->path,
-            $this->metadata,
-            $this->options,
-            $this->filesystem,
-        ))->saveMode($this->saveMode);
+        $loader = new self($this->path, $this->metadata, $this->options, $this->filesystem)->saveMode($this->saveMode);
 
         if ($this->schema !== null) {
             $loader->withSchema($this->schema);

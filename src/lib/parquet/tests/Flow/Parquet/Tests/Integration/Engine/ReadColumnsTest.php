@@ -83,7 +83,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
             3,
         );
         $schema = Schema::with(FlatColumn::int32('id', Repetition::REQUIRED));
-        (new Writer(options: $options, engine: new PhpParquetEngine(options: $options)))->write(
+        new Writer(options: $options, engine: new PhpParquetEngine(options: $options))->write(
             $path,
             $schema,
             array_map(static fn(int $id): array => ['id' => $id], range(1, 9)),
@@ -118,7 +118,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
             FlatColumn::int32('id', Repetition::REQUIRED),
             FlatColumn::int32('amount', Repetition::REQUIRED),
         );
-        (new Writer())->write(
+        new Writer()->write(
             $path,
             $schema,
             array_map(static fn(int $id): array => ['id' => $id, 'amount' => $id * 10], range(1, 5)),
@@ -146,7 +146,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
     public function test_reading_no_column_yields_at_most_one_chunk_without_a_column(string $engineClass): void
     {
         $path = TestParquetFile::path($this);
-        (new Writer())->write(
+        new Writer()->write(
             $path,
             Schema::with(FlatColumn::int32('id', Repetition::REQUIRED)),
             array_map(static fn(int $id): array => ['id' => $id], range(1, 5)),
@@ -172,7 +172,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
         $path = TestParquetFile::path($this);
         $instant = new DateTimeImmutable('2009-02-13 23:31:30.123456', new DateTimeZone('UTC'));
         $beforeEpoch = new DateTimeImmutable('1969-12-31 23:59:59.999999', new DateTimeZone('UTC'));
-        (new Writer())->write(
+        new Writer()->write(
             $path,
             Schema::with(
                 FlatColumn::date('d'),
@@ -205,7 +205,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
                     'us' => $instant,
                     'ms' => $instant,
                     'ns' => $instant,
-                    't' => (new DateTimeImmutable('@0'))->diff(new DateTimeImmutable('@3723.000004')),
+                    't' => new DateTimeImmutable('@0')->diff(new DateTimeImmutable('@3723.000004')),
                     'instants' => [$instant, $beforeEpoch],
                     's' => ['day' => new DateTimeImmutable('1969-12-31', new DateTimeZone('UTC'))],
                     'u' => '00112233-4455-6677-8899-aabbccddeeff',
@@ -305,7 +305,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
         $engine = ParquetEngineMother::create($engineClass);
         $path = TestParquetFile::path($this);
 
-        (new Writer())->write(
+        new Writer()->write(
             $path,
             Schema::with(
                 FlatColumn::int32('id', Repetition::REQUIRED),

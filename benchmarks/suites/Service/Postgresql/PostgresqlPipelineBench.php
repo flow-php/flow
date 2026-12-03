@@ -17,19 +17,19 @@ final class PostgresqlPipelineBench
 {
     public static function seed(): void
     {
-        (new PostgresqlPipelineScenario(BenchmarkRows::count()))->seed();
+        new PostgresqlPipelineScenario(BenchmarkRows::count())->seed();
     }
 
     public static function drop(): void
     {
-        (new PostgresqlPipelineScenario(BenchmarkRows::count()))->dropTable();
+        new PostgresqlPipelineScenario(BenchmarkRows::count())->dropTable();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['pipeline-service', 'service', 'service-postgresql'])]
     public function bench_pipeline_postgresql(array $params): void
     {
-        (new PostgresqlPipelineScenario((int) $params['rows']))->run();
+        new PostgresqlPipelineScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

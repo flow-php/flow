@@ -66,7 +66,7 @@ final readonly class ConstantColumn implements Column
             return $this;
         }
 
-        $builder = (new PhysicalFor())->builder($this->type);
+        $builder = new PhysicalFor()->builder($this->type);
         $builder->appendPhysicals($this->physicals());
 
         return $builder->finish();
@@ -121,8 +121,8 @@ final readonly class ConstantColumn implements Column
 
     public function withType(Type $type): Column
     {
-        (new Retype())->assert($this->type, $type, $this->nullCount());
+        new Retype()->assert($this->type, $type, $this->nullCount());
 
-        return new self($type, (new PhysicalFor())->physical($type), $this->physicalValue, $this->count);
+        return new self($type, new PhysicalFor()->physical($type), $this->physicalValue, $this->count);
     }
 }

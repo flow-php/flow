@@ -27,7 +27,7 @@ final class MetadataColumnsExtractorTest extends FlowTestCase
         $declaring = [];
 
         foreach (ExtractorClasses::all(ExtractorClasses::root('core/etl')) as $class) {
-            if ((new ReflectionClass($class))->implementsInterface(MetadataColumnsExtractor::class)) {
+            if (new ReflectionClass($class)->implementsInterface(MetadataColumnsExtractor::class)) {
                 $declaring[] = $class;
             }
         }
@@ -41,7 +41,7 @@ final class MetadataColumnsExtractorTest extends FlowTestCase
     public static function provide_extractor_classes_without_metadata(): Generator
     {
         foreach (ExtractorClasses::all(ExtractorClasses::root('core/etl')) as $class) {
-            if (!(new ReflectionClass($class))->implementsInterface(MetadataColumnsExtractor::class)) {
+            if (!new ReflectionClass($class)->implementsInterface(MetadataColumnsExtractor::class)) {
                 yield $class => [$class];
             }
         }

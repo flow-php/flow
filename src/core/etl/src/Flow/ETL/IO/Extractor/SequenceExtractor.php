@@ -146,7 +146,7 @@ final class SequenceExtractor implements BatchableExtractor, Extractor, InfersSc
 
         // no spill: generate() is re-runnable
         // no seeded name: PHP re-keys integer names
-        return $this->derivedSchema = (new SchemaInferrer($this->inference))->infer(
+        return $this->derivedSchema = new SchemaInferrer($this->inference)->infer(
             new InMemoryRows($items()),
             $this->inferenceProgress,
         )->schema;

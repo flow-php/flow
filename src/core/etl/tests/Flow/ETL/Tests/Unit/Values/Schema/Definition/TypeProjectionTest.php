@@ -37,7 +37,7 @@ final class TypeProjectionTest extends FlowTestCase
 
         static::assertSame(
             'structure{a: json, b: list<json>, c: map<string, json>}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure($type)
                 ->toString(),
         );
@@ -45,7 +45,7 @@ final class TypeProjectionTest extends FlowTestCase
 
     public function test_array_leaf_is_projected_to_json(): void
     {
-        static::assertEquals(type_json(), (new TypeProjection(ref('col')->name()))->project(type_array()));
+        static::assertEquals(type_json(), new TypeProjection(ref('col')->name())->project(type_array()));
     }
 
     public function test_deeply_nested_array_is_projected(): void
@@ -58,7 +58,7 @@ final class TypeProjectionTest extends FlowTestCase
 
         static::assertSame(
             'structure{a: list<json>, b: map<string, structure{c: json}>}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure($type)
                 ->toString(),
         );
@@ -74,7 +74,7 @@ final class TypeProjectionTest extends FlowTestCase
 
         static::assertSame(
             'structure{a: list<json>, b: map<string, structure{c: json}>}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure($type)
                 ->toString(),
         );
@@ -82,14 +82,14 @@ final class TypeProjectionTest extends FlowTestCase
 
     public function test_empty_array_leaf_is_projected_to_json(): void
     {
-        static::assertEquals(type_json(), (new TypeProjection(ref('col')->name()))->project(type_empty_array()));
+        static::assertEquals(type_json(), new TypeProjection(ref('col')->name())->project(type_empty_array()));
     }
 
     public function test_list_array_element_is_projected(): void
     {
         static::assertSame(
             'list<json>',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->list(type_list(type_array()))
                 ->toString(),
         );
@@ -99,7 +99,7 @@ final class TypeProjectionTest extends FlowTestCase
     {
         static::assertSame(
             'list<json>',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->list(type_list(type_empty_array()))
                 ->toString(),
         );
@@ -109,14 +109,14 @@ final class TypeProjectionTest extends FlowTestCase
     {
         $list = type_list(type_integer());
 
-        static::assertSame($list, (new TypeProjection(ref('col')->name()))->list($list));
+        static::assertSame($list, new TypeProjection(ref('col')->name())->list($list));
     }
 
     public function test_map_array_value_is_projected(): void
     {
         static::assertSame(
             'map<integer, json>',
-            (new TypeProjection(ref('col')->name()))->map(type_map(type_integer(), type_array()))->toString(),
+            new TypeProjection(ref('col')->name())->map(type_map(type_integer(), type_array()))->toString(),
         );
     }
 
@@ -124,7 +124,7 @@ final class TypeProjectionTest extends FlowTestCase
     {
         static::assertSame(
             'map<integer, json>',
-            (new TypeProjection(ref('col')->name()))->map(type_map(type_integer(), type_empty_array()))->toString(),
+            new TypeProjection(ref('col')->name())->map(type_map(type_integer(), type_empty_array()))->toString(),
         );
     }
 
@@ -132,14 +132,14 @@ final class TypeProjectionTest extends FlowTestCase
     {
         $map = type_map(type_integer(), type_string());
 
-        static::assertSame($map, (new TypeProjection(ref('col')->name()))->map($map));
+        static::assertSame($map, new TypeProjection(ref('col')->name())->map($map));
     }
 
     public function test_optional_array_is_projected_to_optional_json(): void
     {
         static::assertSame(
             '?json',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->project(type_optional(type_array()))
                 ->toString(),
         );
@@ -149,7 +149,7 @@ final class TypeProjectionTest extends FlowTestCase
     {
         static::assertSame(
             '?json',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->project(type_optional(type_empty_array()))
                 ->toString(),
         );
@@ -159,14 +159,14 @@ final class TypeProjectionTest extends FlowTestCase
     {
         $optional = type_optional(type_string());
 
-        static::assertSame($optional, (new TypeProjection(ref('col')->name()))->project($optional));
+        static::assertSame($optional, new TypeProjection(ref('col')->name())->project($optional));
     }
 
     public function test_scalar_type_is_returned_untouched(): void
     {
         $string = type_string();
 
-        static::assertSame($string, (new TypeProjection(ref('col')->name()))->project($string));
+        static::assertSame($string, new TypeProjection(ref('col')->name())->project($string));
     }
 
     public function test_structure_array_element_is_projected(): void
@@ -176,7 +176,7 @@ final class TypeProjectionTest extends FlowTestCase
 
         static::assertSame(
             'structure{data: json}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure($type)
                 ->toString(),
         );
@@ -189,7 +189,7 @@ final class TypeProjectionTest extends FlowTestCase
 
         static::assertSame(
             'structure{data: json}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure($type)
                 ->toString(),
         );
@@ -205,7 +205,7 @@ final class TypeProjectionTest extends FlowTestCase
 
         static::assertSame(
             'structure{id: integer, data?: json}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure($type)
                 ->toString(),
         );
@@ -221,7 +221,7 @@ final class TypeProjectionTest extends FlowTestCase
 
         static::assertSame(
             'structure{id: integer, data?: json}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure($type)
                 ->toString(),
         );
@@ -231,7 +231,7 @@ final class TypeProjectionTest extends FlowTestCase
     {
         static::assertSame(
             'structure{z: integer, a?: json, b: string}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure(new StructureType([
                     new StructureElement('z', type_integer()),
                     new StructureElement('a', type_array(), optional: true),
@@ -246,14 +246,14 @@ final class TypeProjectionTest extends FlowTestCase
         /** @var StructureType<array<array-key, mixed>> $structure */
         $structure = type_structure(['id' => type_integer()]);
 
-        static::assertSame($structure, (new TypeProjection(ref('col')->name()))->structure($structure));
+        static::assertSame($structure, new TypeProjection(ref('col')->name())->structure($structure));
     }
 
     public function test_an_optional_union_list_element_becomes_optional(): void
     {
         static::assertSame(
             'list<?integer>',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->list(type_list(type_union(type_integer(), type_null())))
                 ->toString(),
         );
@@ -263,7 +263,7 @@ final class TypeProjectionTest extends FlowTestCase
     {
         static::assertSame(
             'map<string, ?integer>',
-            (new TypeProjection(ref('col')->name()))->map(type_map(type_string(), type_union(
+            new TypeProjection(ref('col')->name())->map(type_map(type_string(), type_union(
                 type_integer(),
                 type_null(),
             )))->toString(),
@@ -274,7 +274,7 @@ final class TypeProjectionTest extends FlowTestCase
     {
         static::assertSame(
             'structure{x: ?integer}',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->structure(type_structure(['x' => type_union(type_integer(), type_null())]))
                 ->toString(),
         );
@@ -284,7 +284,7 @@ final class TypeProjectionTest extends FlowTestCase
     {
         static::assertSame(
             'list<?json>',
-            (new TypeProjection(ref('col')->name()))
+            new TypeProjection(ref('col')->name())
                 ->list(type_list(type_union(type_array(), type_null())))
                 ->toString(),
         );
@@ -306,7 +306,7 @@ final class TypeProjectionTest extends FlowTestCase
             . '* Declare json_schema(\'col\') when the shape is genuinely dynamic',
         );
 
-        (new TypeProjection(ref('col')->name()))->list(type_list(type_union(type_integer(), type_string())));
+        new TypeProjection(ref('col')->name())->list(type_list(type_union(type_integer(), type_string())));
     }
 
     public function test_a_union_nested_deeper_is_refused(): void
@@ -314,7 +314,7 @@ final class TypeProjectionTest extends FlowTestCase
         $this->expectException(UnsupportedUnionTypeException::class);
         $this->expectExceptionMessage('Column "col" cannot hold elements of type "integer|string"');
 
-        (new TypeProjection(ref('col')->name()))->structure(type_structure([
+        new TypeProjection(ref('col')->name())->structure(type_structure([
             'x' => type_list(type_union(type_integer(), type_string())),
         ]));
     }

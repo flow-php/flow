@@ -42,7 +42,7 @@ final readonly class FunctionsExtractor
 
             $repositoryPath = ltrim(str_replace($this->repositoryRootPath, '', (string) realpath($path)), '/');
 
-            foreach ((new SingleFileSourceLocator($path, $this->astLocator))->locateIdentifiersByType(
+            foreach (new SingleFileSourceLocator($path, $this->astLocator)->locateIdentifiersByType(
                 $this->reflector,
                 new IdentifierType(IdentifierType::IDENTIFIER_FUNCTION),
             ) as $reflectionFunction) {

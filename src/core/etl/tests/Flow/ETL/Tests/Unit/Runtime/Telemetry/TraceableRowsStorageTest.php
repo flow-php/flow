@@ -63,7 +63,7 @@ final class TraceableRowsStorageTest extends FlowTestCase
 
     public function test_remove_creates_span_with_correct_name_and_attributes(): void
     {
-        (new TraceableRowsStorage(new MemoryRowsStorage(), $this->telemetry))->remove('test-key');
+        new TraceableRowsStorage(new MemoryRowsStorage(), $this->telemetry)->remove('test-key');
 
         $this->telemetry->flush();
         $spans = $this->spanProcessor->endedSpans();
@@ -97,11 +97,9 @@ final class TraceableRowsStorageTest extends FlowTestCase
 
     public function test_has_increments_miss_counter_when_key_does_not_exist(): void
     {
-        static::assertFalse((new TraceableRowsStorage(
-            new MemoryRowsStorage(),
-            $this->telemetry,
-            'test_dataframe',
-        ))->has('non-existing-key'));
+        static::assertFalse(new TraceableRowsStorage(new MemoryRowsStorage(), $this->telemetry, 'test_dataframe')->has(
+            'non-existing-key',
+        ));
 
         $this->telemetry->flush();
         $hitMetrics = $this->metricProcessor->metricsWithName('flow.cache.hits');
@@ -118,7 +116,7 @@ final class TraceableRowsStorageTest extends FlowTestCase
         $inner = new SpyRowsStorage(new MemoryRowsStorage());
         $inner->append('key', array_to_rows([['id' => 1]], schema(int_schema('id'))));
 
-        (new TraceableRowsStorage($inner, $this->telemetry))->close('key');
+        new TraceableRowsStorage($inner, $this->telemetry)->close('key');
 
         static::assertSame(['key'], $inner->closedBucketIds());
     }
@@ -137,7 +135,7 @@ final class TraceableRowsStorageTest extends FlowTestCase
 
     public function test_append_creates_span_with_rows_value_type(): void
     {
-        (new TraceableRowsStorage(new MemoryRowsStorage(), $this->telemetry))->append('test-key', rows(schema()));
+        new TraceableRowsStorage(new MemoryRowsStorage(), $this->telemetry)->append('test-key', rows(schema()));
 
         $this->telemetry->flush();
         $spans = $this->spanProcessor->endedSpans();

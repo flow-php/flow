@@ -55,7 +55,7 @@ final class OrConditionTest extends TestCase
             "SELECT 1 FROM t WHERE a = 1 OR {$child}",
             select(literal(1))
                 ->from(table('t'))
-                ->where(OrCondition::fromAst((new ExpressionParser())->parse("a = 1 OR {$child}")))
+                ->where(OrCondition::fromAst(new ExpressionParser()->parse("a = 1 OR {$child}")))
                 ->toSql(),
         );
     }
@@ -66,9 +66,7 @@ final class OrConditionTest extends TestCase
             'SELECT 1 FROM t WHERE failed_at IS NULL OR finished_at IS NULL',
             select(literal(1))
                 ->from(table('t'))
-                ->where(OrCondition::fromAst((new ExpressionParser())->parse(
-                    'failed_at IS NULL OR finished_at IS NULL',
-                )))
+                ->where(OrCondition::fromAst(new ExpressionParser()->parse('failed_at IS NULL OR finished_at IS NULL')))
                 ->toSql(),
         );
     }

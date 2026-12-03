@@ -23,7 +23,7 @@ final class DerivedFromFilesTest extends FlowTestCase
 {
     public function test_an_empty_listing_derives_an_empty_schema(): void
     {
-        static::assertEquals(schema(), (new DerivedFromFiles())->fold(
+        static::assertEquals(schema(), new DerivedFromFiles()->fold(
             SelfDescribingFilesContext::describing()->generator(),
             false,
         ));
@@ -33,7 +33,7 @@ final class DerivedFromFilesTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(rows: Cardinality::exact(0), size: Cardinality::exact(0)),
-            (new DerivedFromFiles())->footers(SelfDescribingFilesContext::describing()->generator(), false)->of(0),
+            new DerivedFromFiles()->footers(SelfDescribingFilesContext::describing()->generator(), false)->of(0),
         );
     }
 
@@ -41,7 +41,7 @@ final class DerivedFromFilesTest extends FlowTestCase
     {
         $files = SelfDescribingFilesContext::describing(schema(int_schema('id')), schema(str_schema('name')));
 
-        (new DerivedFromFiles())->fold($files->generator(), true);
+        new DerivedFromFiles()->fold($files->generator(), true);
 
         static::assertSame(array_slice($files->files, 1), $files->closed());
     }
@@ -51,7 +51,7 @@ final class DerivedFromFilesTest extends FlowTestCase
         $files = SelfDescribingFilesContext::failing();
 
         try {
-            (new DerivedFromFiles())->fold($files->generator(), false);
+            new DerivedFromFiles()->fold($files->generator(), false);
         } catch (RuntimeException) {
             static::assertSame([], $files->closed());
 
@@ -65,7 +65,7 @@ final class DerivedFromFilesTest extends FlowTestCase
     {
         $files = SelfDescribingFilesContext::describing(schema(int_schema('id')), schema(str_schema('name')));
 
-        static::assertEquals(schema(int_schema('id')), (new DerivedFromFiles())->fold($files->generator(), false));
+        static::assertEquals(schema(int_schema('id')), new DerivedFromFiles()->fold($files->generator(), false));
         static::assertSame(1, $files->advanced);
     }
 
@@ -86,7 +86,7 @@ final class DerivedFromFilesTest extends FlowTestCase
 
         static::assertEquals(
             schema(int_schema('id', nullable: true), str_schema('name', nullable: true)),
-            (new DerivedFromFiles())->fold($files->generator(), true),
+            new DerivedFromFiles()->fold($files->generator(), true),
         );
         static::assertSame(2, $files->advanced);
     }
@@ -104,14 +104,14 @@ final class DerivedFromFilesTest extends FlowTestCase
 
     public function test_nothing_folded_was_read_from_no_file(): void
     {
-        static::assertSame('', (new DerivedFromFiles())->from());
+        static::assertSame('', new DerivedFromFiles()->from());
     }
 
     public function test_footers_count_the_files_the_fold_read(): void
     {
         static::assertSame(
             2,
-            (new DerivedFromFiles())->footers(
+            new DerivedFromFiles()->footers(
                 SelfDescribingFilesContext::describing(schema(int_schema('id')), schema(int_schema('id')))->generator(),
                 true,
             )->files,
@@ -185,7 +185,7 @@ final class DerivedFromFilesTest extends FlowTestCase
         );
 
         try {
-            (new DerivedFromFiles())->fold($files->generator(), true);
+            new DerivedFromFiles()->fold($files->generator(), true);
         } catch (RuntimeException) {
             static::assertSame([$files->files[1]], $files->closed());
 

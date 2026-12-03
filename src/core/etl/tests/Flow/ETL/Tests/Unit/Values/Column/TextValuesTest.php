@@ -311,7 +311,7 @@ final class TextValuesTest extends TestCase
     #[DataProvider('scalar_texts')]
     public function test_texts(Type $type, array $physicals, array $expected): void
     {
-        static::assertSame($expected, (new TextValues())->texts($type, $physicals));
+        static::assertSame($expected, new TextValues()->texts($type, $physicals));
     }
 
     public function test_texts_use_the_configured_formats_at_every_depth(): void
@@ -334,7 +334,7 @@ final class TextValuesTest extends TestCase
         $this->expectException(JsonException::class);
         $this->expectExceptionMessage('Inf and NaN cannot be JSON encoded');
 
-        (new TextValues())->texts(type_list(type_float()), [[1.5, NAN]]);
+        new TextValues()->texts(type_list(type_float()), [[1.5, NAN]]);
     }
 
     public function test_a_refused_nested_float_restores_the_serialize_precision(): void
@@ -343,7 +343,7 @@ final class TextValuesTest extends TestCase
         ini_set('serialize_precision', '17');
 
         try {
-            (new TextValues())->texts(type_list(type_float()), [[NAN]]);
+            new TextValues()->texts(type_list(type_float()), [[NAN]]);
             static::fail('a NaN inside a nested value is refused');
         } catch (JsonException) {
             static::assertSame('17', ini_get('serialize_precision'));
@@ -360,7 +360,7 @@ final class TextValuesTest extends TestCase
         ini_set($ini, $value);
 
         try {
-            static::assertSame(['[0.1,1.0e+25]'], (new TextValues())->texts(type_list(type_float()), [[0.1, 1.0e25]]));
+            static::assertSame(['[0.1,1.0e+25]'], new TextValues()->texts(type_list(type_float()), [[0.1, 1.0e25]]));
             static::assertSame($value, ini_get($ini));
         } finally {
             ini_set($ini, $previous);
@@ -373,17 +373,17 @@ final class TextValuesTest extends TestCase
     #[DataProvider('kept_physicals')]
     public function test_keeps_physical(Type $type, bool $kept): void
     {
-        static::assertSame($kept, (new TextValues())->keepsPhysical($type));
+        static::assertSame($kept, new TextValues()->keepsPhysical($type));
     }
 
     public function test_of_returns_the_physicals_of_a_list_whose_elements_are_kept(): void
     {
         $physicals = [[1, null, 3], null, [], [[4]]];
 
-        static::assertSame($physicals, (new TextValues())->of(type_list(type_optional(type_integer())), $physicals));
+        static::assertSame($physicals, new TextValues()->of(type_list(type_optional(type_integer())), $physicals));
         static::assertSame(
             [[['a', null], []], null],
-            (new TextValues())->of(type_list(type_list(type_optional(type_string()))), [[['a', null], []], null]),
+            new TextValues()->of(type_list(type_list(type_optional(type_string()))), [[['a', null], []], null]),
         );
     }
 
@@ -395,7 +395,7 @@ final class TextValuesTest extends TestCase
                 (object) ['id' => 2, 'tags' => [], 'on' => '1970-01-01'],
                 null,
             ],
-            (new TextValues())->of(
+            new TextValues()->of(
                 type_structure([
                     'id' => type_integer(),
                     'tags' => type_list(type_string()),
@@ -415,11 +415,11 @@ final class TextValuesTest extends TestCase
     {
         static::assertEquals(
             [(object) ['a' => 1, 'b' => 2], (object) [], null],
-            (new TextValues())->of(type_map(type_string(), type_integer()), [['a' => 1, 'b' => 2], [], null]),
+            new TextValues()->of(type_map(type_string(), type_integer()), [['a' => 1, 'b' => 2], [], null]),
         );
         static::assertEquals(
             [(object) ['a' => 1, 'b' => 'x']],
-            (new TextValues())->of(type_structure(['a' => type_integer(), 'b' => type_string()]), [[
+            new TextValues()->of(type_structure(['a' => type_integer(), 'b' => type_string()]), [[
                 'a' => 1,
                 'b' => 'x',
             ]]),
@@ -434,7 +434,7 @@ final class TextValuesTest extends TestCase
     #[DataProvider('plain_values')]
     public function test_of(Type $type, array $physicals, array $expected): void
     {
-        static::assertEquals($expected, (new TextValues())->of($type, $physicals));
+        static::assertEquals($expected, new TextValues()->of($type, $physicals));
     }
 
     /**
@@ -444,14 +444,14 @@ final class TextValuesTest extends TestCase
     #[DataProvider('shapes')]
     public function test_a_plain_value_carries_the_shape_of_its_type(Type $type, array $physicals, string $json): void
     {
-        static::assertSame($json, json_encode((new TextValues())->of($type, $physicals), JSON_THROW_ON_ERROR));
+        static::assertSame($json, json_encode(new TextValues()->of($type, $physicals), JSON_THROW_ON_ERROR));
     }
 
     public function test_of_uses_the_configured_formats_at_every_depth(): void
     {
         static::assertEquals(
             [(object) ['at' => ['02/01/2026 03:04'], 'on' => '2026/01/02']],
-            (new TextValues('d/m/Y H:i', 'Y/m/d'))->of(
+            new TextValues('d/m/Y H:i', 'Y/m/d')->of(
                 type_structure(['at' => type_list(type_datetime()), 'on' => type_date()]),
                 [['at' => [1_767_323_045_000_000], 'on' => 20_455]],
             ),
@@ -462,7 +462,7 @@ final class TextValuesTest extends TestCase
     {
         $this->expectException(JsonException::class);
 
-        (new TextValues())->of(type_json(), ['{oops']);
+        new TextValues()->of(type_json(), ['{oops']);
     }
 
     #[TestWith([0])]
@@ -471,16 +471,16 @@ final class TextValuesTest extends TestCase
     #[TestWith([253_402_300_799_999_999])]
     public function test_utc_date_times_format_every_letter_as_a_date_time_does(int $micros): void
     {
-        $instant = (new DateTimeImmutable(
+        $instant = new DateTimeImmutable(
             '@' . intdiv($micros - ((($micros % 1_000_000) + 1_000_000) % 1_000_000), 1_000_000),
-        ))
+        )
             ->modify('+' . ((($micros % 1_000_000) + 1_000_000) % 1_000_000) . ' usec')
             ->setTimezone(new DateTimeZone('UTC'));
 
         foreach (str_split('dDjlNSwzWFmMntLoYyaABgGhHisuveIOPpZcrU') as $letter) {
             static::assertSame(
                 [$instant->format($letter . ' | ' . $letter)],
-                (new TextValues())->dateTimes(type_datetime(), [$micros], $letter . ' | ' . $letter),
+                new TextValues()->dateTimes(type_datetime(), [$micros], $letter . ' | ' . $letter),
                 $letter,
             );
         }
@@ -490,15 +490,15 @@ final class TextValuesTest extends TestCase
     {
         static::assertSame(
             ['2026-01-02 00:00:00.000000 000 +00:00 UTC', null, '1969-12-31 00:00:00.000000 000 +00:00 UTC'],
-            (new TextValues())->dateTimes(type_date(), [20_455, null, -1], 'Y-m-d H:i:s.u v P e'),
+            new TextValues()->dateTimes(type_date(), [20_455, null, -1], 'Y-m-d H:i:s.u v P e'),
         );
     }
 
     public function test_date_times_with_the_zone_abbreviation_letter_name_utc(): void
     {
         static::assertSame(['UTC 1970', 'UTC 1970'], [
-            ...(new TextValues())->dateTimes(type_datetime(), [0], 'T Y'),
-            ...(new TextValues())->dateTimes(type_date(), [0], 'T Y'),
+            ...new TextValues()->dateTimes(type_datetime(), [0], 'T Y'),
+            ...new TextValues()->dateTimes(type_date(), [0], 'T Y'),
         ]);
     }
 
@@ -506,7 +506,7 @@ final class TextValuesTest extends TestCase
     {
         static::assertSame(
             ['2026-03-29T01:59:59.999999+01:00 CET', '2026-03-29T03:00:00.000000+02:00 CEST', null],
-            (new TextValues())->dateTimes(
+            new TextValues()->dateTimes(
                 type_datetime('Europe/Warsaw'),
                 [1_774_745_999_999_999, 1_774_746_000_000_000, null],
                 'Y-m-d\TH:i:s.uP T',
@@ -518,7 +518,7 @@ final class TextValuesTest extends TestCase
     {
         static::assertSame(
             ['u 123456 T v 123 \\'],
-            (new TextValues())->dateTimes(type_datetime(), [1_767_323_045_123_456], '\u u \T \v v \\\\'),
+            new TextValues()->dateTimes(type_datetime(), [1_767_323_045_123_456], '\u u \T \v v \\\\'),
         );
     }
 
@@ -536,13 +536,13 @@ final class TextValuesTest extends TestCase
                 Uuid::fromBytes($bytes[1])->toString(),
                 Uuid::fromBytes($bytes[2])->toString(),
             ],
-            (new TextValues())->uuids($bytes),
+            new TextValues()->uuids($bytes),
         );
         static::assertSame(
             [Uuid::fromBytes($bytes[0])->toString(), null, Uuid::fromBytes($bytes[2])->toString()],
-            (new TextValues())->uuids([$bytes[0], null, $bytes[2]]),
+            new TextValues()->uuids([$bytes[0], null, $bytes[2]]),
         );
-        static::assertSame([], (new TextValues())->uuids([]));
+        static::assertSame([], new TextValues()->uuids([]));
     }
 
     #[TestWith(['serialize_precision', '-1'])]
@@ -566,7 +566,7 @@ final class TextValuesTest extends TestCase
                     '0.30000000000000004',
                     null,
                 ],
-                (new TextValues())->floats([
+                new TextValues()->floats([
                     1.0,
                     -0.0,
                     1.0e25,
@@ -580,7 +580,7 @@ final class TextValuesTest extends TestCase
             );
             static::assertSame(
                 ['NAN', 'INF', '-INF', '0.30000000000000004', '1.0e+25', null],
-                (new TextValues())->floats([NAN, INF, -INF, 0.1 + 0.2, 1.0e25, null]),
+                new TextValues()->floats([NAN, INF, -INF, 0.1 + 0.2, 1.0e25, null]),
             );
             static::assertSame($value, ini_get($ini));
         } finally {
@@ -591,7 +591,7 @@ final class TextValuesTest extends TestCase
     public function test_of_decodes_json_up_to_its_depth_limit(): void
     {
         static::assertIsArray(
-            (new TextValues())->of(type_json(), [
+            new TextValues()->of(type_json(), [
                 str_repeat('[', 511) . '1' . str_repeat(']', 511),
             ])[0],
         );
@@ -601,7 +601,7 @@ final class TextValuesTest extends TestCase
     {
         static::assertSame(
             [null, '<root/>'],
-            (new TextValues())->of(type_xml(), [
+            new TextValues()->of(type_xml(), [
                 null,
                 ...ColumnMother::of(xml_schema('x'), ['<root/>'])->physicals(),
             ]),
@@ -612,12 +612,12 @@ final class TextValuesTest extends TestCase
     {
         $this->expectException(JsonException::class);
 
-        (new TextValues())->of(type_json(), [str_repeat('[', 512) . '1' . str_repeat(']', 512)]);
+        new TextValues()->of(type_json(), [str_repeat('[', 512) . '1' . str_repeat(']', 512)]);
     }
 
     public function test_floats_beside_a_non_finite_one_keep_their_zero_fraction(): void
     {
-        static::assertSame(['1.0', 'NAN'], (new TextValues())->floats([1.0, NAN]));
+        static::assertSame(['1.0', 'NAN'], new TextValues()->floats([1.0, NAN]));
     }
 
     public function test_bindable_renders_xml_element_markup_from_its_physicals(): void
@@ -626,19 +626,19 @@ final class TextValuesTest extends TestCase
         $document->loadXML('<root><a/></root>');
         $element = ColumnMother::of(xml_element_schema('e'), [$document->documentElement]);
 
-        static::assertSame(['<root><a></a></root>'], (new TextValues())->bindable($element->type(), $element));
+        static::assertSame(['<root><a></a></root>'], new TextValues()->bindable($element->type(), $element));
     }
 
     public function test_floats_of_an_empty_list(): void
     {
-        static::assertSame([], (new TextValues())->floats([]));
+        static::assertSame([], new TextValues()->floats([]));
     }
 
     public function test_bindable_renders_markup_from_its_physicals(): void
     {
         $column = ColumnMother::of(xml_schema('x'), ['<root><a/></root>']);
 
-        static::assertSame(['<root><a/></root>'], (new TextValues())->bindable($column->type(), $column));
+        static::assertSame(['<root><a/></root>'], new TextValues()->bindable($column->type(), $column));
     }
 
     public function test_bindable_hands_over_every_other_type_as_logical_values(): void
@@ -647,7 +647,7 @@ final class TextValuesTest extends TestCase
 
         static::assertEquals(
             [new DateTimeImmutable('2026-01-02 03:04:05 UTC')],
-            (new TextValues())->bindable($column->type(), $column),
+            new TextValues()->bindable($column->type(), $column),
         );
     }
 }

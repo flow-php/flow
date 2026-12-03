@@ -210,7 +210,7 @@ final class RustCSVOpenSourceTest extends FlowTestCase
             )),
             CSVFixtureContext::records(CSVFixtureContext::openNativeStream(
                 new LengthCapturingSourceStream($contents, path('s3://bucket/a.csv')),
-                (new CSVReadOptions())->withCharactersReadInLine($chunkSize),
+                new CSVReadOptions()->withCharactersReadInLine($chunkSize),
             )),
         );
     }
@@ -250,7 +250,7 @@ final class RustCSVOpenSourceTest extends FlowTestCase
 
         CSVFixtureContext::records(CSVFixtureContext::openNativeStream(
             $stream,
-            (new CSVReadOptions())->withCharactersReadInLine(4096),
+            new CSVReadOptions()->withCharactersReadInLine(4096),
         ));
 
         static::assertSame([4096], $stream->capturedIterateLengths);
@@ -721,7 +721,7 @@ final class RustCSVOpenSourceTest extends FlowTestCase
             "id,name\n1\n2,b\n3,c,x\n",
             $idNullableName,
             2,
-            (new CSVReadOptions())->withMissingColumnsAsNull(true),
+            new CSVReadOptions()->withMissingColumnsAsNull(true),
         ];
         yield 'refused past the sample' => [
             "id,name\n1,a\n2,b\nx,c\n",
@@ -734,7 +734,7 @@ final class RustCSVOpenSourceTest extends FlowTestCase
             "e00,e01\n1,a\n2\n3,c\n",
             schema(str_schema('e00'), str_schema('e01', nullable: true)),
             2,
-            (new CSVReadOptions())->withHeader(false),
+            new CSVReadOptions()->withHeader(false),
             null,
             8,
         ];
@@ -803,7 +803,7 @@ final class RustCSVOpenSourceTest extends FlowTestCase
             CSVFixtureContext::batchesOutcome(
                 CSVFixtureContext::openNativeStream(
                     new LengthCapturingSourceStream($content, path('s3://bucket/a.csv')),
-                    (new CSVReadOptions())->withCharactersReadInLine($chunkSize),
+                    new CSVReadOptions()->withCharactersReadInLine($chunkSize),
                 ),
                 $schema,
                 2,

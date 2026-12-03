@@ -16,7 +16,7 @@ final class BinarySafeResponseConverterTest extends TestCase
     public function test_a_binary_body_is_fulfilled_from_a_file_holding_the_decoded_bytes(): void
     {
         $wasm = "\0asm\1\0\0\0";
-        $options = (new BinarySafeResponseConverter())->prepareFulfillOptions(new Response($wasm, 200, [
+        $options = new BinarySafeResponseConverter()->prepareFulfillOptions(new Response($wasm, 200, [
             'content-type' => 'application/wasm',
         ]));
 
@@ -28,7 +28,7 @@ final class BinarySafeResponseConverterTest extends TestCase
 
     public function test_a_text_body_is_left_exactly_as_upstream_produced_it(): void
     {
-        $options = (new BinarySafeResponseConverter())->prepareFulfillOptions(new Response('body { color: red }', 200, [
+        $options = new BinarySafeResponseConverter()->prepareFulfillOptions(new Response('body { color: red }', 200, [
             'content-type' => 'text/css',
         ]));
 

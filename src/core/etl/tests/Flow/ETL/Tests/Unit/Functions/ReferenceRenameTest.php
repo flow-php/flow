@@ -15,14 +15,14 @@ final class ReferenceRenameTest extends FlowTestCase
 {
     public function test_a_reference_to_the_renamed_column_points_at_the_new_one(): void
     {
-        static::assertEquals(ref('year'), (new ReferenceRename('y', 'year'))->in(ref('y')));
+        static::assertEquals(ref('year'), new ReferenceRename('y', 'year')->in(ref('y')));
     }
 
     public function test_every_reference_inside_the_tree_is_renamed_and_the_rest_kept(): void
     {
         static::assertEquals(
             ref('year')->equals(lit(2023))->and(ref('month')->equals(lit('07'))),
-            (new ReferenceRename('y', 'year'))->in(ref('y')->equals(lit(2023))->and(ref('month')->equals(lit('07')))),
+            new ReferenceRename('y', 'year')->in(ref('y')->equals(lit(2023))->and(ref('month')->equals(lit('07')))),
         );
     }
 
@@ -30,16 +30,16 @@ final class ReferenceRenameTest extends FlowTestCase
     {
         $tree = ref('month')->equals(lit('07'));
 
-        static::assertSame($tree, (new ReferenceRename('y', 'year'))->in($tree));
+        static::assertSame($tree, new ReferenceRename('y', 'year')->in($tree));
     }
 
     public function test_an_alias_on_the_reference_is_kept(): void
     {
-        static::assertEquals(ref('year')->as('label'), (new ReferenceRename('y', 'year'))->in(ref('y')->as('label')));
+        static::assertEquals(ref('year')->as('label'), new ReferenceRename('y', 'year')->in(ref('y')->as('label')));
     }
 
     public function test_a_resolved_reference_to_the_column_cannot_be_renamed(): void
     {
-        static::assertNull((new ReferenceRename('y', 'year'))->in(ref('y')->resolve(int_schema('y'))));
+        static::assertNull(new ReferenceRename('y', 'year')->in(ref('y')->resolve(int_schema('y'))));
     }
 }

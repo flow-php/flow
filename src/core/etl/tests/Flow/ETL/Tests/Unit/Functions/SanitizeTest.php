@@ -23,7 +23,7 @@ final class SanitizeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(),
             ['value' => 1000],
             schema(int_schema('value')),
@@ -32,7 +32,7 @@ final class SanitizeTest extends FlowTestCase
 
     public function test_sanitize_on_valid_string(): void
     {
-        static::assertSame('****', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('****', new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(),
             ['value' => 'test'],
             schema(str_schema('value')),
@@ -41,7 +41,7 @@ final class SanitizeTest extends FlowTestCase
 
     public function test_sanitize_on_valid_string_with_left_characters(): void
     {
-        static::assertSame('te**', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('te**', new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(skipCharacters: lit(2)),
             ['value' => 'test'],
             schema(str_schema('value')),
@@ -50,7 +50,7 @@ final class SanitizeTest extends FlowTestCase
 
     public function test_sanitize_on_valid_string_with_left_characters_longer_than_string(): void
     {
-        static::assertSame('****', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('****', new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(skipCharacters: lit(5)),
             ['value' => 'test'],
             schema(str_schema('value')),
@@ -59,7 +59,7 @@ final class SanitizeTest extends FlowTestCase
 
     public function test_sanitize_on_valid_string_with_placeholder(): void
     {
-        static::assertSame('----', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('----', new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(lit('-')),
             ['value' => 'test'],
             schema(str_schema('value')),
@@ -71,7 +71,7 @@ final class SanitizeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Sanitize function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->sanitize(),
             ['value' => null],
             schema(str_schema('value', nullable: true)),
@@ -82,7 +82,7 @@ final class SanitizeTest extends FlowTestCase
     {
         static::assertSame(
             ['ż***', 'a*', '*'],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     sanitize(ref('value'), lit('*'), lit(1)),
                     [['value' => 'żółw'], ['value' => 'ab'], ['value' => 'b']],
@@ -94,7 +94,7 @@ final class SanitizeTest extends FlowTestCase
 
     public function test_a_value_as_long_as_the_skipped_characters_is_fully_masked(): void
     {
-        static::assertSame('**', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('**', new FunctionContext(flow_context())->eval(
             sanitize(lit('ab'), lit('*'), lit(2)),
             [],
             schema(),

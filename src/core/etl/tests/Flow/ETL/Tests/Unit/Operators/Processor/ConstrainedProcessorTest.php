@@ -29,8 +29,8 @@ final class ConstrainedProcessorTest extends FlowTestCase
 {
     public function test_constrained_processor_forwards_stop_to_its_upstream(): void
     {
-        $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
-        $processed = (new ConstrainedProcessor([]))->process(
+        $upstream = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5))->withBatchSize(1);
+        $processed = new ConstrainedProcessor([])->process(
             FlowTestCase::extracted($upstream, flow_context()->backend(), new Criteria()),
             flow_context()->backend(),
         );
@@ -49,7 +49,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
             array_to_rows([['id' => 1]], schema(int_schema('id'))),
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
         );
-        $processed = (new ConstrainedProcessor([]))->process($upstream->rows(), flow_context()->backend());
+        $processed = new ConstrainedProcessor([])->process($upstream->rows(), flow_context()->backend());
 
         static::assertTrue($processed->valid());
 
@@ -60,7 +60,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
 
     public function test_a_stop_ends_the_stream_even_when_the_upstream_ignores_it(): void
     {
-        $processed = (new ConstrainedProcessor([]))->process(
+        $processed = new ConstrainedProcessor([])->process(
             (static function () {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                 yield array_to_rows([['id' => 2]], schema(int_schema('id')));
@@ -81,7 +81,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
         $this->expectException(ConstraintViolationException::class);
         $this->expectExceptionMessageMatches('/in row: 3$/');
 
-        iterator_to_array((new ConstrainedProcessor([constraint_unique('id')]))->process(
+        iterator_to_array(new ConstrainedProcessor([constraint_unique('id')])->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                 yield array_to_rows([['id' => 3]], schema(int_schema('id')));
@@ -95,14 +95,14 @@ final class ConstrainedProcessorTest extends FlowTestCase
     {
         $input = schema(int_schema('id'));
 
-        static::assertEquals($input, (new ConstrainedProcessor([]))->bind($input)->output);
+        static::assertEquals($input, new ConstrainedProcessor([])->bind($input)->output);
     }
 
     public function test_handles_empty_constraints(): void
     {
         static::assertCount(
             1,
-            iterator_to_array((new ConstrainedProcessor([]))->process(
+            iterator_to_array(new ConstrainedProcessor([])->process(
                 (static function () {
                     yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                 })(),
@@ -115,7 +115,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
     {
         static::assertCount(
             0,
-            iterator_to_array((new ConstrainedProcessor([new class implements Constraint {
+            iterator_to_array(new ConstrainedProcessor([new class implements Constraint {
                 public function firstViolation(Rows $rows): ?int
                 {
                     return null;
@@ -130,7 +130,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
                 {
                     return '';
                 }
-            }]))->process(
+            }])->process(
                 (static function () {
                     yield from [];
                 })(),
@@ -142,7 +142,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
     public function test_passes_rows_when_all_constraints_satisfied(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new ConstrainedProcessor([new class implements Constraint {
+        $result = iterator_to_array(new ConstrainedProcessor([new class implements Constraint {
             public function firstViolation(Rows $rows): ?int
             {
                 // @mago-ignore analysis:mixed-assignment
@@ -164,7 +164,7 @@ final class ConstrainedProcessorTest extends FlowTestCase
             {
                 return 'id must be greater than 0';
             }
-        }]))->process(
+        }])->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
             })(),

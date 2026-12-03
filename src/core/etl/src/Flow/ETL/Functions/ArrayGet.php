@@ -118,13 +118,13 @@ final class ArrayGet implements ScalarFunction
             $type = $element->type;
         }
 
-        return $nullable ? (new TypeWidener())->nullable($type) : $type;
+        return $nullable ? new TypeWidener()->nullable($type) : $type;
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
         try {
-            $values = (new Parameter($this->ref))->asArrays($rows, $backend);
+            $values = new Parameter($this->ref)->asArrays($rows, $backend);
         } catch (EvaluationException $e) {
             throw new EvaluationException(
                 $e->rowIndex,
@@ -151,6 +151,6 @@ final class ArrayGet implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

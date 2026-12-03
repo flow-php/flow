@@ -42,7 +42,7 @@ function from_xml(
     string $xml_node_path = '',
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): XMLParserExtractor {
-    return (new XMLParserExtractor(is_string($path) ? path_real($path) : $path, $filesystem))->withXMLNodePath(
+    return new XMLParserExtractor(is_string($path) ? path_real($path) : $path, $filesystem)->withXMLNodePath(
         $xml_node_path,
     );
 }
@@ -65,7 +65,7 @@ function to_xml(
     XMLWriter $xml_writer = new StringXMLWriter(),
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): XMLLoader {
-    return (new XMLLoader(is_string($path) ? path_real($path) : $path, $xml_writer, $filesystem))
+    return new XMLLoader(is_string($path) ? path_real($path) : $path, $xml_writer, $filesystem)
         ->withRootElementName($root_element_name)
         ->withRowElementName($row_element_name)
         ->withAttributePrefix($attribute_prefix)

@@ -85,7 +85,7 @@ final class AllAggregatesDeclareTheirTypeTest extends FlowTestCase
         $bare = 0;
 
         foreach ($factories as $class => $factory) {
-            $returns = (new ReferenceResolver())
+            $returns = new ReferenceResolver()
                 ->resolve($factory(), self::inputSchema())
                 ->returns();
             definition_from_type('out', $returns);

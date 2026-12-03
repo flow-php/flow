@@ -85,14 +85,14 @@ final class FileAnalyzeCommand extends Command
                 null,
             );
 
-        (new ConfigOption('config'))->configure($this);
-        (new JSONInputOptions())->configure($this);
-        (new CSVInputOptions())->configure($this);
-        (new ExcelInputOptions())->configure($this);
-        (new XMLInputOptions())->configure($this);
-        (new ParquetInputOptions())->configure($this);
-        (new SchemaInferenceOptions())->configure($this);
-        (new StatisticsOptions())->configure($this);
+        new ConfigOption('config')->configure($this);
+        new JSONInputOptions()->configure($this);
+        new CSVInputOptions()->configure($this);
+        new ExcelInputOptions()->configure($this);
+        new XMLInputOptions()->configure($this);
+        new ParquetInputOptions()->configure($this);
+        new SchemaInferenceOptions()->configure($this);
+        new StatisticsOptions()->configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -106,9 +106,9 @@ final class FileAnalyzeCommand extends Command
         $style->title('Analyzing File');
         $style->info('File path: ' . $this->sourcePath->basename());
 
-        $extractor = (new ExtractorFactory($this->sourcePath, $this->fileFormat))->get($input);
+        $extractor = new ExtractorFactory($this->sourcePath, $this->fileFormat)->get($input);
 
-        if (!(new SchemaInferenceOptions())->apply($extractor, $input, $style)) {
+        if (!new SchemaInferenceOptions()->apply($extractor, $input, $style)) {
             return Command::FAILURE;
         }
 
@@ -162,15 +162,15 @@ final class FileAnalyzeCommand extends Command
             $progress?->finish();
         }
 
-        (new PipelineReportFormatter($report, $style, $input))->format();
+        new PipelineReportFormatter($report, $style, $input)->format();
 
         return Command::SUCCESS;
     }
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->flowConfig = (new ConfigOption('config'))->get($input);
-        $this->sourcePath = (new FilePathArgument('input-file'))->getExisting($input);
-        $this->fileFormat = (new FileFormatOption($this->sourcePath, 'input-file-format'))->get($input);
+        $this->flowConfig = new ConfigOption('config')->get($input);
+        $this->sourcePath = new FilePathArgument('input-file')->getExisting($input);
+        $this->fileFormat = new FileFormatOption($this->sourcePath, 'input-file-format')->get($input);
     }
 }

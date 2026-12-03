@@ -175,7 +175,7 @@ final class PushdownParityTest extends FlowTestCase
         $writer->writeBatch(array_map(
             static fn(int $id): array => [
                 'id' => $id,
-                'at' => (new DateTimeImmutable('2024-01-01 20:00:00'))->modify(sprintf('+%d hours', $id)),
+                'at' => new DateTimeImmutable('2024-01-01 20:00:00')->modify(sprintf('+%d hours', $id)),
             ],
             range(0, 8),
         ));

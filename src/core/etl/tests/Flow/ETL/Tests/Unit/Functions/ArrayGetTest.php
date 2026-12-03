@@ -117,14 +117,14 @@ final class ArrayGetTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayGet function failed to get value from array.');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_get(ref('integer_entry'), 'invalid_path'),
             [
                 'integer_entry' => 1,
             ],
             schema(int_schema('integer_entry')),
         );
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_exists(ref('integer_entry'), 'invalid_path'),
             [
                 'integer_entry' => 1,
@@ -139,7 +139,7 @@ final class ArrayGetTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayGet function failed to get value from array');
 
-        (new FunctionContext($context))->eval(
+        new FunctionContext($context)->eval(
             array_get(ref('integer_entry'), 'invalid_path'),
             [
                 'integer_entry' => 1,
@@ -151,12 +151,12 @@ final class ArrayGetTest extends FlowTestCase
     public function test_array_accessor_transformer(): void
     {
         $rows = RowsMother::arrayColumn();
-        static::assertEquals('bar', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('bar', new FunctionContext(flow_context())->eval(
             array_get(ref('array_entry'), 'array.foo'),
             $rows->values(0),
             $rows->schema(),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             array_exists(ref('array_entry'), 'array.foo'),
             $rows->values(0),
             $rows->schema(),
@@ -165,7 +165,7 @@ final class ArrayGetTest extends FlowTestCase
 
     public function test_array_accessor_transformer_with_invalid_and_without_strict_path(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             array_get(ref('array_entry'), '?invalid_path'),
             [
                 'array_entry' => [
@@ -184,7 +184,7 @@ final class ArrayGetTest extends FlowTestCase
                 'array' => type_structure(['foo' => type_string()]),
             ]))),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             array_exists(ref('array_entry'), '?invalid_path'),
             [
                 'array_entry' => [
@@ -203,7 +203,7 @@ final class ArrayGetTest extends FlowTestCase
                 'array' => type_structure(['foo' => type_string()]),
             ]))),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             array_exists(ref('array_entry'), 'invalid_path'),
             [
                 'array_entry' => [
@@ -227,7 +227,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_array_accessor_transformer_with_invalid_but_strict_path(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_get(ref('array_entry'), 'invalid_path'),
                 [
                     'array_entry' => [
@@ -256,7 +256,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_array_get_with_null_array(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_get(ref('array_entry'), 'id'),
                 ['array_entry' => null],
                 schema(structure_schema('array_entry', type_structure(['id' => type_integer()]), nullable: true)),
@@ -274,7 +274,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_returns_rejects_a_non_structure_input(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             array_get(ref('list'), 'field'),
             schema(list_schema('list', type_list(type_string()))),
         );
@@ -290,7 +290,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_returns_rejects_an_undeclared_path_segment(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             array_get(ref('data'), 'missing'),
             schema(structure_schema('data', type_structure(['field' => type_integer()]))),
         );
@@ -304,7 +304,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_returns_resolves_the_element_type_for_a_declared_path(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             array_get(ref('data'), 'field'),
             schema(structure_schema('data', type_structure(['field' => type_integer()]))),
         );
@@ -315,7 +315,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_returns_resolves_a_numeric_path_segment_to_an_integer_named_element(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             array_get(ref('data'), '0'),
             schema(structure_schema('data', type_structure([0 => type_integer(), 'b' => type_string()]))),
         );
@@ -333,7 +333,7 @@ final class ArrayGetTest extends FlowTestCase
         string $expected,
     ): void {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             array_get(ref('data'), $path),
             schema(structure_schema('data', $structure)),
         );
@@ -344,7 +344,7 @@ final class ArrayGetTest extends FlowTestCase
     public function test_returns_names_the_key_of_an_undeclared_nullsafe_segment(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             array_get(ref('data'), '?missing'),
             schema(structure_schema('data', type_structure(['field' => type_integer()]))),
         );
@@ -398,6 +398,6 @@ final class ArrayGetTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('selects more than one value');
 
-        (new Rebuild())->of($data, ScalarFunction::class);
+        new Rebuild()->of($data, ScalarFunction::class);
     }
 }

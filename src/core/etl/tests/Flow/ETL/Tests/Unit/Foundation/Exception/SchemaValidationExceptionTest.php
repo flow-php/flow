@@ -57,12 +57,12 @@ final class SchemaValidationExceptionTest extends FlowTestCase
     {
         static::assertStringContainsString(
             'expected: deleted_at<?datetime>, given: deleted_at<integer>',
-            (new SchemaValidationException(
+            new SchemaValidationException(
                 schema_validate(
                     schema(datetime_schema('deleted_at', nullable: true)),
                     schema(integer_schema('deleted_at')),
                 )->toString(),
-            ))->getMessage(),
+            )->getMessage(),
         );
     }
 
@@ -70,7 +70,7 @@ final class SchemaValidationExceptionTest extends FlowTestCase
     {
         static::assertSame(
             "Schema validation failed: \n  Unexpected Definitions: \n",
-            (new SchemaValidationException("  Unexpected Definitions: \n"))->getMessage(),
+            new SchemaValidationException("  Unexpected Definitions: \n")->getMessage(),
         );
     }
 

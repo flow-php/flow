@@ -25,9 +25,9 @@ final class FlowCodeRendererTest extends TestCase
         $node->setInfo($language);
         $node->setLiteral($code);
 
-        return new Crawler((string) (new FlowCodeRenderer(new Packages(
+        return new Crawler((string) new FlowCodeRenderer(new Packages(
             new PathPackage('/', new EmptyVersionStrategy()),
-        )))->render($node, new NullChildNodeRenderer()));
+        ))->render($node, new NullChildNodeRenderer()));
     }
 
     public function test_code_block_has_a_copy_button_for_its_code(): void
@@ -75,7 +75,7 @@ final class FlowCodeRendererTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Incompatible node type: ' . Paragraph::class);
 
-        (new FlowCodeRenderer(new Packages(new PathPackage('/', new EmptyVersionStrategy()))))->render(
+        new FlowCodeRenderer(new Packages(new PathPackage('/', new EmptyVersionStrategy())))->render(
             new Paragraph(),
             new NullChildNodeRenderer(),
         );

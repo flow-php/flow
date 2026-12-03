@@ -86,7 +86,7 @@ final class Concat implements ScalarFunction
         $arguments = [];
 
         foreach ($this->refs as $ref) {
-            $values = (new Parameter($ref))->values($rows, $backend);
+            $values = new Parameter($ref)->values($rows, $backend);
 
             // a column of strings is taken as it is; anything else is cast once per column, not once per row
             if (
@@ -112,7 +112,7 @@ final class Concat implements ScalarFunction
             $arguments[] = $cast;
         }
 
-        return (new ResultColumn($backend))->of(
+        return new ResultColumn($backend)->of(
             $this,
             $arguments === []
                 ? array_fill(0, max(0, $rows->count()), '')

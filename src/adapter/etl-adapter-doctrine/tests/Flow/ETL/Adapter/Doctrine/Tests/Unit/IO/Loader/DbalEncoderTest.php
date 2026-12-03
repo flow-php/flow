@@ -23,7 +23,7 @@ final class DbalEncoderTest extends FlowTestCase
 {
     public function test_passes_scalar_values_through_unchanged_preserving_column_order(): void
     {
-        $encoded = (new DbalEncoder())->encode(array_to_rows(
+        $encoded = new DbalEncoder()->encode(array_to_rows(
             [['id' => 1, 'name' => 'Norbert', 'active' => true]],
             schema(int_schema('id'), str_schema('name'), bool_schema('active')),
         ));
@@ -37,7 +37,7 @@ final class DbalEncoderTest extends FlowTestCase
         $doc = new DOMDocument();
         $doc->loadXML('<profile><bio>Software Engineer</bio></profile>');
 
-        $encoded = (new DbalEncoder())->encode(array_to_rows(
+        $encoded = new DbalEncoder()->encode(array_to_rows(
             [['id' => 1, 'profile' => $doc]],
             schema(int_schema('id'), xml_schema('profile')),
         ));
@@ -53,7 +53,7 @@ final class DbalEncoderTest extends FlowTestCase
         $doc->loadXML('<root><user><name>John Doe</name></user></root>');
         $element = $doc->getElementsByTagName('user')->item(0);
 
-        $encoded = (new DbalEncoder())->encode(array_to_rows([[
+        $encoded = new DbalEncoder()->encode(array_to_rows([[
             'user_element' => $element,
         ]], schema(xml_element_schema('user_element'))));
 
@@ -65,7 +65,7 @@ final class DbalEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'body' => null]],
-            (new DbalEncoder())->encode(array_to_rows(
+            new DbalEncoder()->encode(array_to_rows(
                 [['id' => 1, 'body' => null]],
                 schema(int_schema('id'), str_schema('body', nullable: true)),
             )),
@@ -79,7 +79,7 @@ final class DbalEncoderTest extends FlowTestCase
 
         static::assertSame(
             [['e' => '<a b="1"><c></c></a>']],
-            (new DbalEncoder())->encode(array_to_rows([[
+            new DbalEncoder()->encode(array_to_rows([[
                 'e' => $doc->getElementsByTagName('a')->item(0),
             ]], schema(xml_element_schema('e')))),
         );
@@ -91,7 +91,7 @@ final class DbalEncoderTest extends FlowTestCase
 
         static::assertEquals(
             [['at' => $at]],
-            (new DbalEncoder())->encode(array_to_rows([['at' => $at]], schema(datetime_schema('at')))),
+            new DbalEncoder()->encode(array_to_rows([['at' => $at]], schema(datetime_schema('at')))),
         );
     }
 }

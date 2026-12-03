@@ -77,8 +77,8 @@ final class StringMatchAll implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $haystacks = (new Parameter($this->haystack))->asStrings($rows, $backend);
-        $patterns = (new Parameter($this->pattern))->asStrings($rows, $backend);
+        $haystacks = new Parameter($this->haystack)->asStrings($rows, $backend);
+        $patterns = new Parameter($this->pattern)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -112,6 +112,6 @@ final class StringMatchAll implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -83,7 +83,7 @@ final class TestEventMother
             MemoryUsage::fromBytes(0),
         ];
 
-        $constructor = (new ReflectionClass(Info::class))->getConstructor();
+        $constructor = new ReflectionClass(Info::class)->getConstructor();
 
         if ($constructor !== null) {
             $parameters = $constructor->getParameters();
@@ -110,7 +110,7 @@ final class TestEventMother
             new GarbageCollectorStatus(0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, false, false, false, 0),
         ];
 
-        $constructor = (new ReflectionClass(Snapshot::class))->getConstructor();
+        $constructor = new ReflectionClass(Snapshot::class)->getConstructor();
 
         if ($constructor !== null) {
             $parameters = $constructor->getParameters();

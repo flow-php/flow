@@ -22,7 +22,7 @@ final class IsUtf8Test extends FlowTestCase
 
         static::assertSame(
             [null, true],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->isUtf8(), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -31,7 +31,7 @@ final class IsUtf8Test extends FlowTestCase
 
     public function test_is_utf8_returns_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->isUtf8(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -40,13 +40,13 @@ final class IsUtf8Test extends FlowTestCase
 
     public function test_is_utf_8(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('str')->isUtf8(),
             ['str' => 'Lorem Ipsum'],
             schema(str_schema('str')),
         ));
 
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('str')->isUtf8(),
             ['str' => "\xc3\x28"],
             schema(str_schema('str')),

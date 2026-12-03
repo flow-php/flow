@@ -13,14 +13,14 @@ final class PathMissingTest extends FlowTestCase
 {
     public function test_empty_string_token_stops(): void
     {
-        static::assertTrue((new PathMissing('meta.next'))->shouldStop(PaginationMother::decoded(['meta' => [
+        static::assertTrue(new PathMissing('meta.next')->shouldStop(PaginationMother::decoded(['meta' => [
             'next' => '',
         ]]), new PageState()));
     }
 
     public function test_missing_path_stops(): void
     {
-        static::assertTrue((new PathMissing('meta.next'))->shouldStop(
+        static::assertTrue(new PathMissing('meta.next')->shouldStop(
             PaginationMother::decoded(['meta' => []]),
             new PageState(),
         ));
@@ -28,14 +28,14 @@ final class PathMissingTest extends FlowTestCase
 
     public function test_null_token_stops(): void
     {
-        static::assertTrue((new PathMissing('meta.next'))->shouldStop(PaginationMother::decoded(['meta' => [
+        static::assertTrue(new PathMissing('meta.next')->shouldStop(PaginationMother::decoded(['meta' => [
             'next' => null,
         ]]), new PageState()));
     }
 
     public function test_present_token_does_not_stop(): void
     {
-        static::assertFalse((new PathMissing('meta.next'))->shouldStop(PaginationMother::decoded(['meta' => [
+        static::assertFalse(new PathMissing('meta.next')->shouldStop(PaginationMother::decoded(['meta' => [
             'next' => 'abc',
         ]]), new PageState()));
     }

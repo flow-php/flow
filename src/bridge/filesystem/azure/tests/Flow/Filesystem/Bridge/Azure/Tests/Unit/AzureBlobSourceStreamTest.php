@@ -25,10 +25,10 @@ final class AzureBlobSourceStreamTest extends TestCase
             array_map(
                 strlen(...),
                 iterator_to_array(
-                    (new AzureBlobSourceStream(
+                    new AzureBlobSourceStream(
                         path('azure-blob://f.bin'),
                         new InMemoryBlobService(str_repeat('x', 20_000), maxReads: 1),
-                    ))->iterate(8192),
+                    )->iterate(8192),
                     false,
                 ),
             ),
@@ -40,9 +40,7 @@ final class AzureBlobSourceStreamTest extends TestCase
         static::assertSame(
             ['abc', 'def', 'gh'],
             iterator_to_array(
-                (new AzureBlobSourceStream(path('azure-blob://f.txt'), new InMemoryBlobService('abcdefgh')))->iterate(
-                    3,
-                ),
+                new AzureBlobSourceStream(path('azure-blob://f.txt'), new InMemoryBlobService('abcdefgh'))->iterate(3),
                 false,
             ),
         );
@@ -62,10 +60,10 @@ final class AzureBlobSourceStreamTest extends TestCase
     ): void {
         static::assertSame(
             $expected,
-            iterator_to_array((new AzureBlobSourceStream(
+            iterator_to_array(new AzureBlobSourceStream(
                 path('azure-blob://f.txt'),
                 new InMemoryBlobService($content),
-            ))->readLines($separator, $length)),
+            )->readLines($separator, $length)),
         );
     }
 
@@ -74,7 +72,7 @@ final class AzureBlobSourceStreamTest extends TestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new AzureBlobSourceStream(path('azure-blob://f.txt'), new InMemoryBlobService('', 5, 3)))->readLines(),
+                new AzureBlobSourceStream(path('azure-blob://f.txt'), new InMemoryBlobService('', 5, 3))->readLines(),
             ),
         );
     }

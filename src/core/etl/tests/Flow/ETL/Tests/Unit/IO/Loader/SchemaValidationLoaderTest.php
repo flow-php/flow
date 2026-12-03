@@ -35,7 +35,7 @@ final class SchemaValidationLoaderTest extends FlowTestCase
                 |-- expected: id<integer>, given: id<string>
             EXCEPTION);
 
-        (new SchemaValidationLoader(schema(integer_schema('id')), new StrictValidator()))->load(array_to_rows([[
+        new SchemaValidationLoader(schema(integer_schema('id')), new StrictValidator())->load(array_to_rows([[
             'id' => '1',
         ]], schema(str_schema('id'))), flow_context(config())->backend());
     }
@@ -51,7 +51,7 @@ final class SchemaValidationLoaderTest extends FlowTestCase
                 |-- name<string>
             EXCEPTION);
 
-        (new SchemaValidationLoader(schema(integer_schema('id')), new StrictValidator()))->load(array_to_rows([[
+        new SchemaValidationLoader(schema(integer_schema('id')), new StrictValidator())->load(array_to_rows([[
             'name' => '1',
         ]], schema(str_schema('name'))), flow_context(config())->backend());
     }
@@ -59,10 +59,10 @@ final class SchemaValidationLoaderTest extends FlowTestCase
     public function test_schema_validation_failure_message_lists_only_definitions_rejected_by_validator(): void
     {
         try {
-            (new SchemaValidationLoader(
+            new SchemaValidationLoader(
                 schema(string_schema('id'), datetime_schema('deleted_at', nullable: true)),
                 new StrictValidator(),
-            ))->load(
+            )->load(
                 array_to_rows([['id' => 1, 'deleted_at' => null]], schema(int_schema('id'), null_schema('deleted_at'))),
                 flow_context(config())->backend(),
             );
@@ -75,7 +75,7 @@ final class SchemaValidationLoaderTest extends FlowTestCase
 
     public function test_schema_validation_succeed(): void
     {
-        (new SchemaValidationLoader(schema(integer_schema('id')), new StrictValidator()))->load(array_to_rows([[
+        new SchemaValidationLoader(schema(integer_schema('id')), new StrictValidator())->load(array_to_rows([[
             'id' => 1,
         ]], schema(int_schema('id'))), flow_context(config())->backend());
 
@@ -85,11 +85,11 @@ final class SchemaValidationLoaderTest extends FlowTestCase
 
     public function test_a_custom_validator_does_not_describe(): void
     {
-        static::assertNull((new SchemaValidationLoader(schema(int_schema('id')), new class implements SchemaValidator {
+        static::assertNull(new SchemaValidationLoader(schema(int_schema('id')), new class implements SchemaValidator {
             public function validate(Schema $expected, Schema $given): ValidationContext
             {
                 throw new RuntimeException('never called');
             }
-        }))->describe());
+        })->describe());
     }
 }

@@ -49,7 +49,7 @@ final class PlaceholderPartitionsTest extends TestCase
 
         static::assertFalse($filter->accept(new FileStatus(path('/output/123456-PL.csv'), isFile: true)));
 
-        static::assertTrue((new PlaceholderPartitions(path('/output/{order-name}.csv'), new KeepAll()))->accept(
+        static::assertTrue(new PlaceholderPartitions(path('/output/{order-name}.csv'), new KeepAll())->accept(
             new FileStatus(path('/output/123456-PL.csv'), isFile: true),
         ));
     }

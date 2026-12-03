@@ -140,22 +140,19 @@ final class TypesMapTest extends TestCase
     #[DataProvider('provide_mapped_types_with_their_flow_type')]
     public function test_every_mapped_postgresql_type_becomes_its_flow_type(string $pgType, Type $expected): void
     {
-        static::assertEquals($expected, (new TypesMap())->toFlowTypeWithTextFloor(column_type_from_string($pgType)));
+        static::assertEquals($expected, new TypesMap()->toFlowTypeWithTextFloor(column_type_from_string($pgType)));
     }
 
     public function test_an_unrecognised_name_is_refused_on_the_catalog_route(): void
     {
         $this->expectException(TypeMappingException::class);
 
-        (new TypesMap())->toFlowType(column_type_from_string('hstore'));
+        new TypesMap()->toFlowType(column_type_from_string('hstore'));
     }
 
     public function test_an_unrecognised_name_takes_the_text_floor_on_the_result_route(): void
     {
-        static::assertEquals(
-            type_string(),
-            (new TypesMap())->toFlowTypeWithTextFloor(column_type_from_string('hstore')),
-        );
+        static::assertEquals(type_string(), new TypesMap()->toFlowTypeWithTextFloor(column_type_from_string('hstore')));
     }
 
     #[DataProvider('provide_mapped_types_with_a_wire_value')]
@@ -163,9 +160,9 @@ final class TypesMapTest extends TestCase
     {
         // Map subset of arms, not pairwise: a mapping is only legitimate while the caster produces
         // a value the derived schema accepts.
-        $flowType = (new TypesMap())->toFlowTypeWithTextFloor(column_type_from_string($pgType));
+        $flowType = new TypesMap()->toFlowTypeWithTextFloor(column_type_from_string($pgType));
 
-        static::assertTrue($flowType->isValid($flowType->cast((new ResultCaster())->cast($wireValue, $pgType))));
+        static::assertTrue($flowType->isValid($flowType->cast(new ResultCaster()->cast($wireValue, $pgType))));
     }
 
     #[DataProvider('provide_unmapped_types')]
@@ -173,14 +170,14 @@ final class TypesMapTest extends TestCase
     {
         $this->expectException(TypeMappingException::class);
 
-        (new TypesMap())->toFlowTypeWithTextFloor(column_type_from_string($pgType));
+        new TypesMap()->toFlowTypeWithTextFloor(column_type_from_string($pgType));
     }
 
     public function test_an_array_of_an_unmapped_element_type_is_refused(): void
     {
         $this->expectException(TypeMappingException::class);
 
-        (new TypesMap())->toFlowTypeWithTextFloor(column_type_from_string('_point'));
+        new TypesMap()->toFlowTypeWithTextFloor(column_type_from_string('_point'));
     }
 
     public function test_an_array_type_becomes_a_list_of_its_element_type(): void
@@ -206,7 +203,7 @@ final class TypesMapTest extends TestCase
     #[DataProvider('provide_catalog_array_types')]
     public function test_an_array_column_becomes_a_list_on_the_catalog_route(string $pgType, Type $expected): void
     {
-        static::assertEquals($expected, (new TypesMap())->toFlowType(column_type_from_string($pgType)));
+        static::assertEquals($expected, new TypesMap()->toFlowType(column_type_from_string($pgType)));
     }
 
     /**
@@ -244,12 +241,12 @@ final class TypesMapTest extends TestCase
     {
         $this->expectException(TypeMappingException::class);
 
-        (new TypesMap())->valueType('payload', type_array());
+        new TypesMap()->valueType('payload', type_array());
     }
 
     public function test_maps_boolean_type_to_bool(): void
     {
-        $result = (new TypesMap())->map('active', type_boolean(), true);
+        $result = new TypesMap()->map('active', type_boolean(), true);
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::BOOL, $result->targetType);
@@ -259,7 +256,7 @@ final class TypesMapTest extends TestCase
     public function test_maps_datetime_type_to_timestamp(): void
     {
         $date = new DateTimeImmutable('2024-01-15 10:30:00');
-        $result = (new TypesMap())->map('created_at', type_datetime(), $date);
+        $result = new TypesMap()->map('created_at', type_datetime(), $date);
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::TIMESTAMP, $result->targetType);
@@ -268,7 +265,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_float_type_to_float8(): void
     {
-        $result = (new TypesMap())->map('price', type_float(), 99.99);
+        $result = new TypesMap()->map('price', type_float(), 99.99);
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::FLOAT8, $result->targetType);
@@ -277,7 +274,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_integer_type_to_int8(): void
     {
-        $result = (new TypesMap())->map('count', type_integer(), 42);
+        $result = new TypesMap()->map('count', type_integer(), 42);
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::INT8, $result->targetType);
@@ -286,7 +283,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_json_type_to_jsonb(): void
     {
-        $result = (new TypesMap())->map('data', type_json(), ['key' => 'value']);
+        $result = new TypesMap()->map('data', type_json(), ['key' => 'value']);
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::JSONB, $result->targetType);
@@ -294,7 +291,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_list_type_to_jsonb(): void
     {
-        $result = (new TypesMap())->map('tags', type_list(type_integer()), [1, 2, 3]);
+        $result = new TypesMap()->map('tags', type_list(type_integer()), [1, 2, 3]);
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::JSONB, $result->targetType);
@@ -303,7 +300,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_map_type_to_jsonb(): void
     {
-        $result = (new TypesMap())->map('metadata', type_map(type_string(), type_string()), ['key' => 'value']);
+        $result = new TypesMap()->map('metadata', type_map(type_string(), type_string()), ['key' => 'value']);
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::JSONB, $result->targetType);
@@ -312,12 +309,12 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_null_value_to_null(): void
     {
-        static::assertNull((new TypesMap())->map('name', type_string(), null));
+        static::assertNull(new TypesMap()->map('name', type_string(), null));
     }
 
     public function test_maps_string_type_to_text(): void
     {
-        $result = (new TypesMap())->map('name', type_string(), 'Alice');
+        $result = new TypesMap()->map('name', type_string(), 'Alice');
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::TEXT, $result->targetType);
@@ -326,7 +323,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_structure_type_to_jsonb(): void
     {
-        $result = (new TypesMap())->map('user', type_structure(['name' => type_string(), 'age' => type_integer()]), [
+        $result = new TypesMap()->map('user', type_structure(['name' => type_string(), 'age' => type_integer()]), [
             'name' => 'Alice',
             'age' => 30,
         ]);
@@ -337,7 +334,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_uuid_type_to_uuid(): void
     {
-        $result = (new TypesMap())->map('id', type_uuid(), '550e8400-e29b-41d4-a716-446655440000');
+        $result = new TypesMap()->map('id', type_uuid(), '550e8400-e29b-41d4-a716-446655440000');
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::UUID, $result->targetType);
@@ -345,7 +342,7 @@ final class TypesMapTest extends TestCase
 
     public function test_maps_time_zone_type_to_text(): void
     {
-        $result = (new TypesMap())->map('tz', type_time_zone(), new DateTimeZone('Europe/Warsaw'));
+        $result = new TypesMap()->map('tz', type_time_zone(), new DateTimeZone('Europe/Warsaw'));
 
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::TEXT, $result->targetType);
@@ -404,6 +401,6 @@ final class TypesMapTest extends TestCase
 
     public function test_to_flow_type_floors_an_unknown_type_name_to_string(): void
     {
-        static::assertEquals(type_string(), (new TypesMap())->toFlowTypeWithTextFloor(ColumnType::custom('hstore')));
+        static::assertEquals(type_string(), new TypesMap()->toFlowTypeWithTextFloor(ColumnType::custom('hstore')));
     }
 }

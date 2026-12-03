@@ -32,7 +32,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             array_merge_collection(ref('invalid_entry')),
             ['invalid_entry' => 1],
             schema(int_schema('invalid_entry')),
@@ -44,7 +44,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayMergeCollection function requires array elements to be arrays');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             array_merge_collection(ref('array_entry')),
             [
                 'array_entry' => [
@@ -61,7 +61,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayMergeCollection function requires array elements to be arrays');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_merge_collection(ref('array_entry')),
             [
                 'array_entry' => [
@@ -78,7 +78,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_merge_collection(ref('invalid_entry')),
             ['invalid_entry' => 1],
             schema(int_schema('invalid_entry')),
@@ -89,7 +89,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     {
         static::assertEquals(
             [1, 2],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_merge_collection(ref('array_entry')),
                 [
                     'array_entry' => [
@@ -111,7 +111,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     {
         static::assertSame(
             [1, 2],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_merge_collection(ref('array_entry')),
                 ['array_entry' => ['a' => [1], 'b' => [2]]],
                 schema(map_schema('array_entry', type_map(type_string(), type_list(type_integer())))),
@@ -123,7 +123,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     {
         static::assertSame(
             'structure{a?: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('collection')->arrayMergeCollection(),
                     schema(list_schema(
@@ -140,7 +140,7 @@ final class ArrayMergeCollectionTest extends FlowTestCase
     {
         static::assertSame(
             'structure{z?: integer, a?: string, b?: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('collection')->arrayMergeCollection(),
                     schema(list_schema(

@@ -53,7 +53,7 @@ final class RustLibRegressionTest extends TestCase
         }
 
         $stream = new ReadCountingSourceStream(NativeLocalSourceStream::open(path_real(self::PAGINATION)));
-        $file = (new Reader(engine: new RustParquetEngine()))->readStream($stream);
+        $file = new Reader(engine: new RustParquetEngine())->readStream($stream);
         $rows = iterator_to_array($file->values(new Query(offset: 4990, limit: 10)), false);
 
         static::assertCount(10, $rows);
@@ -65,7 +65,7 @@ final class RustLibRegressionTest extends TestCase
         $stream = new ReadCountingSourceStream(NativeLocalSourceStream::open(path_real(self::PAGINATION)));
 
         static::assertCount(5000, iterator_to_array(
-            (new Reader(engine: new RustParquetEngine()))
+            new Reader(engine: new RustParquetEngine())
                 ->readStream($stream)
                 ->values(),
             false,
@@ -90,7 +90,7 @@ final class RustLibRegressionTest extends TestCase
 
     public function test_a_time_of_a_day_and_an_hour_keeps_its_day(): void
     {
-        $interval = (new DateTimeImmutable('2024-01-01 00:00:00'))->diff(new DateTimeImmutable('2024-01-02 01:00:00'));
+        $interval = new DateTimeImmutable('2024-01-01 00:00:00')->diff(new DateTimeImmutable('2024-01-02 01:00:00'));
         $bytes = MemoryParquetFile::written(
             new Writer(engine: new RustParquetEngine()),
             Schema::with(FlatColumn::time('t')),
@@ -112,8 +112,7 @@ final class RustLibRegressionTest extends TestCase
     {
         $values = array_column(
             ParquetRows::read(
-                (new Reader(engine: new RustParquetEngine()))->read(__DIR__
-                . '/../IO/Fixtures/EdgeCases/int96.parquet'),
+                new Reader(engine: new RustParquetEngine())->read(__DIR__ . '/../IO/Fixtures/EdgeCases/int96.parquet'),
                 10,
             ),
             'ts',
@@ -130,7 +129,7 @@ final class RustLibRegressionTest extends TestCase
             Schema::with(FlatColumn::date('d'), FlatColumn::time('t')),
             [[
                 'd' => new DateTimeImmutable('2024-02-29'),
-                't' => (new DateTimeImmutable('@0'))->diff(new DateTimeImmutable('@90000')),
+                't' => new DateTimeImmutable('@0')->diff(new DateTimeImmutable('@90000')),
             ]],
         );
 

@@ -37,7 +37,7 @@ final class FileReadLoopTest extends FlowTestCase
             [[['id' => 1, 'year' => '2023'], ['id' => 2, 'year' => '2023']], [['id' => 3, 'year' => '2024']]],
             array_map(static fn(CorruptedRecordException|Rows $batch): array => (
                 $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
-            ), iterator_to_array((new FileReadLoop(FileReadMother::of(schema(int_schema('id'), str_schema('year')), FileColumnsContext::discovering(), 10)))->read([
+            ), iterator_to_array(new FileReadLoop(FileReadMother::of(schema(int_schema('id'), str_schema('year')), FileColumnsContext::discovering(), 10))->read([
                 new SourceFile(path('memory://orders/year=2023/a.csv')),
                 new SourceFile(path('memory://orders/year=2024/b.csv')),
             ], new InMemoryFileBatches([
@@ -61,10 +61,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(1))]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.csv'))],
                         new InMemoryFileBatches(['memory://a.csv' => [1, 2, 3]], corrupted: [
                             'memory://a.csv' => new CorruptedRecordException('memory://a.csv', 4, 2, 'reason', 'x'),
@@ -89,10 +89,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(1))]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.parquet')), new SourceFile(path('memory://b.parquet'))],
                         new InMemoryFileBatches(['memory://a.parquet' => [1, 2, 3], 'memory://b.parquet' => [1, 5]], [
                             'memory://a.parquet' => Filter::bind($schema),
@@ -108,11 +108,11 @@ final class FileReadLoopTest extends FlowTestCase
 
     public function test_stop_after_the_first_batch_ends_the_read(): void
     {
-        $read = (new FileReadLoop(FileReadMother::of(
+        $read = new FileReadLoop(FileReadMother::of(
             schema(int_schema('id')),
             FileColumnsContext::discovering(names: []),
             1,
-        )))->read(
+        ))->read(
             [new SourceFile(path('memory://a.csv')), new SourceFile(path('memory://b.csv'))],
             new InMemoryFileBatches(['memory://a.csv' => [1, 2, 3], 'memory://b.csv' => [4]]),
             flow_context()->backend(),
@@ -137,7 +137,7 @@ final class FileReadLoopTest extends FlowTestCase
             [[['id' => 1], ['id' => 2]]],
             array_map(static fn(CorruptedRecordException|Rows $batch): array => (
                 $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
-            ), iterator_to_array((new FileReadLoop(FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10)))->read([new SourceFile(path('memory://a.csv')), new SourceFile(path('memory://b.csv'))], $batches, flow_context()->backend(), new ReadWindow(limit: 2)))),
+            ), iterator_to_array(new FileReadLoop(FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10))->read([new SourceFile(path('memory://a.csv')), new SourceFile(path('memory://b.csv'))], $batches, flow_context()->backend(), new ReadWindow(limit: 2)))),
         );
         static::assertEquals(['memory://a.csv' => [new ReadWindow(0, 2)]], $batches->windows);
     }
@@ -148,11 +148,11 @@ final class FileReadLoopTest extends FlowTestCase
 
         static::assertCount(
             2,
-            iterator_to_array((new FileReadLoop(FileReadMother::of(
+            iterator_to_array(new FileReadLoop(FileReadMother::of(
                 schema(int_schema('id')),
                 FileColumnsContext::discovering(names: []),
                 1,
-            )))->read(
+            ))->read(
                 [new SourceFile(path('memory://a.csv')), new SourceFile(path('memory://b.csv'))],
                 $batches,
                 flow_context()->backend(),
@@ -174,7 +174,7 @@ final class FileReadLoopTest extends FlowTestCase
             [[['id' => 4]], [['id' => 5]]],
             array_map(static fn(CorruptedRecordException|Rows $batch): array => (
                 $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
-            ), iterator_to_array((new FileReadLoop(FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10)))->read([
+            ), iterator_to_array(new FileReadLoop(FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10))->read([
                 new SourceFile(path('memory://a.csv')),
                 new SourceFile(path('memory://b.csv')),
                 new SourceFile(path('memory://c.csv')),
@@ -194,11 +194,11 @@ final class FileReadLoopTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            iterator_to_array((new FileReadLoop(FileReadMother::of(
+            iterator_to_array(new FileReadLoop(FileReadMother::of(
                 schema(int_schema('id')),
                 FileColumnsContext::discovering(names: []),
                 10,
-            )))->read([], new InMemoryFileBatches([]), flow_context()->backend(), new ReadWindow())),
+            ))->read([], new InMemoryFileBatches([]), flow_context()->backend(), new ReadWindow())),
         );
     }
 
@@ -217,11 +217,11 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(FileReadMother::of(
+                    new FileReadLoop(FileReadMother::of(
                         schema(int_schema('id')),
                         FileColumnsContext::discovering(names: []),
                         10,
-                    )))->read(
+                    ))->read(
                         [
                             new SourceFile(path('memory://a.csv')),
                             new SourceFile(path('memory://b.csv')),
@@ -256,11 +256,11 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(FileReadMother::of(
+                    new FileReadLoop(FileReadMother::of(
                         schema(int_schema('id')),
                         FileColumnsContext::discovering(names: []),
                         10,
-                    )))->read(
+                    ))->read(
                         [new SourceFile(path('memory://a.csv'))],
                         $batches,
                         flow_context()->backend(),
@@ -282,10 +282,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 2),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(2))]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.csv'))],
                         new InMemoryFileBatches(['memory://a.csv' => [1, 2, 3, 4, 5]]),
                         flow_context()->backend(),
@@ -311,12 +311,12 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [
                             ref('id')->greaterThan(lit(2)),
                         ]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.csv')), new SourceFile(path('memory://b.csv'))],
                         $batches,
                         flow_context()->backend(),
@@ -341,7 +341,7 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(
                             schema(int_schema('id'), str_schema('year')),
                             FileColumnsContext::discovering(),
@@ -351,7 +351,7 @@ final class FileReadLoopTest extends FlowTestCase
                             ref('year')->equals(lit('2024')),
                             ref('id')->greaterThan(lit(3)),
                         ]),
-                    ))->read(
+                    )->read(
                         [
                             new SourceFile(path('memory://orders/year=2023/a.csv')),
                             new SourceFile(path('memory://orders/year=2024/b.csv')),
@@ -380,10 +380,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(5))]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.csv'))],
                         $batches,
                         flow_context()->backend(),
@@ -407,10 +407,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(5))]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.csv'))],
                         $batches,
                         flow_context()->backend(),
@@ -438,10 +438,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(1))]),
-                    ))->read(
+                    )->read(
                         [
                             new SourceFile(path('memory://a.csv')),
                             new SourceFile(path('memory://b.csv')),
@@ -472,10 +472,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(9))]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.parquet'))],
                         new InMemoryFileBatches(
                             ['memory://a.parquet' => [10, 11, 12]],
@@ -507,10 +507,10 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [ref('id')->greaterThan(lit(2))]),
-                    ))->read(
+                    )->read(
                         [
                             new SourceFile(path('memory://a.parquet')),
                             new SourceFile(path('memory://b.parquet')),
@@ -543,13 +543,13 @@ final class FileReadLoopTest extends FlowTestCase
                     $batch instanceof Rows ? $batch->toArray() : [$batch->getMessage()]
                 ),
                 iterator_to_array(
-                    (new FileReadLoop(
+                    new FileReadLoop(
                         FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10),
                         new Criteria(conjuncts: [
                             ref('id')->notEquals(lit(0)),
                             lit(10)->divide(ref('id'))->greaterThan(lit(1)),
                         ]),
-                    ))->read(
+                    )->read(
                         [new SourceFile(path('memory://a.csv'))],
                         new InMemoryFileBatches(['memory://a.csv' => [0, 2, 10]]),
                         flow_context()->backend(),

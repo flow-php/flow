@@ -70,7 +70,7 @@ final class HighResolutionTimeTest extends FlowTestCase
 
     public function test_to_string_shows_every_nanosecond_by_default(): void
     {
-        static::assertSame('1.123456789s', (new HighResolutionTime(1, 123456789))->toString());
+        static::assertSame('1.123456789s', new HighResolutionTime(1, 123456789)->toString());
     }
 
     public function test_to_formatted_string_removes_trailing_zeroes(): void
@@ -90,7 +90,7 @@ final class HighResolutionTimeTest extends FlowTestCase
 
     public function test_to_string_keeps_every_nanosecond_of_a_large_second_count(): void
     {
-        static::assertSame('1073741824.123456789s', (new HighResolutionTime(1_073_741_824, 123_456_789))->toString());
+        static::assertSame('1073741824.123456789s', new HighResolutionTime(1_073_741_824, 123_456_789)->toString());
     }
 
     #[TestWith([10, 'Precision must be between 0 and 9, got 10.'])]
@@ -100,7 +100,7 @@ final class HighResolutionTimeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
 
-        (new HighResolutionTime(1, 5))->toString($precision);
+        new HighResolutionTime(1, 5)->toString($precision);
     }
 
     #[TestWith([1, 123_456_789, 3, '1.123s'])]
@@ -116,11 +116,11 @@ final class HighResolutionTimeTest extends FlowTestCase
         int $precision,
         string $expected,
     ): void {
-        static::assertSame($expected, (new HighResolutionTime($seconds, $nanoseconds))->toString($precision));
+        static::assertSame($expected, new HighResolutionTime($seconds, $nanoseconds)->toString($precision));
     }
 
     public function test_to_string_of_a_negative_time_keeps_its_sign(): void
     {
-        static::assertSame('-0.5s', (new HighResolutionTime(-1, 500_000_000))->toString());
+        static::assertSame('-0.5s', new HighResolutionTime(-1, 500_000_000)->toString());
     }
 }

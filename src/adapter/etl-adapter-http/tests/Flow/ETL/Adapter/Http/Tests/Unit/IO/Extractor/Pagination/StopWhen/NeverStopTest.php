@@ -13,7 +13,7 @@ final class NeverStopTest extends FlowTestCase
 {
     public function test_never_stops(): void
     {
-        static::assertFalse((new NeverStop())->shouldStop(
+        static::assertFalse(new NeverStop()->shouldStop(
             PaginationMother::decoded([]),
             new PageState(pagesFetched: 999, resultsFetched: 999),
         ));

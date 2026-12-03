@@ -180,7 +180,7 @@ That's what a search engine is for. But a search engine has its own copy of the 
 
 ## Index a database table in Elasticsearch with Flow
 
-Flow needs PHP 8.3 or newer. It talks to search engines through [SEAL](https://php-cmsig.github.io/search/), a library with one API for Elasticsearch, OpenSearch, Meilisearch, Algolia, Solr, Typesense and a few more.
+Flow needs PHP 8.5 or newer. It talks to search engines through [SEAL](https://php-cmsig.github.io/search/), a library with one API for Elasticsearch, OpenSearch, Meilisearch, Algolia, Solr, Typesense and a few more.
 
 It reads the table through Doctrine DBAL, or for PostgreSQL through [flow-php/postgresql](/documentation/components/libs/postgresql), Flow's own client with a query builder.
 

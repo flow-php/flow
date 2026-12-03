@@ -21,12 +21,12 @@ final class CacheBench
     #[Bench\Groups(['caching'])]
     public function bench_cache_write(array $params): void
     {
-        (new CacheWriteScenario((int) $params['rows']))->run();
+        new CacheWriteScenario((int) $params['rows'])->run();
     }
 
     public function warmCacheRead(array $params): void
     {
-        (new CacheReadScenario((int) $params['rows']))->warm();
+        new CacheReadScenario((int) $params['rows'])->warm();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -34,7 +34,7 @@ final class CacheBench
     #[Bench\BeforeMethods('warmCacheRead')]
     public function bench_cache_read(array $params): void
     {
-        (new CacheReadScenario((int) $params['rows']))->run();
+        new CacheReadScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

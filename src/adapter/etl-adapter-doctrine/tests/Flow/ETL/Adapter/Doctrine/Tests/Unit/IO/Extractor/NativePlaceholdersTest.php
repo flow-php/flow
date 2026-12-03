@@ -88,9 +88,9 @@ final class NativePlaceholdersTest extends FlowTestCase
     ): void {
         static::assertEquals(
             new RewrittenSql($postgreSql, $postgreSqlCount),
-            (new NativePlaceholders())->toPostgreSql($sql),
+            new NativePlaceholders()->toPostgreSql($sql),
         );
-        static::assertEquals(new RewrittenSql($mysqli, $mysqliCount), (new NativePlaceholders())->toMysqli($sql));
+        static::assertEquals(new RewrittenSql($mysqli, $mysqliCount), new NativePlaceholders()->toMysqli($sql));
     }
 
     public function test_dollar_quoting_is_rewritten_inside_because_dbal_does_not_tokenise_it(): void
@@ -98,7 +98,7 @@ final class NativePlaceholdersTest extends FlowTestCase
         // Pins DBAL's parser, which ignores $$...$$; the expectation flips when DBAL fixes it.
         static::assertEquals(
             new RewrittenSql('SELECT $$ $1 $$ FROM t', 1),
-            (new NativePlaceholders())->toPostgreSql('SELECT $$ :nope $$ FROM t'),
+            new NativePlaceholders()->toPostgreSql('SELECT $$ :nope $$ FROM t'),
         );
     }
 
@@ -108,7 +108,7 @@ final class NativePlaceholdersTest extends FlowTestCase
             ['acceptPositionalParameter', 'acceptNamedParameter', 'acceptOther'],
             array_map(
                 static fn(ReflectionMethod $method): string => $method->getName(),
-                (new ReflectionClass(Visitor::class))->getMethods(),
+                new ReflectionClass(Visitor::class)->getMethods(),
             ),
             'Doctrine\DBAL\SQL\Parser\Visitor changed shape - PlaceholderRewriter must follow',
         );

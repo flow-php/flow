@@ -26,7 +26,7 @@ final readonly class TelemetryTestContext
     ): self {
         $processor = new MemoryLogProcessor(new VoidExporter());
 
-        $logger = (new LoggerProvider($processor, new SystemClock(), new MemoryContextStorage()))->logger(
+        $logger = new LoggerProvider($processor, new SystemClock(), new MemoryContextStorage())->logger(
             $resource ?? Resource::create(['service.name' => 'psr3-test-service']),
             $scope,
             $version,

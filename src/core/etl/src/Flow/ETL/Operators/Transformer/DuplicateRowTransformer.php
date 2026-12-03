@@ -22,7 +22,7 @@ use Flow\Types\Type\Unifier\NullabilityRule;
 use Flow\Types\Type\Unifier\PromotingUnifier;
 use SensitiveParameter;
 
-use function array_key_last;
+use function array_last;
 use function Flow\Types\DSL\type_equals;
 use function Flow\Types\DSL\type_instance_of;
 
@@ -71,7 +71,7 @@ final readonly class DuplicateRowTransformer implements Transformer
         $output = $this->output ?? $this->declare($rows->schema(), $steps);
         $duplicated = [];
 
-        foreach ((new Parameter($condition))->asBooleans($rows, $backend) as $position => $duplicate) {
+        foreach (new Parameter($condition)->asBooleans($rows, $backend) as $position => $duplicate) {
             if ($duplicate ?? false) {
                 $duplicated[] = $position;
             }
@@ -119,7 +119,7 @@ final readonly class DuplicateRowTransformer implements Transformer
         $schema = $input;
 
         foreach ($this->columns as $column) {
-            (new ExpandingFunctions())->refuse($column->function, 'duplicateRow');
+            new ExpandingFunctions()->refuse($column->function, 'duplicateRow');
             $step = $column->bind($schema);
             $steps[] = $step;
             $schema = $step->output;
@@ -135,7 +135,7 @@ final readonly class DuplicateRowTransformer implements Transformer
      */
     private function declare(Schema $input, array $steps): Schema
     {
-        $duplicated = $steps === [] ? $input : $steps[array_key_last($steps)]->output;
+        $duplicated = $steps === [] ? $input : array_last($steps)->output;
         $output = $input;
 
         foreach ($duplicated->definitions() as $name => $definition) {
@@ -155,7 +155,7 @@ final readonly class DuplicateRowTransformer implements Transformer
 
             $output = $output->replace($name, Definitions::of(
                 $name,
-                (new PromotingUnifier())->unifyAll(
+                new PromotingUnifier()->unifyAll(
                     NullabilityRule::ALL,
                     $existing->type(),
                     $definition->type(),
@@ -172,6 +172,6 @@ final readonly class DuplicateRowTransformer implements Transformer
             return $this->condition;
         }
 
-        return (new ReferenceResolver())->bind($this->condition, $input, 'duplicateRow');
+        return new ReferenceResolver()->bind($this->condition, $input, 'duplicateRow');
     }
 }

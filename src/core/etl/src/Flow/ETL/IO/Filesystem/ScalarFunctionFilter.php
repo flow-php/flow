@@ -29,7 +29,7 @@ final readonly class ScalarFunctionFilter implements Filter
         // are both in hand - a filter reaching a Read any other way is gated too.
         // resolved() guards it: files() and from_path_partitions() declare no partition columns, so
         // their reference never resolves and returns() would throw instead of answering.
-        $this->resolved = (new ReferenceResolver())->resolve($function, $partitions);
+        $this->resolved = new ReferenceResolver()->resolve($function, $partitions);
 
         if ($this->resolved->resolved()) {
             $this->resolved->returns();
@@ -70,9 +70,9 @@ final readonly class ScalarFunctionFilter implements Filter
 
         // an undeclared partition column resolves against the file's own path value (a str column)
         // @mago-ignore analysis:mixed-operand
-        return (bool) (new ReferenceResolver())
+        return (bool) new ReferenceResolver()
             ->resolve($this->resolved, $schema)
-            ->eval((new RowsBuilder($schema, $this->backend))->appendRecords([$values])->finish(), $this->backend)
+            ->eval(new RowsBuilder($schema, $this->backend)->appendRecords([$values])->finish(), $this->backend)
             ->value(0);
     }
 }

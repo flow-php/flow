@@ -20,7 +20,7 @@ final class SbbfMother
         $builder = SbbfBuilder::for(new BloomFilterOptions(0.01, 100));
 
         foreach ($values as $value) {
-            $builder->insert((new BloomHash())->of($column, $value));
+            $builder->insert(new BloomHash()->of($column, $value));
         }
 
         return $builder->build();

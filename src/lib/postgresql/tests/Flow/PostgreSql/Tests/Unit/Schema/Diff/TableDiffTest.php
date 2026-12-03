@@ -563,12 +563,12 @@ final class TableDiffTest extends TestCase
 
         static::assertSame(
             'DROP INDEX IF EXISTS pivotly.idx_users_name',
-            (new TableDiff(
+            new TableDiff(
                 $table,
                 $table,
                 removedIndexes: [schema_index('idx_users_name', ['name'])],
                 dropIfExists: true,
-            ))->generate()[0]->toSql(),
+            )->generate()[0]->toSql(),
         );
     }
 

@@ -256,10 +256,10 @@ final class ColumnTest extends FlowTestCase
 
         static::assertSame(
             2,
-            (new Column($definition, ColumnMother::of($definition, [
+            new Column($definition, ColumnMother::of($definition, [
                 new DateTimeImmutable('2026-01-01 10:00:00.000001'),
                 new DateTimeImmutable('2026-01-01 10:00:00.000002'),
-            ])))->distinctCount(),
+            ]))->distinctCount(),
         );
     }
 
@@ -267,17 +267,14 @@ final class ColumnTest extends FlowTestCase
     {
         $definition = float_schema('f');
 
-        static::assertSame(1, (new Column($definition, ColumnMother::of($definition, [0.0, -0.0])))->distinctCount());
+        static::assertSame(1, new Column($definition, ColumnMother::of($definition, [0.0, -0.0]))->distinctCount());
     }
 
     public function test_nans_are_one_distinct_value(): void
     {
         $definition = float_schema('f');
 
-        static::assertSame(
-            2,
-            (new Column($definition, ColumnMother::of($definition, [NAN, NAN, 1.0])))->distinctCount(),
-        );
+        static::assertSame(2, new Column($definition, ColumnMother::of($definition, [NAN, NAN, 1.0]))->distinctCount());
     }
 
     public function test_nan_is_never_a_bound_whatever_its_position(): void
@@ -309,18 +306,18 @@ final class ColumnTest extends FlowTestCase
                 'min_elements_count' => null,
                 'max_elements_count' => null,
             ],
-            (new Column($definition, ColumnMother::of($definition, [
+            new Column($definition, ColumnMother::of($definition, [
                 new DateTimeImmutable('2024-01-02 00:00:00 UTC'),
                 null,
                 new DateTimeImmutable('2024-01-01 00:00:00 UTC'),
-            ])))->normalize(),
+            ]))->normalize(),
         );
     }
 
     public function test_normalize_keeps_scalar_bounds(): void
     {
         $definition = str_schema('name');
-        $normalized = (new Column($definition, ColumnMother::of($definition, ['a', 'abc'])))->normalize();
+        $normalized = new Column($definition, ColumnMother::of($definition, ['a', 'abc']))->normalize();
 
         static::assertSame([1, 3], [$normalized['min_length'], $normalized['max_length']]);
     }
@@ -329,7 +326,7 @@ final class ColumnTest extends FlowTestCase
     {
         $definition = float_schema('f');
 
-        $infinite = (new Column($definition, ColumnMother::of($definition, [INF, NAN, -INF, 1.0])))->normalize();
+        $infinite = new Column($definition, ColumnMother::of($definition, [INF, NAN, -INF, 1.0]))->normalize();
 
         static::assertSame(['-INF', 'INF'], [$infinite['min'], $infinite['max']]);
     }

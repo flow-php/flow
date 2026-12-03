@@ -38,7 +38,7 @@ final readonly class ColumnDefault
      */
     public static function fromExpression(string $expression, ColumnType $columnType): self
     {
-        $node = (new ExpressionParser())->parse($expression);
+        $node = new ExpressionParser()->parse($expression);
 
         $typeCast = $node->getTypeCast();
 

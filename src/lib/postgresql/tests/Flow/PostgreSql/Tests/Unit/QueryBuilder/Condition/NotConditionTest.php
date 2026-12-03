@@ -58,7 +58,7 @@ final class NotConditionTest extends TestCase
             "SELECT 1 FROM t WHERE {$expected}",
             select(literal(1))
                 ->from(table('t'))
-                ->where(NotCondition::fromAst((new ExpressionParser())->parse($sql)))
+                ->where(NotCondition::fromAst(new ExpressionParser()->parse($sql)))
                 ->toSql(),
         );
     }

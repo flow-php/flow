@@ -29,6 +29,6 @@ final class ExecutedPipelines
      */
     public static function of(Extractor $source, array $steps, ?FlowContext $context = null): Generator
     {
-        return (new Executor())->executePipeline(PipelinesMother::root($source, $steps), $context ?? flow_context());
+        return new Executor()->executePipeline(PipelinesMother::root($source, $steps), $context ?? flow_context());
     }
 }

@@ -100,7 +100,7 @@ PHP has no function that reads a JSON file one element at a time, so we would ha
 
 ## Read a large JSON file with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/etl flow-php/etl-adapter-json

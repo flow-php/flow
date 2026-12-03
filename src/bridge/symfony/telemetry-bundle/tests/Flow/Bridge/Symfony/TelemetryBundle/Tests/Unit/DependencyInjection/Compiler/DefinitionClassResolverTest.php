@@ -22,7 +22,7 @@ final class DefinitionClassResolverTest extends TestCase
 
         static::assertSame(
             MockPsr18Client::class,
-            (new DefinitionClassResolver($container))->resolve($container->register(
+            new DefinitionClassResolver($container)->resolve($container->register(
                 'app.client',
                 MockPsr18Client::class,
             )),
@@ -37,7 +37,7 @@ final class DefinitionClassResolverTest extends TestCase
 
         static::assertSame(
             MockPsr18Client::class,
-            (new DefinitionClassResolver($container))->resolve($container->getDefinition('app.client')),
+            new DefinitionClassResolver($container)->resolve($container->getDefinition('app.client')),
         );
     }
 
@@ -47,13 +47,13 @@ final class DefinitionClassResolverTest extends TestCase
         $container->register('app.grandparent_client', MockPsr18Client::class)->setAbstract(true);
         $container->setDefinition(
             'app.parent_client',
-            (new ChildDefinition('app.grandparent_client'))->setAbstract(true),
+            new ChildDefinition('app.grandparent_client')->setAbstract(true),
         );
         $container->setDefinition('app.client', new ChildDefinition('app.parent_client'));
 
         static::assertSame(
             MockPsr18Client::class,
-            (new DefinitionClassResolver($container))->resolve($container->getDefinition('app.client')),
+            new DefinitionClassResolver($container)->resolve($container->getDefinition('app.client')),
         );
     }
 
@@ -64,10 +64,7 @@ final class DefinitionClassResolverTest extends TestCase
 
         static::assertSame(
             MockPsr18Client::class,
-            (new DefinitionClassResolver($container))->resolve($container->register(
-                'app.client',
-                '%app.client.class%',
-            )),
+            new DefinitionClassResolver($container)->resolve($container->register('app.client', '%app.client.class%')),
         );
     }
 
@@ -77,7 +74,7 @@ final class DefinitionClassResolverTest extends TestCase
         $container->setDefinition('app.first', new ChildDefinition('app.second'));
         $container->setDefinition('app.second', new ChildDefinition('app.first'));
 
-        static::assertNull((new DefinitionClassResolver($container))->resolve($container->getDefinition('app.first')));
+        static::assertNull(new DefinitionClassResolver($container)->resolve($container->getDefinition('app.first')));
     }
 
     public function test_returns_null_for_a_definition_that_is_its_own_parent(): void
@@ -85,23 +82,21 @@ final class DefinitionClassResolverTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition('app.client', new ChildDefinition('app.client'));
 
-        static::assertNull((new DefinitionClassResolver($container))->resolve($container->getDefinition('app.client')));
+        static::assertNull(new DefinitionClassResolver($container)->resolve($container->getDefinition('app.client')));
     }
 
     public function test_returns_null_when_the_parent_service_is_missing(): void
     {
         $container = new ContainerBuilder();
 
-        static::assertNull((new DefinitionClassResolver($container))->resolve(
-            new ChildDefinition('app.does_not_exist'),
-        ));
+        static::assertNull(new DefinitionClassResolver($container)->resolve(new ChildDefinition('app.does_not_exist')));
     }
 
     public function test_returns_null_when_the_class_does_not_exist(): void
     {
         $container = new ContainerBuilder();
 
-        static::assertNull((new DefinitionClassResolver($container))->resolve($container->register(
+        static::assertNull(new DefinitionClassResolver($container)->resolve($container->register(
             'app.client',
             'Flow\Bridge\Symfony\TelemetryBundle\Tests\NoSuchClass',
         )));
@@ -111,7 +106,7 @@ final class DefinitionClassResolverTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        static::assertNull((new DefinitionClassResolver($container))->resolve($container->register(
+        static::assertNull(new DefinitionClassResolver($container)->resolve($container->register(
             'app.client',
             '%app.absent.class%',
         )));
@@ -122,7 +117,7 @@ final class DefinitionClassResolverTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter('app.client.class', [MockPsr18Client::class]);
 
-        static::assertNull((new DefinitionClassResolver($container))->resolve($container->register(
+        static::assertNull(new DefinitionClassResolver($container)->resolve($container->register(
             'app.client',
             '%app.client.class%',
         )));
@@ -134,7 +129,7 @@ final class DefinitionClassResolverTest extends TestCase
 
         static::assertSame(
             AdapterInterface::class,
-            (new DefinitionClassResolver($container))->resolve($container->register(
+            new DefinitionClassResolver($container)->resolve($container->register(
                 'cache.adapter.system',
                 AdapterInterface::class,
             )),
@@ -143,6 +138,6 @@ final class DefinitionClassResolverTest extends TestCase
 
     public function test_returns_null_for_a_definition_without_a_class(): void
     {
-        static::assertNull((new DefinitionClassResolver(new ContainerBuilder()))->resolve(new Definition()));
+        static::assertNull(new DefinitionClassResolver(new ContainerBuilder())->resolve(new Definition()));
     }
 }

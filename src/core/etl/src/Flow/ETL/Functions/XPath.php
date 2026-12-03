@@ -82,8 +82,8 @@ final class XPath implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asInstancesOf($rows, $backend, DOMNode::class);
-        $paths = (new Parameter($this->path))->asStrings($rows, $backend);
+        $values = new Parameter($this->value)->asInstancesOf($rows, $backend, DOMNode::class);
+        $paths = new Parameter($this->path)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -111,7 +111,7 @@ final class XPath implements ScalarFunction
                 }
 
                 /** @var DOMNodeList<DOMNameSpaceNode|DOMNode>|false $result */
-                $result = (new DOMXPath($value))->query($path);
+                $result = new DOMXPath($value)->query($path);
 
                 if ($result === false || $result->length === 0) {
                     $results[] = null;
@@ -136,6 +136,6 @@ final class XPath implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

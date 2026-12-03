@@ -205,7 +205,7 @@ final readonly class FileFormatContract
             foreach (FlowTestCase::extracted(
                 $extractor->reader(),
                 flow_context()->backend(),
-                (new Criteria())->withSplit(type_instance_of(FileSplit::class)->assert($split)),
+                new Criteria()->withSplit(type_instance_of(FileSplit::class)->assert($split)),
             ) as $rows) {
                 $read += $rows->count();
             }

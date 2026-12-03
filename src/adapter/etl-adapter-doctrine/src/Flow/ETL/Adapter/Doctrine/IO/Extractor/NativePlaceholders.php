@@ -11,11 +11,11 @@ final readonly class NativePlaceholders
 {
     public function toMysqli(string $sql): RewrittenSql
     {
-        return (new PlaceholderRewriter(new MysqliPlaceholders()))->rewrite($sql);
+        return new PlaceholderRewriter(new MysqliPlaceholders())->rewrite($sql);
     }
 
     public function toPostgreSql(string $sql): RewrittenSql
     {
-        return (new PlaceholderRewriter(new PostgreSqlPlaceholders()))->rewrite($sql);
+        return new PlaceholderRewriter(new PostgreSqlPlaceholders())->rewrite($sql);
     }
 }

@@ -26,7 +26,7 @@ final class EndsWithTest extends FlowTestCase
     {
         static::assertSame(
             [true, null, null, true, true, true, false],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('h')->endsWith(ref('n')),
                     [
@@ -48,7 +48,7 @@ final class EndsWithTest extends FlowTestCase
     {
         static::assertSame(
             [true, null, false, false, false, false, true],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('h')->endsWith(lit('x')),
                     [
@@ -68,7 +68,7 @@ final class EndsWithTest extends FlowTestCase
 
     public function test_the_result_is_a_boolean_column(): void
     {
-        $column = (new FunctionContext(flow_context()))->column(
+        $column = new FunctionContext(flow_context())->column(
             ref('h')->endsWith(ref('n')),
             [
                 ['h' => 'abcx', 'n' => 'x'],
@@ -87,7 +87,7 @@ final class EndsWithTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(ref('h')->endsWith(lit('x')), [], schema(str_schema('h', nullable: true)))
                 ->values(),
         );
@@ -96,7 +96,7 @@ final class EndsWithTest extends FlowTestCase
     public function test_a_haystack_that_is_not_a_string_is_refused_with_its_row(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 ref('i')->endsWith(lit('1')),
                 [['i' => null], ['i' => 12]],
                 schema(int_schema('i', nullable: true)),
@@ -112,7 +112,7 @@ final class EndsWithTest extends FlowTestCase
     public function test_a_needle_that_is_not_a_string_is_refused_with_its_row(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 ref('h')->endsWith(ref('i')),
                 [['h' => 'a1', 'i' => 1]],
                 schema(str_schema('h'), int_schema('i')),
@@ -129,7 +129,7 @@ final class EndsWithTest extends FlowTestCase
     {
         $schema = schema(str_schema('h'), str_schema('n'));
         $backend = new SpyBackend();
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(ref('h')->endsWith(ref('n')), $schema)
             ->eval(array_to_rows([['h' => 'ax', 'n' => 'x']], $schema, new PhpBackend()), $backend);
 

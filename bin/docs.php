@@ -31,8 +31,8 @@ use function Flow\Types\DSL\type_string;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-if (version_compare(PHP_VERSION, '8.4', '>=')) {
-    print PHP_EOL . 'Building docs can be run only on the lowest supported version of PHP: 8.3' . PHP_EOL;
+if (version_compare(PHP_VERSION, '8.6', '>=')) {
+    print PHP_EOL . 'Building docs can be run only on the lowest supported version of PHP: 8.5' . PHP_EOL;
 
     exit(1);
 }
@@ -208,11 +208,11 @@ $application->addCommand(new class($dslPaths, $reflector, $betterReflection->ast
         $repositoryRootPath = dirname(__DIR__) . '/';
         $roots = [Flow::class];
 
-        foreach ((new FunctionsExtractor(
+        foreach (new FunctionsExtractor(
             $repositoryRootPath,
             $this->reflector,
             $this->astLocator,
-        ))->extract($this->dslPaths) as $function) {
+        )->extract($this->dslPaths) as $function) {
             foreach ([...$function->returnType->types, ...$function->parameters->types()] as $type) {
                 if ($type->namespace !== null) {
                     $roots[] = $type->namespace . '\\' . $type->name;
@@ -222,7 +222,7 @@ $application->addCommand(new class($dslPaths, $reflector, $betterReflection->ast
 
         $normalizedClasses = [];
 
-        foreach ((new ClassesExtractor($repositoryRootPath, $this->reflector))->extract($roots) as $class) {
+        foreach (new ClassesExtractor($repositoryRootPath, $this->reflector)->extract($roots) as $class) {
             $normalizedClasses[] = $class->normalize();
         }
 
@@ -282,7 +282,7 @@ $application->addCommand(new class($playgroundPhpVersionId, $playgroundPhpExtens
 
         $classes = [];
 
-        foreach ((new ClassesExtractor('', $reflector, $this->phpExtensions))->extract(array_keys(array_filter(
+        foreach (new ClassesExtractor('', $reflector, $this->phpExtensions)->extract(array_keys(array_filter(
             type_map(type_string(), type_string())->assert(PhpStormStubsMap::CLASSES),
             $this->isPlaygroundStub(...),
         ))) as $class) {

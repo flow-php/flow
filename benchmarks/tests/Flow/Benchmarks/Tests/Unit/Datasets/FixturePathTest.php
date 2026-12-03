@@ -22,7 +22,7 @@ final class FixturePathTest extends TestCase
     {
         static::assertMatchesRegularExpression(
             '#/fixture_path_test_1\.[0-9a-f]{8}\.csv$#',
-            (new FixturePath('fixture_path_test', 1, FixtureFormat::csv))->path(),
+            new FixturePath('fixture_path_test', 1, FixtureFormat::csv)->path(),
         );
     }
 

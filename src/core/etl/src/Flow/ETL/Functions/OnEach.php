@@ -48,7 +48,7 @@ final class OnEach implements ScalarFunction
         private readonly bool $preserveKeys = true,
         private readonly OnEachElementSchema $elementSchema = new OnEachElementSchema(),
     ) {
-        (new ExpandingFunctions())->refuse($function, 'onEach');
+        new ExpandingFunctions()->refuse($function, 'onEach');
 
         $this->array = $array instanceof ScalarFunction ? $array : new Literal($array);
     }
@@ -102,7 +102,7 @@ final class OnEach implements ScalarFunction
             $arrayType = type_bare($this->array->returns());
             $schema = $this->elementSchema->of($arrayType);
 
-            $body = (new ReferenceResolver())->bind($this->function, $schema, 'onEach');
+            $body = new ReferenceResolver()->bind($this->function, $schema, 'onEach');
 
             $this->bound = [$schema, $body, type_optional($this->typeOver($arrayType, $body))];
         }
@@ -151,7 +151,7 @@ final class OnEach implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $arrays = (new Parameter($this->array))->asArrays($rows, $backend);
+        $arrays = new Parameter($this->array)->asArrays($rows, $backend);
         $elements = [];
 
         /** @var list<int> $rowOf the row of $rows every element comes from */
@@ -172,8 +172,8 @@ final class OnEach implements ScalarFunction
         [$elementSchema, $body, $type] = $this->bound();
 
         try {
-            $results = (new Parameter($body))->values(
-                (new RowsBuilder($elementSchema, $backend))
+            $results = new Parameter($body)->values(
+                new RowsBuilder($elementSchema, $backend)
                     ->appendRecords($elements)
                     ->finish(),
                 $backend,
@@ -199,6 +199,6 @@ final class OnEach implements ScalarFunction
             $output[] = $values;
         }
 
-        return (new ResultColumn($backend))->typed($type, $output);
+        return new ResultColumn($backend)->typed($type, $output);
     }
 }

@@ -26,7 +26,7 @@ final readonly class DerivedColumns
      */
     public function stored(Definition $derived, Column $column, Backend $backend): Column
     {
-        (new ColumnRetyping())->notNull($derived, $column);
+        new ColumnRetyping()->notNull($derived, $column);
 
         if (type_bare($column->type())->normalize() === type_bare($derived->type())->normalize()) {
             return $backend->adopt($derived, $column->withType($derived->type()));

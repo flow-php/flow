@@ -14,7 +14,7 @@ final class MigrationLockedExceptionTest extends TestCase
     {
         static::assertSame(
             'Another process is running migrations (lock "public.flow_migrations"). Run the command again when it finishes.',
-            (new MigrationLockedException('public.flow_migrations'))->getMessage(),
+            new MigrationLockedException('public.flow_migrations')->getMessage(),
         );
     }
 

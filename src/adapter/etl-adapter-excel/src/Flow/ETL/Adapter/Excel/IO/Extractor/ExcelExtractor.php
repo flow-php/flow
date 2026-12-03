@@ -153,7 +153,7 @@ final class ExcelExtractor implements
         $this->sampled = null;
         $fileColumns = $this->fileColumns->columns();
 
-        yield from (new FileSplitReader(
+        yield from new FileSplitReader(
             new FileRead($this->files, $fileColumns, $schema, $this->batchSize()),
             new ExcelFileBatches(
                 new WorkbookReader($this->readOptions, new ExcelFormatDetector($this->files->filesystem)),
@@ -169,7 +169,7 @@ final class ExcelExtractor implements
                 $this->schema === null ? $this->inference : null,
             ),
             $this->corruptedRecordsLoader,
-        ))->extract($backend, $criteria);
+        )->extract($backend, $criteria);
     }
 
     public function reader(): FileSplitReader
@@ -243,7 +243,7 @@ final class ExcelExtractor implements
             );
 
             try {
-                $inferred = (new SchemaInferrer($this->inference))->infer($sniffer, $this->inferenceProgress);
+                $inferred = new SchemaInferrer($this->inference)->infer($sniffer, $this->inferenceProgress);
                 $derived = $this->derived->learn($inferred->schema, $sniffer->header()->source ?? '');
                 $this->sampledUnits = $inferred->units;
                 $this->sampledFiles = count($sources);

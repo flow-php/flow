@@ -307,7 +307,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "b" (row 1): could not convert null to integer, column is not nullable');
 
-        (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))->appendRows([
+        new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([
             ['a' => 1],
             ['a' => 1, 'b' => null],
         ]);
@@ -318,7 +318,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "b" (row 0) declared by the schema is missing from the row');
 
-        (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))->appendRows([
+        new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([
             ['a' => 0],
             ['a' => 1, 'b' => 1],
             ['a' => 2],
@@ -330,7 +330,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "d" (row 1) declared by the schema is missing from the row');
 
-        (new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend()))->appendRows([[
+        new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend())->appendRows([[
             'c' => 0,
             'd' => 0,
         ]])->appendRows([['c' => 1], ['c' => 2, 'd' => 2], ['d' => 3]]);
@@ -341,7 +341,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "c" (row 1) declared by the schema is missing from the row');
 
-        (new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend()))->appendRows([[
+        new RowsBuilder(schema(int_schema('c'), int_schema('d')), new PhpBackend())->appendRows([[
             'c' => 0,
             'd' => 0,
         ]])->appendRows([['d' => 1], ['c' => 2, 'd' => 2], ['c' => 3]]);
@@ -352,7 +352,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "c" (row 0) declared by the schema is missing from the row');
 
-        (new RowsBuilder(schema(int_schema('a'), int_schema('c'), int_schema('d')), new PhpBackend()))->appendRows([
+        new RowsBuilder(schema(int_schema('a'), int_schema('c'), int_schema('d')), new PhpBackend())->appendRows([
             ['a' => 0],
             ['a' => 1, 'c' => 1, 'd' => 1],
         ]);
@@ -363,7 +363,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "a" (row 0)');
 
-        (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))->appendRows([
+        new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([
             ['a' => 'x', 'b' => 'y'],
         ]);
     }
@@ -373,20 +373,20 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "c" (row 2) declared by the schema is missing from the row');
 
-        (new RowsBuilder(
+        new RowsBuilder(
             schema(int_schema('a'), int_schema('b', nullable: true), int_schema('c')),
             new PhpBackend(),
-        ))->appendRows([['a' => 0, 'c' => 0]])->appendRows([['a' => 1, 'c' => 1], ['a' => 2]]);
+        )->appendRows([['a' => 0, 'c' => 0]])->appendRows([['a' => 1, 'c' => 1], ['a' => 2]]);
     }
 
     public function test_an_int_keyed_record_fills_the_columns_named_by_position(): void
     {
         static::assertSame(
             [['a' => null, 'e01' => 2]],
-            (new RowsBuilder(
+            new RowsBuilder(
                 schema(int_schema('a', nullable: true), int_schema('e01', nullable: true)),
                 new PhpBackend(),
-            ))
+            )
                 ->appendRows([[0 => 1, 1 => 2]])
                 ->finish()
                 ->toArray(),
@@ -398,7 +398,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "b" (row 1): could not convert \'x\' (string) to integer');
 
-        (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))->appendRows([[
+        new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())->appendRows([[
             'a' => 0,
             'b' => 0,
         ]])->appendRows([['a' => 1, 'b' => 'x'], ['a' => 'y', 'b' => 2]]);
@@ -408,7 +408,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 5, 'name' => null]],
-            (new RowsBuilder(schema(int_schema('id'), str_schema('name', nullable: true)), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id'), str_schema('name', nullable: true)), new PhpBackend())
                 ->appendFrom(array_to_rows([['id' => 5]], schema(int_schema('id', nullable: true))), 0)
                 ->finish()
                 ->toArray(),
@@ -419,7 +419,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['a' => 1, 'b' => 2]],
-            (new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('a'), int_schema('b')), new PhpBackend())
                 ->appendFrom(array_to_rows([['a' => 1, 'b' => 2]], schema(int_schema('a'), int_schema('b', true))), 0)
                 ->finish()
                 ->toArray(),
@@ -430,7 +430,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['a' => null]],
-            (new RowsBuilder(schema(int_schema('a', true)), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('a', true)), new PhpBackend())
                 ->appendRows([['' => 5]])
                 ->finish()
                 ->toArray(),
@@ -443,7 +443,7 @@ final class RowsBuilderTest extends FlowTestCase
 
         static::assertSame(
             3,
-            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id')), new PhpBackend())
                 ->appendTake($rows, [0, 1])
                 ->appendTake($rows, [1])
                 ->count(),
@@ -456,7 +456,7 @@ final class RowsBuilderTest extends FlowTestCase
 
         static::assertSame(
             2,
-            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id')), new PhpBackend())
                 ->appendFrom($rows, 0)
                 ->appendFrom($rows, 1)
                 ->count(),
@@ -469,7 +469,7 @@ final class RowsBuilderTest extends FlowTestCase
 
         static::assertSame(
             2,
-            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id')), new PhpBackend())
                 ->appendFrom($rows, 0)
                 ->appendFrom($rows, 1)
                 ->count(),
@@ -481,7 +481,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "id" (row 1): could not convert \'x\' (string) to integer');
 
-        (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+        new RowsBuilder(schema(int_schema('id')), new PhpBackend())
             ->appendFrom(array_to_rows([['id' => 1]], schema(int_schema('id'))), 0)
             ->appendFrom(array_to_rows([['id' => 'x']], schema(str_schema('id'))), 0);
     }
@@ -495,17 +495,17 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage($message);
 
-        (new RowsBuilder($target, new PhpBackend()))->appendFrom($source, 0);
+        new RowsBuilder($target, new PhpBackend())->appendFrom($source, 0);
     }
 
     public function test_a_missing_nullable_column_is_padded_with_null(): void
     {
         static::assertEquals(
             array_to_rows([['id' => 1, 'name' => null]], schema(int_schema('id'), str_schema('name', nullable: true))),
-            (new RowsBuilder(
+            new RowsBuilder(
                 schema(int_schema('id'), str_schema('name', nullable: true)),
                 new PhpBackend(),
-            ))->appendRows([['id' => 1]])->finish(),
+            )->appendRows([['id' => 1]])->finish(),
         );
     }
 
@@ -516,7 +516,7 @@ final class RowsBuilderTest extends FlowTestCase
             'Rows do not match their schema: column "name" (row 1) declared by the schema is missing from the row',
         );
 
-        (new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend()))->appendRows([
+        new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend())->appendRows([
             ['id' => 1, 'name' => 'a'],
             ['id' => 2],
         ]);
@@ -529,7 +529,7 @@ final class RowsBuilderTest extends FlowTestCase
             'Rows do not match their schema: column "i" (row 0): could not convert \'abc\' (string) to integer',
         );
 
-        (new RowsBuilder(schema(int_schema('i')), new PhpBackend()))->appendRows([['i' => 'abc']]);
+        new RowsBuilder(schema(int_schema('i')), new PhpBackend())->appendRows([['i' => 'abc']]);
     }
 
     public function test_a_refused_value_is_reported_with_its_column_and_row(): void
@@ -539,7 +539,7 @@ final class RowsBuilderTest extends FlowTestCase
             'Rows do not match their schema: column "i" (row 1): could not convert \'n/a\' (string) to integer',
         );
 
-        (new RowsBuilder(schema(int_schema('i')), new PhpBackend()))->appendRows([
+        new RowsBuilder(schema(int_schema('i')), new PhpBackend())->appendRows([
             ['i' => 1],
             ['i' => 'n/a'],
             ['i' => 3],
@@ -564,7 +564,7 @@ final class RowsBuilderTest extends FlowTestCase
             'Rows do not match their schema: column "i" (row 0): could not convert null to integer, column is not nullable',
         );
 
-        (new RowsBuilder(schema(int_schema('i')), new PhpBackend()))->appendRows([['i' => null]]);
+        new RowsBuilder(schema(int_schema('i')), new PhpBackend())->appendRows([['i' => null]]);
     }
 
     public function test_a_value_the_schema_does_not_declare_is_dropped(): void
@@ -572,7 +572,7 @@ final class RowsBuilderTest extends FlowTestCase
         static::assertSame(
             ['id'],
             array_keys(
-                (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+                new RowsBuilder(schema(int_schema('id')), new PhpBackend())
                     ->appendRows([['id' => 1, 'undeclared' => 'x']])
                     ->finish()
                     ->values(0),
@@ -584,7 +584,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'a']],
-            (new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend())
                 ->appendRows([['name' => 'a', 'id' => 1]])
                 ->finish()
                 ->toArray(),
@@ -595,7 +595,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertEquals(
             array_to_rows([['id' => 1, 'name' => '2']], schema(int_schema('id'), str_schema('name'))),
-            (new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend()))->appendRows([[
+            new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend())->appendRows([[
                 'id' => '1',
                 'name' => 2,
             ]])->finish(),
@@ -617,7 +617,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['a' => null, 'b' => 5]],
-            (new RowsBuilder(schema(int_schema('a', nullable: true), int_schema('b')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('a', nullable: true), int_schema('b')), new PhpBackend())
                 ->appendFrom(array_to_rows([['b' => 5]], schema(int_schema('b'))), 0)
                 ->finish()
                 ->toArray(),
@@ -628,7 +628,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['a' => 1, 'b' => 2]],
-            (new RowsBuilder(schema(int_schema('a'), int_schema('b', nullable: true)), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('a'), int_schema('b', nullable: true)), new PhpBackend())
                 ->appendFrom(array_to_rows([['a' => 1, 'b' => 2]], schema(int_schema('a'), int_schema('b'))), 0)
                 ->finish()
                 ->toArray(),
@@ -642,7 +642,7 @@ final class RowsBuilderTest extends FlowTestCase
             'Rows do not match their schema: column "c" (row 0) is not declared by the schema',
         );
 
-        (new RowsBuilder(schema(int_schema('a')), new PhpBackend()))->appendFrom(
+        new RowsBuilder(schema(int_schema('a')), new PhpBackend())->appendFrom(
             array_to_rows([['a' => 1, 'c' => 2, 'd' => 3]], schema(int_schema('a'), int_schema('c'), int_schema('d'))),
             0,
         );
@@ -650,7 +650,7 @@ final class RowsBuilderTest extends FlowTestCase
 
     public function test_appending_no_rows_changes_nothing(): void
     {
-        static::assertSame(0, (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))->appendRows([])->count());
+        static::assertSame(0, new RowsBuilder(schema(int_schema('id')), new PhpBackend())->appendRows([])->count());
     }
 
     public function test_copies_physical_cells_from_another_batch(): void
@@ -668,7 +668,7 @@ final class RowsBuilderTest extends FlowTestCase
 
         static::assertSame(
             [['id' => 2, 'name' => 'b'], ['id' => 2, 'name' => 'b'], ['id' => 1, 'name' => 'a']],
-            (new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend())
                 ->appendFrom($source, 1)
                 ->appendTake($source, [1, 0])
                 ->finish()
@@ -690,7 +690,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('RowsBuilder has no column "nope"');
 
-        (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))->column('nope');
+        new RowsBuilder(schema(int_schema('id')), new PhpBackend())->column('nope');
     }
 
     public function test_ragged_columns_are_refused_at_finish(): void
@@ -715,7 +715,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException($exception);
         $this->expectExceptionMessage($message);
 
-        (new RowsBuilder($schema, new PhpBackend()))
+        new RowsBuilder($schema, new PhpBackend())
             ->appendRows($rows)
             ->finish();
     }
@@ -727,12 +727,12 @@ final class RowsBuilderTest extends FlowTestCase
             'Row does not match its schema: column "a": throwing cannot be a batch column, only the 19 Flow definitions have a column kind',
         );
 
-        (new RowsBuilder(
+        new RowsBuilder(
             schema(
                 new ForeignTypeDefinition('a', new ThrowingType(new LogicException('stub type refuses everything'))),
             ),
             new PhpBackend(),
-        ))->appendRows([['a' => [1, 2]]]);
+        )->appendRows([['a' => [1, 2]]]);
     }
 
     public function test_append_rows_refuses_a_structure_missing_a_required_element(): void
@@ -740,18 +740,18 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('Rows do not match their schema: column "data" (row 0)');
 
-        (new RowsBuilder(
+        new RowsBuilder(
             schema(structure_schema('data', type_structure(['id' => type_integer(), 'name' => type_string()]))),
             new PhpBackend(),
-        ))->appendRows([['data' => ['id' => 1]]]);
+        )->appendRows([['data' => ['id' => 1]]]);
     }
 
     public function test_append_rows_casts_datetime_and_uuid_strings(): void
     {
-        $rows = (new RowsBuilder(
+        $rows = new RowsBuilder(
             schema(datetime_schema('created_at'), uuid_schema('uuid')),
             new PhpBackend(),
-        ))->appendRows([[
+        )->appendRows([[
             'created_at' => '2024-01-01 12:00:00 UTC',
             'uuid' => 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
         ]])->finish();
@@ -768,10 +768,10 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'price' => 9.99, 'active' => true, 'name' => 'Alice']],
-            (new RowsBuilder(
+            new RowsBuilder(
                 schema(int_schema('id'), float_schema('price'), bool_schema('active'), str_schema('name')),
                 new PhpBackend(),
-            ))
+            )
                 ->appendRows([['id' => '1', 'price' => '9.99', 'active' => 'true', 'name' => 'Alice']])
                 ->finish()
                 ->toArray(),
@@ -782,7 +782,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob']],
-            (new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id'), str_schema('name')), new PhpBackend())
                 ->appendRows([['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob']])
                 ->finish()
                 ->toArray(),
@@ -792,7 +792,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_rows_keeps_native_uuid_value_objects(): void
     {
         // @mago-ignore analysis:mixed-assignment
-        $value = (new RowsBuilder(schema(uuid_schema('id')), new PhpBackend()))
+        $value = new RowsBuilder(schema(uuid_schema('id')), new PhpBackend())
             ->appendRows([['id' => new Uuid('f47ac10b-58cc-4372-a567-0e02b2c3d479')]])
             ->finish()
             ->column('id')
@@ -804,10 +804,10 @@ final class RowsBuilderTest extends FlowTestCase
 
     public function test_append_rows_keeps_the_schema_definition_of_a_null_value(): void
     {
-        $rows = (new RowsBuilder(
+        $rows = new RowsBuilder(
             schema(int_schema('id'), str_schema('name', nullable: true)),
             new PhpBackend(),
-        ))->appendRows([['id' => 1, 'name' => null]])->finish();
+        )->appendRows([['id' => 1, 'name' => null]])->finish();
 
         static::assertNull($rows->column('name')->value(0));
         static::assertTrue($rows->schema()->get('name')->isNullable());
@@ -819,7 +819,7 @@ final class RowsBuilderTest extends FlowTestCase
 
         static::assertSame(
             $schema,
-            (new RowsBuilder($schema, new PhpBackend()))
+            new RowsBuilder($schema, new PhpBackend())
                 ->appendRows([['id' => 1], ['id' => 2]])
                 ->finish()
                 ->schema(),
@@ -830,10 +830,10 @@ final class RowsBuilderTest extends FlowTestCase
     {
         $createdAt = new DateTimeImmutable('2024-01-01 12:00:00 UTC');
 
-        $rows = (new RowsBuilder(
+        $rows = new RowsBuilder(
             schema(int_schema('id'), datetime_schema('created_at')),
             new PhpBackend(),
-        ))->appendRows([['id' => 1, 'created_at' => $createdAt]])->finish();
+        )->appendRows([['id' => 1, 'created_at' => $createdAt]])->finish();
 
         static::assertSame(1, $rows->column('id')->value(0));
         static::assertEquals($createdAt, $rows->column('created_at')->value(0));
@@ -841,14 +841,14 @@ final class RowsBuilderTest extends FlowTestCase
 
     public function test_append_rows_does_not_cast_nested_list_map_and_structure(): void
     {
-        $rows = (new RowsBuilder(
+        $rows = new RowsBuilder(
             schema(
                 list_schema('tags', type_list(type_string())),
                 map_schema('counts', type_map(type_string(), type_integer())),
                 structure_schema('address', type_structure(['city' => type_string(), 'zip' => type_integer()])),
             ),
             new PhpBackend(),
-        ))->appendRows([[
+        )->appendRows([[
             'tags' => ['a', 'b'],
             'counts' => ['x' => 1, 'y' => 2],
             'address' => ['city' => 'NYC', 'zip' => 10001],
@@ -865,7 +865,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_rows_of_already_typed_values_is_idempotent(): void
     {
         $schema = schema(int_schema('id'), str_schema('name'), datetime_schema('created_at'));
-        $rows = (new RowsBuilder($schema, new PhpBackend()))->appendRows([[
+        $rows = new RowsBuilder($schema, new PhpBackend())->appendRows([[
             'id' => 1,
             'name' => 'Alice',
             'created_at' => new DateTimeImmutable('2024-01-01 00:00:00 UTC'),
@@ -873,7 +873,7 @@ final class RowsBuilderTest extends FlowTestCase
 
         static::assertEquals(
             $rows,
-            (new RowsBuilder($schema, new PhpBackend()))->appendRows([$rows->values(0)])->finish(),
+            new RowsBuilder($schema, new PhpBackend())->appendRows([$rows->values(0)])->finish(),
         );
     }
 
@@ -881,7 +881,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => null], ['id' => 2, 'name' => null], ['id' => 3, 'name' => 'c']],
-            (new RowsBuilder(schema(int_schema('id'), str_schema('name', nullable: true)), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id'), str_schema('name', nullable: true)), new PhpBackend())
                 ->appendRows([['id' => 1, 'name' => null], ['id' => 2], ['id' => 3, 'name' => 'c']])
                 ->finish()
                 ->toArray(),
@@ -893,7 +893,7 @@ final class RowsBuilderTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "id" (row 3): could not convert \'x\' (string) to integer');
 
-        (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))->appendRows([['id' => 1]])->appendRows([
+        new RowsBuilder(schema(int_schema('id')), new PhpBackend())->appendRows([['id' => 1]])->appendRows([
             ['id' => 2],
             ['id' => 3],
             ['id' => 'x'],
@@ -904,7 +904,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1]],
-            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id')), new PhpBackend())
                 ->appendRecords(['id' => 1])
                 ->finish()
                 ->toArray(),
@@ -915,7 +915,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1], ['id' => 2]],
-            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('id')), new PhpBackend())
                 ->appendRecords([['id' => 1], ['id' => 2]])
                 ->finish()
                 ->toArray(),
@@ -926,7 +926,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [1],
-            (new RowsBuilder(schema(int_schema('2024')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('2024')), new PhpBackend())
                 ->appendRecords([['2024' => 1]])
                 ->finish()
                 ->column('2024')
@@ -941,14 +941,14 @@ final class RowsBuilderTest extends FlowTestCase
             'Rows do not match their schema: column "bad" (row 0) is not declared by the schema',
         );
 
-        (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))->appendRecords(['first' => ['bad' => 1]]);
+        new RowsBuilder(schema(int_schema('id')), new PhpBackend())->appendRecords(['first' => ['bad' => 1]]);
     }
 
     public function test_a_name_that_is_not_a_positional_name_takes_no_int_key(): void
     {
         static::assertSame(
             [['e5' => null]],
-            (new RowsBuilder(schema(int_schema('e5', true)), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('e5', true)), new PhpBackend())
                 ->appendRows([[5 => 7]])
                 ->finish()
                 ->toArray(),
@@ -958,7 +958,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_records_refuses_an_undeclared_key_at_its_row(): void
     {
         try {
-            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))->appendRecords([
+            new RowsBuilder(schema(int_schema('id')), new PhpBackend())->appendRecords([
                 ['id' => 1],
                 ['id' => 2, 'nmae' => 'two'],
             ]);
@@ -972,7 +972,7 @@ final class RowsBuilderTest extends FlowTestCase
     public function test_append_records_refuses_an_undeclared_key_at_its_row_after_a_prior_append(): void
     {
         try {
-            (new RowsBuilder(schema(int_schema('id')), new PhpBackend()))->appendRecords([
+            new RowsBuilder(schema(int_schema('id')), new PhpBackend())->appendRecords([
                 ['id' => 1],
                 ['id' => 2],
             ])->appendRecords([['id' => 3, 'nmae' => 'three']]);
@@ -986,7 +986,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [['e00' => 'a']],
-            (new RowsBuilder(schema(str_schema('e00')), new PhpBackend()))
+            new RowsBuilder(schema(str_schema('e00')), new PhpBackend())
                 ->appendRows([['a', 'b']])
                 ->finish()
                 ->toArray(),
@@ -997,7 +997,7 @@ final class RowsBuilderTest extends FlowTestCase
     {
         static::assertSame(
             [1],
-            (new RowsBuilder(schema(int_schema('2024')), new PhpBackend()))
+            new RowsBuilder(schema(int_schema('2024')), new PhpBackend())
                 ->appendRows([['2024' => 1, 'other' => 2]])
                 ->finish()
                 ->column('2024')

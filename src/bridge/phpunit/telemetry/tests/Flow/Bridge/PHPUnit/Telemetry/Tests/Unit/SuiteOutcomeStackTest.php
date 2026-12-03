@@ -71,7 +71,7 @@ final class SuiteOutcomeStackTest extends TestCase
 
     public function test_pop_without_open_frame_returns_null(): void
     {
-        static::assertNull((new SuiteOutcomeStack())->pop());
+        static::assertNull(new SuiteOutcomeStack()->pop());
     }
 
     public function test_size_reflects_open_frames(): void

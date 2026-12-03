@@ -27,7 +27,7 @@ final class StringContainsAnyTest extends FlowTestCase
 
         static::assertSame(
             [null, true],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->stringContainsAny(['b']), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -39,7 +39,7 @@ final class StringContainsAnyTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringContainsAny function requires a non-empty needles array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->stringContainsAny([]),
             ['str' => 'hello world'],
             schema(str_schema('str')),
@@ -48,7 +48,7 @@ final class StringContainsAnyTest extends FlowTestCase
 
     public function test_contains_any_multiple_needles_one_found(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('str')->stringContainsAny(['foo', 'world', 'bar']),
             ['str' => 'hello world'],
             schema(str_schema('str')),
@@ -57,7 +57,7 @@ final class StringContainsAnyTest extends FlowTestCase
 
     public function test_contains_any_no_needles_found(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('str')->stringContainsAny(['foo', 'bar', 'baz']),
             ['str' => 'hello world'],
             schema(str_schema('str')),
@@ -66,7 +66,7 @@ final class StringContainsAnyTest extends FlowTestCase
 
     public function test_contains_any_null_needles(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringContainsAny(ref('needles')),
             ['str' => 'hello world', 'needles' => null],
             schema(str_schema('str'), str_schema('needles', nullable: true)),
@@ -75,7 +75,7 @@ final class StringContainsAnyTest extends FlowTestCase
 
     public function test_contains_any_null_string(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringContainsAny(['hello', 'world']),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -84,7 +84,7 @@ final class StringContainsAnyTest extends FlowTestCase
 
     public function test_contains_any_null_string_in_strict_mode(): void
     {
-        static::assertNull((new FunctionContext(flow_context(config())))->eval(
+        static::assertNull(new FunctionContext(flow_context(config()))->eval(
             ref('str')->stringContainsAny(['hello', 'world']),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -93,7 +93,7 @@ final class StringContainsAnyTest extends FlowTestCase
 
     public function test_contains_any_with_scalar_function_parameter(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('str')->stringContainsAny(ref('needles')),
             ['str' => 'hello world', 'needles' => ['world', 'foo']],
             schema(str_schema('str'), list_schema('needles', type_list(type_string()))),

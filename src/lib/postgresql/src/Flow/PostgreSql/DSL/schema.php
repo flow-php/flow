@@ -1084,7 +1084,7 @@ function column_type_custom(string $typeName, ?string $schema = null): ColumnTyp
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function column_type_from_string(string $typeName): ColumnType
 {
-    return (new ColumnTypeParser())->parse($typeName);
+    return new ColumnTypeParser()->parse($typeName);
 }
 
 // ValueType DSL functions - Scalar types

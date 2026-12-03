@@ -18,14 +18,14 @@ final class TopNTest extends FlowTestCase
 {
     public function test_a_limit_of_one_is_allowed(): void
     {
-        static::assertSame(1, (new TopN(NodeMother::read(), [ref('id')->asc()], 1))->limit);
+        static::assertSame(1, new TopN(NodeMother::read(), [ref('id')->asc()], 1)->limit);
     }
 
     public function test_children_is_the_input(): void
     {
         $input = NodeMother::read();
 
-        static::assertSame([$input], (new TopN($input, [ref('id')->asc()], 3))->children());
+        static::assertSame([$input], new TopN($input, [ref('id')->asc()], 3)->children());
     }
 
     public function test_with_children_returns_the_same_instance_when_children_are_identical(): void
@@ -41,7 +41,7 @@ final class TopNTest extends FlowTestCase
         $columns = [ref('id')->asc()];
         $replacement = NodeMother::read();
 
-        $rebuilt = (new TopN(NodeMother::read(), $columns, 3))->withChildren([$replacement]);
+        $rebuilt = new TopN(NodeMother::read(), $columns, 3)->withChildren([$replacement]);
 
         static::assertSame([$replacement], $rebuilt->children());
         static::assertSame($columns, $rebuilt->columns);

@@ -99,7 +99,7 @@ final class PassThroughLogProcessorTest extends TestCase
     private function createEntry(Severity $severity, string $body, array $attributes = []): LogEntry
     {
         return new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity($severity)
                 ->setBody($body)
                 ->setAttributes($attributes),

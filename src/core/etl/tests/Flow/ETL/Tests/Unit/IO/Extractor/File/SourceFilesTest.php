@@ -28,7 +28,7 @@ final class SourceFilesTest extends FlowTestCase
 
         static::assertEquals(
             [new SourceFile(path('memory://dir/a.csv'), 7)],
-            (new SourceFiles($counting, path('memory://dir/*.csv')))->of((new Criteria())->withSplit(
+            new SourceFiles($counting, path('memory://dir/*.csv'))->of(new Criteria()->withSplit(
                 new FileSplit(path('memory://dir/a.csv'), 0, null, 7),
             )),
         );
@@ -44,7 +44,7 @@ final class SourceFilesTest extends FlowTestCase
 
         static::assertEquals(
             [new SourceFile(path('memory://dir/b.csv'), 2)],
-            (new SourceFiles($counting, path('memory://dir/*.csv')))->of((new Criteria())->withSplit(
+            new SourceFiles($counting, path('memory://dir/*.csv'))->of(new Criteria()->withSplit(
                 new FileSplit(path('memory://dir/b.csv'), 0, null),
             )),
         );
@@ -126,10 +126,10 @@ final class SourceFilesTest extends FlowTestCase
                 new FileSplit(path('memory://orders/a.csv'), 1, 1, 2),
                 new FileSplit(path('memory://orders/c.csv'), 0, 1, 1),
             ],
-            (new SourceFiles(MemoryFiles::with([
+            new SourceFiles(MemoryFiles::with([
                 'memory://orders/a.csv' => 'ab',
                 'memory://orders/c.csv' => 'c',
-            ]), path('memory://orders/*.csv')))->byteWindows(1),
+            ]), path('memory://orders/*.csv'))->byteWindows(1),
         );
     }
 
@@ -192,9 +192,9 @@ final class SourceFilesTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new SourceFiles(MemoryFiles::with([
+            new SourceFiles(MemoryFiles::with([
                 'memory://plain/data.csv' => 'id',
-            ]), path('memory://plain/*.csv')))->partitionNames(),
+            ]), path('memory://plain/*.csv'))->partitionNames(),
         );
     }
 
@@ -202,9 +202,9 @@ final class SourceFilesTest extends FlowTestCase
     {
         static::assertSame(
             ['month' => false, 'region' => false, 'year' => false],
-            (new SourceFiles(MemoryFiles::with([
+            new SourceFiles(MemoryFiles::with([
                 'memory://sorted/year=2026/month=01/region=eu/data.csv' => 'id',
-            ]), path('memory://sorted/*/*/*/*.csv')))->partitionNames(),
+            ]), path('memory://sorted/*/*/*/*.csv'))->partitionNames(),
         );
     }
 
@@ -212,10 +212,10 @@ final class SourceFilesTest extends FlowTestCase
     {
         static::assertSame(
             ['date' => true],
-            (new SourceFiles(MemoryFiles::with([
+            new SourceFiles(MemoryFiles::with([
                 'memory://mixed/date=2026-01-01/data.csv' => 'id',
                 'memory://mixed/plain/data.csv' => 'id',
-            ]), path('memory://mixed/*/*.csv')))->partitionNames(),
+            ]), path('memory://mixed/*/*.csv'))->partitionNames(),
         );
     }
 }

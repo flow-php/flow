@@ -22,7 +22,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 {
     public function test_applies_block_size_option(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k')]],
             'options' => ['block_size' => 8 * 1024 * 1024, 'list_blob_max_results' => 100],
@@ -33,7 +33,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_applies_copy_part_size_option(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k')]],
             'options' => ['copy_part_size' => 5 * 1024 * 1024],
@@ -45,7 +45,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_applies_bulk_delete_option(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k')]],
             'options' => ['bulk_delete' => false],
@@ -59,7 +59,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options.bulk_delete` must be a boolean.');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => 'k']],
             'options' => ['bulk_delete' => 'false'],
@@ -71,7 +71,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options.copy_part_size` must be an integer.');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => 'k']],
             'options' => ['copy_part_size' => 'nope'],
@@ -80,7 +80,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_mode_a_builds_filesystem_from_resolved_client(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'my-container',
             'client' => self::createStub(BlobServiceInterface::class),
         ]);
@@ -91,7 +91,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_mode_b_accepts_resolved_http_and_factories(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => [
                 'account_name' => 'a',
@@ -108,7 +108,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_mode_b_builds_blob_service_from_inline_shared_key(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'my-container',
             'client' => [
                 'account_name' => 'myaccount',
@@ -121,7 +121,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_mode_b_uses_azurite_url_factory_when_host_set(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'my-container',
             'client' => [
                 'account_name' => 'devstoreaccount1',
@@ -138,7 +138,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('block_size');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => 'k']],
             'options' => ['block_size' => 'nope'],
@@ -150,7 +150,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('list_blob_max_results');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => 'k']],
             'options' => ['list_blob_max_results' => 'nope'],
@@ -162,7 +162,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('non-empty `container`');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', ['client' => []]);
+        new AzureBlobFilesystemFactory()->create('azure-blob', ['client' => []]);
     }
 
     public function test_throws_on_unknown_auth_keys(): void
@@ -170,7 +170,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client.auth` contains unknown keys: [sas_token]');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k'), 'sas_token' => 'x']],
         ]);
@@ -181,7 +181,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client` contains unknown keys: [nope]');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k')], 'nope' => 1],
         ]);
@@ -192,7 +192,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options` contains unknown keys: [nope]');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k')]],
             'options' => ['nope' => 1],
@@ -204,7 +204,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('received unknown keys: [bucket]');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k')]],
             'bucket' => 'no',
@@ -216,7 +216,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client` must be an array or Flow\\Azure\\SDK\\BlobServiceInterface instance');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => new stdClass(),
         ]);
@@ -227,7 +227,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client.http_client_service` must reference a service implementing');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => [
                 'account_name' => 'a',
@@ -242,7 +242,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client.account_name`');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['auth' => ['shared_key' => 'k']],
         ]);
@@ -253,7 +253,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client.auth.shared_key`');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a'],
         ]);
@@ -264,7 +264,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('exactly one of');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', ['container' => 'c']);
+        new AzureBlobFilesystemFactory()->create('azure-blob', ['container' => 'c']);
     }
 
     public function test_throws_when_options_is_not_array(): void
@@ -272,7 +272,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options` must be an array');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => 'k']],
             'options' => 'nope',
@@ -281,12 +281,12 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_type_returns_azure_blob(): void
     {
-        static::assertSame('azure_blob', (new AzureBlobFilesystemFactory())->type());
+        static::assertSame('azure_blob', new AzureBlobFilesystemFactory()->type());
     }
 
     public function test_an_inline_client_configuration_builds_a_describable_filesystem(): void
     {
-        $filesystem = (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        $filesystem = new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => [
                 'account_name' => 'a',
@@ -313,7 +313,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_an_injected_service_builds_a_filesystem_without_configuration(): void
     {
         static::assertNull(
-            (new AzureBlobFilesystemFactory())
+            new AzureBlobFilesystemFactory()
                 ->create('azure-blob', [
                     'container' => 'c',
                     'client' => self::createStub(BlobServiceInterface::class),
@@ -325,7 +325,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
     public function test_an_injected_logger_builds_a_filesystem_without_configuration(): void
     {
         static::assertNull(
-            (new AzureBlobFilesystemFactory())
+            new AzureBlobFilesystemFactory()
                 ->create('azure-blob', [
                     'container' => 'c',
                     'client' => [
@@ -348,7 +348,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
 
     public function test_client_http_keeps_the_filesystem_describable(): void
     {
-        $configuration = (new AzureBlobFilesystemFactory())
+        $configuration = new AzureBlobFilesystemFactory()
             ->create('azure-blob', [
                 'container' => 'c',
                 'client' => [
@@ -371,7 +371,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Filesystem factory for backend "azure_blob" `client.http` must be an array.');
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => ['account_name' => 'a', 'auth' => ['shared_key' => base64_encode('k')], 'http' => 30],
         ]);
@@ -385,7 +385,7 @@ final class AzureBlobFilesystemFactoryTest extends TestCase
             'Filesystem factory for backend "azure_blob": client.http cannot be used together with client.http_client_service, client.request_factory_service, client.stream_factory_service or client.logger_service_id, because the limits apply only to the client the bundle builds.',
         );
 
-        (new AzureBlobFilesystemFactory())->create('azure-blob', [
+        new AzureBlobFilesystemFactory()->create('azure-blob', [
             'container' => 'c',
             'client' => [
                 'account_name' => 'a',

@@ -17,7 +17,7 @@ final class ExplainedRowsTest extends IntegrationTestCase
 
         static::assertEquals(
             new Cardinality(atMost: 3, estimate: 3, relativeError: Cardinality::DEFAULT_RELATIVE_ERROR),
-            (new ExplainedRows())->of(
+            new ExplainedRows()->of(
                 $this->pgsqlDatabaseContext->connection(),
                 'SELECT * FROM flow_explain_test',
                 maximum: 3,
@@ -31,7 +31,7 @@ final class ExplainedRowsTest extends IntegrationTestCase
 
         static::assertEquals(
             Cardinality::approximately(5),
-            (new ExplainedRows())->of($this->mysqlDatabaseContext->connection(), 'SELECT * FROM flow_explain_test'),
+            new ExplainedRows()->of($this->mysqlDatabaseContext->connection(), 'SELECT * FROM flow_explain_test'),
         );
     }
 
@@ -39,13 +39,13 @@ final class ExplainedRowsTest extends IntegrationTestCase
     {
         PlannedTable::create($this->sqliteDatabaseContext, 'flow_explain_test', 5);
 
-        static::assertEquals(Cardinality::unknown(), (new ExplainedRows())->of(
+        static::assertEquals(Cardinality::unknown(), new ExplainedRows()->of(
             $this->sqliteDatabaseContext->connection(),
             'SELECT * FROM flow_explain_test',
         ));
         static::assertEquals(
             Cardinality::atMost(3),
-            (new ExplainedRows())->of(
+            new ExplainedRows()->of(
                 $this->sqliteDatabaseContext->connection(),
                 'SELECT * FROM flow_explain_test',
                 maximum: 3,

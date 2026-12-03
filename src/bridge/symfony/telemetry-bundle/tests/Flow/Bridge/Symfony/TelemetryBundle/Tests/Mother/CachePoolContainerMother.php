@@ -27,25 +27,25 @@ final class CachePoolContainerMother
 
         $container->setDefinition(
             'cache.system',
-            (new ChildDefinition('cache.adapter.system'))
+            new ChildDefinition('cache.adapter.system')
                 ->addTag('cache.pool')
                 ->setPublic(true),
         );
         $container->setDefinition(
             'cache.validator',
-            (new ChildDefinition('cache.system'))
+            new ChildDefinition('cache.system')
                 ->addTag('cache.pool')
                 ->setPublic(true),
         );
         $container->setDefinition(
             'cache.app',
-            (new ChildDefinition('cache.adapter.filesystem'))
+            new ChildDefinition('cache.adapter.filesystem')
                 ->addTag('cache.pool')
                 ->setPublic(true),
         );
         $container->setDefinition(
             'cache.doctrine.orm.default.result',
-            (new ChildDefinition('cache.app'))
+            new ChildDefinition('cache.app')
                 ->addTag('cache.pool')
                 ->setPublic(true),
         );

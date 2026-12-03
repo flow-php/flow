@@ -32,12 +32,12 @@ final class AggregatorRoundTrip
         $rebuilt = DescribeRoundTrip::rebuilt($aggregator);
         $rows = AggregatorFixtures::rows(new PhpBackend());
 
-        $resolved = type_instance_of(AggregatingFunction::class)->assert((new ReferenceResolver())->resolve(
+        $resolved = type_instance_of(AggregatingFunction::class)->assert(new ReferenceResolver()->resolve(
             $aggregator,
             AggregatorFixtures::schema(),
         ));
         $resolved->aggregate($rows, range(0, 5), flow_context()->backend());
-        $copy = type_instance_of(AggregatingFunction::class)->assert((new ReferenceResolver())->resolve(
+        $copy = type_instance_of(AggregatingFunction::class)->assert(new ReferenceResolver()->resolve(
             $rebuilt,
             AggregatorFixtures::schema(),
         ));

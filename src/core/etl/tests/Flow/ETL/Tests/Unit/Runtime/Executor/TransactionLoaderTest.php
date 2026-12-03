@@ -81,7 +81,7 @@ final class TransactionLoaderTest extends FlowTestCase
         $second = new SpyLoader();
         $spy = new ProgressSpy(StageName::commit);
 
-        (new TransactionLoader(new RecordingTransaction(), [$first, $second], NodeMother::context()))->closure($spy);
+        new TransactionLoader(new RecordingTransaction(), [$first, $second], NodeMother::context())->closure($spy);
 
         static::assertSame($spy, $first->closedWith);
         static::assertSame($spy, $second->closedWith);
@@ -98,12 +98,12 @@ final class TransactionLoaderTest extends FlowTestCase
         $writes->offsetSet($first, $firstWrite);
         $writes->offsetSet($second, $secondWrite);
 
-        (new TransactionLoader(
+        new TransactionLoader(
             new RecordingTransaction(),
             [$first, $second],
             NodeMother::context(),
             writes: $writes,
-        ))->load(array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id'))));
+        )->load(array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id'))));
 
         static::assertSame([3, 3], [$firstWrite->countOf(StageName::write), $secondWrite->countOf(StageName::write)]);
     }
@@ -116,12 +116,12 @@ final class TransactionLoaderTest extends FlowTestCase
         $writes = new SplObjectStorage();
         $writes->offsetSet($loader, $write);
 
-        (new TransactionLoader(
+        new TransactionLoader(
             new RecordingTransaction(),
             [$loader],
             NodeMother::context(),
             writes: $writes,
-        ))->load(array_to_rows([], schema(int_schema('id'))));
+        )->load(array_to_rows([], schema(int_schema('id'))));
 
         static::assertSame([], $write->advancedCalls());
     }
@@ -139,18 +139,18 @@ final class TransactionLoaderTest extends FlowTestCase
         $discardedWrites = new SplObjectStorage();
         $discardedWrites->offsetSet($discarded, $discardedWrite);
 
-        (new TransactionLoader(
+        new TransactionLoader(
             new RecordingTransaction(),
             [$closed],
             NodeMother::context(),
             writes: $closedWrites,
-        ))->closure(new VoidProgress());
-        (new TransactionLoader(
+        )->closure(new VoidProgress());
+        new TransactionLoader(
             new RecordingTransaction(),
             [$discarded],
             NodeMother::context(),
             writes: $discardedWrites,
-        ))->discard();
+        )->discard();
 
         static::assertSame([1, 1], [
             $closedWrite->doneCalls(StageName::write),
@@ -168,12 +168,12 @@ final class TransactionLoaderTest extends FlowTestCase
         $stages = new SplObjectStorage();
         $stages->offsetSet($planned, $stage);
 
-        (new TransactionLoader(
+        new TransactionLoader(
             new RecordingTransaction(),
             [$planned, $unplanned],
             NodeMother::context(),
             $stages,
-        ))->closure($own);
+        )->closure($own);
 
         static::assertSame([$stage, $own], [$planned->closedWith, $unplanned->closedWith]);
     }
@@ -204,7 +204,7 @@ final class TransactionLoaderTest extends FlowTestCase
         $boom = new RuntimeException('boom');
         $transaction = new RecordingTransaction();
 
-        (new TransactionLoader($transaction, [new RecordingLoader($boom)], $telemetry->flowContext))->load(
+        new TransactionLoader($transaction, [new RecordingLoader($boom)], $telemetry->flowContext)->load(
             BranchLoaderMother::batch(),
         );
 
@@ -217,11 +217,11 @@ final class TransactionLoaderTest extends FlowTestCase
     {
         $next = new RecordingLoader();
 
-        (new TransactionLoader(
+        new TransactionLoader(
             new RecordingTransaction(),
             [new RecordingLoader(new RuntimeException('boom')), $next],
             NodeMother::context(),
-        ))->load(BranchLoaderMother::batch());
+        )->load(BranchLoaderMother::batch());
 
         static::assertSame([], $next->log);
     }
@@ -231,7 +231,7 @@ final class TransactionLoaderTest extends FlowTestCase
         $boom = new RuntimeException('boom');
         $failing = new RecordingLoader($boom);
 
-        $offered = (new TransactionLoader(new RecordingTransaction(), [$failing], NodeMother::context()))->load(
+        $offered = new TransactionLoader(new RecordingTransaction(), [$failing], NodeMother::context())->load(
             BranchLoaderMother::batch(),
         );
 
@@ -325,7 +325,7 @@ final class TransactionLoaderTest extends FlowTestCase
         $transaction = new RecordingTransaction(commitFailure: $failure);
 
         try {
-            (new TransactionLoader($transaction, [new RecordingLoader()], NodeMother::context()))->load(
+            new TransactionLoader($transaction, [new RecordingLoader()], NodeMother::context())->load(
                 BranchLoaderMother::batch(),
             );
             static::fail('load() must rethrow the commit failure');
@@ -343,7 +343,7 @@ final class TransactionLoaderTest extends FlowTestCase
         $transaction = new RecordingTransaction(commitFailure: $failure);
 
         try {
-            (new TransactionLoader($transaction, [new RecordingLoader()], NodeMother::context()))->closure(
+            new TransactionLoader($transaction, [new RecordingLoader()], NodeMother::context())->closure(
                 new VoidProgress(),
             );
             static::fail('closure() must rethrow the commit failure');
@@ -361,7 +361,7 @@ final class TransactionLoaderTest extends FlowTestCase
         $loader = new RecordingLoader();
 
         try {
-            (new TransactionLoader($transaction, [$loader], NodeMother::context()))->load(BranchLoaderMother::batch());
+            new TransactionLoader($transaction, [$loader], NodeMother::context())->load(BranchLoaderMother::batch());
             static::fail('load() must rethrow the begin failure');
         } catch (RuntimeException $thrown) {
             static::assertSame($failure, $thrown);
@@ -378,11 +378,11 @@ final class TransactionLoaderTest extends FlowTestCase
 
         static::assertSame(
             $boom,
-            (new TransactionLoader(
+            new TransactionLoader(
                 new RecordingTransaction(rollbackFailure: new RuntimeException('rollback failed')),
                 [new RecordingLoader($boom)],
                 $telemetry->flowContext,
-            ))->load(BranchLoaderMother::batch())?->cause,
+            )->load(BranchLoaderMother::batch())?->cause,
         );
 
         static::assertCount(1, $telemetry->logs->entriesContaining('Transaction failed to roll back.'));
@@ -394,14 +394,14 @@ final class TransactionLoaderTest extends FlowTestCase
         $failure = new RuntimeException('commit failed');
 
         try {
-            (new TransactionLoader(
+            new TransactionLoader(
                 new RecordingTransaction(
                     commitFailure: $failure,
                     rollbackFailure: new RuntimeException('rollback failed'),
                 ),
                 [new RecordingLoader()],
                 $telemetry->flowContext,
-            ))->load(BranchLoaderMother::batch());
+            )->load(BranchLoaderMother::batch());
             static::fail('load() must rethrow the commit failure');
         } catch (RuntimeException $thrown) {
             static::assertSame($failure, $thrown);
@@ -416,14 +416,14 @@ final class TransactionLoaderTest extends FlowTestCase
         $failure = new RuntimeException('commit failed');
 
         try {
-            (new TransactionLoader(
+            new TransactionLoader(
                 new RecordingTransaction(
                     commitFailure: $failure,
                     rollbackFailure: new RuntimeException('rollback failed'),
                 ),
                 [new RecordingLoader()],
                 $telemetry->flowContext,
-            ))->closure(new VoidProgress());
+            )->closure(new VoidProgress());
             static::fail('closure() must rethrow the commit failure');
         } catch (RuntimeException $thrown) {
             static::assertSame($failure, $thrown);
@@ -438,7 +438,7 @@ final class TransactionLoaderTest extends FlowTestCase
         $transaction = new RecordingTransaction();
 
         try {
-            (new TransactionLoader(
+            new TransactionLoader(
                 $transaction,
                 [
                     BranchLoaderMother::branchLoader(
@@ -447,7 +447,7 @@ final class TransactionLoaderTest extends FlowTestCase
                     ),
                 ],
                 NodeMother::context(),
-            ))->closure(new VoidProgress());
+            )->closure(new VoidProgress());
             static::fail('closure() must rethrow the drain failure');
         } catch (DomainException $thrown) {
             static::assertSame($drain, $thrown);
@@ -462,14 +462,14 @@ final class TransactionLoaderTest extends FlowTestCase
         $bare = new RecordingLoader();
         $side = new RecordingLoader();
 
-        (new TransactionLoader(
+        new TransactionLoader(
             $transaction,
             [
                 $bare,
                 BranchLoaderMother::branchLoader(new OfferedFailure(null), $side),
             ],
             NodeMother::context(),
-        ))->discard();
+        )->discard();
 
         static::assertSame(['discard'], $bare->log);
         static::assertSame(['discard'], $side->log);

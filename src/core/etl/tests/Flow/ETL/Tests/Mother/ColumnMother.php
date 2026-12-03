@@ -16,7 +16,7 @@ final class ColumnMother
      */
     public static function of(Definition $definition, array $values): Column
     {
-        $builder = (new PhpBackend())->builder($definition);
+        $builder = new PhpBackend()->builder($definition);
         $builder->appendMany($values);
 
         return $builder->finish();

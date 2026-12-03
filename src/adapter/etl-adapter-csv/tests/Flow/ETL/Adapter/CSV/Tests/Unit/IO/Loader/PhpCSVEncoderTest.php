@@ -60,7 +60,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
     {
         static::assertSame(
             $expected,
-            (new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n")))->encode(array_to_rows([[
+            new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n"))->encode(array_to_rows([[
                 'a' => $value,
             ]], schema(str_schema('a', nullable: true)))),
         );
@@ -70,11 +70,11 @@ final class PhpCSVEncoderTest extends FlowTestCase
     {
         static::assertSame(
             "'a;b';1;'it''s'\r\nplain;2;\"q\"\r\n",
-            (new PhpCSVEncoder(new CSVWriteOptions(
+            new PhpCSVEncoder(new CSVWriteOptions(
                 separator: ';',
                 enclosure: "'",
                 newLineSeparator: "\r\n",
-            )))->encode(array_to_rows(
+            ))->encode(array_to_rows(
                 [['a' => 'a;b', 'b' => 1, 'c' => "it's"], ['a' => 'plain', 'b' => 2, 'c' => '"q"']],
                 schema(str_schema('a'), int_schema('b'), str_schema('c')),
             )),
@@ -85,7 +85,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
     {
         static::assertSame(
             "\"a\\\"\"b\"\nback\\slash\n",
-            (new PhpCSVEncoder(new CSVWriteOptions(escape: '', newLineSeparator: "\n")))->encode(array_to_rows([
+            new PhpCSVEncoder(new CSVWriteOptions(escape: '', newLineSeparator: "\n"))->encode(array_to_rows([
                 ['a' => 'a\"b'],
                 ['a' => 'back\slash'],
             ], schema(str_schema('a')))),
@@ -96,11 +96,11 @@ final class PhpCSVEncoderTest extends FlowTestCase
     {
         static::assertSame(
             "\"2023-10-01 12:02:01\",\"01 Oct 2023\"\n",
-            (new PhpCSVEncoder(new CSVWriteOptions(
+            new PhpCSVEncoder(new CSVWriteOptions(
                 newLineSeparator: "\n",
                 dateTimeFormat: 'Y-m-d H:i:s',
                 dateFormat: 'd M Y',
-            )))->encode(array_to_rows(
+            ))->encode(array_to_rows(
                 [[
                     'at' => new DateTimeImmutable('2023-10-01 12:02:01 UTC'),
                     'on' => new DateTimeImmutable('2023-10-01'),
@@ -122,10 +122,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
     ): void {
         static::assertSame(
             $expected,
-            (new PhpCSVEncoder(new CSVWriteOptions(
-                separator: $separator,
-                newLineSeparator: "\n",
-            )))->encode(array_to_rows(
+            new PhpCSVEncoder(new CSVWriteOptions(separator: $separator, newLineSeparator: "\n"))->encode(array_to_rows(
                 [['f' => 1.5, 'i' => -2, 'b' => true, 'g' => 1.0e25]],
                 schema(float_schema('f'), int_schema('i'), bool_schema('b'), float_schema('g')),
             )),
@@ -144,7 +141,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
 
         static::assertSame(
             "0,1,2,3,4,5,6,7,8,9,10\n0,1,2,3,4,5,6,7,8,9,10\n",
-            (new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n")))->encode(array_to_rows(
+            new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n"))->encode(array_to_rows(
                 array_fill(0, 2, $row),
                 schema(...$definitions),
             )),
@@ -185,7 +182,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
 
         static::assertSame(
             $expected,
-            (new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n")))->encode(array_to_rows($rows, schema(
+            new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n"))->encode(array_to_rows($rows, schema(
                 str_schema('a'),
                 str_schema('b'),
                 str_schema('c'),
@@ -197,7 +194,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
     {
         static::assertSame(
             '',
-            (new PhpCSVEncoder(new CSVWriteOptions()))->encode(array_to_rows([], schema(int_schema('a')))),
+            new PhpCSVEncoder(new CSVWriteOptions())->encode(array_to_rows([], schema(int_schema('a')))),
         );
     }
 
@@ -205,7 +202,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
     {
         static::assertSame(
             "1,true,\"[\"\"a b\"\",\"\"c\"\"]\",2023-10-01T12:02:01+00:00\n,,,\n",
-            (new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n")))->encode(array_to_rows(
+            new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n"))->encode(array_to_rows(
                 [
                     [
                         'id' => 1,
@@ -229,11 +226,11 @@ final class PhpCSVEncoderTest extends FlowTestCase
     {
         static::assertSame(
             "id;'first name';'it''s'|",
-            (new PhpCSVEncoder(new CSVWriteOptions(
+            new PhpCSVEncoder(new CSVWriteOptions(
                 separator: ';',
                 enclosure: "'",
                 newLineSeparator: '|',
-            )))->encodeHeader([
+            ))->encodeHeader([
                 'id',
                 'first name',
                 "it's",
@@ -275,7 +272,7 @@ final class PhpCSVEncoderTest extends FlowTestCase
 
         static::assertSame(
             $bytes . "\n",
-            (new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n")))->encode(array_to_rows([[
+            new PhpCSVEncoder(new CSVWriteOptions(newLineSeparator: "\n"))->encode(array_to_rows([[
                 'a' => $bytes,
             ]], schema(str_schema('a')))),
         );

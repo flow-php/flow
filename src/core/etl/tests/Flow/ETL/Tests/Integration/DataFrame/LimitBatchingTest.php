@@ -29,10 +29,9 @@ final class LimitBatchingTest extends FlowTestCase
         static::assertSame(
             min($limit, 2000),
             data_frame()
-                ->read((new CountingExtractor(
-                    schema(int_schema('id')),
-                    RowsMother::sequentialIds(2000),
-                ))->withBatchSize($batchSize))
+                ->read(new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2000))->withBatchSize(
+                    $batchSize,
+                ))
                 ->limit($limit)
                 ->fetch()
                 ->count(),
@@ -48,7 +47,7 @@ final class LimitBatchingTest extends FlowTestCase
     #[TestWith([1000, 1001])]
     public function test_limit_stops_the_source_within_one_batch(int $batchSize, int $limit): void
     {
-        $extractor = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2000)))->withBatchSize(
+        $extractor = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2000))->withBatchSize(
             $batchSize,
         );
 

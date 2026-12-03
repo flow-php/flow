@@ -91,7 +91,7 @@ final class ColumnDefaultStaleCastDriftConvergenceTest extends PostgreSqlTestCas
             ->table(self::TARGET_TABLE)
             ->column('amount');
 
-        $sqls = (new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $source, $target))->generate();
+        $sqls = new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $source, $target)->generate();
 
         static::assertCount(1, $sqls);
         static::assertSame(
@@ -117,7 +117,7 @@ final class ColumnDefaultStaleCastDriftConvergenceTest extends PostgreSqlTestCas
 
         static::assertSame(
             [],
-            (new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $sourceAfter, $target))->generate(),
+            new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $sourceAfter, $target)->generate(),
         );
     }
 }

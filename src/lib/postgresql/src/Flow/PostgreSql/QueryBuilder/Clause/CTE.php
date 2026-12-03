@@ -235,10 +235,9 @@ final readonly class CTE implements AstConvertible
      */
     private static function stringNodes(array $names): array
     {
-        return array_values(array_map(
-            static fn(string $name): Node => (new Node())->setString((new PBString())->setSval($name)),
-            $names,
-        ));
+        return array_values(array_map(static fn(string $name): Node => new Node()->setString(new PBString()->setSval(
+            $name,
+        )), $names));
     }
 
     /**

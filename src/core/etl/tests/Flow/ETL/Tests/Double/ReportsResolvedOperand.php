@@ -61,7 +61,7 @@ final class ReportsResolvedOperand implements ScalarFunction
     public function eval(Rows $rows, Backend $backend): Column
     {
         // @mago-ignore analysis:possibly-invalid-argument
-        return (new ResultColumn($backend))->of($this, array_fill(0, $rows->count(), $this->operand->resolved()));
+        return new ResultColumn($backend)->of($this, array_fill(0, $rows->count(), $this->operand->resolved()));
     }
 
     /**

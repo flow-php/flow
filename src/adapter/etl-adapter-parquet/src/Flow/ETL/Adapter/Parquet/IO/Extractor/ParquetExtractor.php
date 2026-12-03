@@ -247,10 +247,8 @@ final class ParquetExtractor implements
     public function prunes(ScalarFunction $conjunct): bool
     {
         return (
-            (new FilterTranslator())->translate(
-                [$conjunct],
-                $this->fileColumns->columns()->withoutTail($this->schema()),
-            ) !== []
+            new FilterTranslator()->translate([$conjunct], $this->fileColumns->columns()->withoutTail($this->schema()))
+            !== []
         );
     }
 

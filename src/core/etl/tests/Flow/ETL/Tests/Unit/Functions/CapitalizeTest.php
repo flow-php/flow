@@ -18,7 +18,7 @@ final class CapitalizeTest extends FlowTestCase
 {
     public function test_capitalize_valid_string(): void
     {
-        static::assertSame('This Is A Value', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('This Is A Value', new FunctionContext(flow_context())->eval(
             ref('string')->capitalize(),
             ['string' => 'this is a value'],
             schema(str_schema('string')),
@@ -27,7 +27,7 @@ final class CapitalizeTest extends FlowTestCase
 
     public function test_capitalize_multibyte_words(): void
     {
-        static::assertSame('Żółw Ćma', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('Żółw Ćma', new FunctionContext(flow_context())->eval(
             ref('string')->capitalize(),
             ['string' => 'żółw ćma'],
             schema(str_schema('string')),
@@ -36,7 +36,7 @@ final class CapitalizeTest extends FlowTestCase
 
     public function test_capitalize_an_integer(): void
     {
-        static::assertSame('12', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('12', new FunctionContext(flow_context())->eval(
             ref('number')->capitalize(),
             ['number' => 12],
             schema(int_schema('number')),
@@ -48,7 +48,7 @@ final class CapitalizeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Capitalize function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('string')->capitalize(),
             ['string' => null],
             schema(str_schema('string', nullable: true)),

@@ -27,21 +27,21 @@ final class WhenTest extends FlowTestCase
 {
     public function test_a_falsy_else_branch_is_returned(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             when(ref('active'), lit(true), false),
             [
                 'active' => false,
             ],
             schema(bool_schema('active')),
         ));
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             when(ref('active'), lit(1), 0),
             [
                 'active' => false,
             ],
             schema(bool_schema('active')),
         ));
-        static::assertSame('', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('', new FunctionContext(flow_context())->eval(
             when(ref('active'), lit('yes'), ''),
             [
                 'active' => false,
@@ -50,7 +50,7 @@ final class WhenTest extends FlowTestCase
         ));
         static::assertSame(
             [],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 when(ref('active'), lit(['yes']), []),
                 [
                     'active' => false,
@@ -58,7 +58,7 @@ final class WhenTest extends FlowTestCase
                 schema(bool_schema('active')),
             ),
         );
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             when(ref('active'), lit('yes')),
             [
                 'active' => false,
@@ -70,7 +70,7 @@ final class WhenTest extends FlowTestCase
     public function test_condition_not_satisfied_without_else(): void
     {
         // when() of string and integer branches declares string: the value is cast to it
-        static::assertSame('1', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1', new FunctionContext(flow_context())->eval(
             new When(ref('id')->equals(lit(2)), new Literal('then'), ref('id')),
             [
                 'id' => 1,
@@ -81,7 +81,7 @@ final class WhenTest extends FlowTestCase
 
     public function test_else(): void
     {
-        static::assertSame('else', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('else', new FunctionContext(flow_context())->eval(
             new When(new Literal(false), new Literal('then'), new Literal('else')),
             [
                 'id' => 1,
@@ -92,8 +92,8 @@ final class WhenTest extends FlowTestCase
 
     public function test_with_children_keeps_the_then_branch(): void
     {
-        static::assertSame('y', (new FunctionContext(flow_context()))->eval(
-            (new When(lit(true), lit('x')))->withChildren([lit(true), lit('y')]),
+        static::assertSame('y', new FunctionContext(flow_context())->eval(
+            new When(lit(true), lit('x'))->withChildren([lit(true), lit('y')]),
             [],
             schema(),
         ));
@@ -104,12 +104,12 @@ final class WhenTest extends FlowTestCase
         $this->expectException(InvalidTypeException::class);
         $this->expectExceptionMessage('Cannot combine types');
 
-        (new When(lit(true), lit(true), lit(new DateTimeImmutable())))->returns();
+        new When(lit(true), lit(true), lit(new DateTimeImmutable()))->returns();
     }
 
     public function test_when(): void
     {
-        static::assertSame('then', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('then', new FunctionContext(flow_context())->eval(
             new When(new Literal(true), new Literal('then')),
             [
                 'id' => 1,
@@ -133,7 +133,7 @@ final class WhenTest extends FlowTestCase
         );
 
         try {
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(when(ref('c'), new FailingOnValuesFunction(ref('v'), [50]), lit(0)), $rows->schema())
                 ->eval($rows, flow_context()->backend());
             static::fail('expected an EvaluationException');
@@ -156,7 +156,7 @@ final class WhenTest extends FlowTestCase
         );
 
         try {
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(when(ref('c'), lit(0), new FailingOnValuesFunction(ref('v'), [50])), $rows->schema())
                 ->eval($rows, flow_context()->backend());
             static::fail('expected an EvaluationException');
@@ -181,7 +181,7 @@ final class WhenTest extends FlowTestCase
 
         static::assertSame(
             [1, 0, 3, 0, 0, 50],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(when(ref('c'), new FailingOnValuesFunction(ref('v'), [99]), lit(0)), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),

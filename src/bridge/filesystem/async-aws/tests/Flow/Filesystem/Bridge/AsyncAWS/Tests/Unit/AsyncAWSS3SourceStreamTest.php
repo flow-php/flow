@@ -20,11 +20,11 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
         $calls = [];
 
         iterator_to_array(
-            (new AsyncAWSS3SourceStream(
+            new AsyncAWSS3SourceStream(
                 path('aws-s3://f.bin'),
                 'bucket',
                 S3ClientMother::copying(20_000, $calls),
-            ))->iterate(8192),
+            )->iterate(8192),
             false,
         );
 
@@ -36,11 +36,11 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
         $calls = [];
 
         iterator_to_array(
-            (new AsyncAWSS3SourceStream(
+            new AsyncAWSS3SourceStream(
                 path('aws-s3://f.bin'),
                 'bucket',
                 S3ClientMother::copying(25_000_000, $calls),
-            ))->iterate(10_000_000),
+            )->iterate(10_000_000),
             false,
         );
 
@@ -60,11 +60,11 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
         static::assertSame(
             ['abc', 'def', 'gh'],
             iterator_to_array(
-                (new AsyncAWSS3SourceStream(
+                new AsyncAWSS3SourceStream(
                     path('aws-s3://f.txt'),
                     'bucket',
                     S3ClientMother::serving('abcdefgh'),
-                ))->iterate(3),
+                )->iterate(3),
                 false,
             ),
         );
@@ -84,11 +84,11 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
     ): void {
         static::assertSame(
             $expected,
-            iterator_to_array((new AsyncAWSS3SourceStream(
+            iterator_to_array(new AsyncAWSS3SourceStream(
                 path('aws-s3://f.txt'),
                 'bucket',
                 S3ClientMother::serving($content),
-            ))->readLines($separator, $length)),
+            )->readLines($separator, $length)),
         );
     }
 
@@ -97,11 +97,7 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new AsyncAWSS3SourceStream(
-                    path('aws-s3://f.txt'),
-                    'bucket',
-                    S3ClientMother::shortRead(5),
-                ))->readLines(),
+                new AsyncAWSS3SourceStream(path('aws-s3://f.txt'), 'bucket', S3ClientMother::shortRead(5))->readLines(),
             ),
         );
     }

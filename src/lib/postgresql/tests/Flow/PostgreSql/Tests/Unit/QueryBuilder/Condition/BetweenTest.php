@@ -221,7 +221,7 @@ final class BetweenTest extends TestCase
             "SELECT 1 FROM t WHERE {$sql}",
             select(literal(1))
                 ->from(table('t'))
-                ->where(Between::fromAst((new ExpressionParser())->parse($sql)))
+                ->where(Between::fromAst(new ExpressionParser()->parse($sql)))
                 ->toSql(),
         );
     }

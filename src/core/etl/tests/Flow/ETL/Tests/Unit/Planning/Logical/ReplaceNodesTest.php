@@ -48,7 +48,7 @@ final class ReplaceNodesTest extends FlowTestCase
         /** @var SplObjectStorage<Node, Node> $replacements */
         $replacements = new SplObjectStorage();
 
-        static::assertSame($read, (new ReplaceNodes($replacements, [$target]))->of($target, $rebuilt));
+        static::assertSame($read, new ReplaceNodes($replacements, [$target])->of($target, $rebuilt));
     }
 
     public function test_a_target_replaced_by_its_own_child_keeps_the_childs_rewritten_children(): void
@@ -69,7 +69,7 @@ final class ReplaceNodesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Only a node of one child gives way to it, ' . $target::class . ' has 0');
 
-        (new ReplaceNodes($replacements, [$target]))->of($target, $target);
+        new ReplaceNodes($replacements, [$target])->of($target, $target);
     }
 
     public function test_a_node_both_replaced_and_removed_is_refused(): void

@@ -17,13 +17,13 @@ final class DataPageHeaderTest extends TestCase
     public function test_page_statistics_are_kept_through_thrift(): void
     {
         $header = DataPageHeader::fromThrift(
-            (new DataPageHeader(
+            new DataPageHeader(
                 Encodings::PLAIN,
                 Encodings::RLE,
                 Encodings::RLE,
                 2,
                 new Statistics(null, null, 1, null, pack('P', 9), pack('P', 1)),
-            ))->toThrift(),
+            )->toThrift(),
         );
 
         static::assertSame(1, $header->statistics()?->minValue(FlatColumn::int64('id')));
@@ -35,7 +35,7 @@ final class DataPageHeaderTest extends TestCase
     {
         static::assertNull(
             DataPageHeader::fromThrift(
-                (new DataPageHeader(Encodings::PLAIN, Encodings::RLE, Encodings::RLE, 2))->toThrift(),
+                new DataPageHeader(Encodings::PLAIN, Encodings::RLE, Encodings::RLE, 2)->toThrift(),
             )->statistics(),
         );
     }

@@ -43,8 +43,8 @@ final class SelectionTest extends FlowTestCase
 
         static::assertSame(
             [1, 2],
-            (new Selection([0, 1]))
-                ->evaluate((new ReferenceResolver())->resolve($spy, $rows->schema()), $rows, flow_context()->backend())
+            new Selection([0, 1])
+                ->evaluate(new ReferenceResolver()->resolve($spy, $rows->schema()), $rows, flow_context()->backend())
                 ->values(),
         );
         static::assertSame($rows, $spy->seen[0]);
@@ -55,8 +55,8 @@ final class SelectionTest extends FlowTestCase
         $rows = array_to_rows([['v' => 1], ['v' => 2], ['v' => 3], ['v' => 4]], schema(int_schema('v')));
 
         try {
-            (new Selection([1, 3]))->evaluate(
-                (new ReferenceResolver())->resolve(new FailingOnValuesFunction(ref('v'), [4]), $rows->schema()),
+            new Selection([1, 3])->evaluate(
+                new ReferenceResolver()->resolve(new FailingOnValuesFunction(ref('v'), [4]), $rows->schema()),
                 $rows,
                 flow_context()->backend(),
             );
@@ -77,8 +77,8 @@ final class SelectionTest extends FlowTestCase
 
         static::assertSame(
             [1, 3],
-            (new Selection([0, 2]))
-                ->evaluate((new ReferenceResolver())->resolve($spy, $rows->schema()), $rows, flow_context()->backend())
+            new Selection([0, 2])
+                ->evaluate(new ReferenceResolver()->resolve($spy, $rows->schema()), $rows, flow_context()->backend())
                 ->values(),
         );
         static::assertSame(['v'], array_keys($spy->seen[0]->columns()));
@@ -113,8 +113,8 @@ final class SelectionTest extends FlowTestCase
             'v' => $value,
         ], $values), schema($definition));
 
-        static::assertSame($truths, (new Selection(array_keys($values)))->truths(
-            (new ReferenceResolver())->resolve(ref('v'), $rows->schema()),
+        static::assertSame($truths, new Selection(array_keys($values))->truths(
+            new ReferenceResolver()->resolve(ref('v'), $rows->schema()),
             $rows,
             flow_context()->backend(),
         ));

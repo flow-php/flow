@@ -21,7 +21,7 @@ final class XmlWriteBench
     #[Bench\Groups(['format', 'format-xml'])]
     public function bench_xml_write(array $params): void
     {
-        (new XmlWriteScenario((int) $params['rows']))->run();
+        new XmlWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

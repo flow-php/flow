@@ -37,7 +37,7 @@ final class UnserializeTransformerTest extends FlowTestCase
         $this->expectException(SchemaMismatchException::class);
         $this->expectExceptionMessage('column "id" (row 0): could not convert \'12\' (string) to integer');
 
-        (new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer()))->transform(
+        new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer())->transform(
             array_to_rows([[
                 'serialized' => $payload,
             ]], schema(str_schema('serialized'))),
@@ -49,11 +49,11 @@ final class UnserializeTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('serialized'), int_schema('id', nullable: true), str_schema('name', nullable: true)),
-            (new UnserializeTransformer(
+            new UnserializeTransformer(
                 'serialized',
                 schema(int_schema('id'), str_schema('name')),
                 config()->serializer(),
-            ))->bind(schema(str_schema('serialized')))->output,
+            )->bind(schema(str_schema('serialized')))->output,
         );
     }
 
@@ -65,12 +65,12 @@ final class UnserializeTransformerTest extends FlowTestCase
                 int_schema('row_id', nullable: true),
                 str_schema('row_name', nullable: true),
             ),
-            (new UnserializeTransformer(
+            new UnserializeTransformer(
                 'serialized',
                 schema(int_schema('id'), str_schema('name')),
                 config()->serializer(),
                 'row_',
-            ))->bind(schema(str_schema('serialized')))->output,
+            )->bind(schema(str_schema('serialized')))->output,
         );
     }
 
@@ -110,7 +110,7 @@ final class UnserializeTransformerTest extends FlowTestCase
                     'tags' => ['tag3', 'tag4'],
                 ],
             ],
-            (new UnserializeTransformer('serialized', $rowSchema, config()->serializer()))
+            new UnserializeTransformer('serialized', $rowSchema, config()->serializer())
                 ->transform(array_to_rows([
                     ['serialized' => base64_encode(serialize_to_string(
                         new FloeSerializer(new AdaptiveBackend()),
@@ -129,7 +129,7 @@ final class UnserializeTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['serialized' => 'not-serialized', 'id' => null]],
-            (new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer()))
+            new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer())
                 ->transform(array_to_rows([[
                     'serialized' => 'not-serialized',
                 ]], schema(str_schema('serialized'))), flow_context()->backend())
@@ -141,7 +141,7 @@ final class UnserializeTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => null]],
-            (new UnserializeTransformer('serialized', schema(str_schema('name')), config()->serializer()))
+            new UnserializeTransformer('serialized', schema(str_schema('name')), config()->serializer())
                 ->transform(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend())
                 ->toArray(),
         );
@@ -151,7 +151,7 @@ final class UnserializeTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['serialized' => 123, 'name' => null]],
-            (new UnserializeTransformer('serialized', schema(str_schema('name')), config()->serializer()))
+            new UnserializeTransformer('serialized', schema(str_schema('name')), config()->serializer())
                 ->transform(array_to_rows([[
                     'serialized' => 123,
                 ]], schema(int_schema('serialized'))), flow_context()->backend())
@@ -167,7 +167,7 @@ final class UnserializeTransformerTest extends FlowTestCase
         ], schema(int_schema('id')))));
         static::assertSame(
             [['serialized' => $payload, 'id' => null]],
-            (new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer()))
+            new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer())
                 ->transform(array_to_rows([[
                     'serialized' => $payload,
                 ]], schema(str_schema('serialized'))), flow_context()->backend())
@@ -183,12 +183,12 @@ final class UnserializeTransformerTest extends FlowTestCase
 
         static::assertSame(
             [['serialized' => $payload, 'payload_id' => 7]],
-            (new UnserializeTransformer(
+            new UnserializeTransformer(
                 'serialized',
                 schema(int_schema('id')),
                 config()->serializer(),
                 mergePrefix: 'payload_',
-            ))
+            )
                 ->transform(array_to_rows([[
                     'serialized' => $payload,
                 ]], schema(str_schema('serialized'))), flow_context()->backend())
@@ -204,7 +204,7 @@ final class UnserializeTransformerTest extends FlowTestCase
 
         static::assertSame(
             [['serialized' => $payload, 'id' => 7]],
-            (new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer()))
+            new UnserializeTransformer('serialized', schema(int_schema('id')), config()->serializer())
                 ->transform(
                     array_to_rows(
                         [['serialized' => $payload, 'id' => 1]],
@@ -224,11 +224,11 @@ final class UnserializeTransformerTest extends FlowTestCase
 
         static::assertSame(
             [['serialized' => $payload, 'id' => 7, 'absent' => null]],
-            (new UnserializeTransformer(
+            new UnserializeTransformer(
                 'serialized',
                 schema(int_schema('id'), str_schema('absent')),
                 config()->serializer(),
-            ))
+            )
                 ->transform(array_to_rows([[
                     'serialized' => $payload,
                 ]], schema(str_schema('serialized'))), flow_context()->backend())
@@ -239,7 +239,7 @@ final class UnserializeTransformerTest extends FlowTestCase
     public function test_describe_round_trips(): void
     {
         $schema = schema(int_schema('id'), str_schema('name'));
-        $serialized = (new SerializeTransformer('payload', config()->serializer()))
+        $serialized = new SerializeTransformer('payload', config()->serializer())
             ->bind($schema)
             ->step->transform(
                 array_to_rows(

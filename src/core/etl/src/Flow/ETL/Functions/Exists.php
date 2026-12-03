@@ -73,7 +73,7 @@ final class Exists implements ScalarFunction
             $exists = $rows->schema()->findDefinition($this->ref->name()) !== null;
 
             // @mago-ignore analysis:possibly-invalid-argument
-            return (new ResultColumn($backend))->of(
+            return new ResultColumn($backend)->of(
                 $this,
                 $rows->isEmpty() ? [] : array_fill(0, $rows->count(), $exists),
             );
@@ -81,8 +81,8 @@ final class Exists implements ScalarFunction
 
         // the operand is left unresolved by the gate (children() is empty): a reference the batch lacks stays
         // unresolved and throws, which is this function's "no"
-        $failed = (new TolerantEvaluation())->evaluate(
-            (new ReferenceResolver())->resolve($this->ref, $rows->schema()),
+        $failed = new TolerantEvaluation()->evaluate(
+            new ReferenceResolver()->resolve($this->ref, $rows->schema()),
             $rows,
             $backend,
         )['failed'];
@@ -92,6 +92,6 @@ final class Exists implements ScalarFunction
             $results[] = !array_key_exists($i, $failed);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

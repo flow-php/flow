@@ -89,27 +89,27 @@ final class PhysicalIntervalsTest extends TestCase
 
     public function test_contains_compares_floats_as_ieee_754(): void
     {
-        static::assertFalse((new PhysicalIntervals(PhysicalOrder::Double, [PhysicalInterval::unbounded()]))->contains(
+        static::assertFalse(new PhysicalIntervals(PhysicalOrder::Double, [PhysicalInterval::unbounded()])->contains(
             NAN,
         ));
-        static::assertTrue((new PhysicalIntervals(PhysicalOrder::Double, [new PhysicalInterval(
+        static::assertTrue(new PhysicalIntervals(PhysicalOrder::Double, [new PhysicalInterval(
             0.0,
             true,
             0.0,
             true,
-        )]))->contains(-0.0));
-        static::assertFalse((new PhysicalIntervals(PhysicalOrder::Double, [new PhysicalInterval(
+        )])->contains(-0.0));
+        static::assertFalse(new PhysicalIntervals(PhysicalOrder::Double, [new PhysicalInterval(
             -0.0,
             false,
             null,
             false,
-        )]))->contains(0.0));
-        static::assertTrue((new PhysicalIntervals(PhysicalOrder::Double, [new PhysicalInterval(
+        )])->contains(0.0));
+        static::assertTrue(new PhysicalIntervals(PhysicalOrder::Double, [new PhysicalInterval(
             -0.0,
             true,
             1.0,
             false,
-        )]))->contains(0.0));
+        )])->contains(0.0));
     }
 
     public function test_covers_and_disjoint_honour_each_bound_and_its_inclusion(): void
@@ -128,12 +128,9 @@ final class PhysicalIntervalsTest extends TestCase
         static::assertTrue($intervals->disjoint(-3, 0));
         static::assertFalse($intervals->disjoint(4, 6));
         static::assertFalse($intervals->disjoint(7, 9));
-        static::assertTrue((new PhysicalIntervals(PhysicalOrder::Signed, []))->disjoint(1, 1));
-        static::assertFalse((new PhysicalIntervals(PhysicalOrder::Signed, []))->covers(1, 1));
-        static::assertTrue((new PhysicalIntervals(PhysicalOrder::Signed, [PhysicalInterval::unbounded()]))->covers(
-            1,
-            1,
-        ));
+        static::assertTrue(new PhysicalIntervals(PhysicalOrder::Signed, [])->disjoint(1, 1));
+        static::assertFalse(new PhysicalIntervals(PhysicalOrder::Signed, [])->covers(1, 1));
+        static::assertTrue(new PhysicalIntervals(PhysicalOrder::Signed, [PhysicalInterval::unbounded()])->covers(1, 1));
     }
 
     public function test_covers_and_disjoint_search_among_many_intervals_and_ones_meeting_at_an_exclusive_bound(): void

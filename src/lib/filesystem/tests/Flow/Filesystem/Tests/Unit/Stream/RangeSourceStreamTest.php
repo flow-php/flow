@@ -49,7 +49,7 @@ final class RangeSourceStreamTest extends TestCase
     {
         static::assertSame(
             'cde',
-            (new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcdefg'), 2, 5))->content(),
+            new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcdefg'), 2, 5)->content(),
         );
     }
 
@@ -62,7 +62,7 @@ final class RangeSourceStreamTest extends TestCase
         static::assertSame(2, $range->start());
         static::assertSame(5, $range->end());
         static::assertSame($range->start() + $range->size(), $range->end());
-        static::assertSame(3, (new RangeSourceStream($inner, 3, 3))->end());
+        static::assertSame(3, new RangeSourceStream($inner, 3, 3)->end());
     }
 
     public function test_it_delegates_path_and_open_state(): void
@@ -78,11 +78,9 @@ final class RangeSourceStreamTest extends TestCase
         static::assertSame(
             ['cd', 'ef', 'g'],
             iterator_to_array(
-                (new RangeSourceStream(
-                    new StringSourceStream(path('memory://range.bin'), 'abcdefghij'),
+                new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcdefghij'), 2, 7)->iterate(
                     2,
-                    7,
-                ))->iterate(2),
+                ),
                 false,
             ),
         );
@@ -93,7 +91,7 @@ final class RangeSourceStreamTest extends TestCase
         static::assertSame(
             ['cd'],
             iterator_to_array(
-                (new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcd'), 2, 10))->iterate(4),
+                new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcd'), 2, 10)->iterate(4),
                 false,
             ),
         );
@@ -109,11 +107,11 @@ final class RangeSourceStreamTest extends TestCase
     #[TestWith([-10, 2, 'cd'])]
     public function test_read_is_relative_to_the_window(int $offset, int $length, string $expected): void
     {
-        static::assertSame($expected, (new RangeSourceStream(
+        static::assertSame($expected, new RangeSourceStream(
             new StringSourceStream(path('memory://range.bin'), 'abcdefgh'),
             2,
             6,
-        ))->read($length, $offset));
+        )->read($length, $offset));
     }
 
     /**
@@ -131,11 +129,11 @@ final class RangeSourceStreamTest extends TestCase
         $padded = '>>' . $content . '<<';
 
         static::assertSame($expected, iterator_to_array(
-            (new RangeSourceStream(
+            new RangeSourceStream(
                 new StringSourceStream(path('memory://range.bin'), $padded),
                 2,
                 2 + strlen($content),
-            ))->readLines($separator, $length),
+            )->readLines($separator, $length),
             false,
         ));
     }
@@ -144,7 +142,7 @@ final class RangeSourceStreamTest extends TestCase
     {
         static::assertSame(
             3,
-            (new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcdefg'), 2, 5))->size(),
+            new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcdefg'), 2, 5)->size(),
         );
     }
 }

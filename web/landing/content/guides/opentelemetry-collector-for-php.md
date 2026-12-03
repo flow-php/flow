@@ -45,7 +45,7 @@ An OpenTelemetry Collector is a small program that runs next to PHP and never en
 
 ## Send everything from PHP to a collector on the same host
 
-flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP. It needs PHP 8.3 or newer and the curl extension, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
+flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP. It needs PHP 8.5 or newer and the curl extension, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
 
 ```bash
 composer require flow-php/telemetry flow-php/telemetry-otlp-bridge flow-php/etl

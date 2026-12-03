@@ -67,7 +67,7 @@ final readonly class TypeModel
     public function name(): string
     {
         if (class_exists($this->name)) {
-            return (new ReflectionClass($this->name))->getShortName();
+            return new ReflectionClass($this->name)->getShortName();
         }
 
         return $this->name;
@@ -76,7 +76,7 @@ final readonly class TypeModel
     public function namespace(): ?string
     {
         if (class_exists($this->name)) {
-            return (new ReflectionClass($this->name))->getNamespaceName();
+            return new ReflectionClass($this->name)->getNamespaceName();
         }
 
         return null;

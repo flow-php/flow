@@ -85,5 +85,5 @@ function to_chartjs_file(
 #[DocumentationDSL(module: Module::CHART_JS, type: Type::LOADER)]
 function to_chartjs_var(Chart $type, array &$output): ChartJSLoader
 {
-    return (new ChartJSLoader($type))->withOutputVar($output);
+    return new ChartJSLoader($type)->withOutputVar($output);
 }

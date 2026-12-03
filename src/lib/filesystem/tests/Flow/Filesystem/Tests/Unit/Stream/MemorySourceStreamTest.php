@@ -28,7 +28,7 @@ final class MemorySourceStreamTest extends TestCase
     ): void {
         static::assertSame(
             $expected,
-            iterator_to_array((new MemorySourceStream($content))->readLines($separator, $length)),
+            iterator_to_array(new MemorySourceStream($content)->readLines($separator, $length)),
         );
     }
 }

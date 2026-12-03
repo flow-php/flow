@@ -11,7 +11,6 @@ use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\Foundation\Exception\ProbeRefusal;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\MysqliResultColumns;
@@ -47,17 +46,17 @@ final class MySQLSchemaDerivationTest extends IntegrationTestCase
         parent::setUp();
 
         $this->mysqlDatabaseContext->createTable(
-            (new Table('orders', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('amount', Type::getType(Types::DECIMAL), [
+            new Table('orders', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('amount', Types::DECIMAL, [
                     'notnull' => true,
                     'precision' => 10,
                     'scale' => 2,
                 ]),
-                new Column('placed_at', Type::getType(Types::DATETIME_MUTABLE), ['notnull' => false]),
-                new Column('opens_at', Type::getType(Types::TIME_MUTABLE), ['notnull' => false]),
-            ]))
+                new Column('placed_at', 'datetime', ['notnull' => false]),
+                new Column('opens_at', 'time', ['notnull' => false]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -254,11 +253,11 @@ final class MySQLSchemaDerivationTest extends IntegrationTestCase
         $native = $this->mysqlDatabaseContext->connection()->getNativeConnection();
         static::assertInstanceOf(mysqli::class, $native);
 
-        $reporting = (new mysqli_driver())->report_mode;
+        $reporting = new mysqli_driver()->report_mode;
         mysqli_report(MYSQLI_REPORT_OFF);
 
         try {
-            (new MysqliResultColumns())->of($native, 'SELECT id FROM missing', self::class);
+            new MysqliResultColumns()->of($native, 'SELECT id FROM missing', self::class);
             static::fail('a query the database refuses must not describe');
         } catch (ProbeRefusal $e) {
             static::assertStringContainsString('MySQL refused to prepare this query', $e->getMessage());
@@ -277,7 +276,7 @@ final class MySQLSchemaDerivationTest extends IntegrationTestCase
         static::assertInstanceOf(mysqli::class, $native);
 
         try {
-            (new MysqliResultColumns())->of($native, 'SELECT id FROM missing', self::class);
+            new MysqliResultColumns()->of($native, 'SELECT id FROM missing', self::class);
             static::fail('a query the database refuses must not describe');
         } catch (ProbeRefusal $e) {
             static::assertMatchesRegularExpression(

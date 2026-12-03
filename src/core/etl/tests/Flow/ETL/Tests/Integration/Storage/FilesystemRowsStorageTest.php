@@ -82,9 +82,7 @@ final class FilesystemRowsStorageTest extends FlowIntegrationTestCase
     {
         $cacheDir = path(__DIR__ . '/var/buckets_remove_missing');
         $this->fs()->rm($cacheDir);
-        (new FilesystemRowsStorage($this->fs(), cacheDir: $cacheDir, backend: new PhpBackend()))->remove(
-            'never-written',
-        );
+        new FilesystemRowsStorage($this->fs(), cacheDir: $cacheDir, backend: new PhpBackend())->remove('never-written');
 
         static::assertNull($this->fs()->status($cacheDir));
     }
@@ -267,11 +265,11 @@ final class FilesystemRowsStorageTest extends FlowIntegrationTestCase
 
         static::assertSame(
             [],
-            RowsStorageContext::rows((new FilesystemRowsStorage(
+            RowsStorageContext::rows(new FilesystemRowsStorage(
                 $this->fs(),
                 cacheDir: $cacheDir,
                 backend: new PhpBackend(),
-            ))->get('nope')),
+            )->get('nope')),
         );
     }
 
@@ -481,7 +479,7 @@ final class FilesystemRowsStorageTest extends FlowIntegrationTestCase
     {
         $path = $this->cacheDir->suffix('resume-different-columns.floe');
 
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->create(
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->create(
             $path,
             ($first = array_to_rows(
                 [['id' => 1, 'name' => 'x']],
@@ -493,10 +491,7 @@ final class FilesystemRowsStorageTest extends FlowIntegrationTestCase
 
         $this->expectException(IncompatibleSchemaException::class);
 
-        (new FloeFiles($this->fs(), new AdaptiveBackend()))->append($path, schema(
-            int_schema('id'),
-            str_schema('city'),
-        ));
+        new FloeFiles($this->fs(), new AdaptiveBackend())->append($path, schema(int_schema('id'), str_schema('city')));
     }
 
     public function test_datetime_values_read_back_as_admitted(): void
@@ -547,11 +542,11 @@ final class FilesystemRowsStorageTest extends FlowIntegrationTestCase
 
         static::assertCount(
             2,
-            RowsStorageContext::rows((new FilesystemRowsStorage(
+            RowsStorageContext::rows(new FilesystemRowsStorage(
                 $this->fs(),
                 cacheDir: $cacheDir,
                 backend: new PhpBackend(),
-            ))->get('bucket')),
+            )->get('bucket')),
         );
 
         $this->fs()->rm($cacheDir);
@@ -560,12 +555,12 @@ final class FilesystemRowsStorageTest extends FlowIntegrationTestCase
     public function test_a_store_over_the_local_filesystem_describes_its_root_and_batch_size(): void
     {
         $cacheDir = path(__DIR__ . '/var/buckets_describe');
-        $description = (new FilesystemRowsStorage(
+        $description = new FilesystemRowsStorage(
             $this->fs(),
             cacheDir: $cacheDir,
             backend: new PhpBackend(),
             batchSize: 7,
-        ))->describe();
+        )->describe();
 
         static::assertNotNull($description);
         static::assertTrue($description->sensitive());
@@ -576,22 +571,22 @@ final class FilesystemRowsStorageTest extends FlowIntegrationTestCase
     public function test_a_backend_that_does_not_describe_makes_the_storage_undescribable(): void
     {
         static::assertNull(
-            (new FilesystemRowsStorage(
+            new FilesystemRowsStorage(
                 $this->fs(),
                 cacheDir: path(__DIR__ . '/var/buckets_describe'),
                 backend: new AcceptingBackend(),
-            ))->describe(),
+            )->describe(),
         );
     }
 
     public function test_a_store_over_a_memory_filesystem_does_not_describe(): void
     {
         static::assertNull(
-            (new FilesystemRowsStorage(
+            new FilesystemRowsStorage(
                 memory_filesystem(),
                 cacheDir: path('memory://cache'),
                 backend: new PhpBackend(),
-            ))->describe(),
+            )->describe(),
         );
     }
 }

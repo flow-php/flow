@@ -29,7 +29,7 @@ final class ValinorTreeMapperTest extends TestCase
 {
     public function test_allows_extra_columns_when_superfluous_keys_enabled(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->allowSuperfluousKeys()->mapper(), SimpleDto::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->allowSuperfluousKeys()->mapper(), SimpleDto::class);
 
         $result = $mapper->map([
             'id' => 1,
@@ -50,7 +50,7 @@ final class ValinorTreeMapperTest extends TestCase
                 'id' => type_integer(),
                 'createdAt' => type_datetime(),
             ]),
-            new ValinorTreeMapper((new MapperBuilder())->mapper(), WithDateTime::class),
+            new ValinorTreeMapper(new MapperBuilder()->mapper(), WithDateTime::class),
         );
 
         $result = type_instance_of(WithDateTime::class)->assert($mapper->map([
@@ -73,7 +73,7 @@ final class ValinorTreeMapperTest extends TestCase
                     'city' => type_string(),
                 ]),
             ]),
-            new ValinorTreeMapper((new MapperBuilder())->mapper(), UserWithAddress::class),
+            new ValinorTreeMapper(new MapperBuilder()->mapper(), UserWithAddress::class),
         );
 
         $result = type_instance_of(UserWithAddress::class)->assert($mapper->map([
@@ -88,7 +88,7 @@ final class ValinorTreeMapperTest extends TestCase
 
     public function test_exception_message_includes_target_class(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->mapper(), SimpleDto::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->mapper(), SimpleDto::class);
 
         try {
             $mapper->map(['id' => 1], MapperContextMother::any());
@@ -100,7 +100,7 @@ final class ValinorTreeMapperTest extends TestCase
 
     public function test_maps_list_of_strings(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->mapper(), WithTags::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->mapper(), WithTags::class);
 
         $result = $mapper->map([
             'id' => 1,
@@ -112,7 +112,7 @@ final class ValinorTreeMapperTest extends TestCase
 
     public function test_maps_nested_object_from_array(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->mapper(), UserWithAddress::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->mapper(), UserWithAddress::class);
 
         $result = $mapper->map([
             'id' => 1,
@@ -131,7 +131,7 @@ final class ValinorTreeMapperTest extends TestCase
 
     public function test_maps_nullable_property_when_value_is_null(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->mapper(), NullableDto::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->mapper(), NullableDto::class);
 
         $result = $mapper->map([
             'id' => 1,
@@ -146,7 +146,7 @@ final class ValinorTreeMapperTest extends TestCase
 
     public function test_maps_row_to_simple_dto(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->mapper(), SimpleDto::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->mapper(), SimpleDto::class);
 
         $result = $mapper->map([
             'id' => 1,
@@ -162,7 +162,7 @@ final class ValinorTreeMapperTest extends TestCase
 
     public function test_rejects_extra_columns_by_default(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->mapper(), SimpleDto::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->mapper(), SimpleDto::class);
 
         $this->expectException(MappingException::class);
 
@@ -176,7 +176,7 @@ final class ValinorTreeMapperTest extends TestCase
 
     public function test_wraps_mapping_error_as_mapping_exception_with_previous(): void
     {
-        $mapper = new ValinorTreeMapper((new MapperBuilder())->mapper(), SimpleDto::class);
+        $mapper = new ValinorTreeMapper(new MapperBuilder()->mapper(), SimpleDto::class);
 
         try {
             $mapper->map(['id' => 'not-an-int'], MapperContextMother::any());

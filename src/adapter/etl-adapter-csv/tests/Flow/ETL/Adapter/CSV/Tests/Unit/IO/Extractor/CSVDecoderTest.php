@@ -100,7 +100,7 @@ final class CSVDecoderTest extends FlowTestCase
 
     public function test_headers_are_null_before_any_line_is_decoded(): void
     {
-        static::assertNull((new CSVDecoder())->headers());
+        static::assertNull(new CSVDecoder()->headers());
     }
 
     public function test_an_empty_header_cell_is_named_by_position(): void

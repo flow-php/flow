@@ -27,12 +27,12 @@ final class SprintfTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(sprintf(lit(1), lit('John'), lit(25)), [], schema());
+        new FunctionContext(flow_context())->eval(sprintf(lit(1), lit('John'), lit(25)), [], schema());
     }
 
     public function test_sprintf_expression_on_valid_format_and_args(): void
     {
-        static::assertSame('Hello, John! Your age is 25.', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('Hello, John! Your age is 25.', new FunctionContext(flow_context())->eval(
             sprintf(lit('Hello, %s! Your age is %d.'), lit('John'), lit(25)),
             [],
             schema(),
@@ -41,13 +41,13 @@ final class SprintfTest extends FlowTestCase
 
     public function test_a_plain_string_value_is_formatted(): void
     {
-        static::assertSame('x', (new FunctionContext(flow_context()))->eval(sprintf('%s', 'x'), [], schema()));
+        static::assertSame('x', new FunctionContext(flow_context())->eval(sprintf('%s', 'x'), [], schema()));
     }
 
     public function test_children_are_the_format_and_every_value_as_a_list(): void
     {
         static::assertSame([0, 1, 2], array_keys(sprintf('%s%s', 'a', 'b')->children()));
-        static::assertSame([0, 1], array_keys((new Sprintf('%s', ...['a' => 'x']))->children()));
+        static::assertSame([0, 1], array_keys(new Sprintf('%s', ...['a' => 'x'])->children()));
     }
 
     public function test_a_null_value_is_refused(): void
@@ -55,7 +55,7 @@ final class SprintfTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Sprintf requires non-null format and values');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             sprintf(lit('%s'), ref('value')),
             ['value' => null],
             schema(str_schema('value', nullable: true)),

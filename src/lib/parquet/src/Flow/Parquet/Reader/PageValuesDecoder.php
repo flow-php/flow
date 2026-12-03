@@ -44,7 +44,7 @@ final readonly class PageValuesDecoder
         ?Dictionary $dictionary = null,
     ): Generator {
         yield from match ($encoding) {
-            Encodings::PLAIN => (new PlainValueUnpacker($reader, $this->byteOrder))->unpack($column, $valuesCount),
+            Encodings::PLAIN => new PlainValueUnpacker($reader, $this->byteOrder)->unpack($column, $valuesCount),
             Encodings::RLE => $this->rleBooleans($reader, $column, $valuesCount),
             Encodings::DELTA_BINARY_PACKED => $this->deltaBinaryPacked($reader, $column, $valuesCount),
             Encodings::DELTA_LENGTH_BYTE_ARRAY => $this->deltaLengthByteArray($reader, $column, $valuesCount),

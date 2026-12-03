@@ -22,7 +22,7 @@ final class CacheTelemetryPassTest extends TestCase
     {
         $container = CachePoolContainerMother::frameworkPoolGraph();
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('cache.adapter.system.flow_telemetry'));
         static::assertFalse($container->hasDefinition('cache.adapter.filesystem.flow_telemetry'));
@@ -32,7 +32,7 @@ final class CacheTelemetryPassTest extends TestCase
     {
         $container = CachePoolContainerMother::frameworkPoolGraph();
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertSame(
             TraceableCacheAdapter::class,
@@ -48,7 +48,7 @@ final class CacheTelemetryPassTest extends TestCase
     {
         $container = CachePoolContainerMother::frameworkPoolGraph();
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertSame(
             TraceableCacheAdapter::class,
@@ -60,7 +60,7 @@ final class CacheTelemetryPassTest extends TestCase
     {
         $container = CachePoolContainerMother::frameworkPoolGraph();
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertSame(
             TagAwareTraceableCacheAdapter::class,
@@ -72,7 +72,7 @@ final class CacheTelemetryPassTest extends TestCase
     {
         $container = CachePoolContainerMother::frameworkPoolGraph();
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertSame(
             TraceableCacheAdapter::class,
@@ -86,7 +86,7 @@ final class CacheTelemetryPassTest extends TestCase
         $container->setParameter('app.tag_aware_pool.class', RedisTagAwareAdapter::class);
         $container->register('app.param_tag_aware_pool', '%app.tag_aware_pool.class%')->addTag('cache.pool');
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertSame(
             TagAwareTraceableCacheAdapter::class,
@@ -99,7 +99,7 @@ final class CacheTelemetryPassTest extends TestCase
         $container = CachePoolContainerMother::frameworkPoolGraph();
         $container->setParameter('flow.telemetry.cache.exclude_pools', ['cache.system']);
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('cache.system.flow_telemetry'));
         static::assertTrue($container->hasDefinition('cache.validator.flow_telemetry'));
@@ -110,7 +110,7 @@ final class CacheTelemetryPassTest extends TestCase
         $container = CachePoolContainerMother::frameworkPoolGraph();
         $container->setParameter('flow.telemetry.cache.exclude_pools', ['/^cache\.validator.*/']);
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('cache.validator.flow_telemetry'));
         static::assertTrue($container->hasDefinition('cache.system.flow_telemetry'));
@@ -122,7 +122,7 @@ final class CacheTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.cache.enabled', false);
         $container->setParameter('flow.telemetry.cache.flush_deferred', true);
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('cache.system.flow_telemetry'));
         static::assertFalse($container->hasDefinition('app.redis_pool.flow_telemetry'));
@@ -134,7 +134,7 @@ final class CacheTelemetryPassTest extends TestCase
         $container = CachePoolContainerMother::frameworkPoolGraph();
         $container->setParameter('flow.telemetry.cache.flush_deferred', true);
 
-        (new CacheTelemetryPass())->process($container);
+        new CacheTelemetryPass()->process($container);
 
         /** @var mixed $innerPools */
         $innerPools = $container->getDefinition('flow.telemetry.cache.deferred_flush_subscriber')->getArgument(0);

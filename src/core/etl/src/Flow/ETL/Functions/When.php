@@ -89,7 +89,7 @@ final class When implements ScalarFunction
             $branches[] = $this->else->returns();
         }
 
-        $result = (new PromotingUnifier())->unifyAll(
+        $result = new PromotingUnifier()->unifyAll(
             NullabilityRule::ANY,
             ...$branches,
         ) ?? throw InvalidTypeException::noCommonType(...$branches);
@@ -103,7 +103,7 @@ final class When implements ScalarFunction
         $then = [];
         $else = [];
 
-        foreach ((new Parameter($this->condition))->asBooleans($rows, $backend) as $i => $condition) {
+        foreach (new Parameter($this->condition)->asBooleans($rows, $backend) as $i => $condition) {
             if ($condition) {
                 $then[] = $i;
             } else {
@@ -114,7 +114,7 @@ final class When implements ScalarFunction
         $values = [];
 
         if ($then !== []) {
-            $column = (new Selection($then))->evaluate($this->then, $rows, $backend);
+            $column = new Selection($then)->evaluate($this->then, $rows, $backend);
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($column->values() as $k => $value) {
@@ -123,7 +123,7 @@ final class When implements ScalarFunction
         }
 
         if ($else !== [] && $this->else !== null) {
-            $column = (new Selection($else))->evaluate($this->else, $rows, $backend);
+            $column = new Selection($else)->evaluate($this->else, $rows, $backend);
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($column->values() as $k => $value) {
@@ -137,6 +137,6 @@ final class When implements ScalarFunction
             $results[] = $values[$i] ?? null;
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

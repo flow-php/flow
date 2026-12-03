@@ -41,7 +41,7 @@ final class FilesystemFactoryRegistryTest extends TestCase
         $filesystem = native_local_filesystem('my-fs');
         $capturing = new CapturingFilesystemFactory('file', $filesystem);
 
-        $created = (new FilesystemFactoryRegistry([$capturing]))->create('default', 'my-fs', [
+        $created = new FilesystemFactoryRegistry([$capturing])->create('default', 'my-fs', [
             'type' => 'file',
             'foo' => 'bar',
         ]);
@@ -57,7 +57,7 @@ final class FilesystemFactoryRegistryTest extends TestCase
             'Fstab "primary" mount "memory": No filesystem factory registered for type "memory". Available types: [].',
         );
 
-        (new FilesystemFactoryRegistry([]))->create('primary', 'memory', ['type' => 'memory']);
+        new FilesystemFactoryRegistry([])->create('primary', 'memory', ['type' => 'memory']);
     }
 
     public function test_create_wraps_factory_error_with_fstab_and_mount(): void
@@ -67,7 +67,7 @@ final class FilesystemFactoryRegistryTest extends TestCase
             'Fstab "primary" mount "memory": Filesystem factory for type "memory" does not accept any options. Unknown keys: [foo].',
         );
 
-        (new FilesystemFactoryRegistry([new MemoryFilesystemFactory()]))->create('primary', 'memory', [
+        new FilesystemFactoryRegistry([new MemoryFilesystemFactory()])->create('primary', 'memory', [
             'type' => 'memory',
             'foo' => 'bar',
         ]);
@@ -85,12 +85,12 @@ final class FilesystemFactoryRegistryTest extends TestCase
 
     public function test_has_returns_false_for_unknown_type(): void
     {
-        static::assertFalse((new FilesystemFactoryRegistry([new StubFilesystemFactory('memory')]))->has('file'));
+        static::assertFalse(new FilesystemFactoryRegistry([new StubFilesystemFactory('memory')])->has('file'));
     }
 
     public function test_has_returns_true_for_registered_type(): void
     {
-        static::assertTrue((new FilesystemFactoryRegistry([new StubFilesystemFactory('memory')]))->has('memory'));
+        static::assertTrue(new FilesystemFactoryRegistry([new StubFilesystemFactory('memory')])->has('memory'));
     }
 
     public function test_returns_factory_by_type(): void

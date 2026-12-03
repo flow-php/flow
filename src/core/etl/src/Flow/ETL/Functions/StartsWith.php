@@ -66,14 +66,14 @@ final class StartsWith implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->haystack->returns(), $this->needle->returns());
+        return new Nullability()->any(type_boolean(), $this->haystack->returns(), $this->needle->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
         return $backend->startsWith(
-            (new Parameter($this->haystack))->asStringColumn($rows, $backend),
-            (new Parameter($this->needle))->asStringColumn($rows, $backend),
+            new Parameter($this->haystack)->asStringColumn($rows, $backend),
+            new Parameter($this->needle)->asStringColumn($rows, $backend),
         );
     }
 }

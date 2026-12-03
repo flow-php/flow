@@ -103,7 +103,7 @@ We also have to cut the file and keep the number of every part.
 
 ## Upload a large file to S3 with Flow
 
-Flow does all of that for us. It needs PHP 8.3 or newer.
+Flow does all of that for us. It needs PHP 8.5 or newer.
 Its S3 filesystem uses [AsyncAws](https://async-aws.com/), so the AWS SDK is not needed.
 The same code works with Azure Blob Storage and with an SFTP server, so from here every example has a tab for each of them.
 

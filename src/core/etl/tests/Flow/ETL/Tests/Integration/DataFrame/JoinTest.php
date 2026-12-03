@@ -80,9 +80,7 @@ final class JoinTest extends FlowIntegrationTestCase
         static::assertCount(
             2,
             df()
-                ->read((new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(10)))->withBatchSize(
-                    1,
-                ))
+                ->read(new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(10))->withBatchSize(1))
                 ->write($loader)
                 ->join(
                     df()->read(from_rows(RowsMother::sequentialIds(10))),
@@ -583,9 +581,7 @@ final class JoinTest extends FlowIntegrationTestCase
         static::assertCount(
             3,
             df()
-                ->read((new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))->withBatchSize(
-                    1,
-                ))
+                ->read(new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))->withBatchSize(1))
                 ->join(df()->read($right), join_on(['id' => 'id'], 'r_'), JoinType::inner)
                 ->fetch(),
         );

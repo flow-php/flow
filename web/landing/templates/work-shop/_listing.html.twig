@@ -36,9 +36,6 @@
 
 {%- block hero -%}{%- endblock -%}
 
-{# The Work-Shop is a commercial offer by the maintainer, not a community effort. #}
-{%- block contributors -%}{%- endblock -%}
-
 {% block main %}
     {# `??` (not the `default` filter) so an explicit `false` is respected - `false|default(true)` returns true #}
     {% set listing_available = listing_available ?? true %}

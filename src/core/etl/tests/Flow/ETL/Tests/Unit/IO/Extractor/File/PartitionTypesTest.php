@@ -63,7 +63,7 @@ final class PartitionTypesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('No partition type declared for "month"');
 
-        (new PartitionTypes())->get('month');
+        new PartitionTypes()->get('month');
     }
 
     public function test_the_dsl_delegates_without_normalising(): void
@@ -80,6 +80,6 @@ final class PartitionTypesTest extends FlowTestCase
             $types->normalize(),
         );
         static::assertEquals($types, PartitionTypes::fromArray($types->normalize()));
-        static::assertSame([], (new PartitionTypes())->normalize());
+        static::assertSame([], new PartitionTypes()->normalize());
     }
 }

@@ -33,13 +33,13 @@ final class CoalesceTest extends FlowTestCase
 {
     public function test_children_of_named_values_are_a_list(): void
     {
-        static::assertTrue(array_is_list((new Coalesce(...['a' => lit(1), 'b' => lit(2)]))->children()));
+        static::assertTrue(array_is_list(new Coalesce(...['a' => lit(1), 'b' => lit(2)])->children()));
     }
 
     public function test_a_non_nullable_branch_makes_the_result_not_nullable(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             coalesce(ref('name'), lit('N/A')),
             schema(str_schema('name', nullable: true)),
         );
@@ -50,7 +50,7 @@ final class CoalesceTest extends FlowTestCase
     public function test_coalesce_entries(): void
     {
         // coalesce() of string and integer declares string: the value is cast to it
-        static::assertSame('1', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1', new FunctionContext(flow_context())->eval(
             coalesce(ref('name'), ref('id'), lit('N/A')),
             [
                 'name' => null,
@@ -62,7 +62,7 @@ final class CoalesceTest extends FlowTestCase
 
     public function test_coalesce_on_null_entries_falls_through_to_lit(): void
     {
-        static::assertSame('N/A', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('N/A', new FunctionContext(flow_context())->eval(
             coalesce(ref('name'), ref('string'), lit('N/A')),
             [
                 'name' => null,
@@ -75,7 +75,7 @@ final class CoalesceTest extends FlowTestCase
     public function test_coalesce_on_ref(): void
     {
         // coalesce() of string and integer declares string: the value is cast to it
-        static::assertSame('1', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1', new FunctionContext(flow_context())->eval(
             ref('name')->coalesce(ref('id'), lit('N/A')),
             ['name' => null, 'id' => 1],
             schema(str_schema('name', nullable: true), int_schema('id')),
@@ -86,7 +86,7 @@ final class CoalesceTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             coalesce(ref('a')->upper(), ref('b')->upper()),
             ['a' => 1, 'b' => 2],
             schema(int_schema('a'), int_schema('b')),
@@ -102,7 +102,7 @@ final class CoalesceTest extends FlowTestCase
 
         static::assertSame(
             [1, 2],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(coalesce(ref('a'), new FailingOnValuesFunction(ref('v'), [99])), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -118,7 +118,7 @@ final class CoalesceTest extends FlowTestCase
 
         static::assertSame(
             [5, 1],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(coalesce(ref('a'), ref('b')), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -130,7 +130,7 @@ final class CoalesceTest extends FlowTestCase
         $this->expectException(InvalidTypeException::class);
         $this->expectExceptionMessage('Cannot combine types "integer", "list<string>" - an explicit cast is required.');
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 coalesce(ref('integer'), ref('list')),
                 schema(int_schema('integer'), list_schema('list', type_list(type_string()))),

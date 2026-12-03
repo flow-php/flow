@@ -112,7 +112,7 @@ final class PostgreSqlLimitOffsetExtractor implements BatchableExtractor, Extrac
                 return;
             }
 
-            $rows = (new RowsBuilder($schema, $backend))
+            $rows = new RowsBuilder($schema, $backend)
                 ->appendRows($rawBatch)
                 ->finish();
 
@@ -147,7 +147,7 @@ final class PostgreSqlLimitOffsetExtractor implements BatchableExtractor, Extrac
         }
 
         try {
-            return $this->derivedSchema ??= (new ResultSchema())->of(
+            return $this->derivedSchema ??= new ResultSchema()->of(
                 $this->client,
                 $this->read ??= ReadQuery::of($this->query, self::class),
                 $this->parameters,
@@ -162,7 +162,7 @@ final class PostgreSqlLimitOffsetExtractor implements BatchableExtractor, Extrac
 
     public function statistics(): Statistics
     {
-        return $this->statistics ??= new Statistics(rows: (new ExplainedRows())->of(
+        return $this->statistics ??= new Statistics(rows: new ExplainedRows()->of(
             $this->client,
             $this->query,
             $this->parameters,

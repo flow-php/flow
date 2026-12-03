@@ -21,7 +21,7 @@ final class PostgreSqlTransactionTest extends TestCase
         $client->expects(self::once())->method('beginTransaction');
         $client->expects(self::never())->method('execute');
 
-        (new PostgreSqlTransaction($client))->begin();
+        new PostgreSqlTransaction($client)->begin();
     }
 
     public function test_begin_sets_the_isolation_level_inside_the_transaction(): void
@@ -37,7 +37,7 @@ final class PostgreSqlTransactionTest extends TestCase
             ))
             ->willReturn(0);
 
-        (new PostgreSqlTransaction($client))
+        new PostgreSqlTransaction($client)
             ->withIsolationLevel(IsolationLevel::SERIALIZABLE)
             ->begin();
     }
@@ -52,7 +52,7 @@ final class PostgreSqlTransactionTest extends TestCase
 
         $this->expectExceptionObject($failure);
 
-        (new PostgreSqlTransaction($client))
+        new PostgreSqlTransaction($client)
             ->withIsolationLevel(IsolationLevel::SERIALIZABLE)
             ->begin();
     }
@@ -62,7 +62,7 @@ final class PostgreSqlTransactionTest extends TestCase
         $client = $this->createMock(Client::class);
         $client->expects(self::once())->method('commit');
 
-        (new PostgreSqlTransaction($client))->commit();
+        new PostgreSqlTransaction($client)->commit();
     }
 
     public function test_rollback_rolls_back_and_suppresses_its_own_failure(): void
@@ -70,7 +70,7 @@ final class PostgreSqlTransactionTest extends TestCase
         $client = $this->createMock(Client::class);
         $client->expects(self::once())->method('rollBack')->willThrowException(new RuntimeException('rollback failed'));
 
-        (new PostgreSqlTransaction($client))->rollback(new RuntimeException('load failed'));
+        new PostgreSqlTransaction($client)->rollback(new RuntimeException('load failed'));
     }
 
     public function test_with_isolation_level_returns_a_new_instance(): void

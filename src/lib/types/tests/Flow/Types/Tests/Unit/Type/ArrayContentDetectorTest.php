@@ -466,7 +466,7 @@ final class ArrayContentDetectorTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new ArrayContentDetector(new Types(...$keys), new Types(...$values), $isList))->isList(),
+            new ArrayContentDetector(new Types(...$keys), new Types(...$values), $isList)->isList(),
         );
     }
 
@@ -479,7 +479,7 @@ final class ArrayContentDetectorTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new ArrayContentDetector(new Types(...$keys), new Types(...$values), $isList))->isMap(),
+            new ArrayContentDetector(new Types(...$keys), new Types(...$values), $isList)->isMap(),
         );
     }
 
@@ -492,7 +492,7 @@ final class ArrayContentDetectorTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new ArrayContentDetector(new Types(...$keys), new Types(...$values), $isList))->isStructure(),
+            new ArrayContentDetector(new Types(...$keys), new Types(...$values), $isList)->isStructure(),
         );
     }
 
@@ -500,18 +500,18 @@ final class ArrayContentDetectorTest extends TestCase
     {
         static::assertSame(
             'list<?string>',
-            (new ArrayContentDetector(
+            new ArrayContentDetector(
                 new Types(type_integer()),
                 new Types(type_list(type_string()), type_list(type_null())),
                 true,
-            ))
+            )
                 ->valueType()
                 ->toString(),
         );
 
         static::assertSame(
             'list<null>',
-            (new ArrayContentDetector(new Types(type_integer()), new Types(type_list(type_null())), true))
+            new ArrayContentDetector(new Types(type_integer()), new Types(type_list(type_null())), true)
                 ->valueType()
                 ->toString(),
         );
@@ -533,7 +533,7 @@ final class ArrayContentDetectorTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new ArrayContentDetector(new Types(type_integer()), new Types(...$values), true))->valueType()->toString(),
+            new ArrayContentDetector(new Types(type_integer()), new Types(...$values), true)->valueType()->toString(),
         );
     }
 }

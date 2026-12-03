@@ -112,7 +112,7 @@ final readonly class ComparableValues
         }
 
         return $element instanceof HTMLElementType || $element instanceof XMLElementType
-            ? (new TextValues())->of($type, $physicals)
+            ? new TextValues()->of($type, $physicals)
             : $physicals;
     }
 

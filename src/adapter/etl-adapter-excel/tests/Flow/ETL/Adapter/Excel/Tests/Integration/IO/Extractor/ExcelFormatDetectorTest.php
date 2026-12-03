@@ -20,14 +20,14 @@ final class ExcelFormatDetectorTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Unsupported file format: n/a');
 
-        (new ExcelFormatDetector(native_local_filesystem()))->detect(ExcelFixtureContext::path('corrupt_zip'));
+        new ExcelFormatDetector(native_local_filesystem())->detect(ExcelFixtureContext::path('corrupt_zip'));
     }
 
     public function test_closes_the_stream_it_sniffed(): void
     {
         $filesystem = new CountingFilesystem(native_local_filesystem());
 
-        (new ExcelFormatDetector($filesystem))->detect(ExcelFixtureContext::path('sniff/a'));
+        new ExcelFormatDetector($filesystem)->detect(ExcelFixtureContext::path('sniff/a'));
 
         static::assertSame(1, $filesystem->readFromCalls);
         static::assertSame(1, $filesystem->closedStreams());
@@ -37,7 +37,7 @@ final class ExcelFormatDetectorTest extends FlowTestCase
     {
         static::assertSame(
             ExcelReader::ODS,
-            (new ExcelFormatDetector(native_local_filesystem()))->detect(ExcelFixtureContext::path('fixture_as_ods')),
+            new ExcelFormatDetector(native_local_filesystem())->detect(ExcelFixtureContext::path('fixture_as_ods')),
         );
     }
 
@@ -45,7 +45,7 @@ final class ExcelFormatDetectorTest extends FlowTestCase
     {
         static::assertSame(
             ExcelReader::XLSX,
-            (new ExcelFormatDetector(native_local_filesystem()))->detect(ExcelFixtureContext::path('xls_signature')),
+            new ExcelFormatDetector(native_local_filesystem())->detect(ExcelFixtureContext::path('xls_signature')),
         );
     }
 
@@ -53,7 +53,7 @@ final class ExcelFormatDetectorTest extends FlowTestCase
     {
         static::assertSame(
             ExcelReader::XLSX,
-            (new ExcelFormatDetector(native_local_filesystem()))->detect(ExcelFixtureContext::path('fixture_as_xlsx')),
+            new ExcelFormatDetector(native_local_filesystem())->detect(ExcelFixtureContext::path('fixture_as_xlsx')),
         );
     }
 
@@ -62,6 +62,6 @@ final class ExcelFormatDetectorTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Unsupported file format: n/a');
 
-        (new ExcelFormatDetector(native_local_filesystem()))->detect(ExcelFixtureContext::path('empty_file'));
+        new ExcelFormatDetector(native_local_filesystem())->detect(ExcelFixtureContext::path('empty_file'));
     }
 }

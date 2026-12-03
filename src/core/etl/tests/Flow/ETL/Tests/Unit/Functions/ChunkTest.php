@@ -20,7 +20,7 @@ final class ChunkTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new FunctionContext(flow_context()))->eval(ref('str')->chunk(3), ['str' => ''], schema(str_schema('str'))),
+            new FunctionContext(flow_context())->eval(ref('str')->chunk(3), ['str' => ''], schema(str_schema('str'))),
         );
     }
 
@@ -28,7 +28,7 @@ final class ChunkTest extends FlowTestCase
     {
         static::assertSame(
             ['hello'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->chunk(5),
                 ['str' => 'hello'],
                 schema(str_schema('str')),
@@ -40,7 +40,7 @@ final class ChunkTest extends FlowTestCase
     {
         static::assertSame(
             ['hello'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->chunk(10),
                 ['str' => 'hello'],
                 schema(str_schema('str')),
@@ -53,11 +53,7 @@ final class ChunkTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Chunk function requires non-null, positive size');
 
-        (new FunctionContext(flow_context()))->eval(
-            ref('str')->chunk(-1),
-            ['str' => 'hello'],
-            schema(str_schema('str')),
-        );
+        new FunctionContext(flow_context())->eval(ref('str')->chunk(-1), ['str' => 'hello'], schema(str_schema('str')));
     }
 
     public function test_chunk_null_input(): void
@@ -65,7 +61,7 @@ final class ChunkTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Chunk function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->chunk(3),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -76,7 +72,7 @@ final class ChunkTest extends FlowTestCase
     {
         static::assertSame(
             ['hel', 'lo '],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->chunk(3),
                 ['str' => 'hello '],
                 schema(str_schema('str')),
@@ -89,7 +85,7 @@ final class ChunkTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Chunk function requires non-null, positive size');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->chunk(ref('size')),
             ['str' => 'hello', 'size' => null],
             schema(str_schema('str'), str_schema('size', nullable: true)),
@@ -100,7 +96,7 @@ final class ChunkTest extends FlowTestCase
     {
         static::assertSame(
             ['he', 'll', 'o'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->chunk(ref('size')),
                 ['str' => 'hello', 'size' => 2],
                 schema(str_schema('str'), int_schema('size')),
@@ -113,10 +109,6 @@ final class ChunkTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Chunk function requires non-null, positive size');
 
-        (new FunctionContext(flow_context()))->eval(
-            ref('str')->chunk(0),
-            ['str' => 'hello'],
-            schema(str_schema('str')),
-        );
+        new FunctionContext(flow_context())->eval(ref('str')->chunk(0), ['str' => 'hello'], schema(str_schema('str')));
     }
 }

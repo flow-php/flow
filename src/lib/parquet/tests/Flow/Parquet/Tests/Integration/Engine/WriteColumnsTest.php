@@ -66,7 +66,7 @@ final class WriteColumnsTest extends ParquetIntegrationTestCase
             'us' => [$instant, null],
             'ms' => [$instant, null],
             'ns' => [$instant, null],
-            't' => [(new DateTimeImmutable('@0'))->diff(new DateTimeImmutable('@3723.000004')), null],
+            't' => [new DateTimeImmutable('@0')->diff(new DateTimeImmutable('@3723.000004')), null],
             'instants' => [
                 [$instant, new DateTimeImmutable('1969-12-31 23:59:59.999999', new DateTimeZone('UTC'))],
                 null,

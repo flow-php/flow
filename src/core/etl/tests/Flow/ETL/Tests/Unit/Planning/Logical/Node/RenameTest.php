@@ -51,7 +51,7 @@ final class RenameTest extends FlowTestCase
     {
         static::assertEquals(
             RequiredColumns::all(),
-            (new Rename(NodeMother::read(), 'a', 'b'))->requiredInputColumns(RequiredColumns::only('b')),
+            new Rename(NodeMother::read(), 'a', 'b')->requiredInputColumns(RequiredColumns::only('b')),
         );
     }
 }

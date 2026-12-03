@@ -84,9 +84,9 @@ final class StringAfter implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $strings = (new Parameter($this->string))->asStrings($rows, $backend);
-        $needles = (new Parameter($this->needle))->asStrings($rows, $backend);
-        $includeNeedles = (new Parameter($this->includeNeedle))->asBooleans($rows, $backend);
+        $strings = new Parameter($this->string)->asStrings($rows, $backend);
+        $needles = new Parameter($this->needle)->asStrings($rows, $backend);
+        $includeNeedles = new Parameter($this->includeNeedle)->asBooleans($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -103,6 +103,6 @@ final class StringAfter implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

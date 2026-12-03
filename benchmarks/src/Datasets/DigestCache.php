@@ -19,6 +19,6 @@ final class DigestCache
 
     public static function tree(string $relativeTree): string
     {
-        return self::$digests[$relativeTree] ??= (new SourceTreeDigest($relativeTree))->value();
+        return self::$digests[$relativeTree] ??= new SourceTreeDigest($relativeTree)->value();
     }
 }

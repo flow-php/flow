@@ -99,7 +99,7 @@ And the loop itself has to change for every API, because every API paginates in 
 
 ## Consume the API with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/etl flow-php/etl-adapter-http flow-php/etl-adapter-json flow-php/etl-adapter-doctrine symfony/http-client nyholm/psr7

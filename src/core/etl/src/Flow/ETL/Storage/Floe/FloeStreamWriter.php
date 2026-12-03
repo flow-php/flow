@@ -143,14 +143,14 @@ final class FloeStreamWriter
         $schema = $this->sessionSchema->normalize();
 
         $this->frameWriter->footer(
-            (new Footer(
+            new Footer(
                 Format::VERSION,
                 self::writerVersion(),
                 $schema,
                 $this->sections,
                 new FooterStatistics($this->totalRows, $this->frameWriter->position() - Format::HEADER_LENGTH),
                 $this->metadata,
-            ))->toJson(),
+            )->toJson(),
         );
         $this->frameWriter->close();
         $this->closed = true;
@@ -208,7 +208,7 @@ final class FloeStreamWriter
             }
         }
 
-        $validation = (new EvolvingValidator())->validate($this->sessionSchema, $batch);
+        $validation = new EvolvingValidator()->validate($this->sessionSchema, $batch);
 
         if (!$validation->isValid()) {
             throw new IncompatibleSchemaException(sprintf(self::BATCH_MISMATCH, $validation->toString()));

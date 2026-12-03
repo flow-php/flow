@@ -106,15 +106,11 @@ final class Comparison implements ComparisonFunction
      */
     public function returns(): Type
     {
-        (new ValueComparator())->assertComparableTypes(
-            $this->left->returns(),
-            $this->right->returns(),
-            $this->operator,
-        );
+        new ValueComparator()->assertComparableTypes($this->left->returns(), $this->right->returns(), $this->operator);
 
         return $this->identity()
             ? type_boolean()
-            : (new Nullability())->any(type_boolean(), $this->left->returns(), $this->right->returns());
+            : new Nullability()->any(type_boolean(), $this->left->returns(), $this->right->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column

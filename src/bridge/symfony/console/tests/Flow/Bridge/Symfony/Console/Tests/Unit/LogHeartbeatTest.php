@@ -26,9 +26,7 @@ final class LogHeartbeatTest extends FlowTestCase
     {
         $output = new BufferedOutput();
 
-        (new LogHeartbeat(
-            $output,
-        ))->beat(PulseMother::pulse(elapsedSeconds: 9.9, stages: [StageProgressMother::open()]));
+        new LogHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 9.9, stages: [StageProgressMother::open()]));
 
         static::assertSame('', $output->fetch());
     }
@@ -56,7 +54,7 @@ final class LogHeartbeatTest extends FlowTestCase
     {
         $output = new BufferedOutput();
 
-        (new LogHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 1.0, stages: [
+        new LogHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 1.0, stages: [
             StageProgressMother::done(StageName::write, 20_000, 0.3, 0.5),
         ]));
 
@@ -67,7 +65,7 @@ final class LogHeartbeatTest extends FlowTestCase
     {
         $output = new BufferedOutput();
 
-        (new LogHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 1.0, stages: [
+        new LogHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 1.0, stages: [
             StageProgressMother::done(StageName::write, 1_000, 0.3, 0.5, subject: 'file:///out/customer_totals/'),
         ]));
 
@@ -78,7 +76,7 @@ final class LogHeartbeatTest extends FlowTestCase
     {
         $output = new BufferedOutput();
 
-        (new LogHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 1.0, stages: [
+        new LogHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 1.0, stages: [
             StageProgressMother::done(StageName::write, 1_000, 0.3, 0.5, subject: 'heartbeat_demo_customer_totals'),
         ]));
 
@@ -292,7 +290,7 @@ final class LogHeartbeatTest extends FlowTestCase
         try {
             $console = $terminal->console();
 
-            (new LogHeartbeat($console))->beat(PulseMother::pulse(elapsedSeconds: 3.0, stages: [
+            new LogHeartbeat($console)->beat(PulseMother::pulse(elapsedSeconds: 3.0, stages: [
                 StageProgressMother::done(StageName::read, 3, endedAtSeconds: 1.0),
             ]));
 

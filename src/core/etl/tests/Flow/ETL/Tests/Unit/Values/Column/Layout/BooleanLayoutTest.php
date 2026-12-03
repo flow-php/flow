@@ -17,9 +17,9 @@ final class BooleanLayoutTest extends TestCase
 {
     public function test_packs_bits_lsb_first_with_nulls_as_zero(): void
     {
-        static::assertSame(['05'], array_map(bin2hex(...), (new BooleanLayout())->encode([true, null, true, false])));
-        static::assertSame(['ff01'], array_map(bin2hex(...), (new BooleanLayout())->encode(array_fill(0, 9, true))));
-        static::assertSame(['ff'], array_map(bin2hex(...), (new BooleanLayout())->encode(array_fill(0, 8, true))));
+        static::assertSame(['05'], array_map(bin2hex(...), new BooleanLayout()->encode([true, null, true, false])));
+        static::assertSame(['ff01'], array_map(bin2hex(...), new BooleanLayout()->encode(array_fill(0, 9, true))));
+        static::assertSame(['ff'], array_map(bin2hex(...), new BooleanLayout()->encode(array_fill(0, 8, true))));
     }
 
     public function test_round_trips(): void
@@ -44,7 +44,7 @@ final class BooleanLayoutTest extends TestCase
     {
         static::assertSame(
             array_fill(0, 8, true),
-            (new BooleanLayout())->decode(new Buffers(["\xFF"]), 8, array_fill(0, 8, true)),
+            new BooleanLayout()->decode(new Buffers(["\xFF"]), 8, array_fill(0, 8, true)),
         );
     }
 
@@ -53,7 +53,7 @@ final class BooleanLayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Boolean values buffer of 0 bytes, expected 1 for 8 rows');
 
-        (new BooleanLayout())->decode(new Buffers(['']), 8, array_fill(0, 8, true));
+        new BooleanLayout()->decode(new Buffers(['']), 8, array_fill(0, 8, true));
     }
 
     public function test_refuses_a_short_buffer(): void
@@ -61,6 +61,6 @@ final class BooleanLayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Boolean values buffer of 1 bytes, expected 2 for 9 rows');
 
-        (new BooleanLayout())->decode(new Buffers(["\xFF"]), 9, array_fill(0, 9, true));
+        new BooleanLayout()->decode(new Buffers(["\xFF"]), 9, array_fill(0, 9, true));
     }
 }

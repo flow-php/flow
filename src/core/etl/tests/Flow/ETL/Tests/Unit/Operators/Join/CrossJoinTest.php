@@ -27,7 +27,7 @@ final class CrossJoinTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('name')),
-            (new CrossJoin())->bind(schema(int_schema('id')), schema(str_schema('name')))->output,
+            new CrossJoin()->bind(schema(int_schema('id')), schema(str_schema('name')))->output,
         );
     }
 
@@ -35,7 +35,7 @@ final class CrossJoinTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('right_name')),
-            (new CrossJoin('right_'))->bind(schema(int_schema('id')), schema(str_schema('name')))->output,
+            new CrossJoin('right_')->bind(schema(int_schema('id')), schema(str_schema('name')))->output,
         );
     }
 
@@ -55,7 +55,7 @@ final class CrossJoinTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new CrossJoin('joined_'))->join(
+                    new CrossJoin('joined_')->join(
                         (static function () {
                             yield array_to_rows(
                                 [
@@ -99,7 +99,7 @@ final class CrossJoinTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new CrossJoin('r_'))->join(
+                    new CrossJoin('r_')->join(
                         (static function () {
                             yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                             yield array_to_rows([['id' => 2]], schema(int_schema('id')));
@@ -127,7 +127,7 @@ final class CrossJoinTest extends FlowTestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new CrossJoin())->join(
+                new CrossJoin()->join(
                     (static function () {
                         yield from [];
                     })(),
@@ -145,7 +145,7 @@ final class CrossJoinTest extends FlowTestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new CrossJoin('joined_'))->join(
+                new CrossJoin('joined_')->join(
                     (static function () {
                         yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                     })(),
@@ -160,7 +160,7 @@ final class CrossJoinTest extends FlowTestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new CrossJoin('joined_'))->join(
+                new CrossJoin('joined_')->join(
                     (static function () {
                         yield rows(schema(int_schema('id')));
                     })(),
@@ -182,7 +182,7 @@ final class CrossJoinTest extends FlowTestCase
 
             yield array_to_rows([['id' => 2]], schema(int_schema('id')));
         })();
-        $joined = (new CrossJoin())->join(
+        $joined = new CrossJoin()->join(
             $left,
             (static function () {
                 yield array_to_rows([['name' => 'Alice']], schema(str_schema('name')));
@@ -204,7 +204,7 @@ final class CrossJoinTest extends FlowTestCase
             'Column definitions must be unique, duplicated columns: [active], all: [id, country, active, active]',
         );
 
-        iterator_to_array((new CrossJoin())->join(
+        iterator_to_array(new CrossJoin()->join(
             (static function () {
                 yield array_to_rows(
                     [['id' => 1, 'country' => 'PL', 'active' => false]],
@@ -226,7 +226,7 @@ final class CrossJoinTest extends FlowTestCase
                 ['id' => 2, 'country' => 'PL', 'active' => false, '_active' => true],
             ],
             iterator_to_array(
-                (new CrossJoin('_'))->join(
+                new CrossJoin('_')->join(
                     (static function () {
                         yield array_to_rows(
                             [

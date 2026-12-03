@@ -41,16 +41,16 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
         $path = TestParquetFile::path($this);
         $rows = [['s' => null], ['s' => null]];
 
-        (new Writer(options: Options::default()->set(Option::COLUMNS_ENCODINGS, [
+        new Writer(options: Options::default()->set(Option::COLUMNS_ENCODINGS, [
             's' => Encodings::RLE_DICTIONARY,
-        ]), engine: ParquetEngineMother::create($writerEngine)))->write(
+        ]), engine: ParquetEngineMother::create($writerEngine))->write(
             $path,
             Schema::with(FlatColumn::string('s')),
             $rows,
         );
 
         static::assertSame($rows, iterator_to_array(
-            (new Reader(engine: ParquetEngineMother::create($readerEngine)))
+            new Reader(engine: ParquetEngineMother::create($readerEngine))
                 ->read($path)
                 ->values(),
             false,
@@ -70,7 +70,7 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
             ['dlba' => '', 'dba' => 'axle', 'dbp' => -5, 'required' => 7],
         ];
 
-        (new Writer(options: Options::default()->set(
+        new Writer(options: Options::default()->set(
             Option::WRITER_VERSION,
             $writerVersion,
         )->set(Option::COLUMNS_ENCODINGS, [
@@ -78,7 +78,7 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
             'dba' => Encodings::DELTA_BYTE_ARRAY,
             'dbp' => Encodings::DELTA_BINARY_PACKED,
             'required' => Encodings::DELTA_BINARY_PACKED,
-        ]), engine: ParquetEngineMother::create($writerEngine)))->write(
+        ]), engine: ParquetEngineMother::create($writerEngine))->write(
             $path,
             Schema::with(
                 FlatColumn::string('dlba'),
@@ -89,7 +89,7 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
             $rows,
         );
 
-        $file = (new Reader(engine: ParquetEngineMother::create($readerEngine)))->read($path);
+        $file = new Reader(engine: ParquetEngineMother::create($readerEngine))->read($path);
 
         static::assertSame($rows, iterator_to_array($file->values(), false));
         [$dlba, $dba, $dbp, $required] = $file->metadata()->columnChunks();
@@ -111,7 +111,7 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
                 ['s' => null, 'f' => 'zzzz'],
             ],
             iterator_to_array(
-                (new Reader(engine: ParquetEngineMother::create($engineClass)))
+                new Reader(engine: ParquetEngineMother::create($engineClass))
                     ->read(__DIR__ . '/Fixtures/delta_byte_array_arrow_v2.parquet')
                     ->values(),
                 false,
@@ -131,7 +131,7 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
                 ['s' => '', 'n' => null],
             ],
             iterator_to_array(
-                (new Reader(engine: ParquetEngineMother::create($engineClass)))
+                new Reader(engine: ParquetEngineMother::create($engineClass))
                     ->read(__DIR__ . '/Fixtures/delta_length_byte_array_external_v2.parquet')
                     ->values(),
                 false,
@@ -153,20 +153,20 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
             ['s' => 'babble', 'f' => 'abcd', 'i' => 3],
         ];
 
-        (new Writer(
+        new Writer(
             options: Options::default()
                 ->set(Option::DICTIONARY_ENABLED, false)
                 ->set(Option::WRITER_VERSION, 2)
                 ->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 2)
                 ->set(Option::PAGE_SIZE_CHECK_INTERVAL, 2),
             engine: ParquetEngineMother::create($writerEngine),
-        ))->write(
+        )->write(
             $path,
             Schema::with(FlatColumn::string('s'), FlatColumn::fixedSizeByteArray('f', 4), FlatColumn::int64('i')),
             $rows,
         );
 
-        $file = (new Reader(engine: ParquetEngineMother::create($readerEngine)))->read($path);
+        $file = new Reader(engine: ParquetEngineMother::create($readerEngine))->read($path);
 
         static::assertSame($rows, iterator_to_array($file->values(), false));
 
@@ -200,13 +200,13 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
         $path = TestParquetFile::path($this);
         $rows = array_map(static fn(int $i): array => ['i' => ($i % 2) === 0 ? 0 : (1 << 59) + $i], range(0, 129));
 
-        (new Writer(
+        new Writer(
             options: Options::default()->set(Option::DICTIONARY_ENABLED, false)->set(Option::WRITER_VERSION, 2),
             engine: ParquetEngineMother::create($writerEngine),
-        ))->write($path, Schema::with(FlatColumn::int64('i')), $rows);
+        )->write($path, Schema::with(FlatColumn::int64('i')), $rows);
 
         static::assertSame($rows, iterator_to_array(
-            (new Reader(engine: ParquetEngineMother::create($readerEngine)))
+            new Reader(engine: ParquetEngineMother::create($readerEngine))
                 ->read($path)
                 ->values(),
             false,
@@ -224,14 +224,14 @@ final class DeltaEncodingsTest extends ParquetIntegrationTestCase
             range(0, 199),
         );
 
-        (new Writer(
+        new Writer(
             compression: Compressions::GZIP,
             options: Options::default()->set(Option::DICTIONARY_ENABLED, false)->set(Option::WRITER_VERSION, 2),
             engine: ParquetEngineMother::create($writerEngine),
-        ))->write($path, Schema::with(FlatColumn::int32('i32'), FlatColumn::int64('i64')), $rows);
+        )->write($path, Schema::with(FlatColumn::int32('i32'), FlatColumn::int64('i64')), $rows);
 
         static::assertSame($rows, iterator_to_array(
-            (new Reader(engine: ParquetEngineMother::create($readerEngine)))
+            new Reader(engine: ParquetEngineMother::create($readerEngine))
                 ->read($path)
                 ->values(),
             false,

@@ -25,41 +25,41 @@ final class ConditionalExporterTest extends TestCase
         $inner = new ExporterSpy();
         $signal = Signals::traces([SpanMother::withName('span')]);
 
-        (new ConditionalExporter(true, $inner))->export($signal);
+        new ConditionalExporter(true, $inner)->export($signal);
 
         static::assertSame([$signal], $inner->exported());
     }
 
     public function test_returns_inner_result_when_enabled(): void
     {
-        static::assertFalse((new ConditionalExporter(
+        static::assertFalse(new ConditionalExporter(
             true,
             new ExporterSpy(false),
-        ))->export(Signals::traces([SpanMother::withName('span')])));
+        )->export(Signals::traces([SpanMother::withName('span')])));
     }
 
     public function test_drops_batch_without_calling_inner_when_disabled(): void
     {
         $inner = new ExporterSpy();
 
-        (new ConditionalExporter(false, $inner))->export(Signals::traces([SpanMother::withName('span')]));
+        new ConditionalExporter(false, $inner)->export(Signals::traces([SpanMother::withName('span')]));
 
         static::assertSame(0, $inner->exportedCount());
     }
 
     public function test_reports_success_when_disabled(): void
     {
-        static::assertTrue((new ConditionalExporter(
+        static::assertTrue(new ConditionalExporter(
             false,
             new ExporterSpy(false),
-        ))->export(Signals::traces([SpanMother::withName('span')])));
+        )->export(Signals::traces([SpanMother::withName('span')])));
     }
 
     public function test_shutdown_delegates_to_inner_when_enabled(): void
     {
         $inner = new ExporterSpy();
 
-        (new ConditionalExporter(true, $inner))->shutdown();
+        new ConditionalExporter(true, $inner)->shutdown();
 
         static::assertSame(1, $inner->shutdownCount());
     }
@@ -68,7 +68,7 @@ final class ConditionalExporterTest extends TestCase
     {
         $inner = new ExporterSpy();
 
-        (new ConditionalExporter(false, $inner))->shutdown();
+        new ConditionalExporter(false, $inner)->shutdown();
 
         static::assertSame(1, $inner->shutdownCount());
     }

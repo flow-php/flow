@@ -76,7 +76,7 @@ final class FileSplitReaderTest extends FlowTestCase
     public function test_a_read_abandoned_midway_still_closes_the_batches(): void
     {
         $batches = new InMemoryFileBatches(['memory://a.csv' => [1, 2, 3]]);
-        $read = (new FileSplitReader(
+        $read = new FileSplitReader(
             FileReadMother::of(
                 schema(int_schema('id')),
                 batchSize: 2,
@@ -84,7 +84,7 @@ final class FileSplitReaderTest extends FlowTestCase
                 path: path('memory://a.csv'),
             ),
             $batches,
-        ))->extract(flow_context()->backend(), new Criteria());
+        )->extract(flow_context()->backend(), new Criteria());
 
         $read->current();
         unset($read);
@@ -95,7 +95,7 @@ final class FileSplitReaderTest extends FlowTestCase
     public function test_batches_that_do_not_describe_leave_the_reader_undescribed(): void
     {
         static::assertNull(
-            (new FileSplitReader(
+            new FileSplitReader(
                 FileReadMother::of(
                     schema(int_schema('id')),
                     batchSize: 2,
@@ -103,7 +103,7 @@ final class FileSplitReaderTest extends FlowTestCase
                     path: path('memory://a.csv'),
                 ),
                 new InMemoryFileBatches([]),
-            ))->describe(),
+            )->describe(),
         );
     }
 
@@ -116,9 +116,9 @@ final class FileSplitReaderTest extends FlowTestCase
         );
         $batches = new FloeFileBatches(new NoopCodec(), 65_536, null);
 
-        static::assertNotNull((new FileSplitReader($read, $batches))->describe());
+        static::assertNotNull(new FileSplitReader($read, $batches)->describe());
         static::assertNull(
-            (new FileSplitReader($read, $batches, new InlineLoader(static function (): void {})))->describe(),
+            new FileSplitReader($read, $batches, new InlineLoader(static function (): void {}))->describe(),
         );
     }
 }

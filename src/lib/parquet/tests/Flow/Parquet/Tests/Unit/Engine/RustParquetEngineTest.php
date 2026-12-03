@@ -44,7 +44,7 @@ final class RustParquetEngineTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('LZO compression is not supported by the Arrow engine');
 
-        (new RustParquetEngine())->openForWrite(
+        new RustParquetEngine()->openForWrite(
             new StringDestinationStream(path('memory://out.parquet')),
             Schema::with(FlatColumn::int32('id')),
             Compressions::LZO,
@@ -66,7 +66,7 @@ final class RustParquetEngineTest extends TestCase
 
     public function test_a_default_engine_describes_the_default_options(): void
     {
-        static::assertSame(Options::default()->normalize(), (new RustParquetEngine())->normalize()['options']);
+        static::assertSame(Options::default()->normalize(), new RustParquetEngine()->normalize()['options']);
     }
 
     public function test_a_configuration_without_options_is_refused(): void

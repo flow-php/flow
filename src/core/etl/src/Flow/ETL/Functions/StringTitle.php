@@ -75,8 +75,8 @@ final class StringTitle implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $strings = (new Parameter($this->string))->asStrings($rows, $backend);
-        $allWordsList = (new Parameter($this->allWords))->asBooleans($rows, $backend);
+        $strings = new Parameter($this->string)->asStrings($rows, $backend);
+        $allWordsList = new Parameter($this->allWords)->asBooleans($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -96,6 +96,6 @@ final class StringTitle implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

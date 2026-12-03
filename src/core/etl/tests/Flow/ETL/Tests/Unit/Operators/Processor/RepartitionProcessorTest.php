@@ -46,11 +46,11 @@ final class RepartitionProcessorTest extends FlowTestCase
 {
     public function test_a_repartition_is_clustered_on_its_columns(): void
     {
-        $distribution = (new RepartitionProcessor(
+        $distribution = new RepartitionProcessor(
             refs('country', 'day'),
             config()->repartition,
             new NativePHPRandomValueGenerator(),
-        ))->distribution();
+        )->distribution();
 
         static::assertSame(['country', 'day'], $distribution?->keys);
         static::assertNull($distribution->partial);
@@ -59,22 +59,22 @@ final class RepartitionProcessorTest extends FlowTestCase
     public function test_a_repartition_that_does_not_describe_has_no_distribution(): void
     {
         static::assertNull(
-            (new RepartitionProcessor(
+            new RepartitionProcessor(
                 refs('id'),
                 config()->repartition,
                 new FixedRandomValueGenerator('fixed'),
-            ))->distribution(),
+            )->distribution(),
         );
     }
 
     public function test_a_processor_with_an_undescribable_random_value_generator_does_not_describe(): void
     {
         static::assertNull(
-            (new RepartitionProcessor(
+            new RepartitionProcessor(
                 refs('id'),
                 config()->repartition,
                 new FixedRandomValueGenerator('fixed'),
-            ))->describe(),
+            )->describe(),
         );
     }
 
@@ -149,6 +149,27 @@ final class RepartitionProcessorTest extends FlowTestCase
 
         static::assertSame([[1, 3], [2, 4]], $groups);
         static::assertNotSame([], $storage->appendedRows());
+        static::assertSame([], $storage->liveBucketIds());
+    }
+
+    public function test_past_the_limit_the_buckets_are_cleared_when_the_consumer_stops_early(): void
+    {
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $schema = schema(str_schema('k'), int_schema('v'));
+        $backend = new ReportedMemoryBackend(0);
+        $groups = RepartitionProcessorMother::with(refs(ref('k')), $storage, Unit::fromGb(1), 1)->process(
+            (static function () use ($schema, $backend): Generator {
+                yield array_to_rows([['k' => 'a', 'v' => 1], ['k' => 'b', 'v' => 2]], $schema);
+                $backend->reported = Unit::fromGb(2)->inBytes();
+
+                yield array_to_rows([['k' => 'a', 'v' => 3], ['k' => 'b', 'v' => 4]], $schema);
+            })(),
+            $backend,
+        );
+
+        $groups->current();
+        unset($groups);
+
         static::assertSame([], $storage->liveBucketIds());
     }
 
@@ -374,14 +395,14 @@ final class RepartitionProcessorTest extends FlowTestCase
     {
         $spy = new ProgressSpy();
         $normalized = type_array()->assert(
-            (new RepartitionProcessor(refs('id'), config()->repartition, new NativePHPRandomValueGenerator()))
+            new RepartitionProcessor(refs('id'), config()->repartition, new NativePHPRandomValueGenerator())
                 ->describe()
                 ?->normalize(),
         );
         $data = type_array()->assert($normalized['data'] ?? null);
         unset($data['stage']);
 
-        (new Rebuild($spy))->of([...$normalized, 'data' => $data], RepartitionProcessor::class);
+        new Rebuild($spy)->of([...$normalized, 'data' => $data], RepartitionProcessor::class);
 
         static::assertSame(['repartition'], $spy->stages());
     }
@@ -433,12 +454,12 @@ final class RepartitionProcessorTest extends FlowTestCase
     public function test_repartition_processor_is_done_after_its_last_batch(): void
     {
         $progress = new ProgressSpy();
-        $output = (new RepartitionProcessor(
+        $output = new RepartitionProcessor(
             refs('id'),
             config()->repartition,
             new NativePHPRandomValueGenerator(),
             $progress->stage(StageName::repartition),
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
             })(),
@@ -460,12 +481,12 @@ final class RepartitionProcessorTest extends FlowTestCase
 
         static::assertSame(
             $stage,
-            (new RepartitionProcessor(
+            new RepartitionProcessor(
                 refs('country', 'day'),
                 config()->repartition,
                 new NativePHPRandomValueGenerator(),
                 $stage,
-            ))->distribution()?->progress,
+            )->distribution()?->progress,
         );
     }
 

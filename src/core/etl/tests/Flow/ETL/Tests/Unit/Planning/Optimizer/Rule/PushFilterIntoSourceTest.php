@@ -322,15 +322,15 @@ final class PushFilterIntoSourceTest extends FlowTestCase
             new Filter(new Read(new RecordingExtractor(schema(int_schema('year')))), ref('year')->equals(lit(2023))),
         );
 
-        static::assertSame($plan, (new PushFilterIntoSource())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushFilterIntoSource()->apply($plan, config()->backend()));
     }
 
     public function test_a_data_conjunct_is_pushed_into_a_source_without_partition_columns(): void
     {
-        $extractor = (new RecordingFileExtractor(
+        $extractor = new RecordingFileExtractor(
             schema(int_schema('year')),
             array_to_rows([['year' => 2023]], schema(int_schema('year'))),
-        ))->withPruning();
+        )->withPruning();
 
         df()
             ->read($extractor)
@@ -343,7 +343,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_data_conjunct_the_source_does_not_prune_with_stays_in_its_filter_node(): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(new Read(PartitionedSourceMother::yearMonth()), $value = ref('value')->isNotNull()),
@@ -378,7 +378,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_partition_conjunct_after_a_kept_one_is_pushed_and_prunes_the_listing(): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(
@@ -401,7 +401,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_partition_filter_above_a_kept_conjunct_is_pushed_and_prunes_the_listing(): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(
@@ -597,7 +597,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_filter_node_whose_only_conjunct_is_pushed_is_removed(): void
     {
-        $read = (new PushFilterIntoSource())
+        $read = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(new Read(PartitionedSourceMother::yearMonth()), $year = ref('year')->equals(lit(2023))),
@@ -612,7 +612,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_pushed_conjunct_leaves_its_filter_node_and_the_rest_stays_in_it(): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(
@@ -633,7 +633,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_stacked_filter_nodes_are_pushed_leaf_first(): void
     {
-        $read = (new PushFilterIntoSource())
+        $read = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(
@@ -654,7 +654,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_filter_above_a_node_that_keeps_a_conjunct_is_pushed(): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(
@@ -680,7 +680,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_filter_node_keeping_two_conjuncts_keeps_them_as_one_all(): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(
@@ -729,7 +729,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_the_conjuncts_kept_in_php_stay_in_written_order_and_the_others_are_pushed(): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(
                 NodeMother::plan(
                     new Filter(
@@ -767,7 +767,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     #[DataProvider('nodes_removing_year')]
     public function test_a_filter_on_a_column_a_node_removes_is_not_pushed_past_it(Node $node): void
     {
-        $filter = (new PushFilterIntoSource())
+        $filter = new PushFilterIntoSource()
             ->apply(NodeMother::plan(new Filter($node, $year = ref('year')->equals(lit(2023)))), config()->backend())
             ->root->children()[0];
 
@@ -825,7 +825,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $filter = new Filter(NodeMother::read(), lit(true));
 
-        static::assertTrue((new PushFilterIntoSource())->reachedByEveryConsumer(
+        static::assertTrue(new PushFilterIntoSource()->reachedByEveryConsumer(
             $filter,
             NodeMother::select($filter),
             $filter,
@@ -837,7 +837,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
         $read = NodeMother::read();
         $filter = new Filter($read, lit(true));
 
-        static::assertFalse((new PushFilterIntoSource())->reachedByEveryConsumer(
+        static::assertFalse(new PushFilterIntoSource()->reachedByEveryConsumer(
             $filter,
             NodeMother::select($filter),
             NodeMother::limit($read, 5),
@@ -848,7 +848,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $filter = new Filter(NodeMother::read(), lit(true));
 
-        static::assertFalse((new PushFilterIntoSource())->reachedByEveryConsumer(
+        static::assertFalse(new PushFilterIntoSource()->reachedByEveryConsumer(
             $filter,
             NodeMother::select(NodeMother::read()),
         ));
@@ -858,7 +858,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNotNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNotNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(NodeMother::select($read, 'year'), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -869,7 +869,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNotNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNotNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Filter($read, lit(true)), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -880,7 +880,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(NodeMother::limit($read, 5), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -891,7 +891,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Offset($read, 5), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -902,7 +902,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Until($read, lit(true)), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -913,7 +913,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Distinct($read, ['id']), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -924,7 +924,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Discard($read), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -935,7 +935,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(NodeMother::sort($read), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -946,7 +946,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Node\WithColumn($read, 'year', lit(1)), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -957,7 +957,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Node\WithColumn($read, int_schema('year'), lit(1)), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -968,7 +968,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNotNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNotNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Node\WithColumn($read, 'other', lit(1)), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -981,7 +981,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
         static::assertEquals(
             ref('id')->isNotNull(),
-            (new PushFilterIntoSource())->predicateAtLeaf(
+            new PushFilterIntoSource()->predicateAtLeaf(
                 new Filter(new Rename($read, 'id', 'year'), lit(true)),
                 $read,
                 ref('year')->isNotNull(),
@@ -993,7 +993,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNotNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNotNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Rename($read, 'id', 'other'), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -1004,7 +1004,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new RenameEach($read, [rename_replace('_', '-')]), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -1013,7 +1013,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
     public function test_a_chain_that_does_not_end_in_the_leaf_does_not_reach(): void
     {
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(NodeMother::read(), lit(true)),
             NodeMother::read(),
             ref('year')->isNotNull(),
@@ -1024,7 +1024,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(new Filter(new DuplicateRow(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(new Filter(new DuplicateRow(
             $read,
             lit(true),
             [new ScalarFunctionTransformer('year', lit(2023))],
@@ -1035,7 +1035,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNotNull((new PushFilterIntoSource())->predicateAtLeaf(new Filter(new DuplicateRow(
+        static::assertNotNull(new PushFilterIntoSource()->predicateAtLeaf(new Filter(new DuplicateRow(
             $read,
             lit(true),
             [new ScalarFunctionTransformer('copy', lit(1))],
@@ -1046,7 +1046,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new RedefiningNode($read, Redefined::names('year')), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -1057,7 +1057,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNotNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNotNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new RedefiningNode($read, Redefined::names('other')), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -1068,7 +1068,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new RedefiningNode($read, Redefined::unknown()), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -1081,7 +1081,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
         static::assertEquals(
             ref('id')->isNotNull(),
-            (new PushFilterIntoSource())->predicateAtLeaf(
+            new PushFilterIntoSource()->predicateAtLeaf(
                 new Filter(new Node\WithColumn($read, 'year', ref('id')), lit(true)),
                 $read,
                 ref('year')->isNotNull(),
@@ -1093,7 +1093,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
     {
         $read = NodeMother::read();
 
-        static::assertNull((new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertNull(new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Node\WithColumn($read, int_schema('year'), ref('id')), lit(true)),
             $read,
             ref('year')->isNotNull(),
@@ -1106,7 +1106,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
 
         static::assertEquals(
             ref('id')->equals(ref('month')),
-            (new PushFilterIntoSource())->predicateAtLeaf(
+            new PushFilterIntoSource()->predicateAtLeaf(
                 new Filter(new Rename(new Node\WithColumn($read, 'copy', ref('id')), 'copy', 'year'), lit(true)),
                 $read,
                 ref('year')->equals(ref('month')),
@@ -1119,7 +1119,7 @@ final class PushFilterIntoSourceTest extends FlowTestCase
         $read = NodeMother::read();
         $predicate = ref('month')->isNotNull();
 
-        static::assertSame($predicate, (new PushFilterIntoSource())->predicateAtLeaf(
+        static::assertSame($predicate, new PushFilterIntoSource()->predicateAtLeaf(
             new Filter(new Rename($read, 'id', 'year'), lit(true)),
             $read,
             $predicate,

@@ -42,7 +42,7 @@ final class RebuildTest extends FlowTestCase
         /** @var class-string $class */
         $class = 'Flow\\Nope\\Missing';
 
-        (new Rebuild())->object(new Description($class, []), Describable::class);
+        new Rebuild()->object(new Description($class, []), Describable::class);
     }
 
     public function test_a_class_that_is_none_of_the_three_kinds_is_refused(): void
@@ -50,7 +50,7 @@ final class RebuildTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Flow\\ETL\\Foundation\\Describe\\Rebuild is not Describable');
 
-        (new Rebuild())->object(new Description(Rebuild::class, []), Describable::class);
+        new Rebuild()->object(new Description(Rebuild::class, []), Describable::class);
     }
 
     public function test_an_interface_name_is_refused(): void
@@ -58,7 +58,7 @@ final class RebuildTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Flow\\ETL\\Foundation\\Describe\\Describable is not a concrete class');
 
-        (new Rebuild())->object(new Description(Describable::class, []), Describable::class);
+        new Rebuild()->object(new Description(Describable::class, []), Describable::class);
     }
 
     public function test_the_wrong_type_is_refused(): void
@@ -68,14 +68,14 @@ final class RebuildTest extends FlowTestCase
             'Flow\\ETL\\Tests\\Double\\Described is not a Flow\\ETL\\Foundation\\Describe\\ConfiguredFilesystem',
         );
 
-        (new Rebuild())->object((new Described('x'))->describe(), ConfiguredFilesystem::class);
+        new Rebuild()->object(new Described('x')->describe(), ConfiguredFilesystem::class);
     }
 
     public function test_a_describable_is_rebuilt_from_its_description(): void
     {
         static::assertEquals(
             new Described('x'),
-            (new Rebuild())->object((new Described('x'))->describe(), Described::class),
+            new Rebuild()->object(new Described('x')->describe(), Described::class),
         );
     }
 
@@ -83,15 +83,15 @@ final class RebuildTest extends FlowTestCase
     {
         static::assertEquals(
             new Described('x'),
-            (new Rebuild())->of((new Described('x'))->describe()->normalize(), Described::class),
+            new Rebuild()->of(new Described('x')->describe()->normalize(), Described::class),
         );
     }
 
     public function test_all_keeps_keys(): void
     {
-        $rebuilt = (new Rebuild())->all([
-            'first' => (new Described('a'))->describe()->normalize(),
-            7 => (new Described('b'))->describe()->normalize(),
+        $rebuilt = new Rebuild()->all([
+            'first' => new Described('a')->describe()->normalize(),
+            7 => new Described('b')->describe()->normalize(),
         ], Described::class);
 
         static::assertEquals(['first' => new Described('a'), 7 => new Described('b')], $rebuilt);
@@ -101,19 +101,19 @@ final class RebuildTest extends FlowTestCase
     {
         $this->expectException(InvalidTypeException::class);
 
-        (new Rebuild())->of('not a description', Described::class);
+        new Rebuild()->of('not a description', Described::class);
     }
 
     public function test_progress_is_void_by_default(): void
     {
-        static::assertInstanceOf(VoidProgress::class, (new Rebuild())->progress(StageName::sort));
+        static::assertInstanceOf(VoidProgress::class, new Rebuild()->progress(StageName::sort));
     }
 
     public function test_progress_is_bound_by_the_given_stages(): void
     {
         $spy = new ProgressSpy();
 
-        (new Rebuild($spy))->progress(StageName::join);
+        new Rebuild($spy)->progress(StageName::join);
 
         static::assertSame(['join'], $spy->stages());
     }
@@ -121,16 +121,16 @@ final class RebuildTest extends FlowTestCase
     public function test_progress_from_a_stage_description_reports_into_its_id(): void
     {
         $spy = new ProgressSpy();
-        (new Rebuild($spy))->progress(
+        new Rebuild($spy)->progress(
             StageName::sort,
-            (new HeartbeatStage(
+            new HeartbeatStage(
                 StageName::sort,
                 ProgressUnit::rows,
                 7,
                 'memory://in/x.floe',
-                (new HeartbeatContext())->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 1)),
+                new HeartbeatContext()->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 1)),
                 0,
-            ))
+            )
                 ->describe()
                 ?->normalize(),
         );
@@ -142,8 +142,8 @@ final class RebuildTest extends FlowTestCase
     {
         $spy = new ProgressSpy();
 
-        (new Rebuild($spy))->progress(StageName::group_by);
-        (new Rebuild($spy))->progress(StageName::sort, (new VoidProgress())->describe()?->normalize());
+        new Rebuild($spy)->progress(StageName::group_by);
+        new Rebuild($spy)->progress(StageName::sort, new VoidProgress()->describe()?->normalize());
 
         static::assertSame(
             [

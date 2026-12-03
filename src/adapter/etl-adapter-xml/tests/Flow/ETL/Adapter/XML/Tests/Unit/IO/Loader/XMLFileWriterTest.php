@@ -39,7 +39,7 @@ final class XMLFileWriterTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $stream = $filesystem->writeTo(path('memory://out.xml'));
 
-        (new XMLFileWriter($stream, new XMLEncoder(new StringXMLWriter()), "<?xml?>\n<root>\n", 'root'))->close();
+        new XMLFileWriter($stream, new XMLEncoder(new StringXMLWriter()), "<?xml?>\n<root>\n", 'root')->close();
         $stream->close();
 
         static::assertSame('', $filesystem->readFrom(path('memory://out.xml'))->content());

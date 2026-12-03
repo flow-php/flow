@@ -13,21 +13,21 @@ final class FlagTrueTest extends FlowTestCase
 {
     public function test_flag_false_does_not_stop(): void
     {
-        static::assertFalse((new FlagTrue('is_last'))->shouldStop(PaginationMother::decoded([
+        static::assertFalse(new FlagTrue('is_last')->shouldStop(PaginationMother::decoded([
             'is_last' => false,
         ]), new PageState()));
     }
 
     public function test_flag_true_stops(): void
     {
-        static::assertTrue((new FlagTrue('is_last'))->shouldStop(PaginationMother::decoded([
+        static::assertTrue(new FlagTrue('is_last')->shouldStop(PaginationMother::decoded([
             'is_last' => true,
         ]), new PageState()));
     }
 
     public function test_missing_flag_does_not_stop(): void
     {
-        static::assertFalse((new FlagTrue('is_last'))->shouldStop(
+        static::assertFalse(new FlagTrue('is_last')->shouldStop(
             PaginationMother::decoded(['data' => []]),
             new PageState(),
         ));

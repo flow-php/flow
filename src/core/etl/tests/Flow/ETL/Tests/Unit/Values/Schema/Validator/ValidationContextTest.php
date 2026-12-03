@@ -70,7 +70,7 @@ final class ValidationContextTest extends FlowTestCase
             . '    |-- expected: inventory<map<string, structure{sku: string, dimensions: list<float>}>>'
             . ', given: inventory<map<string, structure{sku: string, dimensions: list<integer>}>>'
             . "\n",
-            (new ValidationContext(mismatchedDefinitions: [
+            new ValidationContext(mismatchedDefinitions: [
                 new MismatchedDefinition(
                     map_schema('inventory', type_map(type_string(), type_structure([
                         'sku' => type_string(),
@@ -81,7 +81,7 @@ final class ValidationContextTest extends FlowTestCase
                         'dimensions' => type_list(type_integer()),
                     ]))),
                 ),
-            ]))->toString(),
+            ])->toString(),
         );
     }
 
@@ -95,13 +95,13 @@ final class ValidationContextTest extends FlowTestCase
               Unexpected Definitions: 
                 |-- active<boolean>
 
-            DIFF, (new ValidationContext(
+            DIFF, new ValidationContext(
             missingDefinitions: [datetime_schema('deleted_at', nullable: true)],
             mismatchedDefinitions: [new MismatchedDefinition(
                 string_schema('id', nullable: true),
                 integer_schema('id'),
             )],
             unexpectedDefinitions: [bool_schema('active')],
-        ))->toString());
+        )->toString());
     }
 }

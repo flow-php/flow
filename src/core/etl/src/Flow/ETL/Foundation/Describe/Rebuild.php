@@ -97,7 +97,7 @@ final readonly class Rebuild
             );
         }
 
-        if ((new ReflectionClass($class))->isAbstract()) {
+        if (new ReflectionClass($class)->isAbstract()) {
             throw InvalidArgumentException::because('%s is not a concrete class', $class);
         }
 

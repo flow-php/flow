@@ -63,7 +63,7 @@ final class FrameWriterTest extends TestCase
     {
         $sink = new StringDestinationStream(path('memory://frame.floe'));
 
-        (new FrameWriter($sink, 0x00))->footer('{"v":1}');
+        new FrameWriter($sink, 0x00)->footer('{"v":1}');
 
         static::assertSame(
             Format::frame(Format::FRAME_FOOTER, '{"v":1}' . Format::trailer(strlen('{"v":1}'))),
@@ -161,7 +161,7 @@ final class FrameWriterTest extends TestCase
     {
         $filesystem = new RecordingFilesystem(memory_filesystem());
 
-        (new FrameWriter($filesystem->writeTo(path('memory://frame.floe')), 0x00))->close();
+        new FrameWriter($filesystem->writeTo(path('memory://frame.floe')), 0x00)->close();
 
         static::assertSame(['writeTo', 'close'], $filesystem->calls);
     }

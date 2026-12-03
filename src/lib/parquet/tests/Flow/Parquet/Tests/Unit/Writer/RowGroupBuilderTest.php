@@ -398,7 +398,7 @@ final class RowGroupBuilderTest extends TestCase
 
     public function test_pages_close_at_the_maximum_rows_count(): void
     {
-        $options = (new Options())->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 10)->set(Option::PAGE_SIZE_CHECK_INTERVAL, 5);
+        $options = new Options()->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 10)->set(Option::PAGE_SIZE_CHECK_INTERVAL, 5);
         $builder = new RowGroupBuilder(
             Schema::with(FlatColumn::int32('id')),
             Compressions::UNCOMPRESSED,
@@ -419,7 +419,7 @@ final class RowGroupBuilderTest extends TestCase
 
     public function test_a_flushed_row_group_counts_the_next_groups_page_rows_from_zero(): void
     {
-        $options = (new Options())->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 10)->set(Option::PAGE_SIZE_CHECK_INTERVAL, 5);
+        $options = new Options()->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 10)->set(Option::PAGE_SIZE_CHECK_INTERVAL, 5);
         $builder = new RowGroupBuilder(
             Schema::with(FlatColumn::int32('id')),
             Compressions::UNCOMPRESSED,
@@ -442,7 +442,7 @@ final class RowGroupBuilderTest extends TestCase
 
     public function test_a_row_group_is_full_at_the_maximum_rows_count(): void
     {
-        $options = (new Options())->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 3);
+        $options = new Options()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 3);
         $builder = new RowGroupBuilder(
             Schema::with(FlatColumn::int32('id')),
             Compressions::UNCOMPRESSED,
@@ -465,7 +465,7 @@ final class RowGroupBuilderTest extends TestCase
     #[TestWith([-1])]
     public function test_a_row_group_maximum_rows_count_below_one_is_refused(int $rows): void
     {
-        $options = (new Options())->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, $rows);
+        $options = new Options()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, $rows);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ROW_GROUP_MAXIMUM_ROWS_COUNT must be greater than 0, ' . $rows . ' given');
@@ -482,7 +482,7 @@ final class RowGroupBuilderTest extends TestCase
     #[TestWith([-1])]
     public function test_a_page_maximum_rows_count_below_one_is_refused(int $rows): void
     {
-        $options = (new Options())->set(Option::PAGE_MAXIMUM_ROWS_COUNT, $rows);
+        $options = new Options()->set(Option::PAGE_MAXIMUM_ROWS_COUNT, $rows);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('PAGE_MAXIMUM_ROWS_COUNT must be greater than 0, ' . $rows . ' given');
@@ -499,7 +499,7 @@ final class RowGroupBuilderTest extends TestCase
     #[TestWith([-1])]
     public function test_a_row_group_size_below_one_byte_is_refused(int $bytes): void
     {
-        $options = (new Options())->set(Option::ROW_GROUP_SIZE_BYTES, $bytes);
+        $options = new Options()->set(Option::ROW_GROUP_SIZE_BYTES, $bytes);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ROW_GROUP_SIZE_BYTES must be greater than 0, ' . $bytes . ' given');

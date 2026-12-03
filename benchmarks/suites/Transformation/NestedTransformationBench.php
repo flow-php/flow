@@ -28,7 +28,7 @@ final class NestedTransformationBench
     {
         $branch = to_branch(ref('order_id')->isNotNull(), new NoopLoader());
 
-        (new NestedTransformationScenario((int) $params['rows'], $branch))->run();
+        new NestedTransformationScenario((int) $params['rows'], $branch)->run();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -37,7 +37,7 @@ final class NestedTransformationBench
     {
         $branch = to_transformation(new SortByCreatedAt(), new NoopLoader());
 
-        (new NestedTransformationScenario((int) $params['rows'], $branch))->run();
+        new NestedTransformationScenario((int) $params['rows'], $branch)->run();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -46,7 +46,7 @@ final class NestedTransformationBench
     {
         $branch = to_branch(ref('order_id')->isNotNull(), to_transformation(new SortByCreatedAt(), new NoopLoader()));
 
-        (new NestedTransformationScenario((int) $params['rows'], $branch))->run();
+        new NestedTransformationScenario((int) $params['rows'], $branch)->run();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -55,7 +55,7 @@ final class NestedTransformationBench
     {
         $branch = to_transformation(select('order_id'), new NoopLoader());
 
-        (new NestedTransformationScenario((int) $params['rows'], $branch))->run();
+        new NestedTransformationScenario((int) $params['rows'], $branch)->run();
     }
 
     public function rows(): Generator

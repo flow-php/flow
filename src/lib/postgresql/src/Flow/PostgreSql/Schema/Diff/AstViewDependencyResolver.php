@@ -123,7 +123,7 @@ final readonly class AstViewDependencyResolver implements ViewDependencyResolver
     private function extractDependencies(string $definition, string $defaultSchema): array
     {
         $parsedQuery = $this->parser->parse($definition);
-        $tables = (new Tables($parsedQuery))->all();
+        $tables = new Tables($parsedQuery)->all();
         $deps = [];
 
         foreach ($tables as $table) {

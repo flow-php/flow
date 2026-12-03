@@ -110,7 +110,7 @@ final class ToDateTime implements ScalarFunction
      */
     public function deterministic(): bool
     {
-        if ($this->pattern === null || (new PatternCoverage($this->pattern))->fillsFromClock()) {
+        if ($this->pattern === null || new PatternCoverage($this->pattern)->fillsFromClock()) {
             return false;
         }
 
@@ -133,9 +133,9 @@ final class ToDateTime implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->values($rows, $backend);
-        $formats = (new Parameter($this->format))->asStrings($rows, $backend);
-        $timeZones = (new Parameter($this->timeZone))->asInstancesOf($rows, $backend, DateTimeZone::class);
+        $values = new Parameter($this->value)->values($rows, $backend);
+        $formats = new Parameter($this->format)->asStrings($rows, $backend);
+        $timeZones = new Parameter($this->timeZone)->asInstancesOf($rows, $backend, DateTimeZone::class);
         $results = [];
         $i = 0;
 
@@ -187,6 +187,6 @@ final class ToDateTime implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

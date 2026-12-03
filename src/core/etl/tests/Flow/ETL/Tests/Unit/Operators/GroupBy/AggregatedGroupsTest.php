@@ -172,12 +172,12 @@ final class AggregatedGroupsTest extends FlowTestCase
         $groupBy = new GroupBy(refs(), new Aggregators(sum(ref('amount'))));
         $progress = new ProgressSpy();
 
-        (new AggregatedGroups(
+        new AggregatedGroups(
             $groupBy,
             GroupByShape::of($groupBy, schema(int_schema('amount'))),
             flow_context(config())->backend(),
             $progress->stage(StageName::group_by),
-        ))->noInputRow(flow_context(config())->backend());
+        )->noInputRow(flow_context(config())->backend());
 
         static::assertSame(1, $progress->countIn(StageName::group_by, ProgressUnit::groups));
     }
@@ -235,12 +235,12 @@ final class AggregatedGroupsTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new AggregatedGroups(
+            new AggregatedGroups(
                 $groupBy,
                 GroupByShape::of($groupBy, schema(str_schema('country'), int_schema('amount'))),
                 flow_context(config())->backend(),
                 $progress->stage(StageName::group_by),
-            ))->flush(1000, flow_context(config())->backend()),
+            )->flush(1000, flow_context(config())->backend()),
             false,
         );
 
@@ -253,11 +253,11 @@ final class AggregatedGroupsTest extends FlowTestCase
 
         static::assertSame(
             [],
-            iterator_to_array((new AggregatedGroups(
+            iterator_to_array(new AggregatedGroups(
                 $groupBy,
                 GroupByShape::of($groupBy, schema(str_schema('country'), int_schema('amount'))),
                 flow_context(config())->backend(),
-            ))->flush(1000, flow_context(config())->backend())),
+            )->flush(1000, flow_context(config())->backend())),
         );
     }
 

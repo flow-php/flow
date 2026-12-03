@@ -88,7 +88,7 @@ final class DeleteBuilderTest extends TestCase
 
         $query = DeleteBuilder::with($withClause)
             ->from('order_items', 'oi')
-            ->using((new Table('cancelled_orders'))->as('co'))
+            ->using(new Table('cancelled_orders')->as('co'))
             ->where(
                 new Comparison(
                     Column::tableColumn('oi', 'order_id'),
@@ -221,12 +221,12 @@ final class DeleteBuilderTest extends TestCase
     {
         $query = DeleteBuilder::create()
             ->from('order_items', 'oi')
-            ->using((new Table('orders'))->as('o'), (new Table('customers'))->as('c'))
-            ->where((new Comparison(
+            ->using(new Table('orders')->as('o'), new Table('customers')->as('c'))
+            ->where(new Comparison(
                 Column::tableColumn('oi', 'order_id'),
                 ComparisonOperator::EQ,
                 Column::tableColumn('o', 'id'),
-            ))->and(
+            )->and(
                 new Comparison(
                     Column::tableColumn('o', 'customer_id'),
                     ComparisonOperator::EQ,
@@ -268,12 +268,12 @@ final class DeleteBuilderTest extends TestCase
 
         $delete = DeleteBuilder::create()
             ->from('order_items', 'oi')
-            ->using((new Table('orders'))->as('o'), (new Table('customers'))->as('c'))
-            ->where((new Comparison(
+            ->using(new Table('orders')->as('o'), new Table('customers')->as('c'))
+            ->where(new Comparison(
                 Column::tableColumn('oi', 'order_id'),
                 ComparisonOperator::EQ,
                 Column::tableColumn('o', 'id'),
-            ))->and(
+            )->and(
                 new Comparison(
                     Column::tableColumn('o', 'customer_id'),
                     ComparisonOperator::EQ,
@@ -437,12 +437,12 @@ final class DeleteBuilderTest extends TestCase
     {
         $query = DeleteBuilder::create()
             ->from('order_items', 'oi')
-            ->using((new Table('orders'))->as('o'))
-            ->where((new Comparison(
+            ->using(new Table('orders')->as('o'))
+            ->where(new Comparison(
                 Column::tableColumn('oi', 'order_id'),
                 ComparisonOperator::EQ,
                 Column::tableColumn('o', 'id'),
-            ))->and(
+            )->and(
                 new Comparison(
                     Column::tableColumn('o', 'status'),
                     ComparisonOperator::EQ,
@@ -473,12 +473,12 @@ final class DeleteBuilderTest extends TestCase
 
         $delete = DeleteBuilder::create()
             ->from('order_items', 'oi')
-            ->using((new Table('orders'))->as('o'))
-            ->where((new Comparison(
+            ->using(new Table('orders')->as('o'))
+            ->where(new Comparison(
                 Column::tableColumn('oi', 'order_id'),
                 ComparisonOperator::EQ,
                 Column::tableColumn('o', 'id'),
-            ))->and(
+            )->and(
                 new Comparison(
                     Column::tableColumn('o', 'status'),
                     ComparisonOperator::EQ,
@@ -644,7 +644,7 @@ final class DeleteBuilderTest extends TestCase
 
         $original = DeleteBuilder::with($withClause)
             ->from('order_items', 'oi')
-            ->using((new Table('cancelled_orders'))->as('co'))
+            ->using(new Table('cancelled_orders')->as('co'))
             ->where(
                 new Comparison(
                     Column::tableColumn('oi', 'order_id'),
@@ -743,7 +743,7 @@ final class DeleteBuilderTest extends TestCase
     {
         $original = DeleteBuilder::create()
             ->from('order_items', 'oi')
-            ->using((new Table('orders'))->as('o'))
+            ->using(new Table('orders')->as('o'))
             ->where(
                 new Comparison(
                     Column::tableColumn('oi', 'order_id'),
@@ -907,6 +907,6 @@ final class DeleteBuilderTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        return (new ParsedQuery($parseResult))->deparse();
+        return new ParsedQuery($parseResult)->deparse();
     }
 }

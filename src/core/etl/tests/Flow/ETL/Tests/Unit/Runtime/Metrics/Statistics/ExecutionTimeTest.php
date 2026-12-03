@@ -15,11 +15,11 @@ final class ExecutionTimeTest extends FlowTestCase
     {
         static::assertSame(
             0,
-            (new ExecutionTime(
+            new ExecutionTime(
                 new DateTimeImmutable('2025-01-01 00:00:00 UTC'),
                 new DateTimeImmutable('2025-01-01 00:00:00 UTC'),
                 new HighResolutionTime(0, 0),
-            ))->normalize()['duration_ns'],
+            )->normalize()['duration_ns'],
         );
     }
 
@@ -31,11 +31,11 @@ final class ExecutionTimeTest extends FlowTestCase
                 'finished_at' => '2025-01-01T00:05:00.250+00:00',
                 'duration_ns' => 300_250_000_000,
             ],
-            (new ExecutionTime(
+            new ExecutionTime(
                 new DateTimeImmutable('2025-01-01 00:00:00 UTC'),
                 new DateTimeImmutable('2025-01-01 00:05:00.250 UTC'),
                 new HighResolutionTime(300, 250_000_000),
-            ))->normalize(),
+            )->normalize(),
         );
     }
 }

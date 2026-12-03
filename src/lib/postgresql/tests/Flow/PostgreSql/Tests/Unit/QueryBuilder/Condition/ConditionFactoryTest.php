@@ -57,7 +57,7 @@ final class ConditionFactoryTest extends TestCase
         $this->expectException(UnsupportedNodeException::class);
         $this->expectExceptionMessage('Unsupported node type: A_Expr kind: AEXPR_NULLIF');
 
-        ConditionFactory::fromAst((new ExpressionParser())->parse('NULLIF(a, b)'));
+        ConditionFactory::fromAst(new ExpressionParser()->parse('NULLIF(a, b)'));
     }
 
     public function test_from_ast_names_unsupported_bool_expr_type(): void
@@ -75,13 +75,13 @@ final class ConditionFactoryTest extends TestCase
         $this->expectException(UnsupportedNodeException::class);
         $this->expectExceptionMessage('Unsupported node type: SubLink type: ARRAY_SUBLINK');
 
-        ConditionFactory::fromAst((new ExpressionParser())->parse('ARRAY(SELECT 1)'));
+        ConditionFactory::fromAst(new ExpressionParser()->parse('ARRAY(SELECT 1)'));
     }
 
     #[DataProvider('row_comparisons_with_subquery')]
     public function test_from_ast_round_trips_row_comparison_with_subquery(string $sql, string $expected): void
     {
-        $condition = ConditionFactory::fromAst((new ExpressionParser())->parse($sql));
+        $condition = ConditionFactory::fromAst(new ExpressionParser()->parse($sql));
 
         static::assertInstanceOf(Comparison::class, $condition);
         static::assertSame(
@@ -97,7 +97,7 @@ final class ConditionFactoryTest extends TestCase
             "SELECT 1 FROM t WHERE {$sql}",
             select(literal(1))
                 ->from(table('t'))
-                ->where(ConditionFactory::fromAst((new ExpressionParser())->parse($sql)))
+                ->where(ConditionFactory::fromAst(new ExpressionParser()->parse($sql)))
                 ->toSql(),
         );
     }

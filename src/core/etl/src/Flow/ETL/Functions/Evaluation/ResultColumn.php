@@ -71,7 +71,7 @@ final readonly class ResultColumn
      */
     public function holdsLosslessly(Type $type): bool
     {
-        return (new PhysicalFor())->supports($type) && $this->keepsValues($type);
+        return new PhysicalFor()->supports($type) && $this->keepsValues($type);
     }
 
     /**

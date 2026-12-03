@@ -199,7 +199,7 @@ final class FooterTest extends TestCase
         $path = path('memory://footer-rows.floe');
         $value = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $value->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $value->schema());
         $writer->write($value);
         $writer->close();
 
@@ -212,7 +212,7 @@ final class FooterTest extends TestCase
         $path = path('memory://footer-empty.floe');
         $value = rows(schema());
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $value->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $value->schema());
         $writer->write($value);
         $writer->close();
 

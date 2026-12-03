@@ -11,6 +11,6 @@ final class SFTPPasswordTest extends FlowTestCase
 {
     public function test_normalize_carries_the_password(): void
     {
-        static::assertSame(['password' => 'secret'], (new SFTPPassword('secret'))->normalize());
+        static::assertSame(['password' => 'secret'], new SFTPPassword('secret')->normalize());
     }
 }

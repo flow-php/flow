@@ -26,7 +26,7 @@ final class PushOffsetIntoSourceTest extends FlowTestCase
 {
     public function test_an_offset_directly_above_a_file_read_is_pushed_and_removed(): void
     {
-        $plan = (new PushOffsetIntoSource())->apply(
+        $plan = new PushOffsetIntoSource()->apply(
             NodeMother::plan(new Offset(NodeMother::read(PartitionedSourceMother::yearMonth()), 5)),
             config()->backend(),
         );
@@ -39,7 +39,7 @@ final class PushOffsetIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             7,
-            (new PushOffsetIntoSource())
+            new PushOffsetIntoSource()
                 ->apply(
                     NodeMother::plan(
                         new Offset(new Offset(NodeMother::read(PartitionedSourceMother::yearMonth()), 3), 4),
@@ -56,7 +56,7 @@ final class PushOffsetIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             5,
-            (new PushOffsetIntoSource())
+            new PushOffsetIntoSource()
                 ->apply(
                     NodeMother::plan(
                         new Offset(
@@ -81,7 +81,7 @@ final class PushOffsetIntoSourceTest extends FlowTestCase
             ),
         );
 
-        static::assertSame($plan, (new PushOffsetIntoSource())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushOffsetIntoSource()->apply($plan, config()->backend()));
     }
 
     public function test_an_offset_does_not_pass_a_limit(): void
@@ -90,14 +90,14 @@ final class PushOffsetIntoSourceTest extends FlowTestCase
             new Offset(NodeMother::limit(NodeMother::read(PartitionedSourceMother::yearMonth()), 3), 1),
         );
 
-        static::assertSame($plan, (new PushOffsetIntoSource())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushOffsetIntoSource()->apply($plan, config()->backend()));
     }
 
     public function test_an_offset_over_a_source_that_is_no_file_extractor_stays(): void
     {
         $plan = NodeMother::plan(new Offset(NodeMother::read(), 5));
 
-        static::assertSame($plan, (new PushOffsetIntoSource())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushOffsetIntoSource()->apply($plan, config()->backend()));
     }
 
     public function test_an_offset_of_one_consumer_never_narrows_another(): void
@@ -107,7 +107,7 @@ final class PushOffsetIntoSourceTest extends FlowTestCase
             new Outputs(new Result(new Offset($read, 5)), new Write($read, to_memory(new ArrayMemory()))),
         );
 
-        static::assertSame($plan, (new PushOffsetIntoSource())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushOffsetIntoSource()->apply($plan, config()->backend()));
     }
 
     public function test_the_default_optimizer_pushes_the_offset_then_the_limit_counted_after_it(): void

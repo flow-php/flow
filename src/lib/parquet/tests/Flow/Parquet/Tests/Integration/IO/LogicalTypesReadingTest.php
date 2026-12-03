@@ -28,7 +28,7 @@ final class LogicalTypesReadingTest extends ParquetIntegrationTestCase
         $engine = ParquetEngineMother::create($engineClass);
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: new PhpParquetEngine()))->write(
+        new Writer(engine: new PhpParquetEngine())->write(
             $path,
             Schema::with(
                 new FlatColumn(
@@ -58,7 +58,7 @@ final class LogicalTypesReadingTest extends ParquetIntegrationTestCase
             ]],
         );
 
-        $file = (new Reader(engine: $engine))->read($path);
+        $file = new Reader(engine: $engine)->read($path);
 
         static::assertSame(
             [[
@@ -84,7 +84,7 @@ final class LogicalTypesReadingTest extends ParquetIntegrationTestCase
                 ['d' => null],
             ],
             TemporalValues::format(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read(__DIR__ . '/Fixtures/logical_types.parquet')
                     ->values(new Query(['d'])),
             ),
@@ -107,7 +107,7 @@ final class LogicalTypesReadingTest extends ParquetIntegrationTestCase
                 ['dec9' => null, 'dec18' => null, 'dec38' => null, 'dec50' => null],
             ],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read(__DIR__ . '/Fixtures/decimals_fixed_len.parquet')
                     ->values(),
             ),
@@ -125,7 +125,7 @@ final class LogicalTypesReadingTest extends ParquetIntegrationTestCase
                 ['dec9' => null, 'dec18' => null],
             ],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read(__DIR__ . '/Fixtures/logical_types.parquet')
                     ->values(new Query(['dec9', 'dec18'])),
             ),
@@ -143,7 +143,7 @@ final class LogicalTypesReadingTest extends ParquetIntegrationTestCase
                 ['t_ms' => null, 't_us' => null, 't_ns' => null],
             ],
             TemporalValues::format(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read(__DIR__ . '/Fixtures/logical_types.parquet')
                     ->values(new Query(['t_ms', 't_us', 't_ns'])),
             ),
@@ -172,7 +172,7 @@ final class LogicalTypesReadingTest extends ParquetIntegrationTestCase
                 ],
                 ['ts_ms' => null, 'ts_us' => null, 'ts_ns' => null, 'ts_us_utc' => null, 'ts_us_far' => null],
             ],
-            TemporalValues::format((new Reader(engine: $engine))
+            TemporalValues::format(new Reader(engine: $engine)
                 ->read(__DIR__ . '/Fixtures/logical_types.parquet')
                 ->values(new Query(['ts_ms', 'ts_us', 'ts_ns', 'ts_us_utc', 'ts_us_far']))),
         );

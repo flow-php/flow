@@ -51,11 +51,11 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 3]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://splice.floe'));
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge(
+        new FloeMerger($fs, new AdaptiveBackend())->merge(
             [path('memory://a.floe'), path('memory://b.floe')],
             path('memory://compact.floe'),
             compact: true,
@@ -81,7 +81,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge(
+        new FloeMerger($fs, new AdaptiveBackend())->merge(
             [path('memory://a.floe'), path('memory://b.floe')],
             path('memory://compact.floe'),
             compact: true,
@@ -89,7 +89,7 @@ final class FloeMergerTest extends TestCase
 
         static::assertCount(
             1,
-            (new FloeFiles($fs, new AdaptiveBackend()))->read(path('memory://compact.floe'))->footer()->sections,
+            new FloeFiles($fs, new AdaptiveBackend())->read(path('memory://compact.floe'))->footer()->sections,
         );
     }
 
@@ -107,7 +107,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['b' => 200, 'a' => 2]], schema(int_schema('b'), int_schema('a'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
@@ -122,7 +122,7 @@ final class FloeMergerTest extends TestCase
         // the compact path coalesces sources into one section - splicing would keep one per source
         static::assertCount(
             1,
-            (new FloeFiles($fs, new AdaptiveBackend()))->read(path('memory://out.floe'))->footer()->sections,
+            new FloeFiles($fs, new AdaptiveBackend())->read(path('memory://out.floe'))->footer()->sections,
         );
     }
 
@@ -140,7 +140,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['b' => 'two', 'a' => 2]], schema(str_schema('b'), int_schema('a'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
@@ -169,7 +169,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://empty.floe'),
             path('memory://b.floe'),
@@ -186,7 +186,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('at least one source');
 
-        (new FloeMerger(memory_filesystem(), new AdaptiveBackend()))->merge([], path('memory://out.floe'));
+        new FloeMerger(memory_filesystem(), new AdaptiveBackend())->merge([], path('memory://out.floe'));
     }
 
     public function test_merging_a_source_that_adds_a_non_nullable_column_throws(): void
@@ -208,7 +208,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(IncompatibleSchemaException::class);
         $this->expectExceptionMessage('Floe merge cannot reconcile the schema of');
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
@@ -231,7 +231,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(IncompatibleSchemaException::class);
         $this->expectExceptionMessage('Floe merge cannot reconcile the schema of');
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
@@ -254,7 +254,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
@@ -297,7 +297,7 @@ final class FloeMergerTest extends TestCase
             ],
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge(
+        new FloeMerger($fs, new AdaptiveBackend())->merge(
             [path('memory://a.floe'), path('memory://b.floe')],
             path('memory://out.floe'),
             metadata: Metadata::fromArray(['shared' => 'override']),
@@ -305,7 +305,7 @@ final class FloeMergerTest extends TestCase
 
         static::assertSame(
             ['a' => '1', 'b' => '2', 'shared' => 'override'],
-            (new FloeFiles($fs, new AdaptiveBackend()))
+            new FloeFiles($fs, new AdaptiveBackend())
                 ->read(path('memory://out.floe'))
                 ->metadata()
                 ->normalize(),
@@ -317,7 +317,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('does not exist');
 
-        (new FloeMerger(memory_filesystem(), new AdaptiveBackend()))->merge([path(
+        new FloeMerger(memory_filesystem(), new AdaptiveBackend())->merge([path(
             'memory://missing.floe',
         )], path('memory://out.floe'));
     }
@@ -336,14 +336,14 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 3], ['id' => 4]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
 
         $read = [];
 
-        foreach ((new FloeFiles($fs, new AdaptiveBackend()))
+        foreach (new FloeFiles($fs, new AdaptiveBackend())
             ->read(path('memory://out.floe'))
             ->rows(batchSize: 100, offset: 3) as $batch) {
             $read = [...$read, ...$batch->column('id')->values()];
@@ -358,7 +358,7 @@ final class FloeMergerTest extends TestCase
         $value = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
         FloeStreamReaderContext::write($fs, path('memory://a.floe'), $value);
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([path('memory://a.floe')], path('memory://out.floe'));
+        new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://a.floe')], path('memory://out.floe'));
 
         static::assertEquals($value, FloeStreamReaderContext::readAll($fs, path('memory://out.floe')));
     }
@@ -382,7 +382,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 3]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
             path('memory://c.floe'),
@@ -408,12 +408,12 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 3], ['id' => 4]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://spliced.floe'));
 
-        $footer = (new FloeFiles($fs, new AdaptiveBackend()))
+        $footer = new FloeFiles($fs, new AdaptiveBackend())
             ->read(path('memory://spliced.floe'))
             ->footer();
 
@@ -442,7 +442,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 3], ['id' => 4]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
@@ -470,7 +470,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(IncompatibleSchemaException::class);
         $this->expectExceptionMessage('Floe merge cannot reconcile the schema of');
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://out.floe'));
@@ -488,7 +488,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('does not report its size');
 
-        (new FloeMerger(new UnsizedStreamFilesystem($fs), new AdaptiveBackend()))->merge([path(
+        new FloeMerger(new UnsizedStreamFilesystem($fs), new AdaptiveBackend())->merge([path(
             'memory://a.floe',
         )], path('memory://out.floe'));
     }
@@ -504,7 +504,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('too small');
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([path('memory://tiny.floe')], path('memory://out.floe'));
+        new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://tiny.floe')], path('memory://out.floe'));
     }
 
     public function test_non_noop_codec_source_throws(): void
@@ -518,7 +518,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('written with codec 0x05');
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([path('memory://codec.floe')], path('memory://out.floe'));
+        new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://codec.floe')], path('memory://out.floe'));
     }
 
     public function test_source_with_footer_larger_than_file_throws(): void
@@ -532,7 +532,7 @@ final class FloeMergerTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('footer does not fit');
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([path('memory://torn.floe')], path('memory://out.floe'));
+        new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://torn.floe')], path('memory://out.floe'));
     }
 
     public function test_merge_of_different_datetime_zones_widens_to_utc(): void
@@ -551,7 +551,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['at' => $utc]], schema(datetime_schema('at'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://warsaw.floe'),
             path('memory://utc.floe'),
         ], path('memory://merged.floe'));
@@ -589,11 +589,11 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://a.floe'),
             path('memory://b.floe'),
         ], path('memory://splice.floe'));
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge(
+        new FloeMerger($fs, new AdaptiveBackend())->merge(
             [path('memory://a.floe'), path('memory://b.floe')],
             path('memory://compact.floe'),
             compact: true,
@@ -616,7 +616,7 @@ final class FloeMergerTest extends TestCase
         $fs = new CountingFilesystem($memory);
 
         try {
-            (new FloeMerger($fs, new AdaptiveBackend()))->merge(
+            new FloeMerger($fs, new AdaptiveBackend())->merge(
                 [path('memory://broken.floe')],
                 path('memory://out.floe'),
                 compact: true,
@@ -640,7 +640,7 @@ final class FloeMergerTest extends TestCase
         );
         $fs = new RecordingFilesystem($memory);
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([path('memory://a.floe')], path('memory://out.floe'));
+        new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://a.floe')], path('memory://out.floe'));
 
         static::assertSame(['close'], array_slice($fs->calls, -1));
     }
@@ -661,7 +661,7 @@ final class FloeMergerTest extends TestCase
             ['b' => '2'],
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge(
+        new FloeMerger($fs, new AdaptiveBackend())->merge(
             [path('memory://a.floe'), path('memory://b.floe')],
             path('memory://out.floe'),
             compact: true,
@@ -669,7 +669,7 @@ final class FloeMergerTest extends TestCase
 
         static::assertSame(
             ['a' => '1', 'b' => '2'],
-            (new FloeFiles($fs, new AdaptiveBackend()))
+            new FloeFiles($fs, new AdaptiveBackend())
                 ->read(path('memory://out.floe'))
                 ->metadata()
                 ->normalize(),
@@ -691,7 +691,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['b' => 200, 'a' => 2]], schema(int_schema('b'), int_schema('a'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://empty.floe'),
             path('memory://a.floe'),
             path('memory://b.floe'),
@@ -699,7 +699,7 @@ final class FloeMergerTest extends TestCase
 
         static::assertCount(
             1,
-            (new FloeFiles($fs, new AdaptiveBackend()))->read(path('memory://out.floe'))->footer()->sections,
+            new FloeFiles($fs, new AdaptiveBackend())->read(path('memory://out.floe'))->footer()->sections,
         );
     }
 
@@ -713,7 +713,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['id' => 1]], schema(int_schema('id'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://empty.floe'),
             path('memory://a.floe'),
         ], path('memory://out.floe'));
@@ -726,7 +726,7 @@ final class FloeMergerTest extends TestCase
         $fs = memory_filesystem();
         FloeStreamReaderContext::write($fs, path('memory://empty.floe'), rows(schema()));
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([path('memory://empty.floe')], path('memory://out.floe'));
+        new FloeMerger($fs, new AdaptiveBackend())->merge([path('memory://empty.floe')], path('memory://out.floe'));
 
         static::assertSame(0, FloeStreamReaderContext::footer($fs, path('memory://out.floe'))->statistics->rows);
         static::assertSame([], FloeStreamReaderContext::footer($fs, path('memory://out.floe'))->sections);
@@ -746,7 +746,7 @@ final class FloeMergerTest extends TestCase
             array_to_rows([['s' => 'z']], schema(str_schema('s'))),
         );
 
-        (new FloeMerger($fs, new AdaptiveBackend()))->merge([
+        new FloeMerger($fs, new AdaptiveBackend())->merge([
             path('memory://large.floe'),
             path('memory://small.floe'),
         ], path('memory://out.floe'));

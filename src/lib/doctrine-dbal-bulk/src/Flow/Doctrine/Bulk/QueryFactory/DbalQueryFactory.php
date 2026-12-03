@@ -26,7 +26,7 @@ final class DbalQueryFactory implements QueryFactory
      */
     public function delete(AbstractPlatform $platform, TableDefinition $table, BulkData $bulkData): string
     {
-        return (new DbalPlatform($platform))
+        return new DbalPlatform($platform)
             ->dialect()
             ->prepareDelete($table, $bulkData);
     }
@@ -47,7 +47,7 @@ final class DbalQueryFactory implements QueryFactory
         BulkData $bulkData,
         ?InsertOptions $options = null,
     ): string {
-        return (new DbalPlatform($platform))
+        return new DbalPlatform($platform)
             ->dialect()
             ->prepareInsert($table, $bulkData, $options);
     }
@@ -68,7 +68,7 @@ final class DbalQueryFactory implements QueryFactory
         BulkData $bulkData,
         ?UpdateOptions $options = null,
     ): string {
-        return (new DbalPlatform($platform))
+        return new DbalPlatform($platform)
             ->dialect()
             ->prepareUpdate($table, $bulkData, $options);
     }

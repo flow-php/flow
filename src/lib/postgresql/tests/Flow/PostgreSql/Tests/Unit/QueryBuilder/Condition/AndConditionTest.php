@@ -55,7 +55,7 @@ final class AndConditionTest extends TestCase
             "SELECT 1 FROM t WHERE a = 1 AND {$child}",
             select(literal(1))
                 ->from(table('t'))
-                ->where(AndCondition::fromAst((new ExpressionParser())->parse("a = 1 AND {$child}")))
+                ->where(AndCondition::fromAst(new ExpressionParser()->parse("a = 1 AND {$child}")))
                 ->toSql(),
         );
     }
@@ -66,7 +66,7 @@ final class AndConditionTest extends TestCase
             'SELECT 1 FROM t WHERE started_at IS NOT NULL AND failed_at IS NULL AND finished_at IS NULL',
             select(literal(1))
                 ->from(table('t'))
-                ->where(AndCondition::fromAst((new ExpressionParser())->parse(
+                ->where(AndCondition::fromAst(new ExpressionParser()->parse(
                     'started_at IS NOT NULL AND failed_at IS NULL AND finished_at IS NULL',
                 )))
                 ->toSql(),

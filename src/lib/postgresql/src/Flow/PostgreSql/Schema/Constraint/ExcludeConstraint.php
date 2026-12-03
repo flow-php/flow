@@ -21,7 +21,7 @@ final readonly class ExcludeConstraint
         public string $definition,
         public ?string $name = null,
     ) {
-        $this->parsed = (new ExcludeDefinitionParser(new ExpressionParser()))->parse($definition);
+        $this->parsed = new ExcludeDefinitionParser(new ExpressionParser())->parse($definition);
         $this->comparisonKey = $this->parsed->normalized(new ExpressionParser());
     }
 

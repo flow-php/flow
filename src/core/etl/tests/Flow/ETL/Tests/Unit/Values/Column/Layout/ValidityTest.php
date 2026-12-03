@@ -21,9 +21,9 @@ final class ValidityTest extends TestCase
 {
     public function test_no_null_is_an_omitted_bitmap(): void
     {
-        static::assertSame('', (new Validity())->fromValues([1, 2, 3]));
-        static::assertSame('', (new Validity())->fromValues([]));
-        static::assertSame('', (new Validity())->fromNulls([], 3));
+        static::assertSame('', new Validity()->fromValues([1, 2, 3]));
+        static::assertSame('', new Validity()->fromValues([]));
+        static::assertSame('', new Validity()->fromNulls([], 3));
     }
 
     /**
@@ -37,7 +37,7 @@ final class ValidityTest extends TestCase
     #[TestWith([1003])]
     public function test_values_without_a_null_have_no_bitmap_for_every_length(int $length): void
     {
-        static::assertSame('', (new Validity())->fromValues(array_fill(0, $length, 1)));
+        static::assertSame('', new Validity()->fromValues(array_fill(0, $length, 1)));
     }
 
     public function test_values_with_nulls_match_the_bitmap_from_null_positions(): void
@@ -49,8 +49,8 @@ final class ValidityTest extends TestCase
         }
 
         static::assertSame(
-            (new Validity())->fromNulls(array_fill_keys(array_keys($values, null, true), true), count($values)),
-            (new Validity())->fromValues($values),
+            new Validity()->fromNulls(array_fill_keys(array_keys($values, null, true), true), count($values)),
+            new Validity()->fromValues($values),
         );
     }
 
@@ -64,8 +64,8 @@ final class ValidityTest extends TestCase
     public function test_values_that_are_all_null_match_the_bitmap_from_null_positions(int $length): void
     {
         static::assertSame(
-            (new Validity())->fromNulls(array_fill_keys(range(0, $length - 1), true), $length),
-            (new Validity())->fromValues(array_fill(0, $length, null)),
+            new Validity()->fromNulls(array_fill_keys(range(0, $length - 1), true), $length),
+            new Validity()->fromValues(array_fill(0, $length, null)),
         );
     }
 
@@ -78,36 +78,36 @@ final class ValidityTest extends TestCase
         $values = array_slice($values, 0, $count);
         $values[$count - 1] = null;
 
-        static::assertSame($hex, bin2hex((new Validity())->fromValues($values)));
-        static::assertSame($hex, bin2hex((new Validity())->fromNulls([$count - 1 => true], $count)));
+        static::assertSame($hex, bin2hex(new Validity()->fromValues($values)));
+        static::assertSame($hex, bin2hex(new Validity()->fromNulls([$count - 1 => true], $count)));
     }
 
     public function test_the_first_row_null(): void
     {
-        static::assertSame('fe01', bin2hex((new Validity())->fromValues([null, 1, 1, 1, 1, 1, 1, 1, 1])));
-        static::assertSame('fe01', bin2hex((new Validity())->fromNulls([0 => true], 9)));
+        static::assertSame('fe01', bin2hex(new Validity()->fromValues([null, 1, 1, 1, 1, 1, 1, 1, 1])));
+        static::assertSame('fe01', bin2hex(new Validity()->fromNulls([0 => true], 9)));
     }
 
     public function test_reads_the_valid_flags(): void
     {
         static::assertSame(
             [false, true, true, true, true, true, true, true, true],
-            (new Validity())->valid("\xFE\x01", 9),
+            new Validity()->valid("\xFE\x01", 9),
         );
-        static::assertSame([true, true], (new Validity())->valid('', 2));
-        static::assertSame([], (new Validity())->valid('', 0));
+        static::assertSame([true, true], new Validity()->valid('', 2));
+        static::assertSame([], new Validity()->valid('', 0));
     }
 
     public function test_counts_nulls_ignoring_padding_bits(): void
     {
-        static::assertSame(1, (new Validity())->nullCount("\xFE\x01", 9));
-        static::assertSame(0, (new Validity())->nullCount('', 9));
-        static::assertSame(7, (new Validity())->nullCount("\x01", 8));
+        static::assertSame(1, new Validity()->nullCount("\xFE\x01", 9));
+        static::assertSame(0, new Validity()->nullCount('', 9));
+        static::assertSame(7, new Validity()->nullCount("\x01", 8));
     }
 
     public function test_the_nulls_of_the_flags(): void
     {
-        static::assertSame([0 => true, 2 => true], (new Validity())->nulls([false, true, false]));
+        static::assertSame([0 => true, 2 => true], new Validity()->nulls([false, true, false]));
     }
 
     public function test_refuses_a_short_bitmap(): void
@@ -115,6 +115,6 @@ final class ValidityTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Validity bitmap of 1 bytes is too short for 9 rows');
 
-        (new Validity())->valid("\xFF", 9);
+        new Validity()->valid("\xFF", 9);
     }
 }

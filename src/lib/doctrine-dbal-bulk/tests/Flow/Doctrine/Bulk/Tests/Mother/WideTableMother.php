@@ -7,7 +7,6 @@ namespace Flow\Doctrine\Bulk\Tests\Mother;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 
 final class WideTableMother
@@ -57,7 +56,7 @@ final class WideTableMother
         $definitions = [];
 
         for ($column = 1; $column <= $columns; $column++) {
-            $definitions[] = new Column('c' . $column, Type::getType(Types::INTEGER), ['notnull' => true]);
+            $definitions[] = new Column('c' . $column, Types::INTEGER, ['notnull' => true]);
         }
 
         return new Table($name, $definitions);

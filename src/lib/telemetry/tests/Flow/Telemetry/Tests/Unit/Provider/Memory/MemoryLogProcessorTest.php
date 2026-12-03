@@ -162,7 +162,7 @@ final class MemoryLogProcessorTest extends TestCase
     private function createLogEntry(string $body, Severity $severity): LogEntry
     {
         return new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity($severity)
                 ->setBody($body),
             ResourceMother::default(),

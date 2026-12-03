@@ -25,7 +25,7 @@ final class PartTest extends FlowTestCase
     #[TestWith([3, 100001, false, '000003'])]
     public function test_name(int $index, int $splits, bool $append, string $expected): void
     {
-        static::assertSame($expected, (new Part(max(0, $index), max(1, $splits), '1a2b3c4d5e6f7a8b', $append))->name());
+        static::assertSame($expected, new Part(max(0, $index), max(1, $splits), '1a2b3c4d5e6f7a8b', $append)->name());
     }
 
     public function test_normalize_round_trips(): void
@@ -55,11 +55,11 @@ final class PartTest extends FlowTestCase
     {
         static::assertSame(
             'file:///out/orders.parquet/part-00003.parquet',
-            (new Part(3, 10, 'abcd', false))->fill(path('file:///out/orders.parquet/part-{part}.parquet'))->uri(),
+            new Part(3, 10, 'abcd', false)->fill(path('file:///out/orders.parquet/part-{part}.parquet'))->uri(),
         );
         static::assertSame(
             'file:///out/orders-00000-abcd.csv',
-            (new Part(0, 1, 'abcd', true))->fill(path('file:///out/orders-{part}.csv'))->uri(),
+            new Part(0, 1, 'abcd', true)->fill(path('file:///out/orders-{part}.csv'))->uri(),
         );
     }
 
@@ -67,7 +67,7 @@ final class PartTest extends FlowTestCase
     {
         $destination = path('file:///out/orders.csv');
 
-        static::assertSame($destination, (new Part(3, 10, 'abcd', false))->fill($destination));
+        static::assertSame($destination, new Part(3, 10, 'abcd', false)->fill($destination));
     }
 
     public function test_a_placeholder_in_a_directory_is_refused(): void
@@ -75,7 +75,7 @@ final class PartTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('names a file, not a directory');
 
-        (new Part(3, 10, 'abcd', false))->fill(path('file:///out/{part}/orders.csv'));
+        new Part(3, 10, 'abcd', false)->fill(path('file:///out/{part}/orders.csv'));
     }
 
     public function test_in(): void

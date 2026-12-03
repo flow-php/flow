@@ -7,30 +7,83 @@ namespace Flow\Doctrine\Bulk\Tests\Integration;
 use DateTime;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\Doctrine\Bulk\Bulk;
 use Flow\Doctrine\Bulk\BulkData;
 use Flow\Doctrine\Bulk\Dialect\SqliteInsertOptions;
+use Flow\Doctrine\Bulk\Exception\RuntimeException;
 use Flow\Doctrine\Bulk\Tests\Mother\WideTableMother;
 use Flow\Doctrine\Bulk\Tests\SqliteIntegrationTestCase;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\ETL\DSL\generate_random_string;
 
 final class SqliteBulkInsertTest extends SqliteIntegrationTestCase
 {
+    public function test_inserts_into_a_table_with_a_mixed_case_unquoted_name(): void
+    {
+        $this->databaseContext->createTable(new Table('FlowBulkMixedCase', [
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+        ]));
+
+        Bulk::create()->insert($this->databaseContext->connection(), 'FlowBulkMixedCase', new BulkData([[
+            'id' => 1,
+            'name' => 'a',
+        ]]));
+
+        static::assertSame([['id' => 1, 'name' => 'a']], $this->databaseContext->selectAll('FlowBulkMixedCase'));
+    }
+
+    #[TestWith(['flow_bulk_orders', 'flow_bulk_orders', '"flow_bulk_orders"'])]
+    #[TestWith(['"FlowBulkOrders"', 'FlowBulkOrders', '"FlowBulkOrders"'])]
+    #[TestWith(['"FlowBulkOrders"', '"FlowBulkOrders"', '"FlowBulkOrders"'])]
+    #[TestWith(['"order"', 'order', '"order"'])]
+    #[TestWith(['"user"', 'user', '"user"'])]
+    public function test_inserts_into_the_table_with_the_exact_name(string $created, string $table, string $sql): void
+    {
+        $this->databaseContext->createTable(new Table($created, [
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+        ]));
+
+        Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([['id' => 1]]));
+
+        static::assertSame([['id' => 1]], $this->databaseContext->selectAll($sql));
+    }
+
+    public function test_insert_with_a_schema_qualified_table_name_is_refused(): void
+    {
+        $this->databaseContext->createTable(new Table('flow_bulk_orders', [
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+        ]));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage(
+            'Table "main.flow_bulk_orders" has the schema qualifier "main", but this database platform does not support schemas.',
+        );
+
+        Bulk::create()->insert($this->databaseContext->connection(), 'main.flow_bulk_orders', new BulkData([[
+            'id' => 1,
+        ]]));
+    }
+
     public function test_inserts_multiple_rows_at_once(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('age', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => false]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-            new Column('updated_at', Type::getType(Types::DATETIME_MUTABLE), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('age', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => false]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+                new Column('updated_at', 'datetime', ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             [
@@ -98,13 +151,17 @@ final class SqliteBulkInsertTest extends SqliteIntegrationTestCase
 
     public function test_inserts_new_rows_and_skip_already_existed(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => true],
@@ -140,13 +197,17 @@ final class SqliteBulkInsertTest extends SqliteIntegrationTestCase
 
     public function test_inserts_new_rows_or_updates_already_existed_based_on_columns(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => true],
             ['id' => 2, 'name' => 'Name Two', 'description' => 'Description Two', 'active' => false],
@@ -181,13 +242,17 @@ final class SqliteBulkInsertTest extends SqliteIntegrationTestCase
 
     public function test_inserts_new_rows_or_updates_already_existed_based_on_columns_with_update_only_specific_columns(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => true],
             ['id' => 2, 'name' => 'Name Two', 'description' => 'Description Two', 'active' => false],
@@ -220,13 +285,17 @@ final class SqliteBulkInsertTest extends SqliteIntegrationTestCase
 
     public function test_inserts_new_rows_or_updates_already_existed_based_on_columns_with_update_only_specific_columns_and_preserve_existing_values(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => false, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => false, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => false, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => false, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => true],
             ['id' => 2, 'name' => 'Name Two', 'description' => 'Description Two', 'active' => false],

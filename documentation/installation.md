@@ -16,6 +16,8 @@ This reduces the maintenance overhead and makes the dependencies between compone
 
 Do not install the full repository with all dependencies. Install only the components that you need.
 
+Flow supports PHP 8.5 and 8.6. See [PHP Versions](/documentation/installation/php-versions/).
+
 ## Per-Package Installation
 
 > Flow PHP [Releases Explained](/blog/2025-03-16/flow-php-release-cycle)

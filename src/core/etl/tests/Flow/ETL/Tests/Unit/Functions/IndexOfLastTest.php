@@ -24,7 +24,7 @@ final class IndexOfLastTest extends FlowTestCase
 
         static::assertSame(
             [1, 0],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->indexOfLast('A', ignoreCase: true), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -33,7 +33,7 @@ final class IndexOfLastTest extends FlowTestCase
 
     public function test_index_of_last_with_null_ignore_case_is_case_sensitive(): void
     {
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast('A', ref('ignore_case')),
             ['str' => 'Aa', 'ignore_case' => null],
             schema(str_schema('str'), bool_schema('ignore_case', nullable: true)),
@@ -42,7 +42,7 @@ final class IndexOfLastTest extends FlowTestCase
 
     public function test_index_of_last_basic(): void
     {
-        static::assertSame(9, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(9, new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast('l'),
             ['str' => 'hello world'],
             schema(str_schema('str')),
@@ -51,7 +51,7 @@ final class IndexOfLastTest extends FlowTestCase
 
     public function test_index_of_last_is_case_sensitive_by_default(): void
     {
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('s')->indexOfLast('A'),
             ['s' => 'Aa'],
             schema(str_schema('s')),
@@ -60,7 +60,7 @@ final class IndexOfLastTest extends FlowTestCase
 
     public function test_index_of_last_searches_from_the_start_by_default(): void
     {
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('s')->indexOfLast('a'),
             ['s' => 'ab'],
             schema(str_schema('s')),
@@ -69,7 +69,7 @@ final class IndexOfLastTest extends FlowTestCase
 
     public function test_index_of_last_not_found(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast('x'),
             ['str' => 'hello world'],
             schema(str_schema('str')),
@@ -81,7 +81,7 @@ final class IndexOfLastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('IndexOfLast function requires non-null string and needle');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast(ref('needle')),
             ['str' => 'hello', 'needle' => null],
             schema(str_schema('str'), str_schema('needle', nullable: true)),
@@ -93,7 +93,7 @@ final class IndexOfLastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('IndexOfLast function requires non-null string and needle');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast('l'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -102,7 +102,7 @@ final class IndexOfLastTest extends FlowTestCase
 
     public function test_index_of_last_with_scalar_function_parameters(): void
     {
-        static::assertSame(9, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(9, new FunctionContext(flow_context())->eval(
             ref('str')->indexOfLast(ref('needle'), ref('ignore_case')),
             ['str' => 'hello world', 'needle' => 'L', 'ignore_case' => true],
             schema(str_schema('str'), str_schema('needle'), bool_schema('ignore_case')),

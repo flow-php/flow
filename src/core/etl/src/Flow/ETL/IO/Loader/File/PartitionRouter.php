@@ -62,7 +62,7 @@ final class PartitionRouter
 
         $stripped = $this->dropped === [] ? $schema : $schema->gracefulRemove(...$this->partitioning->by->names());
 
-        foreach (KeyGrouping::indices((new KeyEncoder($this->partitioning->by->names()))->of($rows)) as $indices) {
+        foreach (KeyGrouping::indices(new KeyEncoder($this->partitioning->by->names())->of($rows)) as $indices) {
             $group = $rows->gather($indices);
 
             yield [

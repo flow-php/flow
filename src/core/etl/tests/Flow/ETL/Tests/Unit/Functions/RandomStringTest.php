@@ -32,11 +32,11 @@ final class RandomStringTest extends FlowTestCase
 
     public function test_a_literal_length_is_resolved(): void
     {
-        static::assertTrue((new RandomString(lit(5)))->resolved());
+        static::assertTrue(new RandomString(lit(5))->resolved());
     }
 
     public function test_a_reference_length_is_not_resolved(): void
     {
-        static::assertFalse((new RandomString(ref('length')))->resolved());
+        static::assertFalse(new RandomString(ref('length'))->resolved());
     }
 }

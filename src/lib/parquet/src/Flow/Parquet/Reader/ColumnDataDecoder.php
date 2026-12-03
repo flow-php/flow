@@ -127,7 +127,7 @@ final readonly class ColumnDataDecoder
     {
         $reader = new BinaryBufferReader($buffer);
 
-        return new Dictionary(iterator_to_array((new PlainValueUnpacker($reader, $this->byteOrder))->unpack(
+        return new Dictionary(iterator_to_array(new PlainValueUnpacker($reader, $this->byteOrder)->unpack(
             $column,
             $pageHeader->valuesCount(),
         )));

@@ -24,7 +24,7 @@ final class XPathTest extends FlowTestCase
         static::assertInstanceOf(DOMElement::class, $xml->documentElement);
         static::assertEquals(
             [$xml->documentElement->firstChild],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('value')->xpath('/root/foo'),
                 ['value' => $xml],
                 schema(xml_schema('value')),
@@ -43,7 +43,7 @@ final class XPathTest extends FlowTestCase
                 $xml->documentElement->firstChild,
                 $xml->documentElement->lastChild,
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('value')->xpath('/root/foo'),
                 ['value' => $xml],
                 schema(xml_schema('value')),
@@ -56,7 +56,7 @@ final class XPathTest extends FlowTestCase
         $xml = new DOMDocument();
         $xml->loadXML('<root><foo baz="buz">bar</foo></root>');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->xpath('/root/foo/asa'),
             ['value' => $xml],
             schema(xml_schema('value')),
@@ -68,7 +68,7 @@ final class XPathTest extends FlowTestCase
         $xml = new DOMDocument();
         $xml->loadXML('<root><foo baz="buz">bar</foo></root>');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->xpath('/root/bar'),
             ['value' => $xml],
             schema(xml_schema('value')),
@@ -80,12 +80,12 @@ final class XPathTest extends FlowTestCase
         $xml = new DOMDocument();
         $xml->loadXML('<root><foo baz="buz">bar</foo></root>');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->xpath('/root/foo/text()'),
             ['value' => $xml],
             schema(xml_schema('value')),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->xpath('/root/foo/@baz'),
             ['value' => $xml],
             schema(xml_schema('value')),

@@ -50,7 +50,7 @@ final class AnyTest extends FlowTestCase
     #[DataProvider('three_valued_or')]
     public function test_three_valued_truth_table(?bool $left, ?bool $right, ?bool $expected): void
     {
-        static::assertSame($expected, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($expected, new FunctionContext(flow_context())->eval(
             new Any(lit($left), lit($right)),
             [],
             schema(),
@@ -59,17 +59,17 @@ final class AnyTest extends FlowTestCase
 
     public function test_any_expression_on_boolean_false_value(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(any(lit(false)), [], schema()));
+        static::assertFalse(new FunctionContext(flow_context())->eval(any(lit(false)), [], schema()));
     }
 
     public function test_any_expression_on_boolean_true_value(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(any(lit(true)), [], schema()));
+        static::assertTrue(new FunctionContext(flow_context())->eval(any(lit(true)), [], schema()));
     }
 
     public function test_any_expression_on_is_null_expression(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             any(ref('value')->isNull()),
             ['value' => null],
             schema(str_schema('value', nullable: true)),
@@ -78,7 +78,7 @@ final class AnyTest extends FlowTestCase
 
     public function test_any_expression_on_multiple_boolean_values(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             any(lit(false), lit(true), lit(false)),
             [],
             schema(),
@@ -94,8 +94,8 @@ final class AnyTest extends FlowTestCase
 
         static::assertSame(
             [true, true],
-            (new ReferenceResolver())
-                ->resolve(any(ref('c'), (new FailingOnValuesFunction(ref('v'), [99]))->isNotNull()), $rows->schema())
+            new ReferenceResolver()
+                ->resolve(any(ref('c'), new FailingOnValuesFunction(ref('v'), [99])->isNotNull()), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
         );
@@ -105,7 +105,7 @@ final class AnyTest extends FlowTestCase
     {
         static::assertSame(
             [false, true, false, null],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     any(ref('i')),
                     [['i' => 0], ['i' => 2], ['i' => 0], ['i' => null]],

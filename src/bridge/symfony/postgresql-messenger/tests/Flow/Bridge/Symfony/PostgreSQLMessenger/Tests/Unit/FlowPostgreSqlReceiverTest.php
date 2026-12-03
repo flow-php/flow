@@ -28,7 +28,7 @@ final class FlowPostgreSqlReceiverTest extends TestCase
         $client->executeReturn = 1;
         $receiver = new FlowPostgreSqlReceiver(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('42'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('42'));
         $receiver->ack($envelope);
 
         static::assertSame([42], $client->executedQueries[0]['parameters']);
@@ -260,7 +260,7 @@ final class FlowPostgreSqlReceiverTest extends TestCase
         $client = new SpyClient();
         $receiver = new FlowPostgreSqlReceiver(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('42'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('42'));
         $receiver->keepalive($envelope, 60);
 
         static::assertSame([42], [$client->executedQueries[0]['parameters'][1]]);
@@ -276,7 +276,7 @@ final class FlowPostgreSqlReceiverTest extends TestCase
         };
         $receiver = new FlowPostgreSqlReceiver(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('1'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('1'));
 
         $this->expectException(TransportException::class);
         $receiver->keepalive($envelope);
@@ -288,7 +288,7 @@ final class FlowPostgreSqlReceiverTest extends TestCase
         $client->executeReturn = 1;
         $receiver = new FlowPostgreSqlReceiver(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('42'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('42'));
         $receiver->reject($envelope);
 
         static::assertSame([42], $client->executedQueries[0]['parameters']);
@@ -304,7 +304,7 @@ final class FlowPostgreSqlReceiverTest extends TestCase
         };
         $receiver = new FlowPostgreSqlReceiver(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('1'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('1'));
 
         $this->expectException(TransportException::class);
         $receiver->reject($envelope);

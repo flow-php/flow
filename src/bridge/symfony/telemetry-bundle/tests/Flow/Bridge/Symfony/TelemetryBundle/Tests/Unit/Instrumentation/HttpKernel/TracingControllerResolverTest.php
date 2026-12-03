@@ -42,7 +42,7 @@ final class TracingControllerResolverTest extends TestCase
         $request = new Request();
         $request->attributes->set(HttpKernelSpanSubscriber::SPAN_ATTRIBUTE, $requestSpan);
 
-        static::assertSame($controller, (new TracingControllerResolver($inner, $telemetry))->getController($request));
+        static::assertSame($controller, new TracingControllerResolver($inner, $telemetry)->getController($request));
 
         $spans = $spanProcessor->endedSpans();
         static::assertCount(1, $spans);
@@ -62,7 +62,7 @@ final class TracingControllerResolverTest extends TestCase
 
         static::assertSame(
             $controller,
-            (new TracingControllerResolver($inner, $telemetry))->getController(new Request()),
+            new TracingControllerResolver($inner, $telemetry)->getController(new Request()),
         );
         static::assertCount(0, $spanProcessor->endedSpans());
     }
@@ -91,7 +91,7 @@ final class TracingControllerResolverTest extends TestCase
         $caught = false;
 
         try {
-            (new TracingControllerResolver($inner, $telemetry))->getController($request);
+            new TracingControllerResolver($inner, $telemetry)->getController($request);
         } catch (RuntimeException) {
             $caught = true;
         }

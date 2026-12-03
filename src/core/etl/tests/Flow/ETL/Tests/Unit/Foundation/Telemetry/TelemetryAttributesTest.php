@@ -13,7 +13,7 @@ final class TelemetryAttributesTest extends FlowTestCase
     public function test_all_custom_keys_use_the_flow_etl_prefix(): void
     {
         // @mago-expect analysis:mixed-assignment
-        foreach ((new ReflectionClass(TelemetryAttributes::class))->getConstants() as $name => $value) {
+        foreach (new ReflectionClass(TelemetryAttributes::class)->getConstants() as $name => $value) {
             static::assertIsString($value);
             static::assertStringStartsWith(
                 'flow.etl.',

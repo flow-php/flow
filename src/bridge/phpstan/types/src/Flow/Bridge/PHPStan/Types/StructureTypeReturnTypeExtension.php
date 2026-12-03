@@ -80,7 +80,7 @@ final class StructureTypeReturnTypeExtension implements DynamicFunctionReturnTyp
 
             // a structure_element() marker value: the member type is the element's template, the
             // optional flag comes from the call expression (the type alone cannot carry it)
-            if ((new ObjectType(StructureElement::class))->isSuperTypeOf($valueType)->yes()) {
+            if (new ObjectType(StructureElement::class)->isSuperTypeOf($valueType)->yes()) {
                 $builder->setOffsetValueType(
                     $key,
                     $valueType->getTemplateType(StructureElement::class, 'T'),

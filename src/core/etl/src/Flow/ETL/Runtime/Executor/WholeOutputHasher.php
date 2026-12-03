@@ -60,13 +60,13 @@ final class WholeOutputHasher implements OutputHasher
 
     public function hash(): DatasetHash
     {
-        return (new DatasetHash(
+        return new DatasetHash(
             new Hash(
                 $this->rows,
                 type_string()->assert($this->hasher?->hashes()->physicals()[0] ?? MultisetDigest::empty()->hex()),
             ),
             [],
             $this->algorithm,
-        ))->plus($this->absorbed);
+        )->plus($this->absorbed);
     }
 }

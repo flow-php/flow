@@ -721,7 +721,7 @@ final class RowsTest extends FlowTestCase
     public function test_of_takes_columns_verbatim(): void
     {
         $schema = schema(int_schema('number'));
-        $column = (new PhpBackend())->constant(int_schema('number'), 1, 2);
+        $column = new PhpBackend()->constant(int_schema('number'), 1, 2);
         $rows = Rows::fromColumns($schema, ['number' => $column], 2);
 
         static::assertSame($column, $rows->column('number'));
@@ -733,7 +733,7 @@ final class RowsTest extends FlowTestCase
         // a column of another type passes the structural tier - values are checked where they enter a column
         $rows = Rows::fromColumns(
             schema(str_schema('id')),
-            ['id' => (new PhpBackend())->constant(int_schema('id'), 1, 1)],
+            ['id' => new PhpBackend()->constant(int_schema('id'), 1, 1)],
             1,
         );
 
@@ -747,7 +747,7 @@ final class RowsTest extends FlowTestCase
 
         Rows::fromColumns(
             schema(int_schema('id')),
-            ['other' => (new PhpBackend())->constant(int_schema('other'), 1, 1)],
+            ['other' => new PhpBackend()->constant(int_schema('other'), 1, 1)],
             1,
         );
     }
@@ -757,7 +757,7 @@ final class RowsTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Column "id" holds 2 rows, the batch 1');
 
-        Rows::fromColumns(schema(int_schema('id')), ['id' => (new PhpBackend())->constant(int_schema('id'), 1, 2)], 1);
+        Rows::fromColumns(schema(int_schema('id')), ['id' => new PhpBackend()->constant(int_schema('id'), 1, 2)], 1);
     }
 
     public function test_of_refuses_a_null_in_a_not_null_column(): void
@@ -791,7 +791,7 @@ final class RowsTest extends FlowTestCase
     public function test_concat_of_mixed_column_classes_rebuilds_in_the_given_backend(): void
     {
         $schema = schema(int_schema('id'));
-        $constant = Rows::fromColumns($schema, ['id' => (new PhpBackend())->constant(int_schema('id'), 7, 2)], 2);
+        $constant = Rows::fromColumns($schema, ['id' => new PhpBackend()->constant(int_schema('id'), 7, 2)], 2);
         $concatenated = Rows::concat(
             $constant->schema(),
             new PhpBackend(),
@@ -812,7 +812,7 @@ final class RowsTest extends FlowTestCase
             Rows::concat(
                 $schema,
                 new PhpBackend(),
-                Rows::fromColumns($schema, ['id' => (new PhpBackend())->constant(int_schema('id'), 7, 1)], 1),
+                Rows::fromColumns($schema, ['id' => new PhpBackend()->constant(int_schema('id'), 7, 1)], 1),
                 array_to_rows([['id' => 1]], $schema, new PhpBackend()),
                 array_to_rows([['id' => 2]], $schema, new PhpBackend()),
             )->toArray(),
@@ -949,7 +949,7 @@ final class RowsTest extends FlowTestCase
 
     public function test_match_to_restamps_a_provable_change_without_reading_values(): void
     {
-        $spy = new SpyColumn((new PhpBackend())->constant(int_schema('id'), 1, 2));
+        $spy = new SpyColumn(new PhpBackend()->constant(int_schema('id'), 1, 2));
 
         static::assertTrue(
             Rows::fromColumns(schema(int_schema('id')), ['id' => $spy], 2)
@@ -999,14 +999,14 @@ final class RowsTest extends FlowTestCase
         $rows = Rows::fromColumns(
             schema(int_schema('id'), str_schema('tag')),
             [
-                'id' => (new PhpBackend())->constant(int_schema('id'), 1, 2),
-                'tag' => (new PhpBackend())->constant(str_schema('tag'), 'a', 2),
+                'id' => new PhpBackend()->constant(int_schema('id'), 1, 2),
+                'tag' => new PhpBackend()->constant(str_schema('tag'), 'a', 2),
             ],
             2,
         );
-        $builder = (new PhpBackend())->builder(str_schema('tag'));
+        $builder = new PhpBackend()->builder(str_schema('tag'));
         $builder->appendMany(['x', 'y']);
-        $n = (new PhpBackend())->builder(int_schema('n'));
+        $n = new PhpBackend()->builder(int_schema('n'));
         $n->appendMany([5, 6]);
 
         static::assertSame(
@@ -1056,7 +1056,7 @@ final class RowsTest extends FlowTestCase
 
         array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')))->withColumns(
             schema(int_schema('id'), int_schema('n')),
-            ['n' => (new PhpBackend())->constant(int_schema('n'), 1, 1)],
+            ['n' => new PhpBackend()->constant(int_schema('n'), 1, 1)],
         );
     }
 

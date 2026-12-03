@@ -42,7 +42,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Equal('datetime', 'datetime'))->compare(
+            new Equal('datetime', 'datetime')->compare(
                 array_to_rows([[
                     'datetime' => new DateTimeImmutable('2022-10-01 00:00:00'),
                 ]], schema(datetime_schema('datetime'))),
@@ -57,7 +57,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Equal('id', 'id'))->compare(
+            new Equal('id', 'id')->compare(
                 array_to_rows([['id' => null]], schema(str_schema('id', nullable: true))),
                 array_to_rows([['id' => null]], schema(str_schema('id', nullable: true))),
             ),
@@ -68,14 +68,14 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Equal('id', 'id'))->compare(
+            new Equal('id', 'id')->compare(
                 array_to_rows([['id' => null]], schema(int_schema('id', nullable: true))),
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
             ),
         );
         static::assertSame(
             [false],
-            (new Equal('id', 'id'))->compare(
+            new Equal('id', 'id')->compare(
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
                 array_to_rows([['id' => null]], schema(int_schema('id', nullable: true))),
             ),
@@ -89,7 +89,7 @@ final class EqualTest extends FlowTestCase
             'Column "id" value \'f47ac10b-58cc-4372-a567-0e02b2c3d479\' cannot be cast to integer',
         );
 
-        (new Equal('id', 'id'))->compare(
+        new Equal('id', 'id')->compare(
             array_to_rows([['id' => 'f47ac10b-58cc-4372-a567-0e02b2c3d479']], schema(str_schema('id'))),
             array_to_rows([['id' => 1]], schema(int_schema('id'))),
         );
@@ -99,7 +99,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [true, false],
-            (new Equal('id', 'id'))->compare(
+            new Equal('id', 'id')->compare(
                 array_to_rows([['id' => '9007199254740993'], ['id' => '9007199254740993']], schema(str_schema('id'))),
                 array_to_rows([
                     ['id' => 9_007_199_254_740_993],
@@ -113,7 +113,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [true, false],
-            (new Equal('id', 'id'))->compare(
+            new Equal('id', 'id')->compare(
                 array_to_rows([['id' => '1'], ['id' => '1.5']], schema(str_schema('id'))),
                 array_to_rows([['id' => 1], ['id' => 1]], schema(int_schema('id'))),
             ),
@@ -124,7 +124,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Equal('id', 'id'))->compare(
+            new Equal('id', 'id')->compare(
                 array_to_rows([['id' => 'f47ac10b-58cc-4372-a567-0e02b2c3d479']], schema(str_schema('id'))),
                 array_to_rows([['id' => '00000000-0000-4000-8000-000000000000']], schema(str_schema('id'))),
             ),
@@ -135,7 +135,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [true],
-            (new Equal('id', 'id'))->compare(
+            new Equal('id', 'id')->compare(
                 array_to_rows([['id' => 'f47ac10b-58cc-4372-a567-0e02b2c3d479']], schema(str_schema('id'))),
                 array_to_rows([['id' => 'f47ac10b-58cc-4372-a567-0e02b2c3d479']], schema(str_schema('id'))),
             ),
@@ -146,7 +146,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [true],
-            (new Equal('datetime', 'datetime'))->compare(
+            new Equal('datetime', 'datetime')->compare(
                 array_to_rows([[
                     'datetime' => $datetime = new DateTimeImmutable('2022-10-01 00:00:00'),
                 ]], schema(datetime_schema('datetime'))),
@@ -159,7 +159,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [true, false, false, true],
-            (new Equal('a', 'b'))->compare(
+            new Equal('a', 'b')->compare(
                 array_to_rows([
                     ['a' => 1],
                     ['a' => 2],
@@ -175,7 +175,7 @@ final class EqualTest extends FlowTestCase
     {
         static::assertSame(
             [false, true],
-            (new Equal('k', 'k'))->compare(
+            new Equal('k', 'k')->compare(
                 array_to_rows([['k' => '1'], ['k' => '1']], schema(str_schema('k'))),
                 array_to_rows([['k' => '1.0'], ['k' => '1']], schema(str_schema('k'))),
             ),

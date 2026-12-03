@@ -8,7 +8,6 @@ use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\String\UnicodeString;
 
-use function function_exists;
 use function implode;
 use function mb_internal_encoding;
 use function mb_strlen;
@@ -89,21 +88,14 @@ enum StringStyles: string
 
     private function slug(string $string): string
     {
-        return (new AsciiSlugger())
+        return new AsciiSlugger()
             ->slug($string)
             ->toString();
     }
 
     private function ucFirst(string $string): string
     {
-        // Available from PHP 8.4+
-        if (function_exists('mb_ucfirst')) {
-            return mb_ucfirst($string);
-        }
-
-        $encoding = mb_internal_encoding();
-
-        return mb_strtoupper(mb_substr($string, 0, 1, $encoding), $encoding) . mb_substr($string, 1, null, $encoding);
+        return mb_ucfirst($string);
     }
 
     private function ucWords(string $string): string

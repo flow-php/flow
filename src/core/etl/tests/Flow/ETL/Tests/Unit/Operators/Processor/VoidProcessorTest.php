@@ -22,7 +22,7 @@ final class VoidProcessorTest extends FlowTestCase
         $declared = schema(int_schema('id'));
 
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new VoidProcessor($declared))->process(
+        $result = iterator_to_array(new VoidProcessor($declared)->process(
             (static function () {
                 yield from [];
             })(),
@@ -36,7 +36,7 @@ final class VoidProcessorTest extends FlowTestCase
     public function test_bind_returns_the_input_schema_and_declares_it_on_the_rebound_step(): void
     {
         $input = schema(int_schema('id'), str_schema('name'));
-        $bound = (new VoidProcessor())->bind($input);
+        $bound = new VoidProcessor()->bind($input);
 
         static::assertEquals($input, $bound->output);
         static::assertEquals(new VoidProcessor($input), $bound->step);
@@ -45,7 +45,7 @@ final class VoidProcessorTest extends FlowTestCase
     public function test_discards_all_rows_and_yields_empty_batch(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new VoidProcessor())->process(
+        $result = iterator_to_array(new VoidProcessor()->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                 yield array_to_rows([['id' => 3], ['id' => 4]], schema(int_schema('id')));
@@ -60,7 +60,7 @@ final class VoidProcessorTest extends FlowTestCase
     public function test_it_drains_every_batch_of_its_input(): void
     {
         $drained = 0;
-        iterator_to_array((new VoidProcessor())->process(
+        iterator_to_array(new VoidProcessor()->process(
             (static function () use (&$drained) {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                 $drained++;
@@ -76,13 +76,13 @@ final class VoidProcessorTest extends FlowTestCase
     public function test_a_processor_without_a_declared_schema_describes_a_null_schema(): void
     {
         static::assertEquals(VoidProcessor::fromDescription(['declared' => null], new Rebuild()), new VoidProcessor());
-        static::assertSame(['declared' => null], (new VoidProcessor())->describe()?->normalize()['data'] ?? null);
+        static::assertSame(['declared' => null], new VoidProcessor()->describe()?->normalize()['data'] ?? null);
     }
 
     public function test_handles_empty_input(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new VoidProcessor())->process(
+        $result = iterator_to_array(new VoidProcessor()->process(
             (static function () {
                 yield from [];
             })(),

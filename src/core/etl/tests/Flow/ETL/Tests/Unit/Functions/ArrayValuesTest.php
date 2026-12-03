@@ -30,7 +30,7 @@ final class ArrayValuesTest extends FlowTestCase
     {
         static::assertSame(
             [1, 2],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('map')->arrayValues(),
                 ['map' => [
                     'a' => 1,
@@ -46,7 +46,7 @@ final class ArrayValuesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             ref('map')->arrayValues(),
             ['map' => 'test'],
             schema(str_schema('map')),
@@ -58,7 +58,7 @@ final class ArrayValuesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('map')->arrayValues(),
             ['map' => 'test'],
             schema(str_schema('map')),
@@ -69,7 +69,7 @@ final class ArrayValuesTest extends FlowTestCase
     {
         static::assertSame(
             'list<integer>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arrayValues(),
                     schema(structure_schema('structure', type_structure([
@@ -86,7 +86,7 @@ final class ArrayValuesTest extends FlowTestCase
     {
         $this->expectException(SchemaNotDerivableException::class);
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 ref('structure')->arrayValues(),
                 schema(structure_schema('structure', type_structure([
@@ -102,7 +102,7 @@ final class ArrayValuesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayValues function requires non-null array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('map')->arrayValues(),
             ['map' => null],
             schema(map_schema('map', type_map(type_string(), type_integer()), nullable: true)),
@@ -113,7 +113,7 @@ final class ArrayValuesTest extends FlowTestCase
     {
         static::assertSame(
             'list<integer>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('map')->arrayValues(), schema(map_schema('map', type_map(type_string(), type_integer()))))
                 ->returns()
                 ->toString(),
@@ -125,7 +125,7 @@ final class ArrayValuesTest extends FlowTestCase
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('the array operand declares "string", which has no element type');
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(ref('map')->arrayValues(), schema(str_schema('map')))
             ->returns();
     }

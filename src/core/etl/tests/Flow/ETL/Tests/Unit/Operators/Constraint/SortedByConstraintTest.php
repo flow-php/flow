@@ -23,7 +23,7 @@ final class SortedByConstraintTest extends FlowTestCase
 {
     public function test_sorted_constraint_as_a_string(): void
     {
-        static::assertSame('Sorted constraint on [id ASC]', (new SortedByConstraint(ref('id')->asc()))->toString());
+        static::assertSame('Sorted constraint on [id ASC]', new SortedByConstraint(ref('id')->asc())->toString());
     }
 
     public function test_sorted_constraint_ascending_integers(): void
@@ -170,7 +170,7 @@ final class SortedByConstraintTest extends FlowTestCase
     {
         static::assertSame(
             'Sorted constraint on [category ASC, price DESC, id ASC]',
-            (new SortedByConstraint(ref('category')->asc(), ref('price')->desc(), ref('id')->asc()))->toString(),
+            new SortedByConstraint(ref('category')->asc(), ref('price')->desc(), ref('id')->asc())->toString(),
         );
     }
 
@@ -229,7 +229,7 @@ final class SortedByConstraintTest extends FlowTestCase
 
     public function test_sorted_constraint_with_single_row(): void
     {
-        static::assertNull((new SortedByConstraint(ref('id')->asc()))->firstViolation(array_to_rows([[
+        static::assertNull(new SortedByConstraint(ref('id')->asc())->firstViolation(array_to_rows([[
             'id' => 42,
         ]], schema(int_schema('id')))));
     }
@@ -277,7 +277,7 @@ final class SortedByConstraintTest extends FlowTestCase
 
     public function test_a_violation_without_a_previous_row_names_null(): void
     {
-        static::assertStringContainsString('previous: null', (new SortedByConstraint(ref('id')->asc()))->violation(
+        static::assertStringContainsString('previous: null', new SortedByConstraint(ref('id')->asc())->violation(
             array_to_rows([['id' => 2], ['id' => 1]], schema(int_schema('id'))),
             1,
         ));
@@ -285,7 +285,7 @@ final class SortedByConstraintTest extends FlowTestCase
 
     public function test_an_empty_batch_has_no_violation(): void
     {
-        static::assertNull((new SortedByConstraint(ref('id')))->firstViolation(array_to_rows(
+        static::assertNull(new SortedByConstraint(ref('id'))->firstViolation(array_to_rows(
             [],
             schema(int_schema('id')),
         )));
@@ -295,7 +295,7 @@ final class SortedByConstraintTest extends FlowTestCase
     {
         static::assertSame(
             2,
-            (new SortedByConstraint(ref('at')->asc()))->firstViolation(array_to_rows([
+            new SortedByConstraint(ref('at')->asc())->firstViolation(array_to_rows([
                 ['at' => new DateTimeImmutable('2024-01-01 00:00:00.000001')],
                 ['at' => new DateTimeImmutable('2024-01-01 00:00:00.000002')],
                 ['at' => new DateTimeImmutable('2024-01-01 00:00:00.000001')],
@@ -307,12 +307,12 @@ final class SortedByConstraintTest extends FlowTestCase
     {
         static::assertSame(
             1,
-            (new SortedByConstraint(ref('code')->asc()))->firstViolation(array_to_rows([
+            new SortedByConstraint(ref('code')->asc())->firstViolation(array_to_rows([
                 ['code' => '9'],
                 ['code' => '10'],
             ], schema(str_schema('code')))),
         );
-        static::assertNull((new SortedByConstraint(ref('code')->asc()))->firstViolation(array_to_rows([
+        static::assertNull(new SortedByConstraint(ref('code')->asc())->firstViolation(array_to_rows([
             ['code' => '10'],
             ['code' => '9'],
         ], schema(str_schema('code')))));
@@ -320,7 +320,7 @@ final class SortedByConstraintTest extends FlowTestCase
 
     public function test_nulls_come_first_ascending_and_nan_last(): void
     {
-        static::assertNull((new SortedByConstraint(ref('v')->asc()))->firstViolation(array_to_rows([
+        static::assertNull(new SortedByConstraint(ref('v')->asc())->firstViolation(array_to_rows([
             ['v' => null],
             ['v' => -1.5],
             ['v' => 2.0],
@@ -329,7 +329,7 @@ final class SortedByConstraintTest extends FlowTestCase
         ], schema(float_schema('v', true)))));
         static::assertSame(
             1,
-            (new SortedByConstraint(ref('v')->desc()))->firstViolation(array_to_rows([
+            new SortedByConstraint(ref('v')->desc())->firstViolation(array_to_rows([
                 ['v' => null],
                 ['v' => NAN],
             ], schema(float_schema('v', true)))),
@@ -348,7 +348,7 @@ final class SortedByConstraintTest extends FlowTestCase
         ], schema(int_schema('v', true)))));
         static::assertSame(
             1,
-            (new SortedByConstraint(ref('v')->asc(NullsOrder::LAST)))->firstViolation(array_to_rows([
+            new SortedByConstraint(ref('v')->asc(NullsOrder::LAST))->firstViolation(array_to_rows([
                 ['v' => null],
                 ['v' => 1],
             ], schema(int_schema('v', true)))),

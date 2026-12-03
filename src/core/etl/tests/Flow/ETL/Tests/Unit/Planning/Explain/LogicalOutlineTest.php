@@ -22,7 +22,7 @@ final class LogicalOutlineTest extends FlowTestCase
         $read = NodeMother::read();
         $select = NodeMother::select($read);
 
-        $root = (new LogicalOutline())->of($select);
+        $root = new LogicalOutline()->of($select);
 
         static::assertSame($select, $root->source);
         static::assertSame(2, $root->number);
@@ -37,7 +37,7 @@ final class LogicalOutlineTest extends FlowTestCase
     {
         $select = NodeMother::select(NodeMother::read());
 
-        $root = (new LogicalOutline())->of(
+        $root = new LogicalOutline()->of(
             new Outputs(new Result($select), new Write($select, to_memory(new ArrayMemory()))),
         );
 
@@ -59,7 +59,7 @@ final class LogicalOutlineTest extends FlowTestCase
     {
         $limit = NodeMother::limit(NodeMother::read(), 5);
 
-        $join = (new LogicalOutline())->of(new Result(
+        $join = new LogicalOutline()->of(new Result(
             new CrossJoin(NodeMother::read(), NodeMother::joinRight(NodeMother::plan($limit))),
         ))->children[0];
         $side = $join->children[1];
@@ -74,7 +74,7 @@ final class LogicalOutlineTest extends FlowTestCase
     {
         $select = NodeMother::select(NodeMother::read());
 
-        $shared = (new LogicalOutline())->of(new Result(
+        $shared = new LogicalOutline()->of(new Result(
             new CrossJoin($select, NodeMother::joinRight(NodeMother::plan($select))),
         ))->children[0]->children[1];
 
@@ -88,7 +88,7 @@ final class LogicalOutlineTest extends FlowTestCase
         $read = NodeMother::read();
         $frame = new Outputs(new Result($read), new Write($read, to_memory(new ArrayMemory())));
 
-        $side = (new LogicalOutline())->of(new Result(
+        $side = new LogicalOutline()->of(new Result(
             new CrossJoin(NodeMother::read(), $frame),
         ))->children[0]->children[1];
 

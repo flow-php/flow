@@ -78,7 +78,7 @@ final class ReadMetadataTest extends TestCase
     public function test_decimal_statistics_are_shown_as_decimals(): void
     {
         $path = TestParquetFile::path($this);
-        (new Writer())->write($path, Schema::with(FlatColumn::decimal('amount', 10, 2)), [
+        new Writer()->write($path, Schema::with(FlatColumn::decimal('amount', 10, 2)), [
             ['amount' => -3.5],
             ['amount' => 1.25],
         ]);
@@ -97,7 +97,7 @@ final class ReadMetadataTest extends TestCase
     public function test_uuid_statistics_are_shown_as_uuids(): void
     {
         $path = TestParquetFile::path($this);
-        (new Writer())->write($path, Schema::with(FlatColumn::uuid('id')), [
+        new Writer()->write($path, Schema::with(FlatColumn::uuid('id')), [
             ['id' => '0f8fad5b-d9cb-469f-a165-70867728950e'],
             ['id' => '7c9e6679-7425-40de-944b-e07fc1f90ae7'],
         ]);

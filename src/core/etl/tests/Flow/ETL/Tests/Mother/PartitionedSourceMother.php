@@ -23,13 +23,13 @@ final class PartitionedSourceMother
 
     public static function yearMonth(): RecordingFileExtractor
     {
-        return (new RecordingFileExtractor(
+        return new RecordingFileExtractor(
             schema(int_schema('year'), str_schema('month'), str_schema('value')),
             array_to_rows(
                 [['year' => 2023, 'month' => '07', 'value' => 'a'], ['year' => 2024, 'month' => '08', 'value' => 'b']],
                 schema(int_schema('year'), str_schema('month'), str_schema('value')),
             ),
-        ))->withPartitionSchema(self::partitions());
+        )->withPartitionSchema(self::partitions());
     }
 
     public static function file(string $partitions): FileStatus

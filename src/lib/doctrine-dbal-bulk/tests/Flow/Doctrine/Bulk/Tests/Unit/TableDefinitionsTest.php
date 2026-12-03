@@ -8,7 +8,6 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\Doctrine\Bulk\TableDefinition;
 use Flow\Doctrine\Bulk\TableDefinitions;
@@ -43,7 +42,7 @@ final class TableDefinitionsTest extends TestCase
 
         $other = $this->createSQLiteConnection();
         $other->createSchemaManager()->createTable(new Table('users', [
-            new Column('email', Type::getType(Types::STRING), ['length' => 255]),
+            new Column('email', Types::STRING, ['length' => 255]),
         ]));
 
         static::assertInstanceOf(Column::class, $tableDefinitions->get('users', $other)->dbalColumn('email'));
@@ -166,8 +165,7 @@ final class TableDefinitionsTest extends TestCase
         // Test that it can access database metadata
         $column = $tableDefinition->dbalColumn('id');
         static::assertInstanceOf(Column::class, $column);
-        // @mago-expect analysis:deprecated-method
-        static::assertSame('id', $column->getName());
+        static::assertSame('id', $column->getObjectName()->getIdentifier()->getValue());
     }
 
     public function test_get_with_different_connections_for_same_name_keeps_separate_definitions(): void
@@ -288,8 +286,8 @@ final class TableDefinitionsTest extends TestCase
     private function createTestTable(Connection $connection, string $tableName): void
     {
         $table = new Table($tableName, [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
         ]);
 
         $connection->createSchemaManager()->createTable($table);

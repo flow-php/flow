@@ -34,7 +34,7 @@ final class BucketingConfigTest extends FlowTestCase
 
     public function test_a_rebuilt_zero_bucket_count_and_batch_size_become_one(): void
     {
-        $described = (new BucketingConfig(new MemoryRowsStorage(), 3, 500, Unit::fromBytes(1)))->describe();
+        $described = new BucketingConfig(new MemoryRowsStorage(), 3, 500, Unit::fromBytes(1))->describe();
         static::assertNotNull($described);
         $data = type_array()->assert(Json::decode(Json::encode($described->normalize()))['data'] ?? null);
         $rebuilt = BucketingConfig::fromDescription(['buckets_count' => 0, 'batch_size' => 0] + $data, new Rebuild());
@@ -82,12 +82,12 @@ final class BucketingConfigTest extends FlowTestCase
         $resident = new MemoryRowsStorage();
         $disk = new SpyRowsStorage(new MemoryRowsStorage());
 
-        static::assertSame($resident, (new BucketingConfig($resident, 64, 1000, Unit::fromMb(1)))->spilling(
+        static::assertSame($resident, new BucketingConfig($resident, 64, 1000, Unit::fromMb(1))->spilling(
             new PhpBackend(),
             new MemoryBudget(new PhpBackend(), Unit::fromMb(1), null),
         ));
 
-        $wrapped = (new BucketingConfig($disk, 64, 1, Unit::fromGb(64)))->spilling(
+        $wrapped = new BucketingConfig($disk, 64, 1, Unit::fromGb(64))->spilling(
             new PhpBackend(),
             new MemoryBudget(new PhpBackend(), Unit::fromBytes(1), null),
         );
@@ -101,12 +101,12 @@ final class BucketingConfigTest extends FlowTestCase
     public function test_a_psr_cache_storage_does_not_describe(): void
     {
         static::assertNull(
-            (new BucketingConfig(
+            new BucketingConfig(
                 new PsrRowsStorage(new ArrayCache(), new FloeSerializer(new PhpBackend())),
                 3,
                 500,
                 Unit::fromMb(1),
-            ))->describe(),
+            )->describe(),
         );
     }
 }

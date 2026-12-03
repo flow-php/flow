@@ -22,7 +22,7 @@ final class AsciiTableFormatterTest extends FlowTestCase
 {
     public function test_values_are_truncated_to_twenty_characters_by_default(): void
     {
-        $table = (new AsciiTableFormatter())->format(array_to_rows([[
+        $table = new AsciiTableFormatter()->format(array_to_rows([[
             'row' => 'abcdefghijklmnopqrstu',
         ]], schema(str_schema('row'))));
 
@@ -54,7 +54,7 @@ final class AsciiTableFormatterTest extends FlowTestCase
             | [763][805]/nieśmiertelnym, najmędrszym|/i najbliższym magii spośród wszystkich ras. |
             |                       [816][853]/Siedem - władcom krasnoludów,|/wspaniałym górnikom |
             +-------------------------------------------------------------------------------------+
-            TABLE, (new AsciiTableFormatter())->format($rows, false));
+            TABLE, new AsciiTableFormatter()->format($rows, false));
     }
 
     public function test_a_table_with_mb_strings_truncate(): void
@@ -81,7 +81,7 @@ final class AsciiTableFormatterTest extends FlowTestCase
             | [763][805]/nieśmiert |
             | [816][853]/Siedem -  |
             +----------------------+
-            TABLE, (new AsciiTableFormatter())->format($rows, true));
+            TABLE, new AsciiTableFormatter()->format($rows, true));
     }
 
     public function test_a_table_with_non_symmetric_entries(): void
@@ -111,7 +111,7 @@ final class AsciiTableFormatterTest extends FlowTestCase
             | [763][805]/nieśmiertelnym, najmędrszym|/i najbliższym magii spośród wszystkich ras. |                                                               |
             |                                                                                     | [816][853]/Siedem - władcom krasnoludów,|/wspaniałym górnikom |
             +-------------------------------------------------------------------------------------+---------------------------------------------------------------+
-            TABLE, (new AsciiTableFormatter())->format($rows, false));
+            TABLE, new AsciiTableFormatter()->format($rows, false));
     }
 
     public function test_a_table_with_single_row(): void
@@ -123,7 +123,7 @@ final class AsciiTableFormatterTest extends FlowTestCase
             |  1 |   EN |
             |  2 |   PL |
             +----+------+
-            TABLE, (new AsciiTableFormatter())->format(
+            TABLE, new AsciiTableFormatter()->format(
             array_to_rows(
                 [['id' => 1, 'name' => 'EN'], ['id' => 2, 'name' => 'PL']],
                 schema(int_schema('id'), str_schema('name')),
@@ -134,7 +134,7 @@ final class AsciiTableFormatterTest extends FlowTestCase
 
     public function test_a_batch_of_2000_rows_prints_every_row_at_one_width_per_column(): void
     {
-        $output = (new AsciiTableFormatter())->format(array_to_rows(
+        $output = new AsciiTableFormatter()->format(array_to_rows(
             array_map(static fn(int $id): array => ['id' => $id, 'name' => 'name-' . $id], range(1, 2000)),
             schema(int_schema('id'), str_schema('name')),
         ));

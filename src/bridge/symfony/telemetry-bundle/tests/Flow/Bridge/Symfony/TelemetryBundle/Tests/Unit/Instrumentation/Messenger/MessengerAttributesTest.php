@@ -13,7 +13,7 @@ final class MessengerAttributesTest extends TestCase
     public function test_all_custom_keys_use_the_flow_prefix(): void
     {
         // @mago-expect analysis:mixed-assignment
-        foreach ((new ReflectionClass(MessengerAttributes::class))->getConstants() as $name => $value) {
+        foreach (new ReflectionClass(MessengerAttributes::class)->getConstants() as $name => $value) {
             static::assertIsString($value);
             static::assertStringStartsWith(
                 'flow.messenger.',

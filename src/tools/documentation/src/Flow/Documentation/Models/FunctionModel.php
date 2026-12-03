@@ -83,7 +83,7 @@ final readonly class FunctionModel
         return new self(
             $relativePath,
             $reflectionFunction->getStartLine(),
-            (new AsciiSlugger())
+            new AsciiSlugger()
                 ->slug($reflectionFunction->getShortName())
                 ->lower()
                 ->toString(),

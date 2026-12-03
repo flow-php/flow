@@ -17,7 +17,7 @@ final class SealAllColumnTypesTest extends IntegrationTestCase
     public function test_indexing_pipeline_loads_all_flow_entry_types(): void
     {
         $engine = $this->sealContext()->engine(to_seal_schema(
-            (new FakeStaticOrdersExtractor())->schema(),
+            new FakeStaticOrdersExtractor()->schema(),
             'orders',
             'index',
         ));

@@ -17,8 +17,8 @@ final class SplittingFrameEncoderTest extends FlowTestCase
         $rows = RowsMother::workedExample();
 
         static::assertSame(
-            [[(new PhpBackend())->encodeFrame($rows, new NoopCodec()), $rows->count()]],
-            (new SplittingFrameEncoder(new PhpBackend()))->encode($rows),
+            [[new PhpBackend()->encodeFrame($rows, new NoopCodec()), $rows->count()]],
+            new SplittingFrameEncoder(new PhpBackend())->encode($rows),
         );
     }
 }

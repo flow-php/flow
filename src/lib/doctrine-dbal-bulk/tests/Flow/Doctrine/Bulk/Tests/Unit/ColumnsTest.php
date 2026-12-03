@@ -57,6 +57,6 @@ final class ColumnsTest extends TestCase
 
     public function test_counts_its_columns(): void
     {
-        static::assertSame(3, (new Columns('id', 'name', 'age'))->count());
+        static::assertSame(3, new Columns('id', 'name', 'age')->count());
     }
 }

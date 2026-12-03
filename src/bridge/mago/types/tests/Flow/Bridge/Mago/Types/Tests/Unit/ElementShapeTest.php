@@ -17,7 +17,7 @@ final class ElementShapeTest extends TestCase
     {
         $flowType = InvocationMother::flowType('Flow\Types\Type\Logical\DateTimeType');
 
-        $derived = (new ElementShape())->derive(InvocationMother::item('created_at', $flowType));
+        $derived = new ElementShape()->derive(InvocationMother::item('created_at', $flowType));
 
         static::assertNotNull($derived);
         static::assertFalse($derived->optional);
@@ -28,7 +28,7 @@ final class ElementShapeTest extends TestCase
     {
         $member = Type::string();
 
-        $derived = (new ElementShape())->derive(InvocationMother::item('nick', InvocationMother::marker(
+        $derived = new ElementShape()->derive(InvocationMother::item('nick', InvocationMother::marker(
             $member,
             Type::true(),
         )));
@@ -57,7 +57,7 @@ final class ElementShapeTest extends TestCase
     {
         $item = InvocationMother::item('a', InvocationMother::flowType());
 
-        $derived = (new ElementShape())->derive(new ArrayItem($item->key, true, $item->type));
+        $derived = new ElementShape()->derive(new ArrayItem($item->key, true, $item->type));
 
         static::assertNotNull($derived);
         static::assertTrue($derived->optional);
@@ -65,6 +65,6 @@ final class ElementShapeTest extends TestCase
 
     public function test_a_value_that_is_not_a_named_object_refuses_to_derive(): void
     {
-        static::assertNull((new ElementShape())->derive(InvocationMother::item('id', Type::string())));
+        static::assertNull(new ElementShape()->derive(InvocationMother::item('id', Type::string())));
     }
 }

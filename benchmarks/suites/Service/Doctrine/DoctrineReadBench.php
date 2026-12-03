@@ -14,29 +14,29 @@ final class DoctrineReadBench
 {
     public static function seedRead(): void
     {
-        (new DoctrineReadScenario(BenchmarkRows::count()))->seed();
+        new DoctrineReadScenario(BenchmarkRows::count())->seed();
     }
 
     public static function dropRead(): void
     {
-        (new DoctrineReadScenario(BenchmarkRows::count()))->dropTable();
+        new DoctrineReadScenario(BenchmarkRows::count())->dropTable();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['service', 'service-doctrine'])]
     public function bench_doctrine_read(array $params): void
     {
-        (new DoctrineReadScenario((int) $params['rows']))->run();
+        new DoctrineReadScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'limits'])]
     #[Bench\Groups(['service', 'service-doctrine'])]
     public function bench_limit_pushdown(array $params): void
     {
-        (new DoctrineReadScenario(
+        new DoctrineReadScenario(
             (int) $params['rows'],
             $params['limit'] === null ? null : (int) $params['limit'],
-        ))->run();
+        )->run();
     }
 
     public function limits(): Generator

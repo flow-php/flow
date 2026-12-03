@@ -48,7 +48,7 @@ final readonly class Domain
         array $checkConstraints = [],
         ?string $schema = null,
     ): self {
-        $formattedDefault = (new ColumnDefaultFormatter())->format($default);
+        $formattedDefault = new ColumnDefaultFormatter()->format($default);
 
         return new self(
             $name,
@@ -117,7 +117,7 @@ final readonly class Domain
 
         if ($this->default !== null) {
             $builder = $builder->default(ExpressionFactory::fromAst(
-                (new ExpressionParser())->parse($this->default->applicableSql()),
+                new ExpressionParser()->parse($this->default->applicableSql()),
             ));
         }
 
@@ -125,7 +125,7 @@ final readonly class Domain
             if ($cc->name !== null) {
                 $builder = $builder->constraint($cc->name);
             }
-            $builder = $builder->check(ConditionFactory::fromAst((new ExpressionParser())->parse($cc->expression)));
+            $builder = $builder->check(ConditionFactory::fromAst(new ExpressionParser()->parse($cc->expression)));
         }
 
         return $builder;

@@ -171,7 +171,7 @@ The SQL for that is different in every database. It's `ON DUPLICATE KEY UPDATE` 
 
 ## Import and upsert a CSV file with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash tab="Doctrine MySQL"
 composer require flow-php/etl flow-php/etl-adapter-csv flow-php/etl-adapter-doctrine

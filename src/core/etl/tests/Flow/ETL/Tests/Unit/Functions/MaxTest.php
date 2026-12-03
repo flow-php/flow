@@ -220,7 +220,7 @@ final class MaxTest extends FlowTestCase
     {
         static::assertSame(
             '?integer',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(max(ref('int')), schema(int_schema('int')))
                 ->returns()
                 ->toString(),

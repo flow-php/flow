@@ -60,7 +60,7 @@ final class KeysetPaginationModifier implements NodeModifier
     public function modify(object $node, ModificationContext $context): int|object|null
     {
         if ($node instanceof ParseResult) {
-            (new ParsedQuery($node))->statements()->assertReadOnlySelect();
+            new ParsedQuery($node)->statements()->assertReadOnlySelect();
 
             return null;
         }
@@ -79,7 +79,7 @@ final class KeysetPaginationModifier implements NodeModifier
         }
 
         if ($statement->hasOrderBy()) {
-            (new KeysetSortClause($this->config->columns))->assertMatches($node->getSortClause());
+            new KeysetSortClause($this->config->columns)->assertMatches($node->getSortClause());
         }
 
         if ($statement->hasSetOperation()) {
@@ -265,7 +265,7 @@ final class KeysetPaginationModifier implements NodeModifier
         foreach (array_keys($columnRefs) as $index) {
             $paramRef = new ParamRef();
             $paramRef->setNumber($index + 1 + $this->parameterOffset);
-            $params[] = (new Node())->setParamRef($paramRef);
+            $params[] = new Node()->setParamRef($paramRef);
         }
 
         $opName = new PBString();
@@ -273,19 +273,19 @@ final class KeysetPaginationModifier implements NodeModifier
 
         $aExpr = new A_Expr();
         $aExpr->setKind(A_Expr_Kind::AEXPR_OP);
-        $aExpr->setName([(new Node())->setString($opName)]);
-        $aExpr->setLexpr((new Node())->setRowExpr(
-            (new RowExpr())
+        $aExpr->setName([new Node()->setString($opName)]);
+        $aExpr->setLexpr(new Node()->setRowExpr(
+            new RowExpr()
                 ->setArgs($columnRefs)
                 ->setRowFormat(CoercionForm::COERCE_IMPLICIT_CAST),
         ));
-        $aExpr->setRexpr((new Node())->setRowExpr(
-            (new RowExpr())
+        $aExpr->setRexpr(new Node()->setRowExpr(
+            new RowExpr()
                 ->setArgs($params)
                 ->setRowFormat(CoercionForm::COERCE_IMPLICIT_CAST),
         ));
 
-        return (new Node())->setAExpr($aExpr);
+        return new Node()->setAExpr($aExpr);
     }
 
     private function createColumnRef(string $columnName): Node
@@ -330,10 +330,10 @@ final class KeysetPaginationModifier implements NodeModifier
         }
 
         $outerSelect = select(star())
-            ->from((new SubqueryReference((new Node())->setSelectStmt($stmt)))->as('_keyset_subq'))
+            ->from(new SubqueryReference(new Node()->setSelectStmt($stmt))->as('_keyset_subq'))
             ->toAst();
 
-        if ((new SelectStatement($stmt))->hasOrderBy()) {
+        if (new SelectStatement($stmt)->hasOrderBy()) {
             $outerSelect->setSortClause(array_map(static function (Node $sort): Node {
                 $copy = new Node();
                 $copy->mergeFrom($sort);
@@ -347,6 +347,6 @@ final class KeysetPaginationModifier implements NodeModifier
         $this->applyLimit($outerSelect);
         $this->applyCursor($outerSelect, $context);
 
-        return (new Node())->setSelectStmt($outerSelect);
+        return new Node()->setSelectStmt($outerSelect);
     }
 }

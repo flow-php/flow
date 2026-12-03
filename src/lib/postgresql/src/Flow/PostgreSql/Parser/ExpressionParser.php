@@ -55,7 +55,7 @@ final readonly class ExpressionParser
 
     public function deparseNode(Node $node): string
     {
-        return $this->stripSelectWrapper((new ParsedQuery($this->wrapInSelect($node)))->deparse());
+        return $this->stripSelectWrapper(new ParsedQuery($this->wrapInSelect($node))->deparse());
     }
 
     public function parse(string $expression): Node

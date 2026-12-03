@@ -23,42 +23,42 @@ final class JoinBench
     #[Bench\Groups(['joining'])]
     public function bench_join_inner(array $params): void
     {
-        (new JoinOrdersWithSellersScenario(JoinType::inner, (int) $params['rows']))->run();
+        new JoinOrdersWithSellersScenario(JoinType::inner, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['joining'])]
     public function bench_join_left(array $params): void
     {
-        (new JoinOrdersWithSellersScenario(JoinType::left, (int) $params['rows']))->run();
+        new JoinOrdersWithSellersScenario(JoinType::left, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['joining'])]
     public function bench_join_left_anti(array $params): void
     {
-        (new JoinOrdersWithSellersScenario(JoinType::left_anti, (int) $params['rows']))->run();
+        new JoinOrdersWithSellersScenario(JoinType::left_anti, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['joining'])]
     public function bench_join_right(array $params): void
     {
-        (new JoinOrdersWithSellersScenario(JoinType::right, (int) $params['rows']))->run();
+        new JoinOrdersWithSellersScenario(JoinType::right, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['joining'])]
     public function bench_cross_join(array $params): void
     {
-        (new CrossJoinScenario((int) $params['rows']))->run();
+        new CrossJoinScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['joining'])]
     public function bench_join_each(array $params): void
     {
-        (new JoinEachScenario((int) $params['rows']))->run();
+        new JoinEachScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

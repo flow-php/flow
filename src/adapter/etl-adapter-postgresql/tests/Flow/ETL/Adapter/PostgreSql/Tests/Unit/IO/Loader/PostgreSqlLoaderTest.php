@@ -27,7 +27,7 @@ final class PostgreSqlLoaderTest extends TestCase
 {
     public function test_its_collection_is_the_table(): void
     {
-        static::assertSame('contacts', (new PostgreSqlLoader(new SpyClient(), 'contacts'))->collection());
+        static::assertSame('contacts', new PostgreSqlLoader(new SpyClient(), 'contacts')->collection());
     }
 
     public function test_load_delete_requires_delete_options(): void
@@ -93,19 +93,19 @@ final class PostgreSqlLoaderTest extends TestCase
         $client = new SpyClient(transactionNestingLevel: 1);
 
         // 70 columns x 1000 rows: 936 rows fit under the cap, so the INSERT is two statements
-        (new PostgreSqlLoader($client, 'wide'))->load(WideRowsMother::of(70, 1000), flow_context()->backend());
+        new PostgreSqlLoader($client, 'wide')->load(WideRowsMother::of(70, 1000), flow_context()->backend());
 
         static::assertSame(['execute', 'execute'], $client->calls);
     }
 
     public function test_a_failing_chunk_rolls_back_the_transaction_the_loader_opened(): void
     {
-        $client = (new SpyClient())->willFailExecute(2, new LogicException('second statement failed'));
+        $client = new SpyClient()->willFailExecute(2, new LogicException('second statement failed'));
 
         $thrown = null;
 
         try {
-            (new PostgreSqlLoader($client, 'wide'))->load(WideRowsMother::of(70, 1000), flow_context()->backend());
+            new PostgreSqlLoader($client, 'wide')->load(WideRowsMother::of(70, 1000), flow_context()->backend());
         } catch (LogicException $e) {
             $thrown = $e;
         }
@@ -118,14 +118,14 @@ final class PostgreSqlLoaderTest extends TestCase
     {
         $client = new SpyClient();
 
-        (new PostgreSqlLoader($client, 'wide'))->load(WideRowsMother::of(70, 1000), flow_context()->backend());
+        new PostgreSqlLoader($client, 'wide')->load(WideRowsMother::of(70, 1000), flow_context()->backend());
 
         static::assertSame(['beginTransaction', 'execute', 'execute', 'commit'], $client->calls);
     }
 
     public function test_a_failing_chunk_leaves_the_callers_transaction_to_the_caller(): void
     {
-        $client = (new SpyClient(transactionNestingLevel: 1))->willFailExecute(
+        $client = new SpyClient(transactionNestingLevel: 1)->willFailExecute(
             2,
             new LogicException('second statement failed'),
         );
@@ -133,7 +133,7 @@ final class PostgreSqlLoaderTest extends TestCase
         $thrown = null;
 
         try {
-            (new PostgreSqlLoader($client, 'wide'))->load(WideRowsMother::of(70, 1000), flow_context()->backend());
+            new PostgreSqlLoader($client, 'wide')->load(WideRowsMother::of(70, 1000), flow_context()->backend());
         } catch (LogicException $e) {
             $thrown = $e;
         }
@@ -147,7 +147,7 @@ final class PostgreSqlLoaderTest extends TestCase
         $client = new SpyClient();
 
         // 70 columns x 936 rows = 65 520 parameters, the most one statement can carry
-        (new PostgreSqlLoader($client, 'wide'))->load(WideRowsMother::of(70, 936), flow_context()->backend());
+        new PostgreSqlLoader($client, 'wide')->load(WideRowsMother::of(70, 936), flow_context()->backend());
 
         static::assertSame(['execute'], $client->calls);
     }

@@ -39,7 +39,7 @@ final readonly class StructureDefinition implements Definition
     ) {
         $this->name = $name;
         $this->metadata = $metadata ?? Metadata::empty();
-        $this->type = (new TypeProjection($this->name))->structure($type);
+        $this->type = new TypeProjection($this->name)->structure($type);
     }
 
     /**

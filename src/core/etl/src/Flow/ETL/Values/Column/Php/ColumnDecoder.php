@@ -80,7 +80,7 @@ final readonly class ColumnDecoder
         }
 
         if ($base instanceof ListType) {
-            $offsets = (new Offsets())->unpack($own->next(), $count, 'List');
+            $offsets = new Offsets()->unpack($own->next(), $count, 'List');
             $element = $base->element();
             [$length, $nulls] = $nodes[1];
 
@@ -101,7 +101,7 @@ final readonly class ColumnDecoder
         }
 
         if ($base instanceof MapType) {
-            $offsets = (new Offsets())->unpack($own->next(), $count, 'Map');
+            $offsets = new Offsets()->unpack($own->next(), $count, 'Map');
             $own->next();
             $key = $base->key();
             $value = $base->value();
@@ -148,8 +148,8 @@ final readonly class ColumnDecoder
 
         return new ScalarColumn(
             $type,
-            (new PhysicalFor())->physical($type),
-            (new PhysicalFor())
+            new PhysicalFor()->physical($type),
+            new PhysicalFor()
                 ->layout($type)
                 ->decode($own, $count, $valid),
             $derived,

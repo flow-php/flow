@@ -26,7 +26,7 @@ final class OnEachElementSchemaTest extends FlowTestCase
     {
         static::assertEquals(
             schema(definition_from_type('element', type_integer())),
-            (new OnEachElementSchema())->of(type_list(type_integer())),
+            new OnEachElementSchema()->of(type_list(type_integer())),
         );
     }
 
@@ -34,7 +34,7 @@ final class OnEachElementSchemaTest extends FlowTestCase
     {
         static::assertEquals(
             schema(definition_from_type('element', type_integer())),
-            (new OnEachElementSchema())->of(type_map(type_string(), type_integer())),
+            new OnEachElementSchema()->of(type_map(type_string(), type_integer())),
         );
     }
 
@@ -42,7 +42,7 @@ final class OnEachElementSchemaTest extends FlowTestCase
     {
         static::assertSame(
             'integer',
-            (new OnEachElementSchema())
+            new OnEachElementSchema()
                 ->of(type_structure(['a' => type_integer(), 'b' => type_integer()]))
                 ->get('element')
                 ->type()
@@ -54,7 +54,7 @@ final class OnEachElementSchemaTest extends FlowTestCase
     {
         static::assertSame(
             'string',
-            (new OnEachElementSchema())
+            new OnEachElementSchema()
                 ->of(type_structure([
                     'a' => type_string(),
                     'b' => structure_element('b', type_string(), optional: true),
@@ -69,7 +69,7 @@ final class OnEachElementSchemaTest extends FlowTestCase
     {
         $this->expectException(SchemaNotDerivableException::class);
 
-        (new OnEachElementSchema())->of(type_structure([
+        new OnEachElementSchema()->of(type_structure([
             'a' => type_boolean(),
             'b' => type_list(type_integer()),
         ]));
@@ -80,7 +80,7 @@ final class OnEachElementSchemaTest extends FlowTestCase
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('the array operand declares "array<mixed>", which has no element type');
 
-        (new OnEachElementSchema())->of(type_array());
+        new OnEachElementSchema()->of(type_array());
     }
 
     public function test_a_scalar_operand_is_refused(): void
@@ -88,6 +88,6 @@ final class OnEachElementSchemaTest extends FlowTestCase
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('the array operand declares "float", which has no element type');
 
-        (new OnEachElementSchema())->of(type_float());
+        new OnEachElementSchema()->of(type_float());
     }
 }

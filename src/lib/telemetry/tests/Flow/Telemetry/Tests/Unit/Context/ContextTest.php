@@ -79,7 +79,7 @@ final class ContextTest extends TestCase
 
     public function test_default_baggage_is_empty(): void
     {
-        static::assertTrue((new Context())->baggage->isEmpty());
+        static::assertTrue(new Context()->baggage->isEmpty());
     }
 
     public function test_from_array_creates_context_with_active_span(): void
@@ -131,7 +131,7 @@ final class ContextTest extends TestCase
     public function test_normalize_from_array_round_trip_with_active_span(): void
     {
         $span = SpanContext::create(TraceId::generate(), SpanId::generate());
-        $original = (new Context(null, new Baggage(['a' => '1', 'b' => '2'])))->withActiveSpan($span);
+        $original = new Context(null, new Baggage(['a' => '1', 'b' => '2']))->withActiveSpan($span);
 
         $restored = Context::fromArray($original->normalize());
 
@@ -156,7 +156,7 @@ final class ContextTest extends TestCase
 
     public function test_normalize_returns_array_with_active_span(): void
     {
-        $context = (new Context(null, new Baggage(['user.id' => '12345'])))->withActiveSpan(SpanContext::create(
+        $context = new Context(null, new Baggage(['user.id' => '12345']))->withActiveSpan(SpanContext::create(
             TraceId::fromHex('0af7651916cd43dd8448eb211c80319c'),
             SpanId::fromHex('00f067aa0ba902b7'),
         ));
@@ -171,7 +171,7 @@ final class ContextTest extends TestCase
 
     public function test_normalize_returns_array_for_root_context(): void
     {
-        $normalized = (new Context(null, new Baggage(['user.id' => '12345'])))->normalize();
+        $normalized = new Context(null, new Baggage(['user.id' => '12345']))->normalize();
 
         static::assertNull($normalized['activeSpan']);
         static::assertSame(['entries' => ['user.id' => '12345']], $normalized['baggage']);
@@ -229,7 +229,7 @@ final class ContextTest extends TestCase
     #[DataProvider('provideBaggageEntries')]
     public function test_without_active_span_preserves_baggage(array $entries): void
     {
-        $context = (new Context(null, new Baggage($entries)))->withActiveSpan(SpanContext::create(
+        $context = new Context(null, new Baggage($entries))->withActiveSpan(SpanContext::create(
             TraceId::generate(),
             SpanId::generate(),
         ));

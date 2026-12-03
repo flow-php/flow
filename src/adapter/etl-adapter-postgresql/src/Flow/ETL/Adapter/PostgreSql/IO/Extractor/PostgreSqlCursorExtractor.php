@@ -123,7 +123,7 @@ final class PostgreSqlCursorExtractor implements BatchableExtractor, Extractor
 
                 $cursor->free();
 
-                $rows = (new RowsBuilder($schema, $backend))
+                $rows = new RowsBuilder($schema, $backend)
                     ->appendRows($rawBatch)
                     ->finish();
 
@@ -182,7 +182,7 @@ final class PostgreSqlCursorExtractor implements BatchableExtractor, Extractor
         }
 
         try {
-            return $this->derivedSchema ??= (new ResultSchema())->of(
+            return $this->derivedSchema ??= new ResultSchema()->of(
                 $this->client,
                 $this->read ??= ReadQuery::of($this->query, self::class),
                 $this->parameters,
@@ -197,7 +197,7 @@ final class PostgreSqlCursorExtractor implements BatchableExtractor, Extractor
 
     public function statistics(): Statistics
     {
-        return $this->statistics ??= new Statistics(rows: (new ExplainedRows())->of(
+        return $this->statistics ??= new Statistics(rows: new ExplainedRows()->of(
             $this->client,
             $this->query,
             $this->parameters,

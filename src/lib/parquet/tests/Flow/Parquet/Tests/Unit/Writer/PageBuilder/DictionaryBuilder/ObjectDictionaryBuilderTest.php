@@ -91,7 +91,7 @@ final class ObjectDictionaryBuilderTest extends TestCase
     {
         $column = new FlatColumn('test_column', PhysicalType::INT64);
         $interval1 = new DateInterval('P1D');
-        $interval2 = (new DateTimeImmutable('2023-01-02'))->diff(new DateTimeImmutable('2023-01-01'));
+        $interval2 = new DateTimeImmutable('2023-01-02')->diff(new DateTimeImmutable('2023-01-01'));
         $data = new WriteFlatColumnValues($column, values: [$interval1, $interval2, $interval1]);
 
         $result = $this->builder->build($data);

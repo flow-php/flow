@@ -21,14 +21,14 @@ final class SortOrdersBench
     #[Bench\Groups(['sorting'])]
     public function bench_sort_orders(array $params): void
     {
-        (new SortOrdersScenario((int) $params['rows']))->run();
+        new SortOrdersScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['sorting'])]
     public function bench_sort_orders_spilling(array $params): void
     {
-        (new SortOrdersSpillingScenario((int) $params['rows']))->run();
+        new SortOrdersSpillingScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

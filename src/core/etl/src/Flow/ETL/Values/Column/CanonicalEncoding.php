@@ -300,13 +300,10 @@ final readonly class CanonicalEncoding
             $base instanceof EnumType => $this->text(self::ENUM),
             $base instanceof XMLType => $this->text(self::XML),
             $base instanceof HTMLType => $this->text(self::HTML),
-            $base instanceof XMLElementType => $this->element(
-                self::XML_ELEMENT,
-                (new XmlElementPhysical())->markup(...),
-            ),
+            $base instanceof XMLElementType => $this->element(self::XML_ELEMENT, new XmlElementPhysical()->markup(...)),
             $base instanceof HTMLElementType => $this->element(
                 self::HTML_ELEMENT,
-                (new HtmlElementPhysical())->markup(...),
+                new HtmlElementPhysical()->markup(...),
             ),
             $base instanceof TimeZoneType => $this->text(self::TIMEZONE),
             $base instanceof UuidType => static fn(string $physical): string => self::UUID . $physical,

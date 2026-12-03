@@ -109,7 +109,7 @@ final readonly class DateTimeType implements Type
                 self::ABBREVIATION_LINKS[$key],
             )),
             array_key_exists($key, $identifiers) => $identifiers[$key],
-            preg_match('/^[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?$/', $name) === 1 => (new DateTimeZone($name))->getName(),
+            preg_match('/^[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?$/', $name) === 1 => new DateTimeZone($name)->getName(),
             default => throw new InvalidArgumentException(sprintf(
                 'Time zone "%s" cannot be a datetime column zone, use an IANA name like "Europe/Warsaw", "UTC" or an offset "+HH:MM"',
                 $name,
@@ -178,7 +178,7 @@ final readonly class DateTimeType implements Type
                         return new DateTimeImmutable($value, $this->zone);
                     }
 
-                    return (new DateTimeImmutable($value))->setTimezone($this->zone);
+                    return new DateTimeImmutable($value)->setTimezone($this->zone);
                 }
 
                 if (StringTemporalParts::isoDate($value)) {
@@ -193,7 +193,7 @@ final readonly class DateTimeType implements Type
                     throw new CastingException($value, $this, reason: 'value is not a calendar date');
                 }
 
-                return (new DateTimeImmutable($value, $this->zone))->setTimezone($this->zone);
+                return new DateTimeImmutable($value, $this->zone)->setTimezone($this->zone);
             }
 
             if (NonFiniteFloat::is($value)) {
@@ -201,15 +201,15 @@ final readonly class DateTimeType implements Type
             }
 
             if (is_numeric($value)) {
-                return (new DateTimeImmutable('@' . $value))->setTimezone($this->zone);
+                return new DateTimeImmutable('@' . $value)->setTimezone($this->zone);
             }
 
             if (is_bool($value)) {
-                return (new DateTimeImmutable('@' . (int) $value))->setTimezone($this->zone);
+                return new DateTimeImmutable('@' . (int) $value)->setTimezone($this->zone);
             }
 
             if ($value instanceof DateInterval) {
-                return (new DateTimeImmutable('@0'))->add($value)->setTimezone($this->zone);
+                return new DateTimeImmutable('@0')->add($value)->setTimezone($this->zone);
             }
         } catch (Throwable) {
             throw new CastingException($value, $this);

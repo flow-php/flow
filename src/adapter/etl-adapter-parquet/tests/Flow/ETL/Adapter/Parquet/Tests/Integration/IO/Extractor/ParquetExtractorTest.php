@@ -795,10 +795,10 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
     public function test_one_extractor_read_twice_interleaved_gives_each_read_every_row_and_closes_every_stream(): void
     {
         $filesystem = new RecordingFilesystem(native_local_filesystem());
-        [$first, $second] = ExtractedRows::interleaved((new ParquetExtractor(
+        [$first, $second] = ExtractedRows::interleaved(new ParquetExtractor(
             path_real(__DIR__ . '/../../../Fixtures/Pagination/*.parquet'),
             $filesystem,
-        ))->withBatchSize(7));
+        )->withBatchSize(7));
 
         static::assertGreaterThan(0, $first->count());
         static::assertSame($first->toArray(), $second->toArray());
@@ -953,7 +953,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
         $generator = FlowTestCase::extracted(
             $extractor,
             flow_context()->backend(),
-            (new Criteria())->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
+            new Criteria()->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
         );
         $totalRows = 0;
 
@@ -972,7 +972,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
         $generator = FlowTestCase::extracted(
             from_parquet('memory://split/a.parquet', filesystem: $filesystem)->withBatchSize(1),
             flow_context()->backend(),
-            (new Criteria())->withSplit(new FileSplit(path('memory://split/a.parquet'), 0, null)),
+            new Criteria()->withSplit(new FileSplit(path('memory://split/a.parquet'), 0, null)),
         );
         $totalRows = 0;
 
@@ -995,7 +995,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
         foreach (FlowTestCase::extracted(
             $extractor,
             flow_context()->backend(),
-            (new Criteria(25))->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
+            new Criteria(25)->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
         ) as $rows) {
             $total += $rows->count();
         }
@@ -1062,7 +1062,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
 
         static::assertEquals(
             [new FileSplit($extractor->source(), 0, null)],
-            $extractor->splits((new Criteria())->withPathFilter(new RejectingFilter()), 1),
+            $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }
 

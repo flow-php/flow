@@ -42,14 +42,14 @@ final class WorkbookReaderTest extends FlowTestCase
     public function test_a_workbook_reader_over_the_local_filesystem_describes_and_rebuilds_equal(): void
     {
         $reader = new WorkbookReader(
-            (new ExcelReadOptions())->withHeader(false),
+            new ExcelReadOptions()->withHeader(false),
             new ExcelFormatDetector(new NativeLocalFilesystem()),
         );
         $description = $reader->describe();
 
         static::assertNotNull($description);
         static::assertFalse(type_array()->assert($description->data['options'])['with_header']);
-        static::assertEquals($reader, (new Rebuild())->object(
+        static::assertEquals($reader, new Rebuild()->object(
             Description::fromArray($description->normalize()),
             WorkbookReader::class,
         ));
@@ -58,7 +58,7 @@ final class WorkbookReaderTest extends FlowTestCase
     public function test_a_workbook_reader_over_a_memory_filesystem_does_not_describe(): void
     {
         static::assertNull(
-            (new WorkbookReader(new ExcelReadOptions(), new ExcelFormatDetector(memory_filesystem())))->describe(),
+            new WorkbookReader(new ExcelReadOptions(), new ExcelFormatDetector(memory_filesystem()))->describe(),
         );
     }
 
@@ -66,7 +66,7 @@ final class WorkbookReaderTest extends FlowTestCase
     {
         static::assertSame(
             ['dom', 'filter', 'xmlreader', 'zip'],
-            (new WorkbookReader(new ExcelReadOptions(), new ExcelFormatDetector(new NativeLocalFilesystem())))
+            new WorkbookReader(new ExcelReadOptions(), new ExcelFormatDetector(new NativeLocalFilesystem()))
                 ->describe()
                 ?->extensions(),
         );

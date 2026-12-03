@@ -120,7 +120,7 @@ final readonly class ScalarFunctionTransformer implements Transformer, SpanAttri
      */
     private function resolve(Schema $input): ScalarFunction
     {
-        return (new ReferenceResolver())->bind($this->function, $input, 'transform');
+        return new ReferenceResolver()->bind($this->function, $input, 'transform');
     }
 
     public function columnName(): string

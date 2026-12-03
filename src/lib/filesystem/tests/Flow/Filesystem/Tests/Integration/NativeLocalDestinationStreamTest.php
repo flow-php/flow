@@ -44,7 +44,7 @@ final class NativeLocalDestinationStreamTest extends NativeLocalFilesystemTestCa
 
     public function test_exclusive_stream_refuses_an_existing_target_and_removes_the_temporary_file(): void
     {
-        (new NativeLocalFilesystem())
+        new NativeLocalFilesystem()
             ->writeTo(path(__DIR__ . '/var/exclusive.txt'))
             ->append('first')
             ->close();

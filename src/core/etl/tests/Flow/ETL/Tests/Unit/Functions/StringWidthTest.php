@@ -17,7 +17,7 @@ final class StringWidthTest extends FlowTestCase
 {
     public function test_width_ascii_string(): void
     {
-        static::assertSame(5, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(5, new FunctionContext(flow_context())->eval(
             ref('str')->stringWidth(),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -26,7 +26,7 @@ final class StringWidthTest extends FlowTestCase
 
     public function test_width_empty_string(): void
     {
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('str')->stringWidth(),
             ['str' => ''],
             schema(str_schema('str')),
@@ -38,7 +38,7 @@ final class StringWidthTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringWidth function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->stringWidth(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -47,7 +47,7 @@ final class StringWidthTest extends FlowTestCase
 
     public function test_width_single_character(): void
     {
-        static::assertSame(1, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(1, new FunctionContext(flow_context())->eval(
             ref('str')->stringWidth(),
             ['str' => 'a'],
             schema(str_schema('str')),

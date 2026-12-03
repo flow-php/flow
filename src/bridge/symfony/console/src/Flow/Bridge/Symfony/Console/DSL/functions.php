@@ -15,5 +15,5 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[DocumentationDSL(module: Module::SYMFONY_CONSOLE_BRIDGE, type: DSLType::HELPER)]
 function console_heartbeat(OutputInterface $output, ConsoleStyle $style = ConsoleStyle::tasks): ConsoleHeartbeat
 {
-    return (new ConsoleHeartbeatFactory())->create($output, $style);
+    return new ConsoleHeartbeatFactory()->create($output, $style);
 }

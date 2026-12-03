@@ -116,7 +116,7 @@ final class Rows implements Countable
             return $this->columns[$name];
         }
 
-        $suggestions = (new SimilarNames())->closestTo($name, array_values($this->schema->names()));
+        $suggestions = new SimilarNames()->closestTo($name, $this->schema->names());
 
         throw new InvalidArgumentException(
             $suggestions === []
@@ -391,7 +391,7 @@ final class Rows implements Countable
             }
         }
 
-        return (new self(new Schema(...$definitions), $columns, $this->count))->matchTo($schema, $backend);
+        return new self(new Schema(...$definitions), $columns, $this->count)->matchTo($schema, $backend);
     }
 
     /**

@@ -32,7 +32,7 @@ final readonly class AlterTablespaceIndexBuilder implements AlterTablespaceIndex
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterTableStmt

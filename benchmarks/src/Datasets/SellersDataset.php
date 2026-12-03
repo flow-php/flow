@@ -27,7 +27,7 @@ final readonly class SellersDataset
 
         $fixture->prune();
 
-        $ordersPath = (new OrdersDataset($this->rows))->parquet();
+        $ordersPath = new OrdersDataset($this->rows)->parquet();
         $sellerIds = [];
 
         foreach (data_frame()->read(from_parquet($ordersPath)->withColumns(['seller_id']))->get() as $batch) {

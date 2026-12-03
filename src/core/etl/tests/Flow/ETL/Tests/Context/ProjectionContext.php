@@ -15,7 +15,7 @@ final class ProjectionContext
 {
     public static function pushed(Node $root, Trigger $trigger = Trigger::rows): Read
     {
-        return (new PushProjectionIntoSource())
+        return new PushProjectionIntoSource()
             ->apply($trigger->plan($root), config()->backend())
             ->source();
     }

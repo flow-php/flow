@@ -58,7 +58,7 @@ final class CastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cast function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             cast(ref('value'), 'int'),
             [
                 'value' => null,
@@ -80,7 +80,7 @@ final class CastTest extends FlowTestCase
                     type_string()->cast($rows[0]['at']->setTimezone(new DateTimeZone($zone))),
                     type_string()->cast($rows[1]['at']->setTimezone(new DateTimeZone($zone))),
                 ],
-                (new FunctionContext(flow_context()))
+                new FunctionContext(flow_context())
                     ->column(cast(ref('at'), 'string'), $rows, schema(datetime_schema('at', zone: $zone)))
                     ->values(),
             );
@@ -91,7 +91,7 @@ final class CastTest extends FlowTestCase
     {
         static::assertSame(
             ['2026-01-02T00:00:00+00:00', null],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     cast(ref('on'), type_optional(type_string())),
                     [['on' => new DateTimeImmutable('2026-01-02')], ['on' => null]],
@@ -104,7 +104,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_a_null_datetime_to_string_is_refused_with_its_row_index(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 cast(ref('at'), 'string'),
                 [['at' => new DateTimeImmutable('2026-01-02')], ['at' => null]],
                 schema(datetime_schema('at', nullable: true)),
@@ -121,7 +121,7 @@ final class CastTest extends FlowTestCase
     {
         static::assertSame(
             ['a', ''],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(cast(ref('s'), 'string'), [['s' => 'a'], ['s' => '']], schema(str_schema('s')))
                 ->values(),
         );
@@ -131,7 +131,7 @@ final class CastTest extends FlowTestCase
     {
         static::assertSame(
             ['a', null],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     cast(ref('s'), type_optional(type_string())),
                     [['s' => 'a'], ['s' => null]],
@@ -144,7 +144,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_a_null_string_to_string_is_refused_with_its_row_index(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 cast(ref('s'), 'string'),
                 [['s' => 'a'], ['s' => null]],
                 schema(str_schema('s', nullable: true)),
@@ -163,7 +163,7 @@ final class CastTest extends FlowTestCase
 
         static::assertSame(
             [type_string()->cast($uuids[0]), type_string()->cast($uuids[1])],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(cast(ref('u'), 'string'), [['u' => $uuids[0]], ['u' => $uuids[1]]], schema(uuid_schema('u')))
                 ->values(),
         );
@@ -173,7 +173,7 @@ final class CastTest extends FlowTestCase
     {
         static::assertSame(
             ['9b9b7c1e-0d4f-4a0b-8f3a-1b2c3d4e5f60', null],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     cast(ref('u'), type_optional(type_string())),
                     [['u' => new Uuid('9b9b7c1e-0d4f-4a0b-8f3a-1b2c3d4e5f60')], ['u' => null]],
@@ -186,7 +186,7 @@ final class CastTest extends FlowTestCase
     public function test_casting_a_null_uuid_to_string_is_refused_with_its_row_index(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 cast(ref('u'), 'string'),
                 [['u' => new Uuid('9b9b7c1e-0d4f-4a0b-8f3a-1b2c3d4e5f60')], ['u' => null]],
                 schema(uuid_schema('u', nullable: true)),
@@ -203,7 +203,7 @@ final class CastTest extends FlowTestCase
     {
         $schema = schema(str_schema('s'));
         $backend = new SpyBackend();
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(cast(ref('s'), 'string'), $schema)
             ->eval(array_to_rows([['s' => 'a']], $schema, new PhpBackend()), $backend);
 
@@ -217,7 +217,7 @@ final class CastTest extends FlowTestCase
 
         static::assertSame(
             ['1', '2'],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(cast($spy, 'string'), [['v' => 1], ['v' => 2]], schema(int_schema('v')))
                 ->values(),
         );
@@ -226,7 +226,7 @@ final class CastTest extends FlowTestCase
 
     public function test_cast_of_a_null_value_to_an_optional_target_is_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             cast(ref('value'), type_optional(type_integer())),
             [
                 'value' => null,
@@ -238,7 +238,7 @@ final class CastTest extends FlowTestCase
     public function test_a_refused_cast_keeps_the_casting_error_as_the_cause(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 cast(ref('value'), type_optional(type_datetime())),
                 ['value' => 'abc'],
                 schema(str_schema('value')),
@@ -254,7 +254,7 @@ final class CastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "datetime" type');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             cast(ref('value'), type_optional(type_datetime())),
             [
                 'value' => 'abc',
@@ -273,14 +273,14 @@ final class CastTest extends FlowTestCase
 
     public function test_double_and_real_resolve_to_float(): void
     {
-        static::assertSame(1.0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(1.0, new FunctionContext(flow_context())->eval(
             cast(ref('value'), 'double'),
             [
                 'value' => '1',
             ],
             schema(str_schema('value')),
         ));
-        static::assertSame(1.0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(1.0, new FunctionContext(flow_context())->eval(
             cast(ref('value'), 'real'),
             [
                 'value' => '1',
@@ -401,13 +401,13 @@ final class CastTest extends FlowTestCase
     public function test_cast(mixed $from, Definition $definition, string $to, mixed $expected): void
     {
         // @mago-ignore analysis:mixed-assignment
-        $resultRefCast = (new FunctionContext(flow_context()))->eval(
+        $resultRefCast = new FunctionContext(flow_context())->eval(
             ref('value')->cast($to),
             ['value' => $from],
             schema($definition),
         );
         // @mago-ignore analysis:mixed-assignment
-        $resultCastRef = (new FunctionContext(flow_context()))->eval(
+        $resultCastRef = new FunctionContext(flow_context())->eval(
             cast(ref('value'), $to),
             ['value' => $from],
             schema($definition),
@@ -429,7 +429,7 @@ final class CastTest extends FlowTestCase
             'Cast function failed: Can\'t cast "string" into "array<mixed>" type: wrap the value first, e.g. type_list(type_string())',
         );
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->cast('array'),
             ['value' => '1'],
             schema(str_schema('value')),
@@ -441,7 +441,7 @@ final class CastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cast function failed: Can\'t cast "int" into "timezone" type');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->cast('timezone'),
             ['value' => 123],
             schema(int_schema('value')),
@@ -453,7 +453,7 @@ final class CastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cast function failed: Can\'t cast "int" into "xml" type');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->cast('xml'),
             ['value' => 1],
             schema(int_schema('value')),
@@ -465,7 +465,7 @@ final class CastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "timezone" type');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->cast('timezone'),
             ['value' => 'invalid-timezone'],
             schema(str_schema('value')),
@@ -477,7 +477,7 @@ final class CastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cast function failed: Can\'t cast "string" into "xml" type');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->cast('xml'),
             ['value' => 'foo'],
             schema(str_schema('value')),
@@ -512,7 +512,7 @@ final class CastTest extends FlowTestCase
 
     public function test_casting_an_xml_column_to_string_keeps_the_document_text(): void
     {
-        static::assertSame('<root>a</root>', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('<root>a</root>', new FunctionContext(flow_context())->eval(
             ref('value')->cast('string'),
             ['value' => '<root>a</root>'],
             schema(xml_schema('value')),
@@ -521,7 +521,7 @@ final class CastTest extends FlowTestCase
 
     public function test_casting_a_json_column_to_string_keeps_the_json_text(): void
     {
-        static::assertSame('{"a":1}', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('{"a":1}', new FunctionContext(flow_context())->eval(
             ref('value')->cast('string'),
             ['value' => '{"a":1}'],
             schema(json_schema('value')),

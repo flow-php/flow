@@ -35,10 +35,6 @@ services:
         arguments:
             $checkoutLinks: '%work_shop_checkout_links%'
 
-    Flow\Website\Factory\Github\ContributorsRequestFactory:
-        arguments:
-            $githubToken: '%env(GITHUB_TOKEN)%'
-
     # curl-based clients segfault in php-fpm on macOS (system proxy lookup via
     # fork-unsafe Network.framework), so avatar fetching uses the stream-based client.
     social_card.http_client:

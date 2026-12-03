@@ -31,9 +31,9 @@ final class StageScenarioTest extends TestCase
     #[DataProvider('laddered')]
     public function test_the_read_select_stage_runs_without_writing(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
-        (new StageScenario($source, Stage::read_select, self::ROWS))->run();
+        new StageScenario($source, Stage::read_select, self::ROWS)->run();
 
         static::assertSame([], glob(Paths::var() . '/stage_' . $source->value . '_*.floe') ?: []);
     }
@@ -41,10 +41,10 @@ final class StageScenarioTest extends TestCase
     #[DataProvider('laddered')]
     public function test_the_read_select_write_stage_writes_the_five_projected_columns(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
         $written = new WrittenFile(Paths::var() . '/stage_' . $source->value . '_*.floe');
-        (new StageScenario($source, Stage::read_select_write, self::ROWS))->run();
+        new StageScenario($source, Stage::read_select_write, self::ROWS)->run();
 
         $rows = data_frame()->read(from_floe($written->path()))->fetch();
         $written->remove();

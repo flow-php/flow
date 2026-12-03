@@ -57,7 +57,7 @@ final class RustParquetEngineReadTest extends TestCase
             ['id' => 3, 'name' => 'Charlie', 'active' => true, 'score' => 92.1],
         ];
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(
@@ -92,7 +92,7 @@ final class RustParquetEngineReadTest extends TestCase
             ['id' => 2, 'tags' => ['python']],
         ];
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(
@@ -121,7 +121,7 @@ final class RustParquetEngineReadTest extends TestCase
             ['id' => 2, 'metadata' => ['score' => 200]],
         ];
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(
@@ -156,7 +156,7 @@ final class RustParquetEngineReadTest extends TestCase
             ['id' => 2, 'address' => ['city' => 'Warsaw', 'zip' => 00001]],
         ];
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(
@@ -185,7 +185,7 @@ final class RustParquetEngineReadTest extends TestCase
             NestedColumn::list('uuid_list', ListElement::uuid()),
         );
 
-        (new Writer())->write($path, $schema, [[
+        new Writer()->write($path, $schema, [[
             'top_uuid' => $uuid,
             'body' => ['id' => $uuid, 'data' => '{"a":1}'],
             'uuid_list' => [$uuid, $uuid],
@@ -226,7 +226,7 @@ final class RustParquetEngineReadTest extends TestCase
             ['id' => 2, 'name' => 'Bob', 'email' => 'bob@example.com'],
         ];
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(
@@ -249,7 +249,7 @@ final class RustParquetEngineReadTest extends TestCase
 
         $inputData = array_map(static fn(int $i): array => ['id' => $i], range(1, 100));
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(
@@ -272,7 +272,7 @@ final class RustParquetEngineReadTest extends TestCase
 
         $inputData = array_map(static fn(int $i): array => ['id' => $i], range(1, 100));
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(
@@ -295,7 +295,7 @@ final class RustParquetEngineReadTest extends TestCase
 
         $inputData = array_map(static fn(int $i): array => ['id' => $i], range(1, 100));
 
-        (new Writer())->write($path, $schema, $inputData);
+        new Writer()->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(

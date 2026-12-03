@@ -42,7 +42,7 @@ final class PlannedNodesTest extends FlowTestCase
         $this->expectException(InvalidLogicException::class);
         $this->expectExceptionMessage('was never planned');
 
-        (new PlannedNodes())->of(NodeMother::read());
+        new PlannedNodes()->of(NodeMother::read());
     }
 
     public function test_it_keeps_the_first_refusal(): void
@@ -107,7 +107,7 @@ final class PlannedNodesTest extends FlowTestCase
     {
         $spy = new ProgressSpy();
 
-        (new PlannedNodes($spy))->planWrite(new RecordingDatastoreLoader());
+        new PlannedNodes($spy)->planWrite(new RecordingDatastoreLoader());
 
         static::assertSame([['write', ProgressUnit::rows, null, 'crm.contacts']], $spy->built());
     }
@@ -116,7 +116,7 @@ final class PlannedNodesTest extends FlowTestCase
     {
         $loader = new RecordingDatastoreLoader();
 
-        (new PlannedNodes())->planWrite($loader);
+        new PlannedNodes()->planWrite($loader);
 
         static::assertSame(0, $loader->collectionCalls);
     }
@@ -128,7 +128,7 @@ final class PlannedNodesTest extends FlowTestCase
             filesystem: memory_filesystem(),
         ));
 
-        (new PlannedNodes())->planWrite($loader);
+        new PlannedNodes()->planWrite($loader);
 
         static::assertSame(0, $loader->destinationCalls->count());
     }

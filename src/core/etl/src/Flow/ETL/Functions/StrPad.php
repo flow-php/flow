@@ -87,10 +87,10 @@ final class StrPad implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $lengths = (new Parameter($this->length))->asInts($rows, $backend);
-        $padStrings = (new Parameter($this->padString))->asStrings($rows, $backend);
-        $types = (new Parameter($this->type))->asInts($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $lengths = new Parameter($this->length)->asInts($rows, $backend);
+        $padStrings = new Parameter($this->padString)->asStrings($rows, $backend);
+        $types = new Parameter($this->type)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -114,6 +114,6 @@ final class StrPad implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

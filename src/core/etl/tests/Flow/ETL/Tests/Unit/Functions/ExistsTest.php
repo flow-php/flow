@@ -27,7 +27,7 @@ final class ExistsTest extends FlowTestCase
 {
     public function test_a_throwing_operand_means_the_reference_does_not_exist(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Exists(ref('value')->upper()),
             [
                 'value' => 1,
@@ -38,7 +38,7 @@ final class ExistsTest extends FlowTestCase
 
     public function test_if_reference_exists(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('value')->exists(),
             ['value' => 'test'],
             schema(str_schema('value')),
@@ -47,12 +47,12 @@ final class ExistsTest extends FlowTestCase
 
     public function test_that_lit_function_exists(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(new Exists(lit('val')), [], schema()));
+        static::assertTrue(new FunctionContext(flow_context())->eval(new Exists(lit('val')), [], schema()));
     }
 
     public function test_that_null_reference_to_null_entry_exists(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('value')->exists(),
             ['value' => null],
             schema(str_schema('value', nullable: true)),
@@ -61,7 +61,7 @@ final class ExistsTest extends FlowTestCase
 
     public function test_that_reference_does_not_exists(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(ref('value')->exists(), [], schema()));
+        static::assertFalse(new FunctionContext(flow_context())->eval(ref('value')->exists(), [], schema()));
     }
 
     /**

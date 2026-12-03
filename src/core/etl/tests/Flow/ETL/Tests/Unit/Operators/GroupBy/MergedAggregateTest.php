@@ -40,7 +40,7 @@ final class MergedAggregateTest extends FlowTestCase
 
     public function test_declares_the_inner_nullable_type_a_column_can_carry(): void
     {
-        $returns = (new MergedAggregate(AggregatorFixtures::resolved(Sum::class)))->returns();
+        $returns = new MergedAggregate(AggregatorFixtures::resolved(Sum::class))->returns();
 
         static::assertTrue(type_is_nullable($returns));
         static::assertTrue(definition_from_type('out', $returns)->isNullable());
@@ -48,7 +48,7 @@ final class MergedAggregateTest extends FlowTestCase
 
     public function test_has_no_children(): void
     {
-        static::assertSame([], (new MergedAggregate(AggregatorFixtures::resolved(Sum::class)))->children());
+        static::assertSame([], new MergedAggregate(AggregatorFixtures::resolved(Sum::class))->children());
     }
 
     public function test_with_children_is_fresh(): void

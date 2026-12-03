@@ -40,7 +40,7 @@ final class DatasetHashTest extends TestCase
                 ],
                 HashAlgorithm::xxh128,
             ),
-            (new DatasetHash(
+            new DatasetHash(
                 new Hash(1, '00000000000000000000000000000001'),
                 [
                     new PartitionHash(
@@ -49,7 +49,7 @@ final class DatasetHashTest extends TestCase
                     ),
                 ],
                 HashAlgorithm::xxh128,
-            ))->plus(
+            )->plus(
                 new DatasetHash(
                     new Hash(2, '00000000000000000000000000000002'),
                     [
@@ -81,7 +81,7 @@ final class DatasetHashTest extends TestCase
 
         static::assertEquals(
             [$pl, $de, $us],
-            (new DatasetHash(new Hash(2, '00000000000000000000000000000003'), [$pl, $de], HashAlgorithm::xxh128))->plus(
+            new DatasetHash(new Hash(2, '00000000000000000000000000000003'), [$pl, $de], HashAlgorithm::xxh128)->plus(
                 new DatasetHash(new Hash(1, '00000000000000000000000000000004'), [$us], HashAlgorithm::xxh128),
             )->partitions,
         );
@@ -94,7 +94,7 @@ final class DatasetHashTest extends TestCase
                 new Partitions(new Partition('country', 'PL')),
                 new Hash(2, '00000000000000000000000000000003'),
             )],
-            (new DatasetHash(
+            new DatasetHash(
                 new Hash(2, '00000000000000000000000000000003'),
                 [
                     new PartitionHash(
@@ -107,7 +107,7 @@ final class DatasetHashTest extends TestCase
                     ),
                 ],
                 HashAlgorithm::xxh128,
-            ))->plus(new DatasetHash(Hash::empty(), [], HashAlgorithm::xxh128))->partitions,
+            )->plus(new DatasetHash(Hash::empty(), [], HashAlgorithm::xxh128))->partitions,
         );
     }
 
@@ -118,7 +118,7 @@ final class DatasetHashTest extends TestCase
                 new Partitions(new Partition('country', null)),
                 new Hash(2, '00000000000000000000000000000003'),
             )],
-            (new DatasetHash(
+            new DatasetHash(
                 new Hash(1, '00000000000000000000000000000001'),
                 [
                     new PartitionHash(
@@ -127,7 +127,7 @@ final class DatasetHashTest extends TestCase
                     ),
                 ],
                 HashAlgorithm::xxh128,
-            ))->plus(
+            )->plus(
                 new DatasetHash(
                     new Hash(1, '00000000000000000000000000000002'),
                     [
@@ -156,14 +156,14 @@ final class DatasetHashTest extends TestCase
         );
 
         static::assertEquals($hash, $hash->plus(new DatasetHash(Hash::empty(), [], HashAlgorithm::xxh128)));
-        static::assertEquals($hash, (new DatasetHash(Hash::empty(), [], HashAlgorithm::xxh128))->plus($hash));
+        static::assertEquals($hash, new DatasetHash(Hash::empty(), [], HashAlgorithm::xxh128)->plus($hash));
     }
 
     public function test_plus_of_two_whole_hashes_adds_the_totals_and_has_no_partitions(): void
     {
         static::assertEquals(
             new DatasetHash(new Hash(5, 'ffffffffffffffff0000000000000000'), [], HashAlgorithm::xxh128),
-            (new DatasetHash(new Hash(2, 'ffffffffffffffffffffffffffffffff'), [], HashAlgorithm::xxh128))->plus(
+            new DatasetHash(new Hash(2, 'ffffffffffffffffffffffffffffffff'), [], HashAlgorithm::xxh128)->plus(
                 new DatasetHash(new Hash(3, '00000000000000000000000000000001'), [], HashAlgorithm::xxh128),
             ),
         );
@@ -186,7 +186,7 @@ final class DatasetHashTest extends TestCase
                     ],
                 ],
             ],
-            (new DatasetHash(
+            new DatasetHash(
                 new Hash(3, '31be1d609a26d996382e2a23855ebbe5'),
                 [
                     new PartitionHash(
@@ -199,7 +199,7 @@ final class DatasetHashTest extends TestCase
                     ),
                 ],
                 HashAlgorithm::xxh128,
-            ))->normalize(),
+            )->normalize(),
         );
     }
 
@@ -273,7 +273,7 @@ final class DatasetHashTest extends TestCase
             'A sha256 dataset hash cannot be added to a xxh128 dataset hash, hash both datasets with the same algorithm',
         );
 
-        (new DatasetHash(Hash::empty(), [], HashAlgorithm::xxh128))->plus(
+        new DatasetHash(Hash::empty(), [], HashAlgorithm::xxh128)->plus(
             new DatasetHash(Hash::empty(), [], HashAlgorithm::sha256),
         );
     }

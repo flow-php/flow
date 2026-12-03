@@ -52,7 +52,7 @@ final readonly class DeleteQueryBuilder
             $conditions[] = eq(col($key), param($paramIndex++));
             $params[] = $this->typesMap->map(
                 $key,
-                $schema->get((new UnresolvedReference($key))->name())->type(),
+                $schema->get(new UnresolvedReference($key)->name())->type(),
                 $value[$key],
             );
         }

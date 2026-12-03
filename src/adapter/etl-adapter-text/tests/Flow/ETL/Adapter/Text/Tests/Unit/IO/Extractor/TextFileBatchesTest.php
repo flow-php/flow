@@ -26,7 +26,7 @@ final class TextFileBatchesTest extends FlowTestCase
     public function test_lines_land_in_the_text_column_and_no_offset_is_consumed(): void
     {
         $filesystem = new CountingFilesystem(MemoryFiles::with(['memory://a.txt' => "a\nb\nc\n"]));
-        $file = (new TextFileBatches())->batches(
+        $file = new TextFileBatches()->batches(
             FileReadMother::of(schema(str_schema('text')), null, 2, $filesystem),
             new Criteria(),
             new SourceFile(path('memory://a.txt')),
@@ -49,7 +49,7 @@ final class TextFileBatchesTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new TextFileBatches())->batches(
+                    new TextFileBatches()->batches(
                         FileReadMother::of(
                             schema(str_schema('text'), str_schema('note', nullable: true)),
                             null,

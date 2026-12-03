@@ -16,8 +16,8 @@ final class PathPartitionsRowTest extends FlowTestCase
     public function test_the_schema_names_every_column_of_the_row_and_no_partition_column(): void
     {
         static::assertSame(
-            array_keys((new PathPartitionsRow())->row(new FileStatus(path('memory://dir/year=2024/a.csv'), true))),
-            (new PathPartitionsRow())->schema()->names(),
+            array_keys(new PathPartitionsRow()->row(new FileStatus(path('memory://dir/year=2024/a.csv'), true))),
+            new PathPartitionsRow()->schema()->names(),
         );
     }
 
@@ -25,7 +25,7 @@ final class PathPartitionsRowTest extends FlowTestCase
     {
         static::assertSame(
             ['path' => 'memory://dir/year=2024/month=01/a.csv', 'partitions' => ['year' => '2024', 'month' => '01']],
-            (new PathPartitionsRow())->row(new FileStatus(path('memory://dir/year=2024/month=01/a.csv'), true)),
+            new PathPartitionsRow()->row(new FileStatus(path('memory://dir/year=2024/month=01/a.csv'), true)),
         );
     }
 
@@ -33,7 +33,7 @@ final class PathPartitionsRowTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new PathPartitionsRow())->row(new FileStatus(path('memory://dir/a.csv'), true))['partitions'],
+            new PathPartitionsRow()->row(new FileStatus(path('memory://dir/a.csv'), true))['partitions'],
         );
     }
 }

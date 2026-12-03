@@ -46,7 +46,7 @@ That record is a trace, and the standard for it is OpenTelemetry. Every monitori
 ## Add OpenTelemetry to a Symfony application
 
 flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
-The bundle needs PHP 8.3 or newer and Symfony 6.4, 7.4 or 8.0. The only PHP extension it needs is curl.
+The bundle needs PHP 8.5 or newer and Symfony 7.4 or 8.0. The only PHP extension it needs is curl.
 
 ```bash
 composer require flow-php/symfony-telemetry-bundle flow-php/telemetry-otlp-bridge

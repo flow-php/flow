@@ -20,6 +20,6 @@ final class NotificationTest extends TestCase
 
     public function test_payload_can_be_empty_string(): void
     {
-        static::assertSame('', (new Notification('my_channel', '', 1))->payload);
+        static::assertSame('', new Notification('my_channel', '', 1)->payload);
     }
 }

@@ -68,16 +68,16 @@ final class AllAggregatorsPartialTest extends FlowTestCase
         $merged = AggregatorFixtures::resolved($class);
 
         foreach ([[0, 1], [2, 3], [4, 5]] as $part => $indices) {
-            $aggregator = (new Aggregators(AggregatorFixtures::resolved($class)))->fresh()->first();
+            $aggregator = new Aggregators(AggregatorFixtures::resolved($class))->fresh()->first();
             $aggregator->aggregate($rows, $indices, $context->backend());
 
             $schema = schema(structure_schema('partial', $aggregator->partialType()));
             $path = $scratch->suffix('part-' . $part . '.floe');
-            $writer = (new FloeFiles($filesystem, new PhpBackend()))->create($path, $schema);
+            $writer = new FloeFiles($filesystem, new PhpBackend())->create($path, $schema);
             $writer->write(array_to_rows([['partial' => $aggregator->partial()]], $schema));
             $writer->close();
 
-            foreach ((new FloeFiles($filesystem, new PhpBackend()))
+            foreach (new FloeFiles($filesystem, new PhpBackend())
                 ->read($path)
                 ->rows() as $batch) {
                 $merged->merge(
@@ -118,7 +118,7 @@ final class AllAggregatorsPartialTest extends FlowTestCase
         $untouched = $aggregator->withChildren($aggregator->children());
         $aggregator->aggregate(AggregatorFixtures::rows(new PhpBackend()), range(0, 5), flow_context()->backend());
 
-        $fresh = (new Aggregators($aggregator))->fresh()->first();
+        $fresh = new Aggregators($aggregator)->fresh()->first();
 
         static::assertNotSame($aggregator, $fresh);
         static::assertSame(var_export($untouched->value(), true), var_export($fresh->value(), true));

@@ -75,8 +75,8 @@ final class Repeat implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $timesList = (new Parameter($this->times))->asInts($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $timesList = new Parameter($this->times)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -98,6 +98,6 @@ final class Repeat implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

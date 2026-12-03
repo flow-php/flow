@@ -18,7 +18,7 @@ final class Float64LayoutTest extends TestCase
     {
         static::assertSame(
             ['000000000000f83f0000000000000000'],
-            array_map(bin2hex(...), (new Float64Layout())->encode([1.5, null])),
+            array_map(bin2hex(...), new Float64Layout()->encode([1.5, null])),
         );
     }
 
@@ -38,7 +38,7 @@ final class Float64LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Float64 values buffer of 9 bytes, expected 8 for 1 rows');
 
-        (new Float64Layout())->decode(new Buffers([str_repeat("\0", 9)]), 1, [true]);
+        new Float64Layout()->decode(new Buffers([str_repeat("\0", 9)]), 1, [true]);
     }
 
     public function test_refuses_a_wrong_length_for_two_rows(): void
@@ -46,6 +46,6 @@ final class Float64LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Float64 values buffer of 9 bytes, expected 16 for 2 rows');
 
-        (new Float64Layout())->decode(new Buffers([str_repeat("\0", 9)]), 2, [true, true]);
+        new Float64Layout()->decode(new Buffers([str_repeat("\0", 9)]), 2, [true, true]);
     }
 }

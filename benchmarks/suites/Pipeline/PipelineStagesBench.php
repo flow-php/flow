@@ -16,35 +16,35 @@ final class PipelineStagesBench
 {
     public function warm(array $params): void
     {
-        (new SourceFixture(Source::from((string) $params['source']), (int) $params['rows']))->warm();
+        new SourceFixture(Source::from((string) $params['source']), (int) $params['rows'])->warm();
     }
 
     #[Bench\ParamProviders(['rows', 'source_csv'])]
     #[Bench\Groups(['pipeline-stages', 'pipeline-csv'])]
     public function bench_stage_read_select_csv(array $params): void
     {
-        (new StageScenario(Source::csv, Stage::read_select, (int) $params['rows']))->run();
+        new StageScenario(Source::csv, Stage::read_select, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_csv'])]
     #[Bench\Groups(['pipeline-stages', 'pipeline-csv'])]
     public function bench_stage_read_select_write_csv(array $params): void
     {
-        (new StageScenario(Source::csv, Stage::read_select_write, (int) $params['rows']))->run();
+        new StageScenario(Source::csv, Stage::read_select_write, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_parquet'])]
     #[Bench\Groups(['pipeline-stages', 'pipeline-parquet'])]
     public function bench_stage_read_select_parquet(array $params): void
     {
-        (new StageScenario(Source::parquet, Stage::read_select, (int) $params['rows']))->run();
+        new StageScenario(Source::parquet, Stage::read_select, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_parquet'])]
     #[Bench\Groups(['pipeline-stages', 'pipeline-parquet'])]
     public function bench_stage_read_select_write_parquet(array $params): void
     {
-        (new StageScenario(Source::parquet, Stage::read_select_write, (int) $params['rows']))->run();
+        new StageScenario(Source::parquet, Stage::read_select_write, (int) $params['rows'])->run();
     }
 
     public function rows(): Generator

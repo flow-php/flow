@@ -91,10 +91,10 @@ final class KeysetSortClauseTest extends TestCase
     {
         static::assertSame(
             '"created_at DESC, id ASC"',
-            (new KeysetSortClause([
+            new KeysetSortClause([
                 sql_keyset_column('created_at', SortOrder::DESC),
                 sql_keyset_column('id'),
-            ]))->describe(),
+            ])->describe(),
         );
     }
 
@@ -106,7 +106,7 @@ final class KeysetSortClauseTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new KeysetSortClause($columns))->assertMatches(
+        new KeysetSortClause($columns)->assertMatches(
             sql_parse($sql)->statements()->assertReadOnlySelect()->raw()->getSortClause(),
         );
     }
@@ -123,7 +123,7 @@ final class KeysetSortClauseTest extends TestCase
         $this->expectException(PaginationException::class);
         $this->expectExceptionMessage($message);
 
-        (new KeysetSortClause($columns))->assertMatches(
+        new KeysetSortClause($columns)->assertMatches(
             sql_parse($sql)->statements()->assertReadOnlySelect()->raw()->getSortClause(),
         );
     }

@@ -1486,7 +1486,7 @@ final class DataFrameTest extends FlowTestCase
 
     public function test_explain_prints_the_logical_plan_without_reading_a_row(): void
     {
-        $extractor = (new RecordingFileExtractor(schema(int_schema('id'))))->withPruning();
+        $extractor = new RecordingFileExtractor(schema(int_schema('id')))->withPruning();
 
         static::assertSame(<<<'PLAN'
             #2 Write  preserving · opaque

@@ -171,15 +171,15 @@ final class ComparatorTest extends TestCase
 
     public function test_comparable_follows_declared_field_order(): void
     {
-        static::assertFalse((new Comparator())->comparable(
+        static::assertFalse(new Comparator()->comparable(
             type_structure(['a' => type_integer(), 'b' => type_string()]),
             type_structure(['b' => type_string(), 'a' => type_integer()]),
         ));
-        static::assertTrue((new Comparator())->comparable(
+        static::assertTrue(new Comparator()->comparable(
             type_structure(['a' => type_integer(), 'b' => type_string()]),
             type_structure(['a' => type_integer(), 'b' => type_string()]),
         ));
-        static::assertTrue((new Comparator())->comparable(type_integer(), type_string()));
+        static::assertTrue(new Comparator()->comparable(type_integer(), type_string()));
     }
 
     public static function type_not_comparable_data_provider(): Generator
@@ -220,7 +220,7 @@ final class ComparatorTest extends TestCase
     #[DataProvider('type_comparable_data_provider')]
     public function test_type_comparable(Type $left, Type $right): void
     {
-        static::assertTrue((new Comparator())->comparable($left, $right));
+        static::assertTrue(new Comparator()->comparable($left, $right));
     }
 
     public function test_type_is(): void
@@ -286,6 +286,6 @@ final class ComparatorTest extends TestCase
     #[DataProvider('type_not_comparable_data_provider')]
     public function test_type_not_comparable(Type $left, Type $right): void
     {
-        static::assertFalse((new Comparator())->comparable($left, $right));
+        static::assertFalse(new Comparator()->comparable($left, $right));
     }
 }

@@ -37,19 +37,19 @@ final readonly class DbalResultSchema
 
         try {
             return match (true) {
-                $native instanceof PgSqlConnection => (new TypedColumns())->schema(
-                    (new PgSqlResultColumns())->of($native, (new DescribeQuery())->of($sql)),
+                $native instanceof PgSqlConnection => new TypedColumns()->schema(
+                    new PgSqlResultColumns()->of($native, new DescribeQuery()->of($sql)),
                     new PgSqlTypesMap(),
                     $extractor,
                 ),
-                $native instanceof mysqli => (new TypedColumns())->schema(
-                    (new MysqliResultColumns())->of($native, $sql, $extractor),
+                $native instanceof mysqli => new TypedColumns()->schema(
+                    new MysqliResultColumns()->of($native, $sql, $extractor),
                     new MysqliTypesMap(),
                     $extractor,
                 ),
                 $native instanceof SQLite3,
                 $native instanceof PDO && $native->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite',
-                    => (new SqliteResultSchema())->of($native, $sql, $extractor),
+                    => new SqliteResultSchema()->of($native, $sql, $extractor),
                 default => throw SchemaNotDerivableException::extractor($extractor, sprintf(
                     'the %s driver reports no column types for a query result, so this query cannot be typed',
                     get_debug_type($native),

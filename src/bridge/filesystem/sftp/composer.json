@@ -13,7 +13,7 @@
         "storage"
     ],
     "require": {
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+        "php": "~8.5.0 || ~8.6.0",
         "flow-php/filesystem": "self.version",
         "flow-php/types": "self.version",
         "phpseclib/phpseclib": "^4.0.4"

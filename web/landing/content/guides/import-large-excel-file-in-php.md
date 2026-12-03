@@ -108,7 +108,7 @@ Laravel Excel (`maatwebsite/excel`) is built on PhpSpreadsheet, so the same read
 
 ## Read a large Excel file with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/etl flow-php/etl-adapter-excel

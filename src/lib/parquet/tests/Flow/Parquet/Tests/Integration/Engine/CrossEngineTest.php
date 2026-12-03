@@ -95,7 +95,7 @@ final class CrossEngineTest extends TestCase
         $engine->writeRows($stream, $schema, Compressions::SNAPPY, new Options(), $inputData);
 
         $result = iterator_to_array(
-            (new Reader(engine: new PhpParquetEngine()))
+            new Reader(engine: new PhpParquetEngine())
                 ->read($path)
                 ->values(),
         );
@@ -120,10 +120,10 @@ final class CrossEngineTest extends TestCase
 
         $phpEngine = new PhpParquetEngine();
 
-        (new Writer(engine: $phpEngine))->write($path, $schema, $inputData);
+        new Writer(engine: $phpEngine)->write($path, $schema, $inputData);
 
         $result = iterator_to_array(
-            (new Reader(engine: $phpEngine))
+            new Reader(engine: $phpEngine)
                 ->read($path)
                 ->values(),
         );
@@ -149,7 +149,7 @@ final class CrossEngineTest extends TestCase
             ['id' => 3, 'name' => 'three', 'value' => 3.3],
         ];
 
-        (new Writer(engine: new PhpParquetEngine()))->write($path, $schema, $inputData);
+        new Writer(engine: new PhpParquetEngine())->write($path, $schema, $inputData);
 
         $engine = new RustParquetEngine();
         $chunks = iterator_to_array(

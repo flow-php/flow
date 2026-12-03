@@ -19,7 +19,7 @@ final readonly class InMemorySqlite
         return DriverManager::getConnection([
             'driver' => 'pdo_sqlite',
             'memory' => true,
-        ], (new Configuration())->setMiddlewares($middlewares));
+        ], new Configuration()->setMiddlewares($middlewares));
     }
 
     /**

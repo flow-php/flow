@@ -20,7 +20,7 @@ final class TextOnlyAssetLocatorTest extends TestCase
     #[TestWith(['TEXT/CSS'])]
     public function test_a_text_asset_keeps_the_fast_in_process_path(string $contentType): void
     {
-        static::assertNotNull((new TextOnlyAssetLocator(new FakeLocator($contentType)))->locate('/assets/a'));
+        static::assertNotNull(new TextOnlyAssetLocator(new FakeLocator($contentType))->locate('/assets/a'));
     }
 
     #[TestWith(['application/wasm'])]
@@ -30,12 +30,12 @@ final class TextOnlyAssetLocatorTest extends TestCase
     #[TestWith(['image/svg+xml'])]
     public function test_a_binary_asset_is_hidden_so_it_falls_through_to_the_kernel(string $contentType): void
     {
-        static::assertNull((new TextOnlyAssetLocator(new FakeLocator($contentType)))->locate('/assets/a'));
+        static::assertNull(new TextOnlyAssetLocator(new FakeLocator($contentType))->locate('/assets/a'));
     }
 
     public function test_an_asset_the_inner_locator_cannot_find_stays_not_found(): void
     {
-        static::assertNull((new TextOnlyAssetLocator(new FakeLocator(null)))->locate('/assets/missing'));
+        static::assertNull(new TextOnlyAssetLocator(new FakeLocator(null))->locate('/assets/missing'));
     }
 }
 

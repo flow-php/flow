@@ -55,7 +55,7 @@ final class JsonLoaderTest extends FlowTestCase
     public function test_setting_content_type_on_path(): void
     {
         static::assertEquals(
-            (new JsonLoader(path(__DIR__ . '/file.json')))
+            new JsonLoader(path(__DIR__ . '/file.json'))
                 ->destination()
                 ->getOption(Option::CONTENT_TYPE),
             ContentType::JSON,
@@ -308,7 +308,7 @@ final class JsonLoaderTest extends FlowTestCase
     {
         $stream = new StringDestinationStream(path('memory://out.json'));
         $schema = schema(datetime_schema('at'), date_schema('on'));
-        $writer = (new JsonLoader(path('memory://out.json'), memory_filesystem()))
+        $writer = new JsonLoader(path('memory://out.json'), memory_filesystem())
             ->withFlags(JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)
             ->withDateTimeFormat('d/m/Y H:i')
             ->withDateFormat('Y/m/d')
@@ -326,7 +326,7 @@ final class JsonLoaderTest extends FlowTestCase
     public function test_a_flag_the_native_writer_does_not_render_is_written_through_php(): void
     {
         $stream = new StringDestinationStream(path('memory://out.json'));
-        $writer = (new JsonLoader(path('memory://out.json'), memory_filesystem(), JsonFraming::Lines))
+        $writer = new JsonLoader(path('memory://out.json'), memory_filesystem(), JsonFraming::Lines)
             ->withFlags(JSON_THROW_ON_ERROR | JSON_HEX_TAG)
             ->writer($stream, schema(str_schema('tag')), new PhpBackend());
 
@@ -341,12 +341,12 @@ final class JsonLoaderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('does not match flow-php/etl');
 
-        (new JsonLoader(
+        new JsonLoader(
             path('memory://out.json'),
             memory_filesystem(),
             JsonFraming::Array,
             new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'),
-        ))->writer(new StringDestinationStream(path('memory://out.json')), schema(int_schema('id')), new PhpBackend());
+        )->writer(new StringDestinationStream(path('memory://out.json')), schema(int_schema('id')), new PhpBackend());
     }
 
     public function test_in_task_keeps_the_lane_override(): void
@@ -354,12 +354,12 @@ final class JsonLoaderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('does not match flow-php/etl');
 
-        (new JsonLoader(
+        new JsonLoader(
             path('memory://out.json'),
             memory_filesystem(),
             JsonFraming::Array,
             new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'),
-        ))
+        )
             ->inTask(new Part(0, 1, '1a2b3c4d5e6f7a8b', false))
             ->writer(
                 new StringDestinationStream(path('memory://other.json')),

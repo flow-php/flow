@@ -40,7 +40,7 @@ final class AliasedExpressionTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        $deparsed = (new ParsedQuery($parseResult))->deparse();
+        $deparsed = new ParsedQuery($parseResult)->deparse();
 
         static::assertSame('SELECT user_id AS id FROM users', $deparsed);
     }

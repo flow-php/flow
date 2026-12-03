@@ -119,7 +119,7 @@ final readonly class TextValues
         }
 
         if ($bare instanceof XMLType) {
-            $nodes = (new PhysicalFor())->physical($bare);
+            $nodes = new PhysicalFor()->physical($bare);
             $documents = new XmlDocumentPhysical();
             $references = new XmlCharacterReferences();
             $values = [];
@@ -344,7 +344,7 @@ final readonly class TextValues
             return $texts;
         }
 
-        $values = (new PhysicalFor())->physical($type);
+        $values = new PhysicalFor()->physical($type);
 
         foreach ($physicals as $physical) {
             $texts[] = $physical === null

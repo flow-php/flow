@@ -55,7 +55,7 @@ final class PageTest extends TestCase
                 'tags' => [],
                 'actions' => [],
             ],
-            (new Page('x', "---\nseo_title: T\n---\n# T\n"))->card(),
+            new Page('x', "---\nseo_title: T\n---\n# T\n")->card(),
         );
     }
 
@@ -63,19 +63,19 @@ final class PageTest extends TestCase
     {
         static::assertSame(
             ['reading/csv', 'reading/dbal/key_set'],
-            (new Page('x', "---\nexamples: [reading/csv, reading/dbal/key_set]\n---\n# T\n"))->examples(),
+            new Page('x', "---\nexamples: [reading/csv, reading/dbal/key_set]\n---\n# T\n")->examples(),
         );
     }
 
     public function test_guide_examples_front_matter_is_optional(): void
     {
-        static::assertSame([], (new Page('x', "---\nseo_title: T\n---\n# T\n"))->examples());
+        static::assertSame([], new Page('x', "---\nseo_title: T\n---\n# T\n")->examples());
     }
 
     public function test_missing_guide_front_matter_fails(): void
     {
         $this->expectException(InvalidTypeException::class);
 
-        (new Page('x', "---\nseo_title: T\n---\n# T\n"))->group();
+        new Page('x', "---\nseo_title: T\n---\n# T\n")->group();
     }
 }

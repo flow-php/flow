@@ -35,7 +35,7 @@ final readonly class ConfigurationContext
      */
     public function processConfigs(mixed ...$configs): array
     {
-        $extension = (new FlowTelemetryBundle())->getContainerExtension();
+        $extension = new FlowTelemetryBundle()->getContainerExtension();
 
         if (!$extension instanceof ConfigurationExtensionInterface) {
             throw new LogicException('FlowTelemetryBundle extension does not expose a configuration tree.');
@@ -47,6 +47,6 @@ final readonly class ConfigurationContext
             throw new LogicException('FlowTelemetryBundle extension exposes no configuration tree.');
         }
 
-        return (new Processor())->processConfiguration($configuration, $configs);
+        return new Processor()->processConfiguration($configuration, $configs);
     }
 }

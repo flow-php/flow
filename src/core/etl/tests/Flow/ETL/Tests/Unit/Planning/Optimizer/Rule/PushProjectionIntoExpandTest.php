@@ -26,7 +26,7 @@ final class PushProjectionIntoExpandTest extends FlowTestCase
     {
         static::assertEquals(
             ['record' => RequiredColumns::only('record')],
-            ExpandColumnsContext::carries((new PushProjectionIntoExpand())->apply(
+            ExpandColumnsContext::carries(new PushProjectionIntoExpand()->apply(
                 NodeMother::plan(NodeMother::select(
                     new Node\ExpandColumn(NodeMother::read(), 'record', ref('body')->expand()),
                     'record',
@@ -40,7 +40,7 @@ final class PushProjectionIntoExpandTest extends FlowTestCase
     {
         static::assertEquals(
             ['record' => RequiredColumns::allBut('body')],
-            ExpandColumnsContext::carries((new PushProjectionIntoExpand())->apply(
+            ExpandColumnsContext::carries(new PushProjectionIntoExpand()->apply(
                 NodeMother::plan(
                     new Node\Drop(new Node\ExpandColumn(NodeMother::read(), 'record', ref('body')->expand()), ['body']),
                 ),
@@ -53,7 +53,7 @@ final class PushProjectionIntoExpandTest extends FlowTestCase
     {
         static::assertEquals(
             ['record' => RequiredColumns::only('record', 'id')],
-            ExpandColumnsContext::carries((new PushProjectionIntoExpand())->apply(
+            ExpandColumnsContext::carries(new PushProjectionIntoExpand()->apply(
                 NodeMother::plan(NodeMother::select(
                     new Node\WithColumn(
                         new Node\ExpandColumn(NodeMother::read(), 'record', ref('body')->expand()),
@@ -75,21 +75,21 @@ final class PushProjectionIntoExpandTest extends FlowTestCase
             'r',
         ));
 
-        static::assertSame($plan, (new PushProjectionIntoExpand())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushProjectionIntoExpand()->apply($plan, config()->backend()));
     }
 
     public function test_an_expand_whose_rows_are_all_consumed_is_left_as_it_is(): void
     {
         $plan = NodeMother::plan(new Node\ExpandColumn(NodeMother::read(), 'record', ref('body')->expand()));
 
-        static::assertSame($plan, (new PushProjectionIntoExpand())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushProjectionIntoExpand()->apply($plan, config()->backend()));
     }
 
     public function test_stacked_expands_are_both_pruned(): void
     {
         static::assertEquals(
             ['b' => RequiredColumns::only('b'), 'a' => RequiredColumns::only('more')],
-            ExpandColumnsContext::carries((new PushProjectionIntoExpand())->apply(
+            ExpandColumnsContext::carries(new PushProjectionIntoExpand()->apply(
                 NodeMother::plan(NodeMother::select(
                     new Node\ExpandColumn(
                         new Node\ExpandColumn(NodeMother::read(), 'a', ref('items')->expand()),
@@ -109,7 +109,7 @@ final class PushProjectionIntoExpandTest extends FlowTestCase
 
         static::assertEquals(
             ['record' => RequiredColumns::only('record', 'id')],
-            ExpandColumnsContext::carries((new PushProjectionIntoExpand())->apply(
+            ExpandColumnsContext::carries(new PushProjectionIntoExpand()->apply(
                 new LogicalPlan(
                     new Outputs(
                         new Result(NodeMother::select($expand, 'record')),
@@ -131,6 +131,6 @@ final class PushProjectionIntoExpandTest extends FlowTestCase
             ),
         );
 
-        static::assertSame($plan, (new PushProjectionIntoExpand())->apply($plan, config()->backend()));
+        static::assertSame($plan, new PushProjectionIntoExpand()->apply($plan, config()->backend()));
     }
 }

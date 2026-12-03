@@ -47,7 +47,7 @@ final class RecordBatchTest extends FlowTestCase
 
     public function test_nothing_added_flushes_nothing(): void
     {
-        static::assertSame([], (new RecordBatch(schema(int_schema('id')), new PhpBackend(), 1))->flush());
+        static::assertSame([], new RecordBatch(schema(int_schema('id')), new PhpBackend(), 1)->flush());
     }
 
     public function test_under_a_declared_schema_a_value_that_does_not_cast_is_a_corrupted_record(): void

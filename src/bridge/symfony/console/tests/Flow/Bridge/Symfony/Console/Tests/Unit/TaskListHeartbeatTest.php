@@ -53,7 +53,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
     {
         $output = $this->terminal->stream();
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::open(StageName::read, 15_301_437, 30_000_000, subject: 'memory://in/orders.csv'),
             StageProgressMother::open(StageName::sort, 11_300_000, id: 2, startedAtSeconds: 0.2),
         ]));
@@ -75,7 +75,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
         $this->terminal->columns($columns);
         $output = $this->terminal->stream();
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::open(StageName::read, 15_301_437, 30_000_000, subject: 'memory://in/orders.csv'),
         ]));
 
@@ -214,7 +214,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
     {
         $output = $this->terminal->stream(OutputInterface::VERBOSITY_VERBOSE);
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::open(StageName::sort, 11_300_000),
         ]));
 
@@ -379,7 +379,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
     {
         $output = $this->terminal->stream();
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(stages: [StageProgressMother::done(
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(stages: [StageProgressMother::done(
             StageName::group_by,
             40,
             6.6,
@@ -574,7 +574,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
         $this->terminal->columns($columns);
         $output = $this->terminal->stream();
 
-        (new ConsoleHeartbeatFactory())
+        new ConsoleHeartbeatFactory()
             ->create($output, ConsoleStyle::graph)
             ->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [StageProgressMother::open(count: 11_300_000)]));
 
@@ -584,7 +584,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
     public function test_the_dot_leader_of_a_short_sparkline_runs_up_to_its_first_bar(): void
     {
         $output = $this->terminal->stream();
-        $heartbeat = (new ConsoleHeartbeatFactory())->create($output, ConsoleStyle::graph);
+        $heartbeat = new ConsoleHeartbeatFactory()->create($output, ConsoleStyle::graph);
 
         $heartbeat->beat(PulseMother::pulse(elapsedSeconds: 1.0, stages: [StageProgressMother::open(count: 10)]));
         $heartbeat->beat(PulseMother::pulse(beat: 2, elapsedSeconds: 2.0, stages: [
@@ -680,7 +680,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
         $this->terminal->columns(150);
         $output = $this->terminal->stream();
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::open(
                 StageName::sort,
                 15_301_437,
@@ -697,7 +697,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
         $this->terminal->columns(96);
         $output = $this->terminal->stream();
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::done(
                 StageName::read,
                 1_000_000,
@@ -716,7 +716,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
         $this->terminal->columns(96);
         $output = $this->terminal->stream();
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::done(
                 StageName::read,
                 1_000_000,
@@ -735,9 +735,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
         $this->terminal->columns(56);
         $output = $this->terminal->stream(OutputInterface::VERBOSITY_VERBOSE);
 
-        (new TaskListHeartbeat(
-            $output,
-        ))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [StageProgressMother::open(
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [StageProgressMother::open(
             StageName::sort,
             15_301_437,
         )]));
@@ -750,7 +748,7 @@ final class TaskListHeartbeatTest extends FlowTestCase
         $this->terminal->columns(30);
         $output = $this->terminal->stream();
 
-        (new TaskListHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new TaskListHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::open(
                 StageName::sort,
                 15_301_437,
@@ -766,9 +764,9 @@ final class TaskListHeartbeatTest extends FlowTestCase
     {
         $console = $this->terminal->console();
 
-        (new TaskListHeartbeat(
+        new TaskListHeartbeat(
             $console,
-        ))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [StageProgressMother::open()]));
+        )->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [StageProgressMother::open()]));
 
         static::assertSame([true, ''], [
             str_contains($this->terminal->text($console), ' sort '),

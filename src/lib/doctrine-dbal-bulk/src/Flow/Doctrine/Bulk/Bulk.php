@@ -38,7 +38,7 @@ final readonly class Bulk
     {
         $tableDefinition = $this->tableDefinitions->get($table, $connection);
         $chunks = $bulkData->chunk(max(1, intdiv(
-            (new DbalPlatform($connection->getDatabasePlatform()))->dialect()->maxBindParameters(),
+            new DbalPlatform($connection->getDatabasePlatform())->dialect()->maxBindParameters(),
             $bulkData->columns()->count(),
         )));
 
@@ -71,7 +71,7 @@ final readonly class Bulk
     ): void {
         $tableDefinition = $this->tableDefinitions->get($table, $connection);
         $chunks = $bulkData->chunk(max(1, intdiv(
-            (new DbalPlatform($connection->getDatabasePlatform()))->dialect()->maxBindParameters(),
+            new DbalPlatform($connection->getDatabasePlatform())->dialect()->maxBindParameters(),
             $bulkData->columns()->count(),
         )));
 
@@ -103,7 +103,7 @@ final readonly class Bulk
     ): void {
         $tableDefinition = $this->tableDefinitions->get($table, $connection);
         $chunks = $bulkData->chunk(max(1, intdiv(
-            (new DbalPlatform($connection->getDatabasePlatform()))->dialect()->maxBindParameters(),
+            new DbalPlatform($connection->getDatabasePlatform())->dialect()->maxBindParameters(),
             $bulkData->columns()->count(),
         )));
 

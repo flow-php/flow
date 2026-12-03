@@ -34,7 +34,7 @@ final class UlidTest extends FlowTestCase
 
         static::assertSame(
             ['01ARZ3NDEKTSV4RRFFQ69G5FAV', '01BX5ZZKBKACTAV9WEVGEMMVRZ'],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ulid(ref('value')), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -45,13 +45,13 @@ final class UlidTest extends FlowTestCase
     {
         $expression = ulid();
         // @mago-ignore analysis:mixed-assignment
-        $result = (new FunctionContext(flow_context()))->eval($expression, [], schema());
+        $result = new FunctionContext(flow_context())->eval($expression, [], schema());
 
         static::assertIsString($result);
         static::assertTrue(Ulid::isValid($result));
         static::assertNotSame(
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
         );
     }
 
@@ -60,8 +60,8 @@ final class UlidTest extends FlowTestCase
         $expression = ulid();
 
         static::assertNotEquals(
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
         );
     }
 
@@ -70,6 +70,6 @@ final class UlidTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Ulid requires valid ULID string: Invalid ULID');
 
-        (new FunctionContext(flow_context()))->eval(ulid(lit('')), [], schema());
+        new FunctionContext(flow_context())->eval(ulid(lit('')), [], schema());
     }
 }

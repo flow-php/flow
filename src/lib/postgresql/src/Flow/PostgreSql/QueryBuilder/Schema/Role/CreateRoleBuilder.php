@@ -117,7 +117,7 @@ final readonly class CreateRoleBuilder implements CreateRoleFinalStep, CreateRol
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CreateRoleStmt

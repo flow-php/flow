@@ -46,7 +46,7 @@ final class ColumnDataValidatorTest extends TestCase
     #[DataProvider('integers_in_range')]
     public function test_an_integer_in_the_column_range_is_accepted(FlatColumn $column, int $value): void
     {
-        (new ColumnDataValidator())->validate($column, $value, 0);
+        new ColumnDataValidator()->validate($column, $value, 0);
 
         $this->expectNotToPerformAssertions();
     }
@@ -112,7 +112,7 @@ final class ColumnDataValidatorTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Column "c" row 3: ' . $message);
 
-        (new ColumnDataValidator())->validate($column, $value, 3);
+        new ColumnDataValidator()->validate($column, $value, 3);
     }
 
     /**
@@ -132,7 +132,7 @@ final class ColumnDataValidatorTest extends TestCase
     #[DataProvider('uint64_values')]
     public function test_a_uint64_int_or_digit_string_is_accepted(FlatColumn $column, int|string $value): void
     {
-        (new ColumnDataValidator())->validate($column, $value, 0);
+        new ColumnDataValidator()->validate($column, $value, 0);
 
         $this->expectNotToPerformAssertions();
     }
@@ -160,7 +160,7 @@ final class ColumnDataValidatorTest extends TestCase
             'Column "c" row 2: ' . $shown . ' is out of the UINT_64 range [0, 18446744073709551615]',
         );
 
-        (new ColumnDataValidator())->validate(
+        new ColumnDataValidator()->validate(
             new FlatColumn('c', PhysicalType::INT64, logicalType: LogicalType::integer(64, false)),
             $value,
             2,
@@ -181,7 +181,7 @@ final class ColumnDataValidatorTest extends TestCase
     #[DataProvider('uuids')]
     public function test_a_uuid_of_32_hex_digits_is_accepted(mixed $value): void
     {
-        (new ColumnDataValidator())->validate(FlatColumn::uuid('c'), $value, 0);
+        new ColumnDataValidator()->validate(FlatColumn::uuid('c'), $value, 0);
 
         $this->expectNotToPerformAssertions();
     }
@@ -204,12 +204,12 @@ final class ColumnDataValidatorTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Column "c" row 1: ' . $type . ' is not a UUID of 32 hexadecimal digits');
 
-        (new ColumnDataValidator())->validate(FlatColumn::uuid('c'), $value, 1);
+        new ColumnDataValidator()->validate(FlatColumn::uuid('c'), $value, 1);
     }
 
     public function test_a_fixed_length_value_of_its_length_is_accepted(): void
     {
-        (new ColumnDataValidator())->validate(FlatColumn::fixedSizeByteArray('c', 4), "\x00\x01\x02\x03", 0);
+        new ColumnDataValidator()->validate(FlatColumn::fixedSizeByteArray('c', 4), "\x00\x01\x02\x03", 0);
 
         $this->expectNotToPerformAssertions();
     }
@@ -219,7 +219,7 @@ final class ColumnDataValidatorTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Column "c" row 2: a FIXED_LEN_BYTE_ARRAY(4) value is 5 bytes long');
 
-        (new ColumnDataValidator())->validate(FlatColumn::fixedSizeByteArray('c', 4), '12345', 2);
+        new ColumnDataValidator()->validate(FlatColumn::fixedSizeByteArray('c', 4), '12345', 2);
     }
 
     /**
@@ -238,20 +238,20 @@ final class ColumnDataValidatorTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Column "c" row 0: the string is not valid UTF-8');
 
-        (new ColumnDataValidator())->validate($column, "\xFF\xFE", 0);
+        new ColumnDataValidator()->validate($column, "\xFF\xFE", 0);
     }
 
     #[DataProvider('utf8_columns')]
     public function test_valid_utf8_is_accepted(FlatColumn $column): void
     {
-        (new ColumnDataValidator())->validate($column, 'zażółć', 0);
+        new ColumnDataValidator()->validate($column, 'zażółć', 0);
 
         $this->expectNotToPerformAssertions();
     }
 
     public function test_invalid_utf8_into_a_plain_byte_array_is_accepted(): void
     {
-        (new ColumnDataValidator())->validate(new FlatColumn('c', PhysicalType::BYTE_ARRAY), "\xFF\xFE", 0);
+        new ColumnDataValidator()->validate(new FlatColumn('c', PhysicalType::BYTE_ARRAY), "\xFF\xFE", 0);
 
         $this->expectNotToPerformAssertions();
     }

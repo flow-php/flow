@@ -46,7 +46,7 @@ final readonly class DropExtensionBuilder implements DropExtensionFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): DropStmt

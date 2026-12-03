@@ -33,7 +33,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Unrecognized style invalid, please use one of following:');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_keys_style_convert(ref('invalid_entry'), 'invalid'),
             ['invalid_entry' => []],
             schema(json_schema('invalid_entry')),
@@ -45,7 +45,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_keys_style_convert(ref('invalid_entry'), 'snake'),
             ['invalid_entry' => 1],
             schema(int_schema('invalid_entry')),
@@ -57,7 +57,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayKeysStyleConvert function requires non-null array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_keys_style_convert(ref('array_entry'), 'snake'),
             ['array_entry' => null],
             schema(map_schema('array_entry', type_map(type_string(), type_integer()), nullable: true)),
@@ -85,7 +85,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
                     'variant_name' => 'Variant Name',
                 ],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_keys_style_convert(ref('arrayEntry'), 'snake'),
                 [
                     'arrayEntry' => [
@@ -130,7 +130,7 @@ final class ArrayKeysStyleConverterTest extends FlowTestCase
             'fields "foo_bar" and "fooBar" of "structure{foo_bar: integer, fooBar: string}" both convert to "fooBar"',
         );
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 array_keys_style_convert(ref('structure'), StringStyles::CAMEL),
                 schema(structure_schema('structure', type_structure([

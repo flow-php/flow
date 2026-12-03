@@ -49,7 +49,7 @@ final readonly class DoctrinePipelineScenario
     {
         $connection = DoctrineConnection::open();
 
-        (new CanonicalPipeline(
+        new CanonicalPipeline(
             from_dbal_key_set_qb(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from($this->table()),
@@ -58,7 +58,7 @@ final readonly class DoctrinePipelineScenario
                 ->withBatchSize(1000)
                 ->withSchema(OrdersSchema::ofService(ServiceSource::doctrine)),
             'doctrine',
-        ))->run();
+        )->run();
 
         $connection->close();
     }

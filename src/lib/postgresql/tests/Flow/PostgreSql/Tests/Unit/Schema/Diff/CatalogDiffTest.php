@@ -32,7 +32,7 @@ final class CatalogDiffTest extends TestCase
     {
         $catalog = new Catalog([schema('public')]);
 
-        $sqls = (new CatalogDiff($catalog, $catalog, addedExtensions: [schema_extension('uuid-ossp')]))->generate();
+        $sqls = new CatalogDiff($catalog, $catalog, addedExtensions: [schema_extension('uuid-ossp')])->generate();
 
         static::assertCount(1, $sqls);
         static::assertSame('CREATE EXTENSION "uuid-ossp" SCHEMA public', $sqls[0]->toSql());
@@ -138,7 +138,7 @@ final class CatalogDiffTest extends TestCase
     {
         $catalog = new Catalog([schema('public')]);
 
-        $sqls = (new CatalogDiff($catalog, $catalog, removedExtensions: [schema_extension('uuid-ossp')]))->generate();
+        $sqls = new CatalogDiff($catalog, $catalog, removedExtensions: [schema_extension('uuid-ossp')])->generate();
 
         static::assertCount(1, $sqls);
         static::assertSame('DROP EXTENSION "uuid-ossp"', $sqls[0]->toSql());
@@ -202,28 +202,28 @@ final class CatalogDiffTest extends TestCase
     {
         $catalog = new Catalog([schema('public')]);
 
-        static::assertFalse((new CatalogDiff($catalog, $catalog, addedExtensions: [schema_extension(
+        static::assertFalse(new CatalogDiff($catalog, $catalog, addedExtensions: [schema_extension(
             'uuid-ossp',
-        )]))->isEmpty());
+        )])->isEmpty());
     }
 
     public function test_is_not_empty_when_modified_extensions(): void
     {
         $catalog = new Catalog([schema('public'), schema('extp')]);
 
-        static::assertFalse((new CatalogDiff($catalog, $catalog, modifiedExtensions: [new ExtensionDiff(
+        static::assertFalse(new CatalogDiff($catalog, $catalog, modifiedExtensions: [new ExtensionDiff(
             schema_extension('pgcrypto'),
             schema_extension('pgcrypto', schema: 'extp'),
-        )]))->isEmpty());
+        )])->isEmpty());
     }
 
     public function test_is_not_empty_when_removed_extensions(): void
     {
         $catalog = new Catalog([schema('public')]);
 
-        static::assertFalse((new CatalogDiff($catalog, $catalog, removedExtensions: [schema_extension(
+        static::assertFalse(new CatalogDiff($catalog, $catalog, removedExtensions: [schema_extension(
             'uuid-ossp',
-        )]))->isEmpty());
+        )])->isEmpty());
     }
 
     public function test_not_empty_when_schema_added(): void

@@ -19,7 +19,7 @@ final class StringMatchTest extends FlowTestCase
 {
     public function test_no_matches_found(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringMatch('/foo/'),
             ['str' => 'hello world'],
             schema(str_schema('str')),
@@ -31,7 +31,7 @@ final class StringMatchTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringMatch function requires non-null haystack');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringMatch('/hello/'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -43,7 +43,7 @@ final class StringMatchTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringMatch function requires non-null pattern');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringMatch(ref('pattern')),
             ['str' => 'hello world', 'pattern' => null],
             schema(str_schema('str'), str_schema('pattern', nullable: true)),
@@ -53,7 +53,7 @@ final class StringMatchTest extends FlowTestCase
     public function test_an_invalid_pattern_keeps_the_regex_error_as_the_cause(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('value')->stringMatch(lit('/(/')),
                 ['value' => 'abc'],
                 schema(str_schema('value')),
@@ -69,7 +69,7 @@ final class StringMatchTest extends FlowTestCase
     {
         static::assertEquals(
             ['hello'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->stringMatch('/hello/'),
                 ['str' => 'hello world'],
                 schema(str_schema('str')),
@@ -81,7 +81,7 @@ final class StringMatchTest extends FlowTestCase
     {
         static::assertEquals(
             ['world'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->stringMatch(ref('pattern')),
                 ['str' => 'hello world', 'pattern' => '/world/'],
                 schema(str_schema('str'), str_schema('pattern')),

@@ -13,7 +13,7 @@ final class EmptyPathTest extends FlowTestCase
 {
     public function test_empty_array_stops(): void
     {
-        static::assertTrue((new EmptyPath('data'))->shouldStop(
+        static::assertTrue(new EmptyPath('data')->shouldStop(
             PaginationMother::decoded(['data' => []]),
             new PageState(),
         ));
@@ -21,14 +21,14 @@ final class EmptyPathTest extends FlowTestCase
 
     public function test_missing_path_stops(): void
     {
-        static::assertTrue((new EmptyPath('data'))->shouldStop(PaginationMother::decoded([
+        static::assertTrue(new EmptyPath('data')->shouldStop(PaginationMother::decoded([
             'meta' => 1,
         ]), new PageState()));
     }
 
     public function test_non_empty_array_does_not_stop(): void
     {
-        static::assertFalse((new EmptyPath('data'))->shouldStop(PaginationMother::decoded(['data' => [
+        static::assertFalse(new EmptyPath('data')->shouldStop(PaginationMother::decoded(['data' => [
             1,
             2,
         ]]), new PageState()));

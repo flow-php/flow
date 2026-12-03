@@ -25,10 +25,11 @@ final class PhpJsonOpenSourceTest extends FlowTestCase
     public function test_batches_are_sized_and_the_tail_is_shorter(): void
     {
         $batches = iterator_to_array(
-            (new PhpJsonOpenSource(
-                JsonFixtureContext::reader(),
-                JsonFixtureContext::source('five_rows.json'),
-            ))->batches(schema(int_schema('id')), 2, new PhpBackend()),
+            new PhpJsonOpenSource(JsonFixtureContext::reader(), JsonFixtureContext::source('five_rows.json'))->batches(
+                schema(int_schema('id')),
+                2,
+                new PhpBackend(),
+            ),
             false,
         );
 
@@ -43,10 +44,10 @@ final class PhpJsonOpenSourceTest extends FlowTestCase
 
     public function test_under_a_declared_schema_a_refused_element_is_a_corrupted_record_numbered_in_the_document(): void
     {
-        $batches = (new PhpJsonOpenSource(
+        $batches = new PhpJsonOpenSource(
             JsonFixtureContext::reader(JsonFraming::Array),
             JsonFixtureContext::source('misfit.json'),
-        ))->batches(schema(int_schema('id')), 2, new PhpBackend());
+        )->batches(schema(int_schema('id')), 2, new PhpBackend());
 
         $rows = $batches->current();
 
@@ -65,10 +66,10 @@ final class PhpJsonOpenSourceTest extends FlowTestCase
     public function test_batches_close_the_stream_when_abandoned(JsonFraming $format, string $fixture): void
     {
         $counting = new CountingFilesystem(new NativeLocalFilesystem());
-        $batches = (new PhpJsonOpenSource(
+        $batches = new PhpJsonOpenSource(
             JsonFixtureContext::reader($format, $counting),
             JsonFixtureContext::source($fixture),
-        ))->batches(schema(int_schema('id')), 2, new PhpBackend());
+        )->batches(schema(int_schema('id')), 2, new PhpBackend());
 
         $rows = $batches->current();
 
@@ -92,10 +93,10 @@ final class PhpJsonOpenSourceTest extends FlowTestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new PhpJsonOpenSource(
+                new PhpJsonOpenSource(
                     JsonFixtureContext::reader($format, $counting),
                     JsonFixtureContext::source($fixture),
-                ))->batches(schema(int_schema('id')), 2, new PhpBackend()),
+                )->batches(schema(int_schema('id')), 2, new PhpBackend()),
                 false,
             ),
         );

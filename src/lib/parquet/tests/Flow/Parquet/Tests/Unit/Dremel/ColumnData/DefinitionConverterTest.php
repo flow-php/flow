@@ -24,9 +24,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -51,9 +51,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -77,9 +77,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -111,9 +111,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -149,9 +149,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -175,9 +175,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -200,9 +200,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -221,9 +221,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -245,9 +245,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -276,9 +276,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,
@@ -300,9 +300,9 @@ final class DefinitionConverterTest extends TestCase
 
         if ($exceptionMessage) {
             $this->expectExceptionMessage($exceptionMessage);
-            (new DefinitionConverter())->toValue($repetitions, definitionLevel: $level, value: $value);
+            new DefinitionConverter()->toValue($repetitions, definitionLevel: $level, value: $value);
         } else {
-            static::assertEquals($result, (new DefinitionConverter())->toValue(
+            static::assertEquals($result, new DefinitionConverter()->toValue(
                 $repetitions,
                 definitionLevel: $level,
                 value: $value,

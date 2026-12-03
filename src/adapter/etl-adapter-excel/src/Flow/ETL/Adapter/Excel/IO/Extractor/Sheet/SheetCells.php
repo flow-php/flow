@@ -63,7 +63,7 @@ final readonly class SheetCells
     private function values(): Generator
     {
         if ($this->sheet instanceof XlsxSheet) {
-            yield from (new XlsxSheetRows($this->sheet))->values();
+            yield from new XlsxSheetRows($this->sheet)->values();
 
             return;
         }

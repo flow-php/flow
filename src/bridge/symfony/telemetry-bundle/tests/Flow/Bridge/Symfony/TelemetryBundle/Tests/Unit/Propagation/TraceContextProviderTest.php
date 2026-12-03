@@ -39,11 +39,11 @@ final class TraceContextProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        $context = (new TraceContextProvider(
+        $context = new TraceContextProvider(
             new W3CTraceContext(),
             new MemoryContextStorage(),
             $requestStack,
-        ))->current();
+        )->current();
 
         static::assertArrayHasKey('traceparent', $context);
         static::assertStringStartsWith('00-' . self::TRACE_ID . '-' . self::SPAN_ID . '-', $context['traceparent']);
@@ -64,7 +64,7 @@ final class TraceContextProviderTest extends TestCase
 
         static::assertStringStartsWith(
             '00-' . self::TRACE_ID . '-' . self::SPAN_ID . '-',
-            (new TraceContextProvider(new W3CTraceContext(), new MemoryContextStorage(), $requestStack))->traceparent(),
+            new TraceContextProvider(new W3CTraceContext(), new MemoryContextStorage(), $requestStack)->traceparent(),
         );
     }
 
@@ -82,12 +82,12 @@ final class TraceContextProviderTest extends TestCase
         $requestStack->push($request);
 
         $storage = new MemoryContextStorage();
-        $storage->attach((new Context())->withActiveSpan(SpanContext::create(
+        $storage->attach(new Context()->withActiveSpan(SpanContext::create(
             TraceId::fromHex(self::TRACE_ID),
             SpanId::fromHex('aaaaaaaaaaaaaaaa'),
         )));
 
-        $context = (new TraceContextProvider(new W3CTraceContext(), $storage, $requestStack))->current();
+        $context = new TraceContextProvider(new W3CTraceContext(), $storage, $requestStack)->current();
 
         static::assertStringStartsWith('00-' . self::TRACE_ID . '-' . self::SPAN_ID . '-', $context['traceparent']);
         static::assertStringNotContainsString('aaaaaaaaaaaaaaaa', $context['traceparent']);
@@ -106,11 +106,9 @@ final class TraceContextProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        $url = (new TraceContextProvider(
-            new W3CTraceContext(),
-            new MemoryContextStorage(),
-            $requestStack,
-        ))->appendToUrl('/next');
+        $url = new TraceContextProvider(new W3CTraceContext(), new MemoryContextStorage(), $requestStack)->appendToUrl(
+            '/next',
+        );
 
         static::assertStringStartsWith('/next?traceparent=00-' . self::TRACE_ID, $url);
     }
@@ -128,11 +126,9 @@ final class TraceContextProviderTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        $url = (new TraceContextProvider(
-            new W3CTraceContext(),
-            new MemoryContextStorage(),
-            $requestStack,
-        ))->appendToUrl('/next?page=2');
+        $url = new TraceContextProvider(new W3CTraceContext(), new MemoryContextStorage(), $requestStack)->appendToUrl(
+            '/next?page=2',
+        );
 
         static::assertStringContainsString('page=2&traceparent=00-' . self::TRACE_ID, $url);
     }

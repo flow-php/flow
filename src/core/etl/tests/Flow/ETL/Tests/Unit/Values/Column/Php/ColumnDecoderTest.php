@@ -31,7 +31,7 @@ final class ColumnDecoderTest extends TestCase
 
         static::assertSame(
             [[1, null], [null]],
-            (new ColumnDecoder())
+            new ColumnDecoder()
                 ->decode($type, new Buffers(ColumnMother::of(list_schema('a', $type), [
                     [1, null],
                     [null],
@@ -44,7 +44,7 @@ final class ColumnDecoderTest extends TestCase
     {
         $type = type_structure(['n' => type_optional(type_null()), 'a' => type_integer()]);
         $buffers = new Buffers(ColumnMother::of(structure_schema('s', $type), [['n' => null, 'a' => 1]])->encode());
-        $decoded = (new ColumnDecoder())->decode($type, $buffers, 1, 0);
+        $decoded = new ColumnDecoder()->decode($type, $buffers, 1, 0);
 
         static::assertSame(0, $buffers->remaining());
         static::assertSame([['n' => null, 'a' => 1]], $decoded->values());
@@ -52,7 +52,7 @@ final class ColumnDecoderTest extends TestCase
 
     public function test_a_top_level_null_column(): void
     {
-        static::assertInstanceOf(ConstantColumn::class, (new ColumnDecoder())->decode(
+        static::assertInstanceOf(ConstantColumn::class, new ColumnDecoder()->decode(
             type_null(),
             new Buffers([]),
             3,
@@ -65,7 +65,7 @@ final class ColumnDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Column null count 1 disagrees with its validity bitmap (0 nulls in 1 rows)');
 
-        (new ColumnDecoder())->decode(type_integer(), new Buffers(['', "\0\0\0\0\0\0\0\0"]), 1, 1);
+        new ColumnDecoder()->decode(type_integer(), new Buffers(['', "\0\0\0\0\0\0\0\0"]), 1, 1);
     }
 
     public function test_refuses_nulls_in_a_non_optional_list_element(): void
@@ -73,7 +73,7 @@ final class ColumnDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('List child holds 1 nulls in a non-nullable integer');
 
-        (new ColumnDecoder())->decode(
+        new ColumnDecoder()->decode(
             type_list(type_integer()),
             new Buffers(['', pack('V2', 0, 1), "\x00", "\0\0\0\0\0\0\0\0"]),
             1,
@@ -86,7 +86,7 @@ final class ColumnDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Map key child holds 1 nulls in a non-nullable string');
 
-        (new ColumnDecoder())->decode(
+        new ColumnDecoder()->decode(
             type_map(type_string(), type_integer()),
             new Buffers(['', pack('V2', 0, 1), '', "\x00", pack('V2', 0, 0), '', '', "\0\0\0\0\0\0\0\0"]),
             1,
@@ -99,7 +99,7 @@ final class ColumnDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Map value child holds 1 nulls in a non-nullable integer');
 
-        (new ColumnDecoder())->decode(
+        new ColumnDecoder()->decode(
             type_map(type_string(), type_integer()),
             new Buffers(['', pack('V2', 0, 1), '', '', pack('V2', 0, 1), 'k', "\x00", "\0\0\0\0\0\0\0\0"]),
             1,
@@ -114,13 +114,13 @@ final class ColumnDecoderTest extends TestCase
 
         static::assertSame(
             [[null, null]],
-            (new ColumnDecoder())
+            new ColumnDecoder()
                 ->decode($list, new Buffers(ColumnMother::of(list_schema('a', $list), [[null, null]])->encode()), 1, 0)
                 ->values(),
         );
         static::assertSame(
             [['k' => null]],
-            (new ColumnDecoder())
+            new ColumnDecoder()
                 ->decode($map, new Buffers(ColumnMother::of(map_schema('a', $map), [['k' => null]])->encode()), 1, 0)
                 ->values(),
         );
@@ -135,7 +135,7 @@ final class ColumnDecoderTest extends TestCase
 
         static::assertSame(
             [['a' => 1], null],
-            (new ColumnDecoder())
+            new ColumnDecoder()
                 ->decode($column->type(), new Buffers($column->encode()), 2, 1)
                 ->values(),
         );

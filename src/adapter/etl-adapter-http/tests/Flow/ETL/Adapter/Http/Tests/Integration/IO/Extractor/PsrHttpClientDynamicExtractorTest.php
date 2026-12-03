@@ -160,7 +160,7 @@ final class PsrHttpClientDynamicExtractorTest extends FlowTestCase
             public function create(?ResponseInterface $previousResponse = null): ?RequestInterface
             {
                 return $previousResponse === null
-                    ? (new Psr17Factory())->createRequest('GET', 'https://api.github.com/orgs/flow-php')
+                    ? new Psr17Factory()->createRequest('GET', 'https://api.github.com/orgs/flow-php')
                     : null;
             }
         })

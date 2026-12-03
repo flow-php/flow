@@ -26,8 +26,8 @@ final class TolerantEvaluationTest extends FlowTestCase
 
         static::assertSame(
             ['failed' => [], 'values' => []],
-            (new TolerantEvaluation())->evaluate(
-                (new ReferenceResolver())->resolve(new FailingOnValuesFunction(ref('id')), $rows->schema()),
+            new TolerantEvaluation()->evaluate(
+                new ReferenceResolver()->resolve(new FailingOnValuesFunction(ref('id')), $rows->schema()),
                 $rows,
                 flow_context()->backend(),
             ),
@@ -41,8 +41,8 @@ final class TolerantEvaluationTest extends FlowTestCase
 
         static::assertSame(
             ['failed' => [], 'values' => [0 => 1, 1 => 2, 2 => 3]],
-            (new TolerantEvaluation())->evaluate(
-                (new ReferenceResolver())->resolve($spy, $rows->schema()),
+            new TolerantEvaluation()->evaluate(
+                new ReferenceResolver()->resolve($spy, $rows->schema()),
                 $rows,
                 flow_context()->backend(),
             ),
@@ -57,8 +57,8 @@ final class TolerantEvaluationTest extends FlowTestCase
 
         static::assertEquals(
             ['failed' => [1 => true, 3 => true], 'values' => [0 => 1, 2 => 3, 4 => 5]],
-            (new TolerantEvaluation())->evaluate(
-                (new ReferenceResolver())->resolve($spy, $rows->schema()),
+            new TolerantEvaluation()->evaluate(
+                new ReferenceResolver()->resolve($spy, $rows->schema()),
                 $rows,
                 flow_context()->backend(),
             ),
@@ -71,8 +71,8 @@ final class TolerantEvaluationTest extends FlowTestCase
         $spy = new FailingOnValuesFunction(ref('id'), range(1, 9));
         $rows = IdRows::batches(range(1, 10))->current();
 
-        $evaluated = (new TolerantEvaluation())->evaluate(
-            (new ReferenceResolver())->resolve($spy, $rows->schema()),
+        $evaluated = new TolerantEvaluation()->evaluate(
+            new ReferenceResolver()->resolve($spy, $rows->schema()),
             $rows,
             flow_context()->backend(),
         );
@@ -89,8 +89,8 @@ final class TolerantEvaluationTest extends FlowTestCase
 
         static::assertSame(
             ['failed' => [1 => true], 'values' => [0 => 1, 3 => 4]],
-            (new TolerantEvaluation())->rowByRow(
-                (new ReferenceResolver())->resolve($spy, $rows->schema()),
+            new TolerantEvaluation()->rowByRow(
+                new ReferenceResolver()->resolve($spy, $rows->schema()),
                 $rows,
                 [0, 1, 3],
                 flow_context()->backend(),

@@ -31,7 +31,7 @@ final class StructureTest extends FlowTestCase
     {
         static::assertSame(
             ['second' => 'x', 'first' => 1],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 structure(['second' => ref('b'), 'first' => ref('a')]),
                 [
                     'a' => 1,
@@ -47,7 +47,7 @@ final class StructureTest extends FlowTestCase
     {
         static::assertSame(
             ['id' => 'x', 'quantity' => null],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 structure(['id' => ref('b'), 'quantity' => ref('q')]),
                 [
                     'a' => 1,
@@ -63,7 +63,7 @@ final class StructureTest extends FlowTestCase
     {
         static::assertSame(
             [5 => 1, 7 => 'x'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 structure([5 => ref('a'), 7 => ref('b')]),
                 ['a' => 1, 'b' => 'x', 'q' => null],
                 schema(int_schema('a'), str_schema('b'), str_schema('q', nullable: true)),
@@ -85,7 +85,7 @@ final class StructureTest extends FlowTestCase
     {
         static::assertSame(
             ['user' => ['id' => 1]],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 structure(['user' => structure(['id' => ref('a')])]),
                 [
                     'a' => 1,
@@ -101,7 +101,7 @@ final class StructureTest extends FlowTestCase
     {
         static::assertSame(
             'structure{id: string, quantity: ?integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     structure(['id' => ref('line_id'), 'quantity' => ref('quantity')]),
                     schema(str_schema('line_id'), int_schema('quantity', nullable: true)),
@@ -113,7 +113,7 @@ final class StructureTest extends FlowTestCase
 
     public function test_returns_is_never_nullable(): void
     {
-        $returns = (new ReferenceResolver())
+        $returns = new ReferenceResolver()
             ->resolve(
                 structure(['id' => ref('line_id'), 'quantity' => ref('quantity')]),
                 schema(str_schema('line_id', true), int_schema('quantity', true)),
@@ -128,7 +128,7 @@ final class StructureTest extends FlowTestCase
     {
         static::assertSame(
             'structure{5: integer, 7: string}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(structure([5 => ref('a'), 7 => ref('b')]), schema(int_schema('a'), str_schema('b')))
                 ->returns()
                 ->toString(),
@@ -147,7 +147,7 @@ final class StructureTest extends FlowTestCase
     {
         static::assertSame(
             ['id' => 1, 'name' => 'x'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 structure(['id' => ref('a'), 'name' => ref('b')])->withChildren([lit(1), lit('x')]),
                 ['a' => 1, 'b' => 'x', 'q' => null],
                 schema(int_schema('a'), str_schema('b'), str_schema('q', nullable: true)),
@@ -177,7 +177,7 @@ final class StructureTest extends FlowTestCase
 
         static::assertFalse($function->resolved());
         static::assertTrue(
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve($function, schema(str_schema('line_id'), int_schema('quantity', nullable: true)))
                 ->resolved(),
         );
@@ -205,6 +205,6 @@ final class StructureTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Structure keys cannot be a list');
 
-        (new Rebuild())->of($data, ScalarFunction::class);
+        new Rebuild()->of($data, ScalarFunction::class);
     }
 }

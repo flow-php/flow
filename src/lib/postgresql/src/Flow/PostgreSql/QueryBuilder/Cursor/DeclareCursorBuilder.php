@@ -60,7 +60,7 @@ final class DeclareCursorBuilder implements DeclareCursorOptionsStep
     {
         return self::createFromParsed(
             $cursorName,
-            (new Parser())->parse($query instanceof Sql ? $query->toSql() : $query),
+            new Parser()->parse($query instanceof Sql ? $query->toSql() : $query),
         );
     }
 
@@ -89,7 +89,7 @@ final class DeclareCursorBuilder implements DeclareCursorOptionsStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): DeclareCursorStmt

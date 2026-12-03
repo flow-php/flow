@@ -51,7 +51,7 @@ final class BloomFilterOptionsTest extends TestCase
         static::assertSame([], BloomFilterOptions::forColumns(new Options()));
         static::assertSame(
             ['id' => $id],
-            BloomFilterOptions::forColumns((new Options())->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => $id])),
+            BloomFilterOptions::forColumns(new Options()->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => $id])),
         );
     }
 
@@ -62,6 +62,6 @@ final class BloomFilterOptionsTest extends TestCase
             'Option COLUMNS_BLOOM_FILTERS takes BloomFilterOptions, got string for column "id"',
         );
 
-        BloomFilterOptions::forColumns((new Options())->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => 'fast']));
+        BloomFilterOptions::forColumns(new Options()->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => 'fast']));
     }
 }

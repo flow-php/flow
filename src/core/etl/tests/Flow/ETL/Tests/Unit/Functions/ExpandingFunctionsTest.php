@@ -20,14 +20,14 @@ final class ExpandingFunctionsTest extends FlowTestCase
 {
     public function test_in_is_empty_without_an_expand(): void
     {
-        static::assertSame([], (new ExpandingFunctions())->in(concat(ref('id'), lit('x'))));
+        static::assertSame([], new ExpandingFunctions()->in(concat(ref('id'), lit('x'))));
     }
 
     public function test_in_includes_the_root(): void
     {
         $expand = ref('tags')->expand();
 
-        static::assertSame([$expand], (new ExpandingFunctions())->in($expand));
+        static::assertSame([$expand], new ExpandingFunctions()->in($expand));
     }
 
     public function test_in_lists_expands_in_pre_order(): void
@@ -37,7 +37,7 @@ final class ExpandingFunctionsTest extends FlowTestCase
 
         static::assertSame(
             [$tags, $nums],
-            (new ExpandingFunctions())->in(structure(['a' => $tags, 'b' => concat(lit('-'), $nums)])),
+            new ExpandingFunctions()->in(structure(['a' => $tags, 'b' => concat(lit('-'), $nums)])),
         );
     }
 
@@ -45,10 +45,7 @@ final class ExpandingFunctionsTest extends FlowTestCase
     {
         $expand = ref('lists')->expand();
 
-        static::assertSame(
-            [$expand],
-            (new ExpandingFunctions())->in($expand->onEach(concat(ref('element'), lit('!')))),
-        );
+        static::assertSame([$expand], new ExpandingFunctions()->in($expand->onEach(concat(ref('element'), lit('!')))));
     }
 
     public function test_refuse_names_the_site(): void
@@ -58,14 +55,14 @@ final class ExpandingFunctionsTest extends FlowTestCase
             'filter() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new ExpandingFunctions())->refuse(ref('tags')->expand()->equals(lit('x')), 'filter');
+        new ExpandingFunctions()->refuse(ref('tags')->expand()->equals(lit('x')), 'filter');
     }
 
     public function test_refuse_passes_a_tree_without_an_expand(): void
     {
         $this->expectNotToPerformAssertions();
 
-        (new ExpandingFunctions())->refuse(ref('id')->equals(lit('x')), 'filter');
+        new ExpandingFunctions()->refuse(ref('id')->equals(lit('x')), 'filter');
     }
 
     #[DataProvider('expand_inside_expand_provider')]
@@ -76,7 +73,7 @@ final class ExpandingFunctionsTest extends FlowTestCase
             'array_expand() cannot contain another array_expand(). Expand one level per withColumn().',
         );
 
-        (new ExpandingFunctions())->refuseNested($tree);
+        new ExpandingFunctions()->refuseNested($tree);
     }
 
     /**
@@ -93,7 +90,7 @@ final class ExpandingFunctionsTest extends FlowTestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new ExpandingFunctions())->refuseNested(structure([
+        new ExpandingFunctions()->refuseNested(structure([
             'n' => ref('nums')->expand(),
             't' => ref('tags')->expand(),
         ]));

@@ -49,7 +49,7 @@ final class RowsComparatorTest extends TestCase
         $comparator->assertEquals(
             Rows::fromColumns(
                 schema(int_schema('id')),
-                ['id' => (new PhpBackend())->constant(int_schema('id'), 7, 2)],
+                ['id' => new PhpBackend()->constant(int_schema('id'), 7, 2)],
                 2,
             ),
             array_to_rows([['id' => 7], ['id' => 7]], schema(int_schema('id'))),

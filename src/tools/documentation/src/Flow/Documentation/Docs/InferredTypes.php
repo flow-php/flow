@@ -127,7 +127,7 @@ final class InferredTypes
             return null;
         }
 
-        return $this->named((new ReflectionFunction($name))->getReturnType());
+        return $this->named(new ReflectionFunction($name)->getReturnType());
     }
 
     /**

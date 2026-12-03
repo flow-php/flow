@@ -147,7 +147,7 @@ final readonly class MergeBuilder implements MergeIntoStep, MergeOnStep, MergeUs
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): MergeStmt

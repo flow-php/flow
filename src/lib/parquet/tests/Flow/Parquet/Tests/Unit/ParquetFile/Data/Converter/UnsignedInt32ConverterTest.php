@@ -22,7 +22,7 @@ final class UnsignedInt32ConverterTest extends TestCase
     #[TestWith([2_147_483_647, 2_147_483_647])]
     public function test_uint32_reads_back_as_itself(int $stored, int $value): void
     {
-        static::assertSame($value, (new UnsignedInt32Converter())->fromParquetType($stored));
+        static::assertSame($value, new UnsignedInt32Converter()->fromParquetType($stored));
     }
 
     public function test_a_value_that_is_not_an_int_is_refused(): void
@@ -30,12 +30,12 @@ final class UnsignedInt32ConverterTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected int, got string');
 
-        (new UnsignedInt32Converter())->fromParquetType('1');
+        new UnsignedInt32Converter()->fromParquetType('1');
     }
 
     public function test_writes_are_the_value_itself(): void
     {
-        static::assertSame(4_000_000_000, (new UnsignedInt32Converter())->toParquetType(4_000_000_000));
+        static::assertSame(4_000_000_000, new UnsignedInt32Converter()->toParquetType(4_000_000_000));
     }
 
     public function test_for_column_reads_the_converted_type(): void

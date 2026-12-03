@@ -21,7 +21,7 @@ final class ConfigOptionTest extends TestCase
         $option = new InputOption('config', null, InputOption::VALUE_REQUIRED);
         $definition = new InputDefinition([$option]);
 
-        $config = (new ConfigOption('config'))->get(new ArrayInput([
+        $config = new ConfigOption('config')->get(new ArrayInput([
             '--config' => __DIR__ . '/Fixtures/.flow.config.php',
         ], $definition));
 
@@ -34,7 +34,7 @@ final class ConfigOptionTest extends TestCase
         $option = new InputOption('config', null, InputOption::VALUE_OPTIONAL);
         $definition = new InputDefinition([$option]);
 
-        $config = (new ConfigOption('config'))->get(new ArrayInput([], $definition));
+        $config = new ConfigOption('config')->get(new ArrayInput([], $definition));
 
         static::assertInstanceOf(ConfigBuilder::class, $config);
         static::assertNotSame('execution-id', $config->build()->id());
@@ -52,7 +52,7 @@ final class ConfigOptionTest extends TestCase
             $path,
         ));
 
-        (new ConfigOption('config'))->get(new ArrayInput(['--config' => $path], $definition));
+        new ConfigOption('config')->get(new ArrayInput(['--config' => $path], $definition));
     }
 
     public function test_throwing_exception_when_config_file_does_not_exist(): void
@@ -62,6 +62,6 @@ final class ConfigOptionTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
 
-        (new ConfigOption('config'))->get(new ArrayInput(['--config' => 'non-existing-file.php'], $definition));
+        new ConfigOption('config')->get(new ArrayInput(['--config' => 'non-existing-file.php'], $definition));
     }
 }

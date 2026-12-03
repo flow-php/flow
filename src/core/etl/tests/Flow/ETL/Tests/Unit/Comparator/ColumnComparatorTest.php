@@ -21,16 +21,16 @@ final class ColumnComparatorTest extends TestCase
     {
         $column = ColumnMother::of(int_schema('a'), [1]);
 
-        static::assertTrue((new ColumnComparator())->accepts($column, $column));
-        static::assertFalse((new ColumnComparator())->accepts($column, [1]));
-        static::assertFalse((new ColumnComparator())->accepts([1], $column));
+        static::assertTrue(new ColumnComparator()->accepts($column, $column));
+        static::assertFalse(new ColumnComparator()->accepts($column, [1]));
+        static::assertFalse(new ColumnComparator()->accepts([1], $column));
     }
 
     public function test_columns_of_both_backends_with_equal_values_pass(): void
     {
         $comparator = new ColumnComparator();
         $comparator->setFactory(Factory::getInstance());
-        $default = (new AdaptiveBackend())->builder(int_schema('a', nullable: true));
+        $default = new AdaptiveBackend()->builder(int_schema('a', nullable: true));
         $default->appendMany([1, null]);
 
         $comparator->assertEquals(ColumnMother::of(int_schema('a', nullable: true), [1, null]), $default->finish());
@@ -47,7 +47,7 @@ final class ColumnComparatorTest extends TestCase
         $this->expectExceptionMessage('Failed asserting that two columns are equal.');
 
         $comparator->assertEquals(
-            (new PhpBackend())->constant(int_schema('a'), 1, 2),
+            new PhpBackend()->constant(int_schema('a'), 1, 2),
             ColumnMother::of(int_schema('a'), [1, 3]),
         );
     }

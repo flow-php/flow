@@ -14,7 +14,6 @@ use Flow\Types\Tests\Unit\Type\Fixtures\SomeEnum;
 use Flow\Types\Tests\Unit\Type\Fixtures\TypeNarrowing;
 use Flow\Types\Value\Json;
 use Flow\Types\Value\Uuid;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -32,7 +31,7 @@ final class TypeNarrowingTest extends TestCase
         $timeZone = new DateTimeZone('UTC');
         $uuid = Uuid::fromString('00000000-0000-0000-0000-000000000000');
 
-        $narrowed = (new TypeNarrowing())->assertNarrowsLogical(
+        $narrowed = new TypeNarrowing()->assertNarrowsLogical(
             stdClass::class,
             $dateTime,
             $date,
@@ -75,7 +74,7 @@ final class TypeNarrowingTest extends TestCase
         $handle = fopen('php://memory', 'rb');
         $object = new stdClass();
 
-        $narrowed = (new TypeNarrowing())->assertNarrowsNative(
+        $narrowed = new TypeNarrowing()->assertNarrowsNative(
             [],
             true,
             'strlen',
@@ -112,7 +111,7 @@ final class TypeNarrowingTest extends TestCase
         $dateTime = new DateTimeImmutable('2026-08-07 10:00:00');
         $document = new DOMDocument();
 
-        $narrowed = (new TypeNarrowing())->castNarrowsLogical(
+        $narrowed = new TypeNarrowing()->castNarrowsLogical(
             stdClass::class,
             $dateTime,
             $dateTime,
@@ -147,7 +146,7 @@ final class TypeNarrowingTest extends TestCase
     {
         $handle = fopen('php://memory', 'rb');
 
-        $narrowed = (new TypeNarrowing())->castNarrowsNative(
+        $narrowed = new TypeNarrowing()->castNarrowsNative(
             [],
             true,
             'strlen',
@@ -179,7 +178,7 @@ final class TypeNarrowingTest extends TestCase
     {
         $handle = fopen('php://memory', 'rb');
 
-        $narrowed = (new TypeNarrowing())->castNarrowsNative(
+        $narrowed = new TypeNarrowing()->castNarrowsNative(
             [],
             true,
             'strlen',
@@ -200,14 +199,12 @@ final class TypeNarrowingTest extends TestCase
         fclose($handle);
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_types_narrow(): void
     {
-        // @mago-expect analysis:unavailable-method
         $document = HTMLDocument::createFromString('<!DOCTYPE html><html><head></head><body></body></html>');
         $element = $document->createElement('p');
 
-        $narrowed = (new TypeNarrowing())->narrowsHtml($document, $element, $document, $element, $document, $element);
+        $narrowed = new TypeNarrowing()->narrowsHtml($document, $element, $document, $element, $document, $element);
 
         static::assertSame($document, $narrowed['asserted_html']);
         static::assertSame($element, $narrowed['asserted_html_element']);
@@ -222,7 +219,7 @@ final class TypeNarrowingTest extends TestCase
         $dateTime = new DateTimeImmutable('2026-08-07 10:00:00');
         $document = new DOMDocument();
 
-        $narrowed = (new TypeNarrowing())->isValidNarrowsLogical(
+        $narrowed = new TypeNarrowing()->isValidNarrowsLogical(
             stdClass::class,
             $dateTime,
             new DateTimeImmutable('2026-08-07 00:00:00'),
@@ -274,7 +271,7 @@ final class TypeNarrowingTest extends TestCase
     {
         $handle = fopen('php://memory', 'rb');
 
-        $narrowed = (new TypeNarrowing())->isValidNarrowsNative(
+        $narrowed = new TypeNarrowing()->isValidNarrowsNative(
             [],
             true,
             'strlen',
@@ -312,7 +309,7 @@ final class TypeNarrowingTest extends TestCase
 
     public function test_is_valid_rejects_mismatched_values(): void
     {
-        $narrowed = (new TypeNarrowing())->isValidNarrowsNative(
+        $narrowed = new TypeNarrowing()->isValidNarrowsNative(
             'not-an-array',
             'not-a-bool',
             'not/a/callable',

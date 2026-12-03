@@ -27,7 +27,7 @@ final class TypedColumnsTest extends FlowTestCase
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('column "tags" has driver type "_text", which Flow has no type for');
 
-        (new TypedColumns())->schema(
+        new TypedColumns()->schema(
             [new ResultColumn('id', 'int4'), new ResultColumn('tags', '_text')],
             new PgSqlTypesMap(),
             self::class,
@@ -39,12 +39,12 @@ final class TypedColumnsTest extends FlowTestCase
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('column "flags" has driver type "16", which Flow has no type for');
 
-        (new TypedColumns())->schema([new ResultColumn('flags', MYSQLI_TYPE_BIT)], new MysqliTypesMap(), self::class);
+        new TypedColumns()->schema([new ResultColumn('flags', MYSQLI_TYPE_BIT)], new MysqliTypesMap(), self::class);
     }
 
     public function test_duplicate_output_names_collapse_last_wins(): void
     {
-        $schema = (new TypedColumns())->schema(
+        $schema = new TypedColumns()->schema(
             [new ResultColumn('a', 'int4'), new ResultColumn('a', 'text')],
             new PgSqlTypesMap(),
             self::class,
@@ -56,7 +56,7 @@ final class TypedColumnsTest extends FlowTestCase
 
     public function test_every_column_is_nullable(): void
     {
-        $schema = (new TypedColumns())->schema(
+        $schema = new TypedColumns()->schema(
             [new ResultColumn('id', MYSQLI_TYPE_LONG), new ResultColumn('name', MYSQLI_TYPE_LONG)],
             new MysqliTypesMap(),
             self::class,
@@ -73,7 +73,7 @@ final class TypedColumnsTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('id', true), str_schema('name', true)),
-            (new TypedColumns())->schema(
+            new TypedColumns()->schema(
                 [new ResultColumn('id'), new ResultColumn('name')],
                 new SqliteTypes(),
                 self::class,

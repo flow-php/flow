@@ -39,7 +39,7 @@ final class DescribableFixtures
                     new CSVReadOptions(false, false, false, ';', "'", '\\', 2048),
                 ),
                 ETLDescribableFixtures::inferredColumns(),
-                (new SchemaInference(filesToSniff: 3, unionByName: true))->everyRow(),
+                new SchemaInference(filesToSniff: 3, unionByName: true)->everyRow(),
             ),
             CSVLoader::class => static fn(): Describable => new CSVLoader(
                 path('local://data/out.csv'),

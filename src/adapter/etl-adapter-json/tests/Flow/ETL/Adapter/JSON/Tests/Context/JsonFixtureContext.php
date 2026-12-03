@@ -56,7 +56,7 @@ final class JsonFixtureContext
     {
         $sources = [];
 
-        foreach ((new FileListing($filesystem))->list(path(self::path($glob)), new OnlyFiles()) as $status) {
+        foreach (new FileListing($filesystem)->list(path(self::path($glob)), new OnlyFiles()) as $status) {
             $sources[] = new SourceFile($status->path, $status->size);
         }
 
@@ -97,7 +97,7 @@ final class JsonFixtureContext
      */
     public static function infer(string $fixture, SchemaInference $inference = new SchemaInference()): Schema
     {
-        return (new SchemaInferrer($inference))->infer(self::sniffer(self::format($fixture), [self::source(
+        return new SchemaInferrer($inference)->infer(self::sniffer(self::format($fixture), [self::source(
             $fixture,
         )]), new VoidProgress())->schema;
     }
@@ -128,7 +128,7 @@ final class JsonFixtureContext
         Filesystem $filesystem = new NativeLocalFilesystem(),
         ?string $pointer = null,
     ): JsonOpenSource {
-        return (new JsonFileBatches($filesystem, self::reader($format, $filesystem, pointer: $pointer)))->open($source);
+        return new JsonFileBatches($filesystem, self::reader($format, $filesystem, pointer: $pointer))->open($source);
     }
 
     /**

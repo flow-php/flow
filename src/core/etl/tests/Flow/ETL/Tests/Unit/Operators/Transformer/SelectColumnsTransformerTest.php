@@ -28,7 +28,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('name'), int_schema('id')),
-            (new SelectColumnsTransformer('name', 'id'))->bind(schema(
+            new SelectColumnsTransformer('name', 'id')->bind(schema(
                 int_schema('id'),
                 str_schema('name'),
                 json_schema('array'),
@@ -40,7 +40,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('key'), str_schema('name')),
-            (new SelectColumnsTransformer(ref('id')->as('key'), 'name'))->bind(schema(
+            new SelectColumnsTransformer(ref('id')->as('key'), 'name')->bind(schema(
                 int_schema('id'),
                 str_schema('name'),
             ))->output,
@@ -52,10 +52,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('select() would output column "name" twice');
 
-        (new SelectColumnsTransformer(ref('id')->as('name'), 'name'))->bind(schema(
-            int_schema('id'),
-            str_schema('name'),
-        ));
+        new SelectColumnsTransformer(ref('id')->as('name'), 'name')->bind(schema(int_schema('id'), str_schema('name')));
     }
 
     public function test_bind_refuses_a_column_missing_from_the_input(): void
@@ -63,7 +60,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
         $this->expectException(SchemaDefinitionNotFoundException::class);
         $this->expectExceptionMessage('Schema definition for column "not_existing" not found');
 
-        (new SelectColumnsTransformer('not_existing'))->bind(schema(int_schema('id')));
+        new SelectColumnsTransformer('not_existing')->bind(schema(int_schema('id')));
     }
 
     public function test_selecting_entries(): void
@@ -72,7 +69,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
             [
                 ['name' => 'Row Name'],
             ],
-            (new SelectColumnsTransformer('name'))
+            new SelectColumnsTransformer('name')
                 ->transform(
                     array_to_rows(
                         [['id' => 1, 'name' => 'Row Name', 'array' => type_json()->cast(['test'])]],
@@ -94,14 +91,14 @@ final class SelectColumnsTransformerTest extends FlowTestCase
         $this->expectException(SchemaDefinitionNotFoundException::class);
         $this->expectExceptionMessage('Schema definition for column "not_existing" not found');
 
-        (new SelectColumnsTransformer('not_existing'))->transform($rows, flow_context(config())->backend());
+        new SelectColumnsTransformer('not_existing')->transform($rows, flow_context(config())->backend());
     }
 
     public function test_selecting_an_entry_missing_from_some_rows_widens_to_a_nullable_real_type(): void
     {
         static::assertEquals(
             schema(int_schema('id', nullable: true)),
-            (new SelectColumnsTransformer('id'))
+            new SelectColumnsTransformer('id')
                 ->transform(
                     array_to_rows(
                         [['id' => 1], ['name' => 'no id here']],
@@ -115,7 +112,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
 
     public function test_using_select_entries_in_order_to_change_entries_order(): void
     {
-        $result = (new SelectColumnsTransformer('name', 'id', 'array'))->transform(
+        $result = new SelectColumnsTransformer('name', 'id', 'array')->transform(
             array_to_rows(
                 [['id' => 1, 'name' => 'Row Name', 'array' => type_json()->cast(['test'])]],
                 schema(int_schema('id'), str_schema('name'), json_schema('array')),
@@ -136,7 +133,7 @@ final class SelectColumnsTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id')),
-            (new SelectColumnsTransformer('id'))
+            new SelectColumnsTransformer('id')
                 ->transform(
                     array_to_rows(
                         [['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob']],

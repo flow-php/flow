@@ -216,7 +216,7 @@ final readonly class Executor
         $started = false;
         // the root of the source's `yield from` chain: a throw() into a delegate inside the chain is lost
         $batches = $runner->started(
-            $launch->rows ?? (new AdoptedBatches($context->backend()))->of($source->extract(
+            $launch->rows ?? new AdoptedBatches($context->backend())->of($source->extract(
                 $context->backend(),
                 $criteria,
             )),

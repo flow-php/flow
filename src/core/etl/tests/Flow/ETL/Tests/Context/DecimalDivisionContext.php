@@ -9,7 +9,6 @@ use Brick\Math\RoundingMode;
 use Flow\ETL\Foundation\Calculator\Calculator;
 use Flow\ETL\Foundation\Calculator\Rounding;
 
-use function defined;
 use function pack;
 use function sprintf;
 use function unpack;
@@ -23,30 +22,18 @@ final class DecimalDivisionContext
         int $scale,
         Rounding $rounding,
     ): float {
-        $modern = defined('Brick\Math\RoundingMode::Up');
-
         // @mago-ignore analysis:possibly-invalid-argument
         return BigDecimal::of((string) $a)->dividedBy(BigDecimal::of((string) $b), $scale, match ($rounding) {
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::UP => $modern ? RoundingMode::Up : RoundingMode::UP,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::DOWN => $modern ? RoundingMode::Down : RoundingMode::DOWN,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::CEILING => $modern ? RoundingMode::Ceiling : RoundingMode::CEILING,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::FLOOR => $modern ? RoundingMode::Floor : RoundingMode::FLOOR,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::HALF_UP => $modern ? RoundingMode::HalfUp : RoundingMode::HALF_UP,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::HALF_DOWN => $modern ? RoundingMode::HalfDown : RoundingMode::HALF_DOWN,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::HALF_CEILING => $modern ? RoundingMode::HalfCeiling : RoundingMode::HALF_CEILING,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::HALF_FLOOR => $modern ? RoundingMode::HalfFloor : RoundingMode::HALF_FLOOR,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::HALF_EVEN => $modern ? RoundingMode::HalfEven : RoundingMode::HALF_EVEN,
-            // @mago-ignore analysis:non-existent-class-constant
-            Rounding::UNNECESSARY => $modern ? RoundingMode::Unnecessary : RoundingMode::UNNECESSARY,
+            Rounding::UP => RoundingMode::Up,
+            Rounding::DOWN => RoundingMode::Down,
+            Rounding::CEILING => RoundingMode::Ceiling,
+            Rounding::FLOOR => RoundingMode::Floor,
+            Rounding::HALF_UP => RoundingMode::HalfUp,
+            Rounding::HALF_DOWN => RoundingMode::HalfDown,
+            Rounding::HALF_CEILING => RoundingMode::HalfCeiling,
+            Rounding::HALF_FLOOR => RoundingMode::HalfFloor,
+            Rounding::HALF_EVEN => RoundingMode::HalfEven,
+            Rounding::UNNECESSARY => RoundingMode::Unnecessary,
         })->toFloat();
     }
 

@@ -344,7 +344,7 @@ final class TelemetryContextTest extends FlowTestCase
             new LoggerProvider($logProcessor, $clock, $contextStorage),
         );
 
-        (new TelemetryContext(
+        new TelemetryContext(
             'id',
             'flow_dataframe',
             new PhpBackend(),
@@ -352,7 +352,7 @@ final class TelemetryContextTest extends FlowTestCase
             $telemetry->tracer('flow-php'),
             $telemetry->meter('flow-php'),
             new TelemetryOptions(),
-        ))->dataFrameStarted(['cache' => 'memory']);
+        )->dataFrameStarted(['cache' => 'memory']);
 
         $startedSpans = $spanProcessor->startedSpans();
         static::assertCount(1, $startedSpans);
@@ -772,7 +772,7 @@ final class TelemetryContextTest extends FlowTestCase
             new LoggerProvider($logProcessor, $clock, $contextStorage),
         );
 
-        (new TelemetryContext(
+        new TelemetryContext(
             'id',
             'flow_dataframe',
             new PhpBackend(),
@@ -780,7 +780,7 @@ final class TelemetryContextTest extends FlowTestCase
             $telemetry->tracer('flow-php'),
             $telemetry->meter('flow-php'),
             new TelemetryOptions(),
-        ))->dataFrameStarted(config()->telemetryAttributes());
+        )->dataFrameStarted(config()->telemetryAttributes());
 
         $debugLogs = $logProcessor->entriesWithSeverity(Severity::DEBUG);
 

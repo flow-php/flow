@@ -184,13 +184,13 @@ final class PhysicalForTest extends TestCase
     public function test_supports_agrees_with_definition_from_type_and_definition(Type $type, bool $supported): void
     {
         try {
-            (new PhysicalFor())->definition(definition_from_type('value', $type));
+            new PhysicalFor()->definition(definition_from_type('value', $type));
             $defined = true;
         } catch (InvalidArgumentException|RuntimeException) {
             $defined = false;
         }
 
-        static::assertSame($supported, (new PhysicalFor())->supports($type));
+        static::assertSame($supported, new PhysicalFor()->supports($type));
         static::assertSame($supported, $defined);
     }
 
@@ -201,7 +201,7 @@ final class PhysicalForTest extends TestCase
     #[DataProvider('types')]
     public function test_maps_the_type_to_its_physical(Type $type, string $class): void
     {
-        static::assertInstanceOf($class, (new PhysicalFor())->physical($type));
+        static::assertInstanceOf($class, new PhysicalFor()->physical($type));
     }
 
     /**
@@ -213,14 +213,14 @@ final class PhysicalForTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
 
-        (new PhysicalFor())->physical($type);
+        new PhysicalFor()->physical($type);
     }
 
     public function test_structure_elements_are_keyed_by_name(): void
     {
         static::assertSame(
             ['a', 'b'],
-            array_keys((new PhysicalFor())->elements(type_structure(['a' => type_integer(), 'b' => type_string()]))),
+            array_keys(new PhysicalFor()->elements(type_structure(['a' => type_integer(), 'b' => type_string()]))),
         );
     }
 
@@ -258,7 +258,7 @@ final class PhysicalForTest extends TestCase
     #[DataProvider('layouts')]
     public function test_maps_the_type_to_its_layout(Type $type, string $class): void
     {
-        static::assertInstanceOf($class, (new PhysicalFor())->layout($type));
+        static::assertInstanceOf($class, new PhysicalFor()->layout($type));
     }
 
     public function test_a_container_has_no_scalar_layout(): void
@@ -266,7 +266,7 @@ final class PhysicalForTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('type list<integer> has no scalar layout');
 
-        (new PhysicalFor())->layout(type_list(type_integer()));
+        new PhysicalFor()->layout(type_list(type_integer()));
     }
 
     public function test_picks_the_builder_of_the_column_kind(): void
@@ -288,7 +288,7 @@ final class PhysicalForTest extends TestCase
 
     public function test_an_optional_container_keeps_its_optional_type(): void
     {
-        $builder = (new PhysicalFor())->builder(type_optional(type_list(type_integer())));
+        $builder = new PhysicalFor()->builder(type_optional(type_list(type_integer())));
         $builder->appendPhysical(null);
 
         static::assertEquals(type_optional(type_list(type_integer())), $builder->finish()->type());
@@ -299,7 +299,7 @@ final class PhysicalForTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('a mixed element has no column kind');
 
-        (new PhysicalFor())->builder(type_list(type_mixed()));
+        new PhysicalFor()->builder(type_list(type_mixed()));
     }
 
     /**
@@ -386,7 +386,7 @@ final class PhysicalForTest extends TestCase
         array $physicals,
         bool $accepts,
     ): void {
-        static::assertSame($accepts, (new PhysicalFor())->acceptsAll($type, $physicals));
+        static::assertSame($accepts, new PhysicalFor()->acceptsAll($type, $physicals));
     }
 
     /**
@@ -395,6 +395,6 @@ final class PhysicalForTest extends TestCase
     #[DataProvider('physicals')]
     public function test_accepts_the_kind_flow_php_stores(Type $type, mixed $physical, bool $accepts): void
     {
-        static::assertSame($accepts, (new PhysicalFor())->accepts($type, $physical));
+        static::assertSame($accepts, new PhysicalFor()->accepts($type, $physical));
     }
 }

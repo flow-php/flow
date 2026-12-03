@@ -115,8 +115,8 @@ final class CallUserFunc implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $callables = (new Parameter($this->callable))->values($rows, $backend);
-        $arguments = array_map(static fn(ScalarFunction $parameter): array => (new Parameter($parameter))->values(
+        $callables = new Parameter($this->callable)->values($rows, $backend);
+        $arguments = array_map(static fn(ScalarFunction $parameter): array => new Parameter($parameter)->values(
             $rows,
             $backend,
         ), $this->parameters);
@@ -146,6 +146,6 @@ final class CallUserFunc implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -794,7 +794,7 @@ Notes:
   Bundle has no console commands.
 - Telemetry: to wire OTel `TraceableFilesystem`, set `telemetry.enabled: true` for each fstab.
 - Attribute discovery uses autoconfiguration for `#[AsFilesystemFactory]` and `#[AsFilesystem]`. All other tagged
-  services and compiler-pass actions are explicit. This follows the bundle best practices of Symfony 6.4+/7.4+/8.0+.
+  services and compiler-pass actions are explicit. This follows the bundle best practices of Symfony 7.4+/8.0+.
 
 ## Complete Example
 

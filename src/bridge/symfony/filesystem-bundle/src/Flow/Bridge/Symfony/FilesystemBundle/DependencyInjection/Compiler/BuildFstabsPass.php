@@ -107,7 +107,7 @@ final class BuildFstabsPass implements CompilerPassInterface
                 $mountServiceId = self::MOUNT_SERVICE_PREFIX . $fstabNameStr . '.' . $mountName;
                 $container->setDefinition(
                     $mountServiceId,
-                    (new Definition(Filesystem::class))
+                    new Definition(Filesystem::class)
                         ->setFactory([new Reference(RegisterFilesystemFactoriesPass::REGISTRY_SERVICE_ID), 'create'])
                         ->setArguments([$fstabNameStr, $mountName, $resolvedEntry])
                         ->setPublic(false),

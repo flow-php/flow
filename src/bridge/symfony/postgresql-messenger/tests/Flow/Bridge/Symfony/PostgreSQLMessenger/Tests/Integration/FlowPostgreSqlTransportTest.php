@@ -193,7 +193,7 @@ final class FlowPostgreSqlTransportTest extends MessengerIntegrationTestCase
             new PhpSerializer(),
         );
 
-        $transport->send((new Envelope(new IntegrationTestMessage('delayed')))->with(new DelayStamp(60000)));
+        $transport->send(new Envelope(new IntegrationTestMessage('delayed'))->with(new DelayStamp(60000)));
 
         static::assertCount(0, iterator_to_array($transport->get(), false));
     }

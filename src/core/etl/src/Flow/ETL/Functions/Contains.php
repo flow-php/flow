@@ -76,7 +76,7 @@ final class Contains implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->haystack->returns(), $this->needle->returns());
+        return new Nullability()->any(type_boolean(), $this->haystack->returns(), $this->needle->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
@@ -84,11 +84,11 @@ final class Contains implements ScalarFunction
         $haystack = $this->haystack->eval($rows, $backend);
 
         if (type_bare($haystack->type()) instanceof StringType) {
-            return $backend->contains($haystack, (new Parameter($this->needle))->asStringColumn($rows, $backend));
+            return $backend->contains($haystack, new Parameter($this->needle)->asStringColumn($rows, $backend));
         }
 
-        $haystacks = (new Parameter($this->haystack))->typesOf($haystack, type_string(), type_array());
-        $needles = (new Parameter($this->needle))->asStrings($rows, $backend);
+        $haystacks = new Parameter($this->haystack)->typesOf($haystack, type_string(), type_array());
+        $needles = new Parameter($this->needle)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -114,6 +114,6 @@ final class Contains implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

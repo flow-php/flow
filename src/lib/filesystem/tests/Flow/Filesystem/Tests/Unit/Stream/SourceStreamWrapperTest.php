@@ -89,8 +89,8 @@ final class SourceStreamWrapperTest extends TestCase
         $uri = SourceStreamWrapper::uri(new StringSourceStream(path('memory://a.txt'), 'foo'));
         $opened = null;
 
-        static::assertTrue((new SourceStreamWrapper())->stream_open($uri, 'rb', 0, $opened));
-        static::assertFalse((new SourceStreamWrapper())->stream_open($uri, 'rb', 0, $opened));
+        static::assertTrue(new SourceStreamWrapper()->stream_open($uri, 'rb', 0, $opened));
+        static::assertFalse(new SourceStreamWrapper()->stream_open($uri, 'rb', 0, $opened));
     }
 
     #[TestWith(['w'])]
@@ -100,7 +100,7 @@ final class SourceStreamWrapperTest extends TestCase
     {
         $opened = null;
 
-        static::assertFalse((new SourceStreamWrapper())->stream_open(
+        static::assertFalse(new SourceStreamWrapper()->stream_open(
             SourceStreamWrapper::uri(new StringSourceStream(path('memory://a.txt'), 'foo')),
             $mode,
             0,
@@ -112,7 +112,7 @@ final class SourceStreamWrapperTest extends TestCase
     {
         $opened = null;
 
-        static::assertFalse((new SourceStreamWrapper())->stream_open(
+        static::assertFalse(new SourceStreamWrapper()->stream_open(
             SourceStreamWrapper::PROTOCOL . '://unknown',
             'rb',
             0,

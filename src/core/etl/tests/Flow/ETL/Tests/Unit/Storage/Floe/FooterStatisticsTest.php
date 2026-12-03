@@ -29,7 +29,7 @@ final class FooterStatisticsTest extends TestCase
 
     public function test_it_normalizes_to_rows_and_byte_size(): void
     {
-        static::assertSame(['rows' => 3, 'byteSize' => 120], (new FooterStatistics(3, 120))->normalize());
+        static::assertSame(['rows' => 3, 'byteSize' => 120], new FooterStatistics(3, 120)->normalize());
     }
 
     public function test_it_round_trips_through_from_array(): void

@@ -34,7 +34,7 @@ final class IsTypeTest extends FlowTestCase
     {
         static::assertSame(
             [null, true, true],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('value')->isType(type_integer(), type_integer()),
                     [['value' => null], ['value' => 1], ['value' => 2]],

@@ -268,7 +268,7 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
     public function test_a_chunk_where_every_page_overflowed_writes_no_dictionary_page(): void
     {
         $column = FlatColumn::string('test_col');
-        $options = (new Options())->set(Option::DICTIONARY_PAGE_SIZE, 1);
+        $options = new Options()->set(Option::DICTIONARY_PAGE_SIZE, 1);
         $builder = new RLEDictionaryChunkBuilder(
             $column,
             $options,
@@ -300,7 +300,7 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
         $builder->addColumn(new WriteFlatColumnValues($column, [0, 0], [0, 0], []));
 
         static::assertStringEndsWith(
-            (new RLEBitPackedPacker(new RLEBitPackedHybrid()))->packWithLength(1, [0, 0]) . "\x00",
+            new RLEBitPackedPacker(new RLEBitPackedHybrid())->packWithLength(1, [0, 0]) . "\x00",
             $builder->flush(4)[0]->binaryBuffer,
         );
     }
@@ -1122,7 +1122,7 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
         bool $indexed,
     ): void {
         $column = FlatColumn::string('test_col');
-        $options = (new Options())->set(Option::DICTIONARY_PAGE_SIZE, 1);
+        $options = new Options()->set(Option::DICTIONARY_PAGE_SIZE, 1);
         $builder = new RLEDictionaryChunkBuilder(
             $column,
             $options,

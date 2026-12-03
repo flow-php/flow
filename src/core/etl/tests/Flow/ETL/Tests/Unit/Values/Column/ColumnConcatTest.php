@@ -91,12 +91,12 @@ final class ColumnConcatTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('cannot concat');
 
-        ColumnMother::of(int_schema('a'), [1])->concat((new PhpBackend())->constant(int_schema('a'), 7, 2));
+        ColumnMother::of(int_schema('a'), [1])->concat(new PhpBackend()->constant(int_schema('a'), 7, 2));
     }
 
     public function test_container_columns_refuse_another_column_class(): void
     {
-        $constant = (new PhpBackend())->constant(int_schema('a'), 1, 1);
+        $constant = new PhpBackend()->constant(int_schema('a'), 1, 1);
         $containers = [
             ColumnMother::of(list_schema('a', type_list(type_integer())), [[1]]),
             ColumnMother::of(map_schema('a', type_map(type_string(), type_integer())), [['x' => 1]]),

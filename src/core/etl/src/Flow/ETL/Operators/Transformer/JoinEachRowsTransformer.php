@@ -103,7 +103,7 @@ final readonly class JoinEachRowsTransformer implements Transformer, SpanAttribu
             $schema->output($rows->schema(), $rightRows->schema()),
             $backend,
             ...iterator_to_array(
-                (new Joiner($this->type, $schema, $this->expression->keys(), $this->expression, $backend))->join(
+                new Joiner($this->type, $schema, $this->expression->keys(), $this->expression, $backend)->join(
                     JoinSide::of($single($rows), $rows->schema()),
                     JoinSide::of($single($rightRows), $rightRows->schema()),
                 ),

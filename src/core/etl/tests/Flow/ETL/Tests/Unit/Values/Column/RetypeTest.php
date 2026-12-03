@@ -86,7 +86,7 @@ final class RetypeTest extends TestCase
     #[DataProvider('accepted')]
     public function test_accepts(Type $from, Type $to, int $nullCount): void
     {
-        (new Retype())->assert($from, $to, $nullCount);
+        new Retype()->assert($from, $to, $nullCount);
 
         $this->addToAssertionCount(1);
     }
@@ -101,7 +101,7 @@ final class RetypeTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
 
-        (new Retype())->assert($from, $to, $nullCount);
+        new Retype()->assert($from, $to, $nullCount);
     }
 
     /**
@@ -157,6 +157,6 @@ final class RetypeTest extends TestCase
     #[DataProvider('proofs')]
     public function test_proves(Type $from, Type $to, bool $proven): void
     {
-        static::assertSame($proven, (new Retype())->proves($from, $to));
+        static::assertSame($proven, new Retype()->proves($from, $to));
     }
 }

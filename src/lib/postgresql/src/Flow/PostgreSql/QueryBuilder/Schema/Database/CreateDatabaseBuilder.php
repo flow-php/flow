@@ -118,7 +118,7 @@ final readonly class CreateDatabaseBuilder implements CreateDatabaseOptionsStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CreatedbStmt

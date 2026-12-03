@@ -41,7 +41,7 @@ final class BuildFstabsPassTelemetryTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertTrue($container->hasDefinition('.flow.filesystem.telemetry_config.default'));
         $configDefinition = $container->getDefinition('.flow.filesystem.telemetry_config.default');
@@ -76,7 +76,7 @@ final class BuildFstabsPassTelemetryTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertSame([], $container->getDefinition('.flow.filesystem.fstab.default')->getMethodCalls());
     }
@@ -101,7 +101,7 @@ final class BuildFstabsPassTelemetryTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('clock_service_id');
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
     }
 
     public function test_throws_when_telemetry_enabled_without_telemetry_service_id(): void
@@ -124,6 +124,6 @@ final class BuildFstabsPassTelemetryTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('telemetry_service_id');
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
     }
 }

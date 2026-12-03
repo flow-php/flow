@@ -11,7 +11,6 @@ use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type as DbalType;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Values\Schema;
 use Flow\ETL\Values\Schema\Definition;
@@ -28,14 +27,13 @@ use function Flow\Types\DSL\type_string;
 use function implode;
 use function in_array;
 use function is_scalar;
-use function sprintf;
 
 final readonly class SchemaConverter
 {
     private TypesMap $typesMap;
 
     /**
-     * @param array<class-string<\Flow\Types\Type<mixed>>, class-string<\Doctrine\DBAL\Types\Type>> $map
+     * @param array<class-string<\Flow\Types\Type<mixed>>, string> $map
      */
     public function __construct(array $map = [])
     {
@@ -78,7 +76,7 @@ final readonly class SchemaConverter
      */
     private function columnToFlow(Column $column, Table $table): Definition
     {
-        $type = $this->typesMap->toFlowType(DbalType::getType($column->getTypeName())::class);
+        $type = $this->typesMap->toFlowType($column->getTypeName());
 
         $nullable = !$column->getNotnull();
 
@@ -182,26 +180,6 @@ final readonly class SchemaConverter
      */
     private function flowToColumn(string $name, Type $type, bool $nullable, ?Metadata $metadata = null): Column
     {
-        $dbalTypeClass = $this->typesMap->toDbalType($type::class);
-
-        if ($metadata?->has(DbalMetadata::TYPE->value)) {
-            $dbalType = DbalType::getType((string) $metadata->getAs(DbalMetadata::TYPE->value, type_string()));
-        } else {
-            $dbalType = null;
-
-            foreach (DbalType::getTypesMap() as $typeName => $class) {
-                if ($class === $dbalTypeClass) {
-                    $dbalType = DbalType::getType($typeName);
-
-                    break;
-                }
-            }
-        }
-
-        if ($dbalType === null) {
-            throw new InvalidArgumentException(sprintf('"%s" is not a valid Doctrine DBAL type.', $dbalType));
-        }
-
         $options = [
             'notnull' => !$nullable,
         ];
@@ -246,7 +224,13 @@ final readonly class SchemaConverter
             $options['customSchemaOptions'] = $metadata->get(DbalMetadata::CUSTOM_SCHEMA_OPTIONS->value);
         }
 
-        return new Column($name, $dbalType, $options);
+        return new Column(
+            $name,
+            $metadata?->has(DbalMetadata::TYPE->value)
+                ? (string) $metadata->getAs(DbalMetadata::TYPE->value, type_string())
+                : $this->typesMap->toDbalType($type::class),
+            $options,
+        );
     }
 
     private function withIndexes(Schema $schema, Table $table): Table

@@ -41,7 +41,7 @@ final class CountFromStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             from_rows(array_to_rows([['count' => 3]], schema(int_schema('count')))),
-            (new CountFromStatistics())
+            new CountFromStatistics()
                 ->apply(
                     df()->read(from_array([['id' => 1], ['id' => 2], ['id' => 3]]))->explain(Trigger::count)->logical,
                     config()->backend(),
@@ -55,7 +55,7 @@ final class CountFromStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             from_rows(array_to_rows([['count' => 10]], schema(int_schema('count')))),
-            (new CountFromStatistics())
+            new CountFromStatistics()
                 ->apply(
                     df()->read(from_sequence_number('id', 1, 10))->explain(Trigger::count)->logical,
                     config()->backend(),
@@ -75,7 +75,7 @@ final class CountFromStatisticsTest extends FlowTestCase
 
         static::assertEquals(
             from_rows(array_to_rows([['count' => 25]], schema(int_schema('count')))),
-            (new CountFromStatistics())
+            new CountFromStatistics()
                 ->apply(
                     df()
                         ->read(from_floe(path('memory://count/file.floe'), filesystem: $memory))
@@ -101,14 +101,14 @@ final class CountFromStatisticsTest extends FlowTestCase
     {
         $plan = Trigger::count->plan(NodeMother::read(new DeclaringExtractor(new Statistics($rows))));
 
-        static::assertSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 
     public function test_a_read_with_a_pushed_limit_is_counted_by_running(): void
     {
         $plan = Trigger::count->plan(NodeMother::read()->withLimit(1));
 
-        static::assertSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 
     public function test_a_floe_read_of_exact_statistics_is_counted_from_them(): void
@@ -120,7 +120,7 @@ final class CountFromStatisticsTest extends FlowTestCase
             ->run();
         $plan = Trigger::count->plan(new Read(from_floe(path('memory://count/file.floe'), filesystem: $memory)));
 
-        static::assertNotSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertNotSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 
     public function test_a_read_with_a_pushed_path_filter_is_counted_by_running(): void
@@ -130,12 +130,12 @@ final class CountFromStatisticsTest extends FlowTestCase
             ->read(from_sequence_number('id', 1, 25))
             ->write(to_floe(path('memory://count/file.floe'), filesystem: $memory))
             ->run();
-        $plan = Trigger::count->plan((new Read(from_floe(
+        $plan = Trigger::count->plan(new Read(from_floe(
             path('memory://count/file.floe'),
             filesystem: $memory,
-        )))->withPathFilter(new RejectingFilter()));
+        ))->withPathFilter(new RejectingFilter()));
 
-        static::assertSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 
     public function test_a_read_with_a_pushed_filter_is_counted_by_running(): void
@@ -145,12 +145,12 @@ final class CountFromStatisticsTest extends FlowTestCase
             ->read(from_sequence_number('id', 1, 25))
             ->write(to_floe(path('memory://count/file.floe'), filesystem: $memory))
             ->run();
-        $plan = Trigger::count->plan((new Read(from_floe(
+        $plan = Trigger::count->plan(new Read(from_floe(
             path('memory://count/file.floe'),
             filesystem: $memory,
-        )))->withFilter(ref('id')->greaterThan(lit(20))));
+        ))->withFilter(ref('id')->greaterThan(lit(20))));
 
-        static::assertSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 
     public function test_a_count_over_a_filtered_floe_read_is_counted_by_running(): void
@@ -167,7 +167,7 @@ final class CountFromStatisticsTest extends FlowTestCase
         $plan = $frame->explain(Trigger::count)->logical;
 
         static::assertSame(5, $frame->count());
-        static::assertSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 
     public static function frames_counted_by_running(): Generator
@@ -191,13 +191,13 @@ final class CountFromStatisticsTest extends FlowTestCase
     {
         $plan = $frame->explain(Trigger::count)->logical;
 
-        static::assertSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 
     public function test_a_plan_that_does_not_count_is_left_alone(): void
     {
         $plan = df()->read(from_array([['id' => 1]]))->explain(Trigger::rows)->logical;
 
-        static::assertSame($plan, (new CountFromStatistics())->apply($plan, config()->backend()));
+        static::assertSame($plan, new CountFromStatistics()->apply($plan, config()->backend()));
     }
 }

@@ -157,7 +157,7 @@ final class RustJsonOpenSourceTest extends FlowTestCase
         $reader = JsonFixtureContext::reader(JsonFraming::Lines, $filesystem);
 
         $native = JsonFixtureContext::outcome(
-            (new JsonFileBatches($filesystem, $reader))->open($source, $split),
+            new JsonFileBatches($filesystem, $reader)->open($source, $split),
             schema(int_schema('id')),
             2,
         );

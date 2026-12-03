@@ -9,7 +9,6 @@ use Flow\Types\Exception\CastingException;
 use Flow\Types\Exception\InvalidTypeException;
 use Flow\Types\Type;
 
-use function class_exists;
 use function is_string;
 use function preg_match;
 
@@ -45,12 +44,7 @@ final readonly class HTMLType implements Type
             return $value;
         }
 
-        if (
-            is_string($value)
-            && class_exists('\Dom\HTMLDocument')
-            && preg_match(self::HTML_ALIKE_REGEX, $value) === 1
-        ) {
-            // @mago-expect analysis:unavailable-method
+        if (is_string($value) && preg_match(self::HTML_ALIKE_REGEX, $value) === 1) {
             return HTMLDocument::createFromString($value, LIBXML_NOERROR);
         }
 
@@ -59,11 +53,6 @@ final readonly class HTMLType implements Type
 
     public function isValid(mixed $value): bool
     {
-        // \Dom\HTMLDocument exist in PHP 8.4+
-        if (!class_exists('\Dom\HTMLDocument')) {
-            return false;
-        }
-
         return $value instanceof HTMLDocument;
     }
 

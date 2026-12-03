@@ -44,7 +44,7 @@ final class ArrayKeysStyleConvertTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             array_keys_style_convert(ref('string'), 'camel'),
             [
                 'string' => 'test',

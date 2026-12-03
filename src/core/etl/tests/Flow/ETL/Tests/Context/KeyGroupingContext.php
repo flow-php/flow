@@ -27,7 +27,7 @@ final class KeyGroupingContext
     public static function groups(array $by, Generator $input): array
     {
         return iterator_to_array(
-            (new KeyGrouping(new KeyEncoder((new References(...$by))->names()), new AdaptiveBackend()))->group($input),
+            new KeyGrouping(new KeyEncoder(new References(...$by)->names()), new AdaptiveBackend())->group($input),
             preserve_keys: false,
         );
     }

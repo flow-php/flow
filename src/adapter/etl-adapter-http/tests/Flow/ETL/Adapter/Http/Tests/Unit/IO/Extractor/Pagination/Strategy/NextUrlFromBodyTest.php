@@ -14,7 +14,7 @@ final class NextUrlFromBodyTest extends FlowTestCase
 {
     public function test_missing_url_stops(): void
     {
-        static::assertNull((new NextUrlFromBody('@odata\.nextLink'))->nextRequest(
+        static::assertNull(new NextUrlFromBody('@odata\.nextLink')->nextRequest(
             PaginationMother::request(),
             PaginationMother::decoded(['value' => [1]]),
             new PageState(pagesFetched: 1),
@@ -25,7 +25,7 @@ final class NextUrlFromBodyTest extends FlowTestCase
     {
         static::assertSame(
             'https://api.example.com/items?page=2',
-            (new NextUrlFromBody('@odata\.nextLink'))
+            new NextUrlFromBody('@odata\.nextLink')
                 ->nextRequest(
                     PaginationMother::request('GET', 'https://api.example.com/items?page=1'),
                     PaginationMother::decoded(['@odata.nextLink' => 'https://api.example.com/items?page=2']),
@@ -38,10 +38,10 @@ final class NextUrlFromBodyTest extends FlowTestCase
 
     public function test_next_request_removes_custom_sensitive_headers_on_cross_host(): void
     {
-        $result = (new NextUrlFromBody('@odata\\.nextLink', [
+        $result = new NextUrlFromBody('@odata\\.nextLink', [
             ...SensitiveHeaders::toArray(),
             'X-Tenant-Secret',
-        ]))->nextRequest(
+        ])->nextRequest(
             PaginationMother::request('GET', 'https://api.example.com/items?page=1')
                 ->withHeader('Authorization', 'Bearer secret')
                 ->withHeader('X-Tenant-Secret', 'key'),

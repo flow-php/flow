@@ -210,10 +210,10 @@ final class UnionTypeTest extends TestCase
 
     public function test_is_optional_type(): void
     {
-        static::assertTrue((new UnionType(type_integer(), type_null()))->isOptionalType());
-        static::assertFalse((new UnionType(type_null(), type_null()))->isOptionalType());
+        static::assertTrue(new UnionType(type_integer(), type_null())->isOptionalType());
+        static::assertFalse(new UnionType(type_null(), type_null())->isOptionalType());
         static::assertFalse(
-            (new UnionType(new UnionType(type_integer(), type_null()), type_optional(type_string())))->isOptionalType(),
+            new UnionType(new UnionType(type_integer(), type_null()), type_optional(type_string()))->isOptionalType(),
         );
     }
 
@@ -256,26 +256,26 @@ final class UnionTypeTest extends TestCase
     {
         static::assertEquals(
             types(type_integer(), type_string()),
-            (new UnionType(type_integer(), type_string()))->types(),
+            new UnionType(type_integer(), type_string())->types(),
         );
         static::assertEquals(
             types(type_integer(), type_string(), type_null()),
-            (new UnionType(new UnionType(type_integer(), type_string()), type_null()))->types(),
+            new UnionType(new UnionType(type_integer(), type_string()), type_null())->types(),
         );
         static::assertEquals(
             types(type_integer(), type_string(), type_optional(type_string())),
-            (new UnionType(new UnionType(type_integer(), type_string()), type_optional(type_string())))->types(),
+            new UnionType(new UnionType(type_integer(), type_string()), type_optional(type_string()))->types(),
         );
         static::assertEquals(
             types(type_integer(), type_string(), type_float(), type_boolean()),
-            (new UnionType(
+            new UnionType(
                 new UnionType(type_integer(), type_string()),
                 new UnionType(type_float(), type_boolean()),
-            ))->types(),
+            )->types(),
         );
         static::assertEquals(
             types(type_integer(), type_float(), type_boolean()),
-            (new UnionType(new UnionType(type_integer(), type_integer()), new UnionType(type_float(), type_boolean())))
+            new UnionType(new UnionType(type_integer(), type_integer()), new UnionType(type_float(), type_boolean()))
                 ->types()
                 ->deduplicate(),
         );

@@ -24,7 +24,7 @@ final class JoinKeysTest extends FlowTestCase
     {
         static::assertEquals(
             [type_integer(), type_float()],
-            (new JoinKeys(['id', 'amount'], ['code', 'total']))->types(
+            new JoinKeys(['id', 'amount'], ['code', 'total'])->types(
                 schema(int_schema('id'), int_schema('amount')),
                 schema(str_schema('code'), float_schema('total')),
             ),
@@ -33,12 +33,12 @@ final class JoinKeysTest extends FlowTestCase
 
     public function test_a_side_without_a_schema_keys_in_its_own_types(): void
     {
-        static::assertSame([], (new JoinKeys(['id'], ['code']))->types(schema(int_schema('id')), null));
+        static::assertSame([], new JoinKeys(['id'], ['code'])->types(schema(int_schema('id')), null));
     }
 
     public function test_both_encoders_give_equal_keys_to_values_equal_across_types(): void
     {
-        [$left, $right] = (new JoinKeys(['id'], ['code']))->encoders(
+        [$left, $right] = new JoinKeys(['id'], ['code'])->encoders(
             schema(int_schema('id')),
             schema(str_schema('code')),
         );
@@ -51,7 +51,7 @@ final class JoinKeysTest extends FlowTestCase
 
     public function test_an_integral_string_key_past_two_to_the_53_meets_only_its_own_int(): void
     {
-        [$left, $right] = (new JoinKeys(['id'], ['code']))->encoders(
+        [$left, $right] = new JoinKeys(['id'], ['code'])->encoders(
             schema(int_schema('id')),
             schema(str_schema('code')),
         );
@@ -84,7 +84,7 @@ final class JoinKeysTest extends FlowTestCase
 
     public function test_right_keys_are_the_right_columns_named_by_position(): void
     {
-        $right = (new JoinKeys(['id'], ['user_id']))->rightKeys(
+        $right = new JoinKeys(['id'], ['user_id'])->rightKeys(
             array_to_rows([['user_id' => 7, 'name' => 'x']], schema(int_schema('user_id'), str_schema('name'))),
             [],
         );
@@ -110,7 +110,7 @@ final class JoinKeysTest extends FlowTestCase
 
     public function test_exact_keys_without_a_null_decide_the_condition(): void
     {
-        static::assertTrue((new JoinKeys(['id'], ['id'], exact: true))->decides(array_to_rows([
+        static::assertTrue(new JoinKeys(['id'], ['id'], exact: true)->decides(array_to_rows([
             ['0' => 1],
             ['0' => 2],
         ], schema(int_schema('0')))));
@@ -118,14 +118,14 @@ final class JoinKeysTest extends FlowTestCase
 
     public function test_keys_that_are_not_exact_never_decide_the_condition(): void
     {
-        static::assertFalse((new JoinKeys(['id'], ['id']))->decides(array_to_rows([[
+        static::assertFalse(new JoinKeys(['id'], ['id'])->decides(array_to_rows([[
             '0' => 1,
         ]], schema(int_schema('0')))));
     }
 
     public function test_a_null_key_leaves_the_condition_to_the_pair_check(): void
     {
-        static::assertFalse((new JoinKeys(['id'], ['id'], exact: true))->decides(array_to_rows([
+        static::assertFalse(new JoinKeys(['id'], ['id'], exact: true)->decides(array_to_rows([
             ['0' => 1],
             ['0' => null],
         ], schema(int_schema('0', nullable: true)))));
@@ -133,7 +133,7 @@ final class JoinKeysTest extends FlowTestCase
 
     public function test_a_list_key_leaves_the_condition_to_the_pair_check(): void
     {
-        static::assertFalse((new JoinKeys(['days'], ['days'], exact: true))->decides(array_to_rows([['0' => [
+        static::assertFalse(new JoinKeys(['days'], ['days'], exact: true)->decides(array_to_rows([['0' => [
             1,
             2,
         ]]], schema(list_schema('0', type_list(type_integer()))))));

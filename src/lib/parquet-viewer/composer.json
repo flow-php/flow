@@ -11,11 +11,11 @@
         "parquet"
     ],
     "require": {
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+        "php": "~8.5.0 || ~8.6.0",
         "coduo/php-humanizer": "^5.0",
         "flow-php/etl": "self.version",
         "flow-php/parquet": "self.version",
-        "symfony/console": "^6.4.34 || ^7.4.6 || ^8.0.6"
+        "symfony/console": "^7.4.6 || ^8.0.6"
     },
     "config": {
         "optimize-autoloader": true,

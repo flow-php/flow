@@ -22,7 +22,7 @@ final class BranchPipelineTest extends FlowTestCase
 
         static::assertSame(
             [$first, $second],
-            (new BranchPipeline(new Pipeline(0, null, new PipelineSteps([$first, $second])), new Schema()))->writes(),
+            new BranchPipeline(new Pipeline(0, null, new PipelineSteps([$first, $second])), new Schema())->writes(),
         );
     }
 }

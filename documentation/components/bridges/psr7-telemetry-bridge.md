@@ -35,7 +35,7 @@ Use cases:
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.5+
 - flow-php/telemetry
 - psr/http-message ^1.1 || ^2.0
 

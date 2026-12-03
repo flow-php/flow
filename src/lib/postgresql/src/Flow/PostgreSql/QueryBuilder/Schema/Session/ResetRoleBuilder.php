@@ -19,7 +19,7 @@ final readonly class ResetRoleBuilder implements ResetRoleFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): VariableSetStmt

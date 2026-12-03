@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
-use Flow\ETL\Foundation\Exception\RequiredPHPVersionException;
 use Flow\ETL\Functions\All;
 use Flow\ETL\Functions\Any;
 use Flow\ETL\Functions\ArrayGetCollection;
@@ -65,7 +64,6 @@ use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function array_diff;
-use function array_intersect;
 use function array_keys;
 use function array_values;
 use function Flow\Types\DSL\type_is_nullable;
@@ -178,16 +176,10 @@ final class AllFunctionsDeclareTheirTypeTest extends FlowTestCase
     #[DataProvider('declaring_classes_provider')]
     public function test_every_function_answers_returns_with_a_column_representable_type(string $class): void
     {
-        try {
-            $function = ScalarFunctionFixtures::instance($class);
-        } catch (RequiredPHPVersionException $e) {
-            static::markTestSkipped($e->getMessage());
-        }
-
         $expected = ScalarFunctionFixtures::expectedReturns($class);
 
         static::assertNotNull($expected);
-        ScalarFunctionContract::returnsItsDeclaredType($function, $expected);
+        ScalarFunctionContract::returnsItsDeclaredType(ScalarFunctionFixtures::instance($class), $expected);
     }
 
     /**
@@ -196,27 +188,21 @@ final class AllFunctionsDeclareTheirTypeTest extends FlowTestCase
     #[DataProvider('declaring_classes_provider')]
     public function test_with_children_round_trips(string $class): void
     {
-        try {
-            $fn = ScalarFunctionFixtures::instance($class);
-        } catch (RequiredPHPVersionException $e) {
-            static::markTestSkipped($e->getMessage());
-        }
-
-        ScalarFunctionContract::withChildrenRoundTrips($fn);
+        ScalarFunctionContract::withChildrenRoundTrips(ScalarFunctionFixtures::instance($class));
     }
 
     public function test_exactly_49_of_the_128_declare_themselves_nullable(): void
     {
-        [$nullable, $notNull, $unavailable] = ScalarFunctionFixtures::nullabilitySplit();
+        [$nullable, $notNull] = ScalarFunctionFixtures::nullabilitySplit();
 
         static::assertCount(128, ScalarFunctionClasses::declaring(ExtractorClasses::root('core/etl')));
         static::assertCount(49, self::declared_nullable_classes());
         static::assertCount(
             49,
-            [...$nullable, ...array_intersect($unavailable, self::declared_nullable_classes())],
+            $nullable,
             'nullable set drifted: ' . implode(', ', array_diff($nullable, self::declared_nullable_classes())),
         );
-        static::assertCount(79, [...$notNull, ...array_diff($unavailable, self::declared_nullable_classes())]);
+        static::assertCount(79, $notNull);
     }
 
     /**
@@ -225,34 +211,27 @@ final class AllFunctionsDeclareTheirTypeTest extends FlowTestCase
     #[DataProvider('declared_nullable_provider')]
     public function test_the_nullable_set_is_exactly_the_declared_49(string $class): void
     {
-        try {
-            $function = ScalarFunctionFixtures::instance($class);
-        } catch (RequiredPHPVersionException $e) {
-            static::markTestSkipped($e->getMessage());
-        }
-
         $expected = ScalarFunctionFixtures::expectedReturns($class);
 
         static::assertNotNull($expected);
         static::assertTrue(type_is_nullable($expected));
-        ScalarFunctionContract::returnsItsDeclaredType($function, $expected);
+        ScalarFunctionContract::returnsItsDeclaredType(ScalarFunctionFixtures::instance($class), $expected);
     }
 
     public function test_the_not_null_set_is_the_complement(): void
     {
-        [$nullable, $notNull, $unavailable] = ScalarFunctionFixtures::nullabilitySplit();
+        [$nullable, $notNull] = ScalarFunctionFixtures::nullabilitySplit();
 
         $expectedNotNull = array_values(array_diff(
             ScalarFunctionClasses::declaring(ExtractorClasses::root('core/etl')),
             self::declared_nullable_classes(),
-            $unavailable,
         ));
         sort($expectedNotNull);
         sort($notNull);
 
         static::assertSame($expectedNotNull, $notNull);
 
-        $expectedNullable = array_values(array_diff(self::declared_nullable_classes(), $unavailable));
+        $expectedNullable = self::declared_nullable_classes();
         sort($expectedNullable);
         sort($nullable);
 
@@ -263,6 +242,6 @@ final class AllFunctionsDeclareTheirTypeTest extends FlowTestCase
     {
         $this->expectExceptionMessage('Invalid call to returns() on unresolved reference');
 
-        (new UnresolvedReference('a'))->returns();
+        new UnresolvedReference('a')->returns();
     }
 }

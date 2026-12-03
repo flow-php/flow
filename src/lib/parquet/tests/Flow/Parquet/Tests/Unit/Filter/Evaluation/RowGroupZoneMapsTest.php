@@ -31,7 +31,7 @@ final class RowGroupZoneMapsTest extends TestCase
 
         static::assertEquals(
             new ZoneMap(3, 4, true, true, 0, null, 2, false),
-            (new RowGroupZoneMaps(new MetadataRowGroupChunks($metadata), 1))->zone($id),
+            new RowGroupZoneMaps(new MetadataRowGroupChunks($metadata), 1)->zone($id),
         );
     }
 
@@ -45,10 +45,10 @@ final class RowGroupZoneMapsTest extends TestCase
 
         static::assertEquals(
             new ZoneMap(null, null, true, true, 1, null, 2, false),
-            (new RowGroupZoneMaps(
+            new RowGroupZoneMaps(
                 RustRowGroupChunks::fromThrift([2], ['id' => [ThriftBytes::of($chunk->toThrift())]], ['id' => null]),
                 0,
-            ))->zone($id),
+            )->zone($id),
         );
     }
 
@@ -56,14 +56,14 @@ final class RowGroupZoneMapsTest extends TestCase
     {
         $name = FlatColumn::string('name');
         $chunk = ColumnChunkMother::withStatistics($name, new Statistics(null, null, 0, null, 'b', 'a'));
-        $zone = (new RowGroupZoneMaps(
+        $zone = new RowGroupZoneMaps(
             RustRowGroupChunks::fromThrift(
                 [2],
                 ['name' => [ThriftBytes::of($chunk->toThrift())]],
                 ['name' => ThriftBytes::of(ColumnOrder::TypeDefined->toThrift())],
             ),
             0,
-        ))->zone($name);
+        )->zone($name);
 
         static::assertEquals(new ZoneMap('a', 'b', false, false, 0, null, 2, false), $zone);
     }
@@ -73,10 +73,10 @@ final class RowGroupZoneMapsTest extends TestCase
         $id = FlatColumn::int64('id');
         $chunk = ColumnChunkMother::withStatistics($id, null);
 
-        static::assertNull((new RowGroupZoneMaps(
+        static::assertNull(new RowGroupZoneMaps(
             RustRowGroupChunks::fromThrift([2], ['id' => [ThriftBytes::of($chunk->toThrift())]], ['id' => null]),
             0,
-        ))->zone($id));
+        )->zone($id));
     }
 
     public function test_deprecated_bounds_are_never_used_even_under_a_trusted_order(): void
@@ -86,14 +86,14 @@ final class RowGroupZoneMapsTest extends TestCase
 
         static::assertEquals(
             new ZoneMap(null, null, false, false, 0, null, 2, false),
-            (new RowGroupZoneMaps(
+            new RowGroupZoneMaps(
                 RustRowGroupChunks::fromThrift(
                     [2],
                     ['name' => [ThriftBytes::of($chunk->toThrift())]],
                     ['name' => ThriftBytes::of(ColumnOrder::TypeDefined->toThrift())],
                 ),
                 0,
-            ))->zone($name),
+            )->zone($name),
         );
     }
 
@@ -110,10 +110,10 @@ final class RowGroupZoneMapsTest extends TestCase
             ['score' => ThriftBytes::of($order->toThrift())],
         );
 
-        static::assertTrue((new RowGroupZoneMaps($chunks(ColumnOrder::Ieee754TotalOrder), 0))->zone($score)?->allNaN);
+        static::assertTrue(new RowGroupZoneMaps($chunks(ColumnOrder::Ieee754TotalOrder), 0)->zone($score)?->allNaN);
         static::assertEquals(
             new ZoneMap(null, null, true, true, 0, 2, 2, false),
-            (new RowGroupZoneMaps($chunks(ColumnOrder::TypeDefined), 0))->zone($score),
+            new RowGroupZoneMaps($chunks(ColumnOrder::TypeDefined), 0)->zone($score),
         );
     }
 

@@ -37,10 +37,10 @@ final class CSVFileBatchesTest extends FlowTestCase
 {
     public function test_a_file_yields_its_rows_and_consumes_no_offset(): void
     {
-        $file = (new CSVFileBatches(
+        $file = new CSVFileBatches(
             new CSVSourceOpener(MemoryFiles::with(['memory://a.csv' => "id\n1\n2\n3\n"]), new CSVReadOptions()),
             null,
-        ))->batches(
+        )->batches(
             FileReadMother::of(schema(int_schema('id')), null, 2),
             new Criteria(),
             new SourceFile(path('memory://a.csv')),
@@ -66,10 +66,10 @@ final class CSVFileBatchesTest extends FlowTestCase
         $source = new SourceFile(path('memory://b.csv'));
 
         try {
-            iterator_to_array((new CSVFileBatches(
+            iterator_to_array(new CSVFileBatches(
                 new CSVSourceOpener($filesystem, new CSVReadOptions()),
                 new InferredColumns(schema(int_schema('id')), [], new SchemaInference(), 'memory://a.csv'),
-            ))->batches(
+            )->batches(
                 FileReadMother::of(schema(int_schema('id')), null, 2),
                 new Criteria(),
                 $source,

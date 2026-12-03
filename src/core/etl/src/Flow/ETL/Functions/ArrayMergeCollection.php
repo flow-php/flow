@@ -103,7 +103,7 @@ final class ArrayMergeCollection implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $arrays = (new Parameter($this->array))->asArrays($rows, $backend);
+        $arrays = new Parameter($this->array)->asArrays($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -129,6 +129,6 @@ final class ArrayMergeCollection implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

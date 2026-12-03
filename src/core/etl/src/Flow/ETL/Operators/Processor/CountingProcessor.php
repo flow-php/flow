@@ -54,7 +54,7 @@ final readonly class CountingProcessor implements Processor
      */
     public static function rows(int $count, Backend $backend): Rows
     {
-        return (new RowsBuilder(self::schema(), $backend))->appendRecords([['count' => $count]])->finish();
+        return new RowsBuilder(self::schema(), $backend)->appendRecords([['count' => $count]])->finish();
     }
 
     public static function schema(): Schema

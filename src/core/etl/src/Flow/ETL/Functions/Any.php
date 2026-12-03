@@ -102,7 +102,7 @@ final readonly class Any implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), ...array_map(
+        return new Nullability()->any(type_boolean(), ...array_map(
             static fn(ScalarFunction $function): Type => $function->returns(),
             $this->functions,
         ));
@@ -121,7 +121,7 @@ final readonly class Any implements ScalarFunction
                 break;
             }
 
-            $truths = (new Selection($undecided))->truths($function, $rows, $backend);
+            $truths = new Selection($undecided)->truths($function, $rows, $backend);
 
             foreach (array_keys($truths, null, true) as $k) {
                 $sawNull[$undecided[$k]] = true;
@@ -146,7 +146,7 @@ final readonly class Any implements ScalarFunction
             $ordered[] = $results[$i];
         }
 
-        return (new ResultColumn($backend))->of($this, $ordered);
+        return new ResultColumn($backend)->of($this, $ordered);
     }
 
     public function or(ScalarFunction $scalarFunction): self

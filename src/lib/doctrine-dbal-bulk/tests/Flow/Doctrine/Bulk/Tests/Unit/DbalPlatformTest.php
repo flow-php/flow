@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\Doctrine\Bulk\Tests\Unit;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
-use Doctrine\DBAL\Platforms\MySQL80Platform;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
@@ -16,14 +16,11 @@ use Flow\Doctrine\Bulk\Dialect\SqliteDialect;
 use Flow\Doctrine\Bulk\Exception\RuntimeException;
 use PHPUnit\Framework\TestCase;
 
-use function class_exists;
-
 final class DbalPlatformTest extends TestCase
 {
     public function test_is_mysql(): void
     {
-        // @mago-expect analysis:deprecated-class
-        $platform = new DbalPlatform(new MySQL80Platform());
+        $platform = new DbalPlatform(new MySQLPlatform());
 
         static::assertInstanceOf(MySQLDialect::class, $platform->dialect());
     }
@@ -42,20 +39,7 @@ final class DbalPlatformTest extends TestCase
         static::assertInstanceOf(PostgreSQLDialect::class, $platform->dialect());
     }
 
-    public function test_is_sqlite_sql_with_lowercase_l_class_name(): void
-    {
-        if (!class_exists(SQLitePlatform::class)) {
-            static::markTestSkipped(
-                'Doctrine\\DBAL\\Platforms\\SqlitePlatform class is not available on this DBAL version.',
-            );
-        }
-
-        $platform = new DbalPlatform(new SQLitePlatform());
-
-        static::assertInstanceOf(SqliteDialect::class, $platform->dialect());
-    }
-
-    public function test_is_sqlite_sql_with_uppercase_l_class_name(): void
+    public function test_is_sqlite(): void
     {
         $platform = new DbalPlatform(new SQLitePlatform());
 

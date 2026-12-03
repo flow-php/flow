@@ -54,7 +54,7 @@ final readonly class UpdateQueryBuilder
             $assignments[$column] = param($paramIndex++);
             $params[] = $this->typesMap->map(
                 $column,
-                $schema->get((new UnresolvedReference($column))->name())->type(),
+                $schema->get(new UnresolvedReference($column)->name())->type(),
                 $columnValue,
             );
         }
@@ -73,7 +73,7 @@ final readonly class UpdateQueryBuilder
             $conditions[] = eq(col($key), param($paramIndex++));
             $params[] = $this->typesMap->map(
                 $key,
-                $schema->get((new UnresolvedReference($key))->name())->type(),
+                $schema->get(new UnresolvedReference($key)->name())->type(),
                 $value[$key],
             );
         }

@@ -90,7 +90,7 @@ final readonly class SchemaDiff implements Diff
     public function generate(): array
     {
         return [
-            ...(new Schema(
+            ...new Schema(
                 $this->target->name,
                 $this->addedTables,
                 $this->addedSequences,
@@ -99,7 +99,7 @@ final readonly class SchemaDiff implements Diff
                 $this->addedFunctions,
                 $this->addedProcedures,
                 $this->addedDomains,
-            ))->toSql($this->tableOrderStrategy, $this->viewOrderStrategy, $this->materializedViewOrderStrategy),
+            )->toSql($this->tableOrderStrategy, $this->viewOrderStrategy, $this->materializedViewOrderStrategy),
             ...$this->modifiedSqls(),
             ...$this->renamedTableSqls(),
             ...$this->dropObjectSqls(

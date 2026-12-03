@@ -93,7 +93,7 @@ final class PhpGroupedTotalsTest extends TestCase
 
     public function test_a_group_id_without_rows_has_no_count_and_no_sum(): void
     {
-        $grouped = (new GroupedTotalsContext(new PhpBackend(), int_schema('v')))->grouped([[[7], [2]]]);
+        $grouped = new GroupedTotalsContext(new PhpBackend(), int_schema('v'))->grouped([[[7], [2]]]);
 
         static::assertSame([0, 0, 1], array_column($grouped->partials(), 'count'));
         static::assertSame([null, null, 7.0], $grouped->sums()->values());
@@ -103,7 +103,7 @@ final class PhpGroupedTotalsTest extends TestCase
     {
         static::assertSame(
             2,
-            (new GroupedTotalsContext(new PhpBackend(), int_schema('v')))
+            new GroupedTotalsContext(new PhpBackend(), int_schema('v'))
                 ->grouped([[[7], [2]]])
                 ->sums()
                 ->nullCount(),

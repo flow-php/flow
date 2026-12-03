@@ -94,7 +94,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [[]],
-            (new Parameter(lit([])))->asArrays(RowsMother::sequentialIds(1), flow_context()->backend()),
+            new Parameter(lit([]))->asArrays(RowsMother::sequentialIds(1), flow_context()->backend()),
         );
     }
 
@@ -102,7 +102,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [['key' => 'value', 'number' => 42]],
-            (new Parameter(lit(['key' => 'value', 'number' => 42])))->asArrays(
+            new Parameter(lit(['key' => 'value', 'number' => 42]))->asArrays(
                 RowsMother::sequentialIds(1),
                 flow_context()->backend(),
             ),
@@ -113,13 +113,13 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [['a' => 1], null],
-            (new Parameter((new ReferenceResolver())->resolve(
+            new Parameter(new ReferenceResolver()->resolve(
                 ref('j'),
                 array_to_rows([
                     ['j' => '{"a":1}'],
                     ['j' => null],
                 ], schema(json_schema('j', nullable: true)))->schema(),
-            )))->asArrays(array_to_rows([
+            ))->asArrays(array_to_rows([
                 ['j' => '{"a":1}'],
                 ['j' => null],
             ], schema(json_schema('j', nullable: true))), flow_context()->backend()),
@@ -129,11 +129,11 @@ final class ParameterTest extends FlowTestCase
     public function test_as_integer_column_reads_an_integer_column_as_is_and_nulls_as_integer_nulls(): void
     {
         $rows = array_to_rows([['i' => 1], ['i' => 2]], schema(int_schema('i')));
-        $integers = (new Parameter((new ReferenceResolver())->resolve(ref('i'), $rows->schema())))->asIntegerColumn(
+        $integers = new Parameter(new ReferenceResolver()->resolve(ref('i'), $rows->schema()))->asIntegerColumn(
             $rows,
             flow_context()->backend(),
         );
-        $nulls = (new Parameter(lit(null)))->asIntegerColumn(RowsMother::sequentialIds(2), flow_context()->backend());
+        $nulls = new Parameter(lit(null))->asIntegerColumn(RowsMother::sequentialIds(2), flow_context()->backend());
 
         static::assertSame([[1, 2], 'integer'], [$integers->values(), $integers->type()->toString()]);
         static::assertSame([[null, null], 'integer'], [$nulls->values(), $nulls->type()->toString()]);
@@ -145,7 +145,7 @@ final class ParameterTest extends FlowTestCase
 
         $this->expectException(EvaluationException::class);
 
-        (new Parameter((new ReferenceResolver())->resolve(ref('s'), $rows->schema())))->asIntegerColumn(
+        new Parameter(new ReferenceResolver()->resolve(ref('s'), $rows->schema()))->asIntegerColumn(
             $rows,
             flow_context()->backend(),
         );
@@ -157,7 +157,7 @@ final class ParameterTest extends FlowTestCase
 
         static::assertSame(
             $rows->column('s'),
-            (new Parameter((new ReferenceResolver())->resolve(ref('s'), $rows->schema())))->asStringColumn(
+            new Parameter(new ReferenceResolver()->resolve(ref('s'), $rows->schema()))->asStringColumn(
                 $rows,
                 flow_context()->backend(),
             ),
@@ -170,10 +170,10 @@ final class ParameterTest extends FlowTestCase
             ['m' => ['k' => 'a']],
             ['m' => ['k' => 'b']],
         ], schema(map_schema('m', type_map(type_string(), type_string()))));
-        $strings = (new Parameter((new ReferenceResolver())->resolve(
+        $strings = new Parameter(new ReferenceResolver()->resolve(
             ref('m')->arrayGet('k'),
             $rows->schema(),
-        )))->asStringColumn($rows, flow_context()->backend());
+        ))->asStringColumn($rows, flow_context()->backend());
 
         static::assertSame([['a', 'b'], 'string'], [$strings->values(), $strings->type()->toString()]);
     }
@@ -183,7 +183,7 @@ final class ParameterTest extends FlowTestCase
         $rows = array_to_rows([['i' => null], ['i' => 12]], schema(int_schema('i', nullable: true)));
 
         try {
-            (new Parameter((new ReferenceResolver())->resolve(ref('i'), $rows->schema())))->asStringColumn(
+            new Parameter(new ReferenceResolver()->resolve(ref('i'), $rows->schema()))->asStringColumn(
                 $rows,
                 flow_context()->backend(),
             );
@@ -200,10 +200,10 @@ final class ParameterTest extends FlowTestCase
         $resolver = new ReferenceResolver();
 
         static::assertSame([[1], [1.5]], [
-            (new Parameter($resolver->resolve(ref('i'), $rows->schema())))
+            new Parameter($resolver->resolve(ref('i'), $rows->schema()))
                 ->asNumberColumn($rows, flow_context()->backend())
                 ->values(),
-            (new Parameter($resolver->resolve(ref('f'), $rows->schema())))
+            new Parameter($resolver->resolve(ref('f'), $rows->schema()))
                 ->asNumberColumn($rows, flow_context()->backend())
                 ->values(),
         ]);
@@ -215,7 +215,7 @@ final class ParameterTest extends FlowTestCase
 
         $this->expectExceptionObject(new InvalidArgumentException('Expected an integer or float column, got "string"'));
 
-        (new Parameter((new ReferenceResolver())->resolve(ref('s'), $rows->schema())))->asNumberColumn(
+        new Parameter(new ReferenceResolver()->resolve(ref('s'), $rows->schema()))->asNumberColumn(
             $rows,
             flow_context()->backend(),
         );
@@ -225,14 +225,14 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit('not an array')))->asArrays(RowsMother::sequentialIds(1), flow_context()->backend());
+        new Parameter(lit('not an array'))->asArrays(RowsMother::sequentialIds(1), flow_context()->backend());
     }
 
     public function test_as_array_propagates_null(): void
     {
         static::assertSame(
             [null],
-            (new Parameter(lit(null)))->asArrays(RowsMother::sequentialIds(1), flow_context()->backend()),
+            new Parameter(lit(null))->asArrays(RowsMother::sequentialIds(1), flow_context()->backend()),
         );
     }
 
@@ -244,7 +244,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [$expected],
-            (new Parameter(lit($input)))->asBooleans(RowsMother::sequentialIds(1), flow_context()->backend()),
+            new Parameter(lit($input))->asBooleans(RowsMother::sequentialIds(1), flow_context()->backend()),
         );
     }
 
@@ -252,14 +252,14 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [true, null, false],
-            (new Parameter((new ReferenceResolver())->resolve(
+            new Parameter(new ReferenceResolver()->resolve(
                 ref('b'),
                 array_to_rows([
                     ['b' => true],
                     ['b' => null],
                     ['b' => false],
                 ], schema(bool_schema('b', nullable: true)))->schema(),
-            )))->asBooleans(array_to_rows([
+            ))->asBooleans(array_to_rows([
                 ['b' => true],
                 ['b' => null],
                 ['b' => false],
@@ -273,7 +273,7 @@ final class ParameterTest extends FlowTestCase
 
         static::assertSame(
             [null, true, false],
-            (new Parameter((new ReferenceResolver())->resolve(ref('i'), $rows->schema())))->asBooleans(
+            new Parameter(new ReferenceResolver()->resolve(ref('i'), $rows->schema()))->asBooleans(
                 $rows,
                 flow_context()->backend(),
             ),
@@ -289,7 +289,7 @@ final class ParameterTest extends FlowTestCase
 
         static::assertSame(
             [null, ['k' => 'a']],
-            (new Parameter((new ReferenceResolver())->resolve(ref('m'), $rows->schema())))->asArrays(
+            new Parameter(new ReferenceResolver()->resolve(ref('m'), $rows->schema()))->asArrays(
                 $rows,
                 flow_context()->backend(),
             ),
@@ -302,7 +302,7 @@ final class ParameterTest extends FlowTestCase
 
         static::assertSame(
             [7, 2, 3],
-            (new Parameter((new ReferenceResolver())->resolve(ref('s'), $rows->schema())))->asNumbers(
+            new Parameter(new ReferenceResolver()->resolve(ref('s'), $rows->schema()))->asNumbers(
                 $rows,
                 flow_context()->backend(),
                 7,
@@ -314,14 +314,14 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit(['value'])))->asBooleans(RowsMother::sequentialIds(1), flow_context()->backend());
+        new Parameter(lit(['value']))->asBooleans(RowsMother::sequentialIds(1), flow_context()->backend());
     }
 
     public function test_as_enum_propagates_null(): void
     {
         static::assertSame(
             [null],
-            (new Parameter(lit(null)))->asEnums(
+            new Parameter(lit(null))->asEnums(
                 RowsMother::sequentialIds(1),
                 flow_context()->backend(),
                 SQLParametersStyle::class,
@@ -333,7 +333,7 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit('not an enum')))->asEnums(
+        new Parameter(lit('not an enum'))->asEnums(
             RowsMother::sequentialIds(1),
             flow_context()->backend(),
             SQLParametersStyle::class,
@@ -344,7 +344,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [SQLParametersStyle::NAMED],
-            (new Parameter(lit(SQLParametersStyle::NAMED)))->asEnums(
+            new Parameter(lit(SQLParametersStyle::NAMED))->asEnums(
                 RowsMother::sequentialIds(1),
                 flow_context()->backend(),
                 SQLParametersStyle::class,
@@ -356,7 +356,7 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit(SQLParametersStyle::NAMED)))->asEnums(
+        new Parameter(lit(SQLParametersStyle::NAMED))->asEnums(
             RowsMother::sequentialIds(1),
             flow_context()->backend(),
             StringStyles::class,
@@ -367,7 +367,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [null],
-            (new Parameter(lit(null)))->asInstancesOf(
+            new Parameter(lit(null))->asInstancesOf(
                 RowsMother::sequentialIds(1),
                 flow_context()->backend(),
                 DateTimeImmutable::class,
@@ -379,7 +379,7 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit('not an object')))->asInstancesOf(
+        new Parameter(lit('not an object'))->asInstancesOf(
             RowsMother::sequentialIds(1),
             flow_context()->backend(),
             DateTimeImmutable::class,
@@ -393,7 +393,7 @@ final class ParameterTest extends FlowTestCase
 
         static::assertEquals(
             [$dateTime],
-            (new Parameter((new ReferenceResolver())->resolve(ref('at'), $rows->schema())))->asInstancesOf(
+            new Parameter(new ReferenceResolver()->resolve(ref('at'), $rows->schema()))->asInstancesOf(
                 $rows,
                 flow_context()->backend(),
                 DateTimeImmutable::class,
@@ -401,7 +401,7 @@ final class ParameterTest extends FlowTestCase
         );
         static::assertEquals(
             [$dateTime],
-            (new Parameter((new ReferenceResolver())->resolve(ref('at'), $rows->schema())))->asInstancesOf(
+            new Parameter(new ReferenceResolver()->resolve(ref('at'), $rows->schema()))->asInstancesOf(
                 $rows,
                 flow_context()->backend(),
                 DateTimeInterface::class,
@@ -414,7 +414,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [$expected],
-            (new Parameter(lit($input)))->asInts(RowsMother::sequentialIds(1), flow_context()->backend(), $default),
+            new Parameter(lit($input))->asInts(RowsMother::sequentialIds(1), flow_context()->backend(), $default),
         );
     }
 
@@ -424,14 +424,14 @@ final class ParameterTest extends FlowTestCase
 
         static::assertSame(
             [1, null],
-            (new Parameter((new ReferenceResolver())->resolve(ref('n'), $rows->schema())))->asInts(
+            new Parameter(new ReferenceResolver()->resolve(ref('n'), $rows->schema()))->asInts(
                 $rows,
                 flow_context()->backend(),
             ),
         );
         static::assertSame(
             [1, 7],
-            (new Parameter((new ReferenceResolver())->resolve(ref('n'), $rows->schema())))->asInts(
+            new Parameter(new ReferenceResolver()->resolve(ref('n'), $rows->schema()))->asInts(
                 $rows,
                 flow_context()->backend(),
                 7,
@@ -444,14 +444,14 @@ final class ParameterTest extends FlowTestCase
         // A default never applies to a malformed value - only to a NULL input.
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit(3.14)))->asInts(RowsMother::sequentialIds(1), flow_context()->backend(), 99);
+        new Parameter(lit(3.14))->asInts(RowsMother::sequentialIds(1), flow_context()->backend(), 99);
     }
 
     public function test_as_list_of_objects_propagates_null(): void
     {
         static::assertSame(
             [null],
-            (new Parameter(lit(null)))->asListsOfObjects(
+            new Parameter(lit(null))->asListsOfObjects(
                 RowsMother::sequentialIds(1),
                 flow_context()->backend(),
                 DateTimeImmutable::class,
@@ -469,7 +469,7 @@ final class ParameterTest extends FlowTestCase
 
         static::assertEquals(
             [null, [new DateTimeImmutable('2023-01-01')], [new DateTimeImmutable('2023-01-02')]],
-            (new Parameter((new ReferenceResolver())->resolve(ref('l'), $rows->schema())))->asListsOfObjects(
+            new Parameter(new ReferenceResolver()->resolve(ref('l'), $rows->schema()))->asListsOfObjects(
                 $rows,
                 flow_context()->backend(),
                 DateTimeImmutable::class,
@@ -481,7 +481,7 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit([new DateTimeImmutable('2023-01-01'), 'not an object'])))->asListsOfObjects(
+        new Parameter(lit([new DateTimeImmutable('2023-01-01'), 'not an object']))->asListsOfObjects(
             RowsMother::sequentialIds(1),
             flow_context()->backend(),
             DateTimeImmutable::class,
@@ -492,7 +492,7 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit('not an array')))->asListsOfObjects(
+        new Parameter(lit('not an array'))->asListsOfObjects(
             RowsMother::sequentialIds(1),
             flow_context()->backend(),
             DateTimeImmutable::class,
@@ -503,7 +503,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [[]],
-            (new Parameter(lit([])))->asListsOfObjects(
+            new Parameter(lit([]))->asListsOfObjects(
                 RowsMother::sequentialIds(1),
                 flow_context()->backend(),
                 DateTimeImmutable::class,
@@ -518,7 +518,7 @@ final class ParameterTest extends FlowTestCase
 
         static::assertEquals(
             [[$date1, $date2]],
-            (new Parameter(lit([$date1, $date2])))->asListsOfObjects(
+            new Parameter(lit([$date1, $date2]))->asListsOfObjects(
                 RowsMother::sequentialIds(1),
                 flow_context()->backend(),
                 DateTimeImmutable::class,
@@ -530,7 +530,7 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit([new DateTimeImmutable('2023-01-01'), new stdClass()])))->asListsOfObjects(
+        new Parameter(lit([new DateTimeImmutable('2023-01-01'), new stdClass()]))->asListsOfObjects(
             RowsMother::sequentialIds(1),
             flow_context()->backend(),
             DateTimeImmutable::class,
@@ -542,7 +542,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [$expected],
-            (new Parameter(lit($input)))->asNumbers(RowsMother::sequentialIds(1), flow_context()->backend(), $default),
+            new Parameter(lit($input))->asNumbers(RowsMother::sequentialIds(1), flow_context()->backend(), $default),
         );
     }
 
@@ -552,14 +552,14 @@ final class ParameterTest extends FlowTestCase
 
         static::assertSame(
             [1.5, null],
-            (new Parameter((new ReferenceResolver())->resolve(ref('f'), $rows->schema())))->asNumbers(
+            new Parameter(new ReferenceResolver()->resolve(ref('f'), $rows->schema()))->asNumbers(
                 $rows,
                 flow_context()->backend(),
             ),
         );
         static::assertSame(
             [1.5, 0],
-            (new Parameter((new ReferenceResolver())->resolve(ref('f'), $rows->schema())))->asNumbers(
+            new Parameter(new ReferenceResolver()->resolve(ref('f'), $rows->schema()))->asNumbers(
                 $rows,
                 flow_context()->backend(),
                 0,
@@ -571,7 +571,7 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit('not numeric')))->asNumbers(RowsMother::sequentialIds(1), flow_context()->backend(), 99);
+        new Parameter(lit('not numeric'))->asNumbers(RowsMother::sequentialIds(1), flow_context()->backend(), 99);
     }
 
     #[DataProvider('string_data_provider')]
@@ -579,7 +579,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [$expected],
-            (new Parameter(lit($input)))->asStrings(RowsMother::sequentialIds(1), flow_context()->backend(), $default),
+            new Parameter(lit($input))->asStrings(RowsMother::sequentialIds(1), flow_context()->backend(), $default),
         );
     }
 
@@ -589,14 +589,14 @@ final class ParameterTest extends FlowTestCase
 
         static::assertSame(
             ['a', null],
-            (new Parameter((new ReferenceResolver())->resolve(ref('s'), $rows->schema())))->asStrings(
+            new Parameter(new ReferenceResolver()->resolve(ref('s'), $rows->schema()))->asStrings(
                 $rows,
                 flow_context()->backend(),
             ),
         );
         static::assertSame(
             ['a', 'x'],
-            (new Parameter((new ReferenceResolver())->resolve(ref('s'), $rows->schema())))->asStrings(
+            new Parameter(new ReferenceResolver()->resolve(ref('s'), $rows->schema()))->asStrings(
                 $rows,
                 flow_context()->backend(),
                 'x',
@@ -608,17 +608,17 @@ final class ParameterTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Parameter(lit(42)))->asStrings(RowsMother::sequentialIds(1), flow_context()->backend(), 'default');
+        new Parameter(lit(42))->asStrings(RowsMother::sequentialIds(1), flow_context()->backend(), 'default');
     }
 
     public function test_as_types_accepts_the_first_type_that_matches(): void
     {
         static::assertSame(
             ['42'],
-            (new Parameter((new ReferenceResolver())->resolve(
+            new Parameter(new ReferenceResolver()->resolve(
                 ref('value'),
                 array_to_rows([['value' => '42']], schema(str_schema('value')))->schema(),
-            )))->asTypes(
+            ))->asTypes(
                 array_to_rows([['value' => '42']], schema(str_schema('value'))),
                 flow_context()->backend(),
                 type_string(),
@@ -631,11 +631,7 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [null],
-            (new Parameter(lit(null)))->asTypes(
-                RowsMother::sequentialIds(1),
-                flow_context()->backend(),
-                type_integer(),
-            ),
+            new Parameter(lit(null))->asTypes(RowsMother::sequentialIds(1), flow_context()->backend(), type_integer()),
         );
     }
 
@@ -644,10 +640,10 @@ final class ParameterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected one of "integer", "boolean", got "string". (row 0)');
 
-        (new Parameter((new ReferenceResolver())->resolve(
+        new Parameter(new ReferenceResolver()->resolve(
             ref('value'),
             array_to_rows([['value' => '42']], schema(str_schema('value')))->schema(),
-        )))->asTypes(
+        ))->asTypes(
             array_to_rows([['value' => '42']], schema(str_schema('value'))),
             flow_context()->backend(),
             type_integer(),
@@ -658,14 +654,14 @@ final class ParameterTest extends FlowTestCase
     public function test_a_refused_value_names_its_row(): void
     {
         try {
-            (new Parameter((new ReferenceResolver())->resolve(
+            new Parameter(new ReferenceResolver()->resolve(
                 ref('value'),
                 array_to_rows([
                     ['value' => '1'],
                     ['value' => '2'],
                     ['value' => 'x'],
                 ], schema(str_schema('value')))->schema(),
-            )))->asInts(array_to_rows([
+            ))->asInts(array_to_rows([
                 ['value' => '1'],
                 ['value' => '2'],
                 ['value' => 'x'],
@@ -681,15 +677,12 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             ['direct_string'],
-            (new Parameter('direct_string'))->values(RowsMother::sequentialIds(1), flow_context()->backend()),
+            new Parameter('direct_string')->values(RowsMother::sequentialIds(1), flow_context()->backend()),
         );
-        static::assertSame(
-            [123],
-            (new Parameter(123))->values(RowsMother::sequentialIds(1), flow_context()->backend()),
-        );
+        static::assertSame([123], new Parameter(123)->values(RowsMother::sequentialIds(1), flow_context()->backend()));
         static::assertSame(
             [true],
-            (new Parameter(true))->values(RowsMother::sequentialIds(1), flow_context()->backend()),
+            new Parameter(true)->values(RowsMother::sequentialIds(1), flow_context()->backend()),
         );
     }
 
@@ -697,12 +690,12 @@ final class ParameterTest extends FlowTestCase
     {
         static::assertSame(
             [['name' => 'a']],
-            (new Parameter((new ReferenceResolver())->resolve(
+            new Parameter(new ReferenceResolver()->resolve(
                 ref('j')->jsonDecode(),
                 array_to_rows([[
                     'j' => '{"name":"a"}',
                 ]], schema(json_schema('j')))->schema(),
-            )))->values(array_to_rows([[
+            ))->values(array_to_rows([[
                 'j' => '{"name":"a"}',
             ]], schema(json_schema('j'))), flow_context()->backend()),
         );

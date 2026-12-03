@@ -26,7 +26,7 @@ final class OptionsConverterTest extends TestCase
     {
         static::assertSame(
             ['INT_96_AS_DATETIME' => false],
-            OptionsConverter::toEngine((new Options())->set(Option::INT_96_AS_DATETIME, false)),
+            OptionsConverter::toEngine(new Options()->set(Option::INT_96_AS_DATETIME, false)),
         );
     }
 
@@ -34,13 +34,13 @@ final class OptionsConverterTest extends TestCase
     {
         static::assertSame(
             7,
-            OptionsConverter::toExtension((new Options())->set(
+            OptionsConverter::toExtension(new Options()->set(
                 Option::ARROW_WRITE_BATCH_SIZE,
                 7,
             ))['ARROW_WRITE_BATCH_SIZE'],
         );
         static::assertSame(
-            (new Options())->getInt(Option::ARROW_WRITE_BATCH_SIZE),
+            new Options()->getInt(Option::ARROW_WRITE_BATCH_SIZE),
             OptionsConverter::toExtension(new Options())['ARROW_WRITE_BATCH_SIZE'],
         );
     }
@@ -48,10 +48,7 @@ final class OptionsConverterTest extends TestCase
     public function test_dictionary_enabled_is_mapped(): void
     {
         static::assertFalse(
-            OptionsConverter::toExtension((new Options())->set(
-                Option::DICTIONARY_ENABLED,
-                false,
-            ))['DICTIONARY_ENABLED'],
+            OptionsConverter::toExtension(new Options()->set(Option::DICTIONARY_ENABLED, false))['DICTIONARY_ENABLED'],
         );
     }
 
@@ -59,7 +56,7 @@ final class OptionsConverterTest extends TestCase
     {
         static::assertSame(
             50,
-            OptionsConverter::toExtension((new Options())->set(
+            OptionsConverter::toExtension(new Options()->set(
                 Option::PAGE_MAXIMUM_ROWS_COUNT,
                 50,
             ))['PAGE_MAXIMUM_ROWS_COUNT'],
@@ -70,7 +67,7 @@ final class OptionsConverterTest extends TestCase
     {
         static::assertSame(
             300,
-            OptionsConverter::toExtension((new Options())->set(
+            OptionsConverter::toExtension(new Options()->set(
                 Option::ROW_GROUP_MAXIMUM_ROWS_COUNT,
                 300,
             ))['ROW_GROUP_MAXIMUM_ROWS_COUNT'],
@@ -86,7 +83,7 @@ final class OptionsConverterTest extends TestCase
     {
         static::assertSame(
             8,
-            OptionsConverter::toExtension((new Options())->set(
+            OptionsConverter::toExtension(new Options()->set(
                 Option::STATISTICS_TRUNCATE_LENGTH,
                 8,
             ))['STATISTICS_TRUNCATE_LENGTH'],
@@ -95,7 +92,7 @@ final class OptionsConverterTest extends TestCase
 
     public function test_page_index_options_are_mapped_with_the_statistics_level_by_name(): void
     {
-        $result = OptionsConverter::toExtension((new Options())->set(
+        $result = OptionsConverter::toExtension(new Options()->set(
             Option::STATISTICS_LEVEL,
             StatisticsLevel::CHUNK,
         )->set(Option::COLUMN_INDEX_TRUNCATE_LENGTH, 16)->set(Option::PAGE_HEADER_STATISTICS, true));

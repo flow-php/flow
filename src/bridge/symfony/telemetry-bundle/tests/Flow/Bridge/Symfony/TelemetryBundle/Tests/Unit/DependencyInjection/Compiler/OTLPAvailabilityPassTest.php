@@ -17,7 +17,7 @@ final class OTLPAvailabilityPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter('flow.telemetry.enabled', false);
 
-        (new OTLPAvailabilityPass())->process($container);
+        new OTLPAvailabilityPass()->process($container);
 
         static::assertFalse($container->hasParameter('flow.telemetry.otlp_available'));
     }
@@ -27,7 +27,7 @@ final class OTLPAvailabilityPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter('flow.telemetry.enabled', true);
 
-        (new OTLPAvailabilityPass())->process($container);
+        new OTLPAvailabilityPass()->process($container);
 
         static::assertTrue($container->hasParameter('flow.telemetry.otlp_available'));
     }
@@ -36,7 +36,7 @@ final class OTLPAvailabilityPassTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new OTLPAvailabilityPass())->process($container);
+        new OTLPAvailabilityPass()->process($container);
 
         static::assertTrue($container->hasParameter('flow.telemetry.otlp_available'));
     }

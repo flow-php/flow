@@ -72,7 +72,7 @@ final class Size implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->values($rows, $backend);
+        $values = new Parameter($this->value)->values($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -97,6 +97,6 @@ final class Size implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

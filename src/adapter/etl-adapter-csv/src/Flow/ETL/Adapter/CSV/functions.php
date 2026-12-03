@@ -46,7 +46,7 @@ function from_csv(
     ?Schema $schema = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): CSVExtractor {
-    $loader = (new CSVExtractor(is_string($path) ? path_real($path) : $path, $filesystem))
+    $loader = new CSVExtractor(is_string($path) ? path_real($path) : $path, $filesystem)
         ->withHeader($with_header)
         ->withEmptyToNull($empty_to_null)
         ->withCharactersReadInLine($characters_read_in_line);
@@ -90,7 +90,7 @@ function to_csv(
     string $datetime_format = DateTimeInterface::ATOM,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): CSVLoader {
-    return (new CSVLoader(is_string($uri) ? path_real($uri) : $uri, $filesystem))
+    return new CSVLoader(is_string($uri) ? path_real($uri) : $uri, $filesystem)
         ->withHeader($with_header)
         ->withSeparator($separator)
         ->withEnclosure($enclosure)
@@ -112,5 +112,5 @@ function csv_detect_separator(
     ?Option $fallback = new Option(',', '"', '\\'),
     ?Options $options = null,
 ): Option {
-    return (new CSVDetector($stream, $fallback, $options))->detect($lines);
+    return new CSVDetector($stream, $fallback, $options)->detect($lines);
 }

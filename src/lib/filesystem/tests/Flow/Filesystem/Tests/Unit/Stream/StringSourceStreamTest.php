@@ -16,7 +16,7 @@ final class StringSourceStreamTest extends TestCase
 {
     public function test_content_returns_the_whole_payload(): void
     {
-        static::assertSame('foobar', (new StringSourceStream(path('memory://value.bin'), 'foobar'))->content());
+        static::assertSame('foobar', new StringSourceStream(path('memory://value.bin'), 'foobar')->content());
     }
 
     public function test_empty_content_is_allowed(): void
@@ -30,7 +30,7 @@ final class StringSourceStreamTest extends TestCase
 
     public function test_size_is_the_byte_length(): void
     {
-        static::assertSame(6, (new StringSourceStream(path('memory://size.bin'), 'foobar'))->size());
+        static::assertSame(6, new StringSourceStream(path('memory://size.bin'), 'foobar')->size());
     }
 
     public function test_read_returns_a_byte_range(): void
@@ -62,7 +62,7 @@ final class StringSourceStreamTest extends TestCase
     ): void {
         static::assertSame(
             $expected,
-            iterator_to_array((new StringSourceStream(path('memory://lines.bin'), $content))->readLines(
+            iterator_to_array(new StringSourceStream(path('memory://lines.bin'), $content)->readLines(
                 $separator,
                 $length,
             )),
@@ -71,7 +71,7 @@ final class StringSourceStreamTest extends TestCase
 
     public function test_is_open_is_always_true(): void
     {
-        static::assertTrue((new StringSourceStream(path('memory://open.bin'), 'x'))->isOpen());
+        static::assertTrue(new StringSourceStream(path('memory://open.bin'), 'x')->isOpen());
     }
 
     public function test_close_is_a_noop_and_keeps_content_readable(): void
@@ -86,7 +86,7 @@ final class StringSourceStreamTest extends TestCase
     {
         static::assertSame(
             'memory://value.bin',
-            (new StringSourceStream(path('memory://value.bin'), 'x'))->path()->uri(),
+            new StringSourceStream(path('memory://value.bin'), 'x')->path()->uri(),
         );
     }
 }

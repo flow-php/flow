@@ -8,7 +8,6 @@ use Flow\Bridge\Symfony\TelemetryBundle\DependencyInjection\Compiler\InterfaceAl
 use Flow\Bridge\Symfony\TelemetryBundle\Instrumentation\Cache\TraceableCacheAdapter;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Fixtures\Cache\ArrayCacheAdapter;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Alias;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -18,14 +17,13 @@ use Symfony\Contracts\Cache\NamespacedPoolInterface;
 #[CoversClass(InterfaceAliasRepointer::class)]
 final class InterfaceAliasRepointerTest extends TestCase
 {
-    #[RequiresMethod(NamespacedPoolInterface::class, 'withSubNamespace')]
     public function test_alias_the_decorator_cannot_satisfy_is_pointed_at_the_inner_service(): void
     {
         $container = new ContainerBuilder();
         $container->register('cache.app', ArrayCacheAdapter::class);
         $container->setAlias(NamespacedPoolInterface::class, 'cache.app');
 
-        (new InterfaceAliasRepointer($container))->repoint(
+        new InterfaceAliasRepointer($container)->repoint(
             'cache.app',
             'cache.app.flow_telemetry.inner',
             TraceableCacheAdapter::class,
@@ -43,7 +41,7 @@ final class InterfaceAliasRepointerTest extends TestCase
         $container->register('cache.app', ArrayCacheAdapter::class);
         $container->setAlias(CacheInterface::class, 'cache.app');
 
-        (new InterfaceAliasRepointer($container))->repoint(
+        new InterfaceAliasRepointer($container)->repoint(
             'cache.app',
             'cache.app.flow_telemetry.inner',
             TraceableCacheAdapter::class,
@@ -52,14 +50,13 @@ final class InterfaceAliasRepointerTest extends TestCase
         static::assertSame('cache.app', (string) $container->getAlias(CacheInterface::class));
     }
 
-    #[RequiresMethod(NamespacedPoolInterface::class, 'withSubNamespace')]
     public function test_alias_pointing_at_another_service_is_left_alone(): void
     {
         $container = new ContainerBuilder();
         $container->register('cache.other', ArrayCacheAdapter::class);
         $container->setAlias(NamespacedPoolInterface::class, 'cache.other');
 
-        (new InterfaceAliasRepointer($container))->repoint(
+        new InterfaceAliasRepointer($container)->repoint(
             'cache.app',
             'cache.app.flow_telemetry.inner',
             TraceableCacheAdapter::class,
@@ -74,7 +71,7 @@ final class InterfaceAliasRepointerTest extends TestCase
         $container->register('cache.app', ArrayCacheAdapter::class);
         $container->setAlias('cache.app.alias', 'cache.app');
 
-        (new InterfaceAliasRepointer($container))->repoint(
+        new InterfaceAliasRepointer($container)->repoint(
             'cache.app',
             'cache.app.flow_telemetry.inner',
             TraceableCacheAdapter::class,
@@ -83,14 +80,13 @@ final class InterfaceAliasRepointerTest extends TestCase
         static::assertSame('cache.app', (string) $container->getAlias('cache.app.alias'));
     }
 
-    #[RequiresMethod(NamespacedPoolInterface::class, 'withSubNamespace')]
     public function test_public_visibility_is_preserved(): void
     {
         $container = new ContainerBuilder();
         $container->register('cache.app', ArrayCacheAdapter::class);
         $container->setAlias(NamespacedPoolInterface::class, new Alias('cache.app', true));
 
-        (new InterfaceAliasRepointer($container))->repoint(
+        new InterfaceAliasRepointer($container)->repoint(
             'cache.app',
             'cache.app.flow_telemetry.inner',
             TraceableCacheAdapter::class,
@@ -99,14 +95,13 @@ final class InterfaceAliasRepointerTest extends TestCase
         static::assertTrue($container->getAlias(NamespacedPoolInterface::class)->isPublic());
     }
 
-    #[RequiresMethod(NamespacedPoolInterface::class, 'withSubNamespace')]
     public function test_private_visibility_is_preserved(): void
     {
         $container = new ContainerBuilder();
         $container->register('cache.app', ArrayCacheAdapter::class);
         $container->setAlias(NamespacedPoolInterface::class, new Alias('cache.app', false));
 
-        (new InterfaceAliasRepointer($container))->repoint(
+        new InterfaceAliasRepointer($container)->repoint(
             'cache.app',
             'cache.app.flow_telemetry.inner',
             TraceableCacheAdapter::class,
@@ -115,7 +110,6 @@ final class InterfaceAliasRepointerTest extends TestCase
         static::assertFalse($container->getAlias(NamespacedPoolInterface::class)->isPublic());
     }
 
-    #[RequiresMethod(NamespacedPoolInterface::class, 'withSubNamespace')]
     public function test_deprecation_is_preserved(): void
     {
         $container = new ContainerBuilder();
@@ -126,7 +120,7 @@ final class InterfaceAliasRepointerTest extends TestCase
             'The "%alias_id%" alias is deprecated.',
         );
 
-        (new InterfaceAliasRepointer($container))->repoint(
+        new InterfaceAliasRepointer($container)->repoint(
             'cache.app',
             'cache.app.flow_telemetry.inner',
             TraceableCacheAdapter::class,

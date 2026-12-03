@@ -91,7 +91,7 @@ final class LastTest extends FlowTestCase
     {
         static::assertSame(
             '?integer',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(last(ref('v')), schema(int_schema('v')))
                 ->returns()
                 ->toString(),

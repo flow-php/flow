@@ -22,12 +22,12 @@ final class AstDeparserTest extends TestCase
 
     public function test_a_statement_node_is_deparsed(): void
     {
-        static::assertSame('LISTEN my_channel', (new AstDeparser())->deparse(listen('my_channel')->toAst()));
+        static::assertSame('LISTEN my_channel', new AstDeparser()->deparse(listen('my_channel')->toAst()));
     }
 
     public function test_a_multi_word_statement_node_is_deparsed(): void
     {
-        static::assertSame('CLOSE my_cursor', (new AstDeparser())->deparse(new ClosePortalStmt([
+        static::assertSame('CLOSE my_cursor', new AstDeparser()->deparse(new ClosePortalStmt([
             'portalname' => 'my_cursor',
         ])));
     }

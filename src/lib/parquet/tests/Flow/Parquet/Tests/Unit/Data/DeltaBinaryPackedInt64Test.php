@@ -55,8 +55,8 @@ final class DeltaBinaryPackedInt64Test extends TestCase
         ];
 
         foreach ($workingValues as $values) {
-            $encoded = (new DeltaBinaryPackedEncoder())->encode($values);
-            $decoded = (new DeltaBinaryPackedDecoder())->decode(new BinaryBufferReader($encoded), count($values));
+            $encoded = new DeltaBinaryPackedEncoder()->encode($values);
+            $decoded = new DeltaBinaryPackedDecoder()->decode(new BinaryBufferReader($encoded), count($values));
 
             static::assertSame(
                 $values,
@@ -72,8 +72,8 @@ final class DeltaBinaryPackedInt64Test extends TestCase
     #[DataProvider('problematicInt64ValuesProvider')]
     public function test_int64_delta_encoding_roundtrip(array $values): void
     {
-        $encoded = (new DeltaBinaryPackedEncoder())->encode($values);
-        $decoded = (new DeltaBinaryPackedDecoder())->decode(new BinaryBufferReader($encoded), count($values));
+        $encoded = new DeltaBinaryPackedEncoder()->encode($values);
+        $decoded = new DeltaBinaryPackedDecoder()->decode(new BinaryBufferReader($encoded), count($values));
 
         $testName = $this->dataName();
 

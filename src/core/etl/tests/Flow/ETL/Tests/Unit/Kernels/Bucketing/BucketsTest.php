@@ -62,7 +62,7 @@ final class BucketsTest extends FlowTestCase
         $storage->append('a', array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id'))));
         $storage->append('a', array_to_rows([['id' => 3]], schema(int_schema('id'))));
 
-        $batches = iterator_to_array((new Buckets($storage))->rows('a'), false);
+        $batches = iterator_to_array(new Buckets($storage)->rows('a'), false);
 
         static::assertCount(2, $batches);
         static::assertSame([1, 2], $batches[0]->reduceToArray('id'));
@@ -71,13 +71,13 @@ final class BucketsTest extends FlowTestCase
 
     public function test_rows_of_missing_bucket_yields_nothing(): void
     {
-        static::assertSame([], iterator_to_array((new Buckets(new MemoryRowsStorage()))->rows('missing'), false));
+        static::assertSame([], iterator_to_array(new Buckets(new MemoryRowsStorage())->rows('missing'), false));
     }
 
     public function test_storage_returns_the_injected_instance(): void
     {
         $storage = new MemoryRowsStorage();
 
-        static::assertSame($storage, (new Buckets($storage))->storage());
+        static::assertSame($storage, new Buckets($storage)->storage());
     }
 }

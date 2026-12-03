@@ -14,29 +14,29 @@ final class PostgresqlReadBench
 {
     public static function seedRead(): void
     {
-        (new PostgresqlReadScenario(BenchmarkRows::count()))->seed();
+        new PostgresqlReadScenario(BenchmarkRows::count())->seed();
     }
 
     public static function dropRead(): void
     {
-        (new PostgresqlReadScenario(BenchmarkRows::count()))->dropTable();
+        new PostgresqlReadScenario(BenchmarkRows::count())->dropTable();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['service', 'service-postgresql'])]
     public function bench_postgresql_read(array $params): void
     {
-        (new PostgresqlReadScenario((int) $params['rows']))->run();
+        new PostgresqlReadScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'limits'])]
     #[Bench\Groups(['service', 'service-postgresql'])]
     public function bench_limit_pushdown(array $params): void
     {
-        (new PostgresqlReadScenario(
+        new PostgresqlReadScenario(
             (int) $params['rows'],
             $params['limit'] === null ? null : (int) $params['limit'],
-        ))->run();
+        )->run();
     }
 
     public function limits(): Generator

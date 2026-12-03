@@ -24,17 +24,17 @@ final class MultimatchTest extends TestCase
             'a.b' => new Path([new Key('a.b')]),
         ];
 
-        static::assertSame($expected, (new Multimatch(array_values($expected)))->byResultKey());
+        static::assertSame($expected, new Multimatch(array_values($expected))->byResultKey());
     }
 
     public function test_to_string_joins_its_paths(): void
     {
         static::assertSame(
             '{a,?b.c}',
-            (new Multimatch([
+            new Multimatch([
                 new Path([new Key('a')]),
                 new Path([new Key('b', nullsafe: true), new Key('c')]),
-            ]))->toString(),
+            ])->toString(),
         );
     }
 

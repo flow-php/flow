@@ -199,7 +199,7 @@ final class SpilledRows implements Sniffer
 
         // InMemoryRows owns the raw-row naming; keeping a second copy here would put the "same names array_to_rows()
         // gives" invariant in two places.
-        return (new InMemoryRows($spilling()))->sniff(0, null, $progress);
+        return new InMemoryRows($spilling())->sniff(0, null, $progress);
     }
 
     public function parts(int $unit, int $targetBytes): array

@@ -42,7 +42,7 @@ final class WorkbookSheetSampleTest extends FlowTestCase
     {
         $sheet = ExcelFixtureContext::sheet('fixture.xlsx');
 
-        static::assertFalse((new WorkbookSheetSample($sheet, $sheet->sample()))->wholeSheet());
+        static::assertFalse(new WorkbookSheetSample($sheet, $sheet->sample())->wholeSheet());
         $sheet->close();
     }
 

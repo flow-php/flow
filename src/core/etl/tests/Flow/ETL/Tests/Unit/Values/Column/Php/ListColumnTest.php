@@ -51,7 +51,7 @@ final class ListColumnTest extends TestCase
         $column = new ListColumn(
             type_list(type_time_zone()),
             [0, 2, 2, 3],
-            (new PhpBackend())->constant(definition_from_type('element', type_time_zone()), 'UTC', 3),
+            new PhpBackend()->constant(definition_from_type('element', type_time_zone()), 'UTC', 3),
             [1 => true],
         );
 

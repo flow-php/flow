@@ -88,7 +88,7 @@ final class MultisetHashesByGroupTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Grouped multiset hashes absorb only other grouped multiset hashes');
 
-        (new MultisetHashesByGroup([], $backend->groupedMultisetHashes(HashAlgorithm::xxh128)))->absorbEarlier(
+        new MultisetHashesByGroup([], $backend->groupedMultisetHashes(HashAlgorithm::xxh128))->absorbEarlier(
             new CountsByGroup(null, $backend->groupedCounts()),
             [0 => 0],
             $backend,

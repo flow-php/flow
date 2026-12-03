@@ -47,7 +47,7 @@ final class TelemetryLoggerTest extends TestCase
     {
         $this->processor = new MemoryLogProcessor(new VoidExporter());
 
-        $logger = (new LoggerProvider($this->processor, new SystemClock(), new MemoryContextStorage()))->logger(
+        $logger = new LoggerProvider($this->processor, new SystemClock(), new MemoryContextStorage())->logger(
             Resource::empty(),
             'psr3-test-scope',
         );
@@ -72,7 +72,7 @@ final class TelemetryLoggerTest extends TestCase
     public function test_custom_converter_is_used(): void
     {
         $processor = new MemoryLogProcessor(new VoidExporter());
-        $logger = (new LoggerProvider($processor, new SystemClock(), new MemoryContextStorage()))->logger(
+        $logger = new LoggerProvider($processor, new SystemClock(), new MemoryContextStorage())->logger(
             Resource::empty(),
             'psr3-custom-scope',
         );

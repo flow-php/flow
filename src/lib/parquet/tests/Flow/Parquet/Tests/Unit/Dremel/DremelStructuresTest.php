@@ -67,7 +67,7 @@ final class DremelStructuresTest extends TestCase
 
         static::assertSame(
             $rows,
-            iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+            iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                 $schema->get('s'),
                 new ReadColumnData($schema->get('s'), FlatColumnPages::merged($schema, $rows)),
             )),
@@ -216,7 +216,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),
@@ -350,7 +350,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),
@@ -513,7 +513,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),
@@ -660,7 +660,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),
@@ -792,7 +792,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),
@@ -900,7 +900,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),
@@ -1023,7 +1023,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),
@@ -1150,7 +1150,7 @@ final class DremelStructuresTest extends TestCase
                 [
                     $row,
                 ],
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('s'),
                     new ReadColumnData($schema->get('s'), $readFlatValues),
                 )),

@@ -12,7 +12,7 @@ final class SkippedMatchesTest extends TestCase
 {
     public function test_it_carries_the_matches_skipped(): void
     {
-        static::assertSame(3, (new SkippedMatches(3))->count);
+        static::assertSame(3, new SkippedMatches(3)->count);
     }
 
     public function test_a_negative_count_is_refused(): void

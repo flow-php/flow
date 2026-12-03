@@ -86,7 +86,7 @@ final class PeerFrameTest extends FlowTestCase
 
     public function test_index_past_the_partition_end_is_empty(): void
     {
-        static::assertSame([1, 0], (new PeerFrame([ref('d')->asc()]))->bounds(0, rows(schema())));
+        static::assertSame([1, 0], new PeerFrame([ref('d')->asc()])->bounds(0, rows(schema())));
     }
 
     public function test_multiple_order_by_references_must_all_match(): void

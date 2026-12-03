@@ -71,7 +71,7 @@ function merge_floe(
     ?Metadata $metadata = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): void {
-    (new FloeMerger($filesystem, $backend))->merge(
+    new FloeMerger($filesystem, $backend)->merge(
         array_map(static fn(string|Path $source): Path => is_string($source) ? path_real($source) : $source, $sources),
         is_string($dest) ? path($dest) : $dest,
         $compact,

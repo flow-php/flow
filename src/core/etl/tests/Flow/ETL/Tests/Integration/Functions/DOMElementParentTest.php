@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Integration\Functions;
 
 use Flow\ETL\Tests\FlowTestCase;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\df;
@@ -17,7 +16,6 @@ use function Flow\Types\DSL\type_html_element;
 
 final class DOMElementParentTest extends FlowTestCase
 {
-    #[RequiresPhp('>= 8.4.0')]
     public function test_dom_element_value_from_dom_document(): void
     {
         static::assertSame(

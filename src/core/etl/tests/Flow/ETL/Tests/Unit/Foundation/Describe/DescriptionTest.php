@@ -18,15 +18,15 @@ final class DescriptionTest extends FlowTestCase
     {
         $secret = new Description(Described::class, ['token' => 'x'], secret: true);
 
-        static::assertFalse((new Description(Described::class, ['a' => 1]))->sensitive());
-        static::assertTrue((new Description(Described::class, ['nested' => ['deep' => [$secret]]]))->sensitive());
+        static::assertFalse(new Description(Described::class, ['a' => 1])->sensitive());
+        static::assertTrue(new Description(Described::class, ['nested' => ['deep' => [$secret]]])->sensitive());
     }
 
     public function test_normalize_nests_descriptions_and_reports_the_derived_secrecy(): void
     {
-        $normalized = (new Description(Described::class, [
+        $normalized = new Description(Described::class, [
             'nested' => new Description(Described::class, ['v' => 1], secret: true),
-        ]))->normalize();
+        ])->normalize();
 
         static::assertSame(
             [
@@ -47,19 +47,19 @@ final class DescriptionTest extends FlowTestCase
         );
 
         static::assertSame(['snappy', 'zlib'], $description?->extensions());
-        static::assertSame([], (new Description(Described::class, ['a' => 1]))->extensions());
+        static::assertSame([], new Description(Described::class, ['a' => 1])->extensions());
     }
 
     public function test_normalize_does_not_carry_extensions_or_settings(): void
     {
         static::assertSame(
             ['class' => Described::class, 'secret' => false, 'data' => ['a' => 1]],
-            (new Description(
+            new Description(
                 Described::class,
                 ['a' => 1],
                 extensions: ['zlib'],
                 settings: ['precision' => '17'],
-            ))->normalize(),
+            )->normalize(),
         );
     }
 
@@ -90,11 +90,11 @@ final class DescriptionTest extends FlowTestCase
             . ' declares it as "14"',
         );
 
-        (new Description(
+        new Description(
             Described::class,
             ['nested' => new Description(NotDescribed::class, [], settings: ['precision' => '14'])],
             settings: ['precision' => '17'],
-        ))->settings();
+        )->settings();
     }
 
     public function test_from_array_does_not_recurse_into_data(): void
@@ -128,11 +128,11 @@ final class DescriptionTest extends FlowTestCase
     {
         static::assertSame(
             ['class' => Described::class, 'secret' => true, 'data' => '[redacted]'],
-            (new Description(Described::class, ['token' => 'x'], secret: true))->__debugInfo(),
+            new Description(Described::class, ['token' => 'x'], secret: true)->__debugInfo(),
         );
         static::assertSame(
             ['class' => Described::class, 'secret' => false, 'data' => ['a' => 1]],
-            (new Description(Described::class, ['a' => 1]))->__debugInfo(),
+            new Description(Described::class, ['a' => 1])->__debugInfo(),
         );
     }
 
@@ -140,8 +140,8 @@ final class DescriptionTest extends FlowTestCase
     {
         static::assertEquals(
             new Description(Described::class, [
-                'a' => (new Described('x'))->describe(),
-                'list' => [(new Described('y'))->describe()],
+                'a' => new Described('x')->describe(),
+                'list' => [new Described('y')->describe()],
             ]),
             Description::compose(Described::class, ['a' => new Described('x'), 'list' => [new Described('y')]]),
         );
@@ -216,14 +216,14 @@ final class DescriptionTest extends FlowTestCase
     {
         static::assertSame(
             ['apcu', 'snappy', 'zlib'],
-            (new Description(
+            new Description(
                 Described::class,
                 [
                     'a' => new Description(Described::class, [], extensions: ['snappy']),
                     'b' => new Description(Described::class, [], extensions: ['zlib']),
                 ],
                 extensions: ['apcu'],
-            ))->extensions(),
+            )->extensions(),
         );
     }
 }

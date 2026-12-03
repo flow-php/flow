@@ -14,7 +14,7 @@ use Flow\ETL\Values\Schema;
 use SplObjectStorage;
 
 use function array_key_exists;
-use function array_key_last;
+use function array_last;
 use function array_reverse;
 use function array_slice;
 use function count;
@@ -54,7 +54,7 @@ final class WritePlanner
 
             foreach ($root instanceof Transaction ? $root->children() : [$root] as $write) {
                 $chain = $this->chain($write, $onSpine);
-                $bottom = $chain[array_key_last($chain)]->children()[0];
+                $bottom = array_last($chain)->children()[0];
 
                 if ($at !== null && $bottom !== $at) {
                     throw InvalidLogicException::because('Every write of one transaction must attach to the same node');
@@ -262,7 +262,7 @@ final class WritePlanner
             $rest[] = [...$leaf, 'path' => array_slice($leaf['path'], count($shared))];
         }
 
-        return $this->branch($shared, $this->writes($rest, $shared[array_key_last($shared)]), $host);
+        return $this->branch($shared, $this->writes($rest, array_last($shared)), $host);
     }
 
     /**

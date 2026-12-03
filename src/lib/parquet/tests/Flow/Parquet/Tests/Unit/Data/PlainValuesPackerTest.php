@@ -30,8 +30,8 @@ final class PlainValuesPackerTest extends TestCase
         $physical = [$converter->toParquetType(12345.67), $converter->toParquetType(-12345.67)];
 
         $buffer = '';
-        (new PlainValuesPacker(new BinaryBufferWriter($buffer)))->packValues($column, $physical);
-        $unpacked = iterator_to_array((new PlainValueUnpacker(new BinaryBufferReader($buffer)))->unpack($column, 2));
+        new PlainValuesPacker(new BinaryBufferWriter($buffer))->packValues($column, $physical);
+        $unpacked = iterator_to_array(new PlainValueUnpacker(new BinaryBufferReader($buffer))->unpack($column, 2));
 
         static::assertSame(["\x12\xD6\x87", "\xED\x29\x79"], $unpacked);
         static::assertSame([12345.67, -12345.67], [
@@ -55,8 +55,8 @@ final class PlainValuesPackerTest extends TestCase
         $physical = [$converter->toParquetType(1.2345678901234568E+39), $converter->toParquetType(-12345.67)];
 
         $buffer = '';
-        (new PlainValuesPacker(new BinaryBufferWriter($buffer)))->packValues($column, $physical);
-        $unpacked = iterator_to_array((new PlainValueUnpacker(new BinaryBufferReader($buffer)))->unpack($column, 2));
+        new PlainValuesPacker(new BinaryBufferWriter($buffer))->packValues($column, $physical);
+        $unpacked = iterator_to_array(new PlainValueUnpacker(new BinaryBufferReader($buffer))->unpack($column, 2));
 
         static::assertSame($physical, $unpacked);
         static::assertSame([1.2345678901234568E+39, -12345.67], [
@@ -70,11 +70,11 @@ final class PlainValuesPackerTest extends TestCase
         $column = new FlatColumn('d', PhysicalType::INT32, logicalType: LogicalType::decimal(2, 9));
 
         $buffer = '';
-        (new PlainValuesPacker(new BinaryBufferWriter($buffer)))->packValues($column, [1234567]);
+        new PlainValuesPacker(new BinaryBufferWriter($buffer))->packValues($column, [1234567]);
 
         static::assertSame(
             [1234567],
-            iterator_to_array((new PlainValueUnpacker(new BinaryBufferReader($buffer)))->unpack($column, 1)),
+            iterator_to_array(new PlainValueUnpacker(new BinaryBufferReader($buffer))->unpack($column, 1)),
         );
     }
 
@@ -87,11 +87,11 @@ final class PlainValuesPackerTest extends TestCase
         );
 
         $buffer = '';
-        (new PlainValuesPacker(new BinaryBufferWriter($buffer)))->packValues($column, [11045678]);
+        new PlainValuesPacker(new BinaryBufferWriter($buffer))->packValues($column, [11045678]);
 
         static::assertSame(
             [11045678],
-            iterator_to_array((new PlainValueUnpacker(new BinaryBufferReader($buffer)))->unpack($column, 1)),
+            iterator_to_array(new PlainValueUnpacker(new BinaryBufferReader($buffer))->unpack($column, 1)),
         );
     }
 }

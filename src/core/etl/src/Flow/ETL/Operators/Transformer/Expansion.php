@@ -49,7 +49,7 @@ final readonly class Expansion
     {
         $distinct = [];
 
-        foreach ((new ExpandingFunctions())->in($resolved) as $expand) {
+        foreach (new ExpandingFunctions()->in($resolved) as $expand) {
             $distinct[spl_object_id($expand)] = $expand;
         }
 
@@ -69,7 +69,7 @@ final readonly class Expansion
                 $name = "\0expand:" . $suffix++;
             } while ($input->findDefinition($name) !== null);
 
-            $type = $pads ? (new TypeWidener())->nullable($expand->returns()) : $expand->returns();
+            $type = $pads ? new TypeWidener()->nullable($expand->returns()) : $expand->returns();
             $references[$id] = new ResolvedReference($name, $type);
             $expandDefinitions[$name] = Definitions::of(
                 $name,
@@ -114,7 +114,7 @@ final readonly class Expansion
         $lists = [];
 
         foreach ($this->expands as $name => $expand) {
-            $lists[$name] = (new Parameter($expand))->values($rows, $backend);
+            $lists[$name] = new Parameter($expand)->values($rows, $backend);
         }
 
         $sources = [];

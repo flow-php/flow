@@ -55,7 +55,7 @@ final class PipelineCostScenariosTest extends TestCase
     #[DataProvider('mixes')]
     public function test_the_column_mix_scenario_projects_exactly_its_mix(ColumnMix $mix): void
     {
-        (new SourceFixture(Source::csv, self::ROWS))->warm();
+        new SourceFixture(Source::csv, self::ROWS)->warm();
         $scenario = new ColumnMixScenario(Source::csv, $mix, self::ROWS);
         $scenario->run();
 
@@ -65,7 +65,7 @@ final class PipelineCostScenariosTest extends TestCase
     #[DataProvider('widths')]
     public function test_the_width_scenario_projects_exactly_that_many_columns(int $width): void
     {
-        (new SourceFixture(Source::csv, self::ROWS))->warm();
+        new SourceFixture(Source::csv, self::ROWS)->warm();
         $scenario = new PipelineWidthScenario(Source::csv, $width, self::ROWS);
         $scenario->run();
 
@@ -79,17 +79,17 @@ final class PipelineCostScenariosTest extends TestCase
     #[DataProvider('depths')]
     public function test_the_plan_depth_scenario_runs(int $depth): void
     {
-        (new SourceFixture(Source::csv, self::ROWS))->warm();
+        new SourceFixture(Source::csv, self::ROWS)->warm();
         static::assertCount(
             count(OrdersSchema::of(Source::csv)->definitions()) + $depth,
-            (new PlanDepthScenario(Source::csv, $depth, self::ROWS))->run()->definitions(),
+            new PlanDepthScenario(Source::csv, $depth, self::ROWS)->run()->definitions(),
         );
     }
 
     public function test_the_fetch_scenario_runs(): void
     {
-        (new SourceFixture(Source::csv, self::ROWS))->warm();
-        $rows = (new FetchScenario(Source::csv, self::ROWS))->run();
+        new SourceFixture(Source::csv, self::ROWS)->warm();
+        $rows = new FetchScenario(Source::csv, self::ROWS)->run();
 
         static::assertCount(self::ROWS, $rows);
         static::assertSame(['order_id', 'customer'], array_keys($rows->values(0)));
@@ -98,7 +98,7 @@ final class PipelineCostScenariosTest extends TestCase
     #[DataProvider('limits')]
     public function test_the_limit_pushdown_scenario_keeps_its_limit_in_the_plan(?int $limit): void
     {
-        (new SourceFixture(Source::csv, self::ROWS))->warm();
+        new SourceFixture(Source::csv, self::ROWS)->warm();
         $scenario = new LimitPushdownScenario(Source::csv, $limit, self::ROWS);
         $scenario->run();
 

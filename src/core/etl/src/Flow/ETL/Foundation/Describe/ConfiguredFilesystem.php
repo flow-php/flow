@@ -26,7 +26,7 @@ final readonly class ConfiguredFilesystem implements Describable
     {
         $class = type_string()->assert($data['filesystem'] ?? null);
 
-        if (!is_a($class, Filesystem::class, true) || (new ReflectionClass($class))->isAbstract()) {
+        if (!is_a($class, Filesystem::class, true) || new ReflectionClass($class)->isAbstract()) {
             throw InvalidArgumentException::because('%s is not a concrete Filesystem', $class);
         }
 

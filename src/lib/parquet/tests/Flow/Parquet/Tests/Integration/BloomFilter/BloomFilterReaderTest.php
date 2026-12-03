@@ -33,7 +33,7 @@ final class BloomFilterReaderTest extends TestCase
                 static::assertNotNull($bloomFilter);
 
                 foreach (array_slice($rows, $first, $rowGroup->rowsCount()) as $row) {
-                    if (!$bloomFilter->check((new BloomHash())->of($column, $row[$column->name()]))) {
+                    if (!$bloomFilter->check(new BloomHash()->of($column, $row[$column->name()]))) {
                         $missing[] = $row[$column->name()];
                     }
                 }

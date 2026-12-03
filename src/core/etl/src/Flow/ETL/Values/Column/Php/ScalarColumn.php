@@ -61,8 +61,8 @@ final readonly class ScalarColumn implements Column
     public function encode(): array
     {
         return [
-            (new Validity())->fromValues($this->values),
-            ...(new PhysicalFor())
+            new Validity()->fromValues($this->values),
+            ...new PhysicalFor()
                 ->layout($this->type)
                 ->encode($this->values),
         ];
@@ -91,7 +91,7 @@ final readonly class ScalarColumn implements Column
             $this->type,
             $this->physical,
             $values,
-            $this->nullCount === 0 ? 0 : (new NullCount())->of($values),
+            $this->nullCount === 0 ? 0 : new NullCount()->of($values),
         );
     }
 
@@ -107,7 +107,7 @@ final readonly class ScalarColumn implements Column
             $this->type,
             $this->physical,
             $values,
-            $this->nullCount === 0 ? 0 : (new NullCount())->of($values),
+            $this->nullCount === 0 ? 0 : new NullCount()->of($values),
         );
     }
 
@@ -128,8 +128,8 @@ final readonly class ScalarColumn implements Column
 
     public function withType(Type $type): Column
     {
-        (new Retype())->assert($this->type, $type, $this->nullCount);
+        new Retype()->assert($this->type, $type, $this->nullCount);
 
-        return new self($type, (new PhysicalFor())->physical($type), $this->values, $this->nullCount);
+        return new self($type, new PhysicalFor()->physical($type), $this->values, $this->nullCount);
     }
 }

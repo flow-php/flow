@@ -27,7 +27,7 @@ interface with strongly-typed AST nodes, read the [PostgreSQL library](/document
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.5+
 - C compiler (gcc/clang)
 - git (for auto-downloading libpg_query)
 - make

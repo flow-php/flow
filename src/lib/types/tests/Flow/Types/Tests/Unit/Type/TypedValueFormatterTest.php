@@ -114,29 +114,26 @@ final class TypedValueFormatterTest extends TestCase
     #[DataProvider('format_data_provider')]
     public function test_format(Type $type, mixed $value, string $expected): void
     {
-        static::assertSame($expected, (new TypedValueFormatter())->format($type, $value));
+        static::assertSame($expected, new TypedValueFormatter()->format($type, $value));
     }
 
     public function test_format_null_is_empty_string(): void
     {
-        static::assertSame('', (new TypedValueFormatter())->format(type_float(), null));
-        static::assertSame('', (new TypedValueFormatter())->format(type_date(), null));
-        static::assertSame('', (new TypedValueFormatter())->format(type_string(), null));
+        static::assertSame('', new TypedValueFormatter()->format(type_float(), null));
+        static::assertSame('', new TypedValueFormatter()->format(type_date(), null));
+        static::assertSame('', new TypedValueFormatter()->format(type_string(), null));
     }
 
     public function test_format_time_interval(): void
     {
-        static::assertSame('25:02:03', (new TypedValueFormatter())->format(
-            type_time(),
-            new DateInterval('P1DT1H2M3S'),
-        ));
+        static::assertSame('25:02:03', new TypedValueFormatter()->format(type_time(), new DateInterval('P1DT1H2M3S')));
     }
 
     public function test_format_time_interval_with_microseconds(): void
     {
-        static::assertSame('01:02:03.500000', (new TypedValueFormatter())->format(
+        static::assertSame('01:02:03.500000', new TypedValueFormatter()->format(
             type_time(),
-            (new DateTimeImmutable('2024-01-01 00:00:00.000000'))->diff(
+            new DateTimeImmutable('2024-01-01 00:00:00.000000')->diff(
                 new DateTimeImmutable('2024-01-01 01:02:03.500000'),
             ),
         ));
@@ -144,7 +141,7 @@ final class TypedValueFormatterTest extends TestCase
 
     public function test_format_union_falls_back_to_string_when_no_member_matches(): void
     {
-        static::assertSame('abc', (new TypedValueFormatter())->format(type_union(type_float(), type_integer()), 'abc'));
+        static::assertSame('abc', new TypedValueFormatter()->format(type_union(type_float(), type_integer()), 'abc'));
     }
 
     public function test_format_union_uses_matching_member(): void

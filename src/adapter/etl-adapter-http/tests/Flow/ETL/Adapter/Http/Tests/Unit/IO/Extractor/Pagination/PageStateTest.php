@@ -11,7 +11,7 @@ final class PageStateTest extends FlowTestCase
 {
     public function test_advance_increments_pages_and_accumulates_results(): void
     {
-        $state = (new PageState())
+        $state = new PageState()
             ->advance(25)
             ->advance(25);
 

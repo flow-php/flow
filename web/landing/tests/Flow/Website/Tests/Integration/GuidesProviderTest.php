@@ -17,7 +17,7 @@ final class GuidesProviderTest extends TestCase
     {
         static::assertContainsEquals(
             new Source('guides_guide', ['slug' => 'read-large-csv-file-in-php']),
-            (new GuidesProvider(new Pages(dirname(__DIR__, 5) . '/content/guides')))->all(),
+            new GuidesProvider(new Pages(dirname(__DIR__, 5) . '/content/guides'))->all(),
         );
     }
 }

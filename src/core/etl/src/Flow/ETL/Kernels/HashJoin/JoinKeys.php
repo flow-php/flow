@@ -94,7 +94,7 @@ final readonly class JoinKeys
             $rightDefinition = $right?->findDefinition($this->right[$position]);
 
             if ($leftDefinition !== null && $rightDefinition !== null) {
-                $types[$position] = (new ValueEquality())->type($leftDefinition->type(), $rightDefinition->type());
+                $types[$position] = new ValueEquality()->type($leftDefinition->type(), $rightDefinition->type());
             }
         }
 

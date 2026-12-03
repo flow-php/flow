@@ -45,7 +45,7 @@ final readonly class DerivedSchema
      */
     public function refuseDivergence(string $source, Schema $schema): void
     {
-        $validation = (new StrictValidator())->validate($this->derived, $schema);
+        $validation = new StrictValidator()->validate($this->derived, $schema);
 
         if (!$validation->isValid()) {
             throw InferredSchemaException::filesDiverge($source, $this->derivedFrom, $validation->toString());

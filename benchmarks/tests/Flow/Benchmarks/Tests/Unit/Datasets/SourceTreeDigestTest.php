@@ -18,7 +18,7 @@ final class SourceTreeDigestTest extends TestCase
         try {
             static::assertMatchesRegularExpression(
                 '/^[0-9a-f]{32}$/',
-                (new SourceTreeDigest($tree->relativePath() . '/only.php'))->value(),
+                new SourceTreeDigest($tree->relativePath() . '/only.php')->value(),
             );
         } finally {
             $tree->remove();
@@ -31,10 +31,10 @@ final class SourceTreeDigestTest extends TestCase
         $tree->write('a.php', '<?php echo 1;');
 
         try {
-            $before = (new SourceTreeDigest($tree->relativePath()))->value();
+            $before = new SourceTreeDigest($tree->relativePath())->value();
             $tree->write('a.php', '<?php echo 1;;');
 
-            static::assertNotSame($before, (new SourceTreeDigest($tree->relativePath()))->value());
+            static::assertNotSame($before, new SourceTreeDigest($tree->relativePath())->value());
         } finally {
             $tree->remove();
         }
@@ -46,10 +46,10 @@ final class SourceTreeDigestTest extends TestCase
         $tree->write('a.php', '<?php echo 1;');
 
         try {
-            $before = (new SourceTreeDigest($tree->relativePath()))->value();
+            $before = new SourceTreeDigest($tree->relativePath())->value();
             $tree->write('notes.txt', 'anything at all');
 
-            static::assertSame($before, (new SourceTreeDigest($tree->relativePath()))->value());
+            static::assertSame($before, new SourceTreeDigest($tree->relativePath())->value());
         } finally {
             $tree->remove();
         }
@@ -62,13 +62,13 @@ final class SourceTreeDigestTest extends TestCase
         try {
             $tree->write('a.php', '<?php echo 1;');
             $tree->write('nested/b.php', '<?php echo 2;');
-            $ascending = (new SourceTreeDigest($tree->relativePath()))->value();
+            $ascending = new SourceTreeDigest($tree->relativePath())->value();
 
             $tree->remove();
             $tree->write('nested/b.php', '<?php echo 2;');
             $tree->write('a.php', '<?php echo 1;');
 
-            static::assertSame($ascending, (new SourceTreeDigest($tree->relativePath()))->value());
+            static::assertSame($ascending, new SourceTreeDigest($tree->relativePath())->value());
         } finally {
             $tree->remove();
         }
@@ -81,8 +81,8 @@ final class SourceTreeDigestTest extends TestCase
 
         try {
             static::assertSame(
-                (new SourceTreeDigest($tree->relativePath()))->value(),
-                (new SourceTreeDigest($tree->relativePath()))->value(),
+                new SourceTreeDigest($tree->relativePath())->value(),
+                new SourceTreeDigest($tree->relativePath())->value(),
             );
         } finally {
             $tree->remove();

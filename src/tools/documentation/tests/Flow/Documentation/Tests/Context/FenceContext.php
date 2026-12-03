@@ -28,7 +28,7 @@ final readonly class FenceContext
             $declarations[] = $this->php($declaration);
         }
 
-        return (new FenceSymbols())->unresolved(
+        return new FenceSymbols()->unresolved(
             $this->php($code),
             new DefinedFunctions(),
             new DocumentDeclarations($declarations),

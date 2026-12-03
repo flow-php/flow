@@ -140,15 +140,15 @@ final class XMLEncoderTest extends FlowTestCase
     ): void {
         $batch = array_to_rows($rows, schema(...$definitions));
 
-        static::assertSame($expected, (new XMLEncoder(new StringXMLWriter()))->encode($batch));
-        static::assertSame($expected, (new XMLEncoder(new DOMDocumentWriter()))->encode($batch));
+        static::assertSame($expected, new XMLEncoder(new StringXMLWriter())->encode($batch));
+        static::assertSame($expected, new XMLEncoder(new DOMDocumentWriter())->encode($batch));
     }
 
     public function test_encodes_datetime_and_date_with_the_configured_formats(): void
     {
         static::assertSame(
             "<row><at>2024-08-01</at><on>01/08/2024</on></row>\n",
-            (new XMLEncoder(new StringXMLWriter(), dateTimeFormat: 'Y-m-d', dateFormat: 'd/m/Y'))->encode(array_to_rows(
+            new XMLEncoder(new StringXMLWriter(), dateTimeFormat: 'Y-m-d', dateFormat: 'd/m/Y')->encode(array_to_rows(
                 [['at' => new DateTimeImmutable('2024-08-01 10:00:00'), 'on' => new DateTimeImmutable('2024-08-01')]],
                 schema(datetime_schema('at'), date_schema('on')),
             )),
@@ -159,7 +159,7 @@ final class XMLEncoderTest extends FlowTestCase
     {
         static::assertSame(
             '<record id="1"><l><item>a</item></l><m><entry><k>x</k><v>1</v></entry></m></record>' . "\n",
-            (new XMLEncoder(
+            new XMLEncoder(
                 new StringXMLWriter(),
                 attributePrefix: '@',
                 listElementName: 'item',
@@ -167,7 +167,7 @@ final class XMLEncoderTest extends FlowTestCase
                 mapElementKeyName: 'k',
                 mapElementValueName: 'v',
                 rowElementName: 'record',
-            ))->encode(array_to_rows(
+            )->encode(array_to_rows(
                 [['@id' => 1, 'l' => ['a'], 'm' => ['x' => 1]]],
                 schema(
                     int_schema('@id'),
@@ -182,7 +182,7 @@ final class XMLEncoderTest extends FlowTestCase
     {
         $this->expectException(CastingException::class);
 
-        (new XMLEncoder(new StringXMLWriter()))->encode(array_to_rows([[
+        new XMLEncoder(new StringXMLWriter())->encode(array_to_rows([[
             '_id' => null,
         ]], schema(int_schema('_id', nullable: true))));
     }
@@ -194,7 +194,7 @@ final class XMLEncoderTest extends FlowTestCase
 
         foreach ([new StringXMLWriter(), new DOMDocumentWriter()] as $writer) {
             try {
-                (new XMLEncoder($writer, rowElementName: '1 row'))->encode($rows);
+                new XMLEncoder($writer, rowElementName: '1 row')->encode($rows);
             } catch (DOMException) {
                 $refused++;
             }

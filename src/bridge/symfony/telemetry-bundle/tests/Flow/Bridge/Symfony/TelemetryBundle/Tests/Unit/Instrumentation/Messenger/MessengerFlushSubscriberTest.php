@@ -28,7 +28,7 @@ final class MessengerFlushSubscriberTest extends TestCase
 
         static::assertCount(0, $exporter->spans());
 
-        (new MessengerFlushSubscriber($telemetry))->onMessageHandled(
+        new MessengerFlushSubscriber($telemetry)->onMessageHandled(
             new WorkerMessageHandledEvent(new Envelope(new stdClass()), 'receiver'),
         );
 
@@ -60,7 +60,7 @@ final class MessengerFlushSubscriberTest extends TestCase
 
         static::assertCount(0, $exporter->spans());
 
-        (new MessengerFlushSubscriber($telemetry))->onMessageFailed(
+        new MessengerFlushSubscriber($telemetry)->onMessageFailed(
             new WorkerMessageFailedEvent(new Envelope(new stdClass()), 'receiver', new RuntimeException('boom')),
         );
 

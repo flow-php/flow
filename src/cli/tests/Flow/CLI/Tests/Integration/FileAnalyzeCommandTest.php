@@ -36,7 +36,7 @@ final class FileAnalyzeCommandTest extends FlowTestCase
     {
         $output = new BufferedOutput();
 
-        (new FileAnalyzeCommand('analyze'))->run(new ArrayInput([
+        new FileAnalyzeCommand('analyze')->run(new ArrayInput([
             'input-file' => __DIR__ . '/Fixtures/orders.csv',
             '--config' => __DIR__ . '/Fixtures/stepping-clock-config.php',
         ]), $output);

@@ -130,7 +130,7 @@ final class AsyncAWSS3FilesystemTest extends TestCase
             aws_s3_filesystem(
                 'bucket',
                 ['region' => 'eu-west-1'],
-                (new Options())->withBlockFactory($this->createStub(BlockFactory::class)),
+                new Options()->withBlockFactory($this->createStub(BlockFactory::class)),
             )->normalize(),
         );
     }

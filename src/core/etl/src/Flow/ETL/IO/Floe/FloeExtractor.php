@@ -223,7 +223,7 @@ final class FloeExtractor implements
             $stream = $this->filesystem->readFrom($source->path);
 
             try {
-                yield new FloeSourceFile((new FooterReader())->read($stream, $this->codec)->footer, $source);
+                yield new FloeSourceFile(new FooterReader()->read($stream, $this->codec)->footer, $source);
             } finally {
                 $stream->close();
             }

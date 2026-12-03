@@ -30,7 +30,7 @@ final class CompositeExporterTest extends TestCase
         $second = new ExporterSpy();
         $signal = Signals::logs([LogEntryMother::create('Log', Severity::INFO)]);
 
-        (new CompositeExporter([$first, $second]))->export($signal);
+        new CompositeExporter([$first, $second])->export($signal);
 
         static::assertSame([$signal], $first->exported());
         static::assertSame([$signal], $second->exported());
@@ -42,7 +42,7 @@ final class CompositeExporterTest extends TestCase
         $second = new ExporterSpy();
         $signal = Signals::metrics([MetricMother::counter('test.metric', 1)]);
 
-        (new CompositeExporter([$first, $second]))->export($signal);
+        new CompositeExporter([$first, $second])->export($signal);
 
         static::assertSame([$signal], $first->exported());
         static::assertSame([$signal], $second->exported());
@@ -54,7 +54,7 @@ final class CompositeExporterTest extends TestCase
         $second = new ExporterSpy();
         $signal = Signals::traces([SpanMother::withName('span')]);
 
-        (new CompositeExporter([$first, $second]))->export($signal);
+        new CompositeExporter([$first, $second])->export($signal);
 
         static::assertSame([$signal], $first->exported());
         static::assertSame([$signal], $second->exported());
@@ -79,7 +79,7 @@ final class CompositeExporterTest extends TestCase
         $failing = new ExporterSpy(false);
         $trailing = new ExporterSpy(true);
 
-        (new CompositeExporter([$failing, $trailing]))->export(Signals::traces([SpanMother::withName('span')]));
+        new CompositeExporter([$failing, $trailing])->export(Signals::traces([SpanMother::withName('span')]));
 
         static::assertSame(1, $trailing->exportedCount());
     }
@@ -89,7 +89,7 @@ final class CompositeExporterTest extends TestCase
         $first = new ExporterSpy();
         $second = new ExporterSpy();
 
-        (new CompositeExporter([$first, $second]))->shutdown();
+        new CompositeExporter([$first, $second])->shutdown();
 
         static::assertSame(1, $first->shutdownCount());
         static::assertSame(1, $second->shutdownCount());
@@ -97,12 +97,12 @@ final class CompositeExporterTest extends TestCase
 
     public function test_empty_exporter_list_export_is_noop_returning_true(): void
     {
-        static::assertTrue((new CompositeExporter([]))->export(Signals::traces([SpanMother::withName('span')])));
+        static::assertTrue(new CompositeExporter([])->export(Signals::traces([SpanMother::withName('span')])));
     }
 
     public function test_empty_exporter_list_shutdown_is_noop(): void
     {
-        (new CompositeExporter([]))->shutdown();
+        new CompositeExporter([])->shutdown();
 
         $this->addToAssertionCount(1);
     }
@@ -113,7 +113,7 @@ final class CompositeExporterTest extends TestCase
         $fake = new ExporterSpy();
         $span = SpanMother::withName('span');
 
-        (new CompositeExporter([$fake, $store]))->export(Signals::traces([$span]));
+        new CompositeExporter([$fake, $store])->export(Signals::traces([$span]));
 
         static::assertSame([$span], $store->spans());
         static::assertSame(1, $fake->exportedCount());

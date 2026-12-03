@@ -1,8 +1,8 @@
 ## Prepare Project:
 
 To run the tests locally, you need a running [docker](https://www.docker.com/).
-You also need [PHP 8.3](https://www.php.net/) and [composer](https://getcomposer.org/) in your CLI.
-The minimum PHP version is 8.3, and 8.4, 8.5 and 8.6 are also supported. Development uses the minimum version, PHP 8.3.
+You also need [PHP 8.5](https://www.php.net/) and [composer](https://getcomposer.org/) in your CLI.
+Flow supports PHP 8.5 and 8.6. Development uses PHP 8.5. See [PHP Versions](/documentation/installation/php-versions/).
 
 
 Instead of the PHP on your host machine, you can use Nix Shell.
@@ -76,7 +76,7 @@ and `lint-actions` (GitHub Actions audit).
 `just analyze` runs `mago guard` and the Mago static analysis.
 
 Run the static analysis on the lowest supported PHP version, with the dependencies that `composer.lock` locks.
-Use PHP 8.3, and run the `just install` command first.
+Use PHP 8.5, and run the `just install` command first.
 
 ## Fixing Coding Standards
 

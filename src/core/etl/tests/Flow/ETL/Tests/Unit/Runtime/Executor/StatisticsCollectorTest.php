@@ -116,22 +116,22 @@ final class StatisticsCollectorTest extends FlowTestCase
 
     public function test_report_returns_null_when_analyze_is_false(): void
     {
-        static::assertNull((new StatisticsCollector(false, flow_context()))->report());
+        static::assertNull(new StatisticsCollector(false, flow_context())->report());
     }
 
     public function test_report_returns_null_when_analyze_is_null(): void
     {
-        static::assertNull((new StatisticsCollector(null, flow_context()))->report());
+        static::assertNull(new StatisticsCollector(null, flow_context())->report());
     }
 
     public function test_report_returns_report_when_analyze_is_true(): void
     {
-        static::assertInstanceOf(Report::class, (new StatisticsCollector(true, flow_context()))->report());
+        static::assertInstanceOf(Report::class, new StatisticsCollector(true, flow_context())->report());
     }
 
     public function test_report_returns_report_when_using_analyze_instance(): void
     {
-        static::assertInstanceOf(Report::class, (new StatisticsCollector(analyze(), flow_context()))->report());
+        static::assertInstanceOf(Report::class, new StatisticsCollector(analyze(), flow_context())->report());
     }
 
     public function test_report_returns_report_with_correct_execution_time(): void
@@ -140,7 +140,7 @@ final class StatisticsCollectorTest extends FlowTestCase
         $collector = new StatisticsCollector(
             true,
             flow_context(
-                (new ConfigBuilder())
+                new ConfigBuilder()
                     ->clock($clock)
                     ->build(),
             ),
@@ -225,12 +225,12 @@ final class StatisticsCollectorTest extends FlowTestCase
 
     public function test_nothing_is_counted_when_analyze_is_false(): void
     {
-        static::assertNull((new StatisticsCollector(false, flow_context()))->counts());
+        static::assertNull(new StatisticsCollector(false, flow_context())->counts());
     }
 
     public function test_a_serial_run_reports_the_parent_peak_and_no_workers(): void
     {
-        $processes = (new StatisticsCollector(analyze(), flow_context()))->report()->statistics()->processes;
+        $processes = new StatisticsCollector(analyze(), flow_context())->report()->statistics()->processes;
 
         static::assertSame([], $processes->workers);
         static::assertGreaterThanOrEqual(memory_get_peak_usage(true), $processes->parent->inBytes());
@@ -262,14 +262,10 @@ final class StatisticsCollectorTest extends FlowTestCase
 
     public function test_reads_columns(): void
     {
-        static::assertTrue((new StatisticsCollector(analyze()->withSchema(), flow_context()))->readsColumns());
-        static::assertTrue(
-            (new StatisticsCollector(analyze()->withColumnStatistics(), flow_context()))->readsColumns(),
-        );
-        static::assertFalse(
-            (new StatisticsCollector(analyze()->withSourceStatistics(), flow_context()))->readsColumns(),
-        );
-        static::assertFalse((new StatisticsCollector(false, flow_context()))->readsColumns());
+        static::assertTrue(new StatisticsCollector(analyze()->withSchema(), flow_context())->readsColumns());
+        static::assertTrue(new StatisticsCollector(analyze()->withColumnStatistics(), flow_context())->readsColumns());
+        static::assertFalse(new StatisticsCollector(analyze()->withSourceStatistics(), flow_context())->readsColumns());
+        static::assertFalse(new StatisticsCollector(false, flow_context())->readsColumns());
     }
 
     public function test_reading_columns_under_a_launcher_warns_that_writes_do_not_run_in_parallel(): void
@@ -340,7 +336,7 @@ final class StatisticsCollectorTest extends FlowTestCase
     {
         static::assertEquals(
             new Hash(0, '00000000000000000000000000000000'),
-            (new StatisticsCollector(analyze()->withDatasetHash(), flow_context()))->report()->datasetHash()?->total,
+            new StatisticsCollector(analyze()->withDatasetHash(), flow_context())->report()->datasetHash()?->total,
         );
     }
 
@@ -357,10 +353,10 @@ final class StatisticsCollectorTest extends FlowTestCase
         static::assertNull($collector->report()->datasetHash());
         static::assertSame(0, $backend->groupedMultisetHashesCreated());
         static::assertFalse(
-            (new StatisticsCollector(
+            new StatisticsCollector(
                 analyze()->withSourceStatistics(),
                 flow_context(config_builder()->backend($backend)->build()),
-            ))->readsColumns(),
+            )->readsColumns(),
         );
     }
 

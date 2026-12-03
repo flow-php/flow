@@ -13,7 +13,6 @@ use crate::php::{self, call_handle, ensure_no_pending_exception};
 extern "C" {
     fn php_date_instantiate(pce: *mut ext_php_rs::zend::ClassEntry, object: *mut Zval) -> *mut Zval;
 
-    #[cfg(php84)]
     fn php_date_initialize_from_ts_long(dateobj: *mut c_void, sec: i64, usec: c_int);
 
     fn php_date_initialize(
@@ -169,32 +168,9 @@ pub fn datetime_from_micros(micros: i64, zone: &[u8]) -> Result<Zval, PhpExcepti
     datetime_in(
         zone,
         |dateobj| {
-            // the createFromTimestamp() initializer, exported from PHP 8.4
-            #[cfg(php84)]
-            {
-                unsafe { php_date_initialize_from_ts_long(dateobj, seconds, fraction as c_int) };
+            unsafe { php_date_initialize_from_ts_long(dateobj, seconds, fraction as c_int) };
 
-                true
-            }
-
-            #[cfg(not(php84))]
-            {
-                // timelib reads the byte AFTER the consumed input, so the buffer must be NUL-terminated like the
-                // zend_strings PHP hands it (length excludes the NUL)
-                let mut time_str = format!("{seconds}.{fraction:06}\0");
-
-                unsafe {
-                    php_date_initialize(
-                        dateobj,
-                        time_str.as_mut_ptr().cast::<c_char>(),
-                        time_str.len() - 1,
-                        c"U.u".as_ptr(),
-                        std::ptr::null_mut(),
-                        // PHP_DATE_INIT_FORMAT - the flags createFromFormat passes
-                        0x02,
-                    )
-                }
-            }
+            true
         },
         || {
             ext_exception(format!(
@@ -235,8 +211,8 @@ impl Instants {
     }
 }
 
-/// Zend API numbers of PHP 8.3 to 8.6, whose timelib (2022.14-2022.17, 2026.03) lays `timelib_time` out as `TimelibTime`.
-const VERIFIED_LAYOUT_APIS: [u32; 4] = [20_230_831, 20_240_924, 20_250_925, 20_261_112];
+/// Zend API numbers of PHP 8.5 and 8.6, whose timelib (2022.17, 2026.03) lays `timelib_time` out as `TimelibTime`.
+const VERIFIED_LAYOUT_APIS: [u32; 2] = [20_250_925, 20_261_112];
 
 fn layout_verified_for(api: u32) -> bool {
     VERIFIED_LAYOUT_APIS.contains(&api)
@@ -389,8 +365,8 @@ mod tests {
 
     #[test]
     fn only_the_verified_php_minors_write_into_a_cloned_timelib_time() {
-        assert!(layout_verified_for(20_230_831));
-        assert!(layout_verified_for(20_240_924));
+        assert!(!layout_verified_for(20_230_831));
+        assert!(!layout_verified_for(20_240_924));
         assert!(layout_verified_for(20_250_925));
         assert!(layout_verified_for(20_261_112));
         assert!(!layout_verified_for(20_220_829));

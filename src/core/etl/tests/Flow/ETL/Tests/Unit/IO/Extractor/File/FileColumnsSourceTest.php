@@ -45,11 +45,11 @@ final class FileColumnsSourceTest extends FlowTestCase
 
     public function test_the_columns_carry_the_declared_partition_types_and_the_metadata_flag(): void
     {
-        $source = (new FileColumnsSource(
+        $source = new FileColumnsSource(
             new SourceFiles(MemoryFiles::with([
                 'memory://orders/year=2024/a.csv' => 'id',
             ]), path('memory://orders/*/*.csv')),
-        ))
+        )
             ->withPartitionTypes(partition_types(year: type_integer()))
             ->withMetadataColumns(true);
 
@@ -66,8 +66,8 @@ final class FileColumnsSourceTest extends FlowTestCase
     public function test_no_partition_type_is_declared_by_default(): void
     {
         static::assertEquals(
-            (new PartitionTypes())->normalize(),
-            (new FileColumnsSource(new SourceFiles(MemoryFiles::with([]), path('memory://orders/*.csv'))))
+            new PartitionTypes()->normalize(),
+            new FileColumnsSource(new SourceFiles(MemoryFiles::with([]), path('memory://orders/*.csv')))
                 ->columns()
                 ->normalize()['partition_types'],
         );

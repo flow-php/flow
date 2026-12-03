@@ -25,7 +25,7 @@ final class ReadTest extends FlowTestCase
 {
     public function test_children_is_empty(): void
     {
-        static::assertSame([], (new Read(from_array([['id' => 1]])))->children());
+        static::assertSame([], new Read(from_array([['id' => 1]]))->children());
     }
 
     public function test_with_children_is_a_no_op(): void
@@ -65,7 +65,7 @@ final class ReadTest extends FlowTestCase
 
         static::assertEquals(new Criteria(3), $read->criteria());
         static::assertEquals(
-            (new Criteria(3))
+            new Criteria(3)
                 ->withPathFilter($pathFilter)
                 ->withFilter($filter),
             $pushed->criteria(),
@@ -85,7 +85,7 @@ final class ReadTest extends FlowTestCase
     {
         static::assertSame(
             7,
-            (new Read(PartitionedSourceMother::yearMonth()))->withOffset(3)->withOffset(4)->criteria()->offset,
+            new Read(PartitionedSourceMother::yearMonth())->withOffset(3)->withOffset(4)->criteria()->offset,
         );
     }
 
@@ -93,7 +93,7 @@ final class ReadTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Read(from_array([['id' => 1]])))->withOffset(3);
+        new Read(from_array([['id' => 1]]))->withOffset(3);
     }
 
     public function test_with_limit_refuses_zero_or_less(): void
@@ -101,7 +101,7 @@ final class ReadTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Limit must be greater than 0');
 
-        (new Read(from_array([['id' => 1]])))->withLimit(0);
+        new Read(from_array([['id' => 1]]))->withLimit(0);
     }
 
     public function test_a_filter_is_refused_for_an_extractor_that_is_no_file_extractor(): void
@@ -111,7 +111,7 @@ final class ReadTest extends FlowTestCase
             'Only a FileExtractor reads a pushed filter, Flow\ETL\IO\Extractor\ArrayExtractor does not',
         );
 
-        (new Read(from_array([['id' => 1]])))->withFilter(ref('id')->greaterThan(lit(1)));
+        new Read(from_array([['id' => 1]]))->withFilter(ref('id')->greaterThan(lit(1)));
     }
 
     public function test_a_path_filter_is_refused_for_an_extractor_that_is_no_file_extractor(): void
@@ -121,7 +121,7 @@ final class ReadTest extends FlowTestCase
             'Only a FileExtractor reads a pushed filter, Flow\ETL\IO\Extractor\ArrayExtractor does not',
         );
 
-        (new Read(from_array([['id' => 1]])))->withPathFilter(new RejectingFilter());
+        new Read(from_array([['id' => 1]]))->withPathFilter(new RejectingFilter());
     }
 
     public function test_pushed_columns_are_refused_for_an_extractor_that_is_no_file_extractor(): void
@@ -131,14 +131,14 @@ final class ReadTest extends FlowTestCase
             'Only a FileExtractor reads a pushed filter, Flow\ETL\IO\Extractor\ArrayExtractor does not',
         );
 
-        (new Read(from_array([['id' => 1]])))->withColumns('id');
+        new Read(from_array([['id' => 1]]))->withColumns('id');
     }
 
     public function test_schema_delegates_to_the_extractor(): void
     {
         static::assertEquals(
             schema(int_schema('id')),
-            (new Read(from_array([['id' => 1]], schema(int_schema('id')))))->schema(),
+            new Read(from_array([['id' => 1]], schema(int_schema('id'))))->schema(),
         );
     }
 

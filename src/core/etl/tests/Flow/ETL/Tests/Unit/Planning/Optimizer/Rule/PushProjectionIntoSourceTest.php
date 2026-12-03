@@ -132,7 +132,7 @@ final class PushProjectionIntoSourceTest extends FlowTestCase
 
     public function test_a_file_read_is_narrowed_after_a_read_that_is_left_alone(): void
     {
-        $plan = (new PushProjectionIntoSource())->apply(
+        $plan = new PushProjectionIntoSource()->apply(
             new LogicalPlan(
                 new Outputs(
                     new Result(NodeMother::select(

@@ -103,7 +103,7 @@ final class SchemaInferrerTest extends FlowTestCase
             ['a'],
         );
 
-        $schema = (new SchemaInferrer(new SchemaInference(sampleSize: 10, unionByName: true)))->infer(
+        $schema = new SchemaInferrer(new SchemaInference(sampleSize: 10, unionByName: true))->infer(
             $sniffer,
             new VoidProgress(),
         )->schema;
@@ -128,7 +128,7 @@ final class SchemaInferrerTest extends FlowTestCase
 
         $sniffer = new FakeSniffer([$tenIntegers, $tenIntegers], new StringTypeNarrower(), ['a']);
 
-        (new SchemaInferrer(new SchemaInference(sampleSize: 10)))->infer($sniffer, new VoidProgress());
+        new SchemaInferrer(new SchemaInference(sampleSize: 10))->infer($sniffer, new VoidProgress());
 
         static::assertSame([[0, 10]], $sniffer->sniffed);
     }
@@ -146,14 +146,14 @@ final class SchemaInferrerTest extends FlowTestCase
                 definition_from_type('id', type_integer(), nullable: true),
                 definition_from_type('v', type_string(), nullable: true),
             ),
-            (new SchemaInferrer(new SchemaInference()))->infer(
+            new SchemaInferrer(new SchemaInference())->infer(
                 new FakeSniffer($fixture, $typer, ['id', 'v']),
                 new VoidProgress(),
             )->schema,
         );
         static::assertEquals(
             definition_from_type('v', type_integer(), nullable: true),
-            (new FakeSniffer($fixture, $typer, ['id', 'v']))
+            new FakeSniffer($fixture, $typer, ['id', 'v'])
                 ->sniff(1, null, new VoidProgress())
                 ->columns
                 ->schema(ColumnTypesMother::floor())
@@ -169,7 +169,7 @@ final class SchemaInferrerTest extends FlowTestCase
             [['c' => '1']],
         ], new StringTypeNarrower(InferredTypes::default()->toArray()));
 
-        $schema = (new SchemaInferrer(new SchemaInference(100, 1)))->infer($sniffer, new VoidProgress())->schema;
+        $schema = new SchemaInferrer(new SchemaInference(100, 1))->infer($sniffer, new VoidProgress())->schema;
 
         static::assertSame([0, 1], $sniffer->sources->started);
         static::assertSame(['a', 'b'], array_keys($schema->definitions()));
@@ -183,7 +183,7 @@ final class SchemaInferrerTest extends FlowTestCase
             [['c' => '1']],
         ], new StringTypeNarrower(InferredTypes::default()->toArray()));
 
-        $schema = (new SchemaInferrer((new SchemaInference(filesToSniff: 2))->everyRow()))->infer(
+        $schema = new SchemaInferrer(new SchemaInference(filesToSniff: 2)->everyRow())->infer(
             $sniffer,
             new VoidProgress(),
         )->schema;
@@ -199,7 +199,7 @@ final class SchemaInferrerTest extends FlowTestCase
             new StringTypeNarrower(InferredTypes::default()->toArray()),
         );
 
-        (new SchemaInferrer((new SchemaInference())->everyRow()->everySource()))->infer($sniffer, new VoidProgress());
+        new SchemaInferrer(new SchemaInference()->everyRow()->everySource())->infer($sniffer, new VoidProgress());
 
         static::assertSame([[0, null], [1, null], [2, null]], $sniffer->sniffed);
     }
@@ -207,10 +207,10 @@ final class SchemaInferrerTest extends FlowTestCase
     public function test_execution_order_does_not_change_the_schema(): void
     {
         $typer = new StringTypeNarrower(InferredTypes::default()->toArray());
-        $inference = (new SchemaInference(unionByName: true))->everyRow()->everySource();
+        $inference = new SchemaInference(unionByName: true)->everyRow()->everySource();
 
         foreach ([[], ['z', 'a']] as $names) {
-            $inferred = (new SchemaInferrer($inference))->infer(
+            $inferred = new SchemaInferrer($inference)->infer(
                 new FakeSniffer(self::threeSourcesOfTenRows(), $typer, $names),
                 new VoidProgress(),
             )->schema;
@@ -228,7 +228,7 @@ final class SchemaInferrerTest extends FlowTestCase
     {
         static::assertEquals(
             new Schema(definition_from_type('a', type_integer(), nullable: true)),
-            (new SchemaInferrer(new SchemaInference()))->infer(new FakeSniffer([[[
+            new SchemaInferrer(new SchemaInference())->infer(new FakeSniffer([[[
                 'a' => '1',
             ]]], new StringTypeNarrower(InferredTypes::default()->toArray())), new VoidProgress())->schema,
         );
@@ -268,7 +268,7 @@ final class SchemaInferrerTest extends FlowTestCase
             new StringTypeNarrower(InferredTypes::default()->toArray()),
         );
 
-        $schema = (new SchemaInferrer(new SchemaInference($sampleSize, unionByName: true)))->infer(
+        $schema = new SchemaInferrer(new SchemaInference($sampleSize, unionByName: true))->infer(
             $sniffer,
             new VoidProgress(),
         )->schema;
@@ -319,7 +319,7 @@ final class SchemaInferrerTest extends FlowTestCase
             new StringTypeNarrower(InferredTypes::default()->toArray()),
         );
 
-        (new SchemaInferrer((new SchemaInference(filesToSniff: 1))->everyRow()))->infer($sniffer, new VoidProgress());
+        new SchemaInferrer(new SchemaInference(filesToSniff: 1)->everyRow())->infer($sniffer, new VoidProgress());
 
         static::assertSame([0], $sniffer->sources->started);
         static::assertSame([0 => 10], $sniffer->sources->rowsRead);
@@ -327,10 +327,10 @@ final class SchemaInferrerTest extends FlowTestCase
 
     public function test_types_outside_the_candidate_set_are_floored_to_string(): void
     {
-        $schema = (new SchemaInferrer(new SchemaInference(
+        $schema = new SchemaInferrer(new SchemaInference(
             types: new InferredTypes(type_string()),
             unionByName: true,
-        )))->infer(
+        ))->infer(
             new FakeSniffer(self::threeSourcesOfTenRows(), new StringTypeNarrower([type_string()])),
             new VoidProgress(),
         )->schema;
@@ -344,11 +344,11 @@ final class SchemaInferrerTest extends FlowTestCase
     {
         $typer = new StringTypeNarrower(InferredTypes::default()->toArray());
 
-        $unioned = (new SchemaInferrer(new SchemaInference(unionByName: true)))->infer(
+        $unioned = new SchemaInferrer(new SchemaInference(unionByName: true))->infer(
             new FakeSniffer(self::threeSourcesOfTenRows(), $typer),
             new VoidProgress(),
         )->schema;
-        $firstSourceWins = (new SchemaInferrer(new SchemaInference()))->infer(
+        $firstSourceWins = new SchemaInferrer(new SchemaInference())->infer(
             new FakeSniffer(self::threeSourcesOfTenRows(), $typer),
             new VoidProgress(),
         )->schema;
@@ -365,7 +365,7 @@ final class SchemaInferrerTest extends FlowTestCase
                 definition_from_type('f', type_string(), nullable: true),
                 definition_from_type('d', type_string(), nullable: true),
             ),
-            (new SchemaInferrer(new SchemaInference(types: new InferredTypes(type_integer(), type_string()))))->infer(
+            new SchemaInferrer(new SchemaInference(types: new InferredTypes(type_integer(), type_string())))->infer(
                 new FakeSniffer([[[
                     'i' => '42',
                     'f' => '1.5',
@@ -384,7 +384,7 @@ final class SchemaInferrerTest extends FlowTestCase
                 definition_from_type('v', type_string(), nullable: true),
                 definition_from_type('w', type_date(), nullable: true),
             ),
-            (new SchemaInferrer(new SchemaInference(unionByName: true)))->infer(new FakeSniffer([
+            new SchemaInferrer(new SchemaInference(unionByName: true))->infer(new FakeSniffer([
                 [['id' => '1', 'v' => 'free text']],
                 [['id' => '2', 'v' => '42', 'w' => '2024-01-01']],
             ], new StringTypeNarrower(InferredTypes::default()->toArray())), new VoidProgress())->schema,
@@ -398,7 +398,7 @@ final class SchemaInferrerTest extends FlowTestCase
             new StringTypeNarrower(InferredTypes::default()->toArray()),
         );
 
-        (new SchemaInferrer((new SchemaInference())->everyRow()->everySource()))->infer($sniffer, new VoidProgress());
+        new SchemaInferrer(new SchemaInference()->everyRow()->everySource())->infer($sniffer, new VoidProgress());
 
         static::assertSame([0, 1, 2], $sniffer->sources->started);
         static::assertSame([0 => 10, 1 => 10, 2 => 10], $sniffer->sources->rowsRead);
@@ -413,7 +413,7 @@ final class SchemaInferrerTest extends FlowTestCase
             ['id'],
         );
 
-        $inferred = (new SchemaInferrer((new SchemaInference(sniffs: $launcher))->everyRow()->everySource()))->infer(
+        $inferred = new SchemaInferrer(new SchemaInference(sniffs: $launcher)->everyRow()->everySource())->infer(
             $sniffer,
             new VoidProgress(),
         );
@@ -422,7 +422,7 @@ final class SchemaInferrerTest extends FlowTestCase
         static::assertSame(3, $launcher->sniffs[0][1]);
         static::assertCount(3, $inferred->units->samples);
         static::assertEquals(
-            (new SchemaInferrer((new SchemaInference())->everyRow()->everySource()))->infer(
+            new SchemaInferrer(new SchemaInference()->everyRow()->everySource())->infer(
                 $sniffer,
                 new VoidProgress(),
             )->schema,
@@ -436,7 +436,7 @@ final class SchemaInferrerTest extends FlowTestCase
         $units = self::threeSourcesOfTenRows();
         $units[] = $units[0];
 
-        (new SchemaInferrer((new SchemaInference(filesToSniff: 2, sniffs: $launcher))->everyRow()))->infer(
+        new SchemaInferrer(new SchemaInference(filesToSniff: 2, sniffs: $launcher)->everyRow())->infer(
             new FakeSniffer($units, new StringTypeNarrower(InferredTypes::default()->toArray()), ['id']),
             new VoidProgress(),
         );
@@ -448,7 +448,7 @@ final class SchemaInferrerTest extends FlowTestCase
     {
         $launcher = new RecordingLauncher();
 
-        (new SchemaInferrer(new SchemaInference(sampleSize: 5, sniffs: $launcher)))->infer(
+        new SchemaInferrer(new SchemaInference(sampleSize: 5, sniffs: $launcher))->infer(
             new FakeSniffer(
                 self::threeSourcesOfTenRows(),
                 new StringTypeNarrower(InferredTypes::default()->toArray()),
@@ -471,7 +471,7 @@ final class SchemaInferrerTest extends FlowTestCase
         static::assertSame(
             ['b', 'a'],
             array_keys(
-                (new SchemaInferrer((new SchemaInference(unionByName: true))->everyRow()))
+                new SchemaInferrer(new SchemaInference(unionByName: true)->everyRow())
                     ->infer(
                         new PresniffedSniffer([], [
                             $sniffer->sniff(1, null, new VoidProgress()),
@@ -488,7 +488,7 @@ final class SchemaInferrerTest extends FlowTestCase
     {
         $progress = new ProgressSpy();
 
-        (new SchemaInferrer((new SchemaInference())->everyRow()->everySource()))->infer(new FakeSniffer([
+        new SchemaInferrer(new SchemaInference()->everyRow()->everySource())->infer(new FakeSniffer([
             [['a' => '1'], ['a' => '2'], ['a' => '3']],
             [['a' => '4'], ['a' => '5']],
         ], new StringTypeNarrower(InferredTypes::default()->toArray())), $progress);
@@ -501,7 +501,7 @@ final class SchemaInferrerTest extends FlowTestCase
         $launcher = new RecordingLauncher();
         $progress = new ProgressSpy();
 
-        (new SchemaInferrer((new SchemaInference(sniffs: $launcher))->everyRow()))->infer(
+        new SchemaInferrer(new SchemaInference(sniffs: $launcher)->everyRow())->infer(
             new FakeSniffer(self::threeSourcesOfTenRows(), new StringTypeNarrower(InferredTypes::default()->toArray())),
             $progress,
         );

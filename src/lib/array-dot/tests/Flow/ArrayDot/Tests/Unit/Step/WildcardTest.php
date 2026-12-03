@@ -14,6 +14,6 @@ final class WildcardTest extends TestCase
     #[TestWith([true, '?*'])]
     public function test_to_string(bool $nullsafe, string $expected): void
     {
-        static::assertSame($expected, (new Wildcard($nullsafe))->toString());
+        static::assertSame($expected, new Wildcard($nullsafe)->toString());
     }
 }

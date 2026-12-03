@@ -77,7 +77,7 @@ final class SpanStackTest extends FlowTestCase
     {
         $context = new MemoryTelemetryContext();
 
-        (new SpanStack())->drain($context->telemetry->tracer('flow-php'), 'Span was never completed.');
+        new SpanStack()->drain($context->telemetry->tracer('flow-php'), 'Span was never completed.');
 
         static::assertEmpty($context->spans->endedSpans());
     }
@@ -116,9 +116,9 @@ final class SpanStackTest extends FlowTestCase
 
     public function test_remove_of_a_span_never_pushed_returns_false(): void
     {
-        $tracer = (new MemoryTelemetryContext())->telemetry->tracer('flow-php');
+        $tracer = new MemoryTelemetryContext()->telemetry->tracer('flow-php');
 
-        static::assertFalse((new SpanStack())->remove(new SpanScope($tracer->span('outer'), null)));
+        static::assertFalse(new SpanStack()->remove(new SpanScope($tracer->span('outer'), null)));
     }
 
     public function test_remove_takes_out_that_span_only_whatever_its_position(): void

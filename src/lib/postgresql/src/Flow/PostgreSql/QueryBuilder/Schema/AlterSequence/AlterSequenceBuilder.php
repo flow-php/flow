@@ -214,7 +214,7 @@ final readonly class AlterSequenceBuilder implements AlterSequenceNameStep, Alte
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterSeqStmt

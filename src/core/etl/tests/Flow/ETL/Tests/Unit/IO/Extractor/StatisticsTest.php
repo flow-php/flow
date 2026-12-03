@@ -22,7 +22,7 @@ final class StatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(Cardinality::exact(30), Cardinality::approximately(300)),
-            (new Statistics(Cardinality::exact(10), Cardinality::approximately(100)))->merge(
+            new Statistics(Cardinality::exact(10), Cardinality::approximately(100))->merge(
                 new Statistics(Cardinality::exact(20), Cardinality::exact(200)),
             ),
         );
@@ -32,7 +32,7 @@ final class StatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(),
-            (new Statistics(Cardinality::exact(10), Cardinality::exact(100)))->merge(new Statistics()),
+            new Statistics(Cardinality::exact(10), Cardinality::exact(100))->merge(new Statistics()),
         );
     }
 

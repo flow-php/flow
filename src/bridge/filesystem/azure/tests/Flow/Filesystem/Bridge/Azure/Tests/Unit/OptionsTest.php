@@ -22,7 +22,7 @@ final class OptionsTest extends TestCase
 {
     public function test_normalize_round_trips_every_option(): void
     {
-        $options = (new Options())
+        $options = new Options()
             ->withBlockSize(1024)
             ->withBulkDelete(false)
             ->withFileFastPath(false)
@@ -51,7 +51,7 @@ final class OptionsTest extends TestCase
 
     public function test_block_permissions_round_trip(): void
     {
-        $options = (new Options())->withBlockFactory(
+        $options = new Options()->withBlockFactory(
             new NativeLocalFileBlocksFactory(sys_get_temp_dir(), Permissions::private()),
         );
         $normalized = $options->normalize();
@@ -64,7 +64,7 @@ final class OptionsTest extends TestCase
     public function test_a_custom_block_factory_does_not_normalize(): void
     {
         static::assertNull(
-            (new Options())
+            new Options()
                 ->withBlockFactory($this->createStub(BlockFactory::class))
                 ->normalize(),
         );
@@ -79,7 +79,7 @@ final class OptionsTest extends TestCase
 
     public function test_copy_part_size_defaults_to_256_mib(): void
     {
-        static::assertSame(268435456, (new Options())->copyPartSize());
+        static::assertSame(268435456, new Options()->copyPartSize());
     }
 
     #[TestWith([0])]
@@ -92,12 +92,12 @@ final class OptionsTest extends TestCase
             $bytes,
         ));
 
-        (new Options())->withCopyPartSize($bytes);
+        new Options()->withCopyPartSize($bytes);
     }
 
     public function test_copy_part_size_round_trips(): void
     {
-        $options = (new Options())->withCopyPartSize(5 * 1024 * 1024);
+        $options = new Options()->withCopyPartSize(5 * 1024 * 1024);
         $normalized = $options->normalize();
 
         static::assertNotNull($normalized);
@@ -107,7 +107,7 @@ final class OptionsTest extends TestCase
 
     public function test_from_array_refuses_a_configuration_without_copy_part_size(): void
     {
-        $normalized = (new Options())->normalize();
+        $normalized = new Options()->normalize();
         static::assertNotNull($normalized);
         unset($normalized['copy_part_size']);
 

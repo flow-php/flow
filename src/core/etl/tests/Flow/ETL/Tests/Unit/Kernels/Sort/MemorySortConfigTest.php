@@ -11,6 +11,6 @@ final class MemorySortConfigTest extends FlowTestCase
 {
     public function test_describe_round_trips(): void
     {
-        static::assertSame([], (new MemorySortConfig())->describe()?->data);
+        static::assertSame([], new MemorySortConfig()->describe()?->data);
     }
 }

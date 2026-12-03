@@ -71,14 +71,14 @@ final class ArrayUnpack implements ScalarFunction, UnpackResults
         $i = 0;
 
         try {
-            foreach ((new Parameter($this->array))->asArrays($rows, $backend) as $i => $array) {
+            foreach (new Parameter($this->array)->asArrays($rows, $backend) as $i => $array) {
                 $results[] = $array ?? throw new InvalidArgumentException('array_unpack() requires a non-null array');
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 
     /**

@@ -14,7 +14,6 @@ use Flow\ETL\Tests\Fixtures\Enum\BackedIntEnum;
 use Flow\ETL\Tests\Fixtures\Enum\BasicEnum;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\Types\Value\Uuid;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\bool_schema;
@@ -50,7 +49,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [[1, 'Norbert', 1.5, true]],
-            (new ExcelEncoder())->encode(array_to_rows(
+            new ExcelEncoder()->encode(array_to_rows(
                 [['id' => 1, 'name' => 'Norbert', 'p' => 1.5, 'a' => true]],
                 schema(int_schema('id'), str_schema('name'), float_schema('p'), bool_schema('a')),
             )),
@@ -64,7 +63,7 @@ final class ExcelEncoderTest extends FlowTestCase
 
         static::assertEquals(
             [[$date, $dateTime, '01:30']],
-            (new ExcelEncoder(timeFormat: '%H:%I'))->encode(array_to_rows(
+            new ExcelEncoder(timeFormat: '%H:%I')->encode(array_to_rows(
                 [['d' => $date, 'dt' => $dateTime, 't' => new DateInterval('PT1H30M')]],
                 schema(date_schema('d'), datetime_schema('dt'), time_schema('t')),
             )),
@@ -75,7 +74,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['14:30:45']],
-            (new ExcelEncoder())->encode(array_to_rows([[
+            new ExcelEncoder()->encode(array_to_rows([[
                 't' => new DateInterval('PT14H30M45S'),
             ]], schema(time_schema('t')))),
         );
@@ -85,7 +84,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['1']],
-            (new ExcelEncoder())->encode(array_to_rows([[
+            new ExcelEncoder()->encode(array_to_rows([[
                 'e' => BackedIntEnum::one,
             ]], schema(enum_schema('e', BackedIntEnum::class)))),
         );
@@ -95,7 +94,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['three']],
-            (new ExcelEncoder())->encode(array_to_rows([[
+            new ExcelEncoder()->encode(array_to_rows([[
                 'e' => BasicEnum::three,
             ]], schema(enum_schema('e', BasicEnum::class)))),
         );
@@ -108,7 +107,7 @@ final class ExcelEncoderTest extends FlowTestCase
 
         static::assertSame(
             [['<root><a>1</a></root>']],
-            (new ExcelEncoder())->encode(array_to_rows([['x' => $document]], schema(xml_schema('x')))),
+            new ExcelEncoder()->encode(array_to_rows([['x' => $document]], schema(xml_schema('x')))),
         );
     }
 
@@ -116,7 +115,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['["a","b"]', '{"x":1}', '{"city":"Krakow"}']],
-            (new ExcelEncoder())->encode(array_to_rows(
+            new ExcelEncoder()->encode(array_to_rows(
                 [['tags' => ['a', 'b'], 'm' => ['x' => 1], 'addr' => ['city' => 'Krakow']]],
                 schema(
                     list_schema('tags', type_list(type_string())),
@@ -131,7 +130,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['Europe/Warsaw']],
-            (new ExcelEncoder())->encode(array_to_rows([[
+            new ExcelEncoder()->encode(array_to_rows([[
                 'tz' => new DateTimeZone('Europe/Warsaw'),
             ]], schema(time_zone_schema('tz')))),
         );
@@ -141,7 +140,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['f47ac10b-58cc-4372-a567-0e02b2c3d479']],
-            (new ExcelEncoder())->encode(array_to_rows([[
+            new ExcelEncoder()->encode(array_to_rows([[
                 'id' => new Uuid('f47ac10b-58cc-4372-a567-0e02b2c3d479'),
             ]], schema(uuid_schema('id')))),
         );
@@ -151,7 +150,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [[null, null]],
-            (new ExcelEncoder())->encode(array_to_rows(
+            new ExcelEncoder()->encode(array_to_rows(
                 [['id' => null, 'd' => null]],
                 schema(int_schema('id', nullable: true), date_schema('d', nullable: true)),
             )),
@@ -165,20 +164,18 @@ final class ExcelEncoderTest extends FlowTestCase
 
         static::assertSame(
             [['<a b="1">x</a>']],
-            (new ExcelEncoder())->encode(array_to_rows([[
+            new ExcelEncoder()->encode(array_to_rows([[
                 'e' => $document->getElementsByTagName('a')->item(0),
             ]], schema(xml_element_schema('e')))),
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_encodes_html_and_html_elements_as_their_markup(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $document = HTMLDocument::createFromString('<html><body><p class="x">hi</p></body></html>', LIBXML_NOERROR);
         $element = $document->querySelector('p');
 
-        $cells = (new ExcelEncoder())->encode(array_to_rows(
+        $cells = new ExcelEncoder()->encode(array_to_rows(
             [['h' => $document, 'e' => $element]],
             schema(html_schema('h'), html_element_schema('e')),
         ))[0];
@@ -190,7 +187,7 @@ final class ExcelEncoderTest extends FlowTestCase
 
     public function test_encodes_a_datetime_column_with_nulls_as_datetimes_and_null_cells(): void
     {
-        $cells = (new ExcelEncoder())->encode(array_to_rows([
+        $cells = new ExcelEncoder()->encode(array_to_rows([
             ['at' => new DateTimeImmutable('2026-01-02 03:04:05 UTC')],
             ['at' => null],
         ], schema(datetime_schema('at', nullable: true))));
@@ -204,7 +201,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['{"a":1}']],
-            (new ExcelEncoder())->encode(array_to_rows([['j' => '{"a":1}']], schema(json_schema('j')))),
+            new ExcelEncoder()->encode(array_to_rows([['j' => '{"a":1}']], schema(json_schema('j')))),
         );
     }
 
@@ -212,7 +209,7 @@ final class ExcelEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['["2026-01-02T03:04:05+00:00"]', '{"a":1.0}']],
-            (new ExcelEncoder())->encode(array_to_rows(
+            new ExcelEncoder()->encode(array_to_rows(
                 [['l' => [new DateTimeImmutable('2026-01-02 03:04:05 UTC')], 'm' => ['a' => 1.0]]],
                 schema(
                     list_schema('l', type_list(type_datetime())),

@@ -16,7 +16,6 @@ use Flow\ETL\Values\Schema\Definition;
 use Flow\Types\Value\Uuid;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
@@ -196,16 +195,15 @@ final class PhpJsonEncoderTest extends FlowTestCase
         array $values,
         string $expected,
     ): void {
-        static::assertSame($expected, (new PhpJsonEncoder())->encode(
+        static::assertSame($expected, new PhpJsonEncoder()->encode(
             array_to_rows(array_map(static fn(mixed $value): array => ['a' => $value], $values), schema($definition)),
             '|',
         ));
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_encode_renders_html_as_its_markup(): void
     {
-        static::assertSame('{"doc":"<!DOCTYPE html><html><head><\/head><body><p>a<\/p><\/body><\/html>","el":"<p>a<\/p>"}', (new PhpJsonEncoder())->encode(
+        static::assertSame('{"doc":"<!DOCTYPE html><html><head><\/head><body><p>a<\/p><\/body><\/html>","el":"<p>a<\/p>"}', new PhpJsonEncoder()->encode(
             array_to_rows(
                 [['doc' => '<!DOCTYPE html><html><head></head><body><p>a</p></body></html>', 'el' => '<p>a</p>']],
                 schema(html_schema('doc'), html_element_schema('el')),
@@ -218,7 +216,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
     {
         static::assertSame('{"id":1,"name":"Alice","active":true,"score":9.5,"missing":null}'
         . "\n"
-        . '{"id":2,"name":"Bob","active":false,"score":1,"missing":"x"}', (new PhpJsonEncoder())->encode(
+        . '{"id":2,"name":"Bob","active":false,"score":1,"missing":"x"}', new PhpJsonEncoder()->encode(
             array_to_rows(
                 [
                     ['name' => 'Alice', 'id' => 1, 'active' => true, 'score' => 9.5, 'missing' => null],
@@ -238,7 +236,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
 
     public function test_a_row_of_columns_named_0_and_1_is_an_object(): void
     {
-        static::assertSame('{"0":"a","1":"b"}', (new PhpJsonEncoder())->encode(
+        static::assertSame('{"0":"a","1":"b"}', new PhpJsonEncoder()->encode(
             array_to_rows([['0' => 'a', '1' => 'b']], schema(str_schema('0'), str_schema('1'))),
             ',',
         ));
@@ -246,7 +244,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
 
     public function test_encode_of_an_empty_batch_is_empty(): void
     {
-        static::assertSame('', (new PhpJsonEncoder())->encode(array_to_rows([], schema(int_schema('a'))), ','));
+        static::assertSame('', new PhpJsonEncoder()->encode(array_to_rows([], schema(int_schema('a'))), ','));
     }
 
     #[TestWith([JSON_THROW_ON_ERROR, '{"a":"a\/\u017c","f":1}'])]
@@ -256,7 +254,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
     #[TestWith([JSON_PRETTY_PRINT, "{\n    \"a\": \"a\\/\\u017c\",\n    \"f\": 1\n}"])]
     public function test_encode_applies_the_flags(int $flags, string $expected): void
     {
-        static::assertSame($expected, (new PhpJsonEncoder($flags))->encode(
+        static::assertSame($expected, new PhpJsonEncoder($flags)->encode(
             array_to_rows([['a' => 'a/ż', 'f' => 1.0]], schema(str_schema('a'), float_schema('f'))),
             ',',
         ));
@@ -264,11 +262,11 @@ final class PhpJsonEncoderTest extends FlowTestCase
 
     public function test_encode_uses_the_configured_formats_at_every_depth(): void
     {
-        static::assertSame('{"at":"01\/10\/2023 12:02","on":"2023\/10\/01","l":["01\/10\/2023 12:02"]}', (new PhpJsonEncoder(
+        static::assertSame('{"at":"01\/10\/2023 12:02","on":"2023\/10\/01","l":["01\/10\/2023 12:02"]}', new PhpJsonEncoder(
             JSON_THROW_ON_ERROR,
             'd/m/Y H:i',
             'Y/m/d',
-        ))->encode(
+        )->encode(
             array_to_rows(
                 [[
                     'at' => new DateTimeImmutable('2023-10-01 12:02:01 UTC'),
@@ -308,7 +306,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Failed to encode JSON: Inf and NaN cannot be JSON encoded');
 
-        (new PhpJsonEncoder($flags))->encode(array_to_rows([['f' => NAN]], schema(float_schema('f'))), ',');
+        new PhpJsonEncoder($flags)->encode(array_to_rows([['f' => NAN]], schema(float_schema('f'))), ',');
     }
 
     public function test_malformed_utf8_is_refused(): void
@@ -318,7 +316,7 @@ final class PhpJsonEncoderTest extends FlowTestCase
             'Failed to encode JSON: Malformed UTF-8 characters, possibly incorrectly encoded',
         );
 
-        (new PhpJsonEncoder())->encode(array_to_rows([['s' => "\xff"]], schema(str_schema('s'))), ',');
+        new PhpJsonEncoder()->encode(array_to_rows([['s' => "\xff"]], schema(str_schema('s'))), ',');
     }
 
     public function test_fragments_are_the_json_text_of_every_cell(): void

@@ -31,7 +31,7 @@ final class ArrayKeysTest extends FlowTestCase
     public function test_a_structure_operand_declares_a_list_of_string_keys(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             ref('structure')->arrayKeys(),
             schema(structure_schema('structure', type_structure(['field' => type_integer()]))),
         );
@@ -42,7 +42,7 @@ final class ArrayKeysTest extends FlowTestCase
     public function test_a_list_operand_declares_a_list_of_integer_keys(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             ref('list')->arrayKeys(),
             schema(list_schema('list', type_list(type_string()))),
         );
@@ -53,7 +53,7 @@ final class ArrayKeysTest extends FlowTestCase
     public function test_an_operand_without_a_key_type_is_refused_at_bind(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(ref('json')->arrayKeys(), schema(json_schema('json')));
+        $resolved = new ReferenceResolver()->resolve(ref('json')->arrayKeys(), schema(json_schema('json')));
 
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('which has no key type');
@@ -65,7 +65,7 @@ final class ArrayKeysTest extends FlowTestCase
     {
         static::assertSame(
             ['a', 'b'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('map')->arrayKeys(),
                 ['map' => [
                     'a' => 1,
@@ -81,7 +81,7 @@ final class ArrayKeysTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             ref('map')->arrayKeys(),
             ['map' => 'test'],
             schema(str_schema('map')),
@@ -93,7 +93,7 @@ final class ArrayKeysTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('map')->arrayKeys(),
             ['map' => 'test'],
             schema(str_schema('map')),
@@ -105,7 +105,7 @@ final class ArrayKeysTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayKeys function requires non-null array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('map')->arrayKeys(),
             ['map' => null],
             schema(map_schema('map', type_map(type_string(), type_integer()), nullable: true)),

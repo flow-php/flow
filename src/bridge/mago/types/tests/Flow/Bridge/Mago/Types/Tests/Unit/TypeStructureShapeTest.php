@@ -17,7 +17,7 @@ final class TypeStructureShapeTest extends TestCase
         $id = InvocationMother::flowType();
         $name = InvocationMother::flowType('Flow\Types\Type\Native\StringType');
 
-        $shape = DerivedShapeContext::shape((new TypeStructureShape())->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(
+        $shape = DerivedShapeContext::shape(new TypeStructureShape()->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(
             InvocationMother::item('id', $id),
             InvocationMother::item('name', $name),
         ))));
@@ -33,7 +33,7 @@ final class TypeStructureShapeTest extends TestCase
     {
         $nick = Type::string();
 
-        $shape = DerivedShapeContext::shape((new TypeStructureShape())->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(
+        $shape = DerivedShapeContext::shape(new TypeStructureShape()->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(
             InvocationMother::item('id', InvocationMother::flowType()),
             InvocationMother::item('nick', InvocationMother::marker($nick, Type::true())),
         ))));
@@ -44,7 +44,7 @@ final class TypeStructureShapeTest extends TestCase
 
     public function test_marker_without_flag_or_with_false_stays_required(): void
     {
-        $shape = DerivedShapeContext::shape((new TypeStructureShape())->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(
+        $shape = DerivedShapeContext::shape(new TypeStructureShape()->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(
             InvocationMother::item('a', InvocationMother::marker(Type::string(), null)),
             InvocationMother::item('b', InvocationMother::marker(Type::string(), Type::false())),
             InvocationMother::item('c', InvocationMother::marker(Type::string(), Type::bool())),
@@ -55,7 +55,7 @@ final class TypeStructureShapeTest extends TestCase
 
     public function test_derived_shape_is_sealed(): void
     {
-        $keyedArray = DerivedShapeContext::keyedArray((new TypeStructureShape())->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(InvocationMother::item(
+        $keyedArray = DerivedShapeContext::keyedArray(new TypeStructureShape()->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(InvocationMother::item(
             'id',
             InvocationMother::flowType(),
         )))));
@@ -66,7 +66,7 @@ final class TypeStructureShapeTest extends TestCase
 
     public function test_unsealed_elements_refuse_to_derive(): void
     {
-        static::assertNull((new TypeStructureShape())->derive(InvocationMother::typeStructure(Type::array(
+        static::assertNull(new TypeStructureShape()->derive(InvocationMother::typeStructure(Type::array(
             Type::string(),
             Type::mixed(),
         ))));
@@ -74,7 +74,7 @@ final class TypeStructureShapeTest extends TestCase
 
     public function test_a_value_that_is_not_a_named_object_refuses_to_derive(): void
     {
-        static::assertNull((new TypeStructureShape())->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(InvocationMother::item(
+        static::assertNull(new TypeStructureShape()->derive(InvocationMother::typeStructure(InvocationMother::sealedMap(InvocationMother::item(
             'id',
             Type::string(),
         )))));

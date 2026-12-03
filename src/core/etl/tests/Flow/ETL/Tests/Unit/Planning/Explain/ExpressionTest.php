@@ -77,26 +77,26 @@ final class ExpressionTest extends FlowTestCase
     #[DataProvider('operators')]
     public function test_an_operator_reads_as_its_operands_around_it(ScalarFunction $function, string $expected): void
     {
-        static::assertSame($expected, (new Expression())->of($function));
+        static::assertSame($expected, new Expression()->of($function));
     }
 
     #[DataProvider('betweens')]
     public function test_between_reads_as_its_boundary(Boundary $boundary, string $expected): void
     {
-        static::assertSame($expected, (new Expression())->of(ref('total')->between(lit(1), lit(10), $boundary)));
+        static::assertSame($expected, new Expression()->of(ref('total')->between(lit(1), lit(10), $boundary)));
     }
 
     #[DataProvider('values')]
     public function test_a_literal_reads_as_its_value(mixed $value, string $expected): void
     {
-        static::assertSame($expected, (new Expression())->of(lit($value)));
+        static::assertSame($expected, new Expression()->of(lit($value)));
     }
 
     public function test_a_nested_and_or_is_parenthesized(): void
     {
         static::assertSame(
             'a = 1 AND (b = 2 OR c = 3)',
-            (new Expression())->of(all(
+            new Expression()->of(all(
                 ref('a')->equals(lit(1)),
                 any(ref('b')->equals(lit(2)), ref('c')->equals(lit(3))),
             )),
@@ -107,25 +107,25 @@ final class ExpressionTest extends FlowTestCase
     {
         static::assertSame(
             'NOT active AND a = 1',
-            (new Expression())->of(all(not(ref('active')), ref('a')->equals(lit(1)))),
+            new Expression()->of(all(not(ref('active')), ref('a')->equals(lit(1)))),
         );
     }
 
     public function test_an_operator_compared_is_parenthesized(): void
     {
-        static::assertSame('(a = 1) = true', (new Expression())->of(ref('a')->equals(lit(1))->equals(lit(true))));
+        static::assertSame('(a = 1) = true', new Expression()->of(ref('a')->equals(lit(1))->equals(lit(true))));
     }
 
     public function test_a_function_without_wording_reads_as_its_name_over_its_arguments(): void
     {
-        static::assertSame("ToUpper(name) = 'X'", (new Expression())->of(ref('name')->upper()->equals(lit('X'))));
+        static::assertSame("ToUpper(name) = 'X'", new Expression()->of(ref('name')->upper()->equals(lit('X'))));
     }
 
     public function test_between_with_a_literal_that_is_not_a_boundary_reads_as_its_name(): void
     {
         static::assertSame(
             "Between(total, 1, 10, 'x')",
-            (new Expression())->of(ref('total')->between(lit(1), lit(10), lit('x'))),
+            new Expression()->of(ref('total')->between(lit(1), lit(10), lit('x'))),
         );
     }
 
@@ -133,7 +133,7 @@ final class ExpressionTest extends FlowTestCase
     {
         static::assertSame(
             'Between(total, 1, 10, boundary)',
-            (new Expression())->of(ref('total')->between(lit(1), lit(10), ref('boundary'))),
+            new Expression()->of(ref('total')->between(lit(1), lit(10), ref('boundary'))),
         );
     }
 }

@@ -34,7 +34,7 @@ final readonly class FunctionContext
     {
         try {
             return var_export(
-                (new ReferenceResolver())
+                new ReferenceResolver()
                     ->resolve($function, $schema)
                     ->eval($rows, $this->context->backend())
                     ->values(),
@@ -50,7 +50,7 @@ final readonly class FunctionContext
      */
     public function columnOf(ScalarFunction $function, Rows $rows, Schema $schema): Column
     {
-        return (new ReferenceResolver())
+        return new ReferenceResolver()
             ->resolve($function, $schema)
             ->eval($rows, $this->context->backend());
     }
@@ -60,7 +60,7 @@ final readonly class FunctionContext
      */
     public function column(ScalarFunction $function, array $rows, Schema $schema): Column
     {
-        return (new ReferenceResolver())
+        return new ReferenceResolver()
             ->resolve($function, $schema)
             ->eval(array_to_rows($rows, $schema, $this->context->backend()), $this->context->backend());
     }
@@ -73,7 +73,7 @@ final readonly class FunctionContext
      */
     public function eval(ScalarFunction $function, array $row, Schema $schema): mixed
     {
-        return (new Parameter((new ReferenceResolver())->resolve($function, $schema)))->values(
+        return new Parameter(new ReferenceResolver()->resolve($function, $schema))->values(
             array_to_rows([$row], $schema, $this->context->backend()),
             $this->context->backend(),
         )[0];

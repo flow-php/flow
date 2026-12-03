@@ -12,7 +12,6 @@ use Flow\ETL\Values\Schema\Definition\HTMLElementDefinition;
 use Flow\ETL\Values\Schema\Metadata;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 
 use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\html_element_schema;
@@ -24,7 +23,7 @@ final class HTMLElementDefinitionTest extends FlowTestCase
 {
     public function test_is_not_nullable_by_default(): void
     {
-        static::assertFalse((new HTMLElementDefinition('a'))->isNullable());
+        static::assertFalse(new HTMLElementDefinition('a')->isNullable());
     }
 
     public static function provideIsCompatibleCases(): Generator
@@ -91,7 +90,6 @@ final class HTMLElementDefinitionTest extends FlowTestCase
         static::assertFalse(html_element_schema('col')->matches(null));
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_does_not_match_entry_with_different_type(): void
     {
         static::assertFalse(html_element_schema('col')->matches(1));
@@ -143,7 +141,6 @@ final class HTMLElementDefinitionTest extends FlowTestCase
         static::assertFalse($def->isNullable());
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_matches_entry_with_same_name_and_type(): void
     {
         static::assertTrue(html_element_schema('element')->matches(type_html_element()->cast('<div>content</div>')));
@@ -214,7 +211,6 @@ final class HTMLElementDefinitionTest extends FlowTestCase
         static::assertTrue(html_element_schema('col', true)->matches(null));
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_nullable_matches_an_entry_with_a_non_null_value_of_its_type(): void
     {
         static::assertTrue(html_element_schema('col', true)->matches(type_html_element()->cast('<div>content</div>')));

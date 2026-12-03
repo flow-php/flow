@@ -256,10 +256,10 @@ final class PhpParquetFileReaderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Given file is not valid Parquet file');
 
-        (new PhpParquetFileReader(
+        new PhpParquetFileReader(
             new MemorySourceStream('not a parquet file'),
             ByteOrder::LITTLE_ENDIAN,
             new Options(),
-        ))->footer();
+        )->footer();
     }
 }

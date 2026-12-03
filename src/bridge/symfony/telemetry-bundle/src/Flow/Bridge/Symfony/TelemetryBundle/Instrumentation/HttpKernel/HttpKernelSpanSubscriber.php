@@ -308,7 +308,7 @@ final readonly class HttpKernelSpanSubscriber implements EventSubscriberInterfac
         $spanContext = $propagationContext->spanContext;
 
         if ($spanContext !== null) {
-            $context = (new Context())->withActiveSpan($spanContext);
+            $context = new Context()->withActiveSpan($spanContext);
 
             if ($propagationContext->baggage !== null) {
                 $context = $context->withBaggage($propagationContext->baggage);

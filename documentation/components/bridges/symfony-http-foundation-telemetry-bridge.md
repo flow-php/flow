@@ -34,6 +34,6 @@ Use cases:
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.5+
 - flow-php/telemetry
-- symfony/http-foundation ^6.4 || ^7.3 || ^8.0
+- symfony/http-foundation ^7.4 || ^8.0

@@ -31,7 +31,7 @@ final class StructureSelectTest extends FlowTestCase
     {
         static::assertEquals(
             ['id' => 1, 'name' => 'test'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new StructureSelect(ref('struct'), ref('id'), ref('name')),
                 ['struct' => [
                     'id' => 1,
@@ -46,7 +46,7 @@ final class StructureSelectTest extends FlowTestCase
     {
         static::assertEquals(
             ['id' => 1],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new StructureSelect(ref('struct'), 'id'),
                 ['struct' => [
                     'id' => 1,
@@ -61,7 +61,7 @@ final class StructureSelectTest extends FlowTestCase
     {
         static::assertEquals(
             ['new_id' => 1],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new StructureSelect(ref('struct'), ref('id')->as('new_id')),
                 ['struct' => [
                     'id' => 1,
@@ -76,7 +76,7 @@ final class StructureSelectTest extends FlowTestCase
     {
         static::assertEquals(
             ['new_id' => null],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new StructureSelect(ref('struct'), ref('id')->as('new_id')),
                 ['struct' => [
                     'id' => null,
@@ -95,7 +95,7 @@ final class StructureSelectTest extends FlowTestCase
     public function test_a_non_structure_operand_is_refused_at_bind(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             new StructureSelect(ref('list'), ref('id')),
             schema(list_schema(
                 'list',

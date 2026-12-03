@@ -28,10 +28,10 @@ abstract class SqliteIntegrationTestCase extends IntegrationTestCase
         }
 
         $this->databaseContext = new DatabaseContext(DriverManager::getConnection(
-            (new DsnParser(['sqlite' => 'sqlite3']))->parse(
+            new DsnParser(['sqlite' => 'sqlite3'])->parse(
                 'sqlite3://' . (str_starts_with($path, '/') ? '/' : '') . $path,
             ),
-            (new Configuration())->setMiddlewares([new Middleware($this->logger), $this->spy]),
+            new Configuration()->setMiddlewares([new Middleware($this->logger), $this->spy]),
         ));
     }
 }

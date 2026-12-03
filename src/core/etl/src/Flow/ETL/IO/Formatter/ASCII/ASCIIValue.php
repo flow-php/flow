@@ -111,7 +111,7 @@ final class ASCIIValue
     {
         if ($this->stringValue === null) {
             try {
-                $this->stringValue = (new TypedValueFormatter())->format($this->type, $this->value);
+                $this->stringValue = new TypedValueFormatter()->format($this->type, $this->value);
             } catch (TypesException) {
                 $this->stringValue = '{...}';
 

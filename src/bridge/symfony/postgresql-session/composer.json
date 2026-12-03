@@ -9,9 +9,9 @@
         "bridge"
     ],
     "require": {
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+        "php": "~8.5.0 || ~8.6.0",
         "flow-php/postgresql": "self.version",
-        "symfony/http-foundation": "^6.4 || ^7.4 || ^8.0"
+        "symfony/http-foundation": "^7.4 || ^8.0"
     },
     "config": {
         "optimize-autoloader": true,

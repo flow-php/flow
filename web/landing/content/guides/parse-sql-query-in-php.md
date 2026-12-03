@@ -80,7 +80,7 @@ SQL needs a parser, and PostgreSQL already has one.
 
 ## Parse SQL in PHP with libpg_query
 
-The parser needs PHP 8.3 or newer and the `pg_query` extension, which we install with [PIE](https://github.com/php/pie).
+The parser needs PHP 8.5 or newer and the `pg_query` extension, which we install with [PIE](https://github.com/php/pie).
 
 ```bash
 pie install flow-php/pg-query-ext

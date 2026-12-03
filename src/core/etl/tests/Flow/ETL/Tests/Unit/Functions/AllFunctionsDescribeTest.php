@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
-use Flow\ETL\Foundation\Exception\RequiredPHPVersionException;
 use Flow\ETL\Functions\ScalarFunction;
 use Flow\ETL\Tests\Context\ExtractorClasses;
 use Flow\ETL\Tests\Context\ScalarFunctionClasses;
@@ -34,13 +33,7 @@ final class AllFunctionsDescribeTest extends FlowTestCase
     #[DataProvider('functions')]
     public function test_every_function_round_trips(string $class): void
     {
-        try {
-            $function = ScalarFunctionFixtures::instance($class);
-        } catch (RequiredPHPVersionException $e) {
-            static::markTestSkipped($e->getMessage());
-        }
-
-        ScalarFunctionContract::describesItself($function, self::undescribable());
+        ScalarFunctionContract::describesItself(ScalarFunctionFixtures::instance($class), self::undescribable());
     }
 
     public function test_only_dom_literals_refuse_to_describe(): void
@@ -48,13 +41,7 @@ final class AllFunctionsDescribeTest extends FlowTestCase
         $refusing = [];
 
         foreach (ScalarFunctionClasses::all(ExtractorClasses::root('core/etl')) as $class) {
-            try {
-                $function = ScalarFunctionFixtures::instance($class);
-            } catch (RequiredPHPVersionException) {
-                continue;
-            }
-
-            if ($function->describe() === null) {
+            if (ScalarFunctionFixtures::instance($class)->describe() === null) {
                 $refusing[] = $class;
             }
         }

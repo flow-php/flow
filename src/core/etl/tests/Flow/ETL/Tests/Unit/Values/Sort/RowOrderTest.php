@@ -53,7 +53,7 @@ final class RowOrderTest extends FlowTestCase
 {
     public function test_a_permutation_without_keys_keeps_every_row_in_place(): void
     {
-        static::assertSame([0, 1, 2], (new RowOrder([ref('v')->asc()]))->permutation([], 3));
+        static::assertSame([0, 1, 2], new RowOrder([ref('v')->asc()])->permutation([], 3));
     }
 
     public function test_maps_with_the_same_entries_in_another_key_order_tie(): void
@@ -63,7 +63,7 @@ final class RowOrderTest extends FlowTestCase
             ['m' => ['b' => 2, 'a' => 1]],
         ], schema(map_schema('m', type_map(type_string(), type_integer()))));
 
-        static::assertSame([false, true], (new RowOrder([ref('m')->asc()]))->ties($rows));
+        static::assertSame([false, true], new RowOrder([ref('m')->asc()])->ties($rows));
     }
 
     public function test_flag_orders_every_markup_json_and_enum_type_by_bytes(): void
@@ -334,14 +334,14 @@ final class RowOrderTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Column "c" does not exist');
 
-        (new RowOrder([ref('c')->asc()]))->keys(array_to_rows([['a' => 1]], schema(int_schema('a'))));
+        new RowOrder([ref('c')->asc()])->keys(array_to_rows([['a' => 1]], schema(int_schema('a'))));
     }
 
     public function test_rows_tie_when_every_column_holds_an_equal_value(): void
     {
         static::assertSame(
             [false, true, false],
-            (new RowOrder([ref('at')->asc(), ref('n')->asc()]))->ties(array_to_rows(
+            new RowOrder([ref('at')->asc(), ref('n')->asc()])->ties(array_to_rows(
                 [
                     ['at' => new DateTimeImmutable('2024-01-01 01:00:00', new DateTimeZone('+01:00')), 'n' => 1],
                     ['at' => new DateTimeImmutable('2024-01-01 00:00:00', new DateTimeZone('UTC')), 'n' => 1],
@@ -356,7 +356,7 @@ final class RowOrderTest extends FlowTestCase
     {
         static::assertSame(
             [false, true, false],
-            (new RowOrder([ref('v')->asc()]))->ties(array_to_rows([
+            new RowOrder([ref('v')->asc()])->ties(array_to_rows([
                 ['v' => NAN],
                 ['v' => NAN],
                 ['v' => 1.0],
@@ -366,14 +366,14 @@ final class RowOrderTest extends FlowTestCase
 
     public function test_an_empty_partition_has_no_ties(): void
     {
-        static::assertSame([], (new RowOrder([ref('v')->asc()]))->ties(array_to_rows([], schema(float_schema('v')))));
+        static::assertSame([], new RowOrder([ref('v')->asc()])->ties(array_to_rows([], schema(float_schema('v')))));
     }
 
     public function test_lists_tie_by_their_values(): void
     {
         static::assertSame(
             [false, true, false],
-            (new RowOrder([ref('l')->asc()]))->ties(array_to_rows([
+            new RowOrder([ref('l')->asc()])->ties(array_to_rows([
                 ['l' => [1, 2]],
                 ['l' => [1, 2]],
                 ['l' => [2]],
@@ -385,7 +385,7 @@ final class RowOrderTest extends FlowTestCase
     {
         static::assertSame(
             [false, true, false],
-            (new RowOrder([ref('l')->asc()]))->ties(array_to_rows([
+            new RowOrder([ref('l')->asc()])->ties(array_to_rows([
                 ['l' => [1]],
                 ['l' => [1]],
                 ['l' => [2]],
@@ -397,7 +397,7 @@ final class RowOrderTest extends FlowTestCase
     {
         static::assertSame(
             [false, true, false],
-            (new RowOrder([ref('e')->asc()]))->ties(array_to_rows([
+            new RowOrder([ref('e')->asc()])->ties(array_to_rows([
                 ['e' => type_xml_element()->cast('<div><p>a</p></div>')->firstElementChild],
                 ['e' => type_xml_element()->cast('<section><p>a</p></section>')->firstElementChild],
                 ['e' => type_xml_element()->cast('<div><p>b</p></div>')->firstElementChild],

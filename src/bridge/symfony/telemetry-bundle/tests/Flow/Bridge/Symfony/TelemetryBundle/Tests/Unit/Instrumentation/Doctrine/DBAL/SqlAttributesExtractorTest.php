@@ -23,7 +23,7 @@ final class SqlAttributesExtractorTest extends TestCase
     #[TestWith(['not a real sql statement', null, null])]
     public function test_extract(string $sql, ?string $operation, ?string $collection): void
     {
-        $attributes = (new SqlAttributesExtractor())->extract($sql);
+        $attributes = new SqlAttributesExtractor()->extract($sql);
 
         static::assertSame($operation, $attributes->operation);
         static::assertSame($collection, $attributes->collection);

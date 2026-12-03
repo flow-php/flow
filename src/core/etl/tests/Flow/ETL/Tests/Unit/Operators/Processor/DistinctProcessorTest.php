@@ -25,10 +25,10 @@ final class DistinctProcessorTest extends FlowTestCase
 {
     public function test_a_bound_distinct_is_clustered_on_its_columns_and_runs_per_split_first(): void
     {
-        $distinct = type_instance_of(DistinctProcessor::class)->assert((new DistinctProcessor([
+        $distinct = type_instance_of(DistinctProcessor::class)->assert(new DistinctProcessor([
             'country',
             ref('day'),
-        ]))->bind(schema(str_schema('country'), int_schema('day')))->step);
+        ])->bind(schema(str_schema('country'), int_schema('day')))->step);
         $distribution = $distinct->distribution();
 
         static::assertSame(['country', 'day'], $distribution?->keys);
@@ -40,7 +40,7 @@ final class DistinctProcessorTest extends FlowTestCase
     {
         static::assertNull(
             type_instance_of(DistinctProcessor::class)
-                ->assert((new DistinctProcessor(['country', 'day']))->bind(schema(str_schema('country')))->step)
+                ->assert(new DistinctProcessor(['country', 'day'])->bind(schema(str_schema('country')))->step)
                 ->distribution(),
         );
     }
@@ -49,20 +49,20 @@ final class DistinctProcessorTest extends FlowTestCase
     {
         static::assertSame(
             ['columns' => ['country'], 'input' => null],
-            (new DistinctProcessor(['country']))->describe()?->normalize()['data'],
+            new DistinctProcessor(['country'])->describe()?->normalize()['data'],
         );
     }
 
     public function test_an_unbound_distinct_has_no_distribution(): void
     {
-        static::assertNull((new DistinctProcessor(['country']))->distribution());
+        static::assertNull(new DistinctProcessor(['country'])->distribution());
     }
 
     public function test_a_key_seen_in_an_earlier_batch_is_dropped(): void
     {
         static::assertSame(
             [['k' => 'a', 'v' => 1], ['k' => 'b', 'v' => 2], ['k' => 'c', 'v' => 5]],
-            RowsStorageContext::rows((new DistinctProcessor(['k']))->process(
+            RowsStorageContext::rows(new DistinctProcessor(['k'])->process(
                 GroupByContext::batches(
                     array_to_rows(
                         [['k' => 'a', 'v' => 1], ['k' => 'b', 'v' => 2], ['k' => 'a', 'v' => 3]],
@@ -100,7 +100,7 @@ final class DistinctProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'a'], ['id' => 1, 'name' => 'b'], ['id' => 2, 'name' => 'a']],
-            RowsStorageContext::rows((new DistinctProcessor(['id', ref('name')]))->process(
+            RowsStorageContext::rows(new DistinctProcessor(['id', ref('name')])->process(
                 GroupByContext::batches(array_to_rows(
                     [
                         ['id' => 1, 'name' => 'a'],
@@ -119,7 +119,7 @@ final class DistinctProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'a'], ['id' => null, 'name' => 'b']],
-            RowsStorageContext::rows((new DistinctProcessor(['id']))->process(
+            RowsStorageContext::rows(new DistinctProcessor(['id'])->process(
                 GroupByContext::batches(array_to_rows(
                     [['id' => 1, 'name' => 'a'], ['id' => null, 'name' => 'b'], ['id' => null, 'name' => 'c']],
                     schema(int_schema('id', nullable: true), str_schema('name')),
@@ -133,7 +133,7 @@ final class DistinctProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [['v' => 0.0], ['v' => 1.5]],
-            RowsStorageContext::rows((new DistinctProcessor(['v']))->process(
+            RowsStorageContext::rows(new DistinctProcessor(['v'])->process(
                 GroupByContext::batches(array_to_rows([
                     ['v' => 0.0],
                     ['v' => -0.0],
@@ -157,7 +157,7 @@ final class DistinctProcessorTest extends FlowTestCase
     {
         $stopped = false;
 
-        $rows = (new DistinctProcessor(['k']))->process(
+        $rows = new DistinctProcessor(['k'])->process(
             (static function () use (&$stopped): Generator {
                 // @mago-ignore analysis:mixed-assignment
                 $signal = yield array_to_rows([['k' => 1]], schema(int_schema('k')));
@@ -176,11 +176,11 @@ final class DistinctProcessorTest extends FlowTestCase
 
     public function test_bind_keeps_the_input_schema(): void
     {
-        $bound = (new DistinctProcessor(['k']))->bind(schema(int_schema('k'), str_schema('v')));
+        $bound = new DistinctProcessor(['k'])->bind(schema(int_schema('k'), str_schema('v')));
 
         static::assertEquals(schema(int_schema('k'), str_schema('v')), $bound->output);
         static::assertInstanceOf(DistinctProcessor::class, $bound->step);
         static::assertEquals(schema(int_schema('k'), str_schema('v')), $bound->step->input);
-        static::assertNull((new DistinctProcessor(['k']))->input);
+        static::assertNull(new DistinctProcessor(['k'])->input);
     }
 }

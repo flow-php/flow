@@ -32,7 +32,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 {
     public function test_a_failing_read_probes_once(): void
     {
-        $client = (new SpyClient())->willRefuseDescribe(QueryException::executionFailed(
+        $client = new SpyClient()->willRefuseDescribe(QueryException::executionFailed(
             'SELECT id FROM t ORDER BY id',
             PostgreSqlError::unknown('boom'),
         ));
@@ -97,7 +97,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
             [5],
             array_map(
                 static fn(Rows $rows): int => $rows->count(),
-                iterator_to_array(from_pgsql_limit_offset((new SpyClient())
+                iterator_to_array(from_pgsql_limit_offset(new SpyClient()
                     ->willDescribe(ColumnMother::of(['id' => 'int8']))
                     ->willReturnCursors(new StubCursor([
                         ['id' => '1'],
@@ -126,7 +126,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
         static::assertEquals(
             schema(int_schema('id')),
             from_pgsql_limit_offset(
-                (new SpyClient())->willDescribe(ColumnMother::of(['other' => 'text'])),
+                new SpyClient()->willDescribe(ColumnMother::of(['other' => 'text'])),
                 'SELECT id FROM t ORDER BY id',
             )
                 ->withSchema(schema(int_schema('id')))
@@ -136,7 +136,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_every_page_sends_the_same_sql_with_new_parameters(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willCountTotal(3)
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]), new StubCursor([['id' => '3']]));
@@ -157,7 +157,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_extract_casts_through_the_derived_schema(): void
     {
-        $rows = iterator_to_array(from_pgsql_limit_offset((new SpyClient())
+        $rows = iterator_to_array(from_pgsql_limit_offset(new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8', 'amount' => 'numeric']))
             ->willCountTotal(1)
             ->willReturnCursors(new StubCursor([[
@@ -171,7 +171,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_extract_derives_the_schema_once_and_reuses_it_across_batches(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willCountTotal(3)
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]), new StubCursor([['id' => '3']]));
@@ -188,7 +188,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_extract_refuses_to_read_when_the_schema_cannot_be_derived(): void
     {
-        $client = (new SpyClient())->willDescribe(ColumnMother::of(['location' => 'point']));
+        $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('column "location" has PostgreSQL type "point", which Flow has no type for');
@@ -208,7 +208,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
     public function test_schema_is_derived_from_result_metadata(): void
     {
         $schema = from_pgsql_limit_offset(
-            (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8', 'label' => 'text'])),
+            new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8', 'label' => 'text'])),
             'SELECT id, label FROM t ORDER BY id',
         )->schema();
 
@@ -218,7 +218,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_the_derived_schema_is_memoised(): void
     {
-        $client = (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8']));
+        $client = new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8']));
         $extractor = from_pgsql_limit_offset($client, 'SELECT id FROM t ORDER BY id');
 
         $extractor->schema();
@@ -292,7 +292,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_pushed_limit_skips_the_count_query(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willCountTotal(1000)
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]), new StubCursor([['id' => '3']]));
@@ -308,7 +308,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_stops_issuing_pages_when_a_page_comes_back_short(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1'], ['id' => '2']]), new StubCursor([['id' => '3']]));
 
@@ -327,7 +327,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_statistics_are_the_planner_estimate_without_analyze(): void
     {
-        $client = (new SpyClient())->willExplain(42);
+        $client = new SpyClient()->willExplain(42);
 
         static::assertEquals(
             Cardinality::approximately(42),
@@ -341,7 +341,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_statistics_are_explained_once(): void
     {
-        $client = (new SpyClient())->willExplain(42);
+        $client = new SpyClient()->willExplain(42);
         $extractor = from_pgsql_limit_offset($client, 'SELECT * FROM t WHERE id > $1', [1]);
 
         static::assertSame($extractor->statistics(), $extractor->statistics());
@@ -351,7 +351,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
     public function test_a_maximum_bounds_and_caps_the_estimate_and_a_new_one_drops_the_statistics(): void
     {
         $extractor = from_pgsql_limit_offset(
-            (new SpyClient())->willExplain(42),
+            new SpyClient()->willExplain(42),
             'SELECT * FROM t WHERE id > $1',
             [1],
         )->withMaximum(10);
@@ -371,7 +371,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
 
     public function test_extract_builds_through_the_config_backend(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willCountTotal(1)
             ->willReturnCursors(new StubCursor([['id' => '1']]));

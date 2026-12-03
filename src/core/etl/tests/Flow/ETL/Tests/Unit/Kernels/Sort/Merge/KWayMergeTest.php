@@ -61,11 +61,11 @@ final class KWayMergeTest extends FlowTestCase
 
         $merged = rows($dataset['schema']);
 
-        foreach ((new KWayMerge(
+        foreach (new KWayMerge(
             $dataset['columns'],
             new AdaptiveBackend(),
             new BatchSize($dataset['mergeBatchSize']),
-        ))->merge(array_map(static fn(BucketRun $run): Generator => $run->rows(), $runs)) as $batch) {
+        )->merge(array_map(static fn(BucketRun $run): Generator => $run->rows(), $runs)) as $batch) {
             $merged = Rows::concat(
                 $merged->schema(),
                 new AdaptiveBackend(),
@@ -84,7 +84,7 @@ final class KWayMergeTest extends FlowTestCase
             ),
             serialize($merged->toArray()),
         );
-        static::assertNull((new SortedByConstraint(...$dataset['columns']))->firstViolation($merged));
+        static::assertNull(new SortedByConstraint(...$dataset['columns'])->firstViolation($merged));
     }
 
     public function test_merges_plain_sorted_streams(): void
@@ -92,11 +92,11 @@ final class KWayMergeTest extends FlowTestCase
         static::assertSame(
             [1, 2, 3, 4],
             array_column(
-                RowsStorageContext::rows((new KWayMerge(
+                RowsStorageContext::rows(new KWayMerge(
                     [ref('id')->asc()],
                     new AdaptiveBackend(),
                     new BatchSize(2),
-                ))->merge([
+                )->merge([
                     (static function (): Generator {
                         yield array_to_rows([['id' => 1], ['id' => 4]], schema(int_schema('id')));
                     })(),
@@ -122,9 +122,9 @@ final class KWayMergeTest extends FlowTestCase
             [1000, 2],
             array_map(
                 static fn(Rows $batch): int => $batch->count(),
-                iterator_to_array((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([
-                    (new BucketRun('a', $buckets))->rows(),
-                    (new BucketRun('b', $buckets))->rows(),
+                iterator_to_array(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([
+                    new BucketRun('a', $buckets)->rows(),
+                    new BucketRun('b', $buckets)->rows(),
                 ]), false),
             ),
         );
@@ -152,10 +152,10 @@ final class KWayMergeTest extends FlowTestCase
         static::assertSame(
             [1, 2, 3, 4, 5, 6, 7, 8, 9],
             array_column(
-                RowsStorageContext::rows((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([
-                    (new BucketRun('a', $buckets))->rows(),
-                    (new BucketRun('b', $buckets))->rows(),
-                    (new BucketRun('c', $buckets))->rows(),
+                RowsStorageContext::rows(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([
+                    new BucketRun('a', $buckets)->rows(),
+                    new BucketRun('b', $buckets)->rows(),
+                    new BucketRun('c', $buckets)->rows(),
                 ])),
                 'id',
             ),
@@ -177,9 +177,9 @@ final class KWayMergeTest extends FlowTestCase
         static::assertSame(
             [1, 2, 3, 4],
             array_column(
-                RowsStorageContext::rows((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([
-                    (new BucketRun('sort-run-0', $spill))->rows(),
-                    (new BucketRun('sort-merge-0', $merged))->rows(),
+                RowsStorageContext::rows(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([
+                    new BucketRun('sort-run-0', $spill)->rows(),
+                    new BucketRun('sort-merge-0', $merged)->rows(),
                 ])),
                 'id',
             ),
@@ -203,9 +203,9 @@ final class KWayMergeTest extends FlowTestCase
         static::assertSame(
             [8, 7, 5, 4, 2, 1],
             array_column(
-                RowsStorageContext::rows((new KWayMerge([ref('id')->desc()], new AdaptiveBackend()))->merge([
-                    (new BucketRun('a', $buckets))->rows(),
-                    (new BucketRun('b', $buckets))->rows(),
+                RowsStorageContext::rows(new KWayMerge([ref('id')->desc()], new AdaptiveBackend())->merge([
+                    new BucketRun('a', $buckets)->rows(),
+                    new BucketRun('b', $buckets)->rows(),
                 ])),
                 'id',
             ),
@@ -225,9 +225,9 @@ final class KWayMergeTest extends FlowTestCase
         static::assertSame(
             [1, 2, 3, 4],
             array_column(
-                RowsStorageContext::rows((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([
-                    (new BucketRun('a', $buckets))->rows(),
-                    (new BucketRun('b', $buckets))->rows(),
+                RowsStorageContext::rows(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([
+                    new BucketRun('a', $buckets)->rows(),
+                    new BucketRun('b', $buckets)->rows(),
                 ])),
                 'id',
             ),
@@ -243,9 +243,9 @@ final class KWayMergeTest extends FlowTestCase
         static::assertSame(
             ['a', 'b', 'c', 'd'],
             array_column(
-                RowsStorageContext::rows((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([
-                    (new BucketRun('a', $buckets))->rows(),
-                    (new BucketRun('b', $buckets))->rows(),
+                RowsStorageContext::rows(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([
+                    new BucketRun('a', $buckets)->rows(),
+                    new BucketRun('b', $buckets)->rows(),
                 ])),
                 'id',
             ),
@@ -263,9 +263,9 @@ final class KWayMergeTest extends FlowTestCase
 
         static::assertSame(
             [['id' => 1, 'name' => 'a'], ['id' => 2, 'name' => null]],
-            RowsStorageContext::rows((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([
-                (new BucketRun('a', $buckets))->rows(),
-                (new BucketRun('b', $buckets))->rows(),
+            RowsStorageContext::rows(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([
+                new BucketRun('a', $buckets)->rows(),
+                new BucketRun('b', $buckets)->rows(),
             ])),
         );
     }
@@ -278,9 +278,10 @@ final class KWayMergeTest extends FlowTestCase
         static::assertSame(
             [1, 2],
             array_column(
-                RowsStorageContext::rows((new KWayMerge([ref(
-                    'id',
-                )->asc()], new AdaptiveBackend()))->merge([(new BucketRun('a', $buckets))->rows()])),
+                RowsStorageContext::rows(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([new BucketRun(
+                    'a',
+                    $buckets,
+                )->rows()])),
                 'id',
             ),
         );
@@ -290,7 +291,7 @@ final class KWayMergeTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            RowsStorageContext::rows((new KWayMerge([ref('id')->asc()], new AdaptiveBackend()))->merge([])),
+            RowsStorageContext::rows(new KWayMerge([ref('id')->asc()], new AdaptiveBackend())->merge([])),
         );
     }
 
@@ -309,8 +310,8 @@ final class KWayMergeTest extends FlowTestCase
         $sizes = [];
 
         foreach ($merge->merge([
-            (new BucketRun('a', $buckets))->rows(),
-            (new BucketRun('b', $buckets))->rows(),
+            new BucketRun('a', $buckets)->rows(),
+            new BucketRun('b', $buckets)->rows(),
         ]) as $batch) {
             $sizes[] = $batch->count();
         }
@@ -339,10 +340,10 @@ final class KWayMergeTest extends FlowTestCase
 
         $merged = [];
 
-        foreach ((new KWayMerge([ref('id')->asc()], new AdaptiveBackend(), batchSize: new BatchSize(4)))->merge([
-            (new BucketRun('a', $buckets))->rows(),
-            (new BucketRun('b', $buckets))->rows(),
-            (new BucketRun('c', $buckets))->rows(),
+        foreach (new KWayMerge([ref('id')->asc()], new AdaptiveBackend(), batchSize: new BatchSize(4))->merge([
+            new BucketRun('a', $buckets)->rows(),
+            new BucketRun('b', $buckets)->rows(),
+            new BucketRun('c', $buckets)->rows(),
         ]) as $batch) {
             static::assertLessThanOrEqual(4, $batch->count());
             $merged = [...$merged, ...$batch->toArray()];

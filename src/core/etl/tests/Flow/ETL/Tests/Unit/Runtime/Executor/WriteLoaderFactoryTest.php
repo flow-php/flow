@@ -39,8 +39,8 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         $context->config->planner()->node($select, $planned);
         $spy = new SpyLoader();
 
-        $feed = (new WriteLoaderFactory())->feed(
-            (new WritePlanner($planned))->branch([$select], [$spy], $read),
+        $feed = new WriteLoaderFactory()->feed(
+            new WritePlanner($planned)->branch([$select], [$spy], $read),
             $context->errorHandler(),
             $context,
         );
@@ -58,9 +58,9 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         $planned = new PlannedNodes();
         $context->config->planner()->node($read, $planned);
         $spy = new SpyLoader();
-        $branch = (new WritePlanner($planned))->branch([], [$spy], $read);
+        $branch = new WritePlanner($planned)->branch([], [$spy], $read);
 
-        $feed = (new WriteLoaderFactory())->feed($branch, $context->errorHandler(), $context);
+        $feed = new WriteLoaderFactory()->feed($branch, $context->errorHandler(), $context);
         $feed->load(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $feed->closure(new VoidProgress());
 
@@ -77,8 +77,8 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         $planned = new PlannedNodes();
         $context->config->planner()->node($transform, $planned);
 
-        $feed = (new WriteLoaderFactory())->feed(
-            (new WritePlanner($planned))->branch([$transform], [new SpyLoader()], $read),
+        $feed = new WriteLoaderFactory()->feed(
+            new WritePlanner($planned)->branch([$transform], [new SpyLoader()], $read),
             new ThrowError(),
             $context,
         );
@@ -99,7 +99,7 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         $inner = $planner->branch([], [$spy], $read);
         $outer = $planner->branch([], [$inner], $read);
 
-        $feed = (new WriteLoaderFactory())->feed($outer, $context->errorHandler(), $context);
+        $feed = new WriteLoaderFactory()->feed($outer, $context->errorHandler(), $context);
         $feed->load(array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id'))));
         $feed->closure(new VoidProgress());
 
@@ -112,7 +112,7 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         $transaction = new RecordingTransaction();
         $spy = new SpyLoader();
 
-        $loader = (new WriteLoaderFactory())->transactional(new TransactionGroup($transaction, [$spy]), $context);
+        $loader = new WriteLoaderFactory()->transactional(new TransactionGroup($transaction, [$spy]), $context);
         $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $loader->closure(new VoidProgress());
 
@@ -127,7 +127,7 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         $read = NodeMother::read(from_array([['id' => 1]], schema(int_schema('id'))));
         $planned = new PlannedNodes();
         $context->config->planner()->node($read, $planned);
-        $branch = (new WritePlanner($planned))->branch([], [new SpyLoader()], $read);
+        $branch = new WritePlanner($planned)->branch([], [new SpyLoader()], $read);
         $writes = new WriteLoaderFactory();
 
         static::assertSame(
@@ -136,7 +136,7 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         );
         static::assertNotSame(
             $writes->step($branch, $context->errorHandler(), $context),
-            (new WriteLoaderFactory())->step($branch, $context->errorHandler(), $context),
+            new WriteLoaderFactory()->step($branch, $context->errorHandler(), $context),
         );
     }
 
@@ -152,7 +152,7 @@ final class WriteLoaderFactoryTest extends FlowTestCase
         );
         static::assertNotSame(
             $writes->step($group, $context->errorHandler(), $context),
-            (new WriteLoaderFactory())->step($group, $context->errorHandler(), $context),
+            new WriteLoaderFactory()->step($group, $context->errorHandler(), $context),
         );
     }
 
@@ -160,7 +160,7 @@ final class WriteLoaderFactoryTest extends FlowTestCase
     {
         $spy = new SpyLoader();
 
-        static::assertSame($spy, (new WriteLoaderFactory())->write(
+        static::assertSame($spy, new WriteLoaderFactory()->write(
             $spy,
             NodeMother::context()->errorHandler(),
             NodeMother::context(),
@@ -171,7 +171,7 @@ final class WriteLoaderFactoryTest extends FlowTestCase
     {
         $limit = new LimitTransformer(1);
 
-        static::assertSame($limit, (new WriteLoaderFactory())->step(
+        static::assertSame($limit, new WriteLoaderFactory()->step(
             $limit,
             NodeMother::context()->errorHandler(),
             NodeMother::context(),

@@ -78,10 +78,10 @@ final readonly class Collate implements Expression
         $collateClause = new CollateClause();
         $collateClause->setArg($this->expression->toAst());
         $collateClause->setCollname(array_map(
-            static fn(string $part): Node => (new Node())->setString((new PBString())->setSval($part)),
+            static fn(string $part): Node => new Node()->setString(new PBString()->setSval($part)),
             $this->collation->parts(),
         ));
 
-        return (new Node())->setCollateClause($collateClause);
+        return new Node()->setCollateClause($collateClause);
     }
 }

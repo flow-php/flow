@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Integration\Functions;
 
 use Dom\HTMLDocument;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\array_to_rows;
@@ -15,8 +14,6 @@ use function Flow\ETL\DSL\html_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 
-// @mago-ignore analysis:unavailable-method
-#[RequiresPhp('>= 8.4.0')]
 final class HTMLQuerySelectorTest extends TestCase
 {
     public function test_invalid_query_on_html_document(): void

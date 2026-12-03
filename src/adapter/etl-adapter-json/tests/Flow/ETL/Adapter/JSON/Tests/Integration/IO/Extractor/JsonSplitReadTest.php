@@ -76,7 +76,7 @@ final class JsonSplitReadTest extends FlowTestCase
             foreach (FlowTestCase::extracted(
                 DescribeRoundTrip::rebuilt($extractor->reader()),
                 flow_context()->backend(),
-                (new Criteria())->withSplit(type_instance_of(FileSplit::class)->assert($split)),
+                new Criteria()->withSplit(type_instance_of(FileSplit::class)->assert($split)),
             ) as $batch) {
                 $rows = [...$rows, ...$batch->toArray()];
             }

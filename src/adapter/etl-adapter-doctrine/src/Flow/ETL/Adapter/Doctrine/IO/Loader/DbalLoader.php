@@ -79,10 +79,10 @@ final class DbalLoader implements DatastoreLoader
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        return (new self(
+        return new self(
             type_string()->assert($data['table_name'] ?? null),
             type_map(type_string(), type_mixed())->assert($data['connection_params'] ?? null),
-        ))->withOperation(type_string()->assert($data['operation'] ?? null));
+        )->withOperation(type_string()->assert($data['operation'] ?? null));
     }
 
     public function collection(): string

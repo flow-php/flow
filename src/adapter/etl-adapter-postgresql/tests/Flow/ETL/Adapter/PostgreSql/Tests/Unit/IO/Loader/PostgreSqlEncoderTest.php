@@ -22,7 +22,7 @@ final class PostgreSqlEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'Norbert'], ['id' => 2, 'name' => null]],
-            (new PostgreSqlEncoder())->encode(array_to_rows(
+            new PostgreSqlEncoder()->encode(array_to_rows(
                 [['id' => 1, 'name' => 'Norbert'], ['id' => 2, 'name' => null]],
                 schema(int_schema('id'), str_schema('name', nullable: true)),
             )),
@@ -33,7 +33,7 @@ final class PostgreSqlEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'active' => true], ['id' => 2, 'active' => false]],
-            (new PostgreSqlEncoder())->encode(array_to_rows(
+            new PostgreSqlEncoder()->encode(array_to_rows(
                 [['id' => 1, 'active' => true], ['id' => 2, 'active' => false]],
                 schema(int_schema('id'), bool_schema('active')),
             )),
@@ -42,14 +42,14 @@ final class PostgreSqlEncoderTest extends FlowTestCase
 
     public function test_encode_of_an_empty_batch_returns_empty(): void
     {
-        static::assertSame([], (new PostgreSqlEncoder())->encode(array_to_rows([], schema(int_schema('id')))));
+        static::assertSame([], new PostgreSqlEncoder()->encode(array_to_rows([], schema(int_schema('id')))));
     }
 
     public function test_columns_returns_every_columns_values_in_schema_order(): void
     {
         static::assertSame(
             ['id' => [1, 2], 'name' => ['a', null]],
-            (new PostgreSqlEncoder())->columns(array_to_rows(
+            new PostgreSqlEncoder()->columns(array_to_rows(
                 [['id' => 1, 'name' => 'a'], ['id' => 2, 'name' => null]],
                 schema(int_schema('id'), str_schema('name', nullable: true)),
             )),
@@ -63,7 +63,7 @@ final class PostgreSqlEncoderTest extends FlowTestCase
 
         static::assertSame(
             ['x' => ['<root><a b="1"><c/></a></root>'], 'e' => ['<a b="1"><c></c></a>']],
-            (new PostgreSqlEncoder())->columns(array_to_rows(
+            new PostgreSqlEncoder()->columns(array_to_rows(
                 [['x' => $document, 'e' => $document->getElementsByTagName('a')->item(0)]],
                 schema(xml_schema('x'), xml_element_schema('e')),
             )),

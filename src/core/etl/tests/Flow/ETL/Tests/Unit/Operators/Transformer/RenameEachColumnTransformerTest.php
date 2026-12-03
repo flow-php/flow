@@ -28,10 +28,10 @@ final class RenameEachColumnTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('uid'), str_schema('user_name')),
-            (new RenameEachColumnTransformer(
+            new RenameEachColumnTransformer(
                 new RenameMapColumnStrategy(['id' => 'user_id']),
                 new RenameMapColumnStrategy(['user_id' => 'uid', 'name' => 'user_name']),
-            ))->bind(schema(int_schema('id'), str_schema('name')))->output,
+            )->bind(schema(int_schema('id'), str_schema('name')))->output,
         );
     }
 
@@ -39,7 +39,7 @@ final class RenameEachColumnTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('userId'), str_schema('userName')),
-            (new RenameEachColumnTransformer(new RenameCaseColumnStrategy(StringStyles::CAMEL)))->bind(schema(
+            new RenameEachColumnTransformer(new RenameCaseColumnStrategy(StringStyles::CAMEL))->bind(schema(
                 int_schema('user_id'),
                 str_schema('user_name'),
             ))->output,
@@ -50,7 +50,7 @@ final class RenameEachColumnTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('broker'), int_schema('y_2023')),
-            (new RenameEachColumnTransformer(new RenameMapColumnStrategy(['2023' => 'y_2023'])))->bind(schema(
+            new RenameEachColumnTransformer(new RenameMapColumnStrategy(['2023' => 'y_2023']))->bind(schema(
                 str_schema('broker'),
                 int_schema('2023'),
             ))->output,
@@ -61,10 +61,10 @@ final class RenameEachColumnTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('year')),
-            (new RenameEachColumnTransformer(
+            new RenameEachColumnTransformer(
                 new RenameMapColumnStrategy(['id' => '2023']),
                 new RenameMapColumnStrategy(['2023' => 'year']),
-            ))->bind(schema(int_schema('id')))->output,
+            )->bind(schema(int_schema('id')))->output,
         );
     }
 
@@ -99,12 +99,12 @@ final class RenameEachColumnTransformerTest extends FlowTestCase
     public function test_a_custom_strategy_does_not_describe(): void
     {
         static::assertNull(
-            (new RenameEachColumnTransformer(new class implements RenameColumnStrategy {
+            new RenameEachColumnTransformer(new class implements RenameColumnStrategy {
                 public function renames(Schema $schema): array
                 {
                     return [];
                 }
-            }))->describe(),
+            })->describe(),
         );
     }
 }

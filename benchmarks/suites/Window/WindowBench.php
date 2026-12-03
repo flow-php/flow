@@ -22,47 +22,47 @@ final class WindowBench
     #[Bench\Groups(['window'])]
     public function bench_moving_average(array $params): void
     {
-        (new MovingAverageScenario(
+        new MovingAverageScenario(
             (int) $params['rows'],
             PartitionCardinality::from((string) $params['cardinality']),
-        ))->run();
+        )->run();
     }
 
     #[Bench\ParamProviders(['rows', 'cardinalities'])]
     #[Bench\Groups(['window'])]
     public function bench_rank(array $params): void
     {
-        (new RankScenario((int) $params['rows'], PartitionCardinality::from((string) $params['cardinality'])))->run();
+        new RankScenario((int) $params['rows'], PartitionCardinality::from((string) $params['cardinality']))->run();
     }
 
     #[Bench\ParamProviders(['rows', 'cardinalities'])]
     #[Bench\Groups(['window'])]
     public function bench_row_number(array $params): void
     {
-        (new RowNumberScenario(
+        new RowNumberScenario(
             (int) $params['rows'],
             PartitionCardinality::from((string) $params['cardinality']),
-        ))->run();
+        )->run();
     }
 
     #[Bench\ParamProviders(['rows', 'cardinalities'])]
     #[Bench\Groups(['window'])]
     public function bench_running_total(array $params): void
     {
-        (new RunningTotalScenario(
+        new RunningTotalScenario(
             (int) $params['rows'],
             PartitionCardinality::from((string) $params['cardinality']),
-        ))->run();
+        )->run();
     }
 
     #[Bench\ParamProviders(['rows', 'cardinalities'])]
     #[Bench\Groups(['window'])]
     public function bench_whole_partition(array $params): void
     {
-        (new WholePartitionScenario(
+        new WholePartitionScenario(
             (int) $params['rows'],
             PartitionCardinality::from((string) $params['cardinality']),
-        ))->run();
+        )->run();
     }
 
     public function cardinalities(): Generator

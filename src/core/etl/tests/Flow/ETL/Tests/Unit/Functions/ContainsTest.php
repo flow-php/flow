@@ -29,7 +29,7 @@ final class ContainsTest extends FlowTestCase
     {
         static::assertSame(
             [true, null, null, true, true, true, false],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('h')->contains(ref('n')),
                     [
@@ -51,7 +51,7 @@ final class ContainsTest extends FlowTestCase
     {
         static::assertSame(
             [true, null, false, false, false, false, true],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('h')->contains(lit('x')),
                     [
@@ -71,7 +71,7 @@ final class ContainsTest extends FlowTestCase
 
     public function test_the_result_is_a_boolean_column(): void
     {
-        $column = (new FunctionContext(flow_context()))->column(
+        $column = new FunctionContext(flow_context())->column(
             ref('h')->contains(ref('n')),
             [
                 ['h' => 'abcx', 'n' => 'x'],
@@ -90,7 +90,7 @@ final class ContainsTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(ref('h')->contains(lit('x')), [], schema(str_schema('h', nullable: true)))
                 ->values(),
         );
@@ -99,7 +99,7 @@ final class ContainsTest extends FlowTestCase
     public function test_a_haystack_that_is_not_a_string_is_refused_with_its_row(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 ref('i')->contains(lit('1')),
                 [['i' => null], ['i' => 12]],
                 schema(int_schema('i', nullable: true)),
@@ -115,7 +115,7 @@ final class ContainsTest extends FlowTestCase
     public function test_a_needle_that_is_not_a_string_is_refused_with_its_row(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 ref('h')->contains(ref('i')),
                 [['h' => 'a1', 'i' => 1]],
                 schema(str_schema('h'), int_schema('i')),
@@ -132,7 +132,7 @@ final class ContainsTest extends FlowTestCase
     {
         static::assertSame(
             [true, false, null],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('l')->contains(lit('b')),
                     [['l' => ['a', 'b']], ['l' => ['c']], ['l' => null]],
@@ -146,7 +146,7 @@ final class ContainsTest extends FlowTestCase
     {
         $schema = schema(str_schema('h'), str_schema('n'));
         $backend = new SpyBackend();
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(ref('h')->contains(ref('n')), $schema)
             ->eval(array_to_rows([['h' => 'ax', 'n' => 'x']], $schema, new PhpBackend()), $backend);
 
@@ -157,7 +157,7 @@ final class ContainsTest extends FlowTestCase
     {
         static::assertSame(
             [null, true],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('l')->contains(lit('b')),
                     [['l' => null], ['l' => ['a', 'b']]],

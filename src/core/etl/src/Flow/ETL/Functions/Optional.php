@@ -64,13 +64,13 @@ final class Optional implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $evaluated = (new TolerantEvaluation())->evaluate($this->function, $rows, $backend);
+        $evaluated = new TolerantEvaluation()->evaluate($this->function, $rows, $backend);
         $results = [];
 
         for ($i = 0, $count = $rows->count(); $i < $count; $i++) {
             $results[] = array_key_exists($i, $evaluated['failed']) ? null : $evaluated['values'][$i];
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

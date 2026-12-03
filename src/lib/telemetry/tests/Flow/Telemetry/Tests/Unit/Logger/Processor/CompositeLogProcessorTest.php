@@ -100,7 +100,7 @@ final class CompositeLogProcessorTest extends TestCase
     private function createEntry(): LogEntry
     {
         return new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity(Severity::INFO)
                 ->setBody('test message'),
             ResourceMother::default(),

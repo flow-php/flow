@@ -63,7 +63,7 @@ final class PsrHttpClientDynamicExtractor implements Extractor
                 ($this->postRequest)($nextRequest, $response);
             }
 
-            $signal = yield (new RowsBuilder($this->schema(), $backend))
+            $signal = yield new RowsBuilder($this->schema(), $backend)
                 ->appendRows($decoder->decode([new HttpExchange($nextRequest, $response)]))
                 ->finish();
 

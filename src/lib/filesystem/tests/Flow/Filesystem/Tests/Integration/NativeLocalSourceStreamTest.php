@@ -95,7 +95,7 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
             TEXT;
         $this->givenFileExists(__DIR__ . '/var/file.txt', $content);
 
-        $stream = (new NativeLocalFilesystem())->readFrom(path(__DIR__ . '/var/file.txt'));
+        $stream = new NativeLocalFilesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
 
         static::assertSame($content, implode('', iterator_to_array($stream->iterate())));
 
@@ -111,7 +111,7 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
             TEXT;
         $this->givenFileExists(__DIR__ . '/var/file.txt', $content);
 
-        $stream = (new NativeLocalFilesystem())->readFrom(path(__DIR__ . '/var/file.txt'));
+        $stream = new NativeLocalFilesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
 
         static::assertSame($content, $stream->content());
 
@@ -138,7 +138,7 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
             TEXT;
         $this->givenFileExists(__DIR__ . '/var/file.txt', $content);
 
-        $stream = (new NativeLocalFilesystem())->readFrom(path(__DIR__ . '/var/file.txt'));
+        $stream = new NativeLocalFilesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
 
         static::assertSame($content, $stream->content());
 

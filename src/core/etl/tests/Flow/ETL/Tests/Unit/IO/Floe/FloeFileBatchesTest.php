@@ -41,7 +41,7 @@ final class FloeFileBatchesTest extends FlowTestCase
             ['id' => 2],
             ['id' => 3],
         ], schema(int_schema('id')))]);
-        $file = (new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+        $file = new FloeFileBatches(new NoopCodec(), 65536, null)->batches(
             FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10, $filesystem),
             new Criteria(),
             new SourceFile(path('memory://a.floe')),
@@ -61,7 +61,7 @@ final class FloeFileBatchesTest extends FlowTestCase
             ['id' => 2],
             ['id' => 3],
         ], schema(int_schema('id')))]);
-        $file = (new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+        $file = new FloeFileBatches(new NoopCodec(), 65536, null)->batches(
             FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10, $filesystem),
             new Criteria(),
             new SourceFile(path('memory://a.floe')),
@@ -80,7 +80,7 @@ final class FloeFileBatchesTest extends FlowTestCase
             ['id' => 1],
             ['id' => 2],
         ], schema(int_schema('id')))]);
-        $file = (new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+        $file = new FloeFileBatches(new NoopCodec(), 65536, null)->batches(
             FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10, $filesystem),
             new Criteria(),
             new SourceFile(path('memory://a.floe')),
@@ -108,7 +108,7 @@ final class FloeFileBatchesTest extends FlowTestCase
             ['id' => 2],
             ['id' => 3],
         ], schema(int_schema('id')))]);
-        $file = (new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+        $file = new FloeFileBatches(new NoopCodec(), 65536, null)->batches(
             FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10, $filesystem),
             new Criteria(),
             new SourceFile(path('memory://a.floe')),
@@ -136,7 +136,7 @@ final class FloeFileBatchesTest extends FlowTestCase
             ['id' => 2],
             ['id' => 3],
         ], schema(int_schema('id')))]);
-        $file = (new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+        $file = new FloeFileBatches(new NoopCodec(), 65536, null)->batches(
             FileReadMother::of(schema(int_schema('id')), FileColumnsContext::discovering(names: []), 10, $filesystem),
             new Criteria(conjuncts: [ref('id')->greaterThan(lit(1))]),
             new SourceFile(path('memory://a.floe')),
@@ -162,7 +162,7 @@ final class FloeFileBatchesTest extends FlowTestCase
             [[['id' => 1, 'name' => null]]],
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
-                FloeFilesContext::rows((new FloeFileBatches(new NoopCodec(), 65536, null))->batches(
+                FloeFilesContext::rows(new FloeFileBatches(new NoopCodec(), 65536, null)->batches(
                     FileReadMother::of(
                         schema(int_schema('id'), str_schema('name', nullable: true)),
                         FileColumnsContext::discovering(names: []),
@@ -187,11 +187,11 @@ final class FloeFileBatchesTest extends FlowTestCase
         ]], schema(str_schema('name')))]);
 
         try {
-            iterator_to_array((new FloeFileBatches(
+            iterator_to_array(new FloeFileBatches(
                 new NoopCodec(),
                 65536,
                 new DerivedSchema(schema(int_schema('id')), 'memory://a.floe'),
-            ))->batches(
+            )->batches(
                 FileReadMother::of(
                     schema(int_schema('id')),
                     FileColumnsContext::discovering(names: []),

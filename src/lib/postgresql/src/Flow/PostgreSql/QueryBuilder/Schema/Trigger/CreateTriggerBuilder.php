@@ -452,7 +452,7 @@ final readonly class CreateTriggerBuilder implements
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CreateTrigStmt

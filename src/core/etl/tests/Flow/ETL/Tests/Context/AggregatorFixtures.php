@@ -96,7 +96,7 @@ final class AggregatorFixtures
      */
     public static function resolved(string $class): AggregatingFunction
     {
-        return type_instance_of(AggregatingFunction::class)->assert((new ReferenceResolver())->resolve(
+        return type_instance_of(AggregatingFunction::class)->assert(new ReferenceResolver()->resolve(
             self::instance($class),
             self::schema(),
         ));
@@ -107,7 +107,7 @@ final class AggregatorFixtures
      */
     public static function bound(AggregatingFunction $function, Schema $schema): AggregatingFunction
     {
-        return type_instance_of(AggregatingFunction::class)->assert((new ReferenceResolver())->resolve(
+        return type_instance_of(AggregatingFunction::class)->assert(new ReferenceResolver()->resolve(
             $function,
             $schema,
         ));

@@ -126,7 +126,7 @@ final readonly class ListSelect implements ScalarFunction
             }
 
             $elements[] = $element instanceof MapType
-                ? structure_element($selected->name(), (new TypeWidener())->nullable($element->value()))
+                ? structure_element($selected->name(), new TypeWidener()->nullable($element->value()))
                 : structure_element($selected->name(), type_null());
         }
 
@@ -137,7 +137,7 @@ final readonly class ListSelect implements ScalarFunction
     {
         if ($rows->schema()->findDefinition($this->ref->base()) === null) {
             // @mago-ignore analysis:possibly-invalid-argument
-            return (new ResultColumn($backend))->of($this, $rows->isEmpty() ? [] : array_fill(0, $rows->count(), null));
+            return new ResultColumn($backend)->of($this, $rows->isEmpty() ? [] : array_fill(0, $rows->count(), null));
         }
 
         $results = [];
@@ -168,6 +168,6 @@ final readonly class ListSelect implements ScalarFunction
             $results[] = $output;
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

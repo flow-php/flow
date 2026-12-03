@@ -73,7 +73,7 @@ final class JoinTest extends FlowTestCase
 
         static::assertSame(
             [$input, $frame],
-            (new Join($input, $frame, join_on(['id' => 'id']), JoinType::inner, hash_join()))->children(),
+            new Join($input, $frame, join_on(['id' => 'id']), JoinType::inner, hash_join())->children(),
         );
     }
 

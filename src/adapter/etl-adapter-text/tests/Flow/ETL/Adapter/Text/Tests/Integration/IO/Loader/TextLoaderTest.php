@@ -37,7 +37,7 @@ final class TextLoaderTest extends FlowTestCase
     public function test_setting_content_type_on_path(): void
     {
         static::assertEquals(
-            (new TextLoader(path(__DIR__ . '/file.txt')))
+            new TextLoader(path(__DIR__ . '/file.txt'))
                 ->destination()
                 ->getOption(Option::CONTENT_TYPE),
             ContentType::TEXT,

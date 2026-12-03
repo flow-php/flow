@@ -85,9 +85,9 @@ final class Split implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $separators = (new Parameter($this->separator))->asStrings($rows, $backend);
-        $limits = (new Parameter($this->limit))->asInts($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $separators = new Parameter($this->separator)->asStrings($rows, $backend);
+        $limits = new Parameter($this->limit)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -115,6 +115,6 @@ final class Split implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -23,7 +23,7 @@ final class ColumnRetypingTest extends FlowTestCase
     {
         static::assertSame(
             [null, null],
-            (new ColumnRetyping())
+            new ColumnRetyping()
                 ->absent(int_schema('id', nullable: true), 2, new PhpBackend())
                 ->values(),
         );
@@ -33,14 +33,14 @@ final class ColumnRetypingTest extends FlowTestCase
     {
         $this->expectException(SchemaMismatchException::class);
 
-        (new ColumnRetyping())->absent(int_schema('id'), 1, new PhpBackend());
+        new ColumnRetyping()->absent(int_schema('id'), 1, new PhpBackend());
     }
 
     public function test_an_absent_not_null_column_of_no_rows_is_empty(): void
     {
         static::assertSame(
             0,
-            (new ColumnRetyping())
+            new ColumnRetyping()
                 ->absent(int_schema('id'), 0, new PhpBackend())
                 ->count(),
         );
@@ -50,12 +50,12 @@ final class ColumnRetypingTest extends FlowTestCase
     {
         $column = ColumnMother::of(int_schema('id'), [1, 2]);
 
-        static::assertSame($column, (new ColumnRetyping())->restamped($column, int_schema('id'), int_schema('id')));
+        static::assertSame($column, new ColumnRetyping()->restamped($column, int_schema('id'), int_schema('id')));
     }
 
     public function test_a_change_the_types_cannot_prove_is_not_restamped(): void
     {
-        static::assertNull((new ColumnRetyping())->restamped(
+        static::assertNull(new ColumnRetyping()->restamped(
             ColumnMother::of(str_schema('id'), ['1']),
             str_schema('id'),
             int_schema('id'),
@@ -64,7 +64,7 @@ final class ColumnRetypingTest extends FlowTestCase
 
     public function test_a_proved_change_is_restamped(): void
     {
-        $retyped = (new ColumnRetyping())->restamped(
+        $retyped = new ColumnRetyping()->restamped(
             ColumnMother::of(int_schema('id'), [1, 2]),
             int_schema('id'),
             int_schema('id', nullable: true),
@@ -76,7 +76,7 @@ final class ColumnRetypingTest extends FlowTestCase
 
     public function test_a_column_without_nulls_is_restamped_under_a_not_null_definition(): void
     {
-        $retyped = (new ColumnRetyping())->restamped(
+        $retyped = new ColumnRetyping()->restamped(
             ColumnMother::of(int_schema('id', nullable: true), [1, 2]),
             int_schema('id', nullable: true),
             int_schema('id'),
@@ -88,7 +88,7 @@ final class ColumnRetypingTest extends FlowTestCase
 
     public function test_a_column_with_nulls_is_restamped_under_a_nullable_definition(): void
     {
-        $retyped = (new ColumnRetyping())->restamped(
+        $retyped = new ColumnRetyping()->restamped(
             ColumnMother::of(int_schema('id', nullable: true), [1, null]),
             int_schema('id'),
             int_schema('id', nullable: true),
@@ -101,7 +101,7 @@ final class ColumnRetypingTest extends FlowTestCase
     public function test_not_null_refuses_the_first_null_at_its_position(): void
     {
         try {
-            (new ColumnRetyping())->notNull(
+            new ColumnRetyping()->notNull(
                 int_schema('id'),
                 ColumnMother::of(
                     int_schema('id', nullable: true),
@@ -122,7 +122,7 @@ final class ColumnRetypingTest extends FlowTestCase
     {
         static::assertSame(
             [1, 2],
-            (new ColumnRetyping())
+            new ColumnRetyping()
                 ->cast(
                     ColumnMother::of(str_schema('id'), ['1', '2']),
                     str_schema('id'),
@@ -136,7 +136,7 @@ final class ColumnRetypingTest extends FlowTestCase
     public function test_validate_refuses_the_lowest_bad_row_across_columns(): void
     {
         try {
-            (new ColumnRetyping())->validate([
+            new ColumnRetyping()->validate([
                 'a' => [
                     ColumnMother::of(list_schema('a', type_list(type_optional(type_integer()))), [[1], [2], [null]]),
                     list_schema('a', type_list(type_integer())),
@@ -155,7 +155,7 @@ final class ColumnRetypingTest extends FlowTestCase
 
     public function test_a_proved_change_with_a_null_under_not_null_is_left_to_validate(): void
     {
-        static::assertNull((new ColumnRetyping())->restamped(
+        static::assertNull(new ColumnRetyping()->restamped(
             ColumnMother::of(int_schema('id', nullable: true), [1, null]),
             int_schema('id', nullable: true),
             int_schema('id'),

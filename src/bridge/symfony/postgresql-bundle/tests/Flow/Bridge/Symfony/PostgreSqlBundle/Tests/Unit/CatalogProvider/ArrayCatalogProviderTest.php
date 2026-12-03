@@ -109,7 +109,7 @@ final class ArrayCatalogProviderTest extends TestCase
 
         static::assertEquals(
             $catalog->extensions(),
-            (new ArrayCatalogProvider($catalog->normalize()))->get()->extensions(),
+            new ArrayCatalogProvider($catalog->normalize())->get()->extensions(),
         );
     }
 }

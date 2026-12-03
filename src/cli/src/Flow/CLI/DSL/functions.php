@@ -11,32 +11,32 @@ use Symfony\Component\Console\Input\InputInterface;
 
 function option_bool(string $name, InputInterface $input): bool
 {
-    return (new TypedOption($name))->asBool($input);
+    return new TypedOption($name)->asBool($input);
 }
 
 function option_bool_nullable(string $name, InputInterface $input): ?bool
 {
-    return (new TypedOption($name))->asBoolNullable($input);
+    return new TypedOption($name)->asBoolNullable($input);
 }
 
 function option_string(string $name, InputInterface $input, ?string $default = null): string
 {
-    return (new TypedOption($name))->asString($input, $default);
+    return new TypedOption($name)->asString($input, $default);
 }
 
 function option_string_nullable(string $name, InputInterface $input): ?string
 {
-    return (new TypedOption($name))->asStringNullable($input);
+    return new TypedOption($name)->asStringNullable($input);
 }
 
 function option_int(string $name, InputInterface $input, ?int $default = null): int
 {
-    return (new TypedOption($name))->asInt($input, $default);
+    return new TypedOption($name)->asInt($input, $default);
 }
 
 function option_int_nullable(string $name, InputInterface $input): ?int
 {
-    return (new TypedOption($name))->asIntNullable($input);
+    return new TypedOption($name)->asIntNullable($input);
 }
 
 /**
@@ -44,7 +44,7 @@ function option_int_nullable(string $name, InputInterface $input): ?int
  */
 function option_list_of_strings(string $name, InputInterface $input): array
 {
-    return (new TypedOption($name))->asListOfStrings($input);
+    return new TypedOption($name)->asListOfStrings($input);
 }
 
 /**
@@ -52,17 +52,17 @@ function option_list_of_strings(string $name, InputInterface $input): array
  */
 function option_list_of_strings_nullable(string $name, InputInterface $input): ?array
 {
-    return (new TypedOption($name))->asListOfStringsNullable($input);
+    return new TypedOption($name)->asListOfStringsNullable($input);
 }
 
 function argument_string(string $name, InputInterface $input): string
 {
-    return (new TypedArgument($name))->asString($input);
+    return new TypedArgument($name)->asString($input);
 }
 
 function argument_string_nullable(string $name, InputInterface $input): ?string
 {
-    return (new TypedArgument($name))->asStringNullable($input);
+    return new TypedArgument($name)->asStringNullable($input);
 }
 
 /**
@@ -74,5 +74,5 @@ function argument_string_nullable(string $name, InputInterface $input): ?string
  */
 function option_include_file(string $name, InputInterface $input, string $expectedClass): object
 {
-    return (new IncludeFileOption($name, $expectedClass))->include($input);
+    return new IncludeFileOption($name, $expectedClass)->include($input);
 }

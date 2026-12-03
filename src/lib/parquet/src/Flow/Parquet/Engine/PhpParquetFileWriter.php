@@ -178,7 +178,7 @@ final class PhpParquetFileWriter implements ParquetFileWriter
     private function writeSlices(array $columns, DremelShredder $shredder): void
     {
         $stream = $this->stream ?? throw new RuntimeException('Writer is not open');
-        $count = (new ColumnLists())->length($columns);
+        $count = new ColumnLists()->length($columns);
 
         for ($offset = 0; $offset < $count; $offset += $length) {
             $length = min($this->rowGroupSizeCheckInterval, $this->rowGroupBuilder->rowsLeft(), $count - $offset);

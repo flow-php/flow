@@ -1,8 +1,8 @@
 {
-    php-version ? 8.3,
+    php-version ? 8.5,
     with-blackfire ? false,
     with-xdebug ? false,
-    with-pcov ? !with-blackfire && !with-php-benchmark,
+    with-pcov ? php-version != 8.6 && !with-blackfire && !with-php-benchmark,
     with-php-benchmark ? false,
     with-duckdb ? false,
     with-polars ? false,
@@ -15,7 +15,7 @@
     with-terraform ? false,
     with-wasm ? false,
     with-grpc ? false,
-    with-protobuf ? true,
+    with-protobuf ? php-version != 8.6,
     with-protoc ? false
 }:
 
@@ -51,16 +51,12 @@ let
         ];
     };
 
-    base-php = if php-version == 8.3 then
-        pkgs.php83
-    else if php-version == 8.4 then
-        pkgs.php84
-    else if php-version == 8.5 then
+    base-php = if php-version == 8.5 then
         pkgs.php85
     else if php-version == 8.6 then
         pkgs.php86
     else
-        throw "Unknown php version ${php-version}";
+        throw "Unsupported php version, Flow supports 8.5 and 8.6";
 
     php-brotli = pkgs.callPackage ./.nix/pkgs/php-brotli/package.nix { php = base-php; };
     php-snappy = pkgs.callPackage ./.nix/pkgs/php-snappy/package.nix { php = base-php; };

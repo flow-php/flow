@@ -100,10 +100,10 @@ final class RegexReplace implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $patterns = (new Parameter($this->pattern))->asStrings($rows, $backend);
-        $replacements = (new Parameter($this->replacement))->asStrings($rows, $backend);
-        $subjects = (new Parameter($this->subject))->asStrings($rows, $backend);
-        $limits = (new Parameter($this->limit))->asInts($rows, $backend);
+        $patterns = new Parameter($this->pattern)->asStrings($rows, $backend);
+        $replacements = new Parameter($this->replacement)->asStrings($rows, $backend);
+        $subjects = new Parameter($this->subject)->asStrings($rows, $backend);
+        $limits = new Parameter($this->limit)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -137,6 +137,6 @@ final class RegexReplace implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

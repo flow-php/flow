@@ -98,7 +98,7 @@ final class XMLValueNodesTest extends TestCase
     #[DataProvider('nodes')]
     public function test_of(Type $type, mixed $physical, XMLNode $expected): void
     {
-        static::assertEquals($expected, (new XMLValueNodes(new TextValues()))->of('v', $type, $physical));
+        static::assertEquals($expected, new XMLValueNodes(new TextValues())->of('v', $type, $physical));
     }
 
     public function test_of_uses_the_configured_names_and_prefix(): void
@@ -119,7 +119,7 @@ final class XMLValueNodesTest extends TestCase
     {
         static::assertEquals(
             XMLNode::flatNode('id', '7'),
-            (new XMLValueNodes(new TextValues()))->member('id', type_integer(), 7),
+            new XMLValueNodes(new TextValues())->member('id', type_integer(), 7),
         );
     }
 
@@ -127,7 +127,7 @@ final class XMLValueNodesTest extends TestCase
     {
         $this->expectException(CastingException::class);
 
-        (new XMLValueNodes(new TextValues()))->member('_id', type_optional(type_integer()), null);
+        new XMLValueNodes(new TextValues())->member('_id', type_optional(type_integer()), null);
     }
 
     public function test_a_structure_with_an_optional_element_is_refused_at_any_depth(): void
@@ -160,7 +160,7 @@ final class XMLValueNodesTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new XMLValueNodes(new TextValues()))->refuseOptionalElements(type_list(type_structure([
+        new XMLValueNodes(new TextValues())->refuseOptionalElements(type_list(type_structure([
             'a' => type_optional(type_integer()),
             'm' => type_map(type_string(), type_date()),
         ])));

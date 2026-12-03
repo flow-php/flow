@@ -182,7 +182,7 @@ final class DbalKeySetExtractor implements BatchableExtractor, Extractor
                     $rawBatch[] = $row;
                 }
 
-                $rows = (new RowsBuilder($schema, $backend))
+                $rows = new RowsBuilder($schema, $backend)
                     ->appendRows($rawBatch)
                     ->finish();
 
@@ -216,7 +216,7 @@ final class DbalKeySetExtractor implements BatchableExtractor, Extractor
 
         try {
             // The base builder, never the page SQL: the key_<sha1> alias lives on a per-page clone.
-            return $this->derived ??= (new DbalResultSchema())->of(
+            return $this->derived ??= new DbalResultSchema()->of(
                 $this->connection,
                 $this->queryBuilder->getSQL(),
                 self::class,
@@ -230,7 +230,7 @@ final class DbalKeySetExtractor implements BatchableExtractor, Extractor
 
     public function statistics(): Statistics
     {
-        return $this->statistics ??= new Statistics(rows: (new ExplainedRows())->of(
+        return $this->statistics ??= new Statistics(rows: new ExplainedRows()->of(
             $this->connection,
             $this->queryBuilder->getSQL(),
             $this->queryBuilder->getParameters(),

@@ -45,12 +45,12 @@ final class UuidTest extends FlowTestCase
 
         $expression = uuid_v4();
         // @mago-ignore analysis:mixed-assignment
-        $result = (new FunctionContext(flow_context()))->eval($expression, [], schema());
+        $result = new FunctionContext(flow_context())->eval($expression, [], schema());
         static::assertInstanceOf(FlowUuid::class, $result);
         static::assertTrue(Uuid::isValid($result->toString()));
         static::assertNotSame(
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
         );
     }
 
@@ -59,8 +59,8 @@ final class UuidTest extends FlowTestCase
         $expression = uuid_v4();
 
         static::assertNotEquals(
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
-            (new FunctionContext(flow_context()))->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
+            new FunctionContext(flow_context())->eval($expression, [], schema()),
         );
     }
 
@@ -71,7 +71,7 @@ final class UuidTest extends FlowTestCase
         }
 
         // @mago-ignore analysis:mixed-assignment
-        $result = (new FunctionContext(flow_context()))->eval(
+        $result = new FunctionContext(flow_context())->eval(
             uuid_v7(lit(new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC')))),
             [],
             schema(),
@@ -84,8 +84,8 @@ final class UuidTest extends FlowTestCase
     {
         $dateTime = lit(new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC')));
         static::assertNotEquals(
-            (new FunctionContext(flow_context()))->eval(uuid_v7($dateTime), [], schema()),
-            (new FunctionContext(flow_context()))->eval(uuid_v7($dateTime), [], schema()),
+            new FunctionContext(flow_context())->eval(uuid_v7($dateTime), [], schema()),
+            new FunctionContext(flow_context())->eval(uuid_v7($dateTime), [], schema()),
         );
     }
 
@@ -95,7 +95,7 @@ final class UuidTest extends FlowTestCase
             static fn(FlowUuid $uuid): string => $uuid->toString(),
             type_list(type_instance_of(FlowUuid::class))
                 ->assert(
-                    (new FunctionContext(flow_context()))
+                    new FunctionContext(flow_context())
                         ->column(uuid_v4(), [['id' => 1], ['id' => 2]], schema(int_schema('id')))
                         ->values(),
                 ),
@@ -125,7 +125,7 @@ final class UuidTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Uuid uuid7 function requires a DateTimeInterface value');
 
-        (new FunctionContext(flow_context()))->eval(uuid_v7(lit('')), [], schema());
+        new FunctionContext(flow_context())->eval(uuid_v7(lit('')), [], schema());
     }
 
     public function test_describe_round_trips(): void

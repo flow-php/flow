@@ -32,9 +32,9 @@ final class JsonEncodeTest extends FlowTestCase
     public function test_json_encode_on_datetime(): void
     {
         // json_encode() of a non-container operand declares string, so the encoded object is a string
-        static::assertSame('{"date":"2021-01-01 00:00:00.000000","timezone_type":3,"timezone":"UTC"}', (new FunctionContext(
+        static::assertSame('{"date":"2021-01-01 00:00:00.000000","timezone_type":3,"timezone":"UTC"}', new FunctionContext(
             flow_context(),
-        ))->eval(
+        )->eval(
             ref('value')->jsonEncode(),
             [
                 'value' => new DateTimeImmutable('2021-01-01'),
@@ -45,7 +45,7 @@ final class JsonEncodeTest extends FlowTestCase
 
     public function test_null_flags_encode_without_flags(): void
     {
-        static::assertSame('1', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1', new FunctionContext(flow_context())->eval(
             ref('value')->jsonEncode(ref('flags')),
             ['value' => 1, 'flags' => null],
             schema(int_schema('value'), int_schema('flags', nullable: true)),
@@ -54,7 +54,7 @@ final class JsonEncodeTest extends FlowTestCase
 
     public function test_json_encode_on_integer(): void
     {
-        static::assertSame('125', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('125', new FunctionContext(flow_context())->eval(
             ref('value')->jsonEncode(),
             ['value' => 125],
             schema(int_schema('value')),
@@ -63,7 +63,7 @@ final class JsonEncodeTest extends FlowTestCase
 
     public function test_json_encode_on_string(): void
     {
-        static::assertSame('"test"', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('"test"', new FunctionContext(flow_context())->eval(
             ref('value')->jsonEncode(),
             ['value' => 'test'],
             schema(str_schema('value')),
@@ -74,7 +74,7 @@ final class JsonEncodeTest extends FlowTestCase
     {
         static::assertEquals(
             type_optional(type_json()),
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('value')->jsonEncode(),
                     schema(structure_schema('value', type_structure(['a' => type_integer()]))),
@@ -87,7 +87,7 @@ final class JsonEncodeTest extends FlowTestCase
     {
         static::assertEquals(
             [null, new Json('[1]'), new Json('[2]')],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('value')->jsonEncode(),
                     [['value' => null], ['value' => [1]], ['value' => [2]]],
@@ -100,7 +100,7 @@ final class JsonEncodeTest extends FlowTestCase
     public function test_json_encode_on_valid_associative_array(): void
     {
         // @mago-ignore analysis:mixed-assignment
-        $result = (new FunctionContext(flow_context()))->eval(
+        $result = new FunctionContext(flow_context())->eval(
             ref('value')->jsonEncode(),
             ['value' => [
                 'value' => 1,

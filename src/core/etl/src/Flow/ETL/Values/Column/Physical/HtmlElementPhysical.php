@@ -8,7 +8,6 @@ use Dom\HTMLDocument;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 
 use function assert;
-use function class_exists;
 use function is_object;
 use function is_string;
 use function sprintf;
@@ -53,20 +52,14 @@ final readonly class HtmlElementPhysical implements Physical
     {
         assert(is_string($physical));
 
-        if (!class_exists('\Dom\HTMLDocument')) {
-            throw new InvalidArgumentException('Floe cannot restore HTML values, \Dom\HTMLDocument requires PHP 8.4+');
-        }
-
         $path = $this->position->pathOf($physical);
 
-        // @mago-expect analysis:unavailable-method
         $element = $path === null
             ? HTMLDocument::createFromString(
                 '<!DOCTYPE html><html><body>' . $physical . '</body></html>',
                 LIBXML_NOERROR,
             )->body?->firstElementChild
             : $this->position->element(
-                // @mago-expect analysis:unavailable-method
                 HTMLDocument::createFromString(
                     $this->position->documentOf($physical),
                     LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR,

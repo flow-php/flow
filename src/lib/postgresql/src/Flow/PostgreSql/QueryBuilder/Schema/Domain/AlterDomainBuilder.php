@@ -105,7 +105,7 @@ final readonly class AlterDomainBuilder implements AlterDomainActionStep, AlterD
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterDomainStmt

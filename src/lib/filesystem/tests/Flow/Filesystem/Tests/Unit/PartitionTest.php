@@ -10,7 +10,6 @@ use Flow\Filesystem\Partition;
 use Flow\Types\Type;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\Types\DSL\type_date;
@@ -122,7 +121,7 @@ final class PartitionTest extends TestCase
     #[DataProvider('round_trips')]
     public function test_a_partition_value_casts_back_to_the_written_value(Type $type, mixed $value): void
     {
-        $segment = (new Partition('c', Partition::fromValue('c', $type, $value)))->segment();
+        $segment = new Partition('c', Partition::fromValue('c', $type, $value))->segment();
 
         static::assertEquals($value, $type->cast(Partition::fromSegment($segment)?->value));
     }
@@ -182,7 +181,6 @@ final class PartitionTest extends TestCase
         static::assertSame($expected, Partition::fromValue('x', type_float(), $value));
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_creating_partition_value_from_html(): void
     {
         $this->expectExceptionMessage('Column "html" of type html can\'t be used as a partition');
@@ -207,7 +205,7 @@ final class PartitionTest extends TestCase
 
     public function test_a_null_value_is_written_and_read_back_as_the_hive_sentinel(): void
     {
-        static::assertSame('region=__HIVE_DEFAULT_PARTITION__', (new Partition('region', null))->segment());
+        static::assertSame('region=__HIVE_DEFAULT_PARTITION__', new Partition('region', null)->segment());
         static::assertEquals(
             new Partition('region', null),
             Partition::fromSegment('region=__HIVE_DEFAULT_PARTITION__'),
@@ -216,7 +214,7 @@ final class PartitionTest extends TestCase
 
     public function test_an_empty_value_is_written_and_read_back_apart_from_null(): void
     {
-        static::assertSame('region=', (new Partition('region', ''))->segment());
+        static::assertSame('region=', new Partition('region', '')->segment());
         static::assertSame('region', Partition::fromSegment('region=')?->name);
         static::assertSame('', Partition::fromSegment('region=')?->value);
     }
@@ -280,7 +278,7 @@ final class PartitionTest extends TestCase
     {
         static::assertEquals(
             new Partition($value, 'value'),
-            Partition::fromSegment((new Partition($value, 'value'))->segment()),
+            Partition::fromSegment(new Partition($value, 'value')->segment()),
         );
     }
 
@@ -289,7 +287,7 @@ final class PartitionTest extends TestCase
     {
         static::assertEquals(
             new Partition('name', $value),
-            Partition::fromSegment((new Partition('name', $value))->segment()),
+            Partition::fromSegment(new Partition('name', $value)->segment()),
         );
     }
 }

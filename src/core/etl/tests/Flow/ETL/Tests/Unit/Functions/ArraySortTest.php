@@ -38,7 +38,7 @@ final class ArraySortTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             ref('array')->arraySort(),
             ['array' => 'string'],
             schema(str_schema('array')),
@@ -158,7 +158,7 @@ final class ArraySortTest extends FlowTestCase
                 ]],
             ]],
             type_instance_of(Json::class)
-                ->assert((new FunctionContext(flow_context()))->eval(
+                ->assert(new FunctionContext(flow_context())->eval(
                     ref('array')->arraySort(),
                     ['array' => type_array()->assert(json_decode($json, true, 512, JSON_THROW_ON_ERROR))],
                     schema(json_schema('array')),
@@ -181,7 +181,7 @@ final class ArraySortTest extends FlowTestCase
                 ],
             ],
             type_instance_of(Json::class)
-                ->assert((new FunctionContext(flow_context()))->eval(
+                ->assert(new FunctionContext(flow_context())->eval(
                     ref('array')->arraySort(Sort::asort),
                     [
                         'array' => [
@@ -214,7 +214,7 @@ final class ArraySortTest extends FlowTestCase
                 ],
             ],
             type_instance_of(Json::class)
-                ->assert((new FunctionContext(flow_context()))->eval(
+                ->assert(new FunctionContext(flow_context())->eval(
                     ref('array')->arraySort(Sort::ksort),
                     [
                         'array' => [
@@ -238,7 +238,7 @@ final class ArraySortTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('array')->arraySort(),
             ['array' => 'string'],
             schema(str_schema('array')),
@@ -250,7 +250,7 @@ final class ArraySortTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArraySort function requires non-null array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('array')->arraySort(),
             ['array' => null],
             schema(map_schema('array', type_map(type_string(), type_integer()), nullable: true)),
@@ -261,7 +261,7 @@ final class ArraySortTest extends FlowTestCase
     {
         static::assertSame(
             ['a' => ['d' => 1, 'c' => 2], 'b' => ['z' => 1, 'y' => 2]],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('array')->arraySort(Sort::ksort, recursive: ref('recursive')),
                 ['array' => ['b' => ['z' => 1, 'y' => 2], 'a' => ['d' => 1, 'c' => 2]], 'recursive' => null],
                 schema(
@@ -276,7 +276,7 @@ final class ArraySortTest extends FlowTestCase
     {
         static::assertSame(
             'structure{a: integer, b: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arraySort(Sort::ksort),
                     schema(structure_schema('structure', type_structure([
@@ -293,7 +293,7 @@ final class ArraySortTest extends FlowTestCase
     {
         static::assertSame(
             'structure{b: integer, a: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arraySort(Sort::asort),
                     schema(structure_schema('structure', type_structure([
@@ -310,7 +310,7 @@ final class ArraySortTest extends FlowTestCase
     {
         static::assertSame(
             'structure{b: integer, a: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arraySort(Sort::krsort),
                     schema(structure_schema('structure', type_structure([
@@ -327,7 +327,7 @@ final class ArraySortTest extends FlowTestCase
     {
         static::assertSame(
             'structure{a?: integer, z: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arraySort(Sort::ksort),
                     schema(structure_schema('structure', type_structure([
@@ -344,7 +344,7 @@ final class ArraySortTest extends FlowTestCase
     {
         static::assertSame(
             'structure{9: integer, 10: integer, b: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arraySort(Sort::ksort),
                     schema(structure_schema('structure', type_structure([

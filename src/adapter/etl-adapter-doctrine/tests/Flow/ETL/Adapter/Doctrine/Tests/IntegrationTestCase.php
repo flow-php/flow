@@ -37,7 +37,7 @@ abstract class IntegrationTestCase extends FlowTestCase
 
         $pgsqlParams = $this->postgresqlConnectionParams();
         $this->pgsqlDatabaseContext = new DatabaseContext(
-            DriverManager::getConnection($pgsqlParams, (new Configuration())->setMiddlewares([
+            DriverManager::getConnection($pgsqlParams, new Configuration()->setMiddlewares([
                 new Middleware($insertQueryCounter),
                 new Middleware($selectQueryCounter),
                 new Middleware($commitCounter),
@@ -49,7 +49,7 @@ abstract class IntegrationTestCase extends FlowTestCase
 
         $mysqlParams = $this->mysqlConnectionParams();
         $this->mysqlDatabaseContext = new DatabaseContext(
-            DriverManager::getConnection($mysqlParams, (new Configuration())->setMiddlewares([
+            DriverManager::getConnection($mysqlParams, new Configuration()->setMiddlewares([
                 new Middleware($insertQueryCounter),
                 new Middleware($selectQueryCounter),
                 new Middleware($commitCounter),
@@ -61,7 +61,7 @@ abstract class IntegrationTestCase extends FlowTestCase
 
         $sqliteParams = $this->sqliteConnectionParams();
         $this->sqliteDatabaseContext = new DatabaseContext(
-            DriverManager::getConnection($sqliteParams, (new Configuration())->setMiddlewares([
+            DriverManager::getConnection($sqliteParams, new Configuration()->setMiddlewares([
                 new Middleware($insertQueryCounter),
                 new Middleware($selectQueryCounter),
                 new Middleware($commitCounter),
@@ -88,7 +88,7 @@ abstract class IntegrationTestCase extends FlowTestCase
      */
     protected function mysqlConnectionParams(): array
     {
-        return (new DsnParser(['mysql' => 'mysqli']))->parse(getenv('MYSQL_DATABASE_URL') ?: '');
+        return new DsnParser(['mysql' => 'mysqli'])->parse(getenv('MYSQL_DATABASE_URL') ?: '');
     }
 
     /**
@@ -96,7 +96,7 @@ abstract class IntegrationTestCase extends FlowTestCase
      */
     protected function postgresqlConnectionParams(): array
     {
-        return (new DsnParser(['postgresql' => 'pdo_pgsql']))->parse(getenv('PGSQL_DATABASE_URL') ?: '');
+        return new DsnParser(['postgresql' => 'pdo_pgsql'])->parse(getenv('PGSQL_DATABASE_URL') ?: '');
     }
 
     /**
@@ -111,7 +111,7 @@ abstract class IntegrationTestCase extends FlowTestCase
             @mkdir($folder, 0777, true);
         }
 
-        return (new DsnParser(['sqlite' => 'sqlite3']))->parse(
+        return new DsnParser(['sqlite' => 'sqlite3'])->parse(
             'sqlite3://' . (str_starts_with($path, '/') ? '/' : '') . $path,
         );
     }

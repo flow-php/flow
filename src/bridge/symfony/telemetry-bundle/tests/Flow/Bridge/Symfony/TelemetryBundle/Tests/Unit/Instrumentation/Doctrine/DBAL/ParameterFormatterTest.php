@@ -14,7 +14,7 @@ final class ParameterFormatterTest extends TestCase
 {
     public function test_formats_scalars_null_and_bool(): void
     {
-        $formatted = (new ParameterFormatter())->format([42, null, true, 'x'], 10, 100);
+        $formatted = new ParameterFormatter()->format([42, null, true, 'x'], 10, 100);
 
         static::assertSame(
             [
@@ -29,14 +29,14 @@ final class ParameterFormatterTest extends TestCase
 
     public function test_formats_named_parameters(): void
     {
-        $formatted = (new ParameterFormatter())->format(['name' => 'John'], 10, 100);
+        $formatted = new ParameterFormatter()->format(['name' => 'John'], 10, 100);
 
         static::assertSame(['db.query.parameter.name' => 'John'], $formatted);
     }
 
     public function test_caps_number_of_parameters(): void
     {
-        $formatted = (new ParameterFormatter())->format([1, 2, 3, 4], 2, 100);
+        $formatted = new ParameterFormatter()->format([1, 2, 3, 4], 2, 100);
 
         static::assertSame(
             [
@@ -49,33 +49,33 @@ final class ParameterFormatterTest extends TestCase
 
     public function test_truncates_long_values(): void
     {
-        $formatted = (new ParameterFormatter())->format(['abcdefghij'], 10, 4);
+        $formatted = new ParameterFormatter()->format(['abcdefghij'], 10, 4);
 
         static::assertSame(['db.query.parameter.0' => 'abcd...'], $formatted);
     }
 
     public function test_returns_empty_for_no_parameters(): void
     {
-        static::assertSame([], (new ParameterFormatter())->format([], 10, 100));
+        static::assertSame([], new ParameterFormatter()->format([], 10, 100));
     }
 
     public function test_does_not_truncate_when_max_length_is_zero(): void
     {
-        $formatted = (new ParameterFormatter())->format(['abcdefghij'], 10, 0);
+        $formatted = new ParameterFormatter()->format(['abcdefghij'], 10, 0);
 
         static::assertSame(['db.query.parameter.0' => 'abcdefghij'], $formatted);
     }
 
     public function test_formats_datetime(): void
     {
-        $formatted = (new ParameterFormatter())->format([new DateTimeImmutable('2026-01-01T00:00:00+00:00')], 10, 100);
+        $formatted = new ParameterFormatter()->format([new DateTimeImmutable('2026-01-01T00:00:00+00:00')], 10, 100);
 
         static::assertSame(['db.query.parameter.0' => '2026-01-01T00:00:00+00:00'], $formatted);
     }
 
     public function test_formats_arrays_as_json(): void
     {
-        $formatted = (new ParameterFormatter())->format([['a' => 1]], 10, 100);
+        $formatted = new ParameterFormatter()->format([['a' => 1]], 10, 100);
 
         static::assertSame(['db.query.parameter.0' => '{"a":1}'], $formatted);
     }
@@ -89,7 +89,7 @@ final class ParameterFormatterTest extends TestCase
             }
         };
 
-        $formatted = (new ParameterFormatter())->format([$stringable], 10, 100);
+        $formatted = new ParameterFormatter()->format([$stringable], 10, 100);
 
         static::assertSame(['db.query.parameter.0' => 'stringable'], $formatted);
     }
@@ -100,7 +100,7 @@ final class ParameterFormatterTest extends TestCase
             public int $id = 7;
         };
 
-        $formatted = (new ParameterFormatter())->format([$object], 10, 100);
+        $formatted = new ParameterFormatter()->format([$object], 10, 100);
 
         static::assertSame(['db.query.parameter.0' => '{"id":7}'], $formatted);
     }

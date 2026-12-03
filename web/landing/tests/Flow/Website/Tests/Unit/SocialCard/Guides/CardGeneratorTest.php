@@ -26,7 +26,7 @@ final class CardGeneratorTest extends TestCase
     {
         $publicDir = sys_get_temp_dir() . '/' . uniqid('social-card-', more_entropy: true);
 
-        $path = (new CardGenerator(new CardPainter(dirname(__DIR__, levels: 7) . '/resources'), $publicDir))->generate(
+        $path = new CardGenerator(new CardPainter(dirname(__DIR__, levels: 7) . '/resources'), $publicDir)->generate(
             new Page('import-csv', "---\nseo_title: Import a CSV file\n" . $card . "---\n# T\n"),
             slug: 'import-csv',
         );

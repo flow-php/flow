@@ -30,7 +30,7 @@ final class DBALTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.dbal.transaction_spans', 'per_operation');
         $container->setParameter('doctrine.connections', ['default' => 'doctrine.dbal.default_connection']);
 
-        (new DBALTelemetryPass())->process($container);
+        new DBALTelemetryPass()->process($container);
 
         static::assertSame(
             TransactionSpanMode::PER_OPERATION,
@@ -44,7 +44,7 @@ final class DBALTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.dbal.enabled', true);
         $container->setParameter('doctrine.connections', ['default' => 'doctrine.dbal.default_connection']);
 
-        (new DBALTelemetryPass())->process($container);
+        new DBALTelemetryPass()->process($container);
 
         static::assertSame(
             TransactionSpanMode::GROUPED,
@@ -62,7 +62,7 @@ final class DBALTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.dbal.max_parameter_length', 20);
         $container->setParameter('doctrine.connections', ['default' => 'doctrine.dbal.default_connection']);
 
-        (new DBALTelemetryPass())->process($container);
+        new DBALTelemetryPass()->process($container);
 
         $definition = $container->getDefinition('flow.telemetry.dbal.middleware.default');
         static::assertFalse($definition->getArgument(6), 'collect_metrics');

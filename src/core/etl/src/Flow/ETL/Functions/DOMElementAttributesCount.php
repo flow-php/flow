@@ -19,7 +19,6 @@ use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
 use SensitiveParameter;
 
-use function class_exists;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_integer;
 
@@ -77,11 +76,9 @@ final class DOMElementAttributesCount implements ScalarFunction
             type_instance_of(DOMElement::class),
         ];
 
-        if (class_exists('\Dom\HTMLElement')) {
-            $types[] = type_instance_of(HTMLElement::class);
-        }
+        $types[] = type_instance_of(HTMLElement::class);
 
-        $domElements = (new Parameter($this->domElement))->asTypes($rows, $backend, ...$types);
+        $domElements = new Parameter($this->domElement)->asTypes($rows, $backend, ...$types);
         $results = [];
         $i = 0;
 
@@ -97,6 +94,6 @@ final class DOMElementAttributesCount implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -95,7 +95,7 @@ final readonly class InferredTypes
     }
 
     /**
-     * Every rung but html and xml: no engine infers markup, HTMLType::cast() throws below PHP 8.4, and isXML()
+     * Every rung but html and xml: no engine infers markup, and isXML()
      * builds a DOMDocument per cell.
      *
      * type_enum(UnitEnum::class) is the family marker, not a rung: no text source ever climbs to an enum, but a

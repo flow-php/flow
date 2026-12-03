@@ -21,7 +21,7 @@ final class SizeTest extends FlowTestCase
 {
     public function test_size_expression_on_array_value(): void
     {
-        static::assertSame(3, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(3, new FunctionContext(flow_context())->eval(
             size(lit(['foo', 'bar', 'baz'])),
             [],
             schema(),
@@ -32,7 +32,7 @@ final class SizeTest extends FlowTestCase
     {
         static::assertSame(
             [1, 2],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(size(ref('v')), [['v' => 'a'], ['v' => 'ab']], schema(str_schema('v')))
                 ->values(),
         );
@@ -42,7 +42,7 @@ final class SizeTest extends FlowTestCase
     {
         static::assertSame(
             [1, 2],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     size(ref('v')),
                     [['v' => [1]], ['v' => [1, 2]]],
@@ -54,11 +54,11 @@ final class SizeTest extends FlowTestCase
 
     public function test_size_expression_on_integer_value(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(size(lit(1)), [], schema()));
+        static::assertNull(new FunctionContext(flow_context())->eval(size(lit(1)), [], schema()));
     }
 
     public function test_size_expression_on_string_value(): void
     {
-        static::assertSame(3, (new FunctionContext(flow_context()))->eval(size(lit('foo')), [], schema()));
+        static::assertSame(3, new FunctionContext(flow_context())->eval(size(lit('foo')), [], schema()));
     }
 }

@@ -19,24 +19,24 @@ final class InferredColumnsTest extends FlowTestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new InferredColumns(
+        new InferredColumns(
             schema(int_schema('id'), str_schema('name')),
             ['_input_file_uri'],
             new SchemaInference(),
             'memory://a.csv',
-        ))->refuseDivergence('memory://b.csv', ['name', 'id', 'id', '_input_file_uri']);
+        )->refuseDivergence('memory://b.csv', ['name', 'id', 'id', '_input_file_uri']);
     }
 
     public function test_a_file_without_columns_passes(): void
     {
         $this->expectNotToPerformAssertions();
 
-        (new InferredColumns(
+        new InferredColumns(
             schema(int_schema('id'), str_schema('name')),
             ['_input_file_uri'],
             new SchemaInference(),
             'memory://a.csv',
-        ))->refuseDivergence('memory://empty.csv', []);
+        )->refuseDivergence('memory://empty.csv', []);
     }
 
     public function test_a_file_whose_columns_diverge_is_refused_naming_both_sources(): void
@@ -46,12 +46,12 @@ final class InferredColumnsTest extends FlowTestCase
             'Columns of memory://b.csv do not match the schema inferred from memory://a.csv: unexpected [age], missing [name]',
         );
 
-        (new InferredColumns(
+        new InferredColumns(
             schema(int_schema('id'), str_schema('name')),
             ['_input_file_uri'],
             new SchemaInference(),
             'memory://a.csv',
-        ))->refuseDivergence('memory://b.csv', ['id', 'age']);
+        )->refuseDivergence('memory://b.csv', ['id', 'age']);
     }
 
     public function test_normalize_round_trips_and_the_rebuilt_check_refuses_the_same_divergence(): void

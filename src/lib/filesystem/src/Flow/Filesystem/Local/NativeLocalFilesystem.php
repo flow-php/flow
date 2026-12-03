@@ -124,7 +124,7 @@ final readonly class NativeLocalFilesystem implements Filesystem
             return;
         }
 
-        foreach ((new GlobWalker())->walk($path) as $filePath) {
+        foreach (new GlobWalker()->walk($path) as $filePath) {
             $status = self::statFor(
                 path($this->mount->protocol . '://' . path_real($filePath)->path(), $path->options()),
                 $filePath,
@@ -199,7 +199,7 @@ final readonly class NativeLocalFilesystem implements Filesystem
 
         $deletedCount = 0;
 
-        foreach (array_reverse((new GlobWalker())->walk($path)) as $filePath) {
+        foreach (array_reverse(new GlobWalker()->walk($path)) as $filePath) {
             if (is_dir($filePath)) {
                 $this->rmdir($filePath, $recursive);
             } else {
@@ -226,7 +226,7 @@ final readonly class NativeLocalFilesystem implements Filesystem
             return self::statFor($path, $path->path());
         }
 
-        $filePath = (new GlobWalker())->walk($path)[0] ?? null;
+        $filePath = new GlobWalker()->walk($path)[0] ?? null;
 
         return $filePath === null
             ? null

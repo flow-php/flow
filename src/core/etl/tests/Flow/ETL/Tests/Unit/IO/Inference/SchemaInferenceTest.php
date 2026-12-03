@@ -32,7 +32,7 @@ final class SchemaInferenceTest extends FlowTestCase
 
     public function test_the_default_candidate_set_is_every_rung_but_markup(): void
     {
-        $candidates = (new SchemaInference())->candidates();
+        $candidates = new SchemaInference()->candidates();
 
         static::assertTrue($candidates->allows(type_integer()));
         static::assertTrue($candidates->allows(type_date()));
@@ -44,7 +44,7 @@ final class SchemaInferenceTest extends FlowTestCase
     public function test_normalize_round_trips_with_and_without_candidates(): void
     {
         $default = new SchemaInference();
-        $custom = (new SchemaInference(types: new InferredTypes(type_integer(), type_date()), unionByName: true))
+        $custom = new SchemaInference(types: new InferredTypes(type_integer(), type_date()), unionByName: true)
             ->everyRow()
             ->everySource();
 
@@ -63,7 +63,7 @@ final class SchemaInferenceTest extends FlowTestCase
 
     public function test_every_row_with_a_finite_files_to_sniff_round_trips(): void
     {
-        $inference = (new SchemaInference(filesToSniff: 3))->everyRow();
+        $inference = new SchemaInference(filesToSniff: 3)->everyRow();
 
         static::assertSame([null, 3], [$inference->sampleSize, $inference->filesToSniff]);
         static::assertEquals($inference, SchemaInference::fromArray($inference->normalize()));

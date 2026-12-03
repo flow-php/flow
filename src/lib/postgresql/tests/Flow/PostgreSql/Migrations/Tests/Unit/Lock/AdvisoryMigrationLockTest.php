@@ -16,7 +16,7 @@ final class AdvisoryMigrationLockTest extends TestCase
     {
         $client = new SpyClient();
 
-        (new AdvisoryMigrationLock($client))->acquire('public.flow_migrations');
+        new AdvisoryMigrationLock($client)->acquire('public.flow_migrations');
 
         static::assertSame([8752161640987805066], $client->scalarQueries[0]['parameters']);
     }
@@ -25,7 +25,7 @@ final class AdvisoryMigrationLockTest extends TestCase
     {
         $client = new SpyClient();
 
-        (new AdvisoryMigrationLock($client))->release('public.flow_migrations');
+        new AdvisoryMigrationLock($client)->release('public.flow_migrations');
 
         static::assertSame(
             [['sql' => 'SELECT pg_advisory_unlock($1)', 'parameters' => [8752161640987805066]]],
@@ -40,7 +40,7 @@ final class AdvisoryMigrationLockTest extends TestCase
 
         $this->expectExceptionObject(MigrationException::advisoryLockNotHeld('public.flow_migrations'));
 
-        (new AdvisoryMigrationLock($client))->release('public.flow_migrations');
+        new AdvisoryMigrationLock($client)->release('public.flow_migrations');
     }
 
     #[TestWith([true])]
@@ -50,7 +50,7 @@ final class AdvisoryMigrationLockTest extends TestCase
         $client = new SpyClient();
         $client->scalarBoolResults = [$acquired];
 
-        static::assertSame($acquired, (new AdvisoryMigrationLock($client))->acquire('public.flow_migrations'));
+        static::assertSame($acquired, new AdvisoryMigrationLock($client)->acquire('public.flow_migrations'));
         static::assertSame('SELECT pg_try_advisory_lock($1)', $client->scalarQueries[0]['sql']);
     }
 }

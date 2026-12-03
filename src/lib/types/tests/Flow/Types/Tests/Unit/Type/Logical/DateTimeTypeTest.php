@@ -234,7 +234,7 @@ final class DateTimeTypeTest extends TestCase
     public function test_an_iso_date_time_casts_to_the_object_the_constructor_builds(string $value): void
     {
         static::assertSame(
-            serialize((new DateTimeImmutable($value, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('UTC'))),
+            serialize(new DateTimeImmutable($value, new DateTimeZone('UTC'))->setTimezone(new DateTimeZone('UTC'))),
             serialize(type_datetime()->cast($value)),
         );
     }
@@ -246,7 +246,7 @@ final class DateTimeTypeTest extends TestCase
             $zone = new DateTimeZone($name);
 
             static::assertSame(
-                serialize((new DateTimeImmutable($value, $zone))->setTimezone($zone)),
+                serialize(new DateTimeImmutable($value, $zone)->setTimezone($zone)),
                 serialize(type_datetime($name)->cast($value)),
             );
         }

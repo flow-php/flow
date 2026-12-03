@@ -21,7 +21,7 @@ final class FilterOrdersBench
     #[Bench\Groups(['filtering'])]
     public function bench_filter_orders(array $params): void
     {
-        (new FilterOrdersScenario((int) $params['rows']))->run();
+        new FilterOrdersScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

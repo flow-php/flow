@@ -18,15 +18,15 @@ final class FixtureFingerprintTest extends TestCase
     public function test_csv_and_json_fingerprints_differ(): void
     {
         static::assertNotSame(
-            (new FixtureFingerprint(FixtureFormat::csv))->value(),
-            (new FixtureFingerprint(FixtureFormat::json))->value(),
+            new FixtureFingerprint(FixtureFormat::csv)->value(),
+            new FixtureFingerprint(FixtureFormat::json)->value(),
         );
     }
 
     public function test_fingerprint_is_eight_lowercase_hex_characters(): void
     {
         foreach (FixtureFormat::cases() as $format) {
-            static::assertMatchesRegularExpression('/^[0-9a-f]{8}$/', (new FixtureFingerprint($format))->value());
+            static::assertMatchesRegularExpression('/^[0-9a-f]{8}$/', new FixtureFingerprint($format)->value());
         }
     }
 
@@ -44,11 +44,11 @@ final class FixtureFingerprintTest extends TestCase
 
     public function test_no_two_formats_resolve_to_the_same_path(): void
     {
-        $paths = array_map(static fn(FixtureFormat $format): string => (new FixturePath(
+        $paths = array_map(static fn(FixtureFormat $format): string => new FixturePath(
             'orders',
             1,
             $format,
-        ))->path(), FixtureFormat::cases());
+        )->path(), FixtureFormat::cases());
 
         static::assertCount(count($paths), array_unique($paths));
     }
@@ -56,16 +56,16 @@ final class FixtureFingerprintTest extends TestCase
     public function test_json_and_json_lines_share_a_fingerprint(): void
     {
         static::assertSame(
-            (new FixtureFingerprint(FixtureFormat::json))->value(),
-            (new FixtureFingerprint(FixtureFormat::json_lines))->value(),
+            new FixtureFingerprint(FixtureFormat::json)->value(),
+            new FixtureFingerprint(FixtureFormat::json_lines)->value(),
         );
     }
 
     public function test_parquet_and_floe_share_a_fingerprint(): void
     {
         static::assertSame(
-            (new FixtureFingerprint(FixtureFormat::parquet))->value(),
-            (new FixtureFingerprint(FixtureFormat::floe))->value(),
+            new FixtureFingerprint(FixtureFormat::parquet)->value(),
+            new FixtureFingerprint(FixtureFormat::floe)->value(),
         );
     }
 }

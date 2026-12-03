@@ -44,14 +44,14 @@ final class UntilTransformerTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new UntilTransformer(ref('id')))->bind(schema(int_schema('id')));
+        new UntilTransformer(ref('id'))->bind(schema(int_schema('id')));
     }
 
     public function test_bind_returns_the_input_schema(): void
     {
         $input = schema(int_schema('id'));
 
-        static::assertEquals($input, (new UntilTransformer(ref('id')->lessThan(lit(3))))->bind($input)->output);
+        static::assertEquals($input, new UntilTransformer(ref('id')->lessThan(lit(3)))->bind($input)->output);
     }
 
     public function test_passes_rows_until_the_predicate_stops_holding(): void
@@ -127,7 +127,7 @@ final class UntilTransformerTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('until() requires a predicate returning boolean');
 
-        (new UntilTransformer(ref('id')))->transform(array_to_rows([[
+        new UntilTransformer(ref('id'))->transform(array_to_rows([[
             'id' => 1,
         ]], schema(int_schema('id'))), flow_context(config())->backend());
     }
@@ -136,7 +136,7 @@ final class UntilTransformerTest extends FlowTestCase
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new UntilTransformer(ref('missing')->equals(lit(1))))->transform(
+        new UntilTransformer(ref('missing')->equals(lit(1)))->transform(
             rows(schema()),
             flow_context(config())->backend(),
         );
@@ -160,7 +160,7 @@ final class UntilTransformerTest extends FlowTestCase
             'until() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new UntilTransformer(ref('tags')->expand()->equals(lit('x'))))->bind(ListColumnsMother::schema());
+        new UntilTransformer(ref('tags')->expand()->equals(lit('x')))->bind(ListColumnsMother::schema());
     }
 
     public function test_describe_round_trips(): void

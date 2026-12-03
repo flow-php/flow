@@ -28,11 +28,11 @@ final class ColumnDataDecoderTest extends TestCase
         return [
             'DELTA_LENGTH_BYTE_ARRAY' => [
                 Encodings::DELTA_LENGTH_BYTE_ARRAY,
-                (new DeltaLengthByteArrayEncoder())->encode(['axis', 'axle', '']),
+                new DeltaLengthByteArrayEncoder()->encode(['axis', 'axle', '']),
             ],
             'DELTA_BYTE_ARRAY' => [
                 Encodings::DELTA_BYTE_ARRAY,
-                (new DeltaByteArrayEncoder())->encode(['axis', 'axle', '']),
+                new DeltaByteArrayEncoder()->encode(['axis', 'axle', '']),
             ],
         ];
     }
@@ -43,7 +43,7 @@ final class ColumnDataDecoderTest extends TestCase
         static::assertSame(
             ['axis', 'axle', ''],
             iterator_to_array(
-                (new ColumnDataDecoder())
+                new ColumnDataDecoder()
                     ->decodeData(
                         $buffer,
                         FlatColumn::string('s', Repetition::REQUIRED),
@@ -61,7 +61,7 @@ final class ColumnDataDecoderTest extends TestCase
         static::assertSame(
             ['axis', 'axle', ''],
             iterator_to_array(
-                (new ColumnDataDecoder())
+                new ColumnDataDecoder()
                     ->decodeDataV2(
                         $buffer,
                         FlatColumn::string('s', Repetition::REQUIRED),
@@ -82,7 +82,7 @@ final class ColumnDataDecoderTest extends TestCase
         static::assertSame(
             [true, false, true],
             iterator_to_array(
-                (new ColumnDataDecoder())
+                new ColumnDataDecoder()
                     ->decodeData(
                         $storage->getBuffer(),
                         $column,
@@ -103,7 +103,7 @@ final class ColumnDataDecoderTest extends TestCase
         static::assertSame(
             [true, false, true],
             iterator_to_array(
-                (new ColumnDataDecoder())
+                new ColumnDataDecoder()
                     ->decodeDataV2(
                         $storage->getBuffer(),
                         $column,

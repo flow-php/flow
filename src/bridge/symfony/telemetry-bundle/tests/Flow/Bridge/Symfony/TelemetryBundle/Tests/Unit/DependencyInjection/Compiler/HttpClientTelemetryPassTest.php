@@ -20,7 +20,7 @@ final class HttpClientTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.http_client.enabled', true);
         $container->register('app.http_client', SuccessHttpClient::class)->addTag('http_client.client');
 
-        (new HttpClientTelemetryPass())->process($container);
+        new HttpClientTelemetryPass()->process($container);
 
         static::assertEquals(
             new Reference('flow.telemetry.url_sanitizer'),

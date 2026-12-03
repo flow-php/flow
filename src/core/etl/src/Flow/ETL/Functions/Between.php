@@ -105,13 +105,13 @@ final class Between implements ComparisonFunction
      */
     public function returns(): Type
     {
-        (new ValueComparator())->assertAllTypesComparable([
+        new ValueComparator()->assertAllTypesComparable([
             $this->value->returns(),
             $this->lowerBoundRef->returns(),
             $this->upperBoundRef->returns(),
         ], Operator::GREATER_THAN_EQUAL);
 
-        return (new Nullability())->any(
+        return new Nullability()->any(
             type_boolean(),
             $this->value->returns(),
             $this->lowerBoundRef->returns(),
@@ -122,7 +122,7 @@ final class Between implements ComparisonFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $boundaries = (new Parameter($this->boundary))->asEnums($rows, $backend, Boundary::class);
+        $boundaries = new Parameter($this->boundary)->asEnums($rows, $backend, Boundary::class);
         $columns = array_map(static fn(ScalarFunction $function): Column => $function->eval($rows, $backend), [
             $this->value,
             $this->lowerBoundRef,
@@ -151,6 +151,6 @@ final class Between implements ComparisonFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

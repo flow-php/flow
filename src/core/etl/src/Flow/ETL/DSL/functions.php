@@ -1466,7 +1466,7 @@ function number_format(
 #[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]
 function array_to_rows(array $data, Schema $schema, Backend $backend = new AdaptiveBackend()): Rows
 {
-    return (new RowsBuilder($schema, $backend))
+    return new RowsBuilder($schema, $backend)
         ->appendRecords($data)
         ->finish();
 }
@@ -1618,7 +1618,7 @@ function schema(Definition ...$definitions): Schema
 #[DocumentationDSL(module: Module::CORE, type: DSLType::HELPER)]
 function schema_to_json(Schema $schema, bool $pretty = false): string
 {
-    return (new JsonSchemaFormatter($pretty))->format($schema);
+    return new JsonSchemaFormatter($pretty)->format($schema);
 }
 
 /**
@@ -1630,7 +1630,7 @@ function schema_to_php(
     ValueFormatter $valueFormatter = new ValueFormatter(),
     TypeFormatter $typeFormatter = new TypeFormatter(),
 ): string {
-    return (new PHPSchemaFormatter($valueFormatter, $typeFormatter))->format($schema);
+    return new PHPSchemaFormatter($valueFormatter, $typeFormatter)->format($schema);
 }
 
 /**
@@ -1916,7 +1916,7 @@ function infer_schema(): SchemaInferenceBuilder
 #[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]
 function execution_context(?Config $config = null): FlowContext
 {
-    return new FlowContext($config ?? (new ConfigBuilder())->build());
+    return new FlowContext($config ?? new ConfigBuilder()->build());
 }
 
 #[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]
@@ -1928,7 +1928,7 @@ function flow_context(?Config $config = null): FlowContext
 #[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]
 function config(): Config
 {
-    return (new ConfigBuilder())->build();
+    return new ConfigBuilder()->build();
 }
 
 #[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]

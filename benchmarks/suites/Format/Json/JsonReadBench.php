@@ -21,7 +21,7 @@ final class JsonReadBench
     #[Bench\Groups(['format', 'format-json'])]
     public function bench_json_read(array $params): void
     {
-        (new JsonReadScenario((int) $params['rows']))->run();
+        new JsonReadScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

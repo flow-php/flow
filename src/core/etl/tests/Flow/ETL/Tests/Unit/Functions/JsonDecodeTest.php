@@ -25,7 +25,7 @@ final class JsonDecodeTest extends FlowTestCase
     {
         static::assertSame(
             ['value' => 1],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('value')->jsonDecode(),
                 ['value' => '{"value": 1}'],
                 schema(str_schema('value')),
@@ -37,7 +37,7 @@ final class JsonDecodeTest extends FlowTestCase
     {
         static::assertSame(
             ['value' => 1],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('value')->jsonDecode(ref('flags')),
                 ['value' => '{"value": 1}', 'flags' => null],
                 schema(str_schema('value'), int_schema('flags', nullable: true)),
@@ -49,7 +49,7 @@ final class JsonDecodeTest extends FlowTestCase
     {
         static::assertSame(
             [['a' => 1], ['b' => 2]],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('value')->jsonDecode(),
                     [['value' => new Json('{"a": 1}')], ['value' => new Json('{"b": 2}')]],
@@ -61,7 +61,7 @@ final class JsonDecodeTest extends FlowTestCase
 
     public function test_json_with_511_nested_containers_is_decoded(): void
     {
-        static::assertIsArray((new FunctionContext(flow_context()))->eval(
+        static::assertIsArray(new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
             ['value' => str_repeat('[', 511) . str_repeat(']', 511)],
             schema(str_schema('value')),
@@ -73,7 +73,7 @@ final class JsonDecodeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JsonDecode error: Maximum stack depth exceeded');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
             ['value' => str_repeat('[', 512) . str_repeat(']', 512)],
             schema(str_schema('value')),
@@ -85,7 +85,7 @@ final class JsonDecodeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JsonDecode error: Syntax error');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
             ['value' => '{"value": 1'],
             schema(str_schema('value')),
@@ -95,7 +95,7 @@ final class JsonDecodeTest extends FlowTestCase
     public function test_invalid_json_keeps_the_decoder_error_as_the_cause(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('value')->jsonDecode(),
                 ['value' => '{"value": 1'],
                 schema(str_schema('value')),
@@ -111,7 +111,7 @@ final class JsonDecodeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JsonDecode function requires string, array, or Json value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
             ['value' => 125],
             schema(int_schema('value')),
@@ -125,7 +125,7 @@ final class JsonDecodeTest extends FlowTestCase
             'JsonDecode function requires JSON that decodes to an array, cast scalar JSON instead',
         );
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->jsonDecode(),
             ['value' => '5'],
             schema(str_schema('value')),

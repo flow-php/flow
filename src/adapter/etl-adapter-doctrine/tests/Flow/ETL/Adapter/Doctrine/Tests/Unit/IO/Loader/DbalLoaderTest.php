@@ -12,7 +12,7 @@ final class DbalLoaderTest extends TestCase
 {
     public function test_its_collection_is_the_table(): void
     {
-        static::assertSame('contacts', (new DbalLoader('contacts', ['host' => 'localhost']))->collection());
+        static::assertSame('contacts', new DbalLoader('contacts', ['host' => 'localhost'])->collection());
     }
 
     /**
@@ -33,12 +33,12 @@ final class DbalLoaderTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new DbalLoader('t', ['driver' => $driver, 'host' => 'localhost']))->describe()?->extensions(),
+            new DbalLoader('t', ['driver' => $driver, 'host' => 'localhost'])->describe()?->extensions(),
         );
     }
 
     public function test_a_loader_without_a_driver_declares_nothing(): void
     {
-        static::assertSame([], (new DbalLoader('t', ['host' => 'localhost']))->describe()?->extensions());
+        static::assertSame([], new DbalLoader('t', ['host' => 'localhost'])->describe()?->extensions());
     }
 }

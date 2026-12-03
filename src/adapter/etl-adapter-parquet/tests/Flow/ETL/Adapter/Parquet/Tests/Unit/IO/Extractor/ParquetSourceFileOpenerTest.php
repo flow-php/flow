@@ -23,13 +23,13 @@ final class ParquetSourceFileOpenerTest extends FlowTestCase
 {
     public function test_opens_the_file_narrowed_to_the_requested_columns(): void
     {
-        $file = (new ParquetSourceFileOpener(
+        $file = new ParquetSourceFileOpener(
             new NativeLocalFilesystem(),
             new PhpParquetEngine(),
             Options::default(),
             new SchemaConverter(),
             ['id'],
-        ))->open(new SourceFile(ParquetSourceFileContext::fixture()));
+        )->open(new SourceFile(ParquetSourceFileContext::fixture()));
 
         static::assertEquals(schema(int_schema('id')), $file->schema());
 
@@ -41,13 +41,13 @@ final class ParquetSourceFileOpenerTest extends FlowTestCase
         $filesystem = new CountingFilesystem(new NativeLocalFilesystem());
 
         try {
-            (new ParquetSourceFileOpener(
+            new ParquetSourceFileOpener(
                 $filesystem,
                 new RefusingParquetEngine(),
                 Options::default(),
                 new SchemaConverter(),
                 [],
-            ))->open(new SourceFile(ParquetSourceFileContext::fixture()));
+            )->open(new SourceFile(ParquetSourceFileContext::fixture()));
             static::fail('the engine must refuse the stream');
         } catch (RuntimeException) {
             static::assertSame(1, $filesystem->readFromCalls);

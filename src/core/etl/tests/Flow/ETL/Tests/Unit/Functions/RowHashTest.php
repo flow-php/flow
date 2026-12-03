@@ -27,7 +27,7 @@ final class RowHashTest extends FlowTestCase
     {
         static::assertSame(
             ['bdea5ee4847f3df6cb724988fb66ecd4', 'ba7c3390ce5fcedfea5c7d697dbe1ac9'],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     row_hash(ref('a'), ref('b')),
                     [['a' => 1, 'b' => 'x'], ['a' => 2, 'b' => 'y']],
@@ -45,7 +45,7 @@ final class RowHashTest extends FlowTestCase
         );
 
         static::assertSame(
-            (new PhpBackend())
+            new PhpBackend()
                 ->rowHashes($rows->columns(), 2)
                 ->values(),
             row_hash(ref('a'), ref('b'))->eval($rows, new PhpBackend())->values(),

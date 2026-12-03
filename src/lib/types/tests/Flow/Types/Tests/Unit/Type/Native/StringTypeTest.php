@@ -17,7 +17,6 @@ use Flow\Types\Tests\Unit\Type\Fixtures\StringableObject;
 use Flow\Types\Type\Native\StringType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -241,10 +240,8 @@ final class StringTypeTest extends TestCase
         }
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_cast_html_document(): void
     {
-        // @mago-expect analysis:unavailable-method
         $element = HTMLDocument::createFromString('<p><span>foobar</span></p>', LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
 
         static::assertSame('<p><span>foobar</span></p>', type_string()->cast($element));
@@ -257,10 +254,8 @@ final class StringTypeTest extends TestCase
         type_string()->cast(null);
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_cast_html_element(): void
     {
-        // @mago-expect analysis:unavailable-method
         $element = HTMLDocument::createFromString('<p><span>foobar</span></p>', LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
 
         static::assertSame('<span>foobar</span>', type_string()->cast($element->documentElement));
@@ -269,7 +264,7 @@ final class StringTypeTest extends TestCase
     #[DataProvider('is_stringable_data_provider')]
     public function test_is_stringable(mixed $value, bool $expected): void
     {
-        static::assertSame($expected, (new StringType())->isStringable($value));
+        static::assertSame($expected, new StringType()->isStringable($value));
     }
 
     #[DataProvider('is_valid_data_provider')]

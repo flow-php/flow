@@ -63,14 +63,14 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_pump_timeout(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withPumpTimeout(250);
+        $options = new AsyncCurlTransportOptions()->withPumpTimeout(250);
 
         static::assertSame(250, $options->pumpTimeoutMs());
     }
 
     public function test_with_pump_timeout_accepts_zero(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withPumpTimeout(0);
+        $options = new AsyncCurlTransportOptions()->withPumpTimeout(0);
 
         static::assertSame(0, $options->pumpTimeoutMs());
     }
@@ -80,7 +80,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Pump timeout must be non-negative');
 
-        (new AsyncCurlTransportOptions())->withPumpTimeout(-1);
+        new AsyncCurlTransportOptions()->withPumpTimeout(-1);
     }
 
     public function test_dsl_function_creates_options(): void
@@ -140,7 +140,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_to_curl_options_with_all_settings(): void
     {
-        $options = (new AsyncCurlTransportOptions())
+        $options = new AsyncCurlTransportOptions()
             ->withTimeout(2000)
             ->withConnectTimeout(500)
             ->withSslVerification(false, false)
@@ -164,14 +164,14 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_ca_info(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withCaInfo('/path/to/ca-bundle.crt');
+        $options = new AsyncCurlTransportOptions()->withCaInfo('/path/to/ca-bundle.crt');
 
         static::assertSame('/path/to/ca-bundle.crt', $options->caInfoPath());
     }
 
     public function test_with_compression_disabled(): void
     {
-        $options = (new AsyncCurlTransportOptions())
+        $options = new AsyncCurlTransportOptions()
             ->withCompression(true)
             ->withCompression(false);
 
@@ -180,14 +180,14 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_compression_enabled(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withCompression();
+        $options = new AsyncCurlTransportOptions()->withCompression();
 
         static::assertTrue($options->compression());
     }
 
     public function test_with_connect_timeout(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withConnectTimeout(750);
+        $options = new AsyncCurlTransportOptions()->withConnectTimeout(750);
 
         static::assertSame(750, $options->connectTimeoutMs());
     }
@@ -197,19 +197,19 @@ final class AsyncCurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Connect timeout must be non-negative');
 
-        (new AsyncCurlTransportOptions())->withConnectTimeout(-1);
+        new AsyncCurlTransportOptions()->withConnectTimeout(-1);
     }
 
     public function test_with_follow_redirects_disabled(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withFollowRedirects(false);
+        $options = new AsyncCurlTransportOptions()->withFollowRedirects(false);
 
         static::assertFalse($options->followRedirects());
     }
 
     public function test_with_follow_redirects_enabled(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withFollowRedirects(true, 5);
+        $options = new AsyncCurlTransportOptions()->withFollowRedirects(true, 5);
 
         static::assertTrue($options->followRedirects());
         static::assertSame(5, $options->maxRedirects());
@@ -220,12 +220,12 @@ final class AsyncCurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Max redirects must be non-negative');
 
-        (new AsyncCurlTransportOptions())->withFollowRedirects(true, -1);
+        new AsyncCurlTransportOptions()->withFollowRedirects(true, -1);
     }
 
     public function test_with_header(): void
     {
-        $options = (new AsyncCurlTransportOptions())
+        $options = new AsyncCurlTransportOptions()
             ->withHeader('Authorization', 'Bearer token')
             ->withHeader('X-Custom', 'value');
 
@@ -240,7 +240,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_headers(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withHeaders([
+        $options = new AsyncCurlTransportOptions()->withHeaders([
             'Authorization' => 'Bearer token',
             'X-Custom' => 'value',
         ]);
@@ -256,7 +256,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_headers_replaces_previous_headers(): void
     {
-        $options = (new AsyncCurlTransportOptions())
+        $options = new AsyncCurlTransportOptions()
             ->withHeader('Old-Header', 'old-value')
             ->withHeaders(['New-Header' => 'new-value']);
 
@@ -265,14 +265,14 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_proxy(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withProxy('http://proxy:8080');
+        $options = new AsyncCurlTransportOptions()->withProxy('http://proxy:8080');
 
         static::assertSame('http://proxy:8080', $options->proxy());
     }
 
     public function test_with_shutdown_timeout(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withShutdownTimeout(7500);
+        $options = new AsyncCurlTransportOptions()->withShutdownTimeout(7500);
 
         static::assertSame(7500, $options->shutdownTimeoutMs());
     }
@@ -282,12 +282,12 @@ final class AsyncCurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Shutdown timeout must be non-negative');
 
-        (new AsyncCurlTransportOptions())->withShutdownTimeout(-1);
+        new AsyncCurlTransportOptions()->withShutdownTimeout(-1);
     }
 
     public function test_with_ssl_certificate(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withSslCertificate('/path/to/cert.pem');
+        $options = new AsyncCurlTransportOptions()->withSslCertificate('/path/to/cert.pem');
 
         static::assertSame('/path/to/cert.pem', $options->sslCertPath());
         static::assertNull($options->sslKeyPath());
@@ -295,7 +295,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_ssl_certificate_and_key(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withSslCertificate('/path/to/cert.pem', '/path/to/key.pem');
+        $options = new AsyncCurlTransportOptions()->withSslCertificate('/path/to/cert.pem', '/path/to/key.pem');
 
         static::assertSame('/path/to/cert.pem', $options->sslCertPath());
         static::assertSame('/path/to/key.pem', $options->sslKeyPath());
@@ -303,7 +303,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_ssl_verification_disabled(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withSslVerification(false, false);
+        $options = new AsyncCurlTransportOptions()->withSslVerification(false, false);
 
         static::assertFalse($options->sslVerifyPeer());
         static::assertFalse($options->sslVerifyHost());
@@ -311,7 +311,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_ssl_verification_enabled(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withSslVerification(true, true);
+        $options = new AsyncCurlTransportOptions()->withSslVerification(true, true);
 
         static::assertTrue($options->sslVerifyPeer());
         static::assertTrue($options->sslVerifyHost());
@@ -319,7 +319,7 @@ final class AsyncCurlTransportOptionsTest extends TestCase
 
     public function test_with_timeout(): void
     {
-        $options = (new AsyncCurlTransportOptions())->withTimeout(2500);
+        $options = new AsyncCurlTransportOptions()->withTimeout(2500);
 
         static::assertSame(2500, $options->timeoutMs());
     }
@@ -329,6 +329,6 @@ final class AsyncCurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Timeout must be non-negative');
 
-        (new AsyncCurlTransportOptions())->withTimeout(-1);
+        new AsyncCurlTransportOptions()->withTimeout(-1);
     }
 }

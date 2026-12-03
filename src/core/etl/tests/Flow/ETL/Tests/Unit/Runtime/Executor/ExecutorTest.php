@@ -146,7 +146,7 @@ final class ExecutorTest extends FlowTestCase
         );
         $limit = new LimitTransformer(1);
         $spy = new SpyTransformer();
-        $rows = iterator_to_array((new Executor())->executePlan(
+        $rows = iterator_to_array(new Executor()->executePlan(
             PipelinesMother::plan([$processor, $limit, $spy], $extractor),
             NodeMother::context(
                 config_builder()
@@ -166,7 +166,7 @@ final class ExecutorTest extends FlowTestCase
 
         static::assertSame(
             [1, 2, 3, 4, 5],
-            (new Executor())
+            new Executor()
                 ->merge(
                     (static function () use ($schema, $calls) {
                         foreach ([[1], [2], [3], [4], [5]] as $ids) {
@@ -197,7 +197,7 @@ final class ExecutorTest extends FlowTestCase
         static::assertSame(
             ['other'],
             array_keys(
-                (new Executor())
+                new Executor()
                     ->merge(
                         (static function () {
                             yield array_to_rows([], schema(int_schema('id')));
@@ -217,7 +217,7 @@ final class ExecutorTest extends FlowTestCase
     {
         $loader = new SpyLoader();
 
-        $batches = iterator_to_array((new Executor())->executePipeline(
+        $batches = iterator_to_array(new Executor()->executePipeline(
             new Pipeline(
                 0,
                 new Read(from_rows(RowsMother::sequentialIds(3))),
@@ -239,7 +239,7 @@ final class ExecutorTest extends FlowTestCase
     {
         $context = NodeMother::context();
 
-        $batches = iterator_to_array((new Executor())->executePipeline(
+        $batches = iterator_to_array(new Executor()->executePipeline(
             new Pipeline(
                 1,
                 new Pipeline(
@@ -270,7 +270,7 @@ final class ExecutorTest extends FlowTestCase
 
         static::assertCount(
             1,
-            iterator_to_array((new Executor())->executePipeline(
+            iterator_to_array(new Executor()->executePipeline(
                 new Pipeline(
                     1,
                     new Pipeline(
@@ -293,7 +293,7 @@ final class ExecutorTest extends FlowTestCase
         $upstreamLoader = new SpyLoader();
         $downstreamLoader = new SpyLoader();
 
-        iterator_to_array((new Executor())->executePipeline(
+        iterator_to_array(new Executor()->executePipeline(
             new Pipeline(
                 1,
                 new Pipeline(
@@ -326,7 +326,7 @@ final class ExecutorTest extends FlowTestCase
     public function test_every_source_yields_its_batches_on_the_pipelines_backend(Extractor $source): void
     {
         $batches = iterator_to_array(
-            (new Executor())->executePipeline(
+            new Executor()->executePipeline(
                 new Pipeline(0, new Read($source), new PipelineSteps()),
                 NodeMother::context(config_builder()->backend(new RustBackend())->build()),
             ),
@@ -342,7 +342,7 @@ final class ExecutorTest extends FlowTestCase
         $context = NodeMother::context(config());
         $extractor = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(1));
 
-        iterator_to_array((new Executor())->executePipeline(
+        iterator_to_array(new Executor()->executePipeline(
             new Pipeline(
                 1,
                 new Pipeline(0, new Read($extractor), new PipelineSteps([], new CollectingProcessor())),
@@ -359,7 +359,7 @@ final class ExecutorTest extends FlowTestCase
         $extractor = new RecordingFileExtractor(schema(int_schema('id')), RowsMother::sequentialIds(1));
         $criteria = new Criteria(7, pathFilter: new RejectingFilter());
 
-        iterator_to_array((new Executor())->executePipeline(
+        iterator_to_array(new Executor()->executePipeline(
             new Pipeline(0, new Read($extractor, $criteria), new PipelineSteps()),
             NodeMother::context(),
         ));
@@ -371,7 +371,7 @@ final class ExecutorTest extends FlowTestCase
     {
         $extractor = new RecordingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(1));
 
-        iterator_to_array((new Executor())->executePipeline(
+        iterator_to_array(new Executor()->executePipeline(
             new Pipeline(0, new Read($extractor, new Criteria(7)), new PipelineSteps()),
             NodeMother::context(),
         ));
@@ -384,7 +384,7 @@ final class ExecutorTest extends FlowTestCase
         $upstream = new MemoryTelemetryContext();
         $own = new MemoryTelemetryContext();
 
-        iterator_to_array((new Executor())->executePipeline(
+        iterator_to_array(new Executor()->executePipeline(
             new Pipeline(
                 1,
                 new Pipeline(
@@ -403,7 +403,7 @@ final class ExecutorTest extends FlowTestCase
 
     public function test_execute_plan_runs_the_plans_root_pipeline(): void
     {
-        $batches = iterator_to_array((new Executor())->executePlan(new PhysicalPlan(PipelinesMother::root(
+        $batches = iterator_to_array(new Executor()->executePlan(new PhysicalPlan(PipelinesMother::root(
             from_rows(RowsMother::sequentialIds(3)),
             [new BatchingProcessor(new BatchSize(2)), new RenameColumnTransformer('id', 'b')],
         ), schema(int_schema('b'))), NodeMother::context()));
@@ -416,7 +416,7 @@ final class ExecutorTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1], ['id' => 2], ['id' => 3]],
-            (new Executor())
+            new Executor()
                 ->fetch(
                     NodeMother::plan(
                         new Batch(NodeMother::read(from_rows(RowsMother::sequentialIds(3))), new BatchSize(1)),
@@ -429,7 +429,7 @@ final class ExecutorTest extends FlowTestCase
 
     public function test_fetch_of_an_empty_plan_returns_rows_with_the_output_schema(): void
     {
-        $rows = (new Executor())->fetch(
+        $rows = new Executor()->fetch(
             NodeMother::plan(NodeMother::read(from_rows(rows(schema(int_schema('id')))))),
             NodeMother::context(),
         );
@@ -442,7 +442,7 @@ final class ExecutorTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1], ['id' => 2]],
-            (new Executor())
+            new Executor()
                 ->merge(
                     (static function () {
                         yield RowsMother::sequentialIds(1);
@@ -462,7 +462,7 @@ final class ExecutorTest extends FlowTestCase
 
     public function test_merge_of_no_batches_takes_the_schema_of_the_plan_the_generator_returns(): void
     {
-        $rows = (new Executor())->merge(
+        $rows = new Executor()->merge(
             (static function () {
                 yield from [];
 
@@ -481,7 +481,7 @@ final class ExecutorTest extends FlowTestCase
 
     public function test_merge_of_no_batches_from_a_refused_plan_returns_rows_with_an_empty_schema(): void
     {
-        $rows = (new Executor())->merge(
+        $rows = new Executor()->merge(
             (static function () {
                 yield from [];
 
@@ -501,7 +501,7 @@ final class ExecutorTest extends FlowTestCase
     public function test_execute_opens_and_closes_the_plans_dataframe_span(): void
     {
         $telemetry = new MemoryTelemetryContext();
-        iterator_to_array((new Executor())->execute(
+        iterator_to_array(new Executor()->execute(
             NodeMother::plan(NodeMother::read(from_rows(RowsMother::sequentialIds(1)))),
             $telemetry->flowContext,
         ));
@@ -519,7 +519,7 @@ final class ExecutorTest extends FlowTestCase
         );
 
         try {
-            (new Executor())->fetch($plan, $telemetry->flowContext);
+            new Executor()->fetch($plan, $telemetry->flowContext);
 
             static::fail('Expected the frame failure to be rethrown.');
         } catch (RuntimeException $e) {
@@ -535,7 +535,7 @@ final class ExecutorTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext();
 
         try {
-            iterator_to_array((new Executor())->execute(
+            iterator_to_array(new Executor()->execute(
                 NodeMother::plan(NodeMother::select(NodeMother::read(), 'nope')),
                 $telemetry->flowContext,
             ));
@@ -1083,7 +1083,7 @@ final class ExecutorTest extends FlowTestCase
 
     public function test_a_stop_from_a_limit_after_a_join_still_stops_the_left_source(): void
     {
-        $left = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(10)))->withBatchSize(1);
+        $left = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(10))->withBatchSize(1);
 
         static::assertSame(
             [['id' => 1, 'r_id' => 1]],
@@ -1270,7 +1270,7 @@ final class ExecutorTest extends FlowTestCase
         $backend = new SpyBackend();
         $context = NodeMother::context(config_builder()->backend($backend)->build());
 
-        iterator_to_array((new Executor())->executePipeline(
+        iterator_to_array(new Executor()->executePipeline(
             PipelinesMother::root(
                 new RecordingFileExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2)),
                 [],
@@ -1280,7 +1280,7 @@ final class ExecutorTest extends FlowTestCase
 
         static::assertSame(1, $backend->adopts());
 
-        iterator_to_array((new Executor())->executePipeline(
+        iterator_to_array(new Executor()->executePipeline(
             PipelinesMother::root(new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2)), []),
             $context,
         ));
@@ -1300,7 +1300,7 @@ final class ExecutorTest extends FlowTestCase
             null,
         );
 
-        iterator_to_array((new Executor())->executePlan($plan, $context));
+        iterator_to_array(new Executor()->executePlan($plan, $context));
 
         static::assertCount(1, $launcher->reads);
         static::assertSame($plan, $launcher->reads[0][0]);
@@ -1321,7 +1321,7 @@ final class ExecutorTest extends FlowTestCase
             [[3, 4]],
             array_map(static fn(Rows $batch): array => $batch->reduceToArray(
                 'id',
-            ), iterator_to_array((new Executor())->executePlan($plan, $context))),
+            ), iterator_to_array(new Executor()->executePlan($plan, $context))),
         );
     }
 
@@ -1335,7 +1335,7 @@ final class ExecutorTest extends FlowTestCase
 
         static::assertSame([], $launcher->reads);
 
-        $rows = iterator_to_array((new Executor())->executePlan($plan, $context));
+        $rows = iterator_to_array(new Executor()->executePlan($plan, $context));
 
         static::assertCount(1, $launcher->reads);
         static::assertSame([[3, 4]], array_map(static fn(Rows $batch): array => $batch->reduceToArray('id'), $rows));
@@ -1346,7 +1346,7 @@ final class ExecutorTest extends FlowTestCase
         $launcher = new RecordingLauncher(new StubLauncher());
         $context = NodeMother::context(config_builder()->launcher($launcher)->build());
 
-        iterator_to_array((new Executor())->executePlan(
+        iterator_to_array(new Executor()->executePlan(
             $context
                 ->config
                 ->planner()
@@ -1364,7 +1364,7 @@ final class ExecutorTest extends FlowTestCase
         $sources = new RunCounts();
         $launcher = new RecordingLauncher(new StubLauncher(new PipelineSteps([$filter])));
 
-        $rows = iterator_to_array((new Executor())->executePlan(
+        $rows = iterator_to_array(new Executor()->executePlan(
             new PhysicalPlan(
                 new Pipeline(0, new Read($extractor), new PipelineSteps([$filter])),
                 schema(int_schema('id')),
@@ -1384,7 +1384,7 @@ final class ExecutorTest extends FlowTestCase
         $extractor = new RecordingSplittableExtractor(schema(int_schema('id')), [RowsMother::sequentialIds(4)]);
         $filter = new ScalarFunctionFilterTransformer(ref('id')->greaterThan(lit(2)));
         $spy = new SpyTransformer();
-        $rows = iterator_to_array((new Executor())->executePlan(
+        $rows = iterator_to_array(new Executor()->executePlan(
             PipelinesMother::plan([$filter, $spy], $extractor),
             NodeMother::context(
                 config_builder()
@@ -1402,7 +1402,7 @@ final class ExecutorTest extends FlowTestCase
         $sources = new RunCounts();
         $context = NodeMother::context();
 
-        iterator_to_array((new Executor())->execute(
+        iterator_to_array(new Executor()->execute(
             new LogicalPlan(new Result(NodeMother::limit(
                 NodeMother::sort(NodeMother::read(from_array([
                     ['id' => 1],
@@ -1428,7 +1428,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps([$step])),
                     schema(int_schema('id')),
@@ -1458,7 +1458,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps([$loader, $step])),
                     schema(int_schema('id')),
@@ -1488,7 +1488,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(
                         0,
@@ -1522,7 +1522,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(
                         0,
@@ -1561,7 +1561,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(
                         0,
@@ -1595,7 +1595,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps([$loader, $processor])),
                     schema(int_schema('id')),
@@ -1624,7 +1624,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps()),
                     schema(int_schema('id')),
@@ -1656,7 +1656,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps()),
                     schema(int_schema('id')),
@@ -1690,7 +1690,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps()),
                     schema(int_schema('id')),
@@ -1720,7 +1720,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps()),
                     schema(int_schema('id')),
@@ -1749,7 +1749,7 @@ final class ExecutorTest extends FlowTestCase
         ]);
 
         try {
-            (new Executor())->fetch(
+            new Executor()->fetch(
                 NodeMother::plan(NodeMother::join(
                     NodeMother::read($left),
                     NodeMother::joinRight(NodeMother::plan(new Transform(NodeMother::read($right), $step))),
@@ -1779,7 +1779,7 @@ final class ExecutorTest extends FlowTestCase
         $backend->scripted = array_map(static fn(int $read): int => $read * Unit::fromGb(2)->inBytes(), range(0, 50));
 
         try {
-            (new Executor())->fetch(
+            new Executor()->fetch(
                 NodeMother::plan(NodeMother::join(
                     NodeMother::read($left),
                     NodeMother::joinRight(NodeMother::plan(NodeMother::read($right))),
@@ -1808,7 +1808,7 @@ final class ExecutorTest extends FlowTestCase
         $extractor = new RecordingSplittableExtractor(schema(int_schema('id')), [RowsMother::sequentialIds(1)]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(
                         0,
@@ -1838,7 +1838,7 @@ final class ExecutorTest extends FlowTestCase
         $extractor = new RecordingSplittableExtractor(schema(int_schema('id')), [RowsMother::sequentialIds(1)]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps()),
                     schema(int_schema('id')),
@@ -1874,7 +1874,7 @@ final class ExecutorTest extends FlowTestCase
         $extractor = new RecordingSplittableExtractor(schema(int_schema('id')), [RowsMother::sequentialIds(1)]);
 
         try {
-            iterator_to_array((new Executor())->executePlan(
+            iterator_to_array(new Executor()->executePlan(
                 new PhysicalPlan(
                     new Pipeline(0, new Read($extractor), new PipelineSteps([new ClosureThrowingLoader($failure)])),
                     schema(int_schema('id')),
@@ -2165,10 +2165,9 @@ final class ExecutorTest extends FlowTestCase
         $recording = new RecordingHeartbeat();
 
         df(config_builder()->clock(new FakeClock())->heartbeat($recording, everySeconds: 60))
-            ->read((new RecordingFileExtractor(
-                schema(int_schema('id')),
-                RowsMother::sequentialIds(2),
-            ))->withSource(path('sftp://user:secret@host:22/in/orders.csv?X-Amz-Signature=abc&token=t#frag')))->run();
+            ->read(new RecordingFileExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2))->withSource(path(
+                'sftp://user:secret@host:22/in/orders.csv?X-Amz-Signature=abc&token=t#frag',
+            )))->run();
 
         static::assertSame(
             ['sftp://host/in/orders.csv'],

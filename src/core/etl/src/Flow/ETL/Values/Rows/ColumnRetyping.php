@@ -110,7 +110,7 @@ final readonly class ColumnRetyping
             return null;
         }
 
-        return (new Retype())->proves($column->type(), $definition->type())
+        return new Retype()->proves($column->type(), $definition->type())
             ? $column->withType($definition->type())
             : null;
     }

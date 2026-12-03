@@ -70,7 +70,7 @@ final class CSVFixtureContext
     ): CSVSniffer {
         $sources = [];
 
-        foreach ((new FileListing($filesystem))->list(path(self::path($glob)), new OnlyFiles()) as $status) {
+        foreach (new FileListing($filesystem)->list(path(self::path($glob)), new OnlyFiles()) as $status) {
             $sources[] = new SourceFile($status->path, $status->size);
         }
 
@@ -82,7 +82,7 @@ final class CSVFixtureContext
         Filesystem $filesystem = new NativeLocalFilesystem(),
         CSVReadOptions $options = new CSVReadOptions(),
     ): CSVOpenSource {
-        return (new CSVSourceOpener($filesystem, $options))->open(self::source($fixture));
+        return new CSVSourceOpener($filesystem, $options)->open(self::source($fixture));
     }
 
     /**
@@ -313,7 +313,7 @@ final class CSVFixtureContext
      */
     public static function infer(SchemaInference $inference, string ...$fixtures): Schema
     {
-        return (new SchemaInferrer($inference))->infer(
+        return new SchemaInferrer($inference)->infer(
             self::sniffer(array_values($fixtures), $inference),
             new VoidProgress(),
         )->schema;
@@ -342,7 +342,7 @@ final class CSVFixtureContext
             $units[] = iterator_to_array(self::phpRecords($fixture), false);
         }
 
-        return (new SchemaInferrer($inference))->infer(
+        return new SchemaInferrer($inference)->infer(
             new FakeSniffer($units, new StringTypeNarrower($inference->candidates()->toArray()), $names),
             new VoidProgress(),
         )->schema;

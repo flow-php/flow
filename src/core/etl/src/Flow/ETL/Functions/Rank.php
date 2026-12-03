@@ -75,7 +75,7 @@ final class Rank implements WindowFunction
         $rank = 1;
         $unreported = 0;
 
-        foreach ((new RowOrder($orderBy))->ties($partition) as $index => $peer) {
+        foreach (new RowOrder($orderBy)->ties($partition) as $index => $peer) {
             if ($index > 0 && !$peer) {
                 $rank = $index + 1;
             }

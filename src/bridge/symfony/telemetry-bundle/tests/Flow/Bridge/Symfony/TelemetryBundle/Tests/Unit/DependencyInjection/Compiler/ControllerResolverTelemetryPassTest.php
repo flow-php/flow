@@ -19,7 +19,7 @@ final class ControllerResolverTelemetryPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition('controller_resolver', new Definition());
 
-        (new ControllerResolverTelemetryPass())->process($container);
+        new ControllerResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('controller_resolver.flow_telemetry'));
     }
@@ -30,7 +30,7 @@ final class ControllerResolverTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.http_kernel.trace_controller_resolution', false);
         $container->setDefinition('controller_resolver', new Definition());
 
-        (new ControllerResolverTelemetryPass())->process($container);
+        new ControllerResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('controller_resolver.flow_telemetry'));
     }
@@ -41,7 +41,7 @@ final class ControllerResolverTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.http_kernel.trace_controller_resolution', true);
         $container->setDefinition('controller_resolver', new Definition());
 
-        (new ControllerResolverTelemetryPass())->process($container);
+        new ControllerResolverTelemetryPass()->process($container);
 
         $decorator = $container->getDefinition('controller_resolver.flow_telemetry');
         static::assertSame(TracingControllerResolver::class, $decorator->getClass());

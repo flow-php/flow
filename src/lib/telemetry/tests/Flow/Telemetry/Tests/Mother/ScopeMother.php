@@ -15,6 +15,6 @@ final class ScopeMother
      */
     public static function attached(): Scope
     {
-        return (new MemoryContextStorage())->attach(Context::root());
+        return new MemoryContextStorage()->attach(Context::root());
     }
 }

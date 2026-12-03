@@ -258,8 +258,8 @@ final class WindowsPathTest extends PathTestCase
 
     public function test_glob(): void
     {
-        static::assertEquals('C:/output/*.csv', (new WindowsPath('C:/output/{order-name}.csv'))->glob());
-        static::assertEquals('C:/output/file.csv', (new WindowsPath('C:/output/file.csv'))->glob());
+        static::assertEquals('C:/output/*.csv', new WindowsPath('C:/output/{order-name}.csv')->glob());
+        static::assertEquals('C:/output/file.csv', new WindowsPath('C:/output/file.csv')->glob());
     }
 
     public function test_is_equal(): void
@@ -274,12 +274,12 @@ final class WindowsPathTest extends PathTestCase
 
     public function test_is_pattern_detection(): void
     {
-        static::assertTrue((new WindowsPath('/path/*/file.txt'))->isPattern());
-        static::assertTrue((new WindowsPath('/path/**/file.txt'))->isPattern());
-        static::assertTrue((new WindowsPath('/path/file?.txt'))->isPattern());
-        static::assertTrue((new WindowsPath('/path/file[abc].txt'))->isPattern());
-        static::assertTrue((new WindowsPath('/path/file{a,b}.txt'))->isPattern());
-        static::assertFalse((new WindowsPath('/path/file.txt'))->isPattern());
+        static::assertTrue(new WindowsPath('/path/*/file.txt')->isPattern());
+        static::assertTrue(new WindowsPath('/path/**/file.txt')->isPattern());
+        static::assertTrue(new WindowsPath('/path/file?.txt')->isPattern());
+        static::assertTrue(new WindowsPath('/path/file[abc].txt')->isPattern());
+        static::assertTrue(new WindowsPath('/path/file{a,b}.txt')->isPattern());
+        static::assertFalse(new WindowsPath('/path/file.txt')->isPattern());
     }
 
     public function test_matches_non_pattern_exact_match(): void
@@ -350,11 +350,11 @@ final class WindowsPathTest extends PathTestCase
 
     public function test_partition_placeholders(): void
     {
-        static::assertEquals([], (new WindowsPath('C:/path/to/file.csv'))->partitionPlaceholders());
-        static::assertEquals(['order-name'], (new WindowsPath('C:/path/to/{order-name}.csv'))->partitionPlaceholders());
+        static::assertEquals([], new WindowsPath('C:/path/to/file.csv')->partitionPlaceholders());
+        static::assertEquals(['order-name'], new WindowsPath('C:/path/to/{order-name}.csv')->partitionPlaceholders());
         static::assertEquals(
             ['year', 'month'],
-            (new WindowsPath('C:/path/{year}_{month}/file.csv'))->partitionPlaceholders(),
+            new WindowsPath('C:/path/{year}_{month}/file.csv')->partitionPlaceholders(),
         );
     }
 

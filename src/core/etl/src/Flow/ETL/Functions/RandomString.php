@@ -92,7 +92,7 @@ final class RandomString implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $lengths = (new Parameter($this->length))->asInts($rows, $backend);
+        $lengths = new Parameter($this->length)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -108,6 +108,6 @@ final class RandomString implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -39,7 +39,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             10,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(NodeMother::plan(NodeMother::limit(NodeMother::read(), 10)), config()->backend())
                 ->source()
                 ->criteria()
@@ -51,7 +51,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             10,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(NodeMother::select(NodeMother::read()), 10)),
                     config()->backend(),
@@ -66,7 +66,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     public function test_a_limit_does_not_pass_an_expand_column(ScalarFunction $function): void
     {
         static::assertNull(
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(
                         new Node\ExpandColumn(NodeMother::read(), 'expanded', $function),
@@ -89,7 +89,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     public function test_a_limit_does_not_pass_a_filter(): void
     {
         static::assertNull(
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(
                         new Node\Filter(NodeMother::select(NodeMother::read()), ref('id')->equals(lit(1))),
@@ -106,7 +106,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     public function test_a_limit_does_not_pass_a_write(): void
     {
         static::assertNull(
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(
                         new Node\Write(NodeMother::read(), to_memory(new ArrayMemory())),
@@ -124,7 +124,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             5,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(
                         new Node\Sort(NodeMother::limit(NodeMother::read(), 5), [ref('id')->asc()], memory_sort()),
@@ -143,7 +143,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
         $extractor = new RecordingFileExtractor(schema(int_schema('id')));
         $plan = NodeMother::plan(NodeMother::limit(NodeMother::select(new Read($extractor)), 10));
 
-        $pushed = (new PushLimitIntoSource())->apply($plan, config()->backend());
+        $pushed = new PushLimitIntoSource()->apply($plan, config()->backend());
 
         static::assertNotSame($plan, $pushed);
         $limit = $pushed->root->children()[0];
@@ -160,7 +160,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             3,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(
                         NodeMother::select(NodeMother::limit(NodeMother::read(), 10)),
@@ -178,7 +178,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             4,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(
                         new Node\Rename(NodeMother::read()->withLimit(4), 'id', 'new_id'),
@@ -195,7 +195,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     public function test_a_plan_without_a_limit_pushes_nothing(): void
     {
         static::assertNull(
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(NodeMother::plan(NodeMother::select(NodeMother::read())), config()->backend())
                 ->source()
                 ->criteria()
@@ -208,7 +208,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
         $this->expectException(InvalidLogicException::class);
         $this->expectExceptionMessage('A logical plan must end in a Read, ' . ChildlessNode::class . ' found');
 
-        (new PushLimitIntoSource())->apply(
+        new PushLimitIntoSource()->apply(
             NodeMother::plan(NodeMother::limit(NodeMother::select(new ChildlessNode()), 10)),
             config()->backend(),
         );
@@ -220,7 +220,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
 
         static::assertSame(
             3,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     new LogicalPlan(
                         new Outputs(
@@ -246,7 +246,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
         $limit = NodeMother::limit($read, 3);
 
         static::assertNull(
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     new LogicalPlan(
                         new Outputs(
@@ -272,7 +272,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
 
         static::assertSame(
             3,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     new LogicalPlan(new Outputs(new Result($limit), new Write($limit, to_memory(new ArrayMemory())))),
                     config()->backend(),
@@ -288,7 +288,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
         $read = NodeMother::read();
 
         static::assertNull(
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     new LogicalPlan(
                         new Outputs(
@@ -310,7 +310,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
 
         static::assertSame(
             5,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     new LogicalPlan(
                         new Outputs(
@@ -331,7 +331,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
         $read = NodeMother::read();
 
         static::assertNull(
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     new LogicalPlan(
                         new Outputs(
@@ -354,7 +354,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     {
         $limit = NodeMother::limit(NodeMother::read(), 3);
 
-        $plan = (new PushLimitIntoSource())->apply(
+        $plan = new PushLimitIntoSource()->apply(
             new LogicalPlan(new Outputs(new Result($limit), new Write($limit, to_memory(new ArrayMemory())))),
             config()->backend(),
         );
@@ -366,7 +366,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     {
         static::assertSame(
             110,
-            (new PushLimitIntoSource())
+            new PushLimitIntoSource()
                 ->apply(
                     NodeMother::plan(NodeMother::limit(new Node\Offset(NodeMother::read(), 100), 10)),
                     config()->backend(),
@@ -383,7 +383,7 @@ final class PushLimitIntoSourceTest extends FlowTestCase
     #[DataProvider('walks')]
     public function test_the_limit_one_root_lets_through_to_the_leaf(Node $from, Read $leaf, ?int $expected): void
     {
-        static::assertSame($expected, (new PushLimitIntoSource())->limitAt($from, $leaf));
+        static::assertSame($expected, new PushLimitIntoSource()->limitAt($from, $leaf));
     }
 
     public static function walks(): Generator

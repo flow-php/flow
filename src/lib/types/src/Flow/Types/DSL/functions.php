@@ -162,7 +162,7 @@ function type_from_array(array $data): Type
 #[DocumentationDSL(module: Module::TYPES, type: DSLType::HELPER)]
 function type_is_nullable(Type $type): bool
 {
-    return (new Nullability())->is($type);
+    return new Nullability()->is($type);
 }
 
 /**
@@ -178,7 +178,7 @@ function type_is_nullable(Type $type): bool
 #[DocumentationDSL(module: Module::TYPES, type: DSLType::HELPER)]
 function type_bare(Type $type): Type
 {
-    return (new Nullability())->bare($type);
+    return new Nullability()->bare($type);
 }
 
 /**
@@ -188,7 +188,7 @@ function type_bare(Type $type): Type
 #[DocumentationDSL(module: Module::TYPES, type: DSLType::HELPER)]
 function type_equals(Type $left, Type $right): bool
 {
-    return (new Comparator())->equals($left, $right);
+    return new Comparator()->equals($left, $right);
 }
 
 /**
@@ -424,7 +424,7 @@ function type_html_element(): HTMLElementType
 #[DocumentationDSL(module: Module::TYPES, type: DSLType::HELPER)]
 function type_is(Type $type, string $typeClass): bool
 {
-    return (new Comparator())->is($type, $typeClass);
+    return new Comparator()->is($type, $typeClass);
 }
 
 /**
@@ -437,7 +437,7 @@ function type_is(Type $type, string $typeClass): bool
 #[DocumentationDSL(module: Module::TYPES, type: DSLType::HELPER)]
 function type_is_any(Type $type, string $typeClass, string ...$typeClasses): bool
 {
-    return (new Comparator())->isAny($type, $typeClass, ...$typeClasses);
+    return new Comparator()->isAny($type, $typeClass, ...$typeClasses);
 }
 
 /**
@@ -446,7 +446,7 @@ function type_is_any(Type $type, string $typeClass, string ...$typeClasses): boo
 #[DocumentationDSL(module: Module::TYPES, type: DSLType::HELPER)]
 function get_type(mixed $value): Type
 {
-    return (new TypeDetector())->detectType($value);
+    return new TypeDetector()->detectType($value);
 }
 
 /**

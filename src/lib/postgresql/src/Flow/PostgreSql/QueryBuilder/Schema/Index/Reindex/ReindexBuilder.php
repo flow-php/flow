@@ -60,7 +60,7 @@ final readonly class ReindexBuilder implements ReindexFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): ReindexStmt

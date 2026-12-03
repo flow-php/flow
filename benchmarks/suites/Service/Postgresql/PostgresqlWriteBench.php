@@ -20,14 +20,14 @@ final class PostgresqlWriteBench
 
     public function setUpWrite(array $params): void
     {
-        (new PostgresqlWriteScenario((int) $params['rows']))->setUp();
+        new PostgresqlWriteScenario((int) $params['rows'])->setUp();
     }
 
     public static function dropWrite(): void
     {
-        (new PostgresqlWriteScenario(100_000))->dropTable();
+        new PostgresqlWriteScenario(100_000)->dropTable();
 
-        (new PostgresqlWriteScenario(BenchmarkRows::count()))->dropTable();
+        new PostgresqlWriteScenario(BenchmarkRows::count())->dropTable();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -35,7 +35,7 @@ final class PostgresqlWriteBench
     #[Bench\BeforeMethods('setUpWrite')]
     public function bench_postgresql_write(array $params): void
     {
-        (new PostgresqlWriteScenario((int) $params['rows']))->run();
+        new PostgresqlWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

@@ -29,10 +29,7 @@ final class TransactionTest extends FlowTestCase
         $first = new Write($read, to_memory(new ArrayMemory()));
         $second = new Write($read, to_memory(new ArrayMemory()));
 
-        static::assertSame(
-            [$first, $second],
-            (new Transaction(new RecordingTransaction(), $first, $second))->children(),
-        );
+        static::assertSame([$first, $second], new Transaction(new RecordingTransaction(), $first, $second)->children());
     }
 
     public function test_writes_given_by_key_are_kept_as_a_list(): void
@@ -41,10 +38,10 @@ final class TransactionTest extends FlowTestCase
         $first = new Write($read, to_memory(new ArrayMemory()));
         $second = new Write($read, to_memory(new ArrayMemory()));
 
-        static::assertSame([$first, $second], (new Transaction(new RecordingTransaction(), ...[
+        static::assertSame([$first, $second], new Transaction(new RecordingTransaction(), ...[
             'a' => $first,
             'b' => $second,
-        ]))->children());
+        ])->children());
     }
 
     public function test_a_transaction_without_a_write_is_refused(): void
@@ -97,12 +94,12 @@ final class TransactionTest extends FlowTestCase
 
         static::assertSame(
             $read,
-            (new LogicalPlan(new Result(
+            new LogicalPlan(new Result(
                 new Transaction(
                     new RecordingTransaction(),
                     new Write(NodeMother::select($read), to_memory(new ArrayMemory())),
                 ),
-            )))->source(),
+            ))->source(),
         );
     }
 

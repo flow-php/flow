@@ -115,9 +115,9 @@ final class ParquetFileWriterTest extends FlowTestCase
     {
         $filesystem = memory_filesystem();
         $schema = schema(int_schema('id'), str_schema('name', nullable: true));
-        $parquetSchema = (new SchemaConverter())->toParquetSchema($schema);
+        $parquetSchema = new SchemaConverter()->toParquetSchema($schema);
         $writer = new ParquetFileWriter(
-            (new PhpParquetEngine())->openForWrite(
+            new PhpParquetEngine()->openForWrite(
                 $filesystem->writeTo(path('memory://out.parquet')),
                 $parquetSchema,
                 Compressions::SNAPPY,
@@ -140,9 +140,9 @@ final class ParquetFileWriterTest extends FlowTestCase
     public function test_a_column_of_another_stored_type_is_conformed_before_it_is_written(): void
     {
         $filesystem = memory_filesystem();
-        $parquetSchema = (new SchemaConverter())->toParquetSchema(schema(int_schema('id', nullable: true)));
+        $parquetSchema = new SchemaConverter()->toParquetSchema(schema(int_schema('id', nullable: true)));
         $writer = new ParquetFileWriter(
-            (new PhpParquetEngine())->openForWrite(
+            new PhpParquetEngine()->openForWrite(
                 $filesystem->writeTo(path('memory://out.parquet')),
                 $parquetSchema,
                 Compressions::SNAPPY,

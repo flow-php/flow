@@ -18,7 +18,7 @@ final class MetadataColumnsContract
      */
     public static function declares(string $class): void
     {
-        Assert::assertTrue((new ReflectionClass($class))->implementsInterface(MetadataColumnsExtractor::class), $class);
+        Assert::assertTrue(new ReflectionClass($class)->implementsInterface(MetadataColumnsExtractor::class), $class);
         Assert::assertTrue(method_exists($class, 'withMetadataColumns'), $class);
     }
 

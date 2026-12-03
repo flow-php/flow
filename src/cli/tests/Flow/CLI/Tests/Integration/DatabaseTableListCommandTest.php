@@ -9,7 +9,6 @@ use Doctrine\DBAL\Schema\Name\Identifier;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\CLI\Command\DatabaseTableListCommand;
 use Flow\CLI\Tests\Context\DatabaseContext;
@@ -40,7 +39,7 @@ final class DatabaseTableListCommandTest extends FlowTestCase
         $this->expectException(InvalidOptionException::class);
         $this->expectExceptionMessage('The "--config" option does not exist.');
 
-        (new CommandTester(new DatabaseTableListCommand('db:table:list')))->execute([
+        new CommandTester(new DatabaseTableListCommand('db:table:list'))->execute([
             '--db-connection-file' => __DIR__ . '/Fixtures/connection.php',
             '--config' => 'x.php',
         ]);
@@ -49,11 +48,11 @@ final class DatabaseTableListCommandTest extends FlowTestCase
     public function test_run_db_table_list(): void
     {
         $this->dbContext()->createTable(
-            (new Table('table_01', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table('table_01', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(
                     new PrimaryKeyConstraint(null, [new UnqualifiedName(Identifier::unquoted('id'))], true),
@@ -62,14 +61,14 @@ final class DatabaseTableListCommandTest extends FlowTestCase
         );
 
         $this->dbContext()->createTable(
-            (new Table('table_02', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('created_at', Type::getType(Types::DATETIME_IMMUTABLE), ['notnull' => true]),
-                new Column('tags', Type::getType(Types::JSON), [
+            new Table('table_02', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('created_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]),
+                new Column('tags', Types::JSON, [
                     'notnull' => true,
                     'platformOptions' => ['jsonb' => true],
                 ]),
-            ]))
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(
                     new PrimaryKeyConstraint(null, [new UnqualifiedName(Identifier::unquoted('id'))], true),

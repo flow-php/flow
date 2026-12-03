@@ -68,7 +68,7 @@ final class FloeSplitReadTest extends FlowTestCase
                     FlowTestCase::extracted(
                         $reader,
                         flow_context()->backend(),
-                        (new Criteria())->withSplit(new FileSplit($file, 0, null, $size)),
+                        new Criteria()->withSplit(new FileSplit($file, 0, null, $size)),
                     ),
                     false,
                 ),
@@ -90,7 +90,7 @@ final class FloeSplitReadTest extends FlowTestCase
         iterator_to_array(FlowTestCase::extracted(
             $reader,
             flow_context()->backend(),
-            (new Criteria())->withSplit(new FileSplit(path('memory://a.floe'), 0, null)),
+            new Criteria()->withSplit(new FileSplit(path('memory://a.floe'), 0, null)),
         ));
 
         static::assertSame($listedBySchema + 1, $counting->listCalls);
@@ -131,7 +131,7 @@ final class FloeSplitReadTest extends FlowTestCase
                 FlowTestCase::extracted(
                     from_floe(path('memory://a.floe'), filesystem: $memory)->reader(),
                     flow_context()->backend(),
-                    (new Criteria(3))->withSplit(new FileSplit(path('memory://a.floe'), 0, null)),
+                    new Criteria(3)->withSplit(new FileSplit(path('memory://a.floe'), 0, null)),
                 ),
                 false,
             )[0]->count(),

@@ -100,7 +100,7 @@ final class CSVSplitReadTest extends FlowTestCase
                 FlowTestCase::extracted(
                     $reader,
                     flow_context()->backend(),
-                    (new Criteria())->withSplit(
+                    new Criteria()->withSplit(
                         new FileSplit($file, 0, null, (int) filesize($root->path() . '/report.csv')),
                     ),
                 ),
@@ -148,7 +148,7 @@ final class CSVSplitReadTest extends FlowTestCase
 
         $telemetry = new MemoryTelemetryContext();
         $rows = iterator_to_array(
-            (new StepRunner())->steps(
+            new StepRunner()->steps(
                 new PipelineSteps(),
                 $task->extract(flow_context()->backend(), new Criteria()),
                 $telemetry->flowContext,

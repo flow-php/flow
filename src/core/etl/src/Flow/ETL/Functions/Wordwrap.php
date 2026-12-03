@@ -88,10 +88,10 @@ final class Wordwrap implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $breaks = (new Parameter($this->break))->asStrings($rows, $backend);
-        $widths = (new Parameter($this->width))->asTypes($rows, $backend, type_integer());
-        $cuts = (new Parameter($this->cut))->asBooleans($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $breaks = new Parameter($this->break)->asStrings($rows, $backend);
+        $widths = new Parameter($this->width)->asTypes($rows, $backend, type_integer());
+        $cuts = new Parameter($this->cut)->asBooleans($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -124,6 +124,6 @@ final class Wordwrap implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

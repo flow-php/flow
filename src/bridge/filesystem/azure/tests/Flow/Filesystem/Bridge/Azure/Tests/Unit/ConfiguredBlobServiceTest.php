@@ -67,11 +67,11 @@ final class ConfiguredBlobServiceTest extends TestCase
     {
         static::assertInstanceOf(
             BlobServiceInterface::class,
-            (new ConfiguredBlobService('account', 'container', 'c2VjcmV0', ['azurite' => [
+            new ConfiguredBlobService('account', 'container', 'c2VjcmV0', ['azurite' => [
                 'host' => '127.0.0.1',
                 'port' => '10000',
                 'https' => false,
-            ]]))->blobService(),
+            ]])->blobService(),
         );
     }
 

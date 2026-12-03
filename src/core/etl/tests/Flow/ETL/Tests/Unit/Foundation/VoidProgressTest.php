@@ -42,7 +42,7 @@ final class VoidProgressTest extends FlowTestCase
 
     public function test_describes_as_itself(): void
     {
-        static::assertEquals(Description::compose(VoidProgress::class, []), (new VoidProgress())->describe());
+        static::assertEquals(Description::compose(VoidProgress::class, []), new VoidProgress()->describe());
     }
 
     public function test_counts_in_does_nothing(): void
@@ -56,6 +56,6 @@ final class VoidProgressTest extends FlowTestCase
 
     public function test_nobody_listens_to_it(): void
     {
-        static::assertNull((new VoidProgress())->reportsEverySeconds());
+        static::assertNull(new VoidProgress()->reportsEverySeconds());
     }
 }

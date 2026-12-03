@@ -39,17 +39,17 @@ final class TypeFormatterTest extends FlowTestCase
 {
     public function test_format_array_type(): void
     {
-        static::assertEquals('\\Flow\\Types\\DSL\\type_array()', (new TypeFormatter())->format(type_array()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_array()', new TypeFormatter()->format(type_array()));
     }
 
     public function test_format_time_zone_type(): void
     {
-        static::assertSame('\\Flow\\Types\\DSL\\type_time_zone()', (new TypeFormatter())->format(type_time_zone()));
+        static::assertSame('\\Flow\\Types\\DSL\\type_time_zone()', new TypeFormatter()->format(type_time_zone()));
     }
 
     public function test_a_nullable_null_type_is_not_wrapped_in_an_optional(): void
     {
-        static::assertSame('\\Flow\\Types\\DSL\\type_null()', (new TypeFormatter())->format(type_null(), true));
+        static::assertSame('\\Flow\\Types\\DSL\\type_null()', new TypeFormatter()->format(type_null(), true));
     }
 
     public function test_a_type_without_a_dsl_function_is_refused(): void
@@ -57,14 +57,14 @@ final class TypeFormatterTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('is not a simple definition');
 
-        (new TypeFormatter())->format(type_mixed());
+        new TypeFormatter()->format(type_mixed());
     }
 
     public function test_format_list_type(): void
     {
         static::assertEquals(
             '\\Flow\\Types\\DSL\\type_list(element: \\Flow\\Types\\DSL\\type_integer())',
-            (new TypeFormatter())->format(type_list(type_integer())),
+            new TypeFormatter()->format(type_list(type_integer())),
         );
     }
 
@@ -72,7 +72,7 @@ final class TypeFormatterTest extends FlowTestCase
     {
         static::assertEquals(
             '\\Flow\\Types\\DSL\\type_map(key_type: \\Flow\\Types\\DSL\\type_integer(), value_type: \\Flow\\Types\\DSL\\type_string())',
-            (new TypeFormatter())->format(type_map(type_integer(), type_string())),
+            new TypeFormatter()->format(type_map(type_integer(), type_string())),
         );
     }
 
@@ -84,7 +84,7 @@ final class TypeFormatterTest extends FlowTestCase
             'b' => type_string(),
         ]);
 
-        $formatted = (new TypeFormatter())->format($type);
+        $formatted = new TypeFormatter()->format($type);
 
         static::assertSame(
             '\\Flow\\Types\\DSL\\type_structure(elements: ["z" => \\Flow\\Types\\DSL\\type_integer(), "a" => \\Flow\\Types\\DSL\\structure_element("a", \\Flow\\Types\\DSL\\type_integer(), optional: true), "b" => \\Flow\\Types\\DSL\\type_string()])',
@@ -104,7 +104,7 @@ final class TypeFormatterTest extends FlowTestCase
     {
         $type = type_structure([0 => structure_element(0, type_integer(), optional: true), 'b' => type_string()]);
 
-        $formatted = (new TypeFormatter())->format($type);
+        $formatted = new TypeFormatter()->format($type);
 
         static::assertSame(
             '\\Flow\\Types\\DSL\\type_structure(elements: [0 => \\Flow\\Types\\DSL\\structure_element(0, \\Flow\\Types\\DSL\\type_integer(), optional: true), "b" => \\Flow\\Types\\DSL\\type_string()])',
@@ -124,7 +124,7 @@ final class TypeFormatterTest extends FlowTestCase
     {
         static::assertEquals(
             '\\Flow\\Types\\DSL\\type_structure(elements: ["name" => \\Flow\\Types\\DSL\\type_string(), "age" => \\Flow\\Types\\DSL\\type_integer()])',
-            (new TypeFormatter())->format(type_structure([
+            new TypeFormatter()->format(type_structure([
                 'name' => type_string(),
                 'age' => type_integer(),
             ])),
@@ -132,7 +132,7 @@ final class TypeFormatterTest extends FlowTestCase
 
         static::assertEquals(
             '\\Flow\\Types\\DSL\\type_structure(elements: ["name" => \\Flow\\Types\\DSL\\type_optional(\\Flow\\Types\\DSL\\type_string()), "age" => \\Flow\\Types\\DSL\\type_integer()])',
-            (new TypeFormatter())->format(type_structure([
+            new TypeFormatter()->format(type_structure([
                 'name' => type_optional(type_string()),
                 'age' => type_integer(),
             ])),
@@ -143,7 +143,7 @@ final class TypeFormatterTest extends FlowTestCase
     {
         static::assertEquals(
             '\\Flow\\Types\\DSL\\type_structure(elements: ["name" => \\Flow\\Types\\DSL\\type_string(), "nickname" => \\Flow\\Types\\DSL\\structure_element("nickname", \\Flow\\Types\\DSL\\type_string(), optional: true)])',
-            (new TypeFormatter())->format(type_structure([
+            new TypeFormatter()->format(type_structure([
                 'name' => type_string(),
                 'nickname' => structure_element('nickname', type_string(), optional: true),
             ])),
@@ -154,7 +154,7 @@ final class TypeFormatterTest extends FlowTestCase
     {
         static::assertEquals(
             '\\Flow\\Types\\DSL\\type_optional(\\Flow\\Types\\DSL\\type_structure(elements: ["name" => \\Flow\\Types\\DSL\\type_string(), "nickname" => \\Flow\\Types\\DSL\\structure_element("nickname", \\Flow\\Types\\DSL\\type_string(), optional: true)]))',
-            (new TypeFormatter())->format(type_optional(type_structure([
+            new TypeFormatter()->format(type_optional(type_structure([
                 'name' => type_string(),
                 'nickname' => structure_element('nickname', type_string(), optional: true),
             ]))),
@@ -163,35 +163,32 @@ final class TypeFormatterTest extends FlowTestCase
 
     public function test_formatting_simple_types(): void
     {
-        static::assertEquals('\\Flow\\Types\\DSL\\type_null()', (new TypeFormatter())->format(type_null()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_string()', (new TypeFormatter())->format(type_string()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_integer()', (new TypeFormatter())->format(type_integer()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_float()', (new TypeFormatter())->format(type_float()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_uuid()', (new TypeFormatter())->format(type_uuid()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_boolean()', (new TypeFormatter())->format(type_boolean()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_date()', (new TypeFormatter())->format(type_date()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_datetime()', (new TypeFormatter())->format(type_datetime()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_null()', new TypeFormatter()->format(type_null()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_string()', new TypeFormatter()->format(type_string()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_integer()', new TypeFormatter()->format(type_integer()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_float()', new TypeFormatter()->format(type_float()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_uuid()', new TypeFormatter()->format(type_uuid()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_boolean()', new TypeFormatter()->format(type_boolean()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_date()', new TypeFormatter()->format(type_date()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_datetime()', new TypeFormatter()->format(type_datetime()));
         static::assertEquals(
             "\\Flow\\Types\\DSL\\type_datetime('Europe/Warsaw')",
-            (new TypeFormatter())->format(type_datetime('Europe/Warsaw')),
+            new TypeFormatter()->format(type_datetime('Europe/Warsaw')),
         );
         static::assertEquals(
             "\\Flow\\Types\\DSL\\type_optional(\\Flow\\Types\\DSL\\type_datetime('Europe/Warsaw'))",
-            (new TypeFormatter())->format(type_optional(type_datetime('Europe/Warsaw'))),
+            new TypeFormatter()->format(type_optional(type_datetime('Europe/Warsaw'))),
         );
-        static::assertEquals('\\Flow\\Types\\DSL\\type_time()', (new TypeFormatter())->format(type_time()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_html()', (new TypeFormatter())->format(type_html()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_time()', new TypeFormatter()->format(type_time()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_html()', new TypeFormatter()->format(type_html()));
         static::assertEquals(
             '\\Flow\\Types\\DSL\\type_html_element()',
-            (new TypeFormatter())->format(type_html_element()),
+            new TypeFormatter()->format(type_html_element()),
         );
-        static::assertEquals('\\Flow\\Types\\DSL\\type_xml()', (new TypeFormatter())->format(type_xml()));
-        static::assertEquals(
-            '\\Flow\\Types\\DSL\\type_xml_element()',
-            (new TypeFormatter())->format(type_xml_element()),
-        );
-        static::assertEquals('\\Flow\\Types\\DSL\\type_resource()', (new TypeFormatter())->format(type_resource()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_callable()', (new TypeFormatter())->format(type_callable()));
-        static::assertEquals('\\Flow\\Types\\DSL\\type_json()', (new TypeFormatter())->format(type_json()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_xml()', new TypeFormatter()->format(type_xml()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_xml_element()', new TypeFormatter()->format(type_xml_element()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_resource()', new TypeFormatter()->format(type_resource()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_callable()', new TypeFormatter()->format(type_callable()));
+        static::assertEquals('\\Flow\\Types\\DSL\\type_json()', new TypeFormatter()->format(type_json()));
     }
 }

@@ -41,7 +41,7 @@ final class ToTimeZoneTest extends FlowTestCase
     public function test_casting_date_time_pst_to_utc_time_zone(): void
     {
         // @mago-ignore analysis:mixed-assignment
-        $result = (new FunctionContext(flow_context()))->eval(
+        $result = new FunctionContext(flow_context())->eval(
             to_timezone(
                 lit(new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('PST'))),
                 new DateTimeZone('UTC'),
@@ -56,7 +56,7 @@ final class ToTimeZoneTest extends FlowTestCase
     public function test_casting_date_time_pst_to_utc_time_zone_from_string_tz(): void
     {
         // @mago-ignore analysis:mixed-assignment
-        $result = (new FunctionContext(flow_context()))->eval(
+        $result = new FunctionContext(flow_context())->eval(
             to_timezone(lit(new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('PST'))), 'UTC'),
             [],
             schema(),
@@ -69,7 +69,7 @@ final class ToTimeZoneTest extends FlowTestCase
     {
         $value = new DateTime('2020-01-01 00:00:00 UTC');
 
-        (new FunctionContext(flow_context()))->eval(to_timezone(lit($value), 'Europe/Warsaw'), [], schema());
+        new FunctionContext(flow_context())->eval(to_timezone(lit($value), 'Europe/Warsaw'), [], schema());
 
         static::assertSame('UTC', $value->getTimezone()->getName());
     }
@@ -89,7 +89,7 @@ final class ToTimeZoneTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ToTimeZone function requires non-null values');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             to_timezone(ref('at'), 'UTC'),
             [
                 'at' => null,
@@ -114,7 +114,7 @@ final class ToTimeZoneTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('ToTimeZone function requires non-null values (row 1)');
 
-        (new FunctionContext(flow_context()))->column(
+        new FunctionContext(flow_context())->column(
             to_timezone(ref('at'), 'UTC'),
             [['at' => new DateTimeImmutable('2026-01-01 00:00:00')], ['at' => null]],
             schema(datetime_schema('at', nullable: true)),

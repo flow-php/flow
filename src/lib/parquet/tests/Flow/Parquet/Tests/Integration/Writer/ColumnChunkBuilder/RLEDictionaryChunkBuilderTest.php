@@ -57,7 +57,7 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
 
         static::assertSame($values, MemoryParquetFile::column(
             new Reader(engine: ParquetEngineMother::create($engine)),
-            MemoryParquetFile::dictionaryColumn($values, (new Options())->set(Option::DICTIONARY_PAGE_SIZE, 16)),
+            MemoryParquetFile::dictionaryColumn($values, new Options()->set(Option::DICTIONARY_PAGE_SIZE, 16)),
             's',
         ));
     }
@@ -66,7 +66,7 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
     {
         $file = MemoryParquetFile::read(Reader::php(), MemoryParquetFile::dictionaryColumn(
             ['aaaa', 'bbbb', 'cccc', 'dddd', 'eeee', 'ffff'],
-            (new Options())->set(Option::DICTIONARY_PAGE_SIZE, 32),
+            new Options()->set(Option::DICTIONARY_PAGE_SIZE, 32),
         ));
 
         static::assertEqualsCanonicalizing(

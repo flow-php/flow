@@ -165,7 +165,7 @@ final class Partition
             }
         }
 
-        return (new TypedValueFormatter())->format($type, $value);
+        return new TypedValueFormatter()->format($type, $value);
     }
 
     public function id(): string

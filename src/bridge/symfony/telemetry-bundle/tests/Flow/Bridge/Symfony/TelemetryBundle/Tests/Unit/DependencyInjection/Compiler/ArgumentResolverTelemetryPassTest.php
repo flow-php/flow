@@ -19,7 +19,7 @@ final class ArgumentResolverTelemetryPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition('argument_resolver', new Definition());
 
-        (new ArgumentResolverTelemetryPass())->process($container);
+        new ArgumentResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('argument_resolver.flow_telemetry'));
     }
@@ -30,7 +30,7 @@ final class ArgumentResolverTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.http_kernel.trace_controller_arguments', false);
         $container->setDefinition('argument_resolver', new Definition());
 
-        (new ArgumentResolverTelemetryPass())->process($container);
+        new ArgumentResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('argument_resolver.flow_telemetry'));
     }
@@ -41,7 +41,7 @@ final class ArgumentResolverTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.http_kernel.trace_controller_arguments', true);
         $container->setDefinition('argument_resolver', new Definition());
 
-        (new ArgumentResolverTelemetryPass())->process($container);
+        new ArgumentResolverTelemetryPass()->process($container);
 
         $decorator = $container->getDefinition('argument_resolver.flow_telemetry');
         static::assertSame(TracingArgumentResolver::class, $decorator->getClass());

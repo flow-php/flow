@@ -32,7 +32,7 @@ final class PageValuesDecoderTest extends TestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new PageValuesDecoder())->decode(
+                new PageValuesDecoder()->decode(
                     $reader,
                     FlatColumn::string('s', Repetition::REQUIRED),
                     Encodings::RLE_DICTIONARY,
@@ -50,8 +50,8 @@ final class PageValuesDecoderTest extends TestCase
         $values = [-2147483648, 2147483647, 0, -1, 1];
 
         static::assertSame($values, iterator_to_array(
-            (new PageValuesDecoder())->decode(
-                new BinaryBufferReader((new DeltaBinaryPackedEncoder(physicalType: PhysicalType::INT32))->encode(
+            new PageValuesDecoder()->decode(
+                new BinaryBufferReader(new DeltaBinaryPackedEncoder(physicalType: PhysicalType::INT32)->encode(
                     $values,
                 )),
                 FlatColumn::int32('i', Repetition::REQUIRED),
@@ -67,8 +67,8 @@ final class PageValuesDecoderTest extends TestCase
         static::assertSame(
             ['axis', 'axle'],
             iterator_to_array(
-                (new PageValuesDecoder())->decode(
-                    new BinaryBufferReader((new DeltaByteArrayEncoder())->encode(['axis', 'axle'])),
+                new PageValuesDecoder()->decode(
+                    new BinaryBufferReader(new DeltaByteArrayEncoder()->encode(['axis', 'axle'])),
                     FlatColumn::fixedSizeByteArray('f', 4, Repetition::REQUIRED),
                     Encodings::DELTA_BYTE_ARRAY,
                     2,
@@ -83,8 +83,8 @@ final class PageValuesDecoderTest extends TestCase
         static::assertSame(
             ['a', ''],
             iterator_to_array(
-                (new PageValuesDecoder())->decode(
-                    new BinaryBufferReader((new DeltaLengthByteArrayEncoder())->encode(['a', ''])),
+                new PageValuesDecoder()->decode(
+                    new BinaryBufferReader(new DeltaLengthByteArrayEncoder()->encode(['a', ''])),
                     FlatColumn::string('s', Repetition::REQUIRED),
                     Encodings::DELTA_LENGTH_BYTE_ARRAY,
                     2,
@@ -99,8 +99,8 @@ final class PageValuesDecoderTest extends TestCase
         static::assertSame(
             ['b', 'a', null],
             iterator_to_array(
-                (new PageValuesDecoder())->decode(
-                    new BinaryBufferReader((new RLEBitPackedPacker(new RLEBitPackedHybrid()))->packWithBitWidth(2, [
+                new PageValuesDecoder()->decode(
+                    new BinaryBufferReader(new RLEBitPackedPacker(new RLEBitPackedHybrid())->packWithBitWidth(2, [
                         1,
                         0,
                         2,
@@ -124,7 +124,7 @@ final class PageValuesDecoderTest extends TestCase
         static::assertSame(
             [7, -3],
             iterator_to_array(
-                (new PageValuesDecoder())->decode(
+                new PageValuesDecoder()->decode(
                     new BinaryBufferReader($storage->getBuffer()),
                     $column,
                     Encodings::PLAIN,
@@ -144,7 +144,7 @@ final class PageValuesDecoderTest extends TestCase
         static::assertSame(
             [true, false, true],
             iterator_to_array(
-                (new PageValuesDecoder())->decode(
+                new PageValuesDecoder()->decode(
                     new BinaryBufferReader($storage->getBuffer()),
                     $column,
                     Encodings::RLE,
@@ -160,8 +160,8 @@ final class PageValuesDecoderTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Delta encoding only supports INT32 and INT64 physical types');
 
-        iterator_to_array((new PageValuesDecoder())->decode(
-            new BinaryBufferReader((new DeltaBinaryPackedEncoder())->encode([1])),
+        iterator_to_array(new PageValuesDecoder()->decode(
+            new BinaryBufferReader(new DeltaBinaryPackedEncoder()->encode([1])),
             FlatColumn::string('s', Repetition::REQUIRED),
             Encodings::DELTA_BINARY_PACKED,
             1,
@@ -175,8 +175,8 @@ final class PageValuesDecoderTest extends TestCase
             "DELTA_BYTE_ARRAY value 1 of FIXED_LEN_BYTE_ARRAY column 'f' has 3 bytes, expected 4",
         );
 
-        iterator_to_array((new PageValuesDecoder())->decode(
-            new BinaryBufferReader((new DeltaByteArrayEncoder())->encode(['abcd', 'abc'])),
+        iterator_to_array(new PageValuesDecoder()->decode(
+            new BinaryBufferReader(new DeltaByteArrayEncoder()->encode(['abcd', 'abc'])),
             FlatColumn::fixedSizeByteArray('f', 4, Repetition::REQUIRED),
             Encodings::DELTA_BYTE_ARRAY,
             2,
@@ -190,8 +190,8 @@ final class PageValuesDecoderTest extends TestCase
             'DELTA_BYTE_ARRAY encoding only supports BYTE_ARRAY and FIXED_LEN_BYTE_ARRAY physical types',
         );
 
-        iterator_to_array((new PageValuesDecoder())->decode(
-            new BinaryBufferReader((new DeltaByteArrayEncoder())->encode(['a'])),
+        iterator_to_array(new PageValuesDecoder()->decode(
+            new BinaryBufferReader(new DeltaByteArrayEncoder()->encode(['a'])),
             FlatColumn::int32('i', Repetition::REQUIRED),
             Encodings::DELTA_BYTE_ARRAY,
             1,
@@ -203,8 +203,8 @@ final class PageValuesDecoderTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('DELTA_LENGTH_BYTE_ARRAY encoding only supports BYTE_ARRAY physical type');
 
-        iterator_to_array((new PageValuesDecoder())->decode(
-            new BinaryBufferReader((new DeltaLengthByteArrayEncoder())->encode(['a'])),
+        iterator_to_array(new PageValuesDecoder()->decode(
+            new BinaryBufferReader(new DeltaLengthByteArrayEncoder()->encode(['a'])),
             FlatColumn::int32('i', Repetition::REQUIRED),
             Encodings::DELTA_LENGTH_BYTE_ARRAY,
             1,
@@ -216,7 +216,7 @@ final class PageValuesDecoderTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Encoding RLE not supported');
 
-        iterator_to_array((new PageValuesDecoder())->decode(
+        iterator_to_array(new PageValuesDecoder()->decode(
             new BinaryBufferReader("\x00\x00\x00\x00"),
             FlatColumn::int32('i', Repetition::REQUIRED),
             Encodings::RLE,

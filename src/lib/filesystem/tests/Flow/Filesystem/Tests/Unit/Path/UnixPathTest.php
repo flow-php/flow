@@ -287,9 +287,9 @@ final class UnixPathTest extends PathTestCase
 
     public function test_glob(): void
     {
-        static::assertEquals('/output/*.csv', (new UnixPath('/output/{order-name}.csv'))->glob());
-        static::assertEquals('/output/*_*/file.csv', (new UnixPath('/output/{year}_{month}/file.csv'))->glob());
-        static::assertEquals('/output/file.csv', (new UnixPath('/output/file.csv'))->glob());
+        static::assertEquals('/output/*.csv', new UnixPath('/output/{order-name}.csv')->glob());
+        static::assertEquals('/output/*_*/file.csv', new UnixPath('/output/{year}_{month}/file.csv')->glob());
+        static::assertEquals('/output/file.csv', new UnixPath('/output/file.csv')->glob());
     }
 
     public function test_is_equal(): void
@@ -304,12 +304,12 @@ final class UnixPathTest extends PathTestCase
 
     public function test_is_pattern_detection(): void
     {
-        static::assertTrue((new UnixPath('/path/*/file.txt'))->isPattern());
-        static::assertTrue((new UnixPath('/path/**/file.txt'))->isPattern());
-        static::assertTrue((new UnixPath('/path/file?.txt'))->isPattern());
-        static::assertTrue((new UnixPath('/path/file[abc].txt'))->isPattern());
-        static::assertTrue((new UnixPath('/path/file{a,b}.txt'))->isPattern());
-        static::assertFalse((new UnixPath('/path/file.txt'))->isPattern());
+        static::assertTrue(new UnixPath('/path/*/file.txt')->isPattern());
+        static::assertTrue(new UnixPath('/path/**/file.txt')->isPattern());
+        static::assertTrue(new UnixPath('/path/file?.txt')->isPattern());
+        static::assertTrue(new UnixPath('/path/file[abc].txt')->isPattern());
+        static::assertTrue(new UnixPath('/path/file{a,b}.txt')->isPattern());
+        static::assertFalse(new UnixPath('/path/file.txt')->isPattern());
     }
 
     public function test_matches_non_pattern_exact_match(): void
@@ -374,14 +374,11 @@ final class UnixPathTest extends PathTestCase
 
     public function test_partition_placeholders(): void
     {
-        static::assertEquals([], (new UnixPath('/path/to/file.csv'))->partitionPlaceholders());
-        static::assertEquals(['order-name'], (new UnixPath('/path/to/{order-name}.csv'))->partitionPlaceholders());
-        static::assertEquals(
-            ['year', 'month'],
-            (new UnixPath('/path/{year}_{month}/file.csv'))->partitionPlaceholders(),
-        );
-        static::assertEquals(['name'], (new UnixPath('/path/{name}/{name}.csv'))->partitionPlaceholders());
-        static::assertEquals([], (new UnixPath('/path/*/file.csv'))->partitionPlaceholders());
+        static::assertEquals([], new UnixPath('/path/to/file.csv')->partitionPlaceholders());
+        static::assertEquals(['order-name'], new UnixPath('/path/to/{order-name}.csv')->partitionPlaceholders());
+        static::assertEquals(['year', 'month'], new UnixPath('/path/{year}_{month}/file.csv')->partitionPlaceholders());
+        static::assertEquals(['name'], new UnixPath('/path/{name}/{name}.csv')->partitionPlaceholders());
+        static::assertEquals([], new UnixPath('/path/*/file.csv')->partitionPlaceholders());
     }
 
     public function test_partitions_extraction(): void
@@ -728,18 +725,18 @@ final class UnixPathTest extends PathTestCase
     {
         $path = new UnixPath('/path/file.txt');
 
-        static::assertSame('/path/file.txt', (new UnixPath($path->uri()))->path());
-        static::assertSame('file:///path/file.txt', (new UnixPath($path->uri()))->uri());
+        static::assertSame('/path/file.txt', new UnixPath($path->uri())->path());
+        static::assertSame('file:///path/file.txt', new UnixPath($path->uri())->uri());
     }
 
     public function test_uri_of_the_root_directory(): void
     {
-        static::assertSame('file:///', (new UnixPath('/'))->uri());
+        static::assertSame('file:///', new UnixPath('/')->uri());
     }
 
     public function test_uri_of_a_non_file_protocol_has_no_leading_slash(): void
     {
-        static::assertSame('memory://path/file.txt', (new UnixPath('memory://path/file.txt'))->uri());
-        static::assertSame('s3://bucket/key.txt', (new UnixPath('s3://bucket/key.txt'))->uri());
+        static::assertSame('memory://path/file.txt', new UnixPath('memory://path/file.txt')->uri());
+        static::assertSame('s3://bucket/key.txt', new UnixPath('s3://bucket/key.txt')->uri());
     }
 }

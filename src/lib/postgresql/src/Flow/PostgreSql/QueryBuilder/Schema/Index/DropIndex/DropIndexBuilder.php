@@ -54,7 +54,7 @@ final readonly class DropIndexBuilder implements DropIndexFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): DropStmt

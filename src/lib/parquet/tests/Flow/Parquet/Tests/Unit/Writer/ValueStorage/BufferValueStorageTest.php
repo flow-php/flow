@@ -12,6 +12,6 @@ final class BufferValueStorageTest extends TestCase
 {
     public function test_encoding(): void
     {
-        static::assertSame(Encodings::PLAIN, (new BufferValueStorage())->encoding());
+        static::assertSame(Encodings::PLAIN, new BufferValueStorage()->encoding());
     }
 }

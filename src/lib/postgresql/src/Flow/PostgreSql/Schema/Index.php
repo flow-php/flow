@@ -33,7 +33,7 @@ final readonly class Index
         ?string $predicate = null,
     ) {
         $this->predicate = $predicate;
-        $this->predicateKey = $predicate !== null ? (new ExpressionParser())->normalize($predicate) : null;
+        $this->predicateKey = $predicate !== null ? new ExpressionParser()->normalize($predicate) : null;
     }
 
     /**
@@ -71,7 +71,7 @@ final readonly class Index
             return $sql;
         }
 
-        return $sql->where(ConditionFactory::fromAst((new ExpressionParser())->parse($this->predicate)));
+        return $sql->where(ConditionFactory::fromAst(new ExpressionParser()->parse($this->predicate)));
     }
 
     public function predicateKey(): ?string

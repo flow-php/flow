@@ -18,7 +18,7 @@ final class SchemaFormatCommandTest extends TestCase
         $this->expectException(InvalidOptionException::class);
         $this->expectExceptionMessage('The "--config" option does not exist.');
 
-        (new CommandTester(new SchemaFormatCommand('schema:format')))->execute([
+        new CommandTester(new SchemaFormatCommand('schema:format'))->execute([
             'input-schema-file' => __DIR__ . '/Fixtures/schema.json',
             '--config' => 'x.php',
         ]);

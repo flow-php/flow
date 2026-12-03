@@ -21,7 +21,7 @@ final class DescribeQueryTest extends TestCase
         // PostgreSQL reported 32 for this query wrapped in the probe; "missing" is at 16 in the caller's SQL.
         static::assertSame(
             16,
-            (new DescribeQuery())->errorIn('SELECT id FROM missing', PostgreSqlError::fromDiagnostics(
+            new DescribeQuery()->errorIn('SELECT id FROM missing', PostgreSqlError::fromDiagnostics(
                 '42P01',
                 'relation "missing" does not exist',
                 position: 32,
@@ -31,7 +31,7 @@ final class DescribeQueryTest extends TestCase
 
     public function test_a_stripped_trailing_semicolon_is_outside_the_callers_sql(): void
     {
-        static::assertNull((new DescribeQuery())->errorIn('SELECT id FROM missing;', PostgreSqlError::fromDiagnostics(
+        static::assertNull(new DescribeQuery()->errorIn('SELECT id FROM missing;', PostgreSqlError::fromDiagnostics(
             '42601',
             'syntax error',
             position: 40,
@@ -44,7 +44,7 @@ final class DescribeQueryTest extends TestCase
     {
         static::assertSame(
             $position,
-            (new DescribeQuery())->errorIn('SELECT id FROM missing', PostgreSqlError::fromDiagnostics(
+            new DescribeQuery()->errorIn('SELECT id FROM missing', PostgreSqlError::fromDiagnostics(
                 '42601',
                 'syntax error',
                 position: $wrapped,
@@ -56,7 +56,7 @@ final class DescribeQueryTest extends TestCase
     {
         static::assertSame(
             PostgreSqlErrorCategory::UNKNOWN,
-            (new DescribeQuery())->errorIn(
+            new DescribeQuery()->errorIn(
                 'SELECT id FROM orders',
                 PostgreSqlError::unknown('connection lost'),
             )->category,
@@ -69,7 +69,7 @@ final class DescribeQueryTest extends TestCase
     #[TestWith([200])]
     public function test_an_error_outside_the_callers_sql_has_no_position(int $position): void
     {
-        static::assertNull((new DescribeQuery())->errorIn('SELECT id FROM missing', PostgreSqlError::fromDiagnostics(
+        static::assertNull(new DescribeQuery()->errorIn('SELECT id FROM missing', PostgreSqlError::fromDiagnostics(
             '42601',
             'syntax error',
             position: $position,
@@ -78,7 +78,7 @@ final class DescribeQueryTest extends TestCase
 
     public function test_an_error_without_a_position_keeps_none(): void
     {
-        static::assertNull((new DescribeQuery())->errorIn('SELECT id FROM orders', PostgreSqlError::fromDiagnostics(
+        static::assertNull(new DescribeQuery()->errorIn('SELECT id FROM orders', PostgreSqlError::fromDiagnostics(
             '42501',
             'denied',
         ))->position);
@@ -86,7 +86,7 @@ final class DescribeQueryTest extends TestCase
 
     public function test_every_diagnostic_but_the_position_is_kept(): void
     {
-        $error = (new DescribeQuery())->errorIn('SELECT id FROM orders', PostgreSqlError::fromDiagnostics(
+        $error = new DescribeQuery()->errorIn('SELECT id FROM orders', PostgreSqlError::fromDiagnostics(
             '42703',
             'column',
             'detail',
@@ -112,7 +112,7 @@ final class DescribeQueryTest extends TestCase
     {
         static::assertSame(
             "SELECT * FROM (\nSELECT id FROM orders\n) flow_describe LIMIT 0",
-            (new DescribeQuery())->of('SELECT id FROM orders'),
+            new DescribeQuery()->of('SELECT id FROM orders'),
         );
     }
 
@@ -120,7 +120,7 @@ final class DescribeQueryTest extends TestCase
     {
         static::assertSame(
             "SELECT * FROM (\nSELECT id, label FROM orders\n) flow_describe LIMIT 0",
-            (new DescribeQuery())->of(select(col('id'), col('label'))->from(table('orders'))),
+            new DescribeQuery()->of(select(col('id'), col('label'))->from(table('orders'))),
         );
     }
 
@@ -130,7 +130,7 @@ final class DescribeQueryTest extends TestCase
         // comment and reports "syntax error at end of input".
         static::assertSame(
             "SELECT * FROM (\nSELECT id FROM orders -- trailing\n) flow_describe LIMIT 0",
-            (new DescribeQuery())->of('SELECT id FROM orders -- trailing'),
+            new DescribeQuery()->of('SELECT id FROM orders -- trailing'),
         );
     }
 
@@ -138,7 +138,7 @@ final class DescribeQueryTest extends TestCase
     {
         static::assertSame(
             "SELECT * FROM (\nSELECT id FROM orders\n) flow_describe LIMIT 0",
-            (new DescribeQuery())->of("SELECT id FROM orders;  \n"),
+            new DescribeQuery()->of("SELECT id FROM orders;  \n"),
         );
     }
 }

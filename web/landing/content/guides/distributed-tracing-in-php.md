@@ -80,7 +80,7 @@ It has four parts: a version, the trace id, the id of the span that makes the ca
 
 ## Pass the trace context with traceparent
 
-flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP. It needs PHP 8.3 or newer, no extension, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
+flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP. It needs PHP 8.5 or newer, no extension, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
 
 ```bash
 composer require flow-php/telemetry flow-php/etl

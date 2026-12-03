@@ -110,7 +110,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -142,7 +142,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -176,7 +176,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -213,7 +213,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -249,7 +249,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -283,7 +283,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -325,7 +325,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -359,7 +359,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -393,7 +393,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -427,7 +427,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -461,7 +461,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -486,7 +486,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $widened,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -513,7 +513,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $widened,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -547,7 +547,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -581,7 +581,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -615,7 +615,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -648,7 +648,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -686,7 +686,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -726,7 +726,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -759,7 +759,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -792,7 +792,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -812,7 +812,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         $inputData = array_merge(...array_map(
             static fn(int $i): array => [
                 [
-                    'time' => (new DateTimeImmutable('2023-01-01 00:00:00 UTC'))->diff(
+                    'time' => new DateTimeImmutable('2023-01-01 00:00:00 UTC')->diff(
                         new DateTimeImmutable('2023-01-01 15:45:00 UTC'),
                     ),
                 ],
@@ -825,7 +825,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -846,7 +846,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
             static fn(int $i): array => [
                 [
                     'time' => ($i % 2) === 0
-                        ? (new DateTimeImmutable('2023-01-01 00:00:00 UTC'))->diff(
+                        ? new DateTimeImmutable('2023-01-01 00:00:00 UTC')->diff(
                             new DateTimeImmutable('2023-01-01 15:45:00 UTC'),
                         )
                         : null,
@@ -860,7 +860,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -893,7 +893,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -926,7 +926,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -959,7 +959,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -992,7 +992,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -1025,7 +1025,7 @@ class SimpleTypesWritingTest extends ParquetIntegrationTestCase
         static::assertEquals(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),

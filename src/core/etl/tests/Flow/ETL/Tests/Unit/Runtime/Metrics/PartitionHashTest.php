@@ -20,10 +20,10 @@ final class PartitionHashTest extends TestCase
                 'partitions' => ['date' => '2026-11-20', 'country' => null],
                 'hash' => ['rows' => 120, 'value' => 'ab8476f29c95212a306bffff897d7afb'],
             ],
-            (new PartitionHash(
+            new PartitionHash(
                 new Partitions(new Partition('date', '2026-11-20'), new Partition('country', null)),
                 new Hash(120, 'ab8476f29c95212a306bffff897d7afb'),
-            ))->normalize(),
+            )->normalize(),
         );
     }
 

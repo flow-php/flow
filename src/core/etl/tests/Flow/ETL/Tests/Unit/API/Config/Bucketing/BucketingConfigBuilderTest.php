@@ -25,12 +25,12 @@ final class BucketingConfigBuilderTest extends FlowTestCase
         $this->expectExceptionMessage('Batch size must be at least 1');
 
         // @mago-ignore analysis:invalid-argument
-        (new BucketingConfigBuilder('/flow-php-join/', 64))->batchSize(0);
+        new BucketingConfigBuilder('/flow-php-join/', 64)->batchSize(0);
     }
 
     public function test_buckets_count_and_batch_size_are_set(): void
     {
-        $config = (new BucketingConfigBuilder('/flow-php-join/', 64))
+        $config = new BucketingConfigBuilder('/flow-php-join/', 64)
             ->bucketsCount(4)
             ->batchSize(250)
             ->build(Path::realpath(__DIR__), new PhpBackend());
@@ -45,12 +45,12 @@ final class BucketingConfigBuilderTest extends FlowTestCase
         $this->expectExceptionMessage('Buckets count must be greater than 0');
 
         // @mago-ignore analysis:invalid-argument
-        (new BucketingConfigBuilder('/flow-php-join/', 64))->bucketsCount(0);
+        new BucketingConfigBuilder('/flow-php-join/', 64)->bucketsCount(0);
     }
 
     public function test_default_builds_a_filesystem_buckets_storage(): void
     {
-        $config = (new BucketingConfigBuilder('/flow-php-join/', 64))->build(Path::realpath(__DIR__), new PhpBackend());
+        $config = new BucketingConfigBuilder('/flow-php-join/', 64)->build(Path::realpath(__DIR__), new PhpBackend());
 
         static::assertInstanceOf(FilesystemRowsStorage::class, $config->storage);
         static::assertSame(64, $config->bucketsCount);
@@ -61,7 +61,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
     {
         static::assertSame(
             100,
-            (new BucketingConfigBuilder('/flow-php-sort/', 100))->build(
+            new BucketingConfigBuilder('/flow-php-sort/', 100)->build(
                 Path::realpath(__DIR__),
                 new PhpBackend(),
             )->bucketsCount,
@@ -72,7 +72,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
     {
         static::assertSame(
             MemoryLimit::default()->inBytes(),
-            (new BucketingConfigBuilder('/flow-php-join/', 64))
+            new BucketingConfigBuilder('/flow-php-join/', 64)
                 ->build(Path::realpath(__DIR__), new PhpBackend())
                 ->memoryLimit->inBytes(),
         );
@@ -82,7 +82,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
     {
         static::assertSame(
             Unit::fromMb(128)->inBytes(),
-            (new BucketingConfigBuilder('/flow-php-join/', 64))
+            new BucketingConfigBuilder('/flow-php-join/', 64)
                 ->memoryLimit(Unit::fromMb(128))
                 ->build(Path::realpath(__DIR__), new PhpBackend())
                 ->memoryLimit->inBytes(),
@@ -94,7 +94,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Bucketing memory limit must be greater than 0 bytes');
 
-        (new BucketingConfigBuilder('/flow-php-join/', 64))->memoryLimit(Unit::fromBytes(0));
+        new BucketingConfigBuilder('/flow-php-join/', 64)->memoryLimit(Unit::fromBytes(0));
     }
 
     public function test_group_by_and_repartition_defaults_are_64_buckets_of_1000_rows_on_the_filesystem(): void
@@ -114,7 +114,7 @@ final class BucketingConfigBuilderTest extends FlowTestCase
 
         static::assertSame(
             $storage,
-            (new BucketingConfigBuilder('/flow-php-join/', 64))
+            new BucketingConfigBuilder('/flow-php-join/', 64)
                 ->storage($storage)
                 ->build(Path::realpath(__DIR__), new PhpBackend())
                 ->storage,

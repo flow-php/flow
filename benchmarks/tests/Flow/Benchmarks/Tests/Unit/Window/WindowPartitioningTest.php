@@ -26,7 +26,7 @@ final class WindowPartitioningTest extends TestCase
             static::assertContains(
                 'day',
                 array_keys(
-                    (new WindowPartitioning($cardinality))
+                    new WindowPartitioning($cardinality)
                         ->derive(data_frame()->read(from_floe(Datasets::orders(self::ROWS)->floe())))
                         ->fetch()
                         ->values(0),
@@ -39,7 +39,7 @@ final class WindowPartitioningTest extends TestCase
     public function test_the_reference_names_the_cardinality_column(): void
     {
         foreach (PartitionCardinality::cases() as $cardinality) {
-            static::assertSame($cardinality->column(), (new WindowPartitioning($cardinality))->reference()->name());
+            static::assertSame($cardinality->column(), new WindowPartitioning($cardinality)->reference()->name());
         }
     }
 }

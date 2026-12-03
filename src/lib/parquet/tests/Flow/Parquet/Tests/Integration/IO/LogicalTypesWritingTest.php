@@ -33,7 +33,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
         $reader = ParquetEngineMother::create($readerClass);
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: $writer))->write($path, Schema::with(FlatColumn::date('d')), [
+        new Writer(engine: $writer)->write($path, Schema::with(FlatColumn::date('d')), [
             ['d' => new DateTimeImmutable('2024-01-01 00:00:00', new DateTimeZone('Europe/Warsaw'))],
             ['d' => new DateTimeImmutable('1969-12-31 12:00:00', new DateTimeZone('UTC'))],
             ['d' => new DateTimeImmutable('1900-02-28 00:00:00', new DateTimeZone('UTC'))],
@@ -46,7 +46,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
                 ['d' => '1900-02-28 00:00:00.000000 +00:00'],
             ],
             TemporalValues::format(
-                (new Reader(engine: $reader))
+                new Reader(engine: $reader)
                     ->read($path)
                     ->values(),
             ),
@@ -60,7 +60,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
         $reader = ParquetEngineMother::create($readerClass);
         $path = TestParquetFile::path($this);
 
-        (new Writer(engine: $writer))->write($path, Schema::with(FlatColumn::decimal('d', 9, 2)), [
+        new Writer(engine: $writer)->write($path, Schema::with(FlatColumn::decimal('d', 9, 2)), [
             ['d' => 0.125],
             ['d' => 2.675],
             ['d' => -0.125],
@@ -72,7 +72,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             [['d' => 0.13], ['d' => 2.68], ['d' => -0.13], ['d' => 1.01], ['d' => 10.0], ['d' => -100.0]],
             iterator_to_array(
-                (new Reader(engine: $reader))
+                new Reader(engine: $reader)
                     ->read($path)
                     ->values(),
             ),
@@ -91,7 +91,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
             ['d9' => null, 'd38' => 1.2345678901234568E+18, 'i32' => null, 'i64' => null, 'ba' => null],
         ];
 
-        (new Writer(engine: $writer))->write(
+        new Writer(engine: $writer)->write(
             $path,
             Schema::with(
                 FlatColumn::decimal('d9', 9, 2),
@@ -130,7 +130,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $rows,
             iterator_to_array(
-                (new Reader(engine: $reader))
+                new Reader(engine: $reader)
                     ->read($path)
                     ->values(),
             ),
@@ -143,11 +143,11 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
         $writer = ParquetEngineMother::create($writerClass);
         $reader = ParquetEngineMother::create($readerClass);
         $path = TestParquetFile::path($this);
-        $time = (new DateTimeImmutable('2020-01-01 00:00:00 UTC'))->diff(
+        $time = new DateTimeImmutable('2020-01-01 00:00:00 UTC')->diff(
             new DateTimeImmutable('2020-01-01 03:04:05.678901 UTC'),
         );
 
-        (new Writer(engine: $writer))->write(
+        new Writer(engine: $writer)->write(
             $path,
             Schema::with(
                 FlatColumn::time('t'),
@@ -168,7 +168,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             [['t' => '03:04:05.678901', 't_ms' => '03:04:05.678000', 't_ns' => '03:04:05.678901']],
             TemporalValues::format(
-                (new Reader(engine: $reader))
+                new Reader(engine: $reader)
                     ->read($path)
                     ->values(),
             ),
@@ -184,7 +184,7 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
         $instant = new DateTimeImmutable('2020-01-02 04:04:05.678901 +01:00');
         $preEpoch = new DateTimeImmutable('1969-12-31 23:59:58.5 UTC');
 
-        (new Writer(engine: $writer))->write(
+        new Writer(engine: $writer)->write(
             $path,
             Schema::with(
                 FlatColumn::dateTime('ts'),
@@ -225,13 +225,13 @@ final class LogicalTypesWritingTest extends ParquetIntegrationTestCase
                 ],
             ],
             TemporalValues::format(
-                (new Reader(engine: $reader))
+                new Reader(engine: $reader)
                     ->read($path)
                     ->values(),
             ),
         );
 
-        $schema = (new Reader())
+        $schema = new Reader()
             ->read($path)
             ->metadata()
             ->schema();

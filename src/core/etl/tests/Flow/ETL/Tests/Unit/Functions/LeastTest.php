@@ -26,13 +26,13 @@ final class LeastTest extends FlowTestCase
 {
     public function test_children_of_keyed_values_are_a_list(): void
     {
-        static::assertTrue(array_is_list((new Least(['a' => lit(1), 'b' => lit(2)]))->children()));
+        static::assertTrue(array_is_list(new Least(['a' => lit(1), 'b' => lit(2)])->children()));
     }
 
     public function test_a_non_nullable_operand_makes_the_result_not_nullable(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             least(ref('int'), lit(10)),
             schema(int_schema('int', nullable: true)),
         );
@@ -56,7 +56,7 @@ final class LeastTest extends FlowTestCase
 
     public function test_null_only_when_every_argument_is_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             least(null, null),
             [
                 'int' => 4,
@@ -67,7 +67,7 @@ final class LeastTest extends FlowTestCase
 
     public function test_least_value(): void
     {
-        static::assertSame(10, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(10, new FunctionContext(flow_context())->eval(
             least(10, 20, ref('int'), 40),
             ['int' => 55],
             schema(int_schema('int')),
@@ -76,7 +76,7 @@ final class LeastTest extends FlowTestCase
 
     public function test_least_with_null(): void
     {
-        static::assertSame(4, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(4, new FunctionContext(flow_context())->eval(
             least(null, 20, ref('int'), 1257),
             [
                 'int' => 4,
@@ -87,7 +87,7 @@ final class LeastTest extends FlowTestCase
 
     public function test_least_orders_strings_by_bytes(): void
     {
-        static::assertSame('10', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('10', new FunctionContext(flow_context())->eval(
             least(ref('a'), lit('10'), lit('9')),
             ['a' => null],
             schema(str_schema('a', nullable: true)),
@@ -96,7 +96,7 @@ final class LeastTest extends FlowTestCase
 
     public function test_least_orders_a_numeric_string_column_numerically(): void
     {
-        static::assertSame('9', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('9', new FunctionContext(flow_context())->eval(
             least(ref('a'), ref('b')),
             ['a' => '9', 'b' => '10'],
             schema(definition_from_type('a', type_numeric_string()), definition_from_type('b', type_numeric_string())),
@@ -105,7 +105,7 @@ final class LeastTest extends FlowTestCase
 
     public function test_least_keeps_the_first_of_equal_values(): void
     {
-        static::assertSame('10', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('10', new FunctionContext(flow_context())->eval(
             least(ref('a'), ref('b')),
             ['a' => '10', 'b' => '10.0'],
             schema(definition_from_type('a', type_numeric_string()), definition_from_type('b', type_numeric_string())),

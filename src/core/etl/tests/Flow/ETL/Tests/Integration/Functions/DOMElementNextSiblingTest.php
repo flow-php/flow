@@ -7,7 +7,6 @@ namespace Flow\ETL\Tests\Integration\Functions;
 use DOMDocument;
 use DOMElement;
 use Flow\ETL\Tests\FlowTestCase;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\df;
@@ -22,7 +21,6 @@ use function Flow\Types\DSL\type_instance_of;
 
 final class DOMElementNextSiblingTest extends FlowTestCase
 {
-    #[RequiresPhp('>= 8.4.0')]
     public function test_dom_element_sibling_text_value(): void
     {
         static::assertSame(
@@ -47,7 +45,6 @@ final class DOMElementNextSiblingTest extends FlowTestCase
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_dom_element_sibling_text_value_when_only_element_is_allowed(): void
     {
         static::assertSame(

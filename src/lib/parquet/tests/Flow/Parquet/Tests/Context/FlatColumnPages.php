@@ -67,7 +67,7 @@ final class FlatColumnPages
      */
     public static function shredded(Schema $schema, array $rows): array
     {
-        return (new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default())))->shred(
+        return new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()))->shred(
             $schema,
             $rows,
             0,

@@ -123,7 +123,7 @@ final class HeartbeatThrottleTest extends FlowTestCase
     public function test_a_stop_signal_reaches_the_source(): void
     {
         $stopped = new ArrayObject();
-        $throttle = (new HeartbeatContext())->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120));
+        $throttle = new HeartbeatContext()->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120));
         $generator = $throttle->reading(HeartbeatContext::stoppable($stopped), $throttle->stage(StageName::read));
 
         $generator->current();
@@ -714,7 +714,7 @@ final class HeartbeatThrottleTest extends FlowTestCase
 
     public function test_unread_rows_add_up(): void
     {
-        $throttle = (new HeartbeatContext())->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120));
+        $throttle = new HeartbeatContext()->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120));
 
         iterator_to_array(
             $throttle->reading(
@@ -1563,7 +1563,7 @@ final class HeartbeatThrottleTest extends FlowTestCase
     {
         static::assertSame(
             0.25,
-            (new HeartbeatContext())
+            new HeartbeatContext()
                 ->throttle(
                     new ScheduledHeartbeat(new RecordingHeartbeat(), 120),
                     new ScheduledHeartbeat(new RecordingHeartbeat(), 0.25),
@@ -1859,7 +1859,7 @@ final class HeartbeatThrottleTest extends FlowTestCase
 
     public function test_the_read_stage_is_the_planned_one_when_the_plan_has_it(): void
     {
-        $throttle = (new HeartbeatContext())->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120));
+        $throttle = new HeartbeatContext()->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120));
         $planned = $throttle->stage(StageName::read);
 
         static::assertSame($planned, $throttle->readStage($planned, from_array([['id' => 1]]), null));
@@ -1875,7 +1875,7 @@ final class HeartbeatThrottleTest extends FlowTestCase
         $throttle
             ->readStage(
                 new VoidProgress(),
-                (new RecordingFileExtractor(schema(int_schema('id'))))->withSource(path('memory://in/orders.csv')),
+                new RecordingFileExtractor(schema(int_schema('id')))->withSource(path('memory://in/orders.csv')),
                 null,
             )
             ->read(1);

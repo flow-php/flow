@@ -7,7 +7,6 @@ namespace Flow\ETL\Adapter\Doctrine\Tests\Integration\Dialects;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\Order;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\OrderBy;
@@ -29,11 +28,11 @@ final class SqliteSchemaDerivationTest extends IntegrationTestCase
         parent::setUp();
 
         $this->sqliteDatabaseContext->createTable(
-            (new Table('orders', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('amount', Type::getType(Types::FLOAT), ['notnull' => true]),
-            ]))
+            new Table('orders', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('amount', Types::FLOAT, ['notnull' => true]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),

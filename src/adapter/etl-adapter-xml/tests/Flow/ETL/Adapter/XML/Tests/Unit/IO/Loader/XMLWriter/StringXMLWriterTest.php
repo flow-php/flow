@@ -99,7 +99,7 @@ final class StringXMLWriterTest extends FlowTestCase
         $this->expectException(DOMException::class);
         $this->expectExceptionMessage('Invalid Character Error');
 
-        (new StringXMLWriter())->write(XMLNode::nested('row', new XMLAttribute($name, '1')));
+        new StringXMLWriter()->write(XMLNode::nested('row', new XMLAttribute($name, '1')));
     }
 
     #[TestWith(['order id'])]
@@ -110,7 +110,7 @@ final class StringXMLWriterTest extends FlowTestCase
         $this->expectException(DOMException::class);
         $this->expectExceptionMessage('Invalid Character Error');
 
-        (new StringXMLWriter())->write(XMLNode::flatNode($name, '1'));
+        new StringXMLWriter()->write(XMLNode::flatNode($name, '1'));
     }
 
     public function test_a_refused_name_stays_refused(): void
@@ -130,7 +130,7 @@ final class StringXMLWriterTest extends FlowTestCase
     #[DataProvider('nodes')]
     public function test_writes_what_dom_document_writer_writes(XMLNode $node): void
     {
-        static::assertSame((new DOMDocumentWriter())->write($node), (new StringXMLWriter())->write($node));
+        static::assertSame(new DOMDocumentWriter()->write($node), new StringXMLWriter()->write($node));
     }
 
     #[DataProvider('nodesOlderLibxmlWritesDifferently')]
@@ -138,7 +138,7 @@ final class StringXMLWriterTest extends FlowTestCase
         XMLNode $node,
         string $xml,
     ): void {
-        static::assertSame($xml, (new StringXMLWriter())->write($node));
+        static::assertSame($xml, new StringXMLWriter()->write($node));
     }
 
     #[DataProviderExternal(XMLWriterValues::class, 'values')]
@@ -168,34 +168,34 @@ final class StringXMLWriterTest extends FlowTestCase
 
     public function test_a_null_element_is_an_empty_element(): void
     {
-        static::assertSame(['<v></v>', '<v>x</v>', '<v></v>'], (new StringXMLWriter())->elements('v', [null, 'x', '']));
+        static::assertSame(['<v></v>', '<v>x</v>', '<v></v>'], new StringXMLWriter()->elements('v', [null, 'x', '']));
     }
 
     public function test_a_null_attribute_is_refused(): void
     {
         $this->expectException(CastingException::class);
 
-        (new StringXMLWriter())->attributes('a', ['x', null]);
+        new StringXMLWriter()->attributes('a', ['x', null]);
     }
 
     public function test_no_values_give_no_elements_and_no_attributes(): void
     {
-        static::assertSame([], (new StringXMLWriter())->elements('v', []));
-        static::assertSame([], (new StringXMLWriter())->attributes('a', []));
+        static::assertSame([], new StringXMLWriter()->elements('v', []));
+        static::assertSame([], new StringXMLWriter()->attributes('a', []));
     }
 
     public function test_elements_of_a_name_dom_refuses_are_refused_with_its_exception(): void
     {
         $this->expectException(DOMException::class);
 
-        (new StringXMLWriter())->elements('1 bad', ['x']);
+        new StringXMLWriter()->elements('1 bad', ['x']);
     }
 
     public function test_attributes_of_a_name_dom_refuses_are_refused_with_its_exception(): void
     {
         $this->expectException(DOMException::class);
 
-        (new StringXMLWriter())->attributes('1 bad', ['x']);
+        new StringXMLWriter()->attributes('1 bad', ['x']);
     }
 
     public function test_describe_round_trips(): void
@@ -213,9 +213,6 @@ final class StringXMLWriterTest extends FlowTestCase
 
     public function test_the_writer_declares_the_xml_extensions(): void
     {
-        static::assertSame(
-            ['dom', 'xml', 'xmlreader', 'xmlwriter'],
-            (new StringXMLWriter())->describe()?->extensions(),
-        );
+        static::assertSame(['dom', 'xml', 'xmlreader', 'xmlwriter'], new StringXMLWriter()->describe()?->extensions());
     }
 }

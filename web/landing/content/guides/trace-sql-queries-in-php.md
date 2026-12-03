@@ -53,7 +53,7 @@ We want every query measured in the place where all of them pass: the database c
 ## Trace every query of the PostgreSQL client
 
 flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
-The client needs PHP 8.3 or newer and the `pgsql` extension.
+The client needs PHP 8.5 or newer and the `pgsql` extension.
 
 ```bash
 composer require flow-php/postgresql flow-php/telemetry flow-php/etl

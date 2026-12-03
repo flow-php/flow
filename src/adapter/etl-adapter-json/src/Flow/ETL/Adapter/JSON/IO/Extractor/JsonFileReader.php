@@ -134,16 +134,16 @@ final readonly class JsonFileReader implements Describable
         }
 
         if ($this->pointer !== null) {
-            yield from (new Items($this->chunks($stream, $first), $this->options))->getIterator();
+            yield from new Items($this->chunks($stream, $first), $this->options)->getIterator();
 
             return;
         }
 
-        yield from (new JsonArrayElements())->of(
+        yield from new JsonArrayElements()->of(
             $stream,
             $first,
             fn(int $skip): LimitIterator => new LimitIterator(
-                (new Items($this->chunks($stream, $first), $this->options))->getIterator(),
+                new Items($this->chunks($stream, $first), $this->options)->getIterator(),
                 $skip,
             ),
         );

@@ -24,7 +24,7 @@ final class CollectReferencesTransformerTest extends FlowTestCase
     {
         $input = schema(int_schema('id'), str_schema('name'));
 
-        static::assertEquals($input, (new CollectReferencesTransformer(refs()))->bind($input)->output);
+        static::assertEquals($input, new CollectReferencesTransformer(refs())->bind($input)->output);
     }
 
     public function test_collecting_references_from_the_batch_schema(): void
@@ -32,7 +32,7 @@ final class CollectReferencesTransformerTest extends FlowTestCase
         $references = refs();
         $batch = array_to_rows([['id' => 1, 'name' => 'John']], schema(int_schema('id'), str_schema('name')));
 
-        static::assertSame($batch, (new CollectReferencesTransformer($references))->transform(
+        static::assertSame($batch, new CollectReferencesTransformer($references)->transform(
             $batch,
             flow_context()->backend(),
         ));

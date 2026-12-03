@@ -26,7 +26,7 @@ final class ConsoleLogOutputSubscriberTest extends TestCase
         $processor = new ConsoleOutputLogProcessor(ConsoleVerbosityLevels::default());
         $output = new BufferedOutput();
 
-        (new ConsoleLogOutputSubscriber($processor))->onCommand(
+        new ConsoleLogOutputSubscriber($processor)->onCommand(
             new ConsoleCommandEvent(new Command('t'), new ArrayInput([]), $output),
         );
 

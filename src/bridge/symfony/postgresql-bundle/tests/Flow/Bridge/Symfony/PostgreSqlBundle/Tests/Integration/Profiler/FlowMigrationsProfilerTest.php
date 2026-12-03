@@ -43,7 +43,7 @@ final class FlowMigrationsProfilerTest extends KernelTestCase
     #[Override]
     protected function tearDown(): void
     {
-        $client = PgSqlClient::connect((new DsnParser())->parse($this->dsn()));
+        $client = PgSqlClient::connect(new DsnParser()->parse($this->dsn()));
         $client->execute('DROP TABLE IF EXISTS users, ' . self::STORE_TABLE . ' CASCADE');
         $client->close();
 

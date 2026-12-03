@@ -132,7 +132,7 @@ final class DbalLimitOffsetExtractor implements BatchableExtractor, Extractor
 
         $yielded = 0;
 
-        for ($page = 0; $page < (new Pages($total, $this->batchSize->size))->pages(); $page++) {
+        for ($page = 0; $page < new Pages($total, $this->batchSize->size)->pages(); $page++) {
             // the request asks only for what is still wanted, while the offset keeps striding by the batch size
             $pageSize = $maximum === null ? $this->batchSize->size : min($this->batchSize->size, $maximum - $yielded);
 
@@ -154,7 +154,7 @@ final class DbalLimitOffsetExtractor implements BatchableExtractor, Extractor
                 $rawBatch[] = $row;
             }
 
-            $rows = (new RowsBuilder($schema, $backend))
+            $rows = new RowsBuilder($schema, $backend)
                 ->appendRows($rawBatch)
                 ->finish();
 
@@ -184,7 +184,7 @@ final class DbalLimitOffsetExtractor implements BatchableExtractor, Extractor
         }
 
         try {
-            return $this->derived ??= (new DbalResultSchema())->of(
+            return $this->derived ??= new DbalResultSchema()->of(
                 $this->connection,
                 $this->queryBuilder->getSQL(),
                 self::class,
@@ -201,7 +201,7 @@ final class DbalLimitOffsetExtractor implements BatchableExtractor, Extractor
      */
     public function statistics(): Statistics
     {
-        return $this->statistics ??= new Statistics(rows: (new ExplainedRows())->of(
+        return $this->statistics ??= new Statistics(rows: new ExplainedRows()->of(
             $this->connection,
             $this->queryBuilder->getSQL(),
             $this->queryBuilder->getParameters(),

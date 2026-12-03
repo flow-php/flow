@@ -70,7 +70,7 @@ final class ViewDiffDatabaseTest extends PostgreSqlTestCase
             ->client()
             ->execute(create()->materializedView(self::MATVIEW_SIMPLE)->as($select)->toSql());
 
-        $catalogSchema = (new PgCatalogProvider($this->pgsqlContext()->client(), ['public']))->get()->get('public');
+        $catalogSchema = new PgCatalogProvider($this->pgsqlContext()->client(), ['public'])->get()->get('public');
         $catalogMatViews = array_values(array_filter(
             $catalogSchema->materializedViews,
             static fn(MaterializedView $mv): bool => $mv->name === self::MATVIEW_SIMPLE,
@@ -104,7 +104,7 @@ final class ViewDiffDatabaseTest extends PostgreSqlTestCase
         $select = select(col('id'), col('name'))->from(table(self::TABLE_SOURCE));
         $this->pgsqlContext()->client()->execute(create()->view(self::VIEW_SIMPLE)->as($select)->toSql());
 
-        $catalogSchema = (new PgCatalogProvider($this->pgsqlContext()->client(), ['public']))->get()->get('public');
+        $catalogSchema = new PgCatalogProvider($this->pgsqlContext()->client(), ['public'])->get()->get('public');
         $catalogViews = array_values(array_filter(
             $catalogSchema->views,
             static fn(View $v): bool => $v->name === self::VIEW_SIMPLE,

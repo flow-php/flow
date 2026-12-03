@@ -28,6 +28,6 @@ final readonly class ReplaceColumnRefModifier implements NodeModifier
             return null;
         }
 
-        return (new Node())->setParamRef((new ParamRef())->setNumber(99));
+        return new Node()->setParamRef(new ParamRef()->setNumber(99));
     }
 }

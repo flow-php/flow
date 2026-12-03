@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
-use Flow\ETL\Foundation\Exception\RequiredPHPVersionException;
 use Flow\ETL\Functions\ScalarFunction;
 use Flow\ETL\Tests\Context\ScalarFunctionContract;
 use Flow\ETL\Tests\Context\ScalarFunctionFixtures;
@@ -32,15 +31,11 @@ final class AllFunctionsEvaluateOnTheConfiguredBackendTest extends FlowTestCase
     #[DataProvider('functions')]
     public function test_a_function_gives_the_same_values_and_a_column_of_the_configured_backend(string $class): void
     {
-        try {
-            // a fresh function per run: a function may keep what it evaluated (Literal keeps its column)
-            $onPhp = ScalarFunctionFixtures::instance($class);
-            $onAdaptive = ScalarFunctionFixtures::instance($class);
-            $adaptiveUnderPhp = ScalarFunctionFixtures::instance($class);
-        } catch (RequiredPHPVersionException $e) {
-            static::markTestSkipped($e->getMessage());
-        }
-
-        ScalarFunctionContract::evaluatesOnTheConfiguredBackend($onPhp, $onAdaptive, $adaptiveUnderPhp);
+        // a fresh function per run: a function may keep what it evaluated (Literal keeps its column)
+        ScalarFunctionContract::evaluatesOnTheConfiguredBackend(
+            ScalarFunctionFixtures::instance($class),
+            ScalarFunctionFixtures::instance($class),
+            ScalarFunctionFixtures::instance($class),
+        );
     }
 }

@@ -42,7 +42,7 @@ final class SymfonyMigrationLockTest extends TestCase
     {
         $this->expectExceptionObject(MigrationException::lockExpired('public.flow_migrations'));
 
-        (new SymfonyMigrationLock(new LockFactory(new InMemoryStore())))->release('public.flow_migrations');
+        new SymfonyMigrationLock(new LockFactory(new InMemoryStore()))->release('public.flow_migrations');
     }
 
     public function test_second_lock_on_the_same_store_acquires_after_release(): void

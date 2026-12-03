@@ -18,6 +18,6 @@ final class TypeStructureReturnTypeProvider implements FunctionReturnTypeProvide
 
     public function getReturnType(ReturnTypeProviderContext $context): ?Type
     {
-        return (new TypeStructureShape())->derive($context->invocation);
+        return new TypeStructureShape()->derive($context->invocation);
     }
 }

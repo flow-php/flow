@@ -12,13 +12,13 @@ final class ColumnListsTest extends TestCase
 {
     public function test_the_length_every_list_has(): void
     {
-        static::assertSame(2, (new ColumnLists())->length(['id' => [1, 2], 'name' => ['a', null]]));
-        static::assertSame(0, (new ColumnLists())->length(['id' => [], 'name' => []]));
+        static::assertSame(2, new ColumnLists()->length(['id' => [1, 2], 'name' => ['a', null]]));
+        static::assertSame(0, new ColumnLists()->length(['id' => [], 'name' => []]));
     }
 
     public function test_no_lists_hold_no_rows(): void
     {
-        static::assertSame(0, (new ColumnLists())->length([]));
+        static::assertSame(0, new ColumnLists()->length([]));
     }
 
     public function test_lists_of_different_lengths_are_refused_with_every_length(): void
@@ -26,6 +26,6 @@ final class ColumnListsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('writeColumns() takes lists of one length, got "id": 3, "name": 2, "tags": 3');
 
-        (new ColumnLists())->length(['id' => [1, 2, 3], 'name' => ['a', 'b'], 'tags' => [[], [], []]]);
+        new ColumnLists()->length(['id' => [1, 2, 3], 'name' => ['a', 'b'], 'tags' => [[], [], []]]);
     }
 }

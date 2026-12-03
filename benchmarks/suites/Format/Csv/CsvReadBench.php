@@ -21,7 +21,7 @@ final class CsvReadBench
     #[Bench\Groups(['format', 'format-csv'])]
     public function bench_csv_read(array $params): void
     {
-        (new CsvReadScenario((int) $params['rows']))->run();
+        new CsvReadScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

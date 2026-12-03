@@ -75,8 +75,8 @@ final class EnsureEnd implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $suffixes = (new Parameter($this->suffix))->asStrings($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $suffixes = new Parameter($this->suffix)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -100,6 +100,6 @@ final class EnsureEnd implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

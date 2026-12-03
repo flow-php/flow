@@ -119,7 +119,7 @@ final class GoogleSheetExtractor implements
         );
         // only THIS call's sample can serve the read; a memo hit means no rows were fetched here
         $sampledNow = $this->schema === null && $this->derivedSchema === null;
-        $base = $this->schema ?? ($this->derivedSchema ??= (new SchemaInferrer($this->inference))->infer(
+        $base = $this->schema ?? ($this->derivedSchema ??= new SchemaInferrer($this->inference)->infer(
             $sniffer,
             $this->inferenceProgress,
         )->schema);
@@ -180,7 +180,7 @@ final class GoogleSheetExtractor implements
             $this->readOptions->typer($this->inference->candidates()),
         );
         $sampledNow = $this->schema === null && $this->derivedSchema === null;
-        $base = $this->schema ?? ($this->derivedSchema ??= (new SchemaInferrer($this->inference))->infer(
+        $base = $this->schema ?? ($this->derivedSchema ??= new SchemaInferrer($this->inference)->infer(
             $sniffer,
             $this->inferenceProgress,
         )->schema);

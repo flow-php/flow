@@ -15,7 +15,7 @@ final class MetadataStrategyTest extends FlowTestCase
 {
     public function test_equal_metadata_values_order_by_name(): void
     {
-        static::assertSame(1, (new MetadataStrategy('k'))->compare(
+        static::assertSame(1, new MetadataStrategy('k')->compare(
             Definitions::of('b', type_integer(), metadata: Metadata::fromArray(['k' => 1])),
             Definitions::of('a', type_integer(), metadata: Metadata::fromArray(['k' => 1])),
         ));

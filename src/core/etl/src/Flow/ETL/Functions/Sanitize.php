@@ -86,9 +86,9 @@ final class Sanitize implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $vals = (new Parameter($this->value))->asStrings($rows, $backend);
-        $placeholders = (new Parameter($this->placeholder))->asStrings($rows, $backend);
-        $skipCharactersList = (new Parameter($this->skipCharacters))->asInts($rows, $backend);
+        $vals = new Parameter($this->value)->asStrings($rows, $backend);
+        $placeholders = new Parameter($this->placeholder)->asStrings($rows, $backend);
+        $skipCharactersList = new Parameter($this->skipCharacters)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -120,6 +120,6 @@ final class Sanitize implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

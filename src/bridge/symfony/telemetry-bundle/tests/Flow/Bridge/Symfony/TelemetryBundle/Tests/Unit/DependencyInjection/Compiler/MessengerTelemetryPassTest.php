@@ -23,7 +23,7 @@ final class MessengerTelemetryPassTest extends TestCase
         $container->setParameter('messenger.bus.default.middleware', [['id' => 'add_bus_name_stamp_middleware']]);
         $container->setParameter('messenger.bus.commands.middleware', []);
 
-        (new MessengerTelemetryPass())->process($container);
+        new MessengerTelemetryPass()->process($container);
 
         static::assertSame(
             [['id' => 'flow.telemetry.messenger.middleware'], ['id' => 'add_bus_name_stamp_middleware']],
@@ -41,7 +41,7 @@ final class MessengerTelemetryPassTest extends TestCase
         $container->register('messenger.bus.default')->addTag('messenger.bus');
         $container->setParameter('messenger.bus.default.middleware', []);
 
-        (new MessengerTelemetryPass())->process($container);
+        new MessengerTelemetryPass()->process($container);
 
         static::assertSame([], $container->getParameter('messenger.bus.default.middleware'));
     }
@@ -52,7 +52,7 @@ final class MessengerTelemetryPassTest extends TestCase
         $container->setDefinition('flow.telemetry.messenger.middleware', new Definition(TracingMiddleware::class));
         $container->register('messenger.bus.default')->addTag('messenger.bus');
 
-        (new MessengerTelemetryPass())->process($container);
+        new MessengerTelemetryPass()->process($container);
 
         static::assertFalse($container->hasParameter('messenger.bus.default.middleware'));
     }

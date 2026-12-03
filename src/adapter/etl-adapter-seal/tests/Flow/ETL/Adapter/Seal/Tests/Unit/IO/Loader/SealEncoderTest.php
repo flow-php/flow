@@ -16,7 +16,6 @@ use Flow\Types\Value\Json;
 use Flow\Types\Value\Uuid;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\date_schema;
@@ -94,7 +93,7 @@ final class SealEncoderTest extends FlowTestCase
     {
         static::assertSame(
             $expected,
-            (new SealEncoder())->encode(array_to_rows([[
+            new SealEncoder()->encode(array_to_rows([[
                 'field' => $value,
             ]], schema(definition_from_type('field', $type, nullable: $value === null))))[0]['field'],
         );
@@ -107,7 +106,7 @@ final class SealEncoderTest extends FlowTestCase
 
         static::assertSame(
             '<root><a>1</a></root>',
-            (new SealEncoder())->encode(array_to_rows([['xml' => $doc]], schema(xml_schema('xml'))))[0]['xml'],
+            new SealEncoder()->encode(array_to_rows([['xml' => $doc]], schema(xml_schema('xml'))))[0]['xml'],
         );
     }
 
@@ -115,7 +114,7 @@ final class SealEncoderTest extends FlowTestCase
     {
         static::assertSame(
             '2023-10-01',
-            (new SealEncoder())->encode(array_to_rows([[
+            new SealEncoder()->encode(array_to_rows([[
                 'date' => new DateTimeImmutable('2023-10-01 00:00:00'),
             ]], schema(date_schema('date'))))[0]['date'],
         );
@@ -125,7 +124,7 @@ final class SealEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob']],
-            (new SealEncoder())->encode(array_to_rows(
+            new SealEncoder()->encode(array_to_rows(
                 [['id' => 1, 'name' => 'Alice'], ['id' => 2, 'name' => 'Bob']],
                 schema(int_schema('id'), str_schema('name')),
             )),
@@ -139,7 +138,7 @@ final class SealEncoderTest extends FlowTestCase
 
         static::assertSame(
             [['e' => '<a b="1"><c></c></a>']],
-            (new SealEncoder())->encode(array_to_rows([[
+            new SealEncoder()->encode(array_to_rows([[
                 'e' => $document->getElementsByTagName('a')->item(0),
             ]], schema(xml_element_schema('e')))),
         );
@@ -149,30 +148,28 @@ final class SealEncoderTest extends FlowTestCase
     {
         static::assertSame(
             [['at' => '2026-01-02T03:04:05+00:00'], ['at' => null]],
-            (new SealEncoder())->encode(array_to_rows([
+            new SealEncoder()->encode(array_to_rows([
                 ['at' => new DateTimeImmutable('2026-01-02 03:04:05 UTC')],
                 ['at' => null],
             ], schema(datetime_schema('at', nullable: true)))),
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_encodes_an_html_document_as_its_markup(): void
     {
         static::assertSame(
             [['h' => '<!DOCTYPE html><html><head></head><body><p>a</p></body></html>']],
-            (new SealEncoder())->encode(array_to_rows([[
+            new SealEncoder()->encode(array_to_rows([[
                 'h' => '<!DOCTYPE html><html><head></head><body><p>a</p></body></html>',
             ]], schema(html_schema('h')))),
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_encodes_an_html_element_with_a_parent_as_its_markup(): void
     {
         static::assertSame(
             [['e' => '<p>a</p>']],
-            (new SealEncoder())->encode(array_to_rows([[
+            new SealEncoder()->encode(array_to_rows([[
                 'e' => type_html_element()->cast('<div><p>a</p></div>')->firstElementChild,
             ]], schema(html_element_schema('e')))),
         );

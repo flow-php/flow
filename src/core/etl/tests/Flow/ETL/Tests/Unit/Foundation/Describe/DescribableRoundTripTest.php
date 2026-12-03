@@ -6,7 +6,6 @@ namespace Flow\ETL\Tests\Unit\Foundation\Describe;
 
 use Flow\ETL\Foundation\Describe\Describable;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
-use Flow\ETL\Foundation\Exception\RequiredPHPVersionException;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Tests\Context\DescribableFixtures;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
@@ -56,11 +55,7 @@ final class DescribableRoundTripTest extends FlowTestCase
             $this->expectException(RuntimeException::class);
         }
 
-        try {
-            $describable = DescribableFixtures::all()[$class]();
-        } catch (RequiredPHPVersionException $e) {
-            static::markTestSkipped($e->getMessage());
-        }
+        $describable = DescribableFixtures::all()[$class]();
 
         if (in_array($class, DescribableFixtures::undescribable(), true)) {
             static::assertNull($describable->describe());

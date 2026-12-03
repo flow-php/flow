@@ -24,7 +24,7 @@ final class FeedExtractorTest extends FlowTestCase
 {
     public function test_extract_outside_a_fiber_fails(): void
     {
-        $generator = (new FeedExtractor(schema(int_schema('id'))))->extract(
+        $generator = new FeedExtractor(schema(int_schema('id')))->extract(
             flow_context(config())->backend(),
             new Criteria(),
         );
@@ -64,7 +64,7 @@ final class FeedExtractorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('name')),
-            (new FeedExtractor(schema(int_schema('id'), str_schema('name'))))->schema(),
+            new FeedExtractor(schema(int_schema('id'), str_schema('name')))->schema(),
         );
     }
 
@@ -144,7 +144,7 @@ final class FeedExtractorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('name')),
-            (new FeedExtractor(schema(int_schema('id'))))
+            new FeedExtractor(schema(int_schema('id')))
                 ->withSchema(schema(str_schema('name')))
                 ->schema(),
         );

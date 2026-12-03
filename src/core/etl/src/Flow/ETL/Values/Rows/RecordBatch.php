@@ -197,7 +197,7 @@ final class RecordBatch
         }
 
         try {
-            $rows = (new RowsBuilder($this->schema, $this->backend))
+            $rows = new RowsBuilder($this->schema, $this->backend)
                 ->appendRows($this->records)
                 ->finish();
         } catch (SchemaMismatchException $mismatch) {
@@ -293,7 +293,7 @@ final class RecordBatch
         );
 
         if ($accepted !== []) {
-            $handed[] = (new RowsBuilder($this->schema, $this->backend))
+            $handed[] = new RowsBuilder($this->schema, $this->backend)
                 ->appendRows($accepted)
                 ->finish();
         }

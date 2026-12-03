@@ -19,7 +19,7 @@ final readonly class ConfigurationContext
      */
     public function processConfig(array $config): array
     {
-        $extension = (new FlowPostgreSqlBundle())->getContainerExtension();
+        $extension = new FlowPostgreSqlBundle()->getContainerExtension();
 
         if (!$extension instanceof ConfigurationExtensionInterface) {
             throw new LogicException('FlowPostgreSqlBundle extension does not expose a configuration tree.');
@@ -31,6 +31,6 @@ final readonly class ConfigurationContext
             throw new LogicException('FlowPostgreSqlBundle extension exposes no configuration tree.');
         }
 
-        return (new Processor())->processConfiguration($configuration, [$config]);
+        return new Processor()->processConfiguration($configuration, [$config]);
     }
 }

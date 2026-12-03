@@ -21,7 +21,6 @@ use Flow\Doctrine\Bulk\Exception\RuntimeException;
 use Flow\Types\Exception\InvalidTypeException;
 
 use function array_chunk;
-use function array_key_exists;
 use function array_keys;
 use function array_map;
 use function array_merge;
@@ -48,7 +47,7 @@ final readonly class BulkData
 
     /**
      * @param array<int, mixed> $rows
-     * @param array<Type> $types
+     * @param array<string, string> $types
      */
     public function __construct(
         array $rows,
@@ -191,11 +190,9 @@ final readonly class BulkData
                  * @var mixed $_value
                  */
                 foreach ($row as $columnName => $_value) {
-                    if (array_key_exists($columnName, $this->types)) {
-                        $type = $this->types[$columnName];
-                    } else {
-                        $type = Type::getType($table->dbalColumn($columnName)->getTypeName());
-                    }
+                    $type = $table->dbalType(
+                        $this->types[$columnName] ?? $table->dbalColumn($columnName)->getTypeName(),
+                    );
 
                     $keys[] =
                         'CAST(:'
@@ -228,17 +225,13 @@ final readonly class BulkData
     {
         $rows = [];
         $platform = $table->platform();
-        $types = [];
 
         foreach ($this->rows as $index => $row) {
             /**
              * @var mixed $entry
              */
             foreach ($row as $column => $entry) {
-                $type =
-                    $types[$column] ??= array_key_exists($column, $this->types)
-                        ? $this->types[$column]
-                        : Type::getType($table->dbalColumn($column)->getTypeName());
+                $type = $table->dbalType($this->types[$column] ?? $table->dbalColumn($column)->getTypeName());
                 $rows[$index][$column . '_' . $index] = $type->convertToDatabaseValue(
                     self::acceptedBy($type, $entry),
                     $platform,
@@ -295,12 +288,9 @@ final readonly class BulkData
                  * @var mixed $_value
                  */
                 foreach ($row as $columnName => $_value) {
-                    if (array_key_exists($columnName, $this->types)) {
-                        $type = $this->types[$columnName];
-                    } else {
-                        $dbColumn = $table->dbalColumn($columnName);
-                        $type = Type::getType($dbColumn->getTypeName());
-                    }
+                    $type = $table->dbalType(
+                        $this->types[$columnName] ?? $table->dbalColumn($columnName)->getTypeName(),
+                    );
 
                     $keys[] = 'CAST(? as ' . $type->getSQLDeclaration([], $table->platform()) . ')';
                 }
@@ -322,17 +312,13 @@ final readonly class BulkData
     {
         $parameters = [];
         $platform = $table->platform();
-        $types = [];
 
         foreach ($this->rows as $row) {
             /**
              * @var mixed $entry
              */
             foreach ($row as $column => $entry) {
-                $type =
-                    $types[$column] ??= array_key_exists($column, $this->types)
-                        ? $this->types[$column]
-                        : Type::getType($table->dbalColumn($column)->getTypeName());
+                $type = $table->dbalType($this->types[$column] ?? $table->dbalColumn($column)->getTypeName());
                 $parameters[] = $type->convertToDatabaseValue(self::acceptedBy($type, $entry), $platform);
             }
         }
@@ -355,7 +341,7 @@ final readonly class BulkData
     }
 
     /**
-     * @return array<Type>
+     * @return array<string, string>
      */
     public function types(): array
     {

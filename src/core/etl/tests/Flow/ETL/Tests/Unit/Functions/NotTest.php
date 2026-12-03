@@ -54,17 +54,17 @@ final class NotTest extends FlowTestCase
 
     public function test_not_expression_on_array_true_value(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(not(lit([1, 2, 3])), [], schema()));
+        static::assertFalse(new FunctionContext(flow_context())->eval(not(lit([1, 2, 3])), [], schema()));
     }
 
     public function test_not_expression_on_boolean_true_value(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(not(lit(true)), [], schema()));
+        static::assertFalse(new FunctionContext(flow_context())->eval(not(lit(true)), [], schema()));
     }
 
     public function test_not_expression_on_is_in_expression(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             not(ref('value')->isIn(ref('array'))),
             ['array' => [1, 2, 3], 'value' => 10],
             schema(list_schema('array', type_list(type_integer())), int_schema('value')),
@@ -73,22 +73,22 @@ final class NotTest extends FlowTestCase
 
     public function test_not_expression_with_and_operator(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             not(ref('value')->isNull()->or(ref('value')->isType(type_integer()))),
             ['value' => '10'],
             schema(str_schema('value')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             not(ref('value')->isNull()->or(ref('value')->isType(type_integer()))),
             ['value' => null],
             schema(str_schema('value', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             not(ref('value')->isNull()->and(ref('value')->size()->between(1, 10))),
             ['value' => 'abcd'],
             schema(str_schema('value')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             not(ref('value')->isNull()->or(ref('value')->size()->equals(1))),
             ['value' => 'abcd'],
             schema(str_schema('value')),

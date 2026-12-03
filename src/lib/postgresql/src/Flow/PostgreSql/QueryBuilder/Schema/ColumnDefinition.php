@@ -273,9 +273,9 @@ final readonly class ColumnDefinition
         } elseif (is_int($value)) {
             $aConst = new A_Const(['ival' => new PBInteger(['ival' => $value])]);
         } elseif (is_float($value)) {
-            $aConst->setFval((new PBFloat())->setFval((string) $value));
+            $aConst->setFval(new PBFloat()->setFval((string) $value));
         } else {
-            $aConst->setSval((new PBString())->setSval($value));
+            $aConst->setSval(new PBString()->setSval($value));
         }
 
         $node = new Node();

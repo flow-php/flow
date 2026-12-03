@@ -7,7 +7,6 @@ namespace Flow\ETL\Adapter\Doctrine\Tests\Integration\IO\Extractor;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\LiteralParameter;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\Parameter;
@@ -30,11 +29,11 @@ final class DbalExtractorFactoryTest extends IntegrationTestCase
     public function test_dataframe_factory(): void
     {
         $this->pgsqlDatabaseContext->createTable(
-            (new Table('flow_doctrine_data_factory_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table('flow_doctrine_data_factory_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -84,11 +83,11 @@ final class DbalExtractorFactoryTest extends IntegrationTestCase
     public function test_dataframe_factory_with_schema(): void
     {
         $this->pgsqlDatabaseContext->createTable(
-            (new Table('flow_doctrine_data_factory_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('tags', Type::getType(Types::JSON), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table('flow_doctrine_data_factory_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('tags', Types::JSON, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),

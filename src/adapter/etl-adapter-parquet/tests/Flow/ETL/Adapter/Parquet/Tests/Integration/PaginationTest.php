@@ -90,7 +90,7 @@ final class PaginationTest extends FlowTestCase
         foreach (FlowTestCase::extracted(
             from_parquet(path_real(__DIR__ . '/../Fixtures/orders_1k.parquet')),
             flow_context(config())->backend(),
-            new Criteria(offset: (new Reader())
+            new Criteria(offset: new Reader()
                 ->read(__DIR__ . '/../Fixtures/orders_1k.parquet')
                 ->metadata()
                 ->rowsNumber() - 100),

@@ -54,7 +54,7 @@ final class ScalarUnificationTest extends TestCase
     #[DataProvider('pairwise_cases')]
     public function test_pairwise_unification(Type $left, Type $right, ?Type $expected): void
     {
-        $result = (new ScalarUnification())->unify($left, $right);
+        $result = new ScalarUnification()->unify($left, $right);
 
         if ($expected === null) {
             static::assertNull($result);
@@ -68,13 +68,13 @@ final class ScalarUnificationTest extends TestCase
     {
         static::assertSame(
             'datetime<Europe/Warsaw>',
-            (new ScalarUnification())
+            new ScalarUnification()
                 ->unify(type_date(), type_datetime('Europe/Warsaw'))
                 ?->toString(),
         );
         static::assertSame(
             'datetime<Europe/Warsaw>',
-            (new ScalarUnification())
+            new ScalarUnification()
                 ->unify(type_datetime('Europe/Warsaw'), type_date())
                 ?->toString(),
         );
@@ -84,7 +84,7 @@ final class ScalarUnificationTest extends TestCase
     {
         static::assertSame(
             'datetime',
-            (new ScalarUnification())
+            new ScalarUnification()
                 ->unify(type_datetime('Europe/Warsaw'), type_datetime('+02:00'))
                 ?->toString(),
         );

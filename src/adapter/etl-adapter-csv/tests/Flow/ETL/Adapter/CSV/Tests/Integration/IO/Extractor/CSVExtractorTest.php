@@ -1611,10 +1611,10 @@ final class CSVExtractorTest extends FlowTestCase
     public function test_one_extractor_read_twice_interleaved_gives_each_read_every_row_and_closes_every_stream(): void
     {
         $filesystem = new RecordingFilesystem(native_local_filesystem());
-        [$first, $second] = ExtractedRows::interleaved((new CSVExtractor(
+        [$first, $second] = ExtractedRows::interleaved(new CSVExtractor(
             path_real(__DIR__ . '/../../../Fixtures/glob_with_empty/*.csv'),
             $filesystem,
-        ))->withBatchSize(7));
+        )->withBatchSize(7));
 
         static::assertGreaterThan(0, $first->count());
         static::assertSame($first->toArray(), $second->toArray());
@@ -1708,7 +1708,7 @@ final class CSVExtractorTest extends FlowTestCase
         $generator = FlowTestCase::extracted(
             $extractor,
             flow_context()->backend(),
-            (new Criteria())->withSplit($extractor->splits(new Criteria(), 100)[1]),
+            new Criteria()->withSplit($extractor->splits(new Criteria(), 100)[1]),
         );
         $totalRows = 0;
 
@@ -1732,7 +1732,7 @@ final class CSVExtractorTest extends FlowTestCase
         foreach (FlowTestCase::extracted(
             $extractor,
             flow_context()->backend(),
-            (new Criteria(3))->withSplit($extractor->splits(new Criteria(), 100)[1]),
+            new Criteria(3)->withSplit($extractor->splits(new Criteria(), 100)[1]),
         ) as $rows) {
             $total += $rows->count();
         }
@@ -1825,7 +1825,7 @@ final class CSVExtractorTest extends FlowTestCase
 
         static::assertEquals(
             [new FileSplit($extractor->source(), 0, null)],
-            $extractor->splits((new Criteria())->withPathFilter(new RejectingFilter()), 1),
+            $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }
 
@@ -1833,7 +1833,7 @@ final class CSVExtractorTest extends FlowTestCase
     {
         $extractor = from_csv(CSVFixtureContext::path('partitioned/group=*/*.csv'));
         $filter = ref('group')->equals(lit('1'));
-        $criteria = (new Criteria())
+        $criteria = new Criteria()
             ->withFilter($filter)
             ->withPathFilter(
                 new ScalarFunctionFilter($filter, $extractor->partitionSchema(), flow_context()->backend()),

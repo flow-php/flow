@@ -12,7 +12,7 @@ final class MemoryFilesystemFactoryTest extends TestCase
 {
     public function test_creates_filesystem_with_given_mount_protocol(): void
     {
-        static::assertSame('memory', (new MemoryFilesystemFactory())->create('memory', [])->mount()->protocol);
+        static::assertSame('memory', new MemoryFilesystemFactory()->create('memory', [])->mount()->protocol);
     }
 
     public function test_throws_on_unknown_options(): void
@@ -22,11 +22,11 @@ final class MemoryFilesystemFactoryTest extends TestCase
             'Filesystem factory for type "memory" does not accept any options. Unknown keys: [foo, bar].',
         );
 
-        (new MemoryFilesystemFactory())->create('memory', ['foo' => 1, 'bar' => 2]);
+        new MemoryFilesystemFactory()->create('memory', ['foo' => 1, 'bar' => 2]);
     }
 
     public function test_type_returns_memory(): void
     {
-        static::assertSame('memory', (new MemoryFilesystemFactory())->type());
+        static::assertSame('memory', new MemoryFilesystemFactory()->type());
     }
 }

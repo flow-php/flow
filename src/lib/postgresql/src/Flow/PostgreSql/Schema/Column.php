@@ -33,7 +33,7 @@ final readonly class Column
     ) {
         $this->generationExpression = $generationExpression;
         $this->generationExpressionKey = $generationExpression !== null
-            ? (new ExpressionParser())->normalize($generationExpression)
+            ? new ExpressionParser()->normalize($generationExpression)
             : null;
     }
 
@@ -48,7 +48,7 @@ final readonly class Column
         ?string $generationExpression = null,
         ?int $ordinalPosition = null,
     ): self {
-        $formattedDefault = (new ColumnDefaultFormatter())->format($default);
+        $formattedDefault = new ColumnDefaultFormatter()->format($default);
 
         return new self(
             $name,

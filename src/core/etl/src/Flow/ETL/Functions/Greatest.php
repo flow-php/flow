@@ -76,7 +76,7 @@ final class Greatest implements ScalarFunction
 
         // NULL only when every argument is NULL - nulls are skipped otherwise.
         return (
-            (new StrictUnifier())->unifyAll(
+            new StrictUnifier()->unifyAll(
                 NullabilityRule::ALL,
                 ...$operands,
             ) ?? throw InvalidTypeException::noCommonType(...$operands)
@@ -111,6 +111,6 @@ final class Greatest implements ScalarFunction
             $results[] = $greatest;
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

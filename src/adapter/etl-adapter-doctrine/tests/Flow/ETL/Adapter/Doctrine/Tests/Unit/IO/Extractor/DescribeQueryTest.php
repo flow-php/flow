@@ -13,7 +13,7 @@ final class DescribeQueryTest extends FlowTestCase
     {
         static::assertSame(
             "SELECT * FROM (\nSELECT id FROM t\n) flow_describe WHERE 1=0",
-            (new DescribeQuery())->of('SELECT id FROM t'),
+            new DescribeQuery()->of('SELECT id FROM t'),
         );
     }
 
@@ -21,7 +21,7 @@ final class DescribeQueryTest extends FlowTestCase
     {
         static::assertSame(
             "SELECT * FROM (\nSELECT id FROM t -- why\n) flow_describe WHERE 1=0",
-            (new DescribeQuery())->of('SELECT id FROM t -- why'),
+            new DescribeQuery()->of('SELECT id FROM t -- why'),
         );
     }
 
@@ -29,7 +29,7 @@ final class DescribeQueryTest extends FlowTestCase
     {
         static::assertSame(
             "SELECT * FROM (\nSELECT id FROM t\n) flow_describe WHERE 1=0",
-            (new DescribeQuery())->of("SELECT id FROM t;  \n"),
+            new DescribeQuery()->of("SELECT id FROM t;  \n"),
         );
     }
 }

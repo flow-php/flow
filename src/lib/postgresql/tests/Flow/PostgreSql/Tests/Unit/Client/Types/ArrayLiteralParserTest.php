@@ -55,7 +55,7 @@ final class ArrayLiteralParserTest extends TestCase
         $this->expectException(ValueConversionException::class);
         $this->expectExceptionMessage($reason);
 
-        (new ArrayLiteralParser())->parse($literal);
+        new ArrayLiteralParser()->parse($literal);
     }
 
     /**
@@ -64,6 +64,6 @@ final class ArrayLiteralParserTest extends TestCase
     #[DataProvider('provide_well_formed_literals')]
     public function test_a_well_formed_literal_parses(string $literal, array $expected): void
     {
-        static::assertSame($expected, (new ArrayLiteralParser())->parse($literal));
+        static::assertSame($expected, new ArrayLiteralParser()->parse($literal));
     }
 }

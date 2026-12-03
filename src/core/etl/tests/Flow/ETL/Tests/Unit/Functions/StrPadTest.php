@@ -19,7 +19,7 @@ final class StrPadTest extends FlowTestCase
 {
     public function test_str_pad_on_valid_string(): void
     {
-        static::assertSame('----N', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('----N', new FunctionContext(flow_context())->eval(
             ref('value')->strPad(5, '-', STR_PAD_LEFT),
             ['value' => 'N'],
             schema(str_schema('value')),
@@ -31,7 +31,7 @@ final class StrPadTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StrPad function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->strPad(5, '-', STR_PAD_LEFT),
             ['value' => null],
             schema(str_schema('value', nullable: true)),

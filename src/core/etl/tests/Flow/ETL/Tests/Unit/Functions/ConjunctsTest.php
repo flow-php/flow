@@ -18,7 +18,7 @@ final class ConjunctsTest extends FlowTestCase
     {
         $function = ref('id')->greaterThan(lit(1));
 
-        static::assertSame([$function], (new Conjuncts())->of($function));
+        static::assertSame([$function], new Conjuncts()->of($function));
     }
 
     public function test_a_nested_and_is_flattened(): void
@@ -28,7 +28,7 @@ final class ConjunctsTest extends FlowTestCase
         $c = ref('c')->equals(lit(3));
         $d = ref('d')->equals(lit(4));
 
-        static::assertSame([$a, $b, $c, $d], (new Conjuncts())->of(new All($a, new All($b, new All($c)), $d)));
+        static::assertSame([$a, $b, $c, $d], new Conjuncts()->of(new All($a, new All($b, new All($c)), $d)));
     }
 
     public function test_an_or_is_kept_whole(): void
@@ -36,6 +36,6 @@ final class ConjunctsTest extends FlowTestCase
         $a = ref('a')->equals(lit(1));
         $or = new Any(ref('b')->equals(lit(2)), new All(ref('c')->equals(lit(3)), ref('d')->equals(lit(4))));
 
-        static::assertSame([$a, $or], (new Conjuncts())->of(new All($a, $or)));
+        static::assertSame([$a, $or], new Conjuncts()->of(new All($a, $or)));
     }
 }

@@ -21,7 +21,7 @@ final class PaginatorTest extends FlowTestCase
         $paginator = new Paginator(new FixedStrategy($next), new NeverStop(), stopOnClientError: false);
 
         $paginator->initialRequest($base);
-        $next = $paginator->nextRequest($base, new DecodedResponse([], (new Psr17Factory())->createResponse(500)));
+        $next = $paginator->nextRequest($base, new DecodedResponse([], new Psr17Factory()->createResponse(500)));
 
         static::assertNotNull($next);
         static::assertSame('https://api.example.com/items?page=2', (string) $next->getUri());
@@ -47,7 +47,7 @@ final class PaginatorTest extends FlowTestCase
 
         static::assertNull($paginator->nextRequest(
             $base,
-            new DecodedResponse([], (new Psr17Factory())->createResponse(500)),
+            new DecodedResponse([], new Psr17Factory()->createResponse(500)),
         ));
     }
 }

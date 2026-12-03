@@ -16,7 +16,6 @@ use Symfony\Component\DependencyInjection\Compiler\CheckAliasValidityPass;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
-use function class_exists;
 use function restore_exception_handler;
 use function version_compare;
 
@@ -133,10 +132,6 @@ final class CacheTelemetryPassTest extends KernelTestCase
      */
     public function test_container_lint_passes_with_every_instrumentation_enabled(): void
     {
-        if (!class_exists(CheckAliasValidityPass::class)) {
-            static::markTestSkipped('CheckAliasValidityPass requires symfony/dependency-injection >= 7.3');
-        }
-
         $collector = new CompiledIdCollectorPass();
 
         $this->bootKernel([
@@ -170,10 +165,6 @@ final class CacheTelemetryPassTest extends KernelTestCase
 
     public function test_container_lint_passes_with_a_tag_aware_app_pool(): void
     {
-        if (!class_exists(CheckAliasValidityPass::class)) {
-            static::markTestSkipped('CheckAliasValidityPass requires symfony/dependency-injection >= 7.3');
-        }
-
         $collector = new CompiledIdCollectorPass();
 
         $this->bootKernel([

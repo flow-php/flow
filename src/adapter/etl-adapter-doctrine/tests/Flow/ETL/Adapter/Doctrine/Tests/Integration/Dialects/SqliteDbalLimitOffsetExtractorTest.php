@@ -7,7 +7,6 @@ namespace Flow\ETL\Adapter\Doctrine\Tests\Integration\Dialects;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\Order;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\OrderBy;
@@ -32,11 +31,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_entire_table(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -77,11 +76,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_entire_table_using_qb(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -126,11 +125,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_using_qb_with_offset_set_on_query_and_maximum_on_extractor(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('tags', Type::getType(Types::JSON), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('tags', Types::JSON, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -177,11 +176,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_entire_table_using_qb_with_maximum_and_offset_set_on_query(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('tags', Type::getType(Types::JSON), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('tags', Types::JSON, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -221,9 +220,9 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_using_qb_with_only_an_offset_set_on_query(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -255,11 +254,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_entire_table_using_qb_with_maximum_set_on_query(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('tags', Type::getType(Types::JSON), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('tags', Types::JSON, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -301,11 +300,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_entire_table_using_qb_with_schema(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('tags', Type::getType(Types::JSON), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('tags', Types::JSON, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -376,12 +375,12 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_entire_table_with_group_by(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('type', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('type', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -430,11 +429,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_limited_number_of_rows_from_table(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -475,11 +474,11 @@ final class SqliteDbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_extracting_selected_columns(): void
     {
         $this->sqliteDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),

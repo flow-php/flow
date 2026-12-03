@@ -77,11 +77,11 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     public function test_a_bound_group_by_is_clustered_on_its_keys_with_partial_and_merged_aggregates(): void
     {
         $distribution = type_instance_of(GroupByAggregationProcessor::class)
-            ->assert((new GroupByAggregationProcessor(
+            ->assert(new GroupByAggregationProcessor(
                 new GroupBy(refs('country'), new Aggregators(sum(ref('amount')))),
                 config()->grouping,
                 new NativePHPRandomValueGenerator(),
-            ))->bind(schema(str_schema('country'), int_schema('amount')))->step)
+            )->bind(schema(str_schema('country'), int_schema('amount')))->step)
             ->distribution();
 
         static::assertNotNull($distribution);
@@ -108,11 +108,11 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     public function test_a_bound_global_group_by_meets_in_one_process(): void
     {
         $distribution = type_instance_of(GroupByAggregationProcessor::class)
-            ->assert((new GroupByAggregationProcessor(
+            ->assert(new GroupByAggregationProcessor(
                 new GroupBy(refs(), new Aggregators(sum(ref('amount')))),
                 config()->grouping,
                 new NativePHPRandomValueGenerator(),
-            ))->bind(schema(int_schema('amount')))->step)
+            )->bind(schema(int_schema('amount')))->step)
             ->distribution();
 
         static::assertNotNull($distribution);
@@ -124,11 +124,11 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     public function test_an_unbound_group_by_has_no_distribution(): void
     {
         static::assertNull(
-            (new GroupByAggregationProcessor(
+            new GroupByAggregationProcessor(
                 new GroupBy(refs('country'), new Aggregators(sum(ref('amount')))),
                 config()->grouping,
                 new NativePHPRandomValueGenerator(),
-            ))->distribution(),
+            )->distribution(),
         );
     }
 
@@ -136,7 +136,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     {
         static::assertNull(
             type_instance_of(GroupByAggregationProcessor::class)
-                ->assert((new GroupByAggregationProcessor(
+                ->assert(new GroupByAggregationProcessor(
                     new GroupBy(
                         refs('name'),
                         new Aggregators(sum(ref('id'))),
@@ -144,7 +144,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
                     ),
                     config()->grouping,
                     new NativePHPRandomValueGenerator(),
-                ))->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step)
+                )->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step)
                 ->distribution(),
         );
     }
@@ -152,11 +152,11 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     public function test_a_processor_with_an_undescribable_random_value_generator_does_not_describe(): void
     {
         static::assertNull(
-            (new GroupByAggregationProcessor(
+            new GroupByAggregationProcessor(
                 new GroupBy(refs('id')),
                 config()->grouping,
                 new FixedRandomValueGenerator('fixed'),
-            ))->describe(),
+            )->describe(),
         );
     }
 
@@ -224,11 +224,11 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
         // resident, so the spilled phase writes its buckets here; the fixed run id names them
         $storage = new MemoryRowsStorage();
         $backend = new ReportedMemoryBackend(0);
-        $output = (new GroupByAggregationProcessor(
+        $output = new GroupByAggregationProcessor(
             new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
             new BucketingConfig($storage, 4, 1, Unit::fromGb(10)),
             new FixedRandomValueGenerator('run'),
-        ))->process(
+        )->process(
             (static function () use ($backend, $schema, $growth): Generator {
                 yield array_to_rows([['category' => 'a', 'amount' => 10]], $schema);
 
@@ -839,12 +839,12 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new GroupByAggregationProcessor(
+            new GroupByAggregationProcessor(
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
                 config()->grouping,
                 new NativePHPRandomValueGenerator(),
                 progress: $progress->stage(StageName::group_by),
-            ))->process(GroupedRows::categories(), flow_context()->backend()),
+            )->process(GroupedRows::categories(), flow_context()->backend()),
             false,
         );
 
@@ -860,12 +860,12 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
         $merged = new ProgressSpy();
         $input = schema(str_schema('category'), int_schema('amount'));
         $distribution = type_instance_of(GroupByAggregationProcessor::class)
-            ->assert((new GroupByAggregationProcessor(
+            ->assert(new GroupByAggregationProcessor(
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
                 config()->grouping,
                 new NativePHPRandomValueGenerator(),
                 progress: $partials->stage(StageName::group_by),
-            ))->bind($input)->step)
+            )->bind($input)->step)
             ->distribution();
         $partialStep = DescribeRoundTrip::rebuilt(
             type_instance_of(GroupByAggregationProcessor::class)->assert($distribution?->partial),
@@ -912,12 +912,12 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     public function test_group_by_aggregation_processor_is_done_after_its_last_batch(): void
     {
         $progress = new ProgressSpy();
-        $output = (new GroupByAggregationProcessor(
+        $output = new GroupByAggregationProcessor(
             new GroupBy(refs('id')),
             config()->grouping,
             new NativePHPRandomValueGenerator(),
             progress: $progress->stage(StageName::group_by),
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows([['id' => 1], ['id' => 1], ['id' => 2]], schema(int_schema('id')));
             })(),
@@ -940,12 +940,12 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
         static::assertSame(
             $stage,
             type_instance_of(GroupByAggregationProcessor::class)
-                ->assert((new GroupByAggregationProcessor(
+                ->assert(new GroupByAggregationProcessor(
                     new GroupBy(refs('country'), new Aggregators(sum(ref('amount')))),
                     config()->grouping,
                     new NativePHPRandomValueGenerator(),
                     progress: $stage,
-                ))->bind(schema(str_schema('country'), int_schema('amount')))->step)
+                )->bind(schema(str_schema('country'), int_schema('amount')))->step)
                 ->distribution()
                 ?->progress,
         );
@@ -986,12 +986,12 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new GroupByAggregationProcessor(
+            new GroupByAggregationProcessor(
                 new GroupBy(refs('id')),
                 config()->grouping,
                 new NativePHPRandomValueGenerator(),
                 progress: $progress->stage(StageName::group_by),
-            ))->process(
+            )->process(
                 (static function (): Generator {
                     yield from [];
                 })(),
@@ -1007,11 +1007,11 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     {
         $merged = new ProgressSpy();
         $distribution = type_instance_of(GroupByAggregationProcessor::class)
-            ->assert((new GroupByAggregationProcessor(
+            ->assert(new GroupByAggregationProcessor(
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
                 config()->grouping,
                 new NativePHPRandomValueGenerator(),
-            ))->bind(schema(str_schema('category'), int_schema('amount')))->step)
+            )->bind(schema(str_schema('category'), int_schema('amount')))->step)
             ->distribution();
         $partialStep = type_instance_of(GroupByAggregationProcessor::class)->assert($distribution?->partial);
         $partials = iterator_to_array(

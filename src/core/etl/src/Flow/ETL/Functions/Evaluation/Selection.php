@@ -40,7 +40,7 @@ final readonly class Selection
         $names = [];
 
         // only the columns $function reads are copied; a reference the batch lacks (e.g. inside on_each()) is not one
-        foreach ((new ReferencedColumns())->in($function)->all() as $ref) {
+        foreach (new ReferencedColumns()->in($function)->all() as $ref) {
             if ($schema->findDefinition($ref->to()) !== null) {
                 $names[] = $ref->to();
             }

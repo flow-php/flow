@@ -30,7 +30,7 @@ final class CSVReadOptionsTest extends TestCase
 
     public function test_an_empty_escape_is_accepted(): void
     {
-        static::assertSame('', (new CSVReadOptions())->withEscape('')->escape);
+        static::assertSame('', new CSVReadOptions()->withEscape('')->escape);
     }
 
     public function test_a_wither_returns_a_new_instance(): void
@@ -75,7 +75,7 @@ final class CSVReadOptionsTest extends TestCase
     {
         static::assertEquals(
             new CSVReadOptions(withHeader: false, separator: ';', escape: '/'),
-            (new CSVReadOptions())
+            new CSVReadOptions()
                 ->withHeader(false)
                 ->withSeparator(';')
                 ->withEscape('/'),
@@ -84,7 +84,7 @@ final class CSVReadOptionsTest extends TestCase
 
     public function test_normalize_round_trips_a_null_separator_and_a_set_escape(): void
     {
-        $options = (new CSVReadOptions(separator: null, escape: '\\'))
+        $options = new CSVReadOptions(separator: null, escape: '\\')
             ->withCharactersReadInLine(64)
             ->withMissingColumnsAsNull(true);
 
@@ -102,6 +102,6 @@ final class CSVReadOptionsTest extends TestCase
             $options->normalize(),
         );
         static::assertEquals($options, CSVReadOptions::fromArray($options->normalize()));
-        static::assertEquals(new CSVReadOptions(), CSVReadOptions::fromArray((new CSVReadOptions())->normalize()));
+        static::assertEquals(new CSVReadOptions(), CSVReadOptions::fromArray(new CSVReadOptions()->normalize()));
     }
 }

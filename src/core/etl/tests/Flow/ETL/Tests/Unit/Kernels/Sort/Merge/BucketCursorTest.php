@@ -49,7 +49,7 @@ final class BucketCursorTest extends FlowTestCase
         };
 
         static::assertFalse(
-            (new BucketCursor($batches(), new RowOrder([ref('id')->asc()]), new AdaptiveBackend()))->valid(),
+            new BucketCursor($batches(), new RowOrder([ref('id')->asc()]), new AdaptiveBackend())->valid(),
         );
     }
 
@@ -105,7 +105,7 @@ final class BucketCursorTest extends FlowTestCase
         };
 
         static::assertFalse(
-            (new BucketCursor($batches(), new RowOrder([ref('id')->asc()]), new AdaptiveBackend()))->valid(),
+            new BucketCursor($batches(), new RowOrder([ref('id')->asc()]), new AdaptiveBackend())->valid(),
         );
     }
 
@@ -139,7 +139,7 @@ final class BucketCursorTest extends FlowTestCase
 
         static::assertEquals(
             schema(),
-            (new BucketCursor($batches(), new RowOrder([ref('id')->asc()]), new AdaptiveBackend()))->schema(),
+            new BucketCursor($batches(), new RowOrder([ref('id')->asc()]), new AdaptiveBackend())->schema(),
         );
     }
 }

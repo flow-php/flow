@@ -210,11 +210,11 @@ final class SpillingRowsStorageTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            IdRows::ids((new SpillingRowsStorage(
+            IdRows::ids(new SpillingRowsStorage(
                 new MemoryRowsStorage(),
                 new MemoryBudget(new PhpBackend(), Unit::fromGb(64), null),
                 new PhpBackend(),
-            ))->get('missing')),
+            )->get('missing')),
         );
     }
 

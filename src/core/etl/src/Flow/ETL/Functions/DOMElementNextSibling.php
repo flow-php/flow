@@ -21,7 +21,6 @@ use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
 use SensitiveParameter;
 
-use function class_exists;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_xml_element;
@@ -80,12 +79,10 @@ final class DOMElementNextSibling implements ScalarFunction
             type_instance_of(DOMNode::class),
         ];
 
-        if (class_exists('\Dom\HTMLElement')) {
-            $types[] = type_instance_of(CharacterData::class);
-            $types[] = type_instance_of(HTMLElement::class);
-        }
+        $types[] = type_instance_of(CharacterData::class);
+        $types[] = type_instance_of(HTMLElement::class);
 
-        $nodes = (new Parameter($this->element))->asTypes($rows, $backend, ...$types);
+        $nodes = new Parameter($this->element)->asTypes($rows, $backend, ...$types);
         $results = [];
         $i = 0;
 
@@ -110,6 +107,6 @@ final class DOMElementNextSibling implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

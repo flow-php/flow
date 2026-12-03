@@ -21,7 +21,7 @@ final class XmlReadBench
     #[Bench\Groups(['format', 'format-xml'])]
     public function bench_xml_read(array $params): void
     {
-        (new XmlReadScenario((int) $params['rows']))->run();
+        new XmlReadScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

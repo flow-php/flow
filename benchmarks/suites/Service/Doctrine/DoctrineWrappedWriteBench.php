@@ -20,14 +20,14 @@ final class DoctrineWrappedWriteBench
 
     public function setUpWrappedWrite(array $params): void
     {
-        (new DoctrineWrappedWriteScenario((int) $params['rows']))->setUp();
+        new DoctrineWrappedWriteScenario((int) $params['rows'])->setUp();
     }
 
     public static function dropWrappedWrite(): void
     {
-        (new DoctrineWrappedWriteScenario(100_000))->dropTable();
+        new DoctrineWrappedWriteScenario(100_000)->dropTable();
 
-        (new DoctrineWrappedWriteScenario(BenchmarkRows::count()))->dropTable();
+        new DoctrineWrappedWriteScenario(BenchmarkRows::count())->dropTable();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -35,7 +35,7 @@ final class DoctrineWrappedWriteBench
     #[Bench\BeforeMethods('setUpWrappedWrite')]
     public function bench_doctrine_wrapped_write(array $params): void
     {
-        (new DoctrineWrappedWriteScenario((int) $params['rows']))->run();
+        new DoctrineWrappedWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

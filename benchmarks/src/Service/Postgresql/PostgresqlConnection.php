@@ -49,7 +49,7 @@ final class PostgresqlConnection
      */
     public static function createTable(Client $client, string $table, bool $keyed = false): void
     {
-        foreach (to_pgsql_schema_table((new FakeRandomOrdersExtractor())->schema(), $table)->toSql() as $sql) {
+        foreach (to_pgsql_schema_table(new FakeRandomOrdersExtractor()->schema(), $table)->toSql() as $sql) {
             $client->execute($sql);
         }
 

@@ -12,7 +12,7 @@ use Doctrine\DBAL\Driver\Statement;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\DB2Platform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
-use Doctrine\DBAL\Platforms\MySQL80Platform;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
@@ -103,8 +103,7 @@ final class TracingDriverTest extends TestCase
         $spanProcessor = new MemorySpanProcessor(new MemoryExporter());
         $telemetry = TelemetryMother::withSpanProcessor($spanProcessor);
 
-        // @mago-expect analysis:deprecated-class
-        $platform = new MySQL80Platform();
+        $platform = new MySQLPlatform();
         $driver = $this->createMockDriverWithPlatform($platform);
 
         $tracingDriver = new TracingDriver($telemetry, $driver, 'default', maxSqlLength: 100);

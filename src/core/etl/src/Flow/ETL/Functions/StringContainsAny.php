@@ -77,13 +77,13 @@ final class StringContainsAny implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->value->returns(), $this->needles->returns());
+        return new Nullability()->any(type_boolean(), $this->value->returns(), $this->needles->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $needlesList = (new Parameter($this->needles))->asArrays($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $needlesList = new Parameter($this->needles)->asArrays($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -109,6 +109,6 @@ final class StringContainsAny implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

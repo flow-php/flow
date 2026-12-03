@@ -97,11 +97,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
     public function test_schema_describes_the_base_builder_not_the_paged_sql(): void
     {
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 3);
-        $extractor = (new DbalKeySetExtractor(
+        $extractor = new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users'),
             pagination_key_set(pagination_key_asc('id')),
-        ))->withBatchSize(2);
+        )->withBatchSize(2);
 
         static::assertSame(['id', 'name', 'amount'], $extractor->schema()->names());
 
@@ -121,11 +121,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
 
         static::assertEquals(
             schema(str_schema('id', true), str_schema('name', true), str_schema('amount', true)),
-            (new DbalKeySetExtractor(
+            new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users'),
                 pagination_key_set(pagination_key_asc('id')),
-            ))->schema(),
+            )->schema(),
         );
     }
 
@@ -135,11 +135,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
 
         static::assertEquals(
             schema(int_schema('id')),
-            (new DbalKeySetExtractor(
+            new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users'),
                 pagination_key_set(pagination_key_asc('id')),
-            ))->withSchema(schema(int_schema('id')))->schema(),
+            )->withSchema(schema(int_schema('id')))->schema(),
         );
     }
 
@@ -164,22 +164,22 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $connection = InMemorySqlite::connection();
 
         static::assertTrue(
-            (new DbalKeySetExtractor(
+            new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users'),
                 pagination_key_set(pagination_key_asc('id')),
-            ))->isRepeatable(),
+            )->isRepeatable(),
         );
     }
 
     public function test_a_new_maximum_drops_the_statistics(): void
     {
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 3);
-        $extractor = (new DbalKeySetExtractor(
+        $extractor = new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users'),
             pagination_key_set(pagination_key_asc('id')),
-        ))->withMaximum(2);
+        )->withMaximum(2);
 
         static::assertSame($extractor->statistics(), $extractor->statistics());
         static::assertEquals(Cardinality::atMost(2), $extractor->statistics()->rows);
@@ -195,11 +195,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $backend = new SpyBackend();
 
         iterator_to_array(
-            (new DbalKeySetExtractor(
+            new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users'),
                 pagination_key_set(pagination_key_asc('id')),
-            ))->extract(flow_context(config_builder()->backend($backend)->build())->backend(), new Criteria()),
+            )->extract(flow_context(config_builder()->backend($backend)->build())->backend(), new Criteria()),
             false,
         );
 
@@ -226,11 +226,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
 
-        iterator_to_array((new DbalKeySetExtractor(
+        iterator_to_array(new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('id', 'k')->from('keyset'),
             pagination_key_set(pagination_key_asc('k')),
-        ))->withBatchSize($batchSize)->extract(flow_context()->backend(), new Criteria()));
+        )->withBatchSize($batchSize)->extract(flow_context()->backend(), new Criteria()));
     }
 
     #[TestWith([1])]
@@ -248,11 +248,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
 
         iterator_to_array(
-            (new DbalKeySetExtractor(
+            new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('id', 'k')->from('keyset'),
                 pagination_key_set(pagination_key_asc('k')),
-            ))
+            )
                 ->withBatchSize($batchSize)
                 ->withMaximum(2)
                 ->extract(flow_context()->backend(), new Criteria()),
@@ -270,11 +270,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Keyset pagination expected the next page to start at the key');
 
-        iterator_to_array((new DbalKeySetExtractor(
+        iterator_to_array(new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('id', 'k')->from('keyset_nocase'),
             pagination_key_set(pagination_key_asc('k')),
-        ))->withBatchSize(1)->extract(flow_context()->backend(), new Criteria()));
+        )->withBatchSize(1)->extract(flow_context()->backend(), new Criteria()));
     }
 
     public function test_mixed_direction_composite_duplicate_keys_throw(): void
@@ -289,11 +289,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Keyset pagination requires unique keys, but two rows share the key');
 
-        iterator_to_array((new DbalKeySetExtractor(
+        iterator_to_array(new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('a', 'b')->from('keyset'),
             pagination_key_set(pagination_key_asc('b'), pagination_key_desc('a')),
-        ))->withBatchSize(1)->extract(flow_context()->backend(), new Criteria()));
+        )->withBatchSize(1)->extract(flow_context()->backend(), new Criteria()));
     }
 
     public function test_null_check_adds_is_null_to_the_query(): void
@@ -307,11 +307,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
         );
         $counter->reset();
 
-        iterator_to_array((new DbalKeySetExtractor(
+        iterator_to_array(new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('a', 'k')->from('keyset'),
             pagination_key_set(pagination_key_asc('k'), pagination_key_asc('a')),
-        ))->extract(flow_context()->backend(), new Criteria()));
+        )->extract(flow_context()->backend(), new Criteria()));
 
         static::assertStringContainsString('WHERE (a IS NULL) OR (k IS NULL)', $counter->queries[0]);
         static::assertStringContainsString('LIMIT 1', $counter->queries[0]);
@@ -327,11 +327,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
             schema(int_schema('id'), int_schema('k', true)),
             [['id' => 1, 'k' => 1], ['id' => 2, 'k' => 2], ['id' => 3, 'k' => null]],
         );
-        $generator = (new DbalKeySetExtractor(
+        $generator = new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('id', 'k')->from('keyset'),
             $keySet,
-        ))
+        )
             ->withBatchSize($batchSize)
             ->withSchema(schema(int_schema('id'), int_schema('k', true)))
             ->extract(flow_context()->backend(), new Criteria());
@@ -384,11 +384,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
     {
         $counter = new SelectQueryCounter();
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(new Middleware($counter)), $rows);
-        $extractor = (new DbalKeySetExtractor(
+        $extractor = new DbalKeySetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users'),
             pagination_key_set(pagination_key_asc('id')),
-        ))->withBatchSize(2)->withSchema(schema(int_schema('id'), str_schema('name'), str_schema('amount', true)));
+        )->withBatchSize(2)->withSchema(schema(int_schema('id'), str_schema('name'), str_schema('amount', true)));
         $counter->reset();
 
         self::assertExtractedRowsCount($expectedRows, $extractor);
@@ -402,11 +402,11 @@ final class DbalKeySetExtractorTest extends FlowTestCase
 
         self::assertExtractedRowsCount(
             5,
-            (new DbalKeySetExtractor(
+            new DbalKeySetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users'),
                 pagination_key_set(pagination_key_asc('id')),
-            ))->withBatchSize($batchSize),
+            )->withBatchSize($batchSize),
         );
     }
 }

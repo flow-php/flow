@@ -16,11 +16,11 @@ final class VoidLoggerProviderTest extends TestCase
 {
     public function test_logger_returns_logger(): void
     {
-        $logger = (new LoggerProvider(
-            new VoidLogProcessor(),
-            ClockMother::frozen(),
-            new MemoryContextStorage(),
-        ))->logger(ResourceMother::default(), 'test', '1.0');
+        $logger = new LoggerProvider(new VoidLogProcessor(), ClockMother::frozen(), new MemoryContextStorage())->logger(
+            ResourceMother::default(),
+            'test',
+            '1.0',
+        );
 
         static::assertInstanceOf(Logger::class, $logger);
     }

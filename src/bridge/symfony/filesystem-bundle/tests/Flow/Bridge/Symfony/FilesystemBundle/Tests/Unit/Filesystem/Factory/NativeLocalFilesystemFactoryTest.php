@@ -12,14 +12,14 @@ final class NativeLocalFilesystemFactoryTest extends TestCase
 {
     public function test_creates_filesystem_with_given_mount_protocol(): void
     {
-        static::assertSame('file', (new NativeLocalFilesystemFactory())->create('file', [])->mount()->protocol);
+        static::assertSame('file', new NativeLocalFilesystemFactory()->create('file', [])->mount()->protocol);
     }
 
     public function test_creates_filesystem_with_non_canonical_mount_protocol(): void
     {
         static::assertSame(
             'project-root',
-            (new NativeLocalFilesystemFactory())->create('project-root', [])->mount()->protocol,
+            new NativeLocalFilesystemFactory()->create('project-root', [])->mount()->protocol,
         );
     }
 
@@ -30,11 +30,11 @@ final class NativeLocalFilesystemFactoryTest extends TestCase
             'Filesystem factory for type "file" does not accept any options. Unknown keys: [foo, bar].',
         );
 
-        (new NativeLocalFilesystemFactory())->create('file', ['foo' => 1, 'bar' => 2]);
+        new NativeLocalFilesystemFactory()->create('file', ['foo' => 1, 'bar' => 2]);
     }
 
     public function test_type_returns_file(): void
     {
-        static::assertSame('file', (new NativeLocalFilesystemFactory())->type());
+        static::assertSame('file', new NativeLocalFilesystemFactory()->type());
     }
 }

@@ -16,7 +16,7 @@ final class ClientUrlAttributesTest extends TestCase
     {
         static::assertSame(
             'https://h/x?access_token=REDACTED&fields=id',
-            (new ClientUrlAttributes())->of('https://h/x?access_token=T&fields=id')['url.full'],
+            new ClientUrlAttributes()->of('https://h/x?access_token=T&fields=id')['url.full'],
         );
     }
 
@@ -29,7 +29,7 @@ final class ClientUrlAttributesTest extends TestCase
                 'server.address' => 'graph.facebook.com',
                 'server.port' => 8443,
             ],
-            (new ClientUrlAttributes(url_sanitizer(['fb_exchange_token'])))->of(
+            new ClientUrlAttributes(url_sanitizer(['fb_exchange_token']))->of(
                 'https://u:p@graph.facebook.com:8443/me?fb_exchange_token=T&fields=id',
             ),
         );
@@ -40,7 +40,7 @@ final class ClientUrlAttributesTest extends TestCase
     #[TestWith(['/x', 'http', 80])]
     public function test_scheme_and_port_fall_back_to_defaults(string $url, string $scheme, int $port): void
     {
-        $attributes = (new ClientUrlAttributes())->of($url);
+        $attributes = new ClientUrlAttributes()->of($url);
 
         static::assertSame($scheme, $attributes['url.scheme']);
         static::assertSame($port, $attributes['server.port']);
@@ -48,6 +48,6 @@ final class ClientUrlAttributesTest extends TestCase
 
     public function test_server_address_falls_back_to_unknown_without_host(): void
     {
-        static::assertSame('unknown', (new ClientUrlAttributes())->of('/x')['server.address']);
+        static::assertSame('unknown', new ClientUrlAttributes()->of('/x')['server.address']);
     }
 }

@@ -53,7 +53,7 @@ final readonly class CreateTableAsBuilder implements CreateTableAsFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CreateTableAsStmt

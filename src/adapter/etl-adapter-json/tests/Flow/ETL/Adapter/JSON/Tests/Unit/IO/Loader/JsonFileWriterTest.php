@@ -41,7 +41,7 @@ final class JsonFileWriterTest extends FlowTestCase
     {
         $stream = new StringDestinationStream(path('memory://out.json'));
 
-        (new JsonFileWriter($stream, JsonEncoderMother::php(), $framing))->close();
+        new JsonFileWriter($stream, JsonEncoderMother::php(), $framing)->close();
 
         static::assertSame('', $stream->content());
     }

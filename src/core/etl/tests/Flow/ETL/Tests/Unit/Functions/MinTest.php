@@ -227,7 +227,7 @@ final class MinTest extends FlowTestCase
     {
         static::assertSame(
             '?integer',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(min(ref('int')), schema(int_schema('int')))
                 ->returns()
                 ->toString(),

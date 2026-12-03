@@ -50,7 +50,7 @@ final class PlaceholderRewriter implements Visitor
         $this->buffer = [];
         $this->count = 0;
 
-        (new Parser($this->dialect->usesBackslashEscapes()))->parse($sql, $this);
+        new Parser($this->dialect->usesBackslashEscapes())->parse($sql, $this);
 
         return new RewrittenSql(implode('', $this->buffer), $this->count);
     }

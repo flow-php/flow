@@ -27,7 +27,7 @@ final class ByteUnitTest extends FlowTestCase
     #[TestWith([100, 0, 100])]
     public function test_the_midpoint_is_the_start_plus_half_the_bytes(int $start, int $bytes, int $midpoint): void
     {
-        static::assertSame($midpoint, (new ByteUnit($start, $bytes, 1))->midpoint());
+        static::assertSame($midpoint, new ByteUnit($start, $bytes, 1)->midpoint());
     }
 
     public function test_zero_is_accepted_everywhere(): void

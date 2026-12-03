@@ -19,6 +19,8 @@ use function Flow\ETL\DSL\date_schema;
 use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\enum_schema;
 use function Flow\ETL\DSL\float_schema;
+use function Flow\ETL\DSL\html_element_schema;
+use function Flow\ETL\DSL\html_schema;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\json_schema;
 use function Flow\ETL\DSL\list_schema;
@@ -34,6 +36,8 @@ use function Flow\ETL\DSL\xml_element_schema;
 use function Flow\ETL\DSL\xml_schema;
 use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_boolean;
+use function Flow\Types\DSL\type_html;
+use function Flow\Types\DSL\type_html_element;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
@@ -150,7 +154,7 @@ final class RowsMother
                 static fn(int $id) => [
                     'id' => $id,
                     'name' => ($id % 4) === 0 ? null : 'user_' . $id,
-                    'at' => (new DateTimeImmutable('2026-01-01 00:00:00.000001 +00:00'))->modify("+{$id} hours"),
+                    'at' => new DateTimeImmutable('2026-01-01 00:00:00.000001 +00:00')->modify("+{$id} hours"),
                 ],
                 range(1, $count),
             ),
@@ -166,9 +170,6 @@ final class RowsMother
         );
     }
 
-    /**
-     * Every column type except html/html_element, which require PHP 8.4.
-     */
     public static function withAllColumnTypes(): Rows
     {
         $structure = type_structure([
@@ -212,6 +213,8 @@ final class RowsMother
                 'structure_interleaved' => $interleaved->cast(['z' => 1, 'b' => 'x']),
                 'xml' => type_xml()->cast('<root attr="1"><child>text &amp; entity</child></root>'),
                 'xml_element' => type_xml_element()->cast('<item id="5">value</item>'),
+                'html' => type_html()->cast('<!DOCTYPE html><html><head></head><body><p>hi</p></body></html>'),
+                'html_element' => type_html_element()->cast('<p class="a">hi</p>'),
             ]],
             schema(
                 int_schema('int'),
@@ -240,6 +243,8 @@ final class RowsMother
                 structure_schema('structure_interleaved', $interleaved),
                 xml_schema('xml'),
                 xml_element_schema('xml_element'),
+                html_schema('html'),
+                html_element_schema('html_element'),
             ),
         );
     }

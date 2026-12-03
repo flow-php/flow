@@ -21,7 +21,7 @@ final class FloeReadBench
     #[Bench\Groups(['format', 'format-floe'])]
     public function bench_floe_read(array $params): void
     {
-        (new FloeReadScenario((int) $params['rows']))->run();
+        new FloeReadScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

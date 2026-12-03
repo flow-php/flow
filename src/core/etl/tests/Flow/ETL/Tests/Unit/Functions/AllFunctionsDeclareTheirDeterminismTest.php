@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Functions;
 
 use DateTimeImmutable;
-use Flow\ETL\Foundation\Exception\RequiredPHPVersionException;
 use Flow\ETL\Functions\CallUserFunc;
 use Flow\ETL\Functions\Now;
 use Flow\ETL\Functions\RandomString;
@@ -44,14 +43,8 @@ final class AllFunctionsDeclareTheirDeterminismTest extends FlowTestCase
     #[DataProvider('scalar_functions_provider')]
     public function test_every_scalar_function_is_deterministic_except_the_declared_generators(string $class): void
     {
-        try {
-            $function = ScalarFunctionFixtures::instance($class);
-        } catch (RequiredPHPVersionException $e) {
-            static::markTestSkipped($e->getMessage());
-        }
-
         ScalarFunctionContract::declaresDeterminism(
-            $function,
+            ScalarFunctionFixtures::instance($class),
             !in_array(
                 $class,
                 [

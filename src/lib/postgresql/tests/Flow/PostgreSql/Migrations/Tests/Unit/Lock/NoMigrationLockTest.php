@@ -21,6 +21,6 @@ final class NoMigrationLockTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new NoMigrationLock())->release('public.flow_migrations');
+        new NoMigrationLock()->release('public.flow_migrations');
     }
 }

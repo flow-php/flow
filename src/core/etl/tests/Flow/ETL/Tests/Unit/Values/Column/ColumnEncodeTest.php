@@ -91,7 +91,7 @@ final class ColumnEncodeTest extends TestCase
             ['', '', '0100000000000000'],
         ];
         yield 'a constant is expanded' => [
-            (new PhpBackend())->constant(int_schema('a'), 7, 2),
+            new PhpBackend()->constant(int_schema('a'), 7, 2),
             ['', '07000000000000000700000000000000'],
         ];
         yield 'a slice re-bases offsets and re-packs validity from bit 0' => [

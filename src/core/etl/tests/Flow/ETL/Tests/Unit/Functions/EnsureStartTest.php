@@ -26,7 +26,7 @@ final class EnsureStartTest extends FlowTestCase
 
         static::assertSame(
             ['a', 'xa'],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->ensureStart(ref('prefix')), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -35,7 +35,7 @@ final class EnsureStartTest extends FlowTestCase
 
     public function test_empty_string_with_prefix(): void
     {
-        static::assertEquals('prefix_', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('prefix_', new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart('prefix_'),
             ['str' => ''],
             schema(str_schema('str')),
@@ -44,7 +44,7 @@ final class EnsureStartTest extends FlowTestCase
 
     public function test_null_prefix(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart(ref('prefix')),
             ['str' => 'hello', 'prefix' => null],
             schema(str_schema('str'), str_schema('prefix', nullable: true)),
@@ -56,7 +56,7 @@ final class EnsureStartTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('EnsureStart function requires non-null value');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart('prefix_'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -65,7 +65,7 @@ final class EnsureStartTest extends FlowTestCase
 
     public function test_string_already_starts_with_prefix(): void
     {
-        static::assertEquals('https://example.com', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('https://example.com', new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart('https://'),
             ['str' => 'https://example.com'],
             schema(str_schema('str')),
@@ -74,7 +74,7 @@ final class EnsureStartTest extends FlowTestCase
 
     public function test_string_doesnt_start_with_prefix(): void
     {
-        static::assertEquals('https://example.com', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('https://example.com', new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart('https://'),
             ['str' => 'example.com'],
             schema(str_schema('str')),
@@ -83,7 +83,7 @@ final class EnsureStartTest extends FlowTestCase
 
     public function test_string_with_empty_prefix(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart(''),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -92,7 +92,7 @@ final class EnsureStartTest extends FlowTestCase
 
     public function test_with_scalar_function_parameter(): void
     {
-        static::assertEquals('https://example.com', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('https://example.com', new FunctionContext(flow_context())->eval(
             ref('str')->ensureStart(ref('prefix')),
             ['str' => 'example.com', 'prefix' => 'https://'],
             schema(str_schema('str'), str_schema('prefix')),

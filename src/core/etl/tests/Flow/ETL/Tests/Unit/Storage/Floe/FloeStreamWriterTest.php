@@ -45,7 +45,7 @@ final class FloeStreamWriterTest extends TestCase
         );
         $schema = $data->schema();
 
-        $create = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($viaCreate, $schema);
+        $create = new FloeFiles($filesystem, new AdaptiveBackend())->create($viaCreate, $schema);
         $create->write($data);
         $create->close();
 
@@ -174,7 +174,7 @@ final class FloeStreamWriterTest extends TestCase
             FloeStreamReaderContext::frameTypes($filesystem, $multi),
         );
         static::assertSame(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($single)
                 ->rows()
                 ->current()
@@ -182,7 +182,7 @@ final class FloeStreamWriterTest extends TestCase
             array_merge(...array_map(
                 static fn(Rows $batch) => $batch->toArray(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($multi)
                         ->rows(),
                     false,
@@ -424,7 +424,7 @@ final class FloeStreamWriterTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->reduceToArray('id'),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($path)
                         ->rows(),
                     false,

@@ -79,21 +79,21 @@ final class HttpDecoderTest extends FlowTestCase
         ResponseInterface $response,
         ?string $expected,
     ): void {
-        $exchange = new HttpExchange((new Psr17Factory())->createRequest('GET', 'https://api.example.com'), $response);
+        $exchange = new HttpExchange(new Psr17Factory()->createRequest('GET', 'https://api.example.com'), $response);
 
-        static::assertSame($expected, (new HttpDecoder())->decode([$exchange])[0]['response_body']);
+        static::assertSame($expected, new HttpDecoder()->decode([$exchange])[0]['response_body']);
     }
 
     public function test_decodes_full_row_values(): void
     {
-        $request = (new Psr17Factory())->createRequest('GET', 'https://api.github.com/orgs/flow-php');
+        $request = new Psr17Factory()->createRequest('GET', 'https://api.github.com/orgs/flow-php');
         $response = new Response(
             status: 201,
             headers: ['Server' => 'GitHub.com', 'Content-Type' => 'application/json'],
             body: json_encode(['id' => 1], JSON_THROW_ON_ERROR),
         );
 
-        $values = (new HttpDecoder())->decode([new HttpExchange($request, $response)])[0];
+        $values = new HttpDecoder()->decode([new HttpExchange($request, $response)])[0];
 
         static::assertSame('{"id":1}', $values['response_body']);
         static::assertSame(
@@ -114,15 +114,15 @@ final class HttpDecoderTest extends FlowTestCase
     #[DataProvider('structured_bodies')]
     public function test_pagination_reads_a_structured_body(ResponseInterface $response, array $expected): void
     {
-        static::assertSame($expected, (new HttpDecoder())->structuredBody($response));
+        static::assertSame($expected, new HttpDecoder()->structuredBody($response));
     }
 
     public function test_a_row_carries_an_undecodable_body_as_text(): void
     {
         static::assertSame(
             'not json {',
-            (new HttpDecoder())->decode([new HttpExchange(
-                (new Psr17Factory())->createRequest('GET', 'https://api.example.com'),
+            new HttpDecoder()->decode([new HttpExchange(
+                new Psr17Factory()->createRequest('GET', 'https://api.example.com'),
                 new Response(503, ['Content-Type' => 'application/json'], 'not json {'),
             )])[0]['response_body'],
         );
@@ -133,6 +133,6 @@ final class HttpDecoderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('status 503');
 
-        (new HttpDecoder())->structuredBody(new Response(503, ['Content-Type' => 'application/json'], 'not json {'));
+        new HttpDecoder()->structuredBody(new Response(503, ['Content-Type' => 'application/json'], 'not json {'));
     }
 }

@@ -99,7 +99,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_a_failing_read_probes_once(): void
     {
-        $client = (new SpyClient())->willRefuseDescribe(QueryException::executionFailed(
+        $client = new SpyClient()->willRefuseDescribe(QueryException::executionFailed(
             'SELECT id FROM t ORDER BY id',
             PostgreSqlError::unknown('boom'),
         ));
@@ -142,7 +142,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_every_page_sends_the_same_sql_with_new_parameters(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(
                 new StubCursor([['id' => '1'], ['id' => '2'], ['id' => '3']]),
@@ -197,7 +197,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
         static::assertEquals(
             schema(int_schema('id')),
             from_pgsql_key_set(
-                (new SpyClient())->willDescribe(ColumnMother::of(['other' => 'text'])),
+                new SpyClient()->willDescribe(ColumnMother::of(['other' => 'text'])),
                 'SELECT id FROM t',
                 pgsql_pagination_key_set(pgsql_pagination_key_asc('id')),
             )
@@ -209,7 +209,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_extract_casts_through_the_derived_schema(): void
     {
         $rows = iterator_to_array(from_pgsql_key_set(
-            (new SpyClient())
+            new SpyClient()
                 ->willDescribe(ColumnMother::of(['id' => 'int8', 'amount' => 'numeric']))
                 ->willReturnCursors(new StubCursor([['id' => '1', 'amount' => '10.5']]), new StubCursor()),
             'SELECT id, amount FROM t',
@@ -222,7 +222,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_extract_derives_the_schema_once_and_reuses_it_across_batches(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(
                 new StubCursor([['id' => '1'], ['id' => '2'], ['id' => '3']]),
@@ -245,7 +245,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_extract_refuses_to_read_when_the_schema_cannot_be_derived(): void
     {
-        $client = (new SpyClient())->willDescribe(ColumnMother::of(['location' => 'point']));
+        $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('column "location" has PostgreSQL type "point", which Flow has no type for');
@@ -264,7 +264,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_schema_is_derived_from_result_metadata(): void
     {
         $schema = from_pgsql_key_set(
-            (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8', 'label' => 'text'])),
+            new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8', 'label' => 'text'])),
             'SELECT id, label FROM t',
             pgsql_pagination_key_set(pgsql_pagination_key_asc('id')),
         )->schema();
@@ -275,7 +275,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_the_derived_schema_is_memoised(): void
     {
-        $client = (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8']));
+        $client = new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8']));
         $extractor = from_pgsql_key_set(
             $client,
             'SELECT id FROM t',
@@ -371,7 +371,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_pushed_limit_issues_no_query_once_satisfied(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(
                 new StubCursor(array_map(static fn(int $id): array => ['id' => (string) $id], range(1, 1001))),
@@ -400,7 +400,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_statistics_are_the_planner_estimate_without_analyze(): void
     {
-        $client = (new SpyClient())->willExplain(42);
+        $client = new SpyClient()->willExplain(42);
 
         static::assertEquals(
             Cardinality::approximately(42),
@@ -419,7 +419,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_statistics_are_explained_once(): void
     {
-        $client = (new SpyClient())->willExplain(42);
+        $client = new SpyClient()->willExplain(42);
         $extractor = from_pgsql_key_set(
             $client,
             'SELECT * FROM t WHERE id > $1',
@@ -434,7 +434,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     public function test_a_maximum_bounds_and_caps_the_estimate_and_a_new_one_drops_the_statistics(): void
     {
         $extractor = from_pgsql_key_set(
-            (new SpyClient())->willExplain(42),
+            new SpyClient()->willExplain(42),
             'SELECT * FROM t WHERE id > $1',
             pgsql_pagination_key_set(pgsql_pagination_key_asc('id')),
             [1],
@@ -455,7 +455,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_extract_builds_through_the_config_backend(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willReturnCursors(new StubCursor([['id' => '1']]), new StubCursor());
         $backend = new SpyBackend();
@@ -592,7 +592,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
     #[DataProvider('null_checks')]
     public function test_null_check_runs_before_the_first_page(string $query, KeySet $keySet, string $nullCheck): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8', 'created_at' => 'int8']))
             ->willReturnCursors(
                 new StubCursor([
@@ -615,7 +615,7 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
 
     public function test_null_key_throws_before_any_page(): void
     {
-        $client = (new SpyClient())
+        $client = new SpyClient()
             ->willDescribe(ColumnMother::of(['id' => 'int8']))
             ->willFindNullKey();
 

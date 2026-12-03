@@ -31,10 +31,10 @@ final class PipelineScenarioTest extends TestCase
     #[DataProvider('sources')]
     public function test_it_writes_the_five_projected_columns_for_every_row(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
         $written = new WrittenFile(Paths::var() . '/pipeline_' . $source->value . '_*.floe');
-        (new PipelineScenario($source, SchemaMode::declared, self::ROWS))->run();
+        new PipelineScenario($source, SchemaMode::declared, self::ROWS)->run();
 
         $rows = data_frame()->read(from_floe($written->path()))->fetch();
         $written->remove();
@@ -49,15 +49,15 @@ final class PipelineScenarioTest extends TestCase
     #[DataProvider('sources')]
     public function test_the_inferred_and_declared_arms_produce_the_same_columns(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
         $declaredFile = new WrittenFile(Paths::var() . '/pipeline_' . $source->value . '_*.floe');
-        (new PipelineScenario($source, SchemaMode::declared, self::ROWS))->run();
+        new PipelineScenario($source, SchemaMode::declared, self::ROWS)->run();
         $declared = array_keys(data_frame()->read(from_floe($declaredFile->path()))->fetch()->values(0));
         $declaredFile->remove();
 
         $inferredFile = new WrittenFile(Paths::var() . '/pipeline_' . $source->value . '_*.floe');
-        (new PipelineScenario($source, SchemaMode::inferred, self::ROWS))->run();
+        new PipelineScenario($source, SchemaMode::inferred, self::ROWS)->run();
         $inferred = array_keys(data_frame()->read(from_floe($inferredFile->path()))->fetch()->values(0));
         $inferredFile->remove();
 

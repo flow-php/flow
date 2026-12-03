@@ -14,7 +14,7 @@ use Flow\ETL\Values\Schema;
  */
 function schema_to_openapi_specification(Schema $schema): array
 {
-    return (new OpenAPIConverter())->toOpenAPI($schema);
+    return new OpenAPIConverter()->toOpenAPI($schema);
 }
 
 /**
@@ -24,5 +24,5 @@ function schema_to_openapi_specification(Schema $schema): array
  */
 function schema_from_openapi_specification(array $openApiSpec): Schema
 {
-    return (new OpenAPIConverter())->fromOpenAPI($openApiSpec);
+    return new OpenAPIConverter()->fromOpenAPI($openApiSpec);
 }

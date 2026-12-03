@@ -11,7 +11,6 @@ use Flow\ETL\Foundation\Describe\Description;
 use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
-use Flow\ETL\Foundation\Exception\RequiredPHPVersionException;
 use Flow\ETL\Functions\Evaluation\ResultColumn;
 use Flow\ETL\Values\Column\Backend;
 use Flow\ETL\Values\Column\Column;
@@ -19,7 +18,6 @@ use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
 use SensitiveParameter;
 
-use function class_exists;
 use function Flow\Types\DSL\type_html_element;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_optional;
@@ -33,10 +31,6 @@ final class HTMLQuerySelector implements ScalarFunction
 
     public function __construct(mixed $value, ScalarFunction|string $selector)
     {
-        if (!class_exists('\Dom\HTMLDocument')) {
-            throw new RequiredPHPVersionException('\Dom\HTMLDocument', '8.4');
-        }
-
         $this->value = $value instanceof ScalarFunction ? $value : new Literal($value);
         $this->selector = $selector instanceof ScalarFunction ? $selector : new Literal($selector);
     }
@@ -84,13 +78,13 @@ final class HTMLQuerySelector implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asTypes(
+        $values = new Parameter($this->value)->asTypes(
             $rows,
             $backend,
             type_instance_of(HTMLDocument::class),
             type_instance_of(HTMLElement::class),
         );
-        $selectors = (new Parameter($this->selector))->asStrings($rows, $backend);
+        $selectors = new Parameter($this->selector)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -112,6 +106,6 @@ final class HTMLQuerySelector implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

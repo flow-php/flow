@@ -48,7 +48,7 @@ final class DescribableFixtures
                 self::workbook(),
                 null,
                 ETLDescribableFixtures::inferredColumns(),
-                (new SchemaInference(filesToSniff: 3, unionByName: true))->everyRow(),
+                new SchemaInference(filesToSniff: 3, unionByName: true)->everyRow(),
             ),
             WorkbookReader::class => self::workbook(...),
         ];

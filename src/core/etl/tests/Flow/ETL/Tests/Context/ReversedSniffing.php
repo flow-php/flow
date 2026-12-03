@@ -26,7 +26,7 @@ final class ReversedSniffing
 
         ksort($samples);
 
-        return (new SchemaInferrer($inference))->infer(
+        return new SchemaInferrer($inference)->infer(
             new PresniffedSniffer($sniffer->names(), array_values($samples)),
             new VoidProgress(),
         )->schema;

@@ -37,7 +37,7 @@ final class ElementPositionTest extends TestCase
 
         static::assertSame(
             '0/1',
-            (new ElementPosition())->path(type_instance_of(
+            new ElementPosition()->path(type_instance_of(
                 DOMElement::class,
             )->assert($root->firstElementChild?->lastElementChild)),
         );
@@ -48,7 +48,7 @@ final class ElementPositionTest extends TestCase
         $document = new DOMDocument();
         $document->loadXML('<root/>');
 
-        static::assertNull((new ElementPosition())->path(type_instance_of(
+        static::assertNull(new ElementPosition()->path(type_instance_of(
             DOMElement::class,
         )->assert($document->createElement('detached'))));
     }
@@ -66,7 +66,7 @@ final class ElementPositionTest extends TestCase
 
     public function test_bare_markup_has_no_position(): void
     {
-        static::assertNull((new ElementPosition())->pathOf('<root/>'));
-        static::assertNull((new ElementPosition())->markupOf('<root/>'));
+        static::assertNull(new ElementPosition()->pathOf('<root/>'));
+        static::assertNull(new ElementPosition()->markupOf('<root/>'));
     }
 }

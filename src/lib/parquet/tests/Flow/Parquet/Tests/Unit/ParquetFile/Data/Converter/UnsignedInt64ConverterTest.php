@@ -33,7 +33,7 @@ final class UnsignedInt64ConverterTest extends TestCase
 
     public function test_an_int_writes_as_itself(): void
     {
-        static::assertSame(PHP_INT_MAX, (new UnsignedInt64Converter())->toParquetType(PHP_INT_MAX));
+        static::assertSame(PHP_INT_MAX, new UnsignedInt64Converter()->toParquetType(PHP_INT_MAX));
     }
 
     #[TestWith([-1, '-1'])]
@@ -49,7 +49,7 @@ final class UnsignedInt64ConverterTest extends TestCase
         $this->expectExceptionMessage('Expected an int >= 0 or a digit string up to 18446744073709551615, got '
         . $shown);
 
-        (new UnsignedInt64Converter())->toParquetType($value);
+        new UnsignedInt64Converter()->toParquetType($value);
     }
 
     public function test_reading_anything_but_an_int_is_refused(): void
@@ -57,7 +57,7 @@ final class UnsignedInt64ConverterTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected int, got string');
 
-        (new UnsignedInt64Converter())->fromParquetType('1');
+        new UnsignedInt64Converter()->fromParquetType('1');
     }
 
     public function test_for_column_takes_converted_and_logical_uint64_only(): void

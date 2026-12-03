@@ -68,7 +68,7 @@ final class ParquetFilesContext
         ?int $limit = null,
         ?ParquetFilter $filter = null,
     ): ReadPlan {
-        $file = (new Reader())->readStream($filesystem->readFrom(path($uri)));
+        $file = new Reader()->readStream($filesystem->readFrom(path($uri)));
 
         return ReadPlan::forFilter(
             $file->reader()->footer(),
@@ -86,7 +86,7 @@ final class ParquetFilesContext
     {
         return array_map(
             static fn(Column $column): string => $column->name(),
-            (new Reader())
+            new Reader()
                 ->readStream($filesystem->readFrom(path($uri)))
                 ->schema()
                 ->columns(),
@@ -99,7 +99,7 @@ final class ParquetFilesContext
     public static function values(Filesystem $filesystem, string $uri): array
     {
         return iterator_to_array(
-            (new Reader())
+            new Reader()
                 ->readStream($filesystem->readFrom(path($uri)))
                 ->values(),
             false,
@@ -238,9 +238,9 @@ final class ParquetFilesContext
     public static function writtenThroughTheLoader(Rows $rows): array
     {
         $filesystem = memory_filesystem();
-        $parquetSchema = (new SchemaConverter())->toParquetSchema($rows->schema());
+        $parquetSchema = new SchemaConverter()->toParquetSchema($rows->schema());
         $writer = new ParquetFileWriter(
-            (new PhpParquetEngine())->openForWrite(
+            new PhpParquetEngine()->openForWrite(
                 $filesystem->writeTo(path('memory://loader.parquet')),
                 $parquetSchema,
                 Compressions::SNAPPY,
@@ -261,7 +261,7 @@ final class ParquetFilesContext
     public static function phpEngineValues(Filesystem $filesystem, string $uri): array
     {
         return iterator_to_array(
-            (new Reader(engine: new PhpParquetEngine()))
+            new Reader(engine: new PhpParquetEngine())
                 ->readStream($filesystem->readFrom(path($uri)))
                 ->values(),
             false,
@@ -270,10 +270,10 @@ final class ParquetFilesContext
 
     public static function nativeWriter(Filesystem $filesystem, string $uri, FlowSchema $schema): RustParquetFileWriter
     {
-        $parquetSchema = (new SchemaConverter())->toParquetSchema($schema);
+        $parquetSchema = new SchemaConverter()->toParquetSchema($schema);
 
         return new RustParquetFileWriter(
-            (new FlowPhpParquetEngine())->openForWrite(
+            new FlowPhpParquetEngine()->openForWrite(
                 $filesystem->writeTo(path($uri)),
                 $parquetSchema,
                 Compressions::SNAPPY,

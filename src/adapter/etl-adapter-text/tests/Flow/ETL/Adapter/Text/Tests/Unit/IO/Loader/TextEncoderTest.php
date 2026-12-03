@@ -41,7 +41,7 @@ final class TextEncoderTest extends FlowTestCase
     {
         static::assertSame(
             "first\n\nsecond\n",
-            (new TextEncoder("\n"))->encode(array_to_rows([
+            new TextEncoder("\n")->encode(array_to_rows([
                 ['text' => 'first'],
                 ['text' => null],
                 ['text' => 'second'],
@@ -53,7 +53,7 @@ final class TextEncoderTest extends FlowTestCase
     {
         static::assertSame(
             "0.30000000000000004\n1.0\n",
-            (new TextEncoder("\n"))->encode(array_to_rows([
+            new TextEncoder("\n")->encode(array_to_rows([
                 ['price' => 0.1 + 0.2],
                 ['price' => 1.0],
             ], schema(float_schema('price')))),
@@ -69,14 +69,14 @@ final class TextEncoderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Text data loader supports only scalar values, got array');
 
-        (new TextEncoder())->encode(array_to_rows([['a' => $value]], schema($definition)));
+        new TextEncoder()->encode(array_to_rows([['a' => $value]], schema($definition)));
     }
 
     public function test_encode_ends_every_line_with_the_configured_separator(): void
     {
         static::assertSame(
             "first\r\nsecond\r\n",
-            (new TextEncoder("\r\n"))->encode(array_to_rows([
+            new TextEncoder("\r\n")->encode(array_to_rows([
                 ['text' => 'first'],
                 ['text' => 'second'],
             ], schema(str_schema('text')))),
@@ -88,7 +88,7 @@ final class TextEncoderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Text data loader writes at most one column, the batch has 3 columns.');
 
-        (new TextEncoder())->encode(array_to_rows(
+        new TextEncoder()->encode(array_to_rows(
             [['a' => 1, 'b' => 2, 'c' => 3], ['a' => 4, 'b' => 5, 'c' => 6]],
             schema(int_schema('a'), int_schema('b'), int_schema('c')),
         ));
@@ -96,9 +96,6 @@ final class TextEncoderTest extends FlowTestCase
 
     public function test_encode_of_an_empty_batch_with_more_than_one_column_returns_no_lines(): void
     {
-        static::assertSame(
-            '',
-            (new TextEncoder())->encode(array_to_rows([], schema(int_schema('a'), int_schema('b')))),
-        );
+        static::assertSame('', new TextEncoder()->encode(array_to_rows([], schema(int_schema('a'), int_schema('b')))));
     }
 }

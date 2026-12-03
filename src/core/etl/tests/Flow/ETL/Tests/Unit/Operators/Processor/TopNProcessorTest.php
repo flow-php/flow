@@ -66,24 +66,24 @@ final class TopNProcessorTest extends FlowTestCase
     public function test_a_top_n_that_does_not_describe_has_no_distribution(): void
     {
         static::assertNull(
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('id')->asc()],
                 2,
                 new ExternalSortConfig(config()->grouping),
                 new FixedRandomValueGenerator('fixed'),
-            ))->distribution(),
+            )->distribution(),
         );
     }
 
     public function test_a_processor_with_an_undescribable_random_value_generator_does_not_describe(): void
     {
         static::assertNull(
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('id')->asc()],
                 2,
                 new ExternalSortConfig(config()->grouping),
                 new FixedRandomValueGenerator('fixed'),
-            ))->describe(),
+            )->describe(),
         );
     }
 
@@ -99,12 +99,12 @@ final class TopNProcessorTest extends FlowTestCase
         $storage = new RecordingRowsStorage(new MemoryRowsStorage());
         static::assertSame(
             [['score' => 0, 'name' => 'z'], ['score' => 1, 'name' => 'a']],
-            ScoredRows::merged((new TopNProcessor(
+            ScoredRows::merged(new TopNProcessor(
                 [ref('score')->asc()],
                 2,
                 ExternalSortMother::inMemoryConfig($storage),
                 new NativePHPRandomValueGenerator(),
-            ))->process(ScoredRows::batches([[3, 'c'], [1, 'a']], [[2, 'b'], [0, 'z']]), flow_context()->backend())),
+            )->process(ScoredRows::batches([[3, 'c'], [1, 'a']], [[2, 'b'], [0, 'z']]), flow_context()->backend())),
         );
         static::assertSame([], $storage->appended);
     }
@@ -114,12 +114,12 @@ final class TopNProcessorTest extends FlowTestCase
         $storage = new RecordingRowsStorage(new MemoryRowsStorage());
         static::assertSame(
             [['score' => 0, 'name' => 'z'], ['score' => 1, 'name' => 'a']],
-            ScoredRows::merged((new TopNProcessor(
+            ScoredRows::merged(new TopNProcessor(
                 [ref('score')->asc()],
                 2,
                 ExternalSortMother::spillingConfig($storage),
                 new NativePHPRandomValueGenerator(),
-            ))->process(
+            )->process(
                 ScoredRows::batches([[3, 'c'], [1, 'a']], [[2, 'b'], [0, 'z']], [[1, 'y']]),
                 flow_context()->backend(),
             )),
@@ -131,13 +131,13 @@ final class TopNProcessorTest extends FlowTestCase
     {
         $progress = new ProgressSpy();
 
-        ScoredRows::merged((new TopNProcessor(
+        ScoredRows::merged(new TopNProcessor(
             [ref('score')->asc()],
             2,
             ExternalSortMother::spillingConfig(),
             new NativePHPRandomValueGenerator(),
             progress: $progress->stage(StageName::sort),
-        ))->process(
+        )->process(
             ScoredRows::batches([[3, 'c'], [1, 'a']], [[2, 'b'], [0, 'z']], [[1, 'y']]),
             flow_context()->backend(),
         ));
@@ -157,12 +157,12 @@ final class TopNProcessorTest extends FlowTestCase
 
             static::assertSame(
                 [['score' => 0, 'name' => 'z'], ['score' => 1, 'name' => 'a']],
-                ScoredRows::merged((new TopNProcessor(
+                ScoredRows::merged(new TopNProcessor(
                     [ref('score')->asc()],
                     2,
                     ExternalSortMother::config($storage, Unit::fromBytes(1_000_000_000)),
                     new NativePHPRandomValueGenerator(),
-                ))->process(
+                )->process(
                     (static function () use ($backend, $schema): Generator {
                         // every batch is held for the rest of the run
                         foreach ([[[5, 'e'], [4, 'd']], [[3, 'c'], [2, 'b']], [[1, 'a'], [0, 'z']]] as $batch) {
@@ -191,12 +191,12 @@ final class TopNProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [['score' => 1, 'name' => 'a']],
-            ScoredRows::merged((new TopNProcessor(
+            ScoredRows::merged(new TopNProcessor(
                 [ref('score')->asc()],
                 1,
                 ExternalSortMother::spillingConfig(),
                 new NativePHPRandomValueGenerator(),
-            ))->process(ScoredRows::batches([[3, 'c'], [1, 'a']]), flow_context()->backend())),
+            )->process(ScoredRows::batches([[3, 'c'], [1, 'a']]), flow_context()->backend())),
         );
     }
 
@@ -214,12 +214,12 @@ final class TopNProcessorTest extends FlowTestCase
         $top = rows($dataset['schema']);
         $storage = new RecordingRowsStorage(new MemoryRowsStorage());
 
-        foreach ((new TopNProcessor(
+        foreach (new TopNProcessor(
             $dataset['columns'],
             $limit,
             ExternalSortMother::spillingConfig($storage, mergeFanIn: 2),
             new NativePHPRandomValueGenerator(),
-        ))->process($input, flow_context()->backend()) as $batch) {
+        )->process($input, flow_context()->backend()) as $batch) {
             $top = Rows::concat(
                 $top->schema(),
                 new AdaptiveBackend(),
@@ -247,12 +247,12 @@ final class TopNProcessorTest extends FlowTestCase
     public function test_bind_keeps_the_config(): void
     {
         $config = ExternalSortMother::inMemoryConfig();
-        $bound = (new TopNProcessor(
+        $bound = new TopNProcessor(
             [ref('score')->asc()],
             3,
             $config,
             new NativePHPRandomValueGenerator(),
-        ))->bind(schema(int_schema('score')))->step;
+        )->bind(schema(int_schema('score')))->step;
 
         static::assertInstanceOf(TopNProcessor::class, $bound);
         static::assertSame($config, $bound->config);
@@ -270,16 +270,16 @@ final class TopNProcessorTest extends FlowTestCase
 
         static::assertSame(
             array_slice(
-                ScoredRows::merged((new MemorySortProcessor($columns))->process($batches(), flow_context()->backend())),
+                ScoredRows::merged(new MemorySortProcessor($columns)->process($batches(), flow_context()->backend())),
                 0,
                 4,
             ),
-            ScoredRows::merged((new TopNProcessor(
+            ScoredRows::merged(new TopNProcessor(
                 $columns,
                 4,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
-            ))->process($batches(), flow_context()->backend())),
+            )->process($batches(), flow_context()->backend())),
         );
     }
 
@@ -288,12 +288,12 @@ final class TopNProcessorTest extends FlowTestCase
         static::assertSame(
             ['first', 'second', 'third'],
             array_column(
-                ScoredRows::merged((new TopNProcessor(
+                ScoredRows::merged(new TopNProcessor(
                     [ref('score')->asc()],
                     3,
                     new MemorySortConfig(),
                     new NativePHPRandomValueGenerator(),
-                ))->process(
+                )->process(
                     ScoredRows::batches([[1, 'first'], [1, 'second']], [[1, 'third'], [1, 'fourth']]),
                     flow_context()->backend(),
                 )),
@@ -306,12 +306,12 @@ final class TopNProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [['score' => 1, 'name' => 'a'], ['score' => 2, 'name' => 'b']],
-            ScoredRows::merged((new TopNProcessor(
+            ScoredRows::merged(new TopNProcessor(
                 [ref('score')->asc()],
                 10,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
-            ))->process(ScoredRows::batches([
+            )->process(ScoredRows::batches([
                 [2, 'b'],
                 [1, 'a'],
             ]), flow_context()->backend())),
@@ -329,12 +329,12 @@ final class TopNProcessorTest extends FlowTestCase
         static::assertSame(
             [1, 2],
             array_column(
-                ScoredRows::merged((new TopNProcessor(
+                ScoredRows::merged(new TopNProcessor(
                     [ref('score')->asc()],
                     2,
                     new MemorySortConfig(),
                     new NativePHPRandomValueGenerator(),
-                ))->process(ScoredRows::batches(...$input), flow_context()->backend())),
+                )->process(ScoredRows::batches(...$input), flow_context()->backend())),
                 'score',
             ),
         );
@@ -344,12 +344,12 @@ final class TopNProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            iterator_to_array((new TopNProcessor(
+            iterator_to_array(new TopNProcessor(
                 [ref('score')->asc()],
                 3,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
-            ))->process(ScoredRows::batches(), flow_context()->backend())),
+            )->process(ScoredRows::batches(), flow_context()->backend())),
         );
     }
 
@@ -357,12 +357,12 @@ final class TopNProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            iterator_to_array((new TopNProcessor(
+            iterator_to_array(new TopNProcessor(
                 [ref('score')->asc()],
                 3,
                 ExternalSortMother::spillingConfig(),
                 new NativePHPRandomValueGenerator(),
-            ))->process(ScoredRows::batches(), flow_context()->backend())),
+            )->process(ScoredRows::batches(), flow_context()->backend())),
         );
     }
 
@@ -372,23 +372,23 @@ final class TopNProcessorTest extends FlowTestCase
 
         static::assertSame(
             $schema,
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('score')->asc()],
                 3,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
-            ))->bind($schema)->output,
+            )->bind($schema)->output,
         );
     }
 
     public function test_a_description_whose_config_is_no_sort_config_is_refused(): void
     {
-        $described = (new TopNProcessor(
+        $described = new TopNProcessor(
             [ref('id')->asc()],
             2,
             new MemorySortConfig(),
             new NativePHPRandomValueGenerator(),
-        ))->describe();
+        )->describe();
         static::assertNotNull($described);
         $data = type_array()->assert(Json::decode(Json::encode($described->normalize()))['data'] ?? null);
 
@@ -410,12 +410,12 @@ final class TopNProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [['score' => 9, 'name' => 'a'], ['score' => 7, 'name' => 'b']],
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('score')->desc()],
                 2,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
-            ))->top(
+            )->top(
                 array_to_rows(
                     [['score' => 3, 'name' => 'c'], ['score' => 9, 'name' => 'a'], ['score' => 7, 'name' => 'b']],
                     schema(int_schema('score'), str_schema('name')),
@@ -428,12 +428,12 @@ final class TopNProcessorTest extends FlowTestCase
     public function test_batches_are_conformed_to_the_declared_schema(): void
     {
         $declared = schema(int_schema('score', nullable: true), str_schema('name'));
-        $bound = (new TopNProcessor(
+        $bound = new TopNProcessor(
             [ref('score')->asc()],
             5,
             new MemorySortConfig(),
             new NativePHPRandomValueGenerator(),
-        ))->bind($declared)->step;
+        )->bind($declared)->step;
         static::assertInstanceOf(TopNProcessor::class, $bound);
 
         $out = iterator_to_array(
@@ -476,13 +476,13 @@ final class TopNProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('id')->asc()],
                 2,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
                 progress: $progress->stage(StageName::sort),
-            ))
+            )
                 ->bind(schema(int_schema('id')))
                 ->step->process(
                     (static function (): Generator {
@@ -501,13 +501,13 @@ final class TopNProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('id')->asc()],
                 2,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
                 progress: $progress->stage(StageName::sort),
-            ))->process(
+            )->process(
                 (static function (): Generator {
                     yield array_to_rows([['id' => 4], ['id' => 3]], schema(int_schema('id')));
                     yield array_to_rows([['id' => 2], ['id' => 1]], schema(int_schema('id')));
@@ -541,13 +541,13 @@ final class TopNProcessorTest extends FlowTestCase
     public function test_top_n_processor_is_done_after_its_last_batch(): void
     {
         $progress = new ProgressSpy();
-        $output = (new TopNProcessor(
+        $output = new TopNProcessor(
             [ref('id')->asc()],
             2,
             new MemorySortConfig(),
             new NativePHPRandomValueGenerator(),
             progress: $progress->stage(StageName::sort),
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows([['id' => 3], ['id' => 1], ['id' => 2]], schema(int_schema('id')));
             })(),
@@ -569,13 +569,13 @@ final class TopNProcessorTest extends FlowTestCase
 
         static::assertSame(
             $stage,
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('id')->desc()],
                 2,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
                 progress: $stage,
-            ))->distribution()?->progress,
+            )->distribution()?->progress,
         );
     }
 
@@ -583,13 +583,13 @@ final class TopNProcessorTest extends FlowTestCase
     {
         $progress = new ProgressSpy();
 
-        ScoredRows::merged((new TopNProcessor(
+        ScoredRows::merged(new TopNProcessor(
             [ref('score')->asc()],
             2,
             ExternalSortMother::spillingConfig(),
             new NativePHPRandomValueGenerator(),
             progress: $progress->stage(StageName::sort),
-        ))->process(
+        )->process(
             ScoredRows::batches([[3, 'c'], [1, 'a']], [[2, 'b'], [0, 'z']], [[1, 'y']]),
             flow_context()->backend(),
         ));
@@ -602,13 +602,13 @@ final class TopNProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('id')->asc()],
                 2,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
                 progress: $progress->stage(StageName::sort),
-            ))->process(
+            )->process(
                 (static function (): Generator {
                     yield from [];
                 })(),
@@ -625,13 +625,13 @@ final class TopNProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         $emitted = iterator_to_array(
-            (new TopNProcessor(
+            new TopNProcessor(
                 [ref('id')->asc()],
                 2,
                 new MemorySortConfig(),
                 new NativePHPRandomValueGenerator(),
                 progress: $progress->stage(StageName::sort),
-            ))->process(
+            )->process(
                 (static function (): Generator {
                     yield array_to_rows([['id' => 3], ['id' => 1], ['id' => 2]], schema(int_schema('id')));
                 })(),
@@ -650,12 +650,12 @@ final class TopNProcessorTest extends FlowTestCase
             array_map(
                 static fn(Rows $batch): array => $batch->toArray(),
                 iterator_to_array(
-                    (new TopNProcessor(
+                    new TopNProcessor(
                         [ref('id')->asc()],
                         2,
                         new MemorySortConfig(),
                         new NativePHPRandomValueGenerator(),
-                    ))->process(
+                    )->process(
                         (static function (): Generator {
                             yield array_to_rows([['id' => 3]], schema(int_schema('id')));
                             yield array_to_rows([['id' => 1]], schema(int_schema('id')));

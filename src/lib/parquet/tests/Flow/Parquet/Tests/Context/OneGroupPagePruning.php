@@ -24,7 +24,7 @@ final class OneGroupPagePruning
     {
         $footer = FooterMother::oneGroup(10, FlatColumn::int64('a'), FlatColumn::int64('b'));
 
-        return (new PageIndexPruner(new MetadataRowGroupChunks($footer->metadata()), $indexes))->prune(
+        return new PageIndexPruner(new MetadataRowGroupChunks($footer->metadata()), $indexes)->prune(
             BoundFilter::bind($filter, $footer->schema(), new Options()),
             $rows ?? new PrunedRows(RowSelection::all(10), RowSelection::none(10)),
         );

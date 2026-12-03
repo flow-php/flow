@@ -83,7 +83,7 @@ final class StepDetailsTest extends FlowTestCase
                 '   Buckets: 8',
                 '   Batch: 500',
             ],
-            (new StepDetails())->lines(
+            new StepDetails()->lines(
                 new JoinStep(
                     HashJoinMother::with(
                         Expression::on([new Equal('id', 'id')], 'joined_'),
@@ -147,7 +147,7 @@ final class StepDetailsTest extends FlowTestCase
     {
         static::assertSame(
             ['Group by: name', 'Aggregations: Sum', 'Memory: 64 MiB', 'Storage: MemoryRowsStorage', 'Batch: 25'],
-            (new StepDetails())->settings(GroupByAggregationProcessorMother::with(
+            new StepDetails()->settings(GroupByAggregationProcessorMother::with(
                 new GroupBy(refs(ref('name')), new Aggregators(sum(ref('id')))),
                 new MemoryRowsStorage(),
                 Unit::fromMb(64),
@@ -185,7 +185,7 @@ final class StepDetailsTest extends FlowTestCase
     {
         static::assertSame(
             ['By: id', 'Memory: 64 MiB', 'Storage: MemoryRowsStorage'],
-            (new StepDetails())->settings(RepartitionProcessorMother::with(
+            new StepDetails()->settings(RepartitionProcessorMother::with(
                 refs(ref('id')),
                 new MemoryRowsStorage(),
                 Unit::fromMb(64),
@@ -243,7 +243,7 @@ final class StepDetailsTest extends FlowTestCase
     {
         static::assertSame(
             ['Column: rn', 'Function: RowNumber'],
-            (new StepDetails())->settings(
+            new StepDetails()->settings(
                 new WindowProcessor('rn', row_number()->over(window()->partitionBy(ref('id')))),
             ),
         );
@@ -251,14 +251,14 @@ final class StepDetailsTest extends FlowTestCase
 
     public function test_a_step_the_explain_does_not_know_lists_nothing(): void
     {
-        static::assertSame([], (new StepDetails())->settings(new VoidProcessor()));
+        static::assertSame([], new StepDetails()->settings(new VoidProcessor()));
     }
 
     public function test_a_source_lists_the_statistics_it_declares(): void
     {
         static::assertSame(
             ['Statistics: rows exact 1 000 · size ~309 188 B ±50%'],
-            (new StepDetails())->settings(new DeclaringExtractor(
+            new StepDetails()->settings(new DeclaringExtractor(
                 new Statistics(Cardinality::exact(1_000), Cardinality::approximately(309_188)),
             )),
         );
@@ -266,6 +266,6 @@ final class StepDetailsTest extends FlowTestCase
 
     public function test_a_source_that_declares_nothing_lists_no_statistics(): void
     {
-        static::assertSame([], (new StepDetails())->settings(new DeclaringExtractor(new Statistics())));
+        static::assertSame([], new StepDetails()->settings(new DeclaringExtractor(new Statistics())));
     }
 }

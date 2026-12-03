@@ -954,7 +954,7 @@ final class PlannerTest extends FlowTestCase
         static::assertInstanceOf(BranchPipeline::class, $steps[0]);
         static::assertSame(1, $plan->root()->id);
 
-        foreach ((new Executor())->executePipeline($plan->root(), NodeMother::context()) as $_) {
+        foreach (new Executor()->executePipeline($plan->root(), NodeMother::context()) as $_) {
         }
 
         static::assertSame([['id' => 1]], $memory->dump());
@@ -982,7 +982,7 @@ final class PlannerTest extends FlowTestCase
 
         static::assertSame([BranchPipeline::class], PipelineStepList::classes($plan->root()));
 
-        foreach ((new Executor())->executePipeline($plan->root(), NodeMother::context()) as $_) {
+        foreach (new Executor()->executePipeline($plan->root(), NodeMother::context()) as $_) {
         }
 
         static::assertSame(2, $spy->seen);
@@ -1014,7 +1014,7 @@ final class PlannerTest extends FlowTestCase
 
         static::assertSame([BranchPipeline::class], PipelineStepList::classes($plan->root()));
 
-        foreach ((new Executor())->executePipeline($plan->root(), NodeMother::context()) as $_) {
+        foreach (new Executor()->executePipeline($plan->root(), NodeMother::context()) as $_) {
         }
 
         static::assertSame(2, $spy->seen);
@@ -1047,7 +1047,7 @@ final class PlannerTest extends FlowTestCase
 
         static::assertSame([TransactionGroup::class], PipelineStepList::classes($plan->root()));
 
-        foreach ((new Executor())->executePipeline($plan->root(), NodeMother::context()) as $_) {
+        foreach (new Executor()->executePipeline($plan->root(), NodeMother::context()) as $_) {
         }
 
         static::assertSame(2, $spy->seen);

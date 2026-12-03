@@ -9,7 +9,6 @@ use DOMDocument;
 use DOMElement;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Values\Column\Physical\XmlElementPhysical;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\Types\DSL\type_instance_of;
@@ -58,7 +57,7 @@ final class XmlElementPhysicalTest extends TestCase
     {
         static::assertSame(
             'Name',
-            type_instance_of(DOMElement::class)->assert((new XmlElementPhysical())->fromPhysical(
+            type_instance_of(DOMElement::class)->assert(new XmlElementPhysical()->fromPhysical(
                 '<user><name>Name</name></user>',
             ))->textContent,
         );
@@ -66,10 +65,7 @@ final class XmlElementPhysicalTest extends TestCase
 
     public function test_bare_markup_is_its_own_markup(): void
     {
-        static::assertSame(
-            '<item id="5">value</item>',
-            (new XmlElementPhysical())->markup('<item id="5">value</item>'),
-        );
+        static::assertSame('<item id="5">value</item>', new XmlElementPhysical()->markup('<item id="5">value</item>'));
     }
 
     public function test_a_path_outside_the_document_is_refused(): void
@@ -77,13 +73,11 @@ final class XmlElementPhysicalTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Floe failed to restore DOMElement');
 
-        (new XmlElementPhysical())->fromPhysical("\x015\x000\x00<root/>");
+        new XmlElementPhysical()->fromPhysical("\x015\x000\x00<root/>");
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_a_dom_element_of_the_new_api_reads_back_as_a_dom_element(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $element = XMLDocument::createFromString('<root><a>1</a></root>')->documentElement?->firstElementChild;
         $physical = new XmlElementPhysical();
         $bytes = type_string()->assert($physical->toPhysical($element));
@@ -102,7 +96,7 @@ final class XmlElementPhysicalTest extends TestCase
     {
         static::assertSame(
             'item',
-            type_instance_of(DOMElement::class)->assert((new XmlElementPhysical())->fromPhysical(
+            type_instance_of(DOMElement::class)->assert(new XmlElementPhysical()->fromPhysical(
                 '<item id="5">value</item>',
             ))->tagName,
         );
@@ -110,7 +104,7 @@ final class XmlElementPhysicalTest extends TestCase
 
     public function test_an_element_without_an_owner_document_is_stored_by_its_canonical_markup(): void
     {
-        static::assertSame('<detached></detached>', (new XmlElementPhysical())->toPhysical(new DOMElement('detached')));
+        static::assertSame('<detached></detached>', new XmlElementPhysical()->toPhysical(new DOMElement('detached')));
     }
 
     public function test_a_detached_element_is_stored_by_its_canonical_markup_and_returned_as_stored(): void
@@ -130,19 +124,17 @@ final class XmlElementPhysicalTest extends TestCase
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_a_detached_dom_element_of_the_new_api_is_stored_by_its_canonical_markup(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $document = XMLDocument::createEmpty();
         $element = $document->createElement('a');
         $element->appendChild($document->createElement('b'));
 
-        static::assertSame('<a><b></b></a>', (new XmlElementPhysical())->toPhysical($element));
+        static::assertSame('<a><b></b></a>', new XmlElementPhysical()->toPhysical($element));
     }
 
     public function test_a_raw_markup_of_earlier_builds_is_returned_as_stored(): void
     {
-        static::assertSame('<a><b/></a>', (new XmlElementPhysical())->markup('<a><b/></a>'));
+        static::assertSame('<a><b/></a>', new XmlElementPhysical()->markup('<a><b/></a>'));
     }
 }

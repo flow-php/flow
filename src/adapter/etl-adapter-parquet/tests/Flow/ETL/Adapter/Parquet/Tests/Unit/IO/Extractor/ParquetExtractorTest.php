@@ -172,7 +172,7 @@ final class ParquetExtractorTest extends FlowTestCase
 
         static::assertEquals(
             from_rows(array_to_rows([['count' => 25]], schema(int_schema('count')))),
-            (new CountFromStatistics())
+            new CountFromStatistics()
                 ->apply(
                     df()
                         ->read(from_parquet(path('memory://count/file.parquet'), filesystem: $memory))

@@ -76,8 +76,8 @@ final class StringNormalize implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $forms = (new Parameter($this->form))->asInts($rows, $backend, Normalizer::NFC);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $forms = new Parameter($this->form)->asInts($rows, $backend, Normalizer::NFC);
         $results = [];
         $i = 0;
 
@@ -95,6 +95,6 @@ final class StringNormalize implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -20,14 +20,14 @@ final class RequestComparatorTest extends FlowTestCase
             ->createRequest('POST', 'https://api.example.com/search')
             ->withBody($factory->createStream('{"cursor":"b"}'));
 
-        static::assertFalse((new RequestComparator())->equals($left, $right));
+        static::assertFalse(new RequestComparator()->equals($left, $right));
     }
 
     public function test_differs_when_uri_differs(): void
     {
         $factory = new Psr17Factory();
 
-        static::assertFalse((new RequestComparator())->equals(
+        static::assertFalse(new RequestComparator()->equals(
             $factory->createRequest('GET', 'https://api.example.com/items?page=1'),
             $factory->createRequest('GET', 'https://api.example.com/items?page=2'),
         ));
@@ -37,7 +37,7 @@ final class RequestComparatorTest extends FlowTestCase
     {
         $factory = new Psr17Factory();
 
-        static::assertTrue((new RequestComparator())->equals(
+        static::assertTrue(new RequestComparator()->equals(
             $factory->createRequest('GET', 'https://api.example.com/items?page=1'),
             $factory->createRequest('GET', 'https://api.example.com/items?page=1'),
         ));

@@ -95,8 +95,8 @@ final readonly class MapColumn implements Column
     public function encode(): array
     {
         return [
-            (new Validity())->fromNulls($this->nulls, $this->count()),
-            (new Offsets())->pack($this->offsets),
+            new Validity()->fromNulls($this->nulls, $this->count()),
+            new Offsets()->pack($this->offsets),
             '',
             ...$this->keys->encode(),
             ...$this->values->encode(),
@@ -212,7 +212,7 @@ final readonly class MapColumn implements Column
 
     public function withType(Type $type): Column
     {
-        (new Retype())->assert($this->type, $type, count($this->nulls));
+        new Retype()->assert($this->type, $type, count($this->nulls));
 
         $map = $type instanceof OptionalType ? $type->base() : $type;
         assert($map instanceof MapType);

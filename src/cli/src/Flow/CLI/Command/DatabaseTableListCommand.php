@@ -38,7 +38,7 @@ final class DatabaseTableListCommand extends Command
             [],
         );
 
-        (new DbConnectionOptions())->configure($this);
+        new DbConnectionOptions()->configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -103,7 +103,7 @@ final class DatabaseTableListCommand extends Command
                 ),
             );
 
-            $this->connection = DriverManager::getConnection((new DsnParser())->parse($connectionString));
+            $this->connection = DriverManager::getConnection(new DsnParser()->parse($connectionString));
         }
     }
 }

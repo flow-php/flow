@@ -64,12 +64,12 @@ final class IsEmpty implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->value->returns());
+        return new Nullability()->any(type_boolean(), $this->value->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -87,6 +87,6 @@ final class IsEmpty implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

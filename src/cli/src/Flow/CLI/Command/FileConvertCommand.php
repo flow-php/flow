@@ -113,16 +113,16 @@ final class FileConvertCommand extends Command
                 false,
             );
 
-        (new ConfigOption('config'))->configure($this);
-        (new JSONInputOptions())->configure($this);
-        (new JSONOutputOptions())->configure($this);
-        (new CSVInputOptions())->configure($this);
-        (new CSVOutputOptions())->configure($this);
-        (new ExcelInputOptions())->configure($this);
-        (new XMLInputOptions())->configure($this);
-        (new XMLOutputOptions())->configure($this);
-        (new ParquetInputOptions())->configure($this);
-        (new SchemaInferenceOptions())->configure($this);
+        new ConfigOption('config')->configure($this);
+        new JSONInputOptions()->configure($this);
+        new JSONOutputOptions()->configure($this);
+        new CSVInputOptions()->configure($this);
+        new CSVOutputOptions()->configure($this);
+        new ExcelInputOptions()->configure($this);
+        new XMLInputOptions()->configure($this);
+        new XMLOutputOptions()->configure($this);
+        new ParquetInputOptions()->configure($this);
+        new SchemaInferenceOptions()->configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -139,9 +139,9 @@ final class FileConvertCommand extends Command
 
         $style = new SymfonyStyle($input, $output);
 
-        $extractor = (new ExtractorFactory($this->inputFile, $this->inputFileFormat))->get($input);
+        $extractor = new ExtractorFactory($this->inputFile, $this->inputFileFormat)->get($input);
 
-        if (!(new SchemaInferenceOptions())->apply($extractor, $input, $style)) {
+        if (!new SchemaInferenceOptions()->apply($extractor, $input, $style)) {
             return Command::FAILURE;
         }
 
@@ -175,7 +175,7 @@ final class FileConvertCommand extends Command
             $df = $df->offset($offset);
         }
 
-        $loader = (new LoaderFactory($this->outputFile, $this->outputFileFormat))->get($input);
+        $loader = new LoaderFactory($this->outputFile, $this->outputFileFormat)->get($input);
 
         if (option_bool('output-overwrite', $input)) {
             $loader->saveMode(overwrite());
@@ -201,10 +201,10 @@ final class FileConvertCommand extends Command
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->flowConfig = (new ConfigOption('config'))->get($input);
-        $this->inputFile = (new FilePathArgument('input-file'))->getExisting($input);
-        $this->outputFile = (new FilePathArgument('output-file'))->get($input);
-        $this->inputFileFormat = (new FileFormatOption($this->inputFile, 'input-file-format'))->get($input);
-        $this->outputFileFormat = (new FileFormatOption($this->outputFile, 'output-file-format'))->get($input);
+        $this->flowConfig = new ConfigOption('config')->get($input);
+        $this->inputFile = new FilePathArgument('input-file')->getExisting($input);
+        $this->outputFile = new FilePathArgument('output-file')->get($input);
+        $this->inputFileFormat = new FileFormatOption($this->inputFile, 'input-file-format')->get($input);
+        $this->outputFileFormat = new FileFormatOption($this->outputFile, 'output-file-format')->get($input);
     }
 }

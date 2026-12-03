@@ -25,7 +25,7 @@ final class GoogleSheetExtractorTypedColumnsTest extends FlowTestCase
     public function test_appends_spread_sheet_id_and_sheet_name_to_the_schema_when_metadata_columns_are_enabled(): void
     {
         $extractor = from_google_sheet(
-            (new GoogleSheetsContext())->sheets(__DIR__ . '/../../../Fixtures/batch.json'),
+            new GoogleSheetsContext()->sheets(__DIR__ . '/../../../Fixtures/batch.json'),
             '1234567890',
             'Sheet',
         )
@@ -55,7 +55,7 @@ final class GoogleSheetExtractorTypedColumnsTest extends FlowTestCase
     public function test_infers_typed_rows(): void
     {
         $extractor = from_google_sheet(
-            (new GoogleSheetsContext())->sheetsOfGrid(
+            new GoogleSheetsContext()->sheetsOfGrid(
                 __DIR__ . '/../../../Fixtures/spreadsheet-large-grid.json',
                 __DIR__ . '/../../../Fixtures/sample-typed.json',
                 __DIR__ . '/../../../Fixtures/batch-typed.json',

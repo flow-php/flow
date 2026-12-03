@@ -35,14 +35,14 @@ final class GlobWalkerTest extends TestCase
 
     public function test_a_missing_base_directory_yields_nothing(): void
     {
-        static::assertSame([], (new GlobWalker())->walk(path(__DIR__ . '/var/glob_walker/missing/*.csv')));
+        static::assertSame([], new GlobWalker()->walk(path(__DIR__ . '/var/glob_walker/missing/*.csv')));
     }
 
     public function test_directories_matching_the_last_segment_are_returned(): void
     {
         static::assertSame(
             [__DIR__ . '/var/glob_walker/data/a.csv', __DIR__ . '/var/glob_walker/data/sub'],
-            (new GlobWalker())->walk(path(__DIR__ . '/var/glob_walker/data/*')),
+            new GlobWalker()->walk(path(__DIR__ . '/var/glob_walker/data/*')),
         );
     }
 
@@ -51,7 +51,7 @@ final class GlobWalkerTest extends TestCase
         symlink(__DIR__ . '/var/glob_walker/real', __DIR__ . '/var/glob_walker/data/linked');
         symlink(__DIR__ . '/var/glob_walker/data', __DIR__ . '/var/glob_walker/data/loop');
 
-        static::assertSame([], (new GlobWalker())->walk(path(__DIR__ . '/var/glob_walker/data/**/x.csv')));
+        static::assertSame([], new GlobWalker()->walk(path(__DIR__ . '/var/glob_walker/data/**/x.csv')));
     }
 
     public function test_explicit_segments_follow_a_symlinked_directory(): void
@@ -60,7 +60,7 @@ final class GlobWalkerTest extends TestCase
 
         static::assertSame(
             [__DIR__ . '/var/glob_walker/data/linked/sub/x.csv'],
-            (new GlobWalker())->walk(path(__DIR__ . '/var/glob_walker/data/*/sub/x.csv')),
+            new GlobWalker()->walk(path(__DIR__ . '/var/glob_walker/data/*/sub/x.csv')),
         );
     }
 
@@ -85,7 +85,7 @@ final class GlobWalkerTest extends TestCase
                 __DIR__ . '/var/glob_walker/sorted/a/1.csv',
                 __DIR__ . '/var/glob_walker/sorted/b/1.csv',
             ],
-            (new GlobWalker())->walk(path(__DIR__ . '/var/glob_walker/sorted/**/*.csv')),
+            new GlobWalker()->walk(path(__DIR__ . '/var/glob_walker/sorted/**/*.csv')),
         );
     }
 
@@ -93,7 +93,7 @@ final class GlobWalkerTest extends TestCase
     {
         static::assertSame(
             [__DIR__ . '/var/glob_walker/real/sub/x.csv'],
-            (new GlobWalker())->walk(path(__DIR__ . '/var/glob_walker/real/**/**/*.csv')),
+            new GlobWalker()->walk(path(__DIR__ . '/var/glob_walker/real/**/**/*.csv')),
         );
     }
 
@@ -101,7 +101,7 @@ final class GlobWalkerTest extends TestCase
     {
         static::assertSame(
             [__DIR__ . '/var/glob_walker/real/sub/x.csv'],
-            (new GlobWalker())->walk(path(__DIR__ . '/var/glob_walker/real/*//x.csv')),
+            new GlobWalker()->walk(path(__DIR__ . '/var/glob_walker/real/*//x.csv')),
         );
     }
 }

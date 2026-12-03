@@ -20,7 +20,7 @@ final class TimeConverterTest extends TestCase
     public function test_converting_diff_between_two_datetimes_to_time(): void
     {
         $start = new DateTimeImmutable('2023-01-01 00:00:00 UTC');
-        $end = (new DateTimeImmutable('2023-01-01 00:00:0 UTC'))->setTime(15, 25, 30, 15040);
+        $end = new DateTimeImmutable('2023-01-01 00:00:0 UTC')->setTime(15, 25, 30, 15040);
 
         $diff = $start->diff($end);
         $converter = new TimeConverter(TimeUnit::MICROSECONDS);
@@ -51,7 +51,7 @@ final class TimeConverterTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new TimeConverter($unit))
+            new TimeConverter($unit)
                 ->fromParquetType($value)
                 ->format('%H:%I:%S.%F'),
         );
@@ -62,10 +62,10 @@ final class TimeConverterTest extends TestCase
     #[TestWith([TimeUnit::NANOSECONDS, 11045678901000])]
     public function test_to_parquet_type(TimeUnit $unit, int $expected): void
     {
-        $interval = (new DateTimeImmutable('2020-01-01 00:00:00 UTC'))->diff(
+        $interval = new DateTimeImmutable('2020-01-01 00:00:00 UTC')->diff(
             new DateTimeImmutable('2020-01-01 03:04:05.678901 UTC'),
         );
 
-        static::assertSame($expected, (new TimeConverter($unit))->toParquetType($interval));
+        static::assertSame($expected, new TimeConverter($unit)->toParquetType($interval));
     }
 }

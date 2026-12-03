@@ -54,10 +54,10 @@ final class FilterTest extends FlowTestCase
     {
         static::assertEquals(
             RequiredColumns::only('x', 'id'),
-            (new Filter(
+            new Filter(
                 NodeMother::read(),
                 ref('id')->as('alias')->isNotNull(),
-            ))->requiredInputColumns(RequiredColumns::only('x')),
+            )->requiredInputColumns(RequiredColumns::only('x')),
         );
     }
 }

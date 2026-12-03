@@ -30,7 +30,7 @@ final readonly class AlterViewOwnerBuilder implements AlterViewOwnerFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterTableStmt

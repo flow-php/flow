@@ -45,7 +45,7 @@ final class ModTest extends FlowTestCase
     public function test_a_refusal_message(Backend $backend, array $row, string $message): void
     {
         try {
-            (new FunctionContext(flow_context(config_builder()->backend($backend)->build())))->eval(
+            new FunctionContext(flow_context(config_builder()->backend($backend)->build()))->eval(
                 ref('a')->mod(ref('b')),
                 $row,
                 schema(int_schema('a', nullable: true), int_schema('b', nullable: true)),
@@ -60,7 +60,7 @@ final class ModTest extends FlowTestCase
     {
         static::assertSame(
             [2, 1, 0],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('a')->mod(ref('b')),
                     [['a' => -7, 'b' => 3], ['a' => 7, 'b' => 3], ['a' => PHP_INT_MIN, 'b' => 2]],

@@ -8,7 +8,6 @@ use Dom\HTMLDocument;
 use DOMDocument;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\FunctionContext;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\config;
@@ -25,15 +24,13 @@ use const LIBXML_NOERROR;
 
 final class DOMElementParentTest extends TestCase
 {
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_fails_when_parent_not_available_in_strict_mode(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $element = HTMLDocument::createFromString('<span>bar</span>', LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
         $context = flow_context(config());
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('DOMElementParent requires non-null DOMNode or HTMLElement.');
-        (new FunctionContext($context))->eval(
+        new FunctionContext($context)->eval(
             ref('value')->domElementParent(),
             [
                 // @mago-ignore analysis:possibly-null-property-access
@@ -43,17 +40,15 @@ final class DOMElementParentTest extends TestCase
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_getting_parent_element(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $element = HTMLDocument::createFromString(
             '<div><span>foo</span><p>bar</p></div>',
             LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR,
         );
         static::assertEquals(
             $element->documentElement,
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 lit($element->querySelector('span'))->domElementParent(),
                 [],
                 schema(),
@@ -61,12 +56,10 @@ final class DOMElementParentTest extends TestCase
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_getting_parent_element_when_not_available(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $element = HTMLDocument::createFromString('<span>bar</span>', LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             lit($element->documentElement)->domElementParent(),
             [],
             schema(),
@@ -80,7 +73,7 @@ final class DOMElementParentTest extends TestCase
         $context = flow_context(config());
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('DOMElementParent requires non-null DOMNode or HTMLElement.');
-        static::assertEquals($xml, (new FunctionContext($context))->eval(
+        static::assertEquals($xml, new FunctionContext($context)->eval(
             ref('value')->domElementParent(),
             [
                 'value' => $xml->parentNode,
@@ -97,7 +90,7 @@ final class DOMElementParentTest extends TestCase
             $xml->documentElement,
             // a batch stores the element's markup, so the parent is only reachable on the live node
             // @mago-ignore analysis:possibly-null-property-access
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 lit($xml->documentElement->firstChild)->domElementParent(),
                 [],
                 schema(),
@@ -109,7 +102,7 @@ final class DOMElementParentTest extends TestCase
     {
         $xml = new DOMDocument();
         $xml->loadXML('<root>foobar</root>');
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->domElementParent(),
             [
                 'value' => $xml->documentElement,
@@ -122,7 +115,7 @@ final class DOMElementParentTest extends TestCase
     {
         $xml = new DOMDocument();
         $xml->loadXML('<root>foobar</root>');
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->domElementParent(),
             ['value' => $xml],
             schema(xml_schema('value')),

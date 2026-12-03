@@ -19,7 +19,7 @@ final readonly class PartitionedWriteScenario
     {
         $root = Paths::var() . '/partition_write_' . $this->cardinality->value . '_' . uniqid('', true);
 
-        (new PartitionedOrders($this->cardinality, $this->rows))->writeTo($root);
+        new PartitionedOrders($this->cardinality, $this->rows)->writeTo($root);
 
         return $root;
     }

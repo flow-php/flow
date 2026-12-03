@@ -38,7 +38,7 @@ $application->addCommand(new class extends Command {
         $models = $source . '/Flow/Parquet/ThriftModel';
 
         $thrift = $input->getOption('thrift') === null
-            ? (new ExecutableFinder())->find('thrift')
+            ? new ExecutableFinder()->find('thrift')
             : type_string()->assert($input->getOption('thrift'));
 
         if (!is_string($thrift) || !is_executable($thrift)) {
@@ -57,7 +57,7 @@ $application->addCommand(new class extends Command {
             unlink($file);
         }
 
-        (new Process([$thrift, '--gen', 'php', '--out', $source, $idl]))->mustRun(
+        new Process([$thrift, '--gen', 'php', '--out', $source, $idl])->mustRun(
             static fn(string $type, string $buffer) => $output->write($buffer),
         );
 
@@ -70,7 +70,7 @@ $application->addCommand(new class extends Command {
             }
 
             /** @var array<int, array{var: string, isRequired: bool}> $spec */
-            $spec = (new ReflectionProperty($class, '_TSPEC'))->getValue();
+            $spec = new ReflectionProperty($class, '_TSPEC')->getValue();
             $model = (string) file_get_contents($file);
             $rewritten = $model;
 

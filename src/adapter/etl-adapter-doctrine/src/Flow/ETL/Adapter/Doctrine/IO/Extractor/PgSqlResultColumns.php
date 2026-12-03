@@ -34,7 +34,7 @@ final readonly class PgSqlResultColumns
     public function of(PgSqlConnection $connection, string $probe): array
     {
         // DBAL emits :name, libpq speaks $1..$n.
-        $rewritten = (new NativePlaceholders())->toPostgreSql($probe);
+        $rewritten = new NativePlaceholders()->toPostgreSql($probe);
 
         // pg_query_params() returns false and keeps no SQLSTATE; the result of a sent query carries it
         if (!@pg_send_query_params($connection, $rewritten->sql, array_fill(0, $rewritten->parameters, null))) {

@@ -19,7 +19,7 @@ final class StringMatchAllTest extends FlowTestCase
     {
         static::assertEquals(
             [],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->stringMatchAll('/hello/'),
                 ['str' => ''],
                 schema(str_schema('str')),
@@ -31,7 +31,7 @@ final class StringMatchAllTest extends FlowTestCase
     {
         static::assertEquals(
             [['123'], ['456'], ['789']],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->stringMatchAll('/\d+/'),
                 ['str' => 'test 123 and 456 and 789'],
                 schema(str_schema('str')),
@@ -43,7 +43,7 @@ final class StringMatchAllTest extends FlowTestCase
     {
         static::assertEquals(
             [],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->stringMatchAll('/foo/'),
                 ['str' => 'hello world'],
                 schema(str_schema('str')),
@@ -56,7 +56,7 @@ final class StringMatchAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringMatchAll function requires non-null haystack');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->stringMatchAll('/hello/'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -68,7 +68,7 @@ final class StringMatchAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringMatchAll function requires non-null pattern');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->stringMatchAll(ref('pattern')),
             ['str' => 'hello world', 'pattern' => null],
             schema(str_schema('str'), str_schema('pattern', nullable: true)),
@@ -79,7 +79,7 @@ final class StringMatchAllTest extends FlowTestCase
     {
         static::assertEquals(
             [['123'], ['456']],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('str')->stringMatchAll(ref('pattern')),
                 ['str' => 'test 123 and 456', 'pattern' => '/\d+/'],
                 schema(str_schema('str'), str_schema('pattern')),

@@ -64,7 +64,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
         $this->terminal->columns($columns);
         $output = $this->terminal->stream();
 
-        (new StatusLineHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 6.0, stages: $this->stages));
+        new StatusLineHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 6.0, stages: $this->stages));
 
         static::assertSame($line, str_replace("\r", '', $this->terminal->text($output)));
     }
@@ -127,7 +127,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
     {
         $output = $this->terminal->stream();
 
-        (new StatusLineHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 6.0, stages: [
+        new StatusLineHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 6.0, stages: [
             StageProgressMother::skipped(StageName::sort, 5.0, id: 1),
             StageProgressMother::open(StageName::read, 10, id: 2),
             StageProgressMother::planned(StageName::commit, id: 3),
@@ -151,7 +151,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
     {
         $console = $this->terminal->console();
 
-        (new StatusLineHeartbeat($console))->beat(PulseMother::pulse());
+        new StatusLineHeartbeat($console)->beat(PulseMother::pulse());
 
         static::assertSame([true, ''], [
             str_contains($this->terminal->text($console), ' sort 1.3M rows'),
@@ -174,7 +174,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
     {
         $output = $this->terminal->stream(OutputInterface::VERBOSITY_VERBOSE);
 
-        (new StatusLineHeartbeat($output))->beat(PulseMother::pulse());
+        new StatusLineHeartbeat($output)->beat(PulseMother::pulse());
 
         static::assertStringEndsWith(' sort 1.3M rows 15.1K/s 142 MiB · 1m 23s', $this->terminal->text($output));
     }
@@ -210,7 +210,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
     {
         $output = $this->terminal->stream();
 
-        (new StatusLineHeartbeat($output))->beat(PulseMother::pulse(stages: [
+        new StatusLineHeartbeat($output)->beat(PulseMother::pulse(stages: [
             StageProgressMother::open(count: 1_250_000, subject: '<error>x'),
         ]));
 
@@ -236,7 +236,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
         $output = $this->terminal->stream();
         $output->write('command line');
 
-        (new StatusLineHeartbeat($output))->finish();
+        new StatusLineHeartbeat($output)->finish();
 
         static::assertSame('command line', $this->terminal->raw($output));
     }
@@ -259,7 +259,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
         $this->terminal->columns(150);
         $output = $this->terminal->stream();
 
-        (new StatusLineHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
+        new StatusLineHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [
             StageProgressMother::open(StageName::sort, 15_301_437, subject: 'memory://in/orders.floe'),
             StageProgressMother::open(StageName::join, 11, id: 2),
             StageProgressMother::open(StageName::group_by, 3, id: 3),
@@ -275,9 +275,9 @@ final class StatusLineHeartbeatTest extends FlowTestCase
         $this->terminal->columns(2);
         $output = $this->terminal->stream();
 
-        (new StatusLineHeartbeat(
+        new StatusLineHeartbeat(
             $output,
-        ))->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [StageProgressMother::open(
+        )->beat(PulseMother::pulse(elapsedSeconds: 2.0, stages: [StageProgressMother::open(
             StageName::sort,
             15_301_437,
         )]));
@@ -289,7 +289,7 @@ final class StatusLineHeartbeatTest extends FlowTestCase
     {
         $output = $this->terminal->stream();
 
-        (new StatusLineHeartbeat($output))->beat(PulseMother::pulse(elapsedSeconds: 83.0, stages: []));
+        new StatusLineHeartbeat($output)->beat(PulseMother::pulse(elapsedSeconds: 83.0, stages: []));
 
         static::assertSame("\r ⠋ 1m 23s", $this->terminal->text($output));
     }

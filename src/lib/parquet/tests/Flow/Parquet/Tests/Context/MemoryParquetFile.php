@@ -47,7 +47,7 @@ final class MemoryParquetFile
     {
         return self::written(
             Writer::php(
-                options: (new Options())
+                options: new Options()
                     ->set(Option::ROW_GROUP_SIZE_BYTES, 1)
                     ->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 2)
                     ->set(Option::PAGE_SIZE_BYTES, 1)
@@ -97,7 +97,7 @@ final class MemoryParquetFile
      */
     public static function pagedColumns(): string
     {
-        return self::written(Writer::php(options: (new Options())
+        return self::written(Writer::php(options: new Options()
             ->set(Option::DICTIONARY_ENABLED, false)
             ->set(Option::PAGE_SIZE_BYTES, 16)
             ->set(Option::PAGE_SIZE_CHECK_INTERVAL, 2)

@@ -83,7 +83,7 @@ final readonly class ValueEquality
             );
         }
 
-        $builder = (new PhpBackend())->builder(Definitions::of($name, $target, $column->nullCount() > 0));
+        $builder = new PhpBackend()->builder(Definitions::of($name, $target, $column->nullCount() > 0));
         $builder->appendMany($values);
 
         return $builder->finish();
@@ -154,7 +154,7 @@ final readonly class ValueEquality
         foreach ($groups as ['type' => $candidateType, 'values' => $values, 'rows' => $rows]) {
             $type = $this->type($needles->type(), $candidateType);
             $needleRows = array_values(array_unique($rows));
-            $builder = (new PhpBackend())->builder(Definitions::of($haystackName, $candidateType, false));
+            $builder = new PhpBackend()->builder(Definitions::of($haystackName, $candidateType, false));
             $builder->appendMany($values);
 
             try {

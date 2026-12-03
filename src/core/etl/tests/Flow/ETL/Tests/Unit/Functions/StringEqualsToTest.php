@@ -22,7 +22,7 @@ final class StringEqualsToTest extends FlowTestCase
 
         static::assertSame(
             [null, true],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->stringEqualsTo('abc'), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -31,7 +31,7 @@ final class StringEqualsToTest extends FlowTestCase
 
     public function test_equals_to_empty_strings(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('str')->stringEqualsTo(''),
             ['str' => ''],
             schema(str_schema('str')),
@@ -40,7 +40,7 @@ final class StringEqualsToTest extends FlowTestCase
 
     public function test_equals_to_exact_match(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('str')->stringEqualsTo('hello'),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -49,7 +49,7 @@ final class StringEqualsToTest extends FlowTestCase
 
     public function test_equals_to_no_match(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('str')->stringEqualsTo('world'),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -58,7 +58,7 @@ final class StringEqualsToTest extends FlowTestCase
 
     public function test_equals_to_null_comparison_string_returns_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringEqualsTo(ref('compare')),
             ['str' => 'hello', 'compare' => null],
             schema(str_schema('str'), str_schema('compare', nullable: true)),
@@ -67,7 +67,7 @@ final class StringEqualsToTest extends FlowTestCase
 
     public function test_equals_to_null_string_returns_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->stringEqualsTo('hello'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -76,7 +76,7 @@ final class StringEqualsToTest extends FlowTestCase
 
     public function test_equals_to_with_scalar_function_parameter(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('str')->stringEqualsTo(ref('compare')),
             ['str' => 'hello', 'compare' => 'hello'],
             schema(str_schema('str'), str_schema('compare')),

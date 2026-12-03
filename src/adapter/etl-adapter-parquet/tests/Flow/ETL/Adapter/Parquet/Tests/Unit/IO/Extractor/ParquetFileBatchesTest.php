@@ -49,7 +49,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
             ['id' => 1],
             ['id' => 2],
         ], schema(int_schema('id')))]);
-        $file = (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+        $file = new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
             FileReadMother::of(
                 schema(int_schema('id', nullable: true)),
                 FileColumnsContext::discovering(names: []),
@@ -75,7 +75,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
             ['id' => 3],
         ], schema(int_schema('id')))]);
         $batches = iterator_to_array(
-            (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+            new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
                 FileReadMother::of(
                     schema(int_schema('id', nullable: true)),
                     FileColumnsContext::discovering(names: []),
@@ -114,13 +114,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         $kept = $opener->open(new SourceFile(path('memory://a.parquet')));
         $opened = $filesystem->readFromCalls;
 
-        iterator_to_array((new ParquetFileBatches(
-            new PhpParquetEngine(),
-            Options::default(),
-            [],
-            null,
-            $kept,
-        ))->batches(
+        iterator_to_array(new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null, $kept)->batches(
             FileReadMother::of(
                 schema(int_schema('id', nullable: true)),
                 FileColumnsContext::discovering(names: []),
@@ -155,13 +149,13 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertSame(
             [['id' => 2]],
-            ParquetFilesContext::rows((new ParquetFileBatches(
+            ParquetFilesContext::rows(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
                 $opener->open(new SourceFile(path('memory://a.parquet'))),
-            ))->batches(
+            )->batches(
                 FileReadMother::of(
                     schema(int_schema('id', nullable: true)),
                     FileColumnsContext::discovering(names: []),
@@ -192,13 +186,13 @@ final class ParquetFileBatchesTest extends FlowTestCase
             [],
         );
 
-        (new ParquetFileBatches(
+        new ParquetFileBatches(
             new PhpParquetEngine(),
             Options::default(),
             [],
             null,
             $opener->open(new SourceFile(path('memory://a.parquet'))),
-        ))->close();
+        )->close();
 
         static::assertSame($filesystem->readFromCalls, $filesystem->closedStreams());
     }
@@ -211,12 +205,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
         ]], schema(str_schema('name')))]);
 
         try {
-            iterator_to_array((new ParquetFileBatches(
+            iterator_to_array(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 new DerivedSchema(schema(int_schema('id', nullable: true)), 'memory://a.parquet'),
-            ))->batches(
+            )->batches(
                 FileReadMother::of(
                     schema(int_schema('id')),
                     FileColumnsContext::discovering(names: []),
@@ -242,12 +236,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertSame(
             3,
-            ParquetFilesContext::rowCount((new ParquetFileBatches(
+            ParquetFilesContext::rowCount(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of(
                     schema(int_schema('id', nullable: true), str_schema('name', nullable: true)),
                     FileColumnsContext::discovering(names: []),
@@ -271,12 +265,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertEquals(
             Filter::bind($schema, ref('name')->endsWith(lit('1'))),
-            ParquetFilesContext::yieldedFilter((new ParquetFileBatches(
+            ParquetFilesContext::yieldedFilter(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10, $filesystem),
                 new Criteria(conjuncts: [ref('id')->greaterThan(lit(5)), ref('name')->endsWith(lit('1'))]),
                 new SourceFile(path('memory://groups.parquet')),
@@ -293,12 +287,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 9, 3);
         $schema = schema(int_schema('id', nullable: true), str_schema('name', nullable: true));
 
-        static::assertNull(ParquetFilesContext::yieldedFilter((new ParquetFileBatches(
+        static::assertNull(ParquetFilesContext::yieldedFilter(new ParquetFileBatches(
             new PhpParquetEngine(),
             Options::default(),
             [],
             null,
-        ))->batches(
+        )->batches(
             FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10, $filesystem),
             new Criteria(conjuncts: [ref('name')->endsWith(lit('1'))]),
             new SourceFile(path('memory://groups.parquet')),
@@ -316,12 +310,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertEquals(
             Filter::bind($schema, not(ref('id')->isIn(lit([1, null])))),
-            ParquetFilesContext::yieldedFilter((new ParquetFileBatches(
+            ParquetFilesContext::yieldedFilter(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10, $filesystem),
                 new Criteria(conjuncts: [ref('id')->greaterThan(lit(5)), not(ref('id')->isIn(lit([1, null])))]),
                 new SourceFile(path('memory://groups.parquet')),
@@ -340,12 +334,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertEquals(
             Filter::bind($schema),
-            ParquetFilesContext::yieldedFilter((new ParquetFileBatches(
+            ParquetFilesContext::yieldedFilter(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10, $filesystem),
                 new Criteria(conjuncts: [ref('score')->greaterThan(lit(2.0))]),
                 new SourceFile(path('memory://scores.parquet')),
@@ -362,7 +356,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         ParquetFilesContext::scores($filesystem, 'memory://scores.parquet', [1.0, 2.0, NAN, 4.0, 5.0, 6.0]);
         $schema = schema(int_schema('id', nullable: true), float_schema('score', nullable: true));
         $batches = iterator_to_array(
-            (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+            new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
                 FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10, $filesystem),
                 new Criteria(conjuncts: [ref('score')->greaterThan(lit(100.0)), ref('id')->greaterThanEqual(lit(0))]),
                 new SourceFile(path('memory://scores.parquet')),
@@ -393,12 +387,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertEquals(
             Filter::bind($schema, ref('score')->greaterThan(lit(2.0))),
-            ParquetFilesContext::yieldedFilter((new ParquetFileBatches(
+            ParquetFilesContext::yieldedFilter(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10, $filesystem),
                 new Criteria(conjuncts: [ref('score')->greaterThan(lit(2.0)), ref('id')->greaterThanEqual(lit(0))]),
                 new SourceFile(path('memory://scores.parquet')),
@@ -417,12 +411,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertEquals(
             Filter::bind($schema),
-            ParquetFilesContext::yieldedFilter((new ParquetFileBatches(
+            ParquetFilesContext::yieldedFilter(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of($schema, FileColumnsContext::discovering(names: []), 10, $filesystem),
                 new Criteria(conjuncts: [ref('score')->lessThan(lit(3.0))]),
                 new SourceFile(path('memory://scores.parquet')),
@@ -438,7 +432,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         $filesystem = memory_filesystem();
         ParquetFilesContext::unsignedInt64($filesystem, 'memory://uint64.parquet', ['9', '10', '100']);
         // the body reads the UINT_64 leaf as a string, ordered by bytes: '10' and '100' are below '2', numerically none is
-        $file = (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+        $file = new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
             FileReadMother::of(
                 schema(str_schema('big', nullable: true)),
                 FileColumnsContext::discovering(names: []),
@@ -462,12 +456,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertSame(
             0,
-            ParquetFilesContext::rowCount((new ParquetFileBatches(
+            ParquetFilesContext::rowCount(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of(
                     schema(
                         int_schema('id', nullable: true),
@@ -498,12 +492,12 @@ final class ParquetFileBatchesTest extends FlowTestCase
 
         static::assertSame(
             9,
-            ParquetFilesContext::rowCount((new ParquetFileBatches(
+            ParquetFilesContext::rowCount(new ParquetFileBatches(
                 new PhpParquetEngine(),
                 Options::default(),
                 [],
                 null,
-            ))->batches(
+            )->batches(
                 FileReadMother::of(
                     schema(
                         int_schema('id', nullable: true),
@@ -532,7 +526,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         $filesystem = memory_filesystem();
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 9, 3);
         $batches = iterator_to_array(
-            (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+            new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
                 FileReadMother::of(
                     schema(int_schema('id', nullable: true), str_schema('name', nullable: true)),
                     FileColumnsContext::discovering(names: []),
@@ -557,7 +551,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         $filesystem = memory_filesystem();
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 9, 3);
         $batches = iterator_to_array(
-            (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+            new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
                 FileReadMother::of(
                     schema(int_schema('id', nullable: true), str_schema('name', nullable: true)),
                     FileColumnsContext::discovering(names: []),
@@ -585,7 +579,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         $filesystem = memory_filesystem();
         ParquetFilesContext::rowGroups($filesystem, 'memory://t/year=2024/groups.parquet', 9, 3);
         $batches = iterator_to_array(
-            (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+            new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
                 FileReadMother::of(
                     schema(
                         int_schema('id', nullable: true),
@@ -622,7 +616,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         $filesystem = memory_filesystem();
         ParquetFilesContext::rowGroups($filesystem, 'memory://t/year=2024/groups.parquet', 9, 3);
         $batches = iterator_to_array(
-            (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+            new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
                 FileReadMother::of(
                     schema(
                         int_schema('id', nullable: true),
@@ -662,7 +656,7 @@ final class ParquetFileBatchesTest extends FlowTestCase
         $filesystem = memory_filesystem();
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 9, 3);
         $batches = iterator_to_array(
-            (new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null))->batches(
+            new ParquetFileBatches(new PhpParquetEngine(), Options::default(), [], null)->batches(
                 FileReadMother::of(
                     schema(int_schema('id', nullable: true), str_schema('name', nullable: true)),
                     FileColumnsContext::discovering(names: []),

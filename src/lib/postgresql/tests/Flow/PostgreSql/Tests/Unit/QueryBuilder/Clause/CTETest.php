@@ -28,7 +28,7 @@ final class CTETest extends TestCase
 {
     public function test_converts_simple_cte_to_ast(): void
     {
-        $query = (new Node())->setSelectStmt(select(star())->from(table('users'))->toAst());
+        $query = new Node()->setSelectStmt(select(star())->from(table('users'))->toAst());
         $cte = new CTE('active_users', $query);
 
         $node = $cte->toAst();
@@ -63,7 +63,7 @@ final class CTETest extends TestCase
 
     public function test_cte_getters(): void
     {
-        $query = (new Node())->setSelectStmt(select(star())->from(table('users'))->toAst());
+        $query = new Node()->setSelectStmt(select(star())->from(table('users'))->toAst());
         $cte = new CTE('test_cte', $query, ['col1', 'col2'], CTEMaterialization::MATERIALIZED);
 
         static::assertSame('test_cte', $cte->name());

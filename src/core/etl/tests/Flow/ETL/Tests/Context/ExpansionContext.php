@@ -19,7 +19,7 @@ final class ExpansionContext
         $schema = $input ?? ListColumnsMother::schema();
 
         return type_instance_of(Expansion::class)->assert(Expansion::of(
-            (new ReferenceResolver())->resolve($tree, $schema),
+            new ReferenceResolver()->resolve($tree, $schema),
             $schema,
         ));
     }

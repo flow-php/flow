@@ -92,7 +92,7 @@ final class Options
             );
         }
 
-        return (new self())
+        return new self()
             ->withBlockFactory(
                 new NativeLocalFileBlocksFactory(
                     $data['block_location'],

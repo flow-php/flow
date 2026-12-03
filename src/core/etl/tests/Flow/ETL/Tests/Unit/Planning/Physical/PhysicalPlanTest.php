@@ -32,10 +32,10 @@ final class PhysicalPlanTest extends FlowTestCase
     public function test_a_plan_does_not_count_only_by_default(): void
     {
         static::assertFalse(
-            (new PhysicalPlan(
+            new PhysicalPlan(
                 PipelinesMother::root(from_array([['id' => 1]]), []),
                 schema(int_schema('id')),
-            ))->countsOnly(),
+            )->countsOnly(),
         );
     }
 

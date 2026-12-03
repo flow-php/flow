@@ -20,6 +20,6 @@ final class XmlCharacterReferencesTest extends FlowTestCase
     #[TestWith(['<row a="ż">&amp;</row>', '<row a="ż">&amp;</row>'])]
     public function test_decodes_non_ascii_references_outside_cdata_and_comments(string $xml, string $decoded): void
     {
-        static::assertSame($decoded, (new XmlCharacterReferences())->decoded($xml));
+        static::assertSame($decoded, new XmlCharacterReferences()->decoded($xml));
     }
 }

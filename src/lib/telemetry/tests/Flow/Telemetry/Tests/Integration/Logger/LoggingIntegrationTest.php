@@ -49,7 +49,7 @@ final class LoggingIntegrationTest extends TestCase
             throw new RuntimeException('Database connection failed');
         } catch (Throwable $e) {
             $logger->emit(
-                (new LogRecord())
+                new LogRecord()
                     ->setSeverity(Severity::ERROR)
                     ->setBody('Database error')
                     ->setException($e),

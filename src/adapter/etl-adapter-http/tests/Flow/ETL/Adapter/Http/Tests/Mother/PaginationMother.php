@@ -17,7 +17,7 @@ final class PaginationMother
         string $method = 'GET',
         string $uri = 'https://api.example.com/items',
     ): RequestInterface {
-        return (new Psr17Factory())->createRequest($method, $uri);
+        return new Psr17Factory()->createRequest($method, $uri);
     }
 
     /**

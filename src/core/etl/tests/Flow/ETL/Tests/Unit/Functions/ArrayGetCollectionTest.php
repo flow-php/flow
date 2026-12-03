@@ -43,7 +43,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayGetCollection function failed to evaluate parameters');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             array_get_collection(ref('invalid_entry'), ['id']),
             ['invalid_entry' => 1],
             schema(int_schema('invalid_entry')),
@@ -55,7 +55,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayGetCollection function failed to evaluate parameters.');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_get_collection(ref('invalid_entry'), ['id']),
             ['invalid_entry' => 1],
             schema(int_schema('invalid_entry')),
@@ -65,7 +65,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     public function test_null_keys_are_refused(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_get_collection(ref('array_entry'), ref('keys')),
                 ['array_entry' => [['id' => 1]], 'keys' => null],
                 schema(
@@ -89,7 +89,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
 
         $rows = RowsMother::arrayColumn();
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_get_collection(ref('array_entry'), ['id']),
             $rows->values(0),
             $rows->schema(),
@@ -103,7 +103,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
                 ['id' => 1, 'status' => 'PENDING'],
                 ['id' => 2, 'status' => 'NEW'],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_get_collection(ref('array_entry'), ['id', 'status']),
                 [
                     'array_entry' => [
@@ -140,7 +140,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
             [
                 'parent_id' => 1,
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('array_entry')->arrayGetCollectionFirst('parent_id'),
                 [
                     'array_entry' => [
@@ -180,7 +180,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
             [
                 'parent_id' => 1,
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_get_collection_first(ref('array_entry'), 'parent_id'),
                 [
                     'array_entry' => [
@@ -221,7 +221,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     #[TestWith([['a.b'], [['a' => ['b' => 1]]], [['a.b' => null]]])]
     public function test_keys_are_literal_keys(array $keys, array $collection, array $expected): void
     {
-        static::assertSame($expected, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($expected, new FunctionContext(flow_context())->eval(
             array_get_collection(ref('array_entry'), $keys),
             [
                 'array_entry' => $collection,
@@ -235,7 +235,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayGetCollection function failed to evaluate parameters.');
 
-        (new FunctionContext(flow_context()))->eval(array_get_collection(ref('array_entry'), [[
+        new FunctionContext(flow_context())->eval(array_get_collection(ref('array_entry'), [[
             'x',
         ]]), ['array_entry' => [['x' => 1]]], schema(list_schema('array_entry', type_list(type_structure(['x' => type_integer()])))));
     }
@@ -244,7 +244,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => null], ['id' => null]],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_get_collection(ref('array_entry'), ['id']),
                 [
                     'array_entry' => [['name' => 'a'], []],
@@ -284,7 +284,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     public function test_a_null_array_with_keys_is_refused(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_get_collection(ref('array_entry'), ['id']),
                 ['array_entry' => null],
                 schema(json_schema('array_entry', nullable: true)),
@@ -303,7 +303,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1], ['id' => 2]],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new ArrayGetCollection(ref('array_entry'), lit(['id']), lit('items.*')),
                 ['array_entry' => ['items' => [['id' => 1, 'name' => 'a'], ['id' => 2, 'name' => 'b']]]],
                 schema(json_schema('array_entry')),
@@ -314,7 +314,7 @@ final class ArrayGetCollectionTest extends FlowTestCase
     public function test_an_invalid_index_path_keeps_the_path_failure(): void
     {
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new ArrayGetCollection(ref('array_entry'), lit(['id']), lit('items.{id}')),
                 ['array_entry' => ['items' => [['id' => 1]]]],
                 schema(json_schema('array_entry')),

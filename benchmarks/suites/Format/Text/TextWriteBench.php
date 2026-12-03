@@ -21,7 +21,7 @@ final class TextWriteBench
     #[Bench\Groups(['format', 'format-text'])]
     public function bench_text_write(array $params): void
     {
-        (new TextWriteScenario((int) $params['rows']))->run();
+        new TextWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

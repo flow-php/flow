@@ -47,7 +47,7 @@ final class HashJoinConfigTest extends FlowTestCase
     public function test_an_undescribable_storage_makes_the_config_undescribable(): void
     {
         static::assertNull(
-            (new HashJoinConfig(
+            new HashJoinConfig(
                 new BucketingConfig(
                     new PsrRowsStorage(new ArrayCache(), new FloeSerializer(new PhpBackend())),
                     4,
@@ -55,7 +55,7 @@ final class HashJoinConfigTest extends FlowTestCase
                     Unit::fromBytes(1),
                 ),
                 Unit::fromBytes(1),
-            ))->describe(),
+            )->describe(),
         );
     }
 }

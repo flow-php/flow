@@ -18,7 +18,7 @@ final class StringTitleTest extends FlowTestCase
 {
     public function test_string_title_with_null_all_words_changes_only_the_first_word(): void
     {
-        static::assertSame('Hello world', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('Hello world', new FunctionContext(flow_context())->eval(
             ref('str')->stringTitle(ref('all_words')),
             ['str' => 'hello world', 'all_words' => null],
             schema(str_schema('str'), bool_schema('all_words', nullable: true)),
@@ -27,7 +27,7 @@ final class StringTitleTest extends FlowTestCase
 
     public function test_string_title(): void
     {
-        static::assertSame('Foo ijssel', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('Foo ijssel', new FunctionContext(flow_context())->eval(
             ref('str')->stringTitle(),
             ['str' => 'foo ijssel'],
             schema(str_schema('str')),
@@ -36,7 +36,7 @@ final class StringTitleTest extends FlowTestCase
 
     public function test_string_title_allwords(): void
     {
-        static::assertSame('Foo Ijssel', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('Foo Ijssel', new FunctionContext(flow_context())->eval(
             ref('str')->stringTitle(allWords: true),
             ['str' => 'foo ijssel'],
             schema(str_schema('str')),
@@ -48,7 +48,7 @@ final class StringTitleTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringTitle function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->stringTitle(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

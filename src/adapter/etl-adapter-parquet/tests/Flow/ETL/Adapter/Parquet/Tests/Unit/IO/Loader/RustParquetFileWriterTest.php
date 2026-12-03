@@ -65,9 +65,9 @@ final class RustParquetFileWriterTest extends FlowTestCase
     {
         $filesystem = memory_filesystem();
         $schema = schema(int_schema('id'));
-        $parquetSchema = (new SchemaConverter())->toParquetSchema($schema);
+        $parquetSchema = new SchemaConverter()->toParquetSchema($schema);
         $writer = new RustParquetFileWriter(
-            (new FlowPhpParquetEngine())->openForWrite(
+            new FlowPhpParquetEngine()->openForWrite(
                 new FailingAppendDestinationStream($filesystem->writeTo(path('memory://out.parquet'))),
                 $parquetSchema,
                 Compressions::SNAPPY,

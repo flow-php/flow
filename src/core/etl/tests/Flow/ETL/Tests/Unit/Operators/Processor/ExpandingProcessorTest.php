@@ -46,7 +46,7 @@ final class ExpandingProcessorTest extends FlowTestCase
 {
     public function test_an_unbound_expansion_describes_a_null_input(): void
     {
-        $data = (new ExpandingProcessor('tag', ref('tags')->expand(), RequiredColumns::all()))
+        $data = new ExpandingProcessor('tag', ref('tags')->expand(), RequiredColumns::all())
             ->describe()
             ?->normalize()['data'] ?? [];
 
@@ -92,7 +92,7 @@ final class ExpandingProcessorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('id'), str_schema('tag')),
-            (new ExpandingProcessor('tag', ref('tags')->expand(), RequiredColumns::allBut('tags')))->bind(
+            new ExpandingProcessor('tag', ref('tags')->expand(), RequiredColumns::allBut('tags'))->bind(
                 ListColumnsMother::tagsSchema(),
             )->output,
         );
@@ -120,19 +120,19 @@ final class ExpandingProcessorTest extends FlowTestCase
     public function test_stop_after_the_first_batch_is_forwarded_upstream(): void
     {
         $upstream = FlowTestCase::extracted(
-            (new CountingExtractor(ListColumnsMother::tagsSchema(), array_to_rows([
+            new CountingExtractor(ListColumnsMother::tagsSchema(), array_to_rows([
                 ['id' => 'a', 'tags' => ['x', 'y']],
                 ['id' => 'b', 'tags' => ['z']],
-            ], ListColumnsMother::tagsSchema())))->withBatchSize(1),
+            ], ListColumnsMother::tagsSchema()))->withBatchSize(1),
             flow_context()->backend(),
             new Criteria(),
         );
-        $processed = (new ExpandingProcessor(
+        $processed = new ExpandingProcessor(
             'tag',
             ref('tags')->expand(),
             RequiredColumns::all(),
             new BatchSize(1),
-        ))->process($upstream, flow_context()->backend());
+        )->process($upstream, flow_context()->backend());
 
         static::assertTrue($processed->valid());
 
@@ -170,14 +170,14 @@ final class ExpandingProcessorTest extends FlowTestCase
                     'tag' => type_optional(type_string()),
                 ])),
             ),
-            (new ExpandingProcessor(
+            new ExpandingProcessor(
                 's',
                 structure([
                     'n' => ref('nums')->expand(),
                     'tag' => ref('tags')->expand(),
                 ]),
                 RequiredColumns::all(),
-            ))->bind(schema(
+            )->bind(schema(
                 str_schema('id'),
                 list_schema('tags', type_list(type_string())),
                 list_schema('nums', type_list(type_integer())),
@@ -243,11 +243,9 @@ final class ExpandingProcessorTest extends FlowTestCase
             ],
             ExpandingProcessorContext::rows(
                 flow_context(config()),
-                (new ExpandingProcessor(
-                    's',
-                    structure(['tag' => ref('tags')->expand()]),
-                    RequiredColumns::all(),
-                ))->bind(ListColumnsMother::tagsSchema())->step,
+                new ExpandingProcessor('s', structure(['tag' => ref('tags')->expand()]), RequiredColumns::all())->bind(
+                    ListColumnsMother::tagsSchema(),
+                )->step,
                 array_to_rows([
                     ['id' => 'a', 'tags' => ['x', 'y']],
                     ['id' => 'b', 'tags' => []],
@@ -265,11 +263,11 @@ final class ExpandingProcessorTest extends FlowTestCase
             ],
             ExpandingProcessorContext::rows(
                 flow_context(config()),
-                (new ExpandingProcessor(
+                new ExpandingProcessor(
                     'u',
                     structure(['tag' => ref('tags')->expand()])->unpack(schema(str_schema('tag'))),
                     RequiredColumns::all(),
-                ))->bind(ListColumnsMother::tagsSchema())->step,
+                )->bind(ListColumnsMother::tagsSchema())->step,
                 array_to_rows([['id' => 'a', 'tags' => ['x', 'y']]], ListColumnsMother::tagsSchema()),
             ),
         );
@@ -282,7 +280,7 @@ final class ExpandingProcessorTest extends FlowTestCase
                 list_schema('tags', type_list(type_integer())),
                 structure_schema('s', type_structure(['tag' => type_integer()])),
             ),
-            (new ExpandingProcessor('s', structure(['tag' => ref('tags')->expand()]), RequiredColumns::all()))
+            new ExpandingProcessor('s', structure(['tag' => ref('tags')->expand()]), RequiredColumns::all())
                 ->bind(ListColumnsMother::tagsSchema())
                 ->step->bind(schema(list_schema('tags', type_list(type_integer()))))
                 ->output,
@@ -291,11 +289,11 @@ final class ExpandingProcessorTest extends FlowTestCase
 
     public function test_a_definition_entry_is_declared_as_given(): void
     {
-        $bound = (new ExpandingProcessor(
+        $bound = new ExpandingProcessor(
             str_schema('s', nullable: true),
             concat(ref('id'), ref('tags')->expand()),
             RequiredColumns::all(),
-        ))->bind(ListColumnsMother::tagsSchema());
+        )->bind(ListColumnsMother::tagsSchema());
 
         static::assertEquals(
             schema(str_schema('id'), list_schema('tags', type_list(type_string())), str_schema('s', nullable: true)),
@@ -317,11 +315,11 @@ final class ExpandingProcessorTest extends FlowTestCase
     {
         $batch = ExpandingProcessorContext::batches(
             flow_context(config()),
-            (new ExpandingProcessor(
+            new ExpandingProcessor(
                 's',
                 structure(['tag' => ref('tags')->expand()]),
                 RequiredColumns::all(),
-            ))->bind(schema(
+            )->bind(schema(
                 str_schema('id'),
                 list_schema('tags', type_list(type_string())),
                 str_schema('note', nullable: true),
@@ -353,7 +351,7 @@ final class ExpandingProcessorTest extends FlowTestCase
 
         ExpandingProcessorContext::rows(
             flow_context(config()),
-            (new ExpandingProcessor(str_schema('s'), ref('tags')->expand()->coalesce(), RequiredColumns::all()))->bind(
+            new ExpandingProcessor(str_schema('s'), ref('tags')->expand()->coalesce(), RequiredColumns::all())->bind(
                 $input,
             )->step,
             array_to_rows([['tags' => ['x']], ['tags' => [null]]], $input),
@@ -509,7 +507,7 @@ final class ExpandingProcessorTest extends FlowTestCase
             'array_expand() cannot contain another array_expand(). Expand one level per withColumn().',
         );
 
-        (new ExpandingProcessor('v', $function, RequiredColumns::all()))->bind(ListColumnsMother::schema());
+        new ExpandingProcessor('v', $function, RequiredColumns::all())->bind(ListColumnsMother::schema());
     }
 
     /**

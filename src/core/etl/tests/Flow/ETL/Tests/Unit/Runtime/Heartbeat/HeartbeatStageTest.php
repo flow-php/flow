@@ -141,7 +141,7 @@ final class HeartbeatStageTest extends FlowTestCase
         $throttle = $context->throttle(new ScheduledHeartbeat($recording, 1));
         $context->seconds(1);
 
-        (new HeartbeatStage(StageName::parallel, ProgressUnit::rows, null, null, $throttle, 0))->ended(
+        new HeartbeatStage(StageName::parallel, ProgressUnit::rows, null, null, $throttle, 0)->ended(
             500,
             [new StageProgress(7, StageName::join, ProgressUnit::rows, null, 120, null, 0.0, null)],
             1000,
@@ -165,7 +165,7 @@ final class HeartbeatStageTest extends FlowTestCase
         $throttle = $context->throttle(new ScheduledHeartbeat($recording, 5));
         $context->seconds(5);
 
-        (new HeartbeatStage(StageName::parallel, ProgressUnit::rows, null, null, $throttle, 0))->ended(0, [], 0, 0);
+        new HeartbeatStage(StageName::parallel, ProgressUnit::rows, null, null, $throttle, 0)->ended(0, [], 0, 0);
         $throttle->stage(StageName::sort)->advanced(0);
 
         static::assertSame(5.0, $recording->pulses()[0]->idleSeconds);
@@ -233,7 +233,7 @@ final class HeartbeatStageTest extends FlowTestCase
         $recording = new RecordingHeartbeat();
         $throttle = $context->throttle(new ScheduledHeartbeat($recording, 1));
 
-        (new HeartbeatStage(StageName::sort, ProgressUnit::rows, 7, null, $throttle, 0))->done();
+        new HeartbeatStage(StageName::sort, ProgressUnit::rows, 7, null, $throttle, 0)->done();
         $context->seconds(1);
         $throttle->beatWhenDue();
 
@@ -260,7 +260,7 @@ final class HeartbeatStageTest extends FlowTestCase
 
     public function test_describes_its_name_id_and_location(): void
     {
-        $throttle = (new HeartbeatContext())->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 1));
+        $throttle = new HeartbeatContext()->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 1));
 
         static::assertEquals(
             Description::compose(HeartbeatStage::class, [
@@ -268,18 +268,11 @@ final class HeartbeatStageTest extends FlowTestCase
                 'id' => 7,
                 'subject' => 'memory://in/',
             ]),
-            (new HeartbeatStage(
-                StageName::group_by,
-                ProgressUnit::groups,
-                7,
-                'memory://in/',
-                $throttle,
-                3,
-            ))->describe(),
+            new HeartbeatStage(StageName::group_by, ProgressUnit::groups, 7, 'memory://in/', $throttle, 3)->describe(),
         );
         static::assertEquals(
             Description::compose(VoidProgress::class, []),
-            (new HeartbeatStage(StageName::sort, ProgressUnit::rows, null, null, $throttle, 4))->describe(),
+            new HeartbeatStage(StageName::sort, ProgressUnit::rows, null, null, $throttle, 4)->describe(),
         );
     }
 
@@ -295,7 +288,7 @@ final class HeartbeatStageTest extends FlowTestCase
     {
         static::assertSame(
             0.25,
-            (new HeartbeatContext())
+            new HeartbeatContext()
                 ->throttle(
                     new ScheduledHeartbeat(new RecordingHeartbeat(), 120),
                     new ScheduledHeartbeat(new RecordingHeartbeat(), 0.25),

@@ -85,17 +85,17 @@ final readonly class IsValidExcelSheetName implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->sheetName->returns());
+        return new Nullability()->any(type_boolean(), $this->sheetName->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
         $results = [];
 
-        foreach ((new Parameter($this->sheetName))->asStrings($rows, $backend) as $sheetName) {
+        foreach (new Parameter($this->sheetName)->asStrings($rows, $backend) as $sheetName) {
             $results[] = $sheetName === null ? null : SheetNameAssertion::isValid($sheetName);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

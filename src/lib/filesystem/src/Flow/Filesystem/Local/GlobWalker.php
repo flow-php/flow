@@ -97,7 +97,7 @@ final readonly class GlobWalker
 
         $paths = array_values(array_filter(
             array_keys($found),
-            (new GlobPattern(rtrim($base, '/') . '/' . implode('/', $collapsed)))->matches(...),
+            new GlobPattern(rtrim($base, '/') . '/' . implode('/', $collapsed))->matches(...),
         ));
         sort($paths, SORT_STRING);
 

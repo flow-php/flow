@@ -14,7 +14,6 @@ use Flow\Types\Tests\Unit\Type\Fixtures\SomeEnum;
 use Flow\Types\Tests\Unit\Type\Fixtures\StructureShapeInference;
 use Flow\Types\Value\Json;
 use Flow\Types\Value\Uuid;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -25,7 +24,7 @@ final class StructureShapeInferenceTest extends TestCase
 {
     public function test_container_element_shapes(): void
     {
-        $shape = (new StructureShapeInference())->containers([
+        $shape = new StructureShapeInference()->containers([
             'list' => ['a', 'b'],
             'map' => ['one' => 1],
             'nested' => ['inner' => 7],
@@ -56,7 +55,7 @@ final class StructureShapeInferenceTest extends TestCase
 
     public function test_container_accessor_shapes(): void
     {
-        $shape = (new StructureShapeInference())->containerAccessors(['a'], ['one' => 1], 'element', 'key', 9);
+        $shape = new StructureShapeInference()->containerAccessors(['a'], ['one' => 1], 'element', 'key', 9);
 
         static::assertSame(['a'], $shape['list']);
         static::assertSame(['one' => 1], $shape['map']);
@@ -67,7 +66,7 @@ final class StructureShapeInferenceTest extends TestCase
 
     public function test_generic_element_shapes(): void
     {
-        $shape = (new StructureShapeInference())->generics([
+        $shape = new StructureShapeInference()->generics([
             'enum' => SomeEnum::A,
             'instance_of' => new DateTimeImmutable('2026-08-07 10:00:00'),
             'class_string' => stdClass::class,
@@ -82,14 +81,12 @@ final class StructureShapeInferenceTest extends TestCase
         static::assertSame(42, $shape['union']);
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_element_shapes(): void
     {
-        // @mago-expect analysis:unavailable-method
         $document = HTMLDocument::createFromString('<!DOCTYPE html><html><head></head><body></body></html>');
         $element = $document->createElement('p');
 
-        $shape = (new StructureShapeInference())->html(['html' => $document, 'html_element' => $element]);
+        $shape = new StructureShapeInference()->html(['html' => $document, 'html_element' => $element]);
 
         static::assertSame($document, $shape['html']);
         static::assertSame($element, $shape['html_element']);
@@ -100,7 +97,7 @@ final class StructureShapeInferenceTest extends TestCase
         $document = new DOMDocument();
         $dateTime = new DateTimeImmutable('2026-08-07 10:00:00');
 
-        $shape = (new StructureShapeInference())->objects([
+        $shape = new StructureShapeInference()->objects([
             'json' => Json::fromString('{"a":1}'),
             'uuid' => Uuid::fromString('00000000-0000-0000-0000-000000000000'),
             'datetime' => $dateTime,
@@ -121,7 +118,7 @@ final class StructureShapeInferenceTest extends TestCase
         $handle = fopen('php://memory', 'rb');
         $object = new stdClass();
 
-        $shape = (new StructureShapeInference())->scalars([
+        $shape = new StructureShapeInference()->scalars([
             'integer' => 1,
             'string' => 'a',
             'float' => 1.5,

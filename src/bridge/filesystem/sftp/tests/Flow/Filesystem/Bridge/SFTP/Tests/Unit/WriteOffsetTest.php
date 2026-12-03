@@ -25,7 +25,7 @@ final class WriteOffsetTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cannot advance write offset by a negative value, got: -1');
 
-        (new WriteOffset())->advance(-1);
+        new WriteOffset()->advance(-1);
     }
 
     public function test_negative_starting_offset_is_rejected(): void

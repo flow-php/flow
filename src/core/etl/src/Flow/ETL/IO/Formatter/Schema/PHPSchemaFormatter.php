@@ -51,7 +51,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
     {
         return sprintf(
             "\%s(%s);",
-            (new ReflectionFunction("\Flow\ETL\DSL\schema"))->getName(),
+            new ReflectionFunction("\Flow\ETL\DSL\schema")->getName(),
             $this->formatSchema($schema),
         );
     }
@@ -69,7 +69,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
 
         return sprintf(
             '\%s("%s", nullable: %s, metadata: %s, zone: "%s")',
-            (new ReflectionFunction('\Flow\ETL\DSL\datetime_schema'))->getName(),
+            new ReflectionFunction('\Flow\ETL\DSL\datetime_schema')->getName(),
             $definition->name(),
             $definition->isNullable() ? 'true' : 'false',
             $this->formatMetadata($definition->metadata()),
@@ -86,7 +86,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
 
         return sprintf(
             '\%s("%s", type: \%s::class, nullable: %s, metadata: %s)',
-            (new ReflectionFunction("\Flow\ETL\DSL\\enum_schema"))->getName(),
+            new ReflectionFunction("\Flow\ETL\DSL\\enum_schema")->getName(),
             $definition->name(),
             $type->class,
             $definition->isNullable() ? 'true' : 'false',
@@ -101,7 +101,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
     {
         return sprintf(
             '\%s("%s", nullable: %s, metadata: %s)',
-            (new ReflectionFunction("\Flow\ETL\DSL\\float_schema"))->getName(),
+            new ReflectionFunction("\Flow\ETL\DSL\\float_schema")->getName(),
             $definition->name(),
             $definition->isNullable() ? 'true' : 'false',
             $this->formatMetadata($definition->metadata()),
@@ -171,7 +171,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
 
         return sprintf(
             '\%s("%s", type: %s, nullable: %s, metadata: %s)',
-            (new ReflectionFunction("\Flow\ETL\DSL\\list_schema"))->getName(),
+            new ReflectionFunction("\Flow\ETL\DSL\\list_schema")->getName(),
             $definition->name(),
             $this->typeFormatter->format($type),
             $definition->isNullable() ? 'true' : 'false',
@@ -189,7 +189,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
 
         return sprintf(
             '\%s("%s", type: %s, nullable: %s, metadata: %s)',
-            (new ReflectionFunction("\Flow\ETL\DSL\\map_schema"))->getName(),
+            new ReflectionFunction("\Flow\ETL\DSL\\map_schema")->getName(),
             $definition->name(),
             $this->typeFormatter->format($type),
             $definition->isNullable() ? 'true' : 'false',
@@ -204,7 +204,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
     {
         return sprintf(
             '\%s("%s", type: %s, nullable: %s, metadata: %s)',
-            (new ReflectionFunction("\Flow\ETL\DSL\\definition_from_type"))->getName(),
+            new ReflectionFunction("\Flow\ETL\DSL\\definition_from_type")->getName(),
             $definition->name(),
             $this->typeFormatter->format($definition->type()),
             $definition->isNullable() ? 'true' : 'false',
@@ -253,7 +253,7 @@ final readonly class PHPSchemaFormatter implements SchemaFormatter
 
         return sprintf(
             '\%s("%s", type: %s, nullable: %s, metadata: %s)',
-            (new ReflectionFunction("\Flow\ETL\DSL\\structure_schema"))->getName(),
+            new ReflectionFunction("\Flow\ETL\DSL\\structure_schema")->getName(),
             $definition->name(),
             $this->typeFormatter->format($type),
             $definition->isNullable() ? 'true' : 'false',

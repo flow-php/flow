@@ -37,7 +37,7 @@ final class ExcelFixtureContext
 {
     public static function infer(ExcelSniffer $sniffer, SchemaInference $inference = new SchemaInference()): Schema
     {
-        return (new SchemaInferrer($inference))->infer($sniffer, new VoidProgress())->schema;
+        return new SchemaInferrer($inference)->infer($sniffer, new VoidProgress())->schema;
     }
 
     /**
@@ -65,7 +65,7 @@ final class ExcelFixtureContext
     {
         $sources = [];
 
-        foreach ((new FileListing($filesystem))->list(path(self::file($glob)), new OnlyFiles()) as $status) {
+        foreach (new FileListing($filesystem)->list(path(self::file($glob)), new OnlyFiles()) as $status) {
             $sources[] = new SourceFile($status->path, $status->size);
         }
 
@@ -128,7 +128,7 @@ final class ExcelFixtureContext
 
     public static function openSheetCells(string $fixture, bool $withHeader): OpenSheetCells
     {
-        $reader = (new ExcelFormatDetector(new NativeLocalFilesystem()))->detect(self::path($fixture))
+        $reader = new ExcelFormatDetector(new NativeLocalFilesystem())->detect(self::path($fixture))
         === ExcelReader::ODS
             ? new OdsReader()
             : new XlsxReader();
@@ -137,7 +137,7 @@ final class ExcelFixtureContext
 
         return new OpenSheetCells(
             $reader,
-            new SheetCells((new SheetsManager($reader->getSheetIterator()))->first(), $withHeader),
+            new SheetCells(new SheetsManager($reader->getSheetIterator())->first(), $withHeader),
         );
     }
 

@@ -17,6 +17,6 @@ final readonly class SourceFixture
 
     public function warm(): void
     {
-        (new SourceExtractor($this->source, SchemaMode::declared, $this->rows))->extractor();
+        new SourceExtractor($this->source, SchemaMode::declared, $this->rows)->extractor();
     }
 }

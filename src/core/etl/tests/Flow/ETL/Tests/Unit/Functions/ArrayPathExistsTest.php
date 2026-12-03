@@ -22,7 +22,7 @@ final class ArrayPathExistsTest extends FlowTestCase
     {
         static::assertSame(
             [null, true],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     array_exists(ref('array'), 'a'),
                     [['array' => null], ['array' => ['a' => 1]]],

@@ -201,7 +201,7 @@ final class CSVExtractor implements
                 $this->inference->candidates(),
             );
 
-            $inferred = (new SchemaInferrer($this->inference))->infer($sniffer, $this->inferenceProgress);
+            $inferred = new SchemaInferrer($this->inference)->infer($sniffer, $this->inferenceProgress);
             $derived = $this->derived->learn($inferred->schema, $sniffer->header()->source ?? '');
             $this->sampled = $inferred->units;
         }

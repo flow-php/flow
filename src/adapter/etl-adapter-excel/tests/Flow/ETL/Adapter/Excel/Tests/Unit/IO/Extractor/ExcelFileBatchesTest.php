@@ -76,7 +76,7 @@ final class ExcelFileBatchesTest extends FlowTestCase
         $sniffer = ExcelFixtureContext::globSniffer('diverging_header/*.xlsx');
         ExcelFixtureContext::infer($sniffer);
 
-        (new ExcelFileBatches(ExcelFixtureContext::reader(), $sniffer, null))->close();
+        new ExcelFileBatches(ExcelFixtureContext::reader(), $sniffer, null)->close();
 
         static::assertSame([], ExcelFixtureContext::leakedSharedStringsFoldersSince($before));
     }
@@ -89,11 +89,11 @@ final class ExcelFileBatchesTest extends FlowTestCase
         $sniffer->close();
 
         try {
-            iterator_to_array((new ExcelFileBatches(
+            iterator_to_array(new ExcelFileBatches(
                 ExcelFixtureContext::reader(),
                 null,
                 new InferredColumns($schema, [], new SchemaInference(), 'a.xlsx'),
-            ))->batches(
+            )->batches(
                 FileReadMother::of($schema, null, 2),
                 new Criteria(),
                 ExcelFixtureContext::source('diverging_header/b.xlsx'),

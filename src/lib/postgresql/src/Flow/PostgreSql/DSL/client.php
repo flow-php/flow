@@ -67,7 +67,7 @@ function pgsql_connection(#[SensitiveParameter] string $connectionString): Conne
 #[DocumentationDSL(module: Module::PG_QUERY, type: DSLType::HELPER)]
 function pgsql_connection_dsn(#[SensitiveParameter] string $dsn): ConnectionParameters
 {
-    return (new DsnParser())->parse($dsn);
+    return new DsnParser()->parse($dsn);
 }
 
 /**

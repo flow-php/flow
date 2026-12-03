@@ -74,7 +74,7 @@ final class ASCIISchemaFormatterTest extends FlowTestCase
             |-- uuid: uuid
             |-- datetime: datetime
 
-            SCHEMA, (new ASCIISchemaFormatter())->format($schema));
+            SCHEMA, new ASCIISchemaFormatter()->format($schema));
     }
 
     public function test_format_schema_with_optional_structure_elements(): void
@@ -97,7 +97,7 @@ final class ASCIISchemaFormatterTest extends FlowTestCase
             |        |-- zip?: string
             |    |-- nickname?: string
 
-            SCHEMA, (new ASCIISchemaFormatter())->format($schema));
+            SCHEMA, new ASCIISchemaFormatter()->format($schema));
     }
 
     public function test_format_nested_schema_as_table(): void
@@ -142,7 +142,22 @@ final class ASCIISchemaFormatterTest extends FlowTestCase
             +-------------+--------------+----------+----------+
             11 rows
 
-            SCHEMA, (new ASCIISchemaFormatter(true, true))->format($schema));
+            SCHEMA, new ASCIISchemaFormatter(true, true)->format($schema));
+    }
+
+    public function test_format_as_table_keeps_names_longer_than_twenty_characters(): void
+    {
+        CommandOutputNormalizer::assertCommandOutputIdentical(<<<'SCHEMA'
+            +----------------------------------+--------+----------+
+            |                             name |   type | nullable |
+            +----------------------------------+--------+----------+
+            | a_column_name_longer_than_twenty | string |    false |
+            +----------------------------------+--------+----------+
+            1 rows
+
+            SCHEMA, new ASCIISchemaFormatter(true, false)->format(schema(string_schema(
+            'a_column_name_longer_than_twenty',
+        ))));
     }
 
     public function test_format_nested_schema_as_table_without_metadata(): void
@@ -187,7 +202,7 @@ final class ASCIISchemaFormatterTest extends FlowTestCase
             +-------------+--------------+----------+
             11 rows
 
-            SCHEMA, (new ASCIISchemaFormatter(true, false))->format($schema));
+            SCHEMA, new ASCIISchemaFormatter(true, false)->format($schema));
     }
 
     public function test_format_schema(): void
@@ -210,6 +225,6 @@ final class ASCIISchemaFormatterTest extends FlowTestCase
             |-- map: map<string, string>
             |-- list: list<map<string, integer>>
 
-            SCHEMA, (new ASCIISchemaFormatter())->format($schema));
+            SCHEMA, new ASCIISchemaFormatter()->format($schema));
     }
 }

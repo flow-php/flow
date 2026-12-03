@@ -64,7 +64,7 @@ final class MemoryTracerProviderTest extends TestCase
             TraceFlags::default(),
         )));
 
-        $tracer = (new TracerProvider($processor, ClockMother::frozen(), $contextStorage))->tracer(
+        $tracer = new TracerProvider($processor, ClockMother::frozen(), $contextStorage)->tracer(
             ResourceMother::default(),
             'test',
         );
@@ -98,11 +98,11 @@ final class MemoryTracerProviderTest extends TestCase
 
     public function test_tracer_returns_tracer_instance(): void
     {
-        static::assertInstanceOf(Tracer::class, (new TracerProvider(
+        static::assertInstanceOf(Tracer::class, new TracerProvider(
             $this->createProcessor(),
             ClockMother::frozen(),
             new MemoryContextStorage(),
-        ))->tracer($this->resource, 'test-lib', '1.0.0'));
+        )->tracer($this->resource, 'test-lib', '1.0.0'));
     }
 
     public function test_uses_default_version_when_not_provided(): void

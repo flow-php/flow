@@ -15,7 +15,7 @@ final class DeltaLengthByteArrayValueStorageTest extends TestCase
 {
     public function test_encoding(): void
     {
-        static::assertSame(Encodings::DELTA_LENGTH_BYTE_ARRAY, (new DeltaLengthByteArrayValueStorage())->encoding());
+        static::assertSame(Encodings::DELTA_LENGTH_BYTE_ARRAY, new DeltaLengthByteArrayValueStorage()->encoding());
     }
 
     public function test_get_buffer_encodes_non_null_values(): void
@@ -23,12 +23,12 @@ final class DeltaLengthByteArrayValueStorageTest extends TestCase
         $storage = new DeltaLengthByteArrayValueStorage();
         $storage->addValues(FlatColumn::string('c'), ['ab', null, '']);
 
-        static::assertSame((new DeltaLengthByteArrayEncoder())->encode(['ab', '']), $storage->getBuffer());
+        static::assertSame(new DeltaLengthByteArrayEncoder()->encode(['ab', '']), $storage->getBuffer());
     }
 
     public function test_get_buffer_without_values_is_an_empty_length_stream(): void
     {
-        static::assertSame("\x80\x01\x04\x00\x00", (new DeltaLengthByteArrayValueStorage())->getBuffer());
+        static::assertSame("\x80\x01\x04\x00\x00", new DeltaLengthByteArrayValueStorage()->getBuffer());
     }
 
     public function test_rejects_a_fixed_len_byte_array_column(): void
@@ -36,7 +36,7 @@ final class DeltaLengthByteArrayValueStorageTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('DELTA_LENGTH_BYTE_ARRAY encoding only supports BYTE_ARRAY physical type');
 
-        (new DeltaLengthByteArrayValueStorage())->addValues(FlatColumn::fixedSizeByteArray('c', 4), ['abcd']);
+        new DeltaLengthByteArrayValueStorage()->addValues(FlatColumn::fixedSizeByteArray('c', 4), ['abcd']);
     }
 
     public function test_rejects_a_non_string_value(): void
@@ -44,7 +44,7 @@ final class DeltaLengthByteArrayValueStorageTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('DELTA_LENGTH_BYTE_ARRAY encoding requires string values, got integer');
 
-        (new DeltaLengthByteArrayValueStorage())->addValues(FlatColumn::string('c'), [1]);
+        new DeltaLengthByteArrayValueStorage()->addValues(FlatColumn::string('c'), [1]);
     }
 
     public function test_reset_clears_values_and_size(): void

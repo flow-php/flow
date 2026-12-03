@@ -21,7 +21,7 @@ final class MemoryBudgetTest extends FlowTestCase
     public function test_memory_held_before_the_budget_starts_does_not_count(): void
     {
         static::assertFalse(
-            (new MemoryBudget(new ReportedMemoryBackend(2_000_000_000), Unit::fromGb(1), null))->exceeded(),
+            new MemoryBudget(new ReportedMemoryBackend(2_000_000_000), Unit::fromGb(1), null)->exceeded(),
         );
     }
 
@@ -58,7 +58,7 @@ final class MemoryBudgetTest extends FlowTestCase
     public function test_released_returns_freed_memory_through_the_backend(): void
     {
         $backend = new SpyBackend();
-        (new MemoryBudget($backend, Unit::fromGb(1), null))->released();
+        new MemoryBudget($backend, Unit::fromGb(1), null)->released();
 
         static::assertSame(1, $backend->releases());
     }
@@ -156,11 +156,11 @@ final class MemoryBudgetTest extends FlowTestCase
 
     public function test_without_a_cap_no_allocation_crosses_it(): void
     {
-        static::assertFalse((new MemoryBudget(
+        static::assertFalse(new MemoryBudget(
             new ReportedMemoryBackend(0),
             Unit::fromGb(1),
             null,
-        ))->crossesCapWith(PHP_INT_MAX >> 1));
+        )->crossesCapWith(PHP_INT_MAX >> 1));
     }
 
     public function test_remaining_is_the_limit_minus_own_growth(): void
@@ -187,7 +187,7 @@ final class MemoryBudgetTest extends FlowTestCase
     {
         static::assertSame(
             Unit::fromMb($floorMb)->inBytes(),
-            (new MemoryBudget(new ReportedMemoryBackend(0), Unit::fromGb(1), Unit::fromGb($capGb)))->floor(),
+            new MemoryBudget(new ReportedMemoryBackend(0), Unit::fromGb(1), Unit::fromGb($capGb))->floor(),
         );
     }
 
@@ -195,7 +195,7 @@ final class MemoryBudgetTest extends FlowTestCase
     {
         static::assertSame(
             Unit::fromMb(300)->inBytes(),
-            (new MemoryBudget(new ReportedMemoryBackend(0), Unit::fromMb(300), null))->floor(),
+            new MemoryBudget(new ReportedMemoryBackend(0), Unit::fromMb(300), null)->floor(),
         );
     }
 }
