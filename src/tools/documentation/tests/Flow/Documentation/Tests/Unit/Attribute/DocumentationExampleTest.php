@@ -15,8 +15,8 @@ final class DocumentationExampleTest extends TestCase
 {
     public function test_is_repeatable_on_a_function(): void
     {
-        $examples = (new ReflectionFunction(#[DocumentationExample('reading', 'csv')]
-        #[DocumentationExample('reading', 'json')] static fn() => null))->getAttributes(DocumentationExample::class);
+        $examples = new ReflectionFunction(#[DocumentationExample('reading', 'csv')]
+        #[DocumentationExample('reading', 'json')] static fn() => null)->getAttributes(DocumentationExample::class);
 
         static::assertSame(
             ['csv', 'json'],

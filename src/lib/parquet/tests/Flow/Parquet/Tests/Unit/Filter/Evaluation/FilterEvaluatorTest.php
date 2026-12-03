@@ -32,21 +32,19 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('i')->equals(1), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('i')->equals(1), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [2],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('i')->notEquals(1), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('i')->notEquals(1), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('i')->isNull(), $schema, new Options())))->mask(
-                $batch,
-            ),
+            new FilterEvaluator(BoundFilter::bind(parquet_column('i')->isNull(), $schema, new Options()))->mask($batch),
         );
     }
 
@@ -57,27 +55,27 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [1, 2],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('f')->lessThan(5.0), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('f')->lessThan(5.0), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('f')->in([1.0, 9.0]), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('f')->in([1.0, 9.0]), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [0, 3],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('f')->lessThan(5.0)->negate(),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
         static::assertSame(
             [2],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('f')->equals(0.0), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('f')->equals(0.0), $schema, new Options()))->mask(
                 $batch,
             ),
         );
@@ -90,17 +88,15 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('s')->lessThan('9'), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('s')->lessThan('9'), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [3],
-            (new FilterEvaluator(BoundFilter::bind(
-                parquet_column('s')->startsWith('ź'),
-                $schema,
-                new Options(),
-            )))->mask($batch),
+            new FilterEvaluator(BoundFilter::bind(parquet_column('s')->startsWith('ź'), $schema, new Options()))->mask(
+                $batch,
+            ),
         );
     }
 
@@ -111,45 +107,41 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [1, 2],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('u')->greaterThan(9), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('u')->greaterThan(9), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('u')->equals('10'), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('u')->equals('10'), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('u')->lessThan(2.5), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('u')->lessThan(2.5), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [2],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('u')->greaterThan(1.0e19),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
         static::assertSame(
             [],
-            (new FilterEvaluator(BoundFilter::bind(
-                parquet_column('u')->greaterThan(INF),
-                $schema,
-                new Options(),
-            )))->mask($batch),
+            new FilterEvaluator(BoundFilter::bind(parquet_column('u')->greaterThan(INF), $schema, new Options()))->mask(
+                $batch,
+            ),
         );
         static::assertSame(
             [0, 1, 2],
-            (new FilterEvaluator(BoundFilter::bind(
-                parquet_column('u')->greaterThan(-1),
-                $schema,
-                new Options(),
-            )))->mask($batch),
+            new FilterEvaluator(BoundFilter::bind(parquet_column('u')->greaterThan(-1), $schema, new Options()))->mask(
+                $batch,
+            ),
         );
     }
 
@@ -159,11 +151,11 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [1, 2],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('i')->greaterThan(2.5),
                 $schema,
                 new Options(),
-            )))->mask(['i' => [
+            ))->mask(['i' => [
                 2,
                 3,
                 4,
@@ -188,43 +180,37 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('uid')->greaterThan('00000000-0000-4000-8000-000000000001'),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(
-                parquet_column('flag')->equals(false),
-                $schema,
-                new Options(),
-            )))->mask($batch),
+            new FilterEvaluator(BoundFilter::bind(parquet_column('flag')->equals(false), $schema, new Options()))->mask(
+                $batch,
+            ),
         );
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('amount')->equals(12.25),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
         static::assertSame(
             [],
-            (new FilterEvaluator(BoundFilter::bind(
-                parquet_column('ratio')->equals(0.1),
-                $schema,
-                new Options(),
-            )))->mask($batch),
+            new FilterEvaluator(BoundFilter::bind(parquet_column('ratio')->equals(0.1), $schema, new Options()))->mask(
+                $batch,
+            ),
         );
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(
-                parquet_column('ratio')->equals(20.5),
-                $schema,
-                new Options(),
-            )))->mask($batch),
+            new FilterEvaluator(BoundFilter::bind(parquet_column('ratio')->equals(20.5), $schema, new Options()))->mask(
+                $batch,
+            ),
         );
     }
 
@@ -232,14 +218,14 @@ final class FilterEvaluatorTest extends TestCase
     {
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('id')->in([
                     '00000000-0000-4000-8000-0000000000AA',
                     '00000000-0000-4000-8000-0000000000BB',
                 ]),
                 Schema::with(FlatColumn::uuid('id')),
                 new Options(),
-            )))->mask(['id' => ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000aa']]),
+            ))->mask(['id' => ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000aa']]),
         );
     }
 
@@ -247,11 +233,11 @@ final class FilterEvaluatorTest extends TestCase
     {
         static::assertSame(
             [0, 2],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('i')->in([3, 33.0]),
                 Schema::with(FlatColumn::int64('i')),
                 new Options(),
-            )))->mask(['i' => [3, 4, 33]]),
+            ))->mask(['i' => [3, 4, 33]]),
         );
     }
 
@@ -259,11 +245,11 @@ final class FilterEvaluatorTest extends TestCase
     {
         static::assertSame(
             [0, 2],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('i')->in([(float) 2 ** 53, 5]),
                 Schema::with(FlatColumn::int64('i')),
                 new Options(),
-            )))->mask(['i' => [2 ** 53 + 1, 2 ** 53 + 3, 5]]),
+            ))->mask(['i' => [2 ** 53 + 1, 2 ** 53 + 3, 5]]),
         );
     }
 
@@ -271,35 +257,35 @@ final class FilterEvaluatorTest extends TestCase
     {
         static::assertSame(
             [0, 2],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('d')->in([1, 2.5]),
                 Schema::with(FlatColumn::double('d')),
                 new Options(),
-            )))->mask(['d' => [1.0, 2.0, 2.5, NAN]]),
+            ))->mask(['d' => [1.0, 2.0, 2.5, NAN]]),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('t')->in([new DateTimeImmutable('2024-01-01 02:00 +02:00')]),
                 Schema::with(FlatColumn::dateTime('t')),
                 new Options(),
-            )))->mask(['t' => [new DateTimeImmutable('2024-01-02 UTC'), new DateTimeImmutable('2024-01-01 UTC')]]),
+            ))->mask(['t' => [new DateTimeImmutable('2024-01-02 UTC'), new DateTimeImmutable('2024-01-01 UTC')]]),
         );
         static::assertSame(
             [0, 2],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('u')->in([2, '18446744073709551615']),
                 Schema::with(FlatColumnMother::uint64()),
                 new Options(),
-            )))->mask(['u' => ['2', '10', '18446744073709551615']]),
+            ))->mask(['u' => ['2', '10', '18446744073709551615']]),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('u')->in([10.0]),
                 Schema::with(FlatColumnMother::uint64()),
                 new Options(),
-            )))->mask(['u' => ['2', '10']]),
+            ))->mask(['u' => ['2', '10']]),
         );
     }
 
@@ -307,11 +293,11 @@ final class FilterEvaluatorTest extends TestCase
     {
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('t')->equals(new DateTimeImmutable('2024-01-01 02:00 +02:00')),
                 Schema::with(FlatColumn::dateTime('t')),
                 new Options(),
-            )))->mask([
+            ))->mask([
                 't' => [
                     new DateTimeImmutable('2024-01-01 00:00 UTC'),
                     new DateTimeImmutable('2024-01-01 00:00:01 UTC'),
@@ -324,11 +310,11 @@ final class FilterEvaluatorTest extends TestCase
     {
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('j')->startsWith('{"a"'),
                 Schema::with(FlatColumn::json('j')),
                 new Options(),
-            )))->mask(['j' => ['{"a": 1}', '[1]']]),
+            ))->mask(['j' => ['{"a": 1}', '[1]']]),
         );
     }
 
@@ -339,19 +325,19 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('address.city')->equals('x'),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('address.city')->isNull(),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
     }
 
@@ -361,27 +347,27 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [0, 1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('missing')->isNull(),
                 $schema,
                 new Options(),
-            )))->mask(['i' => [1, 2]]),
+            ))->mask(['i' => [1, 2]]),
         );
         static::assertSame(
             [],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('missing')->equals(1),
                 $schema,
                 new Options(),
-            )))->mask(['i' => [1, 2]]),
+            ))->mask(['i' => [1, 2]]),
         );
         static::assertSame(
             [],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('missing')->notEquals(1),
                 $schema,
                 new Options(),
-            )))->mask(['i' => [
+            ))->mask(['i' => [
                 1,
                 2,
             ]]),
@@ -396,27 +382,27 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [0, 1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 $unknown->or(parquet_column('i')->equals(1)),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
         static::assertSame(
             [1],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 $unknown->and(parquet_column('i')->equals(1)),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
         static::assertSame(
             [0],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 $unknown->and(parquet_column('i')->equals(2))->negate(),
                 $schema,
                 new Options(),
-            )))->mask(['i' => [1, 2], 'n' => [null, null]]),
+            ))->mask(['i' => [1, 2], 'n' => [null, null]]),
         );
     }
 
@@ -427,17 +413,17 @@ final class FilterEvaluatorTest extends TestCase
 
         static::assertSame(
             [2],
-            (new FilterEvaluator(BoundFilter::bind(parquet_column('s')->notIn(['a']), $schema, new Options())))->mask(
+            new FilterEvaluator(BoundFilter::bind(parquet_column('s')->notIn(['a']), $schema, new Options()))->mask(
                 $batch,
             ),
         );
         static::assertSame(
             [2],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 parquet_column('s')->startsWith('a')->negate(),
                 $schema,
                 new Options(),
-            )))->mask($batch),
+            ))->mask($batch),
         );
     }
 
@@ -445,7 +431,7 @@ final class FilterEvaluatorTest extends TestCase
     {
         static::assertSame(
             ['address', 'i'],
-            (new FilterEvaluator(BoundFilter::bind(
+            new FilterEvaluator(BoundFilter::bind(
                 new All(
                     parquet_column('address.city')->isNull(),
                     parquet_column('i')->equals(1),
@@ -453,7 +439,7 @@ final class FilterEvaluatorTest extends TestCase
                 ),
                 Schema::with(FlatColumn::int64('i'), NestedColumn::struct('address', [FlatColumn::string('city')])),
                 new Options(),
-            )))->roots(),
+            ))->roots(),
         );
     }
 

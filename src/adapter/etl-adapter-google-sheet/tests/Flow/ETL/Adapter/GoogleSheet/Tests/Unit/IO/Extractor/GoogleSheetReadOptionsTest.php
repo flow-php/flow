@@ -24,7 +24,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
 
     public function test_with_header_changes_only_the_header_flag(): void
     {
-        $options = (new GoogleSheetReadOptions())->withHeader(false);
+        $options = new GoogleSheetReadOptions()->withHeader(false);
 
         static::assertFalse($options->withHeader);
         static::assertFalse($options->missingColumnsAsNull);
@@ -34,7 +34,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
 
     public function test_with_missing_columns_as_null_changes_only_that_flag(): void
     {
-        $options = (new GoogleSheetReadOptions())->withMissingColumnsAsNull(true);
+        $options = new GoogleSheetReadOptions()->withMissingColumnsAsNull(true);
 
         static::assertTrue($options->withHeader);
         static::assertTrue($options->missingColumnsAsNull);
@@ -44,7 +44,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
 
     public function test_with_empty_to_null_changes_only_that_flag(): void
     {
-        $options = (new GoogleSheetReadOptions())->withEmptyToNull(false);
+        $options = new GoogleSheetReadOptions()->withEmptyToNull(false);
 
         static::assertTrue($options->withHeader);
         static::assertFalse($options->missingColumnsAsNull);
@@ -54,7 +54,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
 
     public function test_with_options_changes_only_the_options(): void
     {
-        $options = (new GoogleSheetReadOptions())->withOptions(['valueRenderOption' => 'UNFORMATTED_VALUE']);
+        $options = new GoogleSheetReadOptions()->withOptions(['valueRenderOption' => 'UNFORMATTED_VALUE']);
 
         static::assertTrue($options->withHeader);
         static::assertFalse($options->missingColumnsAsNull);
@@ -71,7 +71,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
 
     public function test_decoder_carries_the_empty_to_null_flag(): void
     {
-        $decoder = (new GoogleSheetReadOptions())
+        $decoder = new GoogleSheetReadOptions()
             ->withEmptyToNull(false)
             ->decoder();
         $decoder->decode(['a']);
@@ -81,7 +81,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
 
     public function test_decoder_carries_the_missing_columns_as_null_flag(): void
     {
-        $decoder = (new GoogleSheetReadOptions())
+        $decoder = new GoogleSheetReadOptions()
             ->withMissingColumnsAsNull(true)
             ->decoder();
         $decoder->decode(['a', 'b']);
@@ -93,7 +93,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
     {
         static::assertInstanceOf(
             StringTypeNarrower::class,
-            (new GoogleSheetReadOptions())->typer(InferredTypes::default()),
+            new GoogleSheetReadOptions()->typer(InferredTypes::default()),
         );
     }
 
@@ -101,7 +101,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
     {
         static::assertInstanceOf(
             InstanceOfTypeNarrower::class,
-            (new GoogleSheetReadOptions(options: ['valueRenderOption' => 'UNFORMATTED_VALUE']))->typer(
+            new GoogleSheetReadOptions(options: ['valueRenderOption' => 'UNFORMATTED_VALUE'])->typer(
                 InferredTypes::default(),
             ),
         );
@@ -109,7 +109,7 @@ final class GoogleSheetReadOptionsTest extends FlowTestCase
 
     public function test_decoder_carries_the_header_flag(): void
     {
-        $decoder = (new GoogleSheetReadOptions())
+        $decoder = new GoogleSheetReadOptions()
             ->withHeader(false)
             ->decoder();
         $decoder->decode([['1']]);

@@ -38,7 +38,7 @@ final class NowTest extends FlowTestCase
         static::assertSame(
             'Europe/Warsaw',
             type_datetime()
-                ->assert((new FunctionContext(flow_context()))->eval(
+                ->assert(new FunctionContext(flow_context())->eval(
                     now(new DateTimeZone('Europe/Warsaw')),
                     [],
                     schema(),
@@ -53,7 +53,7 @@ final class NowTest extends FlowTestCase
         static::assertSame(
             'UTC',
             type_datetime()
-                ->assert((new FunctionContext(flow_context()))->eval(
+                ->assert(new FunctionContext(flow_context())->eval(
                     now(ref('tz')),
                     [
                         'tz' => new DateTimeZone('Europe/Warsaw'),
@@ -70,7 +70,7 @@ final class NowTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Now function requires valid DateTimeZone');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             now(ref('tz')),
             ['tz' => null],
             schema(str_schema('tz', nullable: true)),
@@ -82,7 +82,7 @@ final class NowTest extends FlowTestCase
         static::assertSame(
             'UTC',
             type_datetime()
-                ->assert((new FunctionContext(flow_context()))->eval(now(new DateTimeZone('GMT')), [], schema()))
+                ->assert(new FunctionContext(flow_context())->eval(now(new DateTimeZone('GMT')), [], schema()))
                 ->getTimezone()
                 ->getName(),
         );

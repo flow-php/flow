@@ -87,12 +87,12 @@ final readonly class Sbbf
      */
     public function serialized(): string
     {
-        (new BloomFilterHeader([
+        new BloomFilterHeader([
             'numBytes' => strlen($this->bitset),
             'algorithm' => new BloomFilterAlgorithm(['BLOCK' => new SplitBlockAlgorithm()]),
             'hash' => new BloomFilterHash(['XXHASH' => new XxHash()]),
             'compression' => new BloomFilterCompression(['UNCOMPRESSED' => new Uncompressed()]),
-        ]))->write(new CompactProtocol($header = new MemoryBuffer()));
+        ])->write(new CompactProtocol($header = new MemoryBuffer()));
 
         return $header->data() . $this->bitset;
     }

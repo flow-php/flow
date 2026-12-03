@@ -24,7 +24,7 @@ final class WithColumnTest extends FlowTestCase
     {
         $input = NodeMother::read();
 
-        static::assertSame([$input], (new WithColumn($input, 'doubled', ref('id')->multiply(lit(2))))->children());
+        static::assertSame([$input], new WithColumn($input, 'doubled', ref('id')->multiply(lit(2)))->children());
     }
 
     public function test_with_children_returns_the_same_instance_when_children_are_identical(): void
@@ -106,11 +106,11 @@ final class WithColumnTest extends FlowTestCase
     {
         static::assertEquals(
             RequiredColumns::only('s', 'm'),
-            (new WithColumn(
+            new WithColumn(
                 NodeMother::read(),
                 's',
                 ref('m')->unpack(schema(int_schema('a'))),
-            ))->requiredInputColumns(RequiredColumns::only('s')),
+            )->requiredInputColumns(RequiredColumns::only('s')),
         );
     }
 }

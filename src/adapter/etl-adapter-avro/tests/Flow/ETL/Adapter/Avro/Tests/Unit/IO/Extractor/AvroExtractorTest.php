@@ -17,7 +17,7 @@ final class AvroExtractorTest extends FlowTestCase
         // the constructor always throws, so only an instance built without it can be asked
         static::assertEquals(
             schema(),
-            (new ReflectionClass(AvroExtractor::class))->newInstanceWithoutConstructor()->partitionSchema(),
+            new ReflectionClass(AvroExtractor::class)->newInstanceWithoutConstructor()->partitionSchema(),
         );
     }
 }

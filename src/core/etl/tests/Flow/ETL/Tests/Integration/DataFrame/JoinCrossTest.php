@@ -152,9 +152,7 @@ final class JoinCrossTest extends FlowTestCase
         static::assertCount(
             3,
             df()
-                ->read((new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3)))->withBatchSize(
-                    1,
-                ))
+                ->read(new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(3))->withBatchSize(1))
                 ->crossJoin(df()->read($right))
                 ->fetch(),
         );

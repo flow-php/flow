@@ -39,7 +39,7 @@ final class ReadDDLCommand extends Command
             return Command::FAILURE;
         }
         try {
-            $parquetFile = (new Reader())->read($filePath);
+            $parquetFile = new Reader()->read($filePath);
             $parquetFile->metadata();
         } catch (InvalidArgumentException) {
             $style->error(sprintf('File "%s" is not a valid parquet file', $filePath));

@@ -21,7 +21,7 @@ final class SchemaBench
 
     public function warmRows(array $params): void
     {
-        (new RowsSchemaScenario((int) $params['batch']))->warm();
+        new RowsSchemaScenario((int) $params['batch'])->warm();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -31,7 +31,7 @@ final class SchemaBench
     #[Bench\OutputTimeUnit('milliseconds', precision: 4)]
     public function bench_schema_inference(array $params): void
     {
-        (new SchemaInferenceScenario((int) $params['rows']))->run();
+        new SchemaInferenceScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -41,7 +41,7 @@ final class SchemaBench
     #[Bench\OutputTimeUnit('milliseconds', precision: 4)]
     public function bench_schema_from_footer(array $params): void
     {
-        (new FooterSchemaScenario((int) $params['rows']))->run();
+        new FooterSchemaScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'batches'])]
@@ -49,7 +49,7 @@ final class SchemaBench
     #[Bench\BeforeMethods('warmRows')]
     public function bench_rows_schema(array $params): void
     {
-        (new RowsSchemaScenario((int) $params['batch']))->run();
+        new RowsSchemaScenario((int) $params['batch'])->run();
     }
 
     public function rows(): Generator

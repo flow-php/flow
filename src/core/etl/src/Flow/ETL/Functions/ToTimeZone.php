@@ -99,7 +99,7 @@ final class ToTimeZone implements ScalarFunction
         $i = 0;
 
         try {
-            foreach ((new Parameter($this->value))->asInstancesOf(
+            foreach (new Parameter($this->value)->asInstancesOf(
                 $rows,
                 $backend,
                 DateTimeInterface::class,
@@ -114,6 +114,6 @@ final class ToTimeZone implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

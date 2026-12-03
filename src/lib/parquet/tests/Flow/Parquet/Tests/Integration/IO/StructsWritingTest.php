@@ -70,7 +70,7 @@ class StructsWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -121,7 +121,7 @@ class StructsWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),
@@ -173,7 +173,7 @@ class StructsWritingTest extends ParquetIntegrationTestCase
         static::assertSame(
             $inputData,
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read($path)
                     ->values(),
             ),

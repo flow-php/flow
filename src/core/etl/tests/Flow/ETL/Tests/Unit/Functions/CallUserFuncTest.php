@@ -31,9 +31,9 @@ final class CallUserFuncTest extends FlowTestCase
 {
     public function test_children_are_a_list_for_named_parameters(): void
     {
-        static::assertEquals([lit('strval'), ref('integer')], (new CallUserFunc(lit('strval'), type_string(), [
+        static::assertEquals([lit('strval'), ref('integer')], new CallUserFunc(lit('strval'), type_string(), [
             'value' => ref('integer'),
-        ]))->children());
+        ])->children());
     }
 
     public function test_it_is_never_deterministic(): void
@@ -50,19 +50,15 @@ final class CallUserFuncTest extends FlowTestCase
         $rebuilt = $function->withChildren($function->children());
 
         static::assertEquals(
-            (new FunctionContext(flow_context()))->eval($function, [], schema()),
-            (new FunctionContext(flow_context()))->eval($rebuilt, [], schema()),
+            new FunctionContext(flow_context())->eval($function, [], schema()),
+            new FunctionContext(flow_context())->eval($rebuilt, [], schema()),
         );
-        static::assertEquals(['1', '2', '3'], (new FunctionContext(flow_context()))->eval($rebuilt, [], schema()));
+        static::assertEquals(['1', '2', '3'], new FunctionContext(flow_context())->eval($rebuilt, [], schema()));
     }
 
     public function test_call_user_func_as_dsl(): void
     {
-        static::assertIsInt((new FunctionContext(flow_context()))->eval(
-            call(lit('time'), type_integer()),
-            [],
-            schema(),
-        ));
+        static::assertIsInt(new FunctionContext(flow_context())->eval(call(lit('time'), type_integer()), [], schema()));
     }
 
     public function test_a_non_scalar_function_cannot_replace_the_callable_child(): void
@@ -77,7 +73,7 @@ final class CallUserFuncTest extends FlowTestCase
 
     public function test_call_user_func_with_array_callable(): void
     {
-        static::assertSame(3, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(3, new FunctionContext(flow_context())->eval(
             ref('list')->call(lit([new StaticCalculator(), 'count']), type_integer()),
             ['list' => [
                 1,
@@ -90,7 +86,7 @@ final class CallUserFuncTest extends FlowTestCase
 
     public function test_call_user_func_with_native_function(): void
     {
-        static::assertSame(3, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(3, new FunctionContext(flow_context())->eval(
             ref('list')->call(lit('count'), type_integer()),
             ['list' => [1, 2, 3]],
             schema(list_schema('list', type_list(type_integer()))),
@@ -101,7 +97,7 @@ final class CallUserFuncTest extends FlowTestCase
     {
         static::assertEquals(
             ['1', '2', '3'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('item_ids')->call(
                     lit('explode'),
                     type_list(type_string()),
@@ -118,7 +114,7 @@ final class CallUserFuncTest extends FlowTestCase
     {
         static::assertEquals(
             [1, 2, 3],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('item_ids')->call(
                     lit('explode'),
                     type_list(type_integer()),
@@ -133,7 +129,7 @@ final class CallUserFuncTest extends FlowTestCase
 
     public function test_call_user_func_with_static_method(): void
     {
-        static::assertSame(3, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(3, new FunctionContext(flow_context())->eval(
             ref('list')->call(lit(StaticCalculator::class . '::count'), type_integer()),
             ['list' => [1, 2, 3]],
             schema(list_schema('list', type_list(type_integer()))),
@@ -142,17 +138,17 @@ final class CallUserFuncTest extends FlowTestCase
 
     public function test_a_callable_that_can_return_null_declares_a_nullable_column(): void
     {
-        static::assertSame('?string', (new CallUserFunc(lit('strtoupper'), type_string(), [ref(
+        static::assertSame('?string', new CallUserFunc(lit('strtoupper'), type_string(), [ref(
             'name',
-        )]))->returns()->toString());
+        )])->returns()->toString());
     }
 
     public function test_a_null_return_lands_in_a_nullable_column(): void
     {
-        $result = (new ScalarFunctionTransformer(
+        $result = new ScalarFunctionTransformer(
             'out',
             new CallUserFunc(lit([StaticCalculator::class, 'alwaysNull']), type_string(), []),
-        ))->transform(array_to_rows([['name' => 'a']], schema(str_schema('name'))), flow_context()->backend());
+        )->transform(array_to_rows([['name' => 'a']], schema(str_schema('name'))), flow_context()->backend());
 
         static::assertTrue($result->schema()->get('out')->isNullable());
         static::assertNull($result->column('out')->value(0));
@@ -178,7 +174,7 @@ final class CallUserFuncTest extends FlowTestCase
 
         static::assertEquals(
             ['1', '2', '3'],
-            (new FunctionContext(flow_context()))->eval($function->withChildren($function->children()), [], schema()),
+            new FunctionContext(flow_context())->eval($function->withChildren($function->children()), [], schema()),
         );
     }
 }

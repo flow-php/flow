@@ -21,7 +21,7 @@ final class CSVRecordBoundaryTest extends TestCase
         string $buffer,
         bool $complete,
     ): void {
-        static::assertSame($complete, (new CSVRecordBoundary($enclosure, $separator, $escape))->isComplete($buffer));
+        static::assertSame($complete, new CSVRecordBoundary($enclosure, $separator, $escape)->isComplete($buffer));
     }
 
     public function test_a_record_with_more_fields_than_pcre_can_match_is_decided_by_the_scan(): void

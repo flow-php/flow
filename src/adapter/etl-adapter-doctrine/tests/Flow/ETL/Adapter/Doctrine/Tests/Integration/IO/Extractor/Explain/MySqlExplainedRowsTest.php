@@ -14,7 +14,7 @@ final class MySqlExplainedRowsTest extends IntegrationTestCase
     {
         PlannedTable::create($this->mysqlDatabaseContext, 'flow_explain_test', 5);
 
-        static::assertNull((new MySqlExplainedRows())->of(
+        static::assertNull(new MySqlExplainedRows()->of(
             $this->mysqlDatabaseContext->connection(),
             'SELECT grp, COUNT(*) FROM flow_explain_test GROUP BY grp',
         ));
@@ -24,7 +24,7 @@ final class MySqlExplainedRowsTest extends IntegrationTestCase
     {
         PlannedTable::create($this->mysqlDatabaseContext, 'flow_explain_test', 100);
 
-        static::assertSame(10, (new MySqlExplainedRows())->of(
+        static::assertSame(10, new MySqlExplainedRows()->of(
             $this->mysqlDatabaseContext->connection(),
             'SELECT * FROM flow_explain_test WHERE id > ?',
             [90],
@@ -35,7 +35,7 @@ final class MySqlExplainedRowsTest extends IntegrationTestCase
     {
         PlannedTable::create($this->mysqlDatabaseContext, 'flow_explain_test', 5);
 
-        static::assertSame(5, (new MySqlExplainedRows())->of(
+        static::assertSame(5, new MySqlExplainedRows()->of(
             $this->mysqlDatabaseContext->connection(),
             'SELECT * FROM flow_explain_test',
         ));

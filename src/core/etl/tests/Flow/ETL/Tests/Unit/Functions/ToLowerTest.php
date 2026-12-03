@@ -19,7 +19,7 @@ final class ToLowerTest extends FlowTestCase
 {
     public function test_string_to_lower(): void
     {
-        static::assertSame('lower', (new FunctionContext(flow_context()))->eval(lower(lit('LOWER')), [], schema()));
+        static::assertSame('lower', new FunctionContext(flow_context())->eval(lower(lit('LOWER')), [], schema()));
     }
 
     public function test_lower_on_null(): void
@@ -27,7 +27,7 @@ final class ToLowerTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ToLower function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             lower(ref('string')),
             ['string' => null],
             schema(str_schema('string', nullable: true)),

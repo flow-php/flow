@@ -30,7 +30,7 @@ final class AsyncAWSS3DestinationStreamTest extends AsyncAWSS3TestCase
         $fs = aws_s3_filesystem(
             $this->bucket(),
             $this->s3Client(),
-            (new Options())->withBlockFactory(new NativeLocalFileBlocksFactory($blockLocation)),
+            new Options()->withBlockFactory(new NativeLocalFileBlocksFactory($blockLocation)),
         );
 
         $fs->writeTo(path('aws-s3://never_written.txt'))->close();

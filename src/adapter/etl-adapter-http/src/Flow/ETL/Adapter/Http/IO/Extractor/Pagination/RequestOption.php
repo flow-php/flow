@@ -57,7 +57,7 @@ final class RequestOption
             InjectInto::QueryParam => $this->applyQueryParam($base, $value),
             InjectInto::Header => $base->withHeader($this->name, (string) $value),
             InjectInto::BodyPath => $this->applyBodyPath($base, $value),
-            InjectInto::ReplaceUri => $this->removeSensitiveHeaders($base, (new RelativeUriResolver())->resolve(
+            InjectInto::ReplaceUri => $this->removeSensitiveHeaders($base, new RelativeUriResolver()->resolve(
                 $base->getUri(),
                 (string) $value,
             )),

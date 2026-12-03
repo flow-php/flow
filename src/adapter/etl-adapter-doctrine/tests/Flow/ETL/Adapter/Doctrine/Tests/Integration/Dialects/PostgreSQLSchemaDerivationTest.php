@@ -10,7 +10,6 @@ use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\Foundation\Exception\ProbeRefusal;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\DescribeQuery;
@@ -41,16 +40,16 @@ final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
         parent::setUp();
 
         $this->pgsqlDatabaseContext->createTable(
-            (new Table('orders', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('amount', Type::getType(Types::DECIMAL), [
+            new Table('orders', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('amount', Types::DECIMAL, [
                     'notnull' => true,
                     'precision' => 10,
                     'scale' => 2,
                 ]),
-                new Column('placed_at', Type::getType(Types::DATETIME_MUTABLE), ['notnull' => false]),
-            ]))
+                new Column('placed_at', 'datetime', ['notnull' => false]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -272,7 +271,7 @@ final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
         static::assertInstanceOf(PgSqlConnection::class, $native);
 
         try {
-            (new PgSqlResultColumns())->of($native, (new DescribeQuery())->of('SELECT id FROM missing'));
+            new PgSqlResultColumns()->of($native, new DescribeQuery()->of('SELECT id FROM missing'));
             static::fail('a query the database refuses must not describe');
         } catch (ProbeRefusal) {
         }
@@ -286,7 +285,7 @@ final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
         static::assertInstanceOf(PgSqlConnection::class, $native);
 
         try {
-            (new PgSqlResultColumns())->of($native, (new DescribeQuery())->of('SELECT id FROM missing'));
+            new PgSqlResultColumns()->of($native, new DescribeQuery()->of('SELECT id FROM missing'));
             static::fail('a query the database refuses must not describe');
         } catch (ProbeRefusal $e) {
             static::assertMatchesRegularExpression(

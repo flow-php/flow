@@ -97,9 +97,9 @@ final class Regex implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $patterns = (new Parameter($this->pattern))->asStrings($rows, $backend);
-        $subjects = (new Parameter($this->subject))->asStrings($rows, $backend);
-        $offsets = (new Parameter($this->offset))->asInts($rows, $backend);
+        $patterns = new Parameter($this->pattern)->asStrings($rows, $backend);
+        $subjects = new Parameter($this->subject)->asStrings($rows, $backend);
+        $offsets = new Parameter($this->offset)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -135,6 +135,6 @@ final class Regex implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

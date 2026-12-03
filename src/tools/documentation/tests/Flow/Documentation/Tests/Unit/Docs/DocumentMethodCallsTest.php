@@ -21,7 +21,7 @@ final class DocumentMethodCallsTest extends TestCase
     {
         static::assertSame(
             ['a.md:1' => ['Flow\ETL\Values\Schema::thereIsNoSuchMethod()']],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\$s = new \\Flow\\ETL\\Values\\Schema(); \$s->thereIsNoSuchMethod();"),
             ]),
         );
@@ -31,7 +31,7 @@ final class DocumentMethodCallsTest extends TestCase
     {
         static::assertSame(
             [],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\$s = new \\Flow\\ETL\\Values\\Schema(); \$s->definitions();"),
             ]),
         );
@@ -41,7 +41,7 @@ final class DocumentMethodCallsTest extends TestCase
     {
         static::assertSame(
             [],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\$unknown->thereIsNoSuchMethod();"),
             ]),
         );
@@ -51,7 +51,7 @@ final class DocumentMethodCallsTest extends TestCase
     {
         static::assertSame(
             [],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\$s = new \\Flow\\ETL\\Values\\Schema(); \$s = \$s->definitions();"),
             ]),
         );
@@ -61,7 +61,7 @@ final class DocumentMethodCallsTest extends TestCase
     {
         static::assertSame(
             [],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php("<?php\n\$s = new \\Flow\\ETL\\Values\\Schema();"),
                 $this->fences->php("<?php\n\$s->thereIsNoSuchMethod();"),
             ]),
@@ -72,7 +72,7 @@ final class DocumentMethodCallsTest extends TestCase
     {
         static::assertSame(
             [],
-            (new DocumentMethodCalls())->unresolved([
+            new DocumentMethodCalls()->unresolved([
                 $this->fences->php('$s = new \\Flow\\ETL\\Values\\Schema(); $s->definitions()'),
             ]),
         );

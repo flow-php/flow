@@ -114,7 +114,7 @@ final class LogRecordTest extends TestCase
         $timestamp = new DateTimeImmutable('2024-01-01 10:00:00');
         $observedTimestamp = new DateTimeImmutable('2024-01-01 10:00:01');
 
-        $record = (new LogRecord())
+        $record = new LogRecord()
             ->setTimestamp($timestamp)
             ->setObservedTimestamp($observedTimestamp);
 
@@ -132,7 +132,7 @@ final class LogRecordTest extends TestCase
     public function test_set_attribute_accepts_datetime_immutable(): void
     {
         $datetime = new DateTimeImmutable('2024-06-15 12:30:00');
-        $record = (new LogRecord())->setAttribute('event.time', $datetime);
+        $record = new LogRecord()->setAttribute('event.time', $datetime);
 
         static::assertSame($datetime, $record->attributes->get('event.time'));
     }
@@ -150,7 +150,7 @@ final class LogRecordTest extends TestCase
 
     public function test_set_attributes_merges_with_existing(): void
     {
-        $record = (new LogRecord())->setAttribute('existing', 'value');
+        $record = new LogRecord()->setAttribute('existing', 'value');
 
         $newRecord = $record->setAttributes([
             'new1' => 'value1',
@@ -181,7 +181,7 @@ final class LogRecordTest extends TestCase
     public function test_set_exception_adds_exception_attributes(): void
     {
         $exception = new RuntimeException('Something went wrong');
-        $record = (new LogRecord())->setException($exception);
+        $record = new LogRecord()->setException($exception);
 
         static::assertSame(RuntimeException::class, $record->attributes->get('exception.type'));
         static::assertSame('Something went wrong', $record->attributes->get('exception.message'));

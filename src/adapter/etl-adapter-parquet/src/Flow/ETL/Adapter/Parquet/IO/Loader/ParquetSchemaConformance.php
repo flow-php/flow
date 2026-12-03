@@ -25,7 +25,7 @@ final readonly class ParquetSchemaConformance
     {
         $definitions = [];
 
-        foreach ((new SchemaConverter())
+        foreach (new SchemaConverter()
             ->toFlowSchema($schema)
             ->definitions() as $definition) {
             $definitions[$definition->name()] = $definition;

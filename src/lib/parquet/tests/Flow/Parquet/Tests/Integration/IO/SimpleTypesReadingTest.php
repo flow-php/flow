@@ -248,7 +248,7 @@ class SimpleTypesReadingTest extends ParquetIntegrationTestCase
                 range(1, 1000),
             ),
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read(__DIR__ . '/Fixtures/delta_binary_acked_encoded_integers.parquet')
                     ->values(),
                 false,

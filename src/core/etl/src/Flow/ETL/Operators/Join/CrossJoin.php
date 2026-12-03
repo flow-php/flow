@@ -23,7 +23,7 @@ final readonly class CrossJoin
      */
     public function bind(Schema $left, Schema $right): BoundStep
     {
-        return new BoundStep($this, (new JoinSchema($this->prefix))->cross($left, $right));
+        return new BoundStep($this, new JoinSchema($this->prefix)->cross($left, $right));
     }
 
     /**

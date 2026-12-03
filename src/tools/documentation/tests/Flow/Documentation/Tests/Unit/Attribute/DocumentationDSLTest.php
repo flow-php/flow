@@ -14,9 +14,9 @@ final class DocumentationDSLTest extends TestCase
 {
     public function test_carries_module_and_type(): void
     {
-        $dsl = (new ReflectionFunction(
+        $dsl = new ReflectionFunction(
             #[DocumentationDSL(module: Module::CORE, type: Type::HELPER)] static fn() => null,
-        ))->getAttributes(DocumentationDSL::class)[0]->newInstance();
+        )->getAttributes(DocumentationDSL::class)[0]->newInstance();
 
         static::assertSame(Module::CORE, $dsl->module);
         static::assertSame(Type::HELPER, $dsl->type);

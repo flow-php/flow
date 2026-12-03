@@ -27,7 +27,7 @@ final class ToDateTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ToDate function requires non-null values');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             to_date(ref('value')),
             ['value' => null],
             schema(str_schema('value', nullable: true)),
@@ -39,7 +39,7 @@ final class ToDateTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ToDate function requires non-null values');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             to_date(ref('value'), ref('format')),
             ['value' => '2024-01-01', 'format' => null],
             schema(str_schema('value'), str_schema('format', nullable: true)),
@@ -55,7 +55,7 @@ final class ToDateTest extends FlowTestCase
                 new DateTimeImmutable('2024-01-01 00:00:00', new DateTimeZone('UTC')),
                 new DateTimeImmutable('2024-01-02 00:00:00', new DateTimeZone('UTC')),
             ],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(to_date(ref('value')), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -71,7 +71,7 @@ final class ToDateTest extends FlowTestCase
                 new DateTimeImmutable('2024-01-01 00:00:00', new DateTimeZone('UTC')),
                 new DateTimeImmutable('2024-01-02 00:00:00', new DateTimeZone('UTC')),
             ],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(to_date(ref('value')), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -90,7 +90,7 @@ final class ToDateTest extends FlowTestCase
                 new DateTimeImmutable('2024-01-01 00:00:00', new DateTimeZone('UTC')),
                 new DateTimeImmutable('2024-01-02 00:00:00', new DateTimeZone('UTC')),
             ],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(to_date(ref('value')), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -101,7 +101,7 @@ final class ToDateTest extends FlowTestCase
     {
         static::assertEquals(
             new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC')),
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 to_date(ref('date_time')),
                 ['date_time' => new DateTimeImmutable('2020-01-01 12:43:23', new DateTimeZone('UTC'))],
                 schema(datetime_schema('date_time')),
@@ -113,10 +113,10 @@ final class ToDateTest extends FlowTestCase
     {
         static::assertEquals(
             new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC')),
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 to_date(ref('int')),
                 [
-                    'int' => (int) (new DateTimeImmutable('2020-01-01 10:11:11', new DateTimeZone('UTC')))->format('U'),
+                    'int' => (int) new DateTimeImmutable('2020-01-01 10:11:11', new DateTimeZone('UTC'))->format('U'),
                 ],
                 schema(int_schema('int')),
             ),
@@ -127,7 +127,7 @@ final class ToDateTest extends FlowTestCase
     {
         static::assertEquals(
             new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC')),
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 to_date(ref('string'), 'Y-m-d H:i:s'),
                 [
                     'string' => '2020-01-01 10:08:00',

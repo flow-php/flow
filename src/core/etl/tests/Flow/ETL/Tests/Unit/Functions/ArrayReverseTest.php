@@ -28,7 +28,7 @@ final class ArrayReverseTest extends FlowTestCase
     {
         static::assertSame(
             [5, 3, 10, 4],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('a')->arrayReverse(),
                 ['a' => [
                     4,
@@ -46,7 +46,7 @@ final class ArrayReverseTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             ref('a')->arrayReverse(),
             ['a' => 123],
             schema(int_schema('a')),
@@ -58,14 +58,14 @@ final class ArrayReverseTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(ref('a')->arrayReverse(), ['a' => 123], schema(int_schema('a')));
+        new FunctionContext(flow_context())->eval(ref('a')->arrayReverse(), ['a' => 123], schema(int_schema('a')));
     }
 
     public function test_a_structure_operand_declares_reversed_fields(): void
     {
         static::assertSame(
             'structure{b: string, a: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arrayReverse(),
                     schema(structure_schema('structure', type_structure([
@@ -82,7 +82,7 @@ final class ArrayReverseTest extends FlowTestCase
     {
         static::assertSame(
             'structure{y?: string, x?: string, a: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arrayReverse(),
                     schema(structure_schema('structure', type_structure([
@@ -100,7 +100,7 @@ final class ArrayReverseTest extends FlowTestCase
     {
         static::assertSame(
             'structure{x?: string, b: integer, a: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->arrayReverse(),
                     schema(structure_schema('structure', type_structure([
@@ -119,7 +119,7 @@ final class ArrayReverseTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayReverse function requires non-null array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('list')->arrayReverse(),
             ['list' => null],
             schema(list_schema('list', type_list(type_integer()), nullable: true)),

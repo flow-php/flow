@@ -48,7 +48,7 @@ final class PhpGroupedCounts implements GroupedCounts
 
     public function counts(): Column
     {
-        return new ScalarColumn(type_integer(), (new PhysicalFor())->physical(type_integer()), $this->counts, 0);
+        return new ScalarColumn(type_integer(), new PhysicalFor()->physical(type_integer()), $this->counts, 0);
     }
 
     public function partials(): array

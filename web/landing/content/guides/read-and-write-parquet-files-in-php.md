@@ -57,7 +57,7 @@ orders.csv: 1000 rows
 ## Write a Parquet file in PHP
 
 PHP has no function that writes Parquet, so we need a library.
-flow-php/parquet is written in PHP, there is nothing to compile. It needs PHP 8.3 or newer.
+flow-php/parquet is written in PHP, there is nothing to compile. It needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/parquet
@@ -308,7 +308,7 @@ This script takes the same time for a thousand orders and for a million.
 
 ## The same thing with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/etl flow-php/etl-adapter-csv flow-php/etl-adapter-parquet

@@ -70,7 +70,7 @@ final class IntegerTest extends TestCase
     #[TestWith([64, false])]
     public function test_thrift_round_trip(int $bitWidth, bool $isSigned): void
     {
-        $thrift = (new Integer($bitWidth, $isSigned))->toThrift();
+        $thrift = new Integer($bitWidth, $isSigned)->toThrift();
 
         static::assertEquals(new IntType(['bitWidth' => $bitWidth, 'isSigned' => $isSigned]), $thrift);
         static::assertEquals(new Integer($bitWidth, $isSigned), Integer::fromThrift($thrift));

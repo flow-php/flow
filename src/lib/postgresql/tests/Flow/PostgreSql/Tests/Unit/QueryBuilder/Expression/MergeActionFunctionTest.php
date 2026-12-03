@@ -26,7 +26,7 @@ final class MergeActionFunctionTest extends TestCase
     {
         static::assertEquals(
             merge_action(),
-            MergeActionFunction::fromAst((new Node())->setMergeSupportFunc(new MergeSupportFunc())),
+            MergeActionFunction::fromAst(new Node()->setMergeSupportFunc(new MergeSupportFunc())),
         );
     }
 

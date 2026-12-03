@@ -27,14 +27,14 @@ final class KeysetPaginationConfigTest extends TestCase
 
     public function test_parameter_cursor_is_accepted(): void
     {
-        static::assertEquals(param(2), (new KeysetPaginationConfig(10, [sql_keyset_column('id')], param(2)))->cursor);
+        static::assertEquals(param(2), new KeysetPaginationConfig(10, [sql_keyset_column('id')], param(2))->cursor);
     }
 
     public function test_scalar_cursor_values_are_accepted(): void
     {
         static::assertSame(
             ['a', 1, 1.5, true],
-            (new KeysetPaginationConfig(10, [sql_keyset_column('id')], ['a', 1, 1.5, true]))->cursor,
+            new KeysetPaginationConfig(10, [sql_keyset_column('id')], ['a', 1, 1.5, true])->cursor,
         );
     }
 }

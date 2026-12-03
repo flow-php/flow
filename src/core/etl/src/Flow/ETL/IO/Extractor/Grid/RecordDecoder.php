@@ -58,7 +58,7 @@ final class RecordDecoder
         }
 
         if ($this->headers === null) {
-            $this->headers = (new HeaderNames())->of($this->withHeader ? $cells : array_fill(0, count($cells), null));
+            $this->headers = new HeaderNames()->of($this->withHeader ? $cells : array_fill(0, count($cells), null));
 
             if ($this->withHeader) {
                 return null;

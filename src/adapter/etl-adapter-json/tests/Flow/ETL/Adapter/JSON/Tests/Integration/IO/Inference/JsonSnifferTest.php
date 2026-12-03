@@ -201,10 +201,10 @@ final class JsonSnifferTest extends FlowTestCase
         JsonFraming $format,
         array $fixtures,
     ): void {
-        $inference = (new SchemaInference(unionByName: true))->everyRow()->everySource();
+        $inference = new SchemaInference(unionByName: true)->everyRow()->everySource();
 
         static::assertEquals(
-            (new SchemaInferrer($inference))->infer(
+            new SchemaInferrer($inference)->infer(
                 JsonFixtureContext::sniffer($format, JsonFixtureContext::sources(...$fixtures)),
                 new VoidProgress(),
             )->schema,

@@ -346,7 +346,7 @@ final class ExcelSnifferTest extends FlowTestCase
 
         static::assertEquals(
             Cardinality::unknown(),
-            (new SampledUnits([$sniffer->sniff(0, 20_480, new VoidProgress())]))->exactRows($sniffer->units()),
+            new SampledUnits([$sniffer->sniff(0, 20_480, new VoidProgress())])->exactRows($sniffer->units()),
         );
     }
 
@@ -356,10 +356,10 @@ final class ExcelSnifferTest extends FlowTestCase
 
         static::assertEquals(
             Cardinality::exact(20),
-            (new SampledUnits([
+            new SampledUnits([
                 $sniffer->sniff(0, 20_480, new VoidProgress()),
                 $sniffer->sniff(1, 20_480, new VoidProgress()),
-            ]))->exactRows($sniffer->units()),
+            ])->exactRows($sniffer->units()),
         );
     }
 
@@ -414,7 +414,7 @@ final class ExcelSnifferTest extends FlowTestCase
 
     public function test_unbounded_inference_is_independent_of_execution_order(): void
     {
-        $inference = (new SchemaInference(unionByName: true))->everyRow()->everySource();
+        $inference = new SchemaInference(unionByName: true)->everyRow()->everySource();
 
         static::assertEquals(
             ExcelFixtureContext::infer(ExcelFixtureContext::globSniffer('sniff/*'), $inference),

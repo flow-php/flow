@@ -24,7 +24,7 @@ final class LimitTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1], ['id' => 2]],
-            (new LimitTransformer(3))
+            new LimitTransformer(3)
                 ->transform(RowsMother::sequentialIds(2), flow_context(config())->backend())
                 ->toArray(),
         );
@@ -34,7 +34,7 @@ final class LimitTransformerTest extends FlowTestCase
     {
         $input = schema(int_schema('id'), str_schema('name'));
 
-        static::assertEquals($input, (new LimitTransformer(2))->bind($input)->output);
+        static::assertEquals($input, new LimitTransformer(2)->bind($input)->output);
     }
 
     public function test_a_batch_below_the_limit_does_not_reach_it(): void

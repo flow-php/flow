@@ -25,7 +25,7 @@ final class SchemaDefinitionNotFoundExceptionTest extends FlowTestCase
     {
         static::assertSame(
             'Schema definition for column "scoree" not found.',
-            (new SchemaDefinitionNotFoundException('scoree'))->getMessage(),
+            new SchemaDefinitionNotFoundException('scoree')->getMessage(),
         );
     }
 }

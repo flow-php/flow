@@ -28,7 +28,7 @@ final readonly class SitemapSubscriber implements EventSubscriberInterface
         private Pages $guides,
     ) {}
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             SitemapPopulateEvent::class => 'populate',

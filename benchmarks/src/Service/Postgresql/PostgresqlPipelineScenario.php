@@ -54,7 +54,7 @@ final readonly class PostgresqlPipelineScenario
     {
         $client = PostgresqlConnection::open();
 
-        (new CanonicalPipeline(
+        new CanonicalPipeline(
             from_pgsql_key_set(
                 $client,
                 select(star())->from(table($this->table()))->orderBy(asc(col('order_id'))),
@@ -63,7 +63,7 @@ final readonly class PostgresqlPipelineScenario
                 ->withBatchSize(1000)
                 ->withSchema(OrdersSchema::ofService(ServiceSource::postgresql)),
             'postgresql',
-        ))->run();
+        )->run();
 
         $client->close();
     }

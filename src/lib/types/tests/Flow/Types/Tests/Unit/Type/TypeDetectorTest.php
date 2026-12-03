@@ -35,7 +35,6 @@ use Flow\Types\Value\Json;
 use Flow\Types\Value\Uuid;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -668,17 +667,17 @@ final class TypeDetectorTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Closure is not a supported value type.');
 
-        (new TypeDetector())->detectType(static fn(): int => 1);
+        new TypeDetector()->detectType(static fn(): int => 1);
     }
 
     #[DataProvider('provide_detected_type_law_data')]
     public function test_detection_is_idempotent_under_its_own_materialization(mixed $data): void
     {
-        $type = (new TypeDetector())->detectType($data);
+        $type = new TypeDetector()->detectType($data);
 
         static::assertSame(
             $type->toString(),
-            (new TypeDetector())
+            new TypeDetector()
                 ->detectType($type->cast($data))
                 ->toString(),
         );
@@ -686,36 +685,32 @@ final class TypeDetectorTest extends TestCase
 
     public function test_enum_type(): void
     {
-        static::assertInstanceOf(EnumType::class, (new TypeDetector())->detectType(BasicEnum::two));
+        static::assertInstanceOf(EnumType::class, new TypeDetector()->detectType(BasicEnum::two));
     }
 
     public function test_invokable_object_is_still_detected_as_instance_of(): void
     {
         static::assertEquals(
             type_instance_of(InvokableObject::class),
-            (new TypeDetector())->detectType(new InvokableObject()),
+            new TypeDetector()->detectType(new InvokableObject()),
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_logical_html_element_type(): void
     {
-        // @mago-expect analysis:unavailable-method
         $document = HTMLDocument::createFromString(
             '<!DOCTYPE html><html lang="en"><head></head><body><div><span>1</span></div></body></html>',
         );
 
-        $type = (new TypeDetector())->detectType($document->querySelector('body'));
+        $type = new TypeDetector()->detectType($document->querySelector('body'));
 
         static::assertInstanceOf(Type\Logical\HTMLElementType::class, $type);
         static::assertSame('html_element', $type->toString());
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_logical_html_type(): void
     {
-        // @mago-expect analysis:unavailable-method
-        $type = (new TypeDetector())->detectType(HTMLDocument::createFromString(
+        $type = new TypeDetector()->detectType(HTMLDocument::createFromString(
             '<!DOCTYPE html><html lang="en"><head></head><body><div><span>1</span></div></body></html>',
         ));
 
@@ -729,7 +724,7 @@ final class TypeDetectorTest extends TestCase
     #[DataProvider('provide_logical_types_data')]
     public function test_logical_types(mixed $data, string $class, string $description): void
     {
-        $type = (new TypeDetector())->detectType($data);
+        $type = new TypeDetector()->detectType($data);
 
         static::assertInstanceOf($class, $type);
         static::assertSame($description, $type->toString());
@@ -738,7 +733,7 @@ final class TypeDetectorTest extends TestCase
     #[DataProvider('provide_object_data')]
     public function test_object_types(mixed $data): void
     {
-        static::assertInstanceOf(InstanceOfType::class, (new TypeDetector())->detectType($data));
+        static::assertInstanceOf(InstanceOfType::class, new TypeDetector()->detectType($data));
     }
 
     /**
@@ -747,7 +742,7 @@ final class TypeDetectorTest extends TestCase
     #[DataProvider('provide_scalar_data')]
     public function test_scalar_types(mixed $data, string $description, Type $expectedType): void
     {
-        $type = (new TypeDetector())->detectType($data);
+        $type = new TypeDetector()->detectType($data);
         static::assertInstanceOf($expectedType::class, $type);
         static::assertSame($description, $type->toString());
     }

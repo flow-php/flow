@@ -76,7 +76,7 @@ final class PhpParquetFileWriterTest extends TestCase
         static::assertSame(
             [['id' => 1], ['id' => 2]],
             iterator_to_array(
-                (new Reader(engine: new PhpParquetEngine()))
+                new Reader(engine: new PhpParquetEngine())
                     ->readStream($memory->readFrom(path('memory://file.parquet')))
                     ->values(),
                 false,
@@ -127,7 +127,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file->writeBatch([['id' => 1], ['id' => 2], ['id' => 3]]);
         $file->close();
 
-        $parquet = (new Reader(engine: new PhpParquetEngine()))->readStream($memory->readFrom(path(
+        $parquet = new Reader(engine: new PhpParquetEngine())->readStream($memory->readFrom(path(
             'memory://file.parquet',
         )));
         static::assertSame([['id' => 1], ['id' => 2], ['id' => 3]], iterator_to_array($parquet->values(), false));
@@ -149,7 +149,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file->writeBatch(new ArrayIterator([['id' => 1], ['id' => 2], ['id' => 3]]));
         $file->close();
 
-        $parquet = (new Reader(engine: new PhpParquetEngine()))->readStream($memory->readFrom(path(
+        $parquet = new Reader(engine: new PhpParquetEngine())->readStream($memory->readFrom(path(
             'memory://file.parquet',
         )));
         static::assertSame([['id' => 1], ['id' => 2], ['id' => 3]], iterator_to_array($parquet->values(), false));
@@ -172,7 +172,7 @@ final class PhpParquetFileWriterTest extends TestCase
             [300, 300, 300, 100],
             array_map(
                 static fn(RowGroup $group): int => $group->rowsCount(),
-                (new Reader(engine: new PhpParquetEngine()))
+                new Reader(engine: new PhpParquetEngine())
                     ->readStream($memory->readFrom(path('memory://file.parquet')))
                     ->metadata()
                     ->rowGroups()
@@ -197,7 +197,7 @@ final class PhpParquetFileWriterTest extends TestCase
             [300, 300, 300, 100],
             array_map(
                 static fn(RowGroup $group): int => $group->rowsCount(),
-                (new Reader(engine: new PhpParquetEngine()))
+                new Reader(engine: new PhpParquetEngine())
                     ->readStream($memory->readFrom(path('memory://file.parquet')))
                     ->metadata()
                     ->rowGroups()
@@ -224,7 +224,7 @@ final class PhpParquetFileWriterTest extends TestCase
             [300, 300, 300, 100],
             array_map(
                 static fn(RowGroup $group): int => $group->rowsCount(),
-                (new Reader(engine: new PhpParquetEngine()))
+                new Reader(engine: new PhpParquetEngine())
                     ->readStream($memory->readFrom(path('memory://file.parquet')))
                     ->metadata()
                     ->rowGroups()

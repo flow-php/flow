@@ -17,7 +17,7 @@ final readonly class ExtensionContext
      */
     public function load(array $config, bool $debug = false, array $bundles = []): ContainerBuilder
     {
-        $extension = (new FlowPostgreSqlBundle())->getContainerExtension();
+        $extension = new FlowPostgreSqlBundle()->getContainerExtension();
 
         if (!$extension instanceof ExtensionInterface) {
             throw new LogicException('FlowPostgreSqlBundle extension is not loadable.');

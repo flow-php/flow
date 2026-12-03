@@ -41,7 +41,7 @@ final readonly class MysqliTypesMap implements NativeTypes
     /**
      * mysqli_result::fetch_fields() reports an integer type constant per column.
      * MYSQLI_TYPE_CHAR is an alias of MYSQLI_TYPE_TINY (both 1) - listing both is a duplicate-arm
-     * fatal. MYSQLI_TYPE_VARCHAR does not exist in PHP 8.3. TINY maps to integer, not boolean:
+     * fatal. MYSQLI_TYPE_VARCHAR does not exist in PHP. TINY maps to integer, not boolean:
      * the result route is told a type constant, not a display width, so tinyint(1) and tinyint(4)
      * are indistinguishable.
      *

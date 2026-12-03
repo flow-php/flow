@@ -28,7 +28,7 @@ final class ServiceIdPatternsTest extends TestCase
         string $serviceId,
         bool $expected,
     ): void {
-        static::assertSame($expected, (new ServiceIdPatterns($patterns))->matches($serviceId));
+        static::assertSame($expected, new ServiceIdPatterns($patterns)->matches($serviceId));
     }
 
     #[TestWith(['[unterminated'])]
@@ -36,7 +36,7 @@ final class ServiceIdPatternsTest extends TestCase
     #[TestWith(['cache.system'])]
     public function test_an_invalid_regular_expression_is_compared_as_an_exact_service_id(string $pattern): void
     {
-        static::assertTrue((new ServiceIdPatterns([$pattern]))->matches($pattern));
-        static::assertFalse((new ServiceIdPatterns([$pattern]))->matches('some.other.service'));
+        static::assertTrue(new ServiceIdPatterns([$pattern])->matches($pattern));
+        static::assertFalse(new ServiceIdPatterns([$pattern])->matches('some.other.service'));
     }
 }

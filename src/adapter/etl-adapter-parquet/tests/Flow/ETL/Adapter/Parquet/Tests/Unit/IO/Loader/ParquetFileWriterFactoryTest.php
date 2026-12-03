@@ -116,13 +116,13 @@ final class ParquetFileWriterFactoryTest extends FlowTestCase
     public function test_a_declared_schema_is_the_written_one(): void
     {
         $filesystem = memory_filesystem();
-        $writer = (new ParquetFileWriterFactory(
+        $writer = new ParquetFileWriterFactory(
             schema(int_schema('id', nullable: true), str_schema('note', nullable: true)),
             new SchemaConverter(),
             Compressions::UNCOMPRESSED,
             Options::default(),
             new PhpParquetEngine(),
-        ))->writer($filesystem->writeTo(path('memory://a.parquet')), schema(int_schema('id')), new PhpBackend());
+        )->writer($filesystem->writeTo(path('memory://a.parquet')), schema(int_schema('id')), new PhpBackend());
 
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
@@ -153,13 +153,13 @@ final class ParquetFileWriterFactoryTest extends FlowTestCase
     {
         $filesystem = memory_filesystem();
         $schema = schema(int_schema('id'));
-        $writer = (new ParquetFileWriterFactory(
+        $writer = new ParquetFileWriterFactory(
             $schema,
             new SchemaConverter(),
             Compressions::GZIP,
             Options::default(),
             $engine,
-        ))->writer($filesystem->writeTo(path('memory://out.parquet')), $schema, new PhpBackend());
+        )->writer($filesystem->writeTo(path('memory://out.parquet')), $schema, new PhpBackend());
 
         $writer->write(array_to_rows([['id' => 1], ['id' => 2]], $schema));
         $writer->close();
@@ -177,13 +177,13 @@ final class ParquetFileWriterFactoryTest extends FlowTestCase
     #[DataProvider('lanes')]
     public function test_the_engine_decides_which_lane_writes(Closure $engine, string $lane): void
     {
-        static::assertInstanceOf($lane, (new ParquetFileWriterFactory(
+        static::assertInstanceOf($lane, new ParquetFileWriterFactory(
             schema(int_schema('id')),
             new SchemaConverter(),
             Compressions::SNAPPY,
             Options::default(),
             $engine(),
-        ))->writer(
+        )->writer(
             memory_filesystem()->writeTo(path('memory://out.parquet')),
             schema(int_schema('id')),
             new PhpBackend(),
@@ -195,13 +195,13 @@ final class ParquetFileWriterFactoryTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $schema = schema(int_schema('id'));
         $engine = new RecordingParquetEngine();
-        $writer = (new ParquetFileWriterFactory(
+        $writer = new ParquetFileWriterFactory(
             $schema,
             new SchemaConverter(),
             Compressions::SNAPPY,
             Options::default(),
             $engine,
-        ))->writer($filesystem->writeTo(path('memory://out.parquet')), $schema, new PhpBackend());
+        )->writer($filesystem->writeTo(path('memory://out.parquet')), $schema, new PhpBackend());
 
         $writer->write(array_to_rows([['id' => 1], ['id' => 2]], $schema));
         $writer->close();
@@ -218,14 +218,14 @@ final class ParquetFileWriterFactoryTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('does not match flow-php/etl');
 
-        (new ParquetFileWriterFactory(
+        new ParquetFileWriterFactory(
             schema(int_schema('id')),
             new SchemaConverter(),
             Compressions::SNAPPY,
             Options::default(),
             new PhpParquetEngine(),
             new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'),
-        ))->writer(
+        )->writer(
             memory_filesystem()->writeTo(path('memory://out.parquet')),
             schema(int_schema('id')),
             new PhpBackend(),

@@ -640,7 +640,7 @@ final class ExternalSortTest extends FlowTestCase
 
         try {
             iterator_to_array(
-                (new ExternalSort([ref('id')->asc()], $spill, $merge, new NativePHPRandomValueGenerator(), 2))->sort(
+                new ExternalSort([ref('id')->asc()], $spill, $merge, new NativePHPRandomValueGenerator(), 2)->sort(
                     (static function () use ($backend): Generator {
                         $yields = 0;
 

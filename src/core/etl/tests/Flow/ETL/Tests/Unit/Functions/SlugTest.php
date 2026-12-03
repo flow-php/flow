@@ -20,7 +20,7 @@ final class SlugTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->slug(lit(123)),
             ['value' => 'hello world'],
             schema(str_schema('value')),
@@ -32,7 +32,7 @@ final class SlugTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Slug function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->slug(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -41,7 +41,7 @@ final class SlugTest extends FlowTestCase
 
     public function test_slug(): void
     {
-        static::assertSame('azcz', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('azcz', new FunctionContext(flow_context())->eval(
             ref('str')->slug(),
             ['str' => 'ąźćż'],
             schema(str_schema('str')),
@@ -50,7 +50,7 @@ final class SlugTest extends FlowTestCase
 
     public function test_slug_separator(): void
     {
-        static::assertSame('Some_Text', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('Some_Text', new FunctionContext(flow_context())->eval(
             ref('str')->slug('_'),
             ['str' => 'Some Text'],
             schema(str_schema('str')),

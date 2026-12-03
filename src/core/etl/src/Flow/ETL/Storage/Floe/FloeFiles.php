@@ -53,7 +53,7 @@ final readonly class FloeFiles
             return $this->create($path, $schema, $metadata);
         }
 
-        $location = (new FooterReader())->read($source, $this->options->codec);
+        $location = new FooterReader()->read($source, $this->options->codec);
         $source->close();
 
         return FloeStreamWriter::resume(

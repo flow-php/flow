@@ -40,10 +40,10 @@ final class MatchCasesTest extends FlowTestCase
     {
         static::assertTrue(
             array_is_list(
-                (new MatchCases([
+                new MatchCases([
                     'a' => match_condition(lit(true), lit(1)),
                     'b' => match_condition(lit(false), lit(2)),
-                ]))->children(),
+                ])->children(),
             ),
         );
     }
@@ -53,7 +53,7 @@ final class MatchCasesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Not a single case matches row, consider using default parameter');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             match_cases([
                 match_condition(ref('string')->contains('_'), ref('string')->strReplace('_', ' ')),
             ]),
@@ -69,14 +69,14 @@ final class MatchCasesTest extends FlowTestCase
             match_condition(ref('string')->contains('-'), ref('string')->strReplace('-', ' ')),
         ]);
 
-        static::assertSame('this is slug', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('this is slug', new FunctionContext(flow_context())->eval(
             $match,
             [
                 'string' => 'this-is-slug',
             ],
             schema(str_schema('string')),
         ));
-        static::assertSame('this is slug', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('this is slug', new FunctionContext(flow_context())->eval(
             $match,
             [
                 'string' => 'this_is_slug',
@@ -92,7 +92,7 @@ final class MatchCasesTest extends FlowTestCase
             'Not a single case matches row, consider using default parameter, row: {"string":"weirdstring"}',
         );
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             match_cases([
                 match_condition(ref('string')->contains('_'), ref('string')->strReplace('_', ' ')),
                 match_condition(ref('string')->contains('-'), ref('string')->strReplace('-', ' ')),
@@ -104,7 +104,7 @@ final class MatchCasesTest extends FlowTestCase
 
     public function test_not_matching_anything_with_default(): void
     {
-        static::assertEquals('normal string', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('normal string', new FunctionContext(flow_context())->eval(
             match_cases([
                 match_condition(ref('string')->contains('_'), ref('string')->strReplace('_', ' ')),
                 match_condition(ref('string')->contains('-'), ref('string')->strReplace('-', ' ')),
@@ -134,7 +134,7 @@ final class MatchCasesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "boolean", got "array".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             match_cases([match_condition(ref('list'), lit(1))], default: lit(0)),
             ['list' => [1]],
             schema(list_schema('list', type_list(type_integer()))),
@@ -150,10 +150,10 @@ final class MatchCasesTest extends FlowTestCase
 
         static::assertSame(
             [0, 2],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(match_cases([
                     match_condition(ref('c'), lit(0)),
-                    match_condition((new FailingOnValuesFunction(ref('v'), [99]))->isNotNull(), ref('v')),
+                    match_condition(new FailingOnValuesFunction(ref('v'), [99])->isNotNull(), ref('v')),
                 ]), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),

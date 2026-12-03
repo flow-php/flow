@@ -87,9 +87,9 @@ final class Trim implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $types = (new Parameter($this->type))->asEnums($rows, $backend, Type::class);
-        $charactersList = (new Parameter($this->characters))->asStrings($rows, $backend);
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $types = new Parameter($this->type)->asEnums($rows, $backend, Type::class);
+        $charactersList = new Parameter($this->characters)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -116,6 +116,6 @@ final class Trim implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

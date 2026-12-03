@@ -72,7 +72,7 @@ final class Capitalize implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $strings = (new Parameter($this->string))->values($rows, $backend);
+        $strings = new Parameter($this->string)->values($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -89,6 +89,6 @@ final class Capitalize implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -22,7 +22,7 @@ final class PruneColumnsTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('name'), int_schema('id')),
-            (new PruneColumnsTransformer(ref('name'), ref('id'), ref('missing')))->bind(schema(
+            new PruneColumnsTransformer(ref('name'), ref('id'), ref('missing'))->bind(schema(
                 int_schema('id'),
                 str_schema('name'),
                 int_schema('dropped'),
@@ -34,7 +34,7 @@ final class PruneColumnsTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(),
-            (new PruneColumnsTransformer(ref('missing')))->bind(schema(int_schema('id')))->output,
+            new PruneColumnsTransformer(ref('missing'))->bind(schema(int_schema('id')))->output,
         );
     }
 
@@ -42,7 +42,7 @@ final class PruneColumnsTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'a']],
-            (new PruneColumnsTransformer(ref('id'), ref('name')))
+            new PruneColumnsTransformer(ref('id'), ref('name'))
                 ->transform(
                     array_to_rows(
                         [['id' => 1, 'name' => 'a', 'dropped' => 9]],
@@ -58,7 +58,7 @@ final class PruneColumnsTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1, 'name' => 'a'], ['id' => 2, 'name' => null]],
-            (new PruneColumnsTransformer(ref('id'), ref('name')))
+            new PruneColumnsTransformer(ref('id'), ref('name'))
                 ->transform(
                     array_to_rows(
                         [['id' => 1, 'name' => 'a'], ['id' => 2]],
@@ -74,7 +74,7 @@ final class PruneColumnsTransformerTest extends FlowTestCase
     {
         static::assertSame(
             [[]],
-            (new PruneColumnsTransformer(ref('missing')))
+            new PruneColumnsTransformer(ref('missing'))
                 ->transform(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend())
                 ->toArray(),
         );

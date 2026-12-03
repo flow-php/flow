@@ -8,7 +8,6 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 
 final class PlannedTable
@@ -19,10 +18,10 @@ final class PlannedTable
     public static function create(DatabaseContext $context, string $name, int $rows): void
     {
         $context->createTable(
-            (new Table($name, [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('grp', Type::getType(Types::INTEGER), ['notnull' => true]),
-            ]))
+            new Table($name, [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('grp', Types::INTEGER, ['notnull' => true]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),

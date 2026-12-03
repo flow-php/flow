@@ -41,7 +41,7 @@ final class CountingFrameAccumulating implements FrameAccumulating, WindowFuncti
     {
         $this->counters()->bounds[] = $bounds;
 
-        return (new Sum($this->ref, false))->frameValues($partition, $bounds, $backend, $progress);
+        return new Sum($this->ref, false)->frameValues($partition, $bounds, $backend, $progress);
     }
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
@@ -56,7 +56,7 @@ final class CountingFrameAccumulating implements FrameAccumulating, WindowFuncti
 
     public function values(Rows $partition, Backend $backend, Progress $progress): array
     {
-        return (new FrameAccumulation($this->window()->frame()))->values($this, $partition, $backend, $progress);
+        return new FrameAccumulation($this->window()->frame())->values($this, $partition, $backend, $progress);
     }
 
     /**

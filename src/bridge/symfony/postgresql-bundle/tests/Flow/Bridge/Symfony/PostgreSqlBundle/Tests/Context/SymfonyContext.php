@@ -74,7 +74,7 @@ final class SymfonyContext
      */
     public function readPrivateProperty(object $service, string $propertyName): mixed
     {
-        return (new ReflectionProperty($service, $propertyName))->getValue($service);
+        return new ReflectionProperty($service, $propertyName)->getValue($service);
     }
 
     public function shutdown(): void

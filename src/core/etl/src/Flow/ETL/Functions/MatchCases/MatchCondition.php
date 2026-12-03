@@ -109,7 +109,7 @@ final readonly class MatchCondition implements ScalarFunction
      */
     public function valid(Rows $rows, array $indices, Backend $backend): array
     {
-        $column = (new Selection($indices))->evaluate($this->condition, $rows, $backend);
+        $column = new Selection($indices)->evaluate($this->condition, $rows, $backend);
         $valid = [];
 
         // @mago-ignore analysis:mixed-assignment

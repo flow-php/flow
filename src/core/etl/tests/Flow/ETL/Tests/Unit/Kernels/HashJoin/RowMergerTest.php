@@ -16,11 +16,11 @@ final class RowMergerTest extends FlowTestCase
 {
     public function test_columns_are_gathered_by_side_in_the_output_order_and_names(): void
     {
-        $merged = (new RowMerger(
+        $merged = new RowMerger(
             schema(int_schema('amount'), int_schema('r_id'), str_schema('r_name')),
             ['amount'],
             ['id', 'name'],
-        ))->merge(
+        )->merge(
             array_to_rows([['id' => 1, 'amount' => 100]], schema(int_schema('id'), int_schema('amount'))),
             array_to_rows([['id' => 2, 'name' => 'Alice']], schema(int_schema('id'), str_schema('name'))),
         );
@@ -33,7 +33,7 @@ final class RowMergerTest extends FlowTestCase
     {
         static::assertSame(
             [['country' => 'PL', 'id' => 2]],
-            (new RowMerger(schema(str_schema('country'), int_schema('id')), ['country'], ['id']))
+            new RowMerger(schema(str_schema('country'), int_schema('id')), ['country'], ['id'])
                 ->merge(
                     array_to_rows([['id' => 1, 'country' => 'PL']], schema(int_schema('id'), str_schema('country'))),
                     array_to_rows([['id' => 2]], schema(int_schema('id'))),
@@ -46,7 +46,7 @@ final class RowMergerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1]],
-            (new RowMerger(schema(str_schema('name'), int_schema('id')), ['name', 'id'], []))
+            new RowMerger(schema(str_schema('name'), int_schema('id')), ['name', 'id'], [])
                 ->merge(
                     array_to_rows([['id' => 1]], schema(int_schema('id'))),
                     array_to_rows([['other' => 'x']], schema(str_schema('other'))),
@@ -59,7 +59,7 @@ final class RowMergerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => 1]],
-            (new RowMerger(schema(int_schema('id'), str_schema('name')), ['id'], ['name']))
+            new RowMerger(schema(int_schema('id'), str_schema('name')), ['id'], ['name'])
                 ->merge(
                     array_to_rows([['id' => 1]], schema(int_schema('id'))),
                     array_to_rows([['other' => 'x']], schema(str_schema('other'))),

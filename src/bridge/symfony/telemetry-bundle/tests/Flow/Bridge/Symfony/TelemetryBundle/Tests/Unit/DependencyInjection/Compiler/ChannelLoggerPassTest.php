@@ -24,7 +24,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::taggedConsumerContainer('app');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertTrue($container->hasDefinition('flow.telemetry.app.logger'));
         static::assertSame(
@@ -40,7 +40,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container->setDefinition('flow.telemetry.default.logger', $existing);
         $container->setDefinition('flow.telemetry.default.logger.psr3', new Definition(Logger::class));
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame($existing, $container->getDefinition('flow.telemetry.default.logger'));
         static::assertSame(
@@ -53,7 +53,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame(
             'flow.telemetry.events.logger.psr3',
@@ -65,7 +65,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame(
             'flow.telemetry.events.logger',
@@ -77,7 +77,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::taggedConsumerContainer('app');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame(
             'flow.telemetry.app.logger',
@@ -89,7 +89,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         $aliasId = Logger::class . ' $eventsLogger';
         static::assertTrue($container->hasAlias($aliasId));
@@ -103,7 +103,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container->setDefinition('flow.telemetry.events.logger', $declared);
         $container->setDefinition('flow.telemetry.events.logger.psr3', new Definition(Logger::class));
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame($declared, $container->getDefinition('flow.telemetry.events.logger'));
     }
@@ -115,7 +115,7 @@ final class ChannelLoggerPassTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('missing the required non-empty "channel" attribute');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
     }
 
     public function test_channel_parameter_resolving_to_empty_throws(): void
@@ -126,7 +126,7 @@ final class ChannelLoggerPassTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('did not resolve to a non-empty string');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
     }
 
     public function test_missing_channel_attribute_throws(): void
@@ -139,14 +139,14 @@ final class ChannelLoggerPassTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Service "consumer" is tagged');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
     }
 
     public function test_registers_camel_cased_named_argument_alias(): void
     {
         $container = ChannelLoggerMother::taggedConsumerContainer('http_client');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         $aliasId = LoggerInterface::class . ' $httpClientLogger';
         static::assertTrue($container->hasAlias($aliasId));
@@ -158,7 +158,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
         $container->getDefinition('consumer')->setArgument(0, new Reference('logger'));
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame(
             'flow.telemetry.events.logger.psr3',
@@ -170,7 +170,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         $logger = $container->getDefinition('flow.telemetry.events.logger');
 
@@ -192,7 +192,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
         $container->setParameter('flow.telemetry.channel_attribute_target', 'scope');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         $logger = $container->getDefinition('flow.telemetry.events.logger');
 
@@ -208,7 +208,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
         $container->setParameter('flow.telemetry.channel_attribute_target', 'signal');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         $logger = $container->getDefinition('flow.telemetry.events.logger');
 
@@ -223,7 +223,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::frameworkConsumerContainer('request');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame(
             'flow.telemetry.request.logger.psr3',
@@ -237,7 +237,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container->setParameter('flow.telemetry.capture_framework_channels', false);
         $container->getDefinition('framework.consumer')->setArgument(0, new Reference('logger'));
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame('logger', (string) $container->getDefinition('framework.consumer')->getArgument(0));
         static::assertArrayNotHasKey(
@@ -255,7 +255,7 @@ final class ChannelLoggerPassTest extends TestCase
         $consumer->addTag(ChannelLoggerPass::TAG, ['channel' => 'events']);
         $container->setDefinition('consumer', $consumer);
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame(
             'flow.telemetry.events.logger.psr3',
@@ -271,7 +271,7 @@ final class ChannelLoggerPassTest extends TestCase
             new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE),
         );
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         // @mago-expect analysis:mixed-assignment
         $reference = $container->getDefinition('framework.consumer')->getArgument(0);
@@ -284,7 +284,7 @@ final class ChannelLoggerPassTest extends TestCase
     {
         $container = ChannelLoggerMother::frameworkConsumerContainer('http_client');
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         $aliasId = LoggerInterface::class . ' $httpClientLogger';
         static::assertTrue($container->hasAlias($aliasId));
@@ -296,7 +296,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container = ChannelLoggerMother::frameworkConsumerContainer('cache');
         $container->getDefinition('framework.consumer')->addMethodCall('setLogger', [new Reference('logger')]);
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         // @mago-expect analysis:mixed-assignment
         $call = $container->getDefinition('framework.consumer')->getMethodCalls()[0] ?? null;
@@ -316,7 +316,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container->setParameter('flow.test.channel', '');
         $container->getDefinition('framework.consumer')->setArgument(0, new Reference('logger'));
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame('logger', (string) $container->getDefinition('framework.consumer')->getArgument(0));
     }
@@ -330,7 +330,7 @@ final class ChannelLoggerPassTest extends TestCase
         $consumer->setArgument(0, new Reference('logger'));
         $container->setDefinition('framework.consumer', $consumer);
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame('logger', (string) $container->getDefinition('framework.consumer')->getArgument(0));
     }
@@ -340,7 +340,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container = ChannelLoggerMother::taggedConsumerContainer('events');
         $container->setParameter('flow.telemetry.enabled', false);
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertTrue($container->hasDefinition('flow.telemetry.events.logger'));
         static::assertSame(
@@ -355,7 +355,7 @@ final class ChannelLoggerPassTest extends TestCase
         $container->setParameter('flow.telemetry.enabled', false);
         $container->getDefinition('framework.consumer')->setArgument(0, new Reference('logger'));
 
-        (new ChannelLoggerPass())->process($container);
+        new ChannelLoggerPass()->process($container);
 
         static::assertSame('logger', (string) $container->getDefinition('framework.consumer')->getArgument(0));
         static::assertArrayNotHasKey(

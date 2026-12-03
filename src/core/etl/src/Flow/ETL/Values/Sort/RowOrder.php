@@ -181,7 +181,7 @@ final readonly class RowOrder
             $bare instanceof HTMLType,
             $bare instanceof HTMLElementType,
                 => SORT_STRING,
-            (new ComparableValues())->equalByPhysical($bare) => SORT_NUMERIC,
+            new ComparableValues()->equalByPhysical($bare) => SORT_NUMERIC,
             default => SORT_REGULAR,
         };
     }

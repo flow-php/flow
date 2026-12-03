@@ -11,6 +11,7 @@ use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\PhysicalType;
 
 use function array_filter;
+use function array_first;
 use function array_push;
 use function array_values;
 use function count;
@@ -47,12 +48,10 @@ final class DeltaLengthByteArrayValueStorage implements ValueStorage
         if ((count($strings) + count(array_filter($values, is_null(...)))) !== count($values)) {
             throw new InvalidArgumentException(sprintf(
                 'DELTA_LENGTH_BYTE_ARRAY encoding requires string values, got %s',
-                gettype(
-                    array_values(array_filter(
-                        $values,
-                        static fn(mixed $value): bool => $value !== null && !is_string($value),
-                    ))[0],
-                ),
+                gettype(array_first(array_filter(
+                    $values,
+                    static fn(mixed $value): bool => $value !== null && !is_string($value),
+                ))),
             ));
         }
 

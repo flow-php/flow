@@ -52,12 +52,12 @@ final readonly class ColumnDiff implements Diff
 
             if ($this->target->default !== null) {
                 $colDef = $colDef->defaultRaw(ExpressionFactory::fromAst(
-                    (new ExpressionParser())->parse($this->target->default->applicableSql()),
+                    new ExpressionParser()->parse($this->target->default->applicableSql()),
                 ));
             }
 
             if ($this->target->isGenerated && $this->target->generationExpression !== null) {
-                $colDef = $colDef->generatedAs(ExpressionFactory::fromAst((new ExpressionParser())->parse($this->target->generationExpression)));
+                $colDef = $colDef->generatedAs(ExpressionFactory::fromAst(new ExpressionParser()->parse($this->target->generationExpression)));
             }
 
             if ($this->target->isIdentity) {
@@ -89,7 +89,7 @@ final readonly class ColumnDiff implements Diff
                     ->alterColumnSetDefault(
                         $columnName,
                         ExpressionFactory::fromAst(
-                            (new ExpressionParser())->parse($this->target->default->applicableSql()),
+                            new ExpressionParser()->parse($this->target->default->applicableSql()),
                         ),
                     );
         } elseif ($typeChanged && $this->target->default !== null) {
@@ -97,9 +97,7 @@ final readonly class ColumnDiff implements Diff
                 ->table($this->qualifiedTableName)
                 ->alterColumnSetDefault(
                     $columnName,
-                    ExpressionFactory::fromAst(
-                        (new ExpressionParser())->parse($this->target->default->applicableSql()),
-                    ),
+                    ExpressionFactory::fromAst(new ExpressionParser()->parse($this->target->default->applicableSql())),
                 );
         }
 

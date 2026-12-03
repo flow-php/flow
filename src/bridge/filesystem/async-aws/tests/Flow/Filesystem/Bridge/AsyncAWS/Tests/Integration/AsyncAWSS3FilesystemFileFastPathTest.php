@@ -20,7 +20,7 @@ final class AsyncAWSS3FilesystemFileFastPathTest extends AsyncAWSS3TestCase
     public function test_list_disabled_fast_path_falls_back_to_listing_for_single_file(): void
     {
         $client = $this->recordingClient();
-        $fs = aws_s3_filesystem($this->bucket(), $client, (new Options())->withFileFastPath(false));
+        $fs = aws_s3_filesystem($this->bucket(), $client, new Options()->withFileFastPath(false));
 
         $fs->writeTo(path('aws-s3://var/orders/orders.csv'))->append('a,b')->close();
 

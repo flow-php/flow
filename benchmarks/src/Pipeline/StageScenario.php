@@ -25,7 +25,7 @@ final readonly class StageScenario
     public function run(): void
     {
         $frame = data_frame(BenchmarkConfig::builder())
-            ->read((new SourceExtractor($this->source, SchemaMode::declared, $this->rows))->extractor())
+            ->read(new SourceExtractor($this->source, SchemaMode::declared, $this->rows)->extractor())
             ->select('order_id', 'seller_id', 'created_at', 'customer', 'email');
 
         match ($this->stage) {

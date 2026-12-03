@@ -42,7 +42,7 @@ final class BatchingByProcessorTest extends FlowTestCase
         $this->expectExceptionMessage('column "extra" (row 0) is not declared by the schema');
 
         iterator_to_array(
-            (new BatchingByProcessor(ref('g')))->process(
+            new BatchingByProcessor(ref('g'))->process(
                 FlowTestCase::extracted(
                     new VaryingBatchesExtractor(
                         array_to_rows([['g' => 1]], schema(int_schema('g'))),
@@ -64,7 +64,7 @@ final class BatchingByProcessorTest extends FlowTestCase
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
             array_to_rows([['id' => 3]], schema(int_schema('id'))),
         );
-        $processed = (new BatchingByProcessor(ref('id')))->process($upstream->rows(), flow_context()->backend());
+        $processed = new BatchingByProcessor(ref('id'))->process($upstream->rows(), flow_context()->backend());
 
         static::assertTrue($processed->valid());
 
@@ -75,8 +75,8 @@ final class BatchingByProcessorTest extends FlowTestCase
 
     public function test_batching_by_processor_forwards_stop_to_its_upstream(): void
     {
-        $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
-        $processed = (new BatchingByProcessor(ref('id')))->process(
+        $upstream = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5))->withBatchSize(1);
+        $processed = new BatchingByProcessor(ref('id'))->process(
             FlowTestCase::extracted($upstream, flow_context()->backend(), new Criteria()),
             flow_context()->backend(),
         );
@@ -114,7 +114,7 @@ final class BatchingByProcessorTest extends FlowTestCase
         static::assertSame($expected, array_map(
             static fn(Rows $batch): array => array_map(static fn(array $row): mixed => $row['g'], $batch->toArray()),
             iterator_to_array(
-                (new BatchingByProcessor(ref('g'), $minSize))->process($input, flow_context()->backend()),
+                new BatchingByProcessor(ref('g'), $minSize)->process($input, flow_context()->backend()),
                 false,
             ),
         ));
@@ -127,7 +127,7 @@ final class BatchingByProcessorTest extends FlowTestCase
     #[TestWith([1, 1])]
     public function test_a_rebuilt_minimum_size_is_at_least_one(int $described, int $rebuilt): void
     {
-        $description = (new BatchingByProcessor(ref('g'), 1))->describe();
+        $description = new BatchingByProcessor(ref('g'), 1)->describe();
         static::assertNotNull($description);
         $data = type_array()->assert(Json::decode(Json::encode($description->normalize()))['data'] ?? null);
 
@@ -141,12 +141,12 @@ final class BatchingByProcessorTest extends FlowTestCase
     {
         $input = schema(str_schema('group'), int_schema('id'));
 
-        static::assertEquals($input, (new BatchingByProcessor(ref('group')))->bind($input)->output);
+        static::assertEquals($input, new BatchingByProcessor(ref('group'))->bind($input)->output);
     }
 
     public function test_groups_rows_by_column_value(): void
     {
-        $result = iterator_to_array((new BatchingByProcessor(ref('group')))->process(
+        $result = iterator_to_array(new BatchingByProcessor(ref('group'))->process(
             (static function () {
                 yield array_to_rows(
                     [
@@ -173,7 +173,7 @@ final class BatchingByProcessorTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            iterator_to_array((new BatchingByProcessor(ref('group')))->process(
+            iterator_to_array(new BatchingByProcessor(ref('group'))->process(
                 (static function () {
                     yield array_to_rows([], schema(int_schema('id')));
                 })(),
@@ -186,7 +186,7 @@ final class BatchingByProcessorTest extends FlowTestCase
     {
         static::assertCount(
             0,
-            iterator_to_array((new BatchingByProcessor(ref('group')))->process(
+            iterator_to_array(new BatchingByProcessor(ref('group'))->process(
                 (static function () {
                     yield from [];
                 })(),
@@ -197,7 +197,7 @@ final class BatchingByProcessorTest extends FlowTestCase
 
     public function test_handles_single_group(): void
     {
-        $result = iterator_to_array((new BatchingByProcessor(ref('group')))->process(
+        $result = iterator_to_array(new BatchingByProcessor(ref('group'))->process(
             (static function () {
                 yield array_to_rows(
                     [['group' => 'a', 'id' => 1], ['group' => 'a', 'id' => 2]],
@@ -212,7 +212,7 @@ final class BatchingByProcessorTest extends FlowTestCase
 
     public function test_respects_min_size(): void
     {
-        $result = iterator_to_array((new BatchingByProcessor(ref('group'), minSize: 3))->process(
+        $result = iterator_to_array(new BatchingByProcessor(ref('group'), minSize: 3)->process(
             (static function () {
                 yield array_to_rows(
                     [
@@ -245,7 +245,7 @@ final class BatchingByProcessorTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->column('id')->values(),
                 iterator_to_array(
-                    (new BatchingByProcessor(ref('dt')))->process(
+                    new BatchingByProcessor(ref('dt'))->process(
                         (static function () {
                             yield array_to_rows(
                                 [
@@ -275,7 +275,7 @@ final class BatchingByProcessorTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->column('id')->values(),
                 iterator_to_array(
-                    (new BatchingByProcessor(ref('u')))->process(
+                    new BatchingByProcessor(ref('u'))->process(
                         (static function () {
                             yield array_to_rows(
                                 [
@@ -299,7 +299,7 @@ final class BatchingByProcessorTest extends FlowTestCase
         static::assertSame(
             [['g' => 'a', 'name' => 'x'], ['g' => 'a', 'name' => null]],
             iterator_to_array(
-                (new BatchingByProcessor(ref('g')))->process(
+                new BatchingByProcessor(ref('g'))->process(
                     (static function () {
                         yield array_to_rows(
                             [['g' => 'a', 'name' => 'x']],

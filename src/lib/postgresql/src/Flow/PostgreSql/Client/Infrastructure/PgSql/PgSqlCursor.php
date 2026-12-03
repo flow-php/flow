@@ -117,7 +117,7 @@ final class PgSqlCursor implements Cursor
             return [];
         }
 
-        return $this->columnMetaCache = (new ResultColumns())->of($this->result);
+        return $this->columnMetaCache = new ResultColumns()->of($this->result);
     }
 
     /**

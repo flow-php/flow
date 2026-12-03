@@ -224,7 +224,7 @@ final readonly class AzureBlobFilesystem implements Filesystem
             $service->putBlockBlobBlockList(
                 $target,
                 new BlockList(...$blocks),
-                (new PutBlockBlobBlockListOptions())
+                new PutBlockBlobBlockListOptions()
                     ->withContentType($properties->contentType())
                     ->withContentEncoding($properties->contentEncoding())
                     ->withContentLanguage($properties->contentLanguage())

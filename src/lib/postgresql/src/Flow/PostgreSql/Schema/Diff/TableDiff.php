@@ -179,7 +179,7 @@ final readonly class TableDiff implements Diff
 
             if ($col->default !== null) {
                 $colDef = $colDef->defaultRaw(ExpressionFactory::fromAst(
-                    (new ExpressionParser())->parse($col->default->applicableSql()),
+                    new ExpressionParser()->parse($col->default->applicableSql()),
                 ));
             }
 
@@ -188,7 +188,7 @@ final readonly class TableDiff implements Diff
             }
 
             if ($col->isGenerated && $col->generationExpression !== null) {
-                $colDef = $colDef->generatedAs(ExpressionFactory::fromAst((new ExpressionParser())->parse($col->generationExpression)));
+                $colDef = $colDef->generatedAs(ExpressionFactory::fromAst(new ExpressionParser()->parse($col->generationExpression)));
             }
 
             $sqls[] = alter()->table($qualifiedName)->addColumn($colDef);
@@ -229,7 +229,7 @@ final readonly class TableDiff implements Diff
         }
 
         foreach ($this->addedCheckConstraints as $cc) {
-            $constraint = CheckConstraintBuilder::create(ConditionFactory::fromAst((new ExpressionParser())->parse($cc->expression)));
+            $constraint = CheckConstraintBuilder::create(ConditionFactory::fromAst(new ExpressionParser()->parse($cc->expression)));
 
             if ($cc->name !== null) {
                 $constraint = $constraint->name($cc->name);
@@ -252,7 +252,7 @@ final readonly class TableDiff implements Diff
             }
 
             $expressionParser = new ExpressionParser();
-            $parsed = (new ExcludeDefinitionParser($expressionParser))->parse($ec->definition);
+            $parsed = new ExcludeDefinitionParser($expressionParser)->parse($ec->definition);
             $constraint = ExcludeConstraintBuilder::create($parsed->accessMethod)->name($ecName);
 
             foreach ($parsed->elements as $element) {

@@ -14,7 +14,7 @@ final class PostgreSqlExplainedRowsTest extends IntegrationTestCase
     {
         PlannedTable::create($this->pgsqlDatabaseContext, 'flow_explain_test', 100);
 
-        static::assertSame(10, (new PostgreSqlExplainedRows())->of(
+        static::assertSame(10, new PostgreSqlExplainedRows()->of(
             $this->pgsqlDatabaseContext->connection(),
             'SELECT * FROM flow_explain_test WHERE id > ?',
             [90],
@@ -25,7 +25,7 @@ final class PostgreSqlExplainedRowsTest extends IntegrationTestCase
     {
         PlannedTable::create($this->pgsqlDatabaseContext, 'flow_explain_test', 5);
 
-        static::assertSame(5, (new PostgreSqlExplainedRows())->of(
+        static::assertSame(5, new PostgreSqlExplainedRows()->of(
             $this->pgsqlDatabaseContext->connection(),
             'SELECT * FROM flow_explain_test',
         ));

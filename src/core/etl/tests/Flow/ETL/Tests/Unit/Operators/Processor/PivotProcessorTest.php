@@ -54,14 +54,14 @@ final class PivotProcessorTest extends FlowTestCase
     public function test_a_bound_pivot_is_clustered_on_its_keys(): void
     {
         $distribution = type_instance_of(PivotProcessor::class)
-            ->assert((new PivotProcessor(
+            ->assert(new PivotProcessor(
                 new GroupBy(
                     refs('name'),
                     new Aggregators(sum(ref('id'))),
                     new Pivot(ref('country'), pivot_values('USA')),
                 ),
                 config()->grouping,
-            ))->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step)
+            )->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step)
             ->distribution();
 
         static::assertSame(['name'], $distribution?->keys);
@@ -73,14 +73,14 @@ final class PivotProcessorTest extends FlowTestCase
     {
         static::assertNull(
             type_instance_of(PivotProcessor::class)
-                ->assert((new PivotProcessor(
+                ->assert(new PivotProcessor(
                     new GroupBy(
                         refs(),
                         new Aggregators(sum(ref('id'))),
                         new Pivot(ref('country'), pivot_values('USA')),
                     ),
                     config()->grouping,
-                ))->bind(schema(int_schema('id'), str_schema('country')))->step)
+                )->bind(schema(int_schema('id'), str_schema('country')))->step)
                 ->distribution(),
         );
     }
@@ -89,14 +89,14 @@ final class PivotProcessorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('date'), float_schema('norbert', nullable: true), float_schema('stloyd', nullable: true)),
-            (new PivotProcessor(
+            new PivotProcessor(
                 new GroupBy(
                     refs(ref('date')),
                     new Aggregators(sum(ref('contributions'))),
                     new Pivot(ref('user'), pivot_values('norbert', 'stloyd')),
                 ),
                 config()->grouping,
-            ))->bind(schema(str_schema('date'), str_schema('user'), int_schema('contributions')))->output,
+            )->bind(schema(str_schema('date'), str_schema('user'), int_schema('contributions')))->output,
         );
     }
 
@@ -105,28 +105,28 @@ final class PivotProcessorTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Pivot value "date" collides with the group-by column of the same name');
 
-        (new PivotProcessor(
+        new PivotProcessor(
             new GroupBy(
                 refs(ref('date')),
                 new Aggregators(sum(ref('contributions'))),
                 new Pivot(ref('user'), pivot_values('date')),
             ),
             config()->grouping,
-        ))->bind(schema(str_schema('date'), str_schema('user'), int_schema('contributions')));
+        )->bind(schema(str_schema('date'), str_schema('user'), int_schema('contributions')));
     }
 
     public function test_bind_declares_the_pivot_columns_with_the_resolved_aggregate_type(): void
     {
         static::assertEquals(
             schema(str_schema('date'), int_schema('norbert', nullable: true), int_schema('stloyd', nullable: true)),
-            (new PivotProcessor(
+            new PivotProcessor(
                 new GroupBy(
                     refs(ref('date')),
                     new Aggregators(min(ref('contributions'))),
                     new Pivot(ref('user'), pivot_values('norbert', 'stloyd')),
                 ),
                 config()->grouping,
-            ))->bind(schema(str_schema('date'), str_schema('user'), int_schema('contributions')))->output,
+            )->bind(schema(str_schema('date'), str_schema('user'), int_schema('contributions')))->output,
         );
     }
 
@@ -150,14 +150,14 @@ final class PivotProcessorTest extends FlowTestCase
     #[DataProvider('pivotAggregates')]
     public function test_bind_resolves_every_pivot_aggregate(AggregatingFunction $aggregate, string $resolvedType): void
     {
-        $output = (new PivotProcessor(
+        $output = new PivotProcessor(
             new GroupBy(
                 refs(ref('date')),
                 new Aggregators($aggregate),
                 new Pivot(ref('user'), pivot_values('norbert', 'stloyd')),
             ),
             config()->grouping,
-        ))->bind(schema(
+        )->bind(schema(
             str_schema('date'),
             str_schema('user'),
             int_schema('contributions'),
@@ -175,14 +175,14 @@ final class PivotProcessorTest extends FlowTestCase
     public function test_a_bound_processor_pivots_grouped_rows(): void
     {
         $input = schema(str_schema('date'), str_schema('user'), int_schema('contributions'));
-        $bound = (new PivotProcessor(
+        $bound = new PivotProcessor(
             new GroupBy(
                 refs(ref('date')),
                 new Aggregators(sum(ref('contributions'))),
                 new Pivot(ref('user'), pivot_values('norbert', 'stloyd')),
             ),
             config()->grouping,
-        ))->bind($input);
+        )->bind($input);
 
         static::assertInstanceOf(PivotProcessor::class, $bound->step);
 
@@ -214,14 +214,14 @@ final class PivotProcessorTest extends FlowTestCase
     public function test_pivots_grouped_rows(): void
     {
         $result = iterator_to_array(
-            (new PivotProcessor(
+            new PivotProcessor(
                 new GroupBy(
                     refs(ref('date')),
                     new Aggregators(sum(ref('contributions'))),
                     new Pivot(ref('user'), pivot_values('norbert', 'stloyd')),
                 ),
                 config()->grouping,
-            ))->process(
+            )->process(
                 (static function (): Generator {
                     yield array_to_rows(
                         [
@@ -265,11 +265,11 @@ final class PivotProcessorTest extends FlowTestCase
         $input = schema(str_schema('product'), str_schema('country'), int_schema('amount'));
 
         /** @var list<Rows> $batches */
-        $batches = iterator_to_array((new PivotProcessor(
+        $batches = iterator_to_array(new PivotProcessor(
             $groupBy,
             config()->grouping,
             PivotShape::of($groupBy, $input),
-        ))->process(
+        )->process(
             (static function () use ($input): Generator {
                 yield array_to_rows([['product' => 'Banana', 'country' => 'USA', 'amount' => 30]], $input);
                 yield array_to_rows([['product' => 'Banana', 'country' => 'USA', 'amount' => 10]], $input);
@@ -290,11 +290,11 @@ final class PivotProcessorTest extends FlowTestCase
 
         static::assertSame(
             [],
-            iterator_to_array((new PivotProcessor(
+            iterator_to_array(new PivotProcessor(
                 $groupBy,
                 config()->grouping,
                 PivotShape::of($groupBy, schema(str_schema('product'), str_schema('country'), int_schema('amount'))),
-            ))->process((static fn(): Generator => yield from [])(), flow_context(config())->backend())),
+            )->process((static fn(): Generator => yield from [])(), flow_context(config())->backend())),
         );
     }
 
@@ -310,11 +310,11 @@ final class PivotProcessorTest extends FlowTestCase
 
         static::assertCount(
             2,
-            iterator_to_array((new PivotProcessor(
+            iterator_to_array(new PivotProcessor(
                 $groupBy,
                 new BucketingConfig(new MemoryRowsStorage(), 4, 2, Unit::fromMb(64)),
                 PivotShape::of($groupBy, $input),
-            ))->process(
+            )->process(
                 (static function () use ($input): Generator {
                     yield array_to_rows([
                         ['product' => 'Banana', 'country' => 'USA', 'amount' => 1],
@@ -364,7 +364,7 @@ final class PivotProcessorTest extends FlowTestCase
         $input = schema(str_schema('date'), str_schema('user'), int_schema('contributions'));
 
         iterator_to_array(
-            (new PivotProcessor(
+            new PivotProcessor(
                 new GroupBy(
                     refs(ref('date')),
                     new Aggregators(sum(ref('contributions'))),
@@ -372,7 +372,7 @@ final class PivotProcessorTest extends FlowTestCase
                 ),
                 config()->grouping,
                 progress: $progress->stage(StageName::pivot),
-            ))->process(
+            )->process(
                 (static function () use ($input): Generator {
                     yield array_to_rows([
                         ['date' => '2024-01-01', 'user' => 'norbert', 'contributions' => 1],
@@ -412,7 +412,7 @@ final class PivotProcessorTest extends FlowTestCase
     {
         $progress = new ProgressSpy();
         $input = schema(str_schema('date'), str_schema('user'), int_schema('contributions'));
-        $output = (new PivotProcessor(
+        $output = new PivotProcessor(
             new GroupBy(
                 refs(ref('date')),
                 new Aggregators(sum(ref('contributions'))),
@@ -420,7 +420,7 @@ final class PivotProcessorTest extends FlowTestCase
             ),
             config()->grouping,
             progress: $progress->stage(StageName::pivot),
-        ))->process(
+        )->process(
             (static function () use ($input): Generator {
                 yield array_to_rows([
                     ['date' => '2024-01-01', 'user' => 'norbert', 'contributions' => 1],
@@ -446,7 +446,7 @@ final class PivotProcessorTest extends FlowTestCase
         static::assertSame(
             $stage,
             type_instance_of(PivotProcessor::class)
-                ->assert((new PivotProcessor(
+                ->assert(new PivotProcessor(
                     new GroupBy(
                         refs('name'),
                         new Aggregators(sum(ref('id'))),
@@ -454,7 +454,7 @@ final class PivotProcessorTest extends FlowTestCase
                     ),
                     config()->grouping,
                     progress: $stage,
-                ))->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step)
+                )->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step)
                 ->distribution()
                 ?->progress,
         );
@@ -464,14 +464,14 @@ final class PivotProcessorTest extends FlowTestCase
     {
         $schema = schema(str_schema('date'), str_schema('user'), int_schema('contributions'));
         $result = iterator_to_array(
-            (new PivotProcessor(
+            new PivotProcessor(
                 new GroupBy(
                     refs(ref('date')),
                     new Aggregators(sum(ref('contributions'))),
                     new Pivot(ref('user'), pivot_values('norbert')),
                 ),
                 config()->grouping,
-            ))->process(
+            )->process(
                 (static function () use ($schema): Generator {
                     yield array_to_rows([['date' => '2024-01-01', 'user' => 'norbert', 'contributions' => 2]], $schema);
                     yield array_to_rows([['date' => '2024-01-01', 'user' => 'norbert', 'contributions' => 3]], $schema);

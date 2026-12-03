@@ -151,7 +151,7 @@ final readonly class UpdateBuilder implements UpdateSetStep, UpdateTableStep
             $where,
             $returningClause === null
                 ? null
-                : ReturningClause::fromAst((new Node())->setReturningClause($returningClause)),
+                : ReturningClause::fromAst(new Node()->setReturningClause($returningClause)),
         );
     }
 
@@ -246,7 +246,7 @@ final readonly class UpdateBuilder implements UpdateSetStep, UpdateTableStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): UpdateStmt

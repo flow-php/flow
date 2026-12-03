@@ -21,7 +21,7 @@ final class FloeWriteBench
     #[Bench\Groups(['format', 'format-floe'])]
     public function bench_floe_write(array $params): void
     {
-        (new FloeWriteScenario((int) $params['rows']))->run();
+        new FloeWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

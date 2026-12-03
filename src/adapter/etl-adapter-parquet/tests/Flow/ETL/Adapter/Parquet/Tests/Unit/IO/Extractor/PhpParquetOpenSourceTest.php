@@ -55,9 +55,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
 
         $read = [];
 
-        foreach (ParquetFilesContext::rows((new PhpParquetOpenSource((new Reader(
+        foreach (ParquetFilesContext::rows(new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),
-        ))->readStream($filesystem->readFrom(path('memory://groups.parquet')))))->batches(
+        )->readStream($filesystem->readFrom(path('memory://groups.parquet'))))->batches(
             schema(int_schema('id')),
             3,
             ParquetFilesContext::plan($filesystem, 'memory://groups.parquet', $offset, $limit),
@@ -79,9 +79,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
 
         $counted = 0;
 
-        foreach (ParquetFilesContext::rows((new PhpParquetOpenSource((new Reader(
+        foreach (ParquetFilesContext::rows(new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),
-        ))->readStream($filesystem->readFrom(path('memory://groups.parquet')))))->batches(
+        )->readStream($filesystem->readFrom(path('memory://groups.parquet'))))->batches(
             schema(),
             3,
             ParquetFilesContext::plan($filesystem, 'memory://groups.parquet', $offset, $limit),
@@ -102,9 +102,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
 
         $counted = 0;
 
-        foreach (ParquetFilesContext::rows((new PhpParquetOpenSource((new Reader(
+        foreach (ParquetFilesContext::rows(new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),
-        ))->readStream($filesystem->readFrom(path('memory://groups.parquet')))))->batches(
+        )->readStream($filesystem->readFrom(path('memory://groups.parquet'))))->batches(
             schema(),
             100,
             ParquetFilesContext::plan(
@@ -146,9 +146,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
 
         static::assertEquals(
             $rows->toArray(),
-            ParquetFilesContext::rows((new PhpParquetOpenSource((new Reader(
+            ParquetFilesContext::rows(new PhpParquetOpenSource(new Reader(
                 engine: new PhpParquetEngine(),
-            ))->readStream($filesystem->readFrom(path('memory://typed.parquet')))))->batches(
+            )->readStream($filesystem->readFrom(path('memory://typed.parquet'))))->batches(
                 $rows->schema(),
                 100,
                 ParquetFilesContext::plan($filesystem, 'memory://typed.parquet'),
@@ -169,9 +169,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
 
         static::assertSame(
             array_to_rows([['ats' => [$at]]], $declared)->toArray(),
-            ParquetFilesContext::rows((new PhpParquetOpenSource((new Reader(
+            ParquetFilesContext::rows(new PhpParquetOpenSource(new Reader(
                 engine: new PhpParquetEngine(),
-            ))->readStream($filesystem->readFrom(path('memory://typed.parquet')))))->batches(
+            )->readStream($filesystem->readFrom(path('memory://typed.parquet'))))->batches(
                 $declared,
                 100,
                 ParquetFilesContext::plan($filesystem, 'memory://typed.parquet'),
@@ -184,9 +184,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
     {
         $filesystem = memory_filesystem();
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 10, 4);
-        $source = new PhpParquetOpenSource((new Reader(
+        $source = new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),
-        ))->readStream($filesystem->readFrom(path('memory://groups.parquet'))));
+        )->readStream($filesystem->readFrom(path('memory://groups.parquet'))));
 
         $names = [];
 
@@ -213,9 +213,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Parquet file has no column "missing"');
 
-        iterator_to_array((new PhpParquetOpenSource((new Reader(
+        iterator_to_array(new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),
-        ))->readStream($filesystem->readFrom(path('memory://groups.parquet')))))->batches(
+        )->readStream($filesystem->readFrom(path('memory://groups.parquet'))))->batches(
             schema(int_schema('missing')),
             10,
             ParquetFilesContext::plan($filesystem, 'memory://groups.parquet'),
@@ -231,9 +231,9 @@ final class PhpParquetOpenSourceTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Parquet batch size must be greater than 0');
 
-        iterator_to_array((new PhpParquetOpenSource((new Reader(
+        iterator_to_array(new PhpParquetOpenSource(new Reader(
             engine: new PhpParquetEngine(),
-        ))->readStream($filesystem->readFrom(path('memory://groups.parquet')))))->batches(
+        )->readStream($filesystem->readFrom(path('memory://groups.parquet'))))->batches(
             schema(int_schema('id')),
             0,
             ParquetFilesContext::plan($filesystem, 'memory://groups.parquet'),

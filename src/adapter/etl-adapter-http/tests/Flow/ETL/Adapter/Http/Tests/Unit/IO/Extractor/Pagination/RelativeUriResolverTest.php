@@ -40,6 +40,6 @@ final class RelativeUriResolverTest extends FlowTestCase
     #[DataProvider('references')]
     public function test_resolution(string $base, string $reference, string $expected): void
     {
-        static::assertSame($expected, (string) (new RelativeUriResolver())->resolve(new Uri($base), $reference));
+        static::assertSame($expected, (string) new RelativeUriResolver()->resolve(new Uri($base), $reference));
     }
 }

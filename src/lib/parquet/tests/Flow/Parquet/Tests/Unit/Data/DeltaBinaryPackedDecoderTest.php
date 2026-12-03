@@ -109,9 +109,9 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
     #[TestWith([200])]
     public function test_decode_leaves_the_reader_at_the_end_of_its_stream(int $count): void
     {
-        $reader = new BinaryBufferReader((new DeltaBinaryPackedEncoder())->encode(range(1, $count)) . 'tail');
+        $reader = new BinaryBufferReader(new DeltaBinaryPackedEncoder()->encode(range(1, $count)) . 'tail');
 
-        static::assertSame(range(1, $count), (new DeltaBinaryPackedDecoder())->decode($reader, $count));
+        static::assertSame(range(1, $count), new DeltaBinaryPackedDecoder()->decode($reader, $count));
         static::assertSame('tail', $reader->readBytes(4));
     }
 
@@ -129,8 +129,8 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
     {
         $values = array_map(static fn(int $i): int => ($i % 2) === 0 ? 0 : 1 << ($bitWidth - 2), range(0, 129));
 
-        static::assertSame($values, (new DeltaBinaryPackedDecoder())->decode(
-            new BinaryBufferReader((new DeltaBinaryPackedEncoder())->encode($values)),
+        static::assertSame($values, new DeltaBinaryPackedDecoder()->decode(
+            new BinaryBufferReader(new DeltaBinaryPackedEncoder()->encode($values)),
             count($values),
         ));
     }

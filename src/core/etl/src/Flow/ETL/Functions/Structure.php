@@ -107,7 +107,7 @@ final class Structure implements ScalarFunction
         $elements = [];
 
         foreach ($this->elements as $name => $element) {
-            $elements[$name] = (new Parameter($element))->values($rows, $backend);
+            $elements[$name] = new Parameter($element)->values($rows, $backend);
         }
 
         $results = [];
@@ -122,6 +122,6 @@ final class Structure implements ScalarFunction
             $results[] = $values;
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

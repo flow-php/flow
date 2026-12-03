@@ -397,7 +397,7 @@ final class TypeWidenerTest extends TestCase
     ): void {
         static::assertEquals(
             type_optional(type_string()),
-            (new TypeWidener())->widen(type_optional(type_string()), $candidate),
+            new TypeWidener()->widen(type_optional(type_string()), $candidate),
         );
     }
 
@@ -407,12 +407,12 @@ final class TypeWidenerTest extends TestCase
     #[DataProvider('provideNonNullTypes')]
     public function test_widening_string_with_any_non_null_candidate_type_yields_string(Type $candidate): void
     {
-        static::assertEquals(type_string(), (new TypeWidener())->widen(type_string(), $candidate));
+        static::assertEquals(type_string(), new TypeWidener()->widen(type_string(), $candidate));
     }
 
     public function test_widening_string_with_null_yields_optional_string(): void
     {
-        static::assertEquals(type_optional(type_string()), (new TypeWidener())->widen(type_string(), type_null()));
+        static::assertEquals(type_optional(type_string()), new TypeWidener()->widen(type_string(), type_null()));
     }
 
     /**
@@ -423,7 +423,7 @@ final class TypeWidenerTest extends TestCase
     #[DataProvider('provideWidenCases')]
     public function test_widening_types(Type $left, Type $right, Type $expected): void
     {
-        static::assertEquals($expected, (new TypeWidener())->widen($left, $right));
+        static::assertEquals($expected, new TypeWidener()->widen($left, $right));
     }
 
     /**
@@ -434,14 +434,14 @@ final class TypeWidenerTest extends TestCase
     #[DataProvider('provideStructureCases')]
     public function test_widening_structures(StructureType $left, StructureType $right, StructureType $expected): void
     {
-        static::assertEquals($expected, (new TypeWidener())->widenStructures($left, $right));
+        static::assertEquals($expected, new TypeWidener()->widenStructures($left, $right));
     }
 
     public function test_widening_lists_directly(): void
     {
         static::assertEquals(
             type_list(type_float()),
-            (new TypeWidener())->widenLists(type_list(type_integer()), type_list(type_float())),
+            new TypeWidener()->widenLists(type_list(type_integer()), type_list(type_float())),
         );
     }
 
@@ -449,7 +449,7 @@ final class TypeWidenerTest extends TestCase
     {
         static::assertEquals(
             type_map(type_string(), type_float()),
-            (new TypeWidener())->widenMaps(
+            new TypeWidener()->widenMaps(
                 type_map(type_string(), type_integer()),
                 type_map(type_string(), type_float()),
             ),
@@ -462,14 +462,14 @@ final class TypeWidenerTest extends TestCase
     #[TestWith(['widenStructures'])]
     public function test_widening_takes_only_the_two_operands(string $method): void
     {
-        static::assertSame(2, (new ReflectionMethod(TypeWidener::class, $method))->getNumberOfParameters());
+        static::assertSame(2, new ReflectionMethod(TypeWidener::class, $method)->getNumberOfParameters());
     }
 
     public function test_structure_key_order_follows_left_then_right(): void
     {
         static::assertSame(
             'structure{b: string, a?: string, c?: string}',
-            (new TypeWidener())
+            new TypeWidener()
                 ->widen(
                     type_structure(['b' => type_string(), 'a' => type_string()]),
                     type_structure(['c' => type_string(), 'b' => type_string()]),
@@ -482,7 +482,7 @@ final class TypeWidenerTest extends TestCase
     {
         static::assertSame(
             'structure{a?: integer, b: integer}',
-            (new TypeWidener())
+            new TypeWidener()
                 ->widen(
                     type_structure(['a' => type_integer(), 'b' => type_integer()]),
                     type_structure(['b' => type_integer()]),
@@ -492,7 +492,7 @@ final class TypeWidenerTest extends TestCase
 
         static::assertSame(
             'structure{b: integer, a?: integer}',
-            (new TypeWidener())
+            new TypeWidener()
                 ->widen(
                     type_structure(['b' => type_integer()]),
                     type_structure(['a' => type_integer(), 'b' => type_integer()]),
@@ -505,13 +505,13 @@ final class TypeWidenerTest extends TestCase
     {
         static::assertSame(
             'datetime<Europe/Warsaw>',
-            (new TypeWidener())
+            new TypeWidener()
                 ->widen(type_date(), type_datetime('Europe/Warsaw'))
                 ->toString(),
         );
         static::assertSame(
             'datetime<Europe/Warsaw>',
-            (new TypeWidener())
+            new TypeWidener()
                 ->widen(type_datetime('Europe/Warsaw'), type_date())
                 ->toString(),
         );
@@ -521,7 +521,7 @@ final class TypeWidenerTest extends TestCase
     {
         static::assertSame(
             'datetime',
-            (new TypeWidener())
+            new TypeWidener()
                 ->widen(type_datetime('Europe/Warsaw'), type_datetime('+02:00'))
                 ->toString(),
         );

@@ -649,7 +649,7 @@ final class FloeExtractorTest extends FlowTestCase
         foreach (FlowTestCase::extracted(
             $extractor,
             flow_context()->backend(),
-            (new Criteria(25))->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
+            new Criteria(25)->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
         ) as $rows) {
             $total += $rows->count();
         }
@@ -666,7 +666,7 @@ final class FloeExtractorTest extends FlowTestCase
         $generator = FlowTestCase::extracted(
             $extractor,
             flow_context()->backend(),
-            (new Criteria())->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
+            new Criteria()->withSplit($extractor->splits(new Criteria(), 100_000)[0]),
         );
         $totalRows = 0;
 
@@ -685,7 +685,7 @@ final class FloeExtractorTest extends FlowTestCase
         $generator = FlowTestCase::extracted(
             from_floe(path('memory://split/a.floe'), filesystem: $memory)->withBatchSize(1),
             flow_context()->backend(),
-            (new Criteria())->withSplit(new FileSplit(path('memory://split/a.floe'), 0, null)),
+            new Criteria()->withSplit(new FileSplit(path('memory://split/a.floe'), 0, null)),
         );
         $totalRows = 0;
 
@@ -741,7 +741,7 @@ final class FloeExtractorTest extends FlowTestCase
 
         static::assertEquals(
             [new FileSplit($extractor->source(), 0, null)],
-            $extractor->splits((new Criteria())->withPathFilter(new RejectingFilter()), 1),
+            $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }
 }

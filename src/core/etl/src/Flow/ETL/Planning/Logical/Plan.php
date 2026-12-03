@@ -28,10 +28,10 @@ final readonly class Plan
     public function toString(Stage $stage = Stage::optimized, Format $format = Format::tree): string
     {
         if ($stage === Stage::physical) {
-            return (new Explain())->physical($this->planner->plan($this->logical), $format);
+            return new Explain()->physical($this->planner->plan($this->logical), $format);
         }
 
-        return (new Explain())->of(match ($stage) {
+        return new Explain()->of(match ($stage) {
             Stage::unoptimized => $this->logical,
             Stage::optimized => $this->planner->optimize($this->logical),
         }, $format);

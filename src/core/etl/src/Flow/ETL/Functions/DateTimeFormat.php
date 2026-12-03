@@ -99,16 +99,12 @@ final class DateTimeFormat implements ScalarFunction
                     );
                 }
 
-                return (new ResultColumn($backend))->of($this, (new TextValues())->dateTimes(
-                    $type,
-                    $physicals,
-                    $format,
-                ));
+                return new ResultColumn($backend)->of($this, new TextValues()->dateTimes($type, $physicals, $format));
             }
         }
 
-        $values = (new Parameter($this->dateTime))->asInstancesOf($rows, $backend, DateTimeInterface::class);
-        $formats = (new Parameter($this->format))->asStrings($rows, $backend);
+        $values = new Parameter($this->dateTime)->asInstancesOf($rows, $backend, DateTimeInterface::class);
+        $formats = new Parameter($this->format)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -126,6 +122,6 @@ final class DateTimeFormat implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

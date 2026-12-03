@@ -14,9 +14,9 @@ foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php
     }
 }
 
-(new Worker(new Extension(
+new Worker(new Extension(
     identifier: 'flow-php/mago-types-bridge',
     name: 'Flow PHP Types',
     version: '1.0.0',
     analyzerPlugins: [new FlowTypesPlugin()],
-)))->run();
+))->run();

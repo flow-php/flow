@@ -18,7 +18,7 @@ final class CollectingProcessorTest extends FlowTestCase
 {
     public function test_a_processor_without_a_declared_schema_describes_a_null_schema(): void
     {
-        static::assertSame(['declared' => null], (new CollectingProcessor())->describe()?->normalize()['data'] ?? null);
+        static::assertSame(['declared' => null], new CollectingProcessor()->describe()?->normalize()['data'] ?? null);
     }
 
     public function test_a_zero_batch_input_yields_the_declared_schema(): void
@@ -26,7 +26,7 @@ final class CollectingProcessorTest extends FlowTestCase
         $declared = schema(int_schema('id'));
 
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new CollectingProcessor($declared))->process(
+        $result = iterator_to_array(new CollectingProcessor($declared)->process(
             (static function () {
                 yield from [];
             })(),
@@ -40,7 +40,7 @@ final class CollectingProcessorTest extends FlowTestCase
     public function test_empty_parts_of_another_schema_add_nothing(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new CollectingProcessor())->process(
+        $result = iterator_to_array(new CollectingProcessor()->process(
             (static function () {
                 yield Rows::empty(schema(str_schema('other')), flow_context()->backend());
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
@@ -56,7 +56,7 @@ final class CollectingProcessorTest extends FlowTestCase
     public function test_bind_returns_the_input_schema_and_declares_it_on_the_rebound_step(): void
     {
         $input = schema(int_schema('id'), str_schema('name'));
-        $bound = (new CollectingProcessor())->bind($input);
+        $bound = new CollectingProcessor()->bind($input);
 
         static::assertEquals($input, $bound->output);
         static::assertEquals(new CollectingProcessor($input), $bound->step);
@@ -65,7 +65,7 @@ final class CollectingProcessorTest extends FlowTestCase
     public function test_collects_all_rows_into_single_batch(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new CollectingProcessor())->process(
+        $result = iterator_to_array(new CollectingProcessor()->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                 yield array_to_rows([['id' => 3]], schema(int_schema('id')));
@@ -91,7 +91,7 @@ final class CollectingProcessorTest extends FlowTestCase
     public function test_handles_empty_input(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new CollectingProcessor())->process(
+        $result = iterator_to_array(new CollectingProcessor()->process(
             (static function () {
                 yield from [];
             })(),
@@ -105,7 +105,7 @@ final class CollectingProcessorTest extends FlowTestCase
     public function test_handles_single_batch(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new CollectingProcessor())->process(
+        $result = iterator_to_array(new CollectingProcessor()->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
             })(),

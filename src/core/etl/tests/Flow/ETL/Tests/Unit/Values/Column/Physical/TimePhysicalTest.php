@@ -20,11 +20,11 @@ final class TimePhysicalTest extends TestCase
         $interval = new DateInterval('P1DT2H3M4S');
         $interval->f = 0.5;
 
-        static::assertSame(93_784_500_000, (new TimePhysical())->toPhysical($interval));
+        static::assertSame(93_784_500_000, new TimePhysical()->toPhysical($interval));
 
         $interval->invert = 1;
 
-        static::assertSame(-93_784_500_000, (new TimePhysical())->toPhysical($interval));
+        static::assertSame(-93_784_500_000, new TimePhysical()->toPhysical($interval));
     }
 
     public function test_a_fraction_rounds_to_the_nearest_microsecond(): void
@@ -32,7 +32,7 @@ final class TimePhysicalTest extends TestCase
         $interval = new DateInterval('PT0S');
         $interval->f = 0.000_123;
 
-        static::assertSame(123, (new TimePhysical())->toPhysical($interval));
+        static::assertSame(123, new TimePhysical()->toPhysical($interval));
     }
 
     public function test_reads_back_hours_minutes_seconds_and_fraction(): void
@@ -92,7 +92,7 @@ final class TimePhysicalTest extends TestCase
         $this->expectException(CastingException::class);
         $this->expectExceptionMessage("Relative DateInterval (with months/years) can't be stored in a time column");
 
-        (new TimePhysical())->toPhysical(new DateInterval('P1Y'));
+        new TimePhysical()->toPhysical(new DateInterval('P1Y'));
     }
 
     public function test_refuses_a_duration_outside_the_microsecond_range(): void
@@ -103,6 +103,6 @@ final class TimePhysicalTest extends TestCase
         $interval = new DateInterval('PT0S');
         $interval->s = 9_223_372_036_855;
 
-        (new TimePhysical())->toPhysical($interval);
+        new TimePhysical()->toPhysical($interval);
     }
 }

@@ -35,7 +35,7 @@ final class RouteNamePathMapTest extends TestCase
 
             static::assertNull($map->pathFor('order_show'));
             static::assertNull($map->pathFor('order_show'));
-            static::assertNull((new RouteNamePathMap($router, $directory, false))->pathFor('order_show'));
+            static::assertNull(new RouteNamePathMap($router, $directory, false)->pathFor('order_show'));
             static::assertSame(0, $router->getRouteCollectionCalls);
         });
     }
@@ -46,7 +46,7 @@ final class RouteNamePathMapTest extends TestCase
             $routes = new RouteCollection();
             $routes->add('order_show', new Route('/orders/{id}'));
 
-            (new RouteNamePathMap(new FakeRouter($routes), $directory, false))->warmUp('');
+            new RouteNamePathMap(new FakeRouter($routes), $directory, false)->warmUp('');
 
             $router = new FakeRouter($routes);
             $map = new RouteNamePathMap($router, $directory, false);
@@ -101,7 +101,7 @@ final class RouteNamePathMapTest extends TestCase
 
             $router = new FakeRouter($routes);
 
-            (new RouteNamePathMap($router, $directory, true))->warmUp('');
+            new RouteNamePathMap($router, $directory, true)->warmUp('');
 
             $changedRoutes = new RouteCollection();
             $changedRoutes->add('order_show', new Route('/purchases/{id}'));
@@ -111,7 +111,7 @@ final class RouteNamePathMapTest extends TestCase
 
             static::assertSame(
                 '/purchases/{id}',
-                (new RouteNamePathMap($router, $directory, true))->pathFor('order_show'),
+                new RouteNamePathMap($router, $directory, true)->pathFor('order_show'),
             );
         });
     }
@@ -122,7 +122,7 @@ final class RouteNamePathMapTest extends TestCase
             $routes = new RouteCollection();
             $routes->add('order_show', new Route('/orders/{id}'));
 
-            $preload = (new RouteNamePathMap(new FakeRouter($routes), $directory, false))->warmUp('');
+            $preload = new RouteNamePathMap(new FakeRouter($routes), $directory, false)->warmUp('');
 
             static::assertSame([$directory . '/flow_telemetry_route_paths.php'], $preload);
             static::assertFileExists($directory . '/flow_telemetry_route_paths.php');
@@ -142,7 +142,7 @@ final class RouteNamePathMapTest extends TestCase
     public function test_warmer_is_optional(): void
     {
         TempDirectoryContext::with(static function (string $directory): void {
-            static::assertTrue((new RouteNamePathMap(null, $directory, false))->isOptional());
+            static::assertTrue(new RouteNamePathMap(null, $directory, false)->isOptional());
         });
     }
 }

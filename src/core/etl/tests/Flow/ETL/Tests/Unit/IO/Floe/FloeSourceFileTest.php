@@ -39,10 +39,10 @@ final class FloeSourceFileTest extends FlowTestCase
 
         static::assertEquals(
             schema(int_schema('id')),
-            (new FloeSourceFile(
+            new FloeSourceFile(
                 FloeFilesContext::files($memory)->read(path('memory://parts/country=PL/data.floe'))->footer(),
                 new SourceFile(path('memory://parts/country=PL/data.floe')),
-            ))->schema(),
+            )->schema(),
         );
     }
 
@@ -53,10 +53,10 @@ final class FloeSourceFileTest extends FlowTestCase
 
         static::assertEquals(
             new SourceFile(path('memory://parts/country=PL/data.floe')),
-            (new FloeSourceFile(
+            new FloeSourceFile(
                 FloeFilesContext::files($memory)->read(path('memory://parts/country=PL/data.floe'))->footer(),
                 new SourceFile(path('memory://parts/country=PL/data.floe')),
-            ))->source(),
+            )->source(),
         );
     }
 }

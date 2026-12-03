@@ -55,7 +55,7 @@ final class ReferenceResolverTest extends FlowTestCase
     ): void {
         static::assertSame(
             $expected,
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve($predicate, schema(
                     datetime_schema('ts'),
                     date_schema('d'),
@@ -70,10 +70,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_same_keeps_a_string_and_a_datetime_strict(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
-            ref('ts')->same(lit('2026-10-02')),
-            schema(datetime_schema('ts')),
-        );
+        $resolved = new ReferenceResolver()->resolve(ref('ts')->same(lit('2026-10-02')), schema(datetime_schema('ts')));
 
         static::assertInstanceOf(Literal::class, $resolved->children()[1]);
     }
@@ -81,22 +78,22 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_a_coerced_comparison_resolves_to_itself(): void
     {
         $schema = schema(datetime_schema('ts'), str_schema('s'));
-        $resolved = (new ReferenceResolver())->resolve(ref('ts')->equals(ref('s')), $schema);
+        $resolved = new ReferenceResolver()->resolve(ref('ts')->equals(ref('s')), $schema);
 
-        static::assertSame($resolved, (new ReferenceResolver())->resolve($resolved, $schema));
+        static::assertSame($resolved, new ReferenceResolver()->resolve($resolved, $schema));
     }
 
     public function test_a_comparison_over_an_unknown_column_is_left_as_it_is(): void
     {
         $predicate = ref('missing')->equals(lit('2026-10-02'));
 
-        static::assertSame($predicate, (new ReferenceResolver())->resolve($predicate, schema(datetime_schema('ts'))));
+        static::assertSame($predicate, new ReferenceResolver()->resolve($predicate, schema(datetime_schema('ts'))));
     }
 
     public function test_resolves_a_leaf_from_a_hand_built_schema(): void
     {
         /** @var ResolvedReference $resolved */
-        $resolved = (new ReferenceResolver())->resolve(ref('a'), schema(int_schema('a')));
+        $resolved = new ReferenceResolver()->resolve(ref('a'), schema(int_schema('a')));
 
         static::assertInstanceOf(ResolvedReference::class, $resolved);
         static::assertSame('integer', $resolved->returns()->toString());
@@ -106,7 +103,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_resolves_a_leaf_inside_a_nested_tree(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(ref('a')->upper()->equals(lit('X')), schema(str_schema('a')));
+        $resolved = new ReferenceResolver()->resolve(ref('a')->upper()->equals(lit('X')), schema(str_schema('a')));
 
         static::assertTrue($resolved->resolved());
         static::assertSame('boolean', $resolved->returns()->toString());
@@ -115,14 +112,14 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_returns_the_same_object_when_nothing_moved(): void
     {
         $schema = schema(str_schema('a'));
-        $resolved = (new ReferenceResolver())->resolve(ref('a')->upper(), $schema);
+        $resolved = new ReferenceResolver()->resolve(ref('a')->upper(), $schema);
 
-        static::assertSame($resolved, (new ReferenceResolver())->resolve($resolved, $schema));
+        static::assertSame($resolved, new ReferenceResolver()->resolve($resolved, $schema));
     }
 
     public function test_an_unknown_column_is_left_unresolved(): void
     {
-        $resolved = (new ReferenceResolver())->resolve(ref('missing'), schema(str_schema('a')));
+        $resolved = new ReferenceResolver()->resolve(ref('missing'), schema(str_schema('a')));
 
         static::assertInstanceOf(UnresolvedReference::class, $resolved);
         static::assertFalse($resolved->resolved());
@@ -132,7 +129,7 @@ final class ReferenceResolverTest extends FlowTestCase
     {
         $tree = ref('a')->upper();
 
-        (new ReferenceResolver())->resolve($tree, schema(str_schema('a')));
+        new ReferenceResolver()->resolve($tree, schema(str_schema('a')));
 
         static::assertFalse($tree->resolved());
         static::assertInstanceOf(UnresolvedReference::class, $tree->children()[0]);
@@ -141,7 +138,7 @@ final class ReferenceResolverTest extends FlowTestCase
     public function test_a_lambda_body_is_not_walked(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             ref('list')->onEach(ref('element')->upper()),
             schema(list_schema('list', type_list(type_string())), str_schema('element')),
         );
@@ -154,7 +151,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $tree = ref('missing')->exists();
 
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve($tree, schema(str_schema('a')));
+        $resolved = new ReferenceResolver()->resolve($tree, schema(str_schema('a')));
 
         static::assertSame($tree, $resolved);
         static::assertTrue($resolved->resolved());
@@ -167,7 +164,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectExceptionMessage("Can't compare");
 
         /** @var ScalarFunction $predicate */
-        $predicate = (new ReferenceResolver())->resolve(
+        $predicate = new ReferenceResolver()->resolve(
             ref('id')->greaterThan(ref('created_at')),
             schema(int_schema('id'), datetime_schema('created_at')),
         );
@@ -181,8 +178,8 @@ final class ReferenceResolverTest extends FlowTestCase
 
         $schema = schema(int_schema('id'), int_schema('score'));
 
-        (new ReferenceResolver())->assertResolved(
-            (new ReferenceResolver())->resolve(ref('scoree')->greaterThan(lit(10)), $schema),
+        new ReferenceResolver()->assertResolved(
+            new ReferenceResolver()->resolve(ref('scoree')->greaterThan(lit(10)), $schema),
             $schema,
         );
     }
@@ -191,8 +188,8 @@ final class ReferenceResolverTest extends FlowTestCase
     {
         $schema = schema(int_schema('score'));
 
-        (new ReferenceResolver())->assertResolved(
-            (new ReferenceResolver())->resolve(ref('score')->greaterThan(lit(10)), $schema),
+        new ReferenceResolver()->assertResolved(
+            new ReferenceResolver()->resolve(ref('score')->greaterThan(lit(10)), $schema),
             $schema,
         );
 
@@ -201,7 +198,7 @@ final class ReferenceResolverTest extends FlowTestCase
 
     public function test_an_aliased_reference_resolves_by_its_source_column(): void
     {
-        $resolved = (new ReferenceResolver())->resolve(ref('age')->as('total_age'), schema(int_schema('age')));
+        $resolved = new ReferenceResolver()->resolve(ref('age')->as('total_age'), schema(int_schema('age')));
 
         static::assertInstanceOf(ResolvedReference::class, $resolved);
         static::assertSame('total_age', $resolved->name());
@@ -211,7 +208,7 @@ final class ReferenceResolverTest extends FlowTestCase
 
     public function test_bind_returns_the_resolved_tree(): void
     {
-        static::assertInstanceOf(ResolvedReference::class, (new ReferenceResolver())->bind(
+        static::assertInstanceOf(ResolvedReference::class, new ReferenceResolver()->bind(
             ref('id'),
             schema(int_schema('id')),
             'transform',
@@ -222,7 +219,7 @@ final class ReferenceResolverTest extends FlowTestCase
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new ReferenceResolver())->bind(ref('missing'), schema(int_schema('id')), 'transform');
+        new ReferenceResolver()->bind(ref('missing'), schema(int_schema('id')), 'transform');
     }
 
     public function test_bind_refuses_an_expansion_naming_the_method(): void
@@ -230,7 +227,7 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('over() cannot contain array_expand()');
 
-        (new ReferenceResolver())->bind(
+        new ReferenceResolver()->bind(
             array_expand(ref('list')),
             schema(list_schema('list', type_list(type_string()))),
             'over',
@@ -242,14 +239,14 @@ final class ReferenceResolverTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('until() requires a predicate returning boolean');
 
-        (new ReferenceResolver())->bind(ref('id'), schema(int_schema('id')), 'until', type_boolean());
+        new ReferenceResolver()->bind(ref('id'), schema(int_schema('id')), 'until', type_boolean());
     }
 
     public function test_bind_accepts_a_nullable_result_of_the_required_type(): void
     {
         static::assertSame(
             '?boolean',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->bind(ref('id')->equals(lit(1)), schema(int_schema('id', nullable: true)), 'filter', type_boolean())
                 ->returns()
                 ->toString(),

@@ -20,7 +20,6 @@ use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
 use SensitiveParameter;
 
-use function class_exists;
 use function count;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_list;
@@ -84,13 +83,11 @@ final class DOMElementValue implements ScalarFunction
             type_list(type_instance_of(DOMNode::class)),
         ];
 
-        if (class_exists('\Dom\HTMLElement')) {
-            $types[] = type_instance_of(CharacterData::class);
-            $types[] = type_instance_of(HTMLElement::class);
-            $types[] = type_list(type_instance_of(HTMLElement::class));
-        }
+        $types[] = type_instance_of(CharacterData::class);
+        $types[] = type_instance_of(HTMLElement::class);
+        $types[] = type_list(type_instance_of(HTMLElement::class));
 
-        $nodes = (new Parameter($this->node))->asTypes($rows, $backend, ...$types);
+        $nodes = new Parameter($this->node)->asTypes($rows, $backend, ...$types);
         $results = [];
         $i = 0;
 
@@ -122,6 +119,6 @@ final class DOMElementValue implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

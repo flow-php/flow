@@ -26,7 +26,7 @@ final class WholeOutputHasherTest extends TestCase
     public function test_it_gives_the_hash_of_all_rows_and_no_partitions(): void
     {
         $rows = array_to_rows([['a' => 1], ['a' => 2]], schema(int_schema('a')));
-        $kernel = (new PhpBackend())->groupedMultisetHashes(HashAlgorithm::xxh128);
+        $kernel = new PhpBackend()->groupedMultisetHashes(HashAlgorithm::xxh128);
         $kernel->add($rows->columns(), ColumnMother::of(int_schema('id'), [0, 0]));
         $hasher = new WholeOutputHasher(HashAlgorithm::xxh128);
         $hasher->add(array_to_rows([['a' => 2]], schema(int_schema('a'))), new PhpBackend());
@@ -56,7 +56,7 @@ final class WholeOutputHasherTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('A md5 dataset hash cannot be added to a xxh128 dataset hash');
 
-        (new WholeOutputHasher(HashAlgorithm::xxh128))->absorb(new DatasetHash(Hash::empty(), [], HashAlgorithm::md5));
+        new WholeOutputHasher(HashAlgorithm::xxh128)->absorb(new DatasetHash(Hash::empty(), [], HashAlgorithm::md5));
     }
 
     public function test_absorb_reads_only_the_total_of_a_partial(): void
@@ -86,7 +86,7 @@ final class WholeOutputHasherTest extends TestCase
     {
         static::assertEquals(
             new DatasetHash(new Hash(0, '00000000000000000000000000000000'), [], HashAlgorithm::xxh128),
-            (new WholeOutputHasher(HashAlgorithm::xxh128))->hash(),
+            new WholeOutputHasher(HashAlgorithm::xxh128)->hash(),
         );
     }
 

@@ -29,7 +29,7 @@ final class DSLTest extends TestCase
 
     public function test_valinor_tree_mapper_delegates_to_class(): void
     {
-        $mapper = valinor_tree_mapper((new MapperBuilder())->mapper(), SimpleDto::class);
+        $mapper = valinor_tree_mapper(new MapperBuilder()->mapper(), SimpleDto::class);
 
         static::assertInstanceOf(ValinorTreeMapper::class, $mapper);
         static::assertSame(

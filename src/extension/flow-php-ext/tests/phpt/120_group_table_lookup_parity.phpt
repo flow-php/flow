@@ -48,12 +48,6 @@ $nested = [
 ];
 
 foreach ($nested as $label => [$definition, $known, $probed]) {
-    if ($label === 'html' && !class_exists('\Dom\HTMLDocument')) {
-        echo "html: same, php columns same\n";
-
-        continue;
-    }
-
     $expected = $looked($php, $php, $definition, $known, $probed);
 
     echo $label, ': ', $looked($rust, $rust, $definition, $known, $probed) === $expected ? 'same' : 'MISMATCH',

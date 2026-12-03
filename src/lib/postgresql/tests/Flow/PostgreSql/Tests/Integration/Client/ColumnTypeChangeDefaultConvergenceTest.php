@@ -80,7 +80,7 @@ final class ColumnTypeChangeDefaultConvergenceTest extends PostgreSqlTestCase
             ->table(self::TARGET_TABLE)
             ->column('amount');
 
-        foreach ((new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $source, $target))->generate() as $sql) {
+        foreach (new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $source, $target)->generate() as $sql) {
             $this->pgsqlContext()->client()->execute($sql->toSql());
         }
 
@@ -98,7 +98,7 @@ final class ColumnTypeChangeDefaultConvergenceTest extends PostgreSqlTestCase
 
         static::assertSame(
             [],
-            (new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $sourceAfter, $target))->generate(),
+            new ColumnDiff(self::SCHEMA . '.' . self::SOURCE_TABLE, $sourceAfter, $target)->generate(),
         );
     }
 }

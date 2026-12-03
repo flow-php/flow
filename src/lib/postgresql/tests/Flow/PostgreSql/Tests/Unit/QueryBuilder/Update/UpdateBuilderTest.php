@@ -75,7 +75,7 @@ final class UpdateBuilderTest extends TestCase
             ->set('status', Literal::string('shipped'))
             ->set('shipped_at', new FunctionCall(['now']))
             ->setAll([])
-            ->from((new Table('shipments'))->as('s'))
+            ->from(new Table('shipments')->as('s'))
             ->where(new Comparison(Column::name('o.id'), ComparisonOperator::EQ, Column::name('s.order_id')))
             ->returning(Column::name('o.id'), Column::name('o.status'));
 
@@ -171,7 +171,7 @@ final class UpdateBuilderTest extends TestCase
             ->set('status', Literal::string('completed'))
             ->set('completed_at', new FunctionCall(['now']))
             ->setAll([])
-            ->from((new Table('order_items'))->as('oi'))
+            ->from(new Table('order_items')->as('oi'))
             ->where(new Comparison(Column::name('o.id'), ComparisonOperator::EQ, Column::name('oi.order_id')))
             ->returning(Column::name('o.id'));
 
@@ -215,7 +215,7 @@ final class UpdateBuilderTest extends TestCase
             ->update('orders', 'o')
             ->set('status', Column::name('s.status'))
             ->setAll([])
-            ->from((new Table('order_status'))->as('s'));
+            ->from(new Table('order_status')->as('s'));
 
         $ast = $original->toAst();
 
@@ -478,7 +478,7 @@ final class UpdateBuilderTest extends TestCase
             ->update('orders', 'o')
             ->set('status', Column::name('s.status'))
             ->setAll([])
-            ->from((new Table('order_status'))->as('s'))
+            ->from(new Table('order_status')->as('s'))
             ->where(new Comparison(Column::name('o.status_id'), ComparisonOperator::EQ, Column::name('s.id')));
 
         $ast = $query->toAst();
@@ -508,7 +508,7 @@ final class UpdateBuilderTest extends TestCase
             ->update('orders', 'o')
             ->set('status', Column::tableColumn('s', 'status'))
             ->setAll([])
-            ->from((new Table('order_status'))->as('s'))
+            ->from(new Table('order_status')->as('s'))
             ->where(
                 new Comparison(
                     Column::tableColumn('o', 'status_id'),
@@ -550,7 +550,7 @@ final class UpdateBuilderTest extends TestCase
             ->update('products', 'p')
             ->set('price', Column::name('pp.price'))
             ->setAll([])
-            ->from((new Table('product_prices'))->as('pp'), (new Table('categories'))->as('c'));
+            ->from(new Table('product_prices')->as('pp'), new Table('categories')->as('c'));
 
         $ast = $query->toAst();
         $fromClause = $ast->getFromClause();
@@ -878,6 +878,6 @@ final class UpdateBuilderTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        return (new ParsedQuery($parseResult))->deparse();
+        return new ParsedQuery($parseResult)->deparse();
     }
 }

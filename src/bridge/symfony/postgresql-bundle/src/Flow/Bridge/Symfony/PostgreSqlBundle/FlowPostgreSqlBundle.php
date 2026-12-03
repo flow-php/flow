@@ -99,6 +99,7 @@ final class FlowPostgreSqlBundle extends AbstractBundle
 
     private const string WEB_PROFILER_BUNDLE = 'Symfony\\Bundle\\WebProfilerBundle\\WebProfilerBundle';
 
+    #[Override]
     protected string $extensionAlias = 'flow_postgresql';
 
     /**

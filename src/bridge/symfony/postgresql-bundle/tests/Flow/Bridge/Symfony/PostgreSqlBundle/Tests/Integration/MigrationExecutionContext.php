@@ -128,7 +128,7 @@ final class MigrationExecutionContext
 
     private function connect(): Client
     {
-        return PgSqlClient::connect((new DsnParser())->parse($this->dsn));
+        return PgSqlClient::connect(new DsnParser()->parse($this->dsn));
     }
 
     private function dropTestTables(): void

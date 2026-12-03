@@ -73,7 +73,7 @@ final class Coalesce implements ScalarFunction
 
         // SQL COALESCE is nullable only when every branch is - a null in one branch falls through.
         return (
-            (new PromotingUnifier())->unifyAll(
+            new PromotingUnifier()->unifyAll(
                 NullabilityRule::ALL,
                 ...$branches,
             ) ?? throw InvalidTypeException::noCommonType(...$branches)
@@ -90,7 +90,7 @@ final class Coalesce implements ScalarFunction
                 break;
             }
 
-            $column = (new Selection($pending))->evaluate($value, $rows, $backend);
+            $column = new Selection($pending)->evaluate($value, $rows, $backend);
             $stillNull = [];
 
             // @mago-ignore analysis:mixed-assignment
@@ -113,6 +113,6 @@ final class Coalesce implements ScalarFunction
             $results[] = $values[$i] ?? null;
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

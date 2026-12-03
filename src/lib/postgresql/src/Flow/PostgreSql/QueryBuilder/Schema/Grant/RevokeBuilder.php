@@ -113,7 +113,7 @@ final readonly class RevokeBuilder implements RevokeFinalStep, RevokeFromStep, R
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): GrantStmt

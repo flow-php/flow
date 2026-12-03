@@ -144,6 +144,6 @@ final class ScheduledHeartbeatTest extends FlowTestCase
 
     public function test_a_tenth_of_a_second_is_the_smallest_interval(): void
     {
-        static::assertSame(0.1, (new ScheduledHeartbeat(new RecordingHeartbeat(), 0.1))->everySeconds);
+        static::assertSame(0.1, new ScheduledHeartbeat(new RecordingHeartbeat(), 0.1)->everySeconds);
     }
 }

@@ -12,7 +12,7 @@ final class PageRunTest extends TestCase
 {
     public function test_an_extended_run_keeps_its_start(): void
     {
-        $run = (new PageRun(100, 120))->extendedTo(150);
+        $run = new PageRun(100, 120)->extendedTo(150);
 
         static::assertSame([100, 150, 50], [$run->start, $run->end, $run->length]);
     }

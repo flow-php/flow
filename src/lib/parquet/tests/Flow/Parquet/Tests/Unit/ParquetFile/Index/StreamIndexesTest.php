@@ -107,10 +107,10 @@ final class StreamIndexesTest extends TestCase
     {
         $id = FlatColumn::int64('id');
 
-        static::assertNull((new StreamIndexes(new SpyFooter(Schema::with($id), 2, [new RowGroup(
+        static::assertNull(new StreamIndexes(new SpyFooter(Schema::with($id), 2, [new RowGroup(
             [ColumnChunkMother::withBloomFilter($id, 4, strlen($bytes))],
             2,
-        )]), new MemorySourceStream('PAR1' . $bytes)))->bloomFilter(0, $id));
+        )]), new MemorySourceStream('PAR1' . $bytes))->bloomFilter(0, $id));
     }
 
     public function test_a_chunk_without_indexes_reads_nothing(): void
@@ -158,9 +158,9 @@ final class StreamIndexesTest extends TestCase
     {
         $id = FlatColumn::int64('id');
 
-        static::assertNull((new StreamIndexes(new SpyFooter(Schema::with($id), 2, [new RowGroup([
+        static::assertNull(new StreamIndexes(new SpyFooter(Schema::with($id), 2, [new RowGroup([
             ColumnChunkMother::withIndexes($id, new IndexLocation(4, strlen($bytes)), null),
-        ], 2)]), new MemorySourceStream('PAR1' . $bytes)))->columnIndex(0, $id));
+        ], 2)]), new MemorySourceStream('PAR1' . $bytes))->columnIndex(0, $id));
     }
 
     /**
@@ -172,20 +172,20 @@ final class StreamIndexesTest extends TestCase
         yield 'no pages' => [ThriftBytes::of(new ThriftOffsetIndex(['page_locations' => []]))];
         yield 'no page locations' => [ThriftBytes::of(new ThriftOffsetIndex([]))];
         yield 'a page outside the chunk' => [ThriftBytes::of(
-            (new OffsetIndex([new PageLocation(20, 10, 0)]))->toThrift(),
+            new OffsetIndex([new PageLocation(20, 10, 0)])->toThrift(),
         )];
-        yield 'an empty page' => [ThriftBytes::of((new OffsetIndex([new PageLocation(4, 0, 0)]))->toThrift())];
+        yield 'an empty page' => [ThriftBytes::of(new OffsetIndex([new PageLocation(4, 0, 0)])->toThrift())];
         yield 'pages out of order' => [ThriftBytes::of(
-            (new OffsetIndex([
+            new OffsetIndex([
                 new PageLocation(14, 10, 0),
                 new PageLocation(4, 10, 1),
-            ]))->toThrift(),
+            ])->toThrift(),
         )];
         yield 'rows past the row group' => [ThriftBytes::of(
-            (new OffsetIndex([
+            new OffsetIndex([
                 new PageLocation(4, 10, 0),
                 new PageLocation(14, 10, 2),
-            ]))->toThrift(),
+            ])->toThrift(),
         )];
     }
 
@@ -194,8 +194,8 @@ final class StreamIndexesTest extends TestCase
     {
         $id = FlatColumn::int64('id');
 
-        static::assertNull((new StreamIndexes(new SpyFooter(Schema::with($id), 2, [new RowGroup([
+        static::assertNull(new StreamIndexes(new SpyFooter(Schema::with($id), 2, [new RowGroup([
             ColumnChunkMother::withIndexes($id, null, new IndexLocation(4, strlen($bytes))),
-        ], 2)]), new MemorySourceStream('PAR1' . $bytes)))->offsetIndex(0, $id));
+        ], 2)]), new MemorySourceStream('PAR1' . $bytes))->offsetIndex(0, $id));
     }
 }

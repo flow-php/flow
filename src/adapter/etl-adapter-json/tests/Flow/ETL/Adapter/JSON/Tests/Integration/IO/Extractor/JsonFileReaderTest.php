@@ -271,7 +271,7 @@ final class JsonFileReaderTest extends FlowTestCase
             ['format' => 'Lines', 'pointer' => '/items', 'pointer_to_column_name' => true],
             array_slice($description->data, 1),
         );
-        static::assertEquals($reader, (new Rebuild())->object(
+        static::assertEquals($reader, new Rebuild()->object(
             Description::fromArray($description->normalize()),
             JsonFileReader::class,
         ));
@@ -279,26 +279,24 @@ final class JsonFileReaderTest extends FlowTestCase
 
     public function test_a_reader_over_a_memory_filesystem_does_not_describe(): void
     {
-        static::assertNull((new JsonFileReader(memory_filesystem(), JsonFraming::Array, null, false))->describe());
+        static::assertNull(new JsonFileReader(memory_filesystem(), JsonFraming::Array, null, false)->describe());
     }
 
     public function test_the_reader_declares_json(): void
     {
         static::assertSame(
             ['json'],
-            (new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, null, false))
-                ->describe()
-                ?->extensions(),
+            new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, null, false)->describe()?->extensions(),
         );
     }
 
     public function test_points_into_when_a_pointer_is_set(): void
     {
         static::assertTrue(
-            (new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, '/items', false))->pointsInto(),
+            new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, '/items', false)->pointsInto(),
         );
         static::assertFalse(
-            (new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, null, false))->pointsInto(),
+            new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, null, false)->pointsInto(),
         );
     }
 
@@ -310,7 +308,7 @@ final class JsonFileReaderTest extends FlowTestCase
         static::assertSame($split, $lines->window($split));
         static::assertNull($lines->window(null));
         static::assertNull($lines->window(new FileSplit(path('file:///a.jsonl'), 0, null)));
-        static::assertNull((new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, null, false))->window(
+        static::assertNull(new JsonFileReader(new NativeLocalFilesystem(), JsonFraming::Array, null, false)->window(
             $split,
         ));
     }

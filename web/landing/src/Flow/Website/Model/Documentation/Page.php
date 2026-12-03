@@ -96,7 +96,7 @@ final readonly class Page
     private function frontMatter(): array
     {
         $frontMatter = type_union(type_map(type_string(), type_mixed()), type_null())->assert(
-            (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))
+            new FrontMatterParser(new SymfonyYamlFrontMatterParser())
                 ->parse($this->content)
                 ->getFrontMatter(),
         );

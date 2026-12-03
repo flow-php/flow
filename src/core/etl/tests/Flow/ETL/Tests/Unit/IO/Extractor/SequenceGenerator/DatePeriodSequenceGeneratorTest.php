@@ -19,13 +19,13 @@ final class DatePeriodSequenceGeneratorTest extends FlowTestCase
     {
         static::assertEquals(
             Cardinality::exact(0),
-            (new DatePeriodSequenceGenerator(
+            new DatePeriodSequenceGenerator(
                 new DatePeriod(
                     new DateTimeImmutable('2023-01-10'),
                     new DateInterval('P1D'),
                     new DateTimeImmutable('2023-01-01'),
                 ),
-            ))->rows(),
+            )->rows(),
         );
     }
 

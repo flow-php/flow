@@ -64,7 +64,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
                     ParquetSchema\Repetition::REQUIRED,
                 ),
             ),
-            (new SchemaConverter())->toParquetSchema(schema(
+            new SchemaConverter()->toParquetSchema(schema(
                 integer_schema('integer'),
                 bool_schema('boolean'),
                 string_schema('string'),
@@ -94,7 +94,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
             'Parquet schema does not support structure optional elements, given: structure{a: string, b?: string}',
         );
 
-        (new SchemaConverter())->toParquetSchema(schema(structure_schema('structure', type_structure([
+        new SchemaConverter()->toParquetSchema(schema(structure_schema('structure', type_structure([
             'a' => type_string(),
             'b' => structure_element('b', type_string(), optional: true),
         ]))));
@@ -107,7 +107,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
             'Parquet schema does not support structure optional elements, given: structure{b?: string, a: string}',
         );
 
-        (new SchemaConverter())->toParquetSchema(schema(structure_schema('structure', type_structure([
+        new SchemaConverter()->toParquetSchema(schema(structure_schema('structure', type_structure([
             'b' => structure_element('b', type_string(), optional: true),
             'a' => type_string(),
         ]))));
@@ -120,7 +120,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
             'Parquet schema does not support structure optional elements, given: structure{b: string, c?: string}',
         );
 
-        (new SchemaConverter())->toParquetSchema(schema(structure_schema('structure', type_structure([
+        new SchemaConverter()->toParquetSchema(schema(structure_schema('structure', type_structure([
             'a' => type_structure(['b' => type_string(), 'c' => structure_element('c', type_string(), optional: true)]),
         ]))));
     }
@@ -129,7 +129,7 @@ final class FlowToParquetSchemaTest extends FlowTestCase
     {
         static::assertEquals(
             ParquetSchema::with(FlatColumn::string('id')),
-            (new SchemaConverter())->toParquetSchema(schema(definition_from_type('id', type_numeric_string(), true))),
+            new SchemaConverter()->toParquetSchema(schema(definition_from_type('id', type_numeric_string(), true))),
         );
     }
 }

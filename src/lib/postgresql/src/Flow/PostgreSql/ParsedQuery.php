@@ -52,7 +52,7 @@ final readonly class ParsedQuery
                 return $this->sql;
             }
 
-            if ((new ReflectionFunction('pg_query_deparse_opts'))->getNumberOfParameters() < 7) {
+            if (new ReflectionFunction('pg_query_deparse_opts')->getNumberOfParameters() < 7) {
                 throw new ExtensionOutdatedException();
             }
 

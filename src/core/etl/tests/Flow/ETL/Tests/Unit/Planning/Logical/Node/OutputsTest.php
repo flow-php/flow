@@ -28,7 +28,7 @@ final class OutputsTest extends FlowTestCase
         $write = new Write($read, to_memory(new ArrayMemory()));
         $transaction = new Transaction(new RecordingTransaction(), new Write($read, to_memory(new ArrayMemory())));
 
-        static::assertSame([$result, $write, $transaction], (new Outputs($result, $write, $transaction))->children());
+        static::assertSame([$result, $write, $transaction], new Outputs($result, $write, $transaction)->children());
     }
 
     public function test_writes_are_the_write_and_transaction_consumers(): void
@@ -39,7 +39,7 @@ final class OutputsTest extends FlowTestCase
 
         static::assertSame(
             [$write, $transaction],
-            (new Outputs(new Result($read), $write, $transaction))->writes()->all(),
+            new Outputs(new Result($read), $write, $transaction)->writes()->all(),
         );
     }
 
@@ -57,7 +57,7 @@ final class OutputsTest extends FlowTestCase
         $first = new Write($read, to_memory(new ArrayMemory()));
         $second = new Write($read, to_memory(new ArrayMemory()));
 
-        static::assertSame([$first, $second], (new Outputs($first, $second))->children());
+        static::assertSame([$first, $second], new Outputs($first, $second)->children());
     }
 
     public function test_the_spine_consumer_cannot_be_a_transaction(): void

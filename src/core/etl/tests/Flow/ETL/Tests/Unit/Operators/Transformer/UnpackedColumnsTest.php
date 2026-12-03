@@ -18,7 +18,7 @@ final class UnpackedColumnsTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('p.colour', nullable: true)),
-            (new UnpackedColumns())->of(
+            new UnpackedColumns()->of(
                 schema(int_schema('id'), int_schema('p.colour')),
                 'p.',
                 schema(str_schema('colour')),
@@ -30,7 +30,7 @@ final class UnpackedColumnsTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('p.colour', nullable: true), bool_schema('p.boxed', nullable: true)),
-            (new UnpackedColumns())->of(
+            new UnpackedColumns()->of(
                 schema(int_schema('id')),
                 'p.',
                 schema(str_schema('colour'), bool_schema('boxed')),
@@ -42,7 +42,7 @@ final class UnpackedColumnsTest extends FlowTestCase
     {
         static::assertSame(
             ['u.a' => 1, 'u.b' => null],
-            (new UnpackedColumns())->values('u.', schema(int_schema('a'), str_schema('b')), [
+            new UnpackedColumns()->values('u.', schema(int_schema('a'), str_schema('b')), [
                 'a' => '1',
                 'c' => 'x',
             ]),
@@ -53,7 +53,7 @@ final class UnpackedColumnsTest extends FlowTestCase
     {
         static::assertSame(
             ['id', 'p.b', 'p.a'],
-            (new UnpackedColumns())->of(
+            new UnpackedColumns()->of(
                 schema(int_schema('id')),
                 'p.',
                 schema(str_schema('b'), str_schema('a')),

@@ -66,7 +66,7 @@ final readonly class DateType implements Type
                     throw new CastingException($value, $this, reason: 'value is not a calendar date');
                 }
 
-                return new DateTimeImmutable((new DateTimeImmutable($value))->format('Y-m-d'), $utc);
+                return new DateTimeImmutable(new DateTimeImmutable($value)->format('Y-m-d'), $utc);
             }
 
             if (NonFiniteFloat::is($value)) {
@@ -74,19 +74,19 @@ final readonly class DateType implements Type
             }
 
             if (is_numeric($value)) {
-                return (new DateTimeImmutable('@' . $value))
+                return new DateTimeImmutable('@' . $value)
                     ->setTimezone($utc)
                     ->setTime(0, 0, 0, 0);
             }
 
             if (is_bool($value)) {
-                return (new DateTimeImmutable('@' . (int) $value))
+                return new DateTimeImmutable('@' . (int) $value)
                     ->setTimezone($utc)
                     ->setTime(0, 0, 0, 0);
             }
 
             if ($value instanceof DateInterval) {
-                return (new DateTimeImmutable('@0'))
+                return new DateTimeImmutable('@0')
                     ->add($value)
                     ->setTimezone($utc)
                     ->setTime(0, 0, 0, 0);

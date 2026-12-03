@@ -49,25 +49,25 @@ final class SchemaFormatCommand extends Command
         $style = new SymfonyStyle($input, $output);
 
         $schema = schema_from_json(
-            (new NativeLocalFilesystem())
+            new NativeLocalFilesystem()
                 ->readFrom($this->schemaPath)
                 ->content(),
         );
 
         if (option_bool('output-ascii', $input)) {
-            $style->write((new ASCIISchemaFormatter())->format($schema));
+            $style->write(new ASCIISchemaFormatter()->format($schema));
 
             return Command::SUCCESS;
         }
 
         if (option_bool('output-table', $input)) {
-            $style->write((new ASCIISchemaFormatter(true))->format($schema));
+            $style->write(new ASCIISchemaFormatter(true)->format($schema));
 
             return Command::SUCCESS;
         }
 
         if (option_bool('output-php', $input)) {
-            $style->writeln((new PHPSchemaFormatter())->format($schema));
+            $style->writeln(new PHPSchemaFormatter()->format($schema));
 
             return Command::SUCCESS;
         }
@@ -79,6 +79,6 @@ final class SchemaFormatCommand extends Command
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->schemaPath = (new FilePathArgument('input-schema-file'))->getExisting($input);
+        $this->schemaPath = new FilePathArgument('input-schema-file')->getExisting($input);
     }
 }

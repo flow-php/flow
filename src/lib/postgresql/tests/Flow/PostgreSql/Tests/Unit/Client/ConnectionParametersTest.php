@@ -366,7 +366,7 @@ final class ConnectionParametersTest extends TestCase
 
     public function test_with_database_suffix_round_trips_with_dsn_parser(): void
     {
-        $params = (new DsnParser())
+        $params = new DsnParser()
             ->parse('postgresql://user:pass@localhost:5432/mydb')
             ->withDatabaseSuffix('_x');
 

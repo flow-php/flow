@@ -19,7 +19,7 @@ final readonly class FetchScenario
     public function run(): Rows
     {
         return data_frame(BenchmarkConfig::builder())
-            ->read((new SourceExtractor($this->source, SchemaMode::declared, $this->rows))->extractor())
+            ->read(new SourceExtractor($this->source, SchemaMode::declared, $this->rows)->extractor())
             ->select('order_id', 'customer')
             ->fetch();
     }

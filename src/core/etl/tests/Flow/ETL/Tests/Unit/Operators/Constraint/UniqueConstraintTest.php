@@ -19,7 +19,7 @@ final class UniqueConstraintTest extends FlowTestCase
     {
         static::assertSame(
             1,
-            (new UniqueConstraint('id'))->firstViolation(array_to_rows([
+            new UniqueConstraint('id')->firstViolation(array_to_rows([
                 ['id' => 1],
                 ['id' => 1],
                 ['id' => 2],
@@ -118,7 +118,7 @@ final class UniqueConstraintTest extends FlowTestCase
     {
         static::assertSame(
             2,
-            (new UniqueConstraint('id'))->firstViolation(array_to_rows([
+            new UniqueConstraint('id')->firstViolation(array_to_rows([
                 ['id' => 1],
                 ['id' => 2],
                 ['id' => 1],
@@ -128,7 +128,7 @@ final class UniqueConstraintTest extends FlowTestCase
 
     public function test_an_empty_batch_has_no_violation(): void
     {
-        static::assertNull((new UniqueConstraint('id'))->firstViolation(array_to_rows([], schema(int_schema('id')))));
+        static::assertNull(new UniqueConstraint('id')->firstViolation(array_to_rows([], schema(int_schema('id')))));
     }
 
     public function test_a_fresh_instance_has_seen_no_key(): void

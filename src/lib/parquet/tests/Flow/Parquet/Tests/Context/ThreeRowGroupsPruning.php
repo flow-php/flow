@@ -34,7 +34,7 @@ final class ThreeRowGroupsPruning
     ): PrunedRows {
         $metadata = MemoryParquetFile::read(Reader::php(), MemoryParquetFile::threeRowGroups())->metadata();
 
-        return (new RowGroupStatisticsPruner($chunks ?? new MetadataRowGroupChunks($metadata)))->prune(
+        return new RowGroupStatisticsPruner($chunks ?? new MetadataRowGroupChunks($metadata))->prune(
             BoundFilter::bind($filter, $metadata->schema(), new Options()),
             new PrunedRows($selected, $matched ?? RowSelection::none(6)),
         );

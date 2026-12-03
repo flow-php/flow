@@ -34,7 +34,7 @@ final class StructureComparisonTest extends TestCase
 
     public function test_identical_includes_the_optional_flag(): void
     {
-        static::assertFalse((new StructureComparison())->identical(
+        static::assertFalse(new StructureComparison()->identical(
             new StructureType([new StructureElement('a', type_integer())]),
             new StructureType([new StructureElement('a', type_integer(), optional: true)]),
             new Comparator(),

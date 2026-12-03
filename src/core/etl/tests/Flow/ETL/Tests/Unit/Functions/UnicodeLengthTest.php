@@ -17,7 +17,7 @@ final class UnicodeLengthTest extends FlowTestCase
 {
     public function test_unicode_length_ascii_string(): void
     {
-        static::assertSame(5, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(5, new FunctionContext(flow_context())->eval(
             ref('str')->unicodeLength(),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -26,7 +26,7 @@ final class UnicodeLengthTest extends FlowTestCase
 
     public function test_unicode_length_empty_string(): void
     {
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('str')->unicodeLength(),
             ['str' => ''],
             schema(str_schema('str')),
@@ -38,7 +38,7 @@ final class UnicodeLengthTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('UnicodeLength function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->unicodeLength(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

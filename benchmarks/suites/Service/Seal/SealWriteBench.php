@@ -14,14 +14,14 @@ final class SealWriteBench
 {
     public function setUpWrite(array $params): void
     {
-        (new SealWriteScenario((int) $params['rows']))->setUp();
+        new SealWriteScenario((int) $params['rows'])->setUp();
     }
 
     public static function dropWrite(): void
     {
-        (new SealWriteScenario(100_000))->dropIndex();
+        new SealWriteScenario(100_000)->dropIndex();
 
-        (new SealWriteScenario(BenchmarkRows::count()))->dropIndex();
+        new SealWriteScenario(BenchmarkRows::count())->dropIndex();
     }
 
     #[Bench\ParamProviders('rows')]
@@ -29,7 +29,7 @@ final class SealWriteBench
     #[Bench\BeforeMethods('setUpWrite')]
     public function bench_seal_write(array $params): void
     {
-        (new SealWriteScenario((int) $params['rows']))->run();
+        new SealWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

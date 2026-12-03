@@ -46,7 +46,7 @@ final readonly class MultisetDigest
      */
     public static function ofHalfSums(int $lowLow, int $lowHigh, int $highLow, int $highHigh): self
     {
-        return (new self($lowLow, $highLow))->plus(new self($lowHigh << 32, $highHigh << 32));
+        return new self($lowLow, $highLow)->plus(new self($lowHigh << 32, $highHigh << 32));
     }
 
     public function plus(self $other): self

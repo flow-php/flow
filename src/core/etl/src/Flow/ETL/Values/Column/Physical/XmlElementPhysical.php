@@ -16,7 +16,7 @@ use function is_string;
 use function sprintf;
 
 /**
- * A \Dom\Element (PHP 8.4) is stored by its markup too and reads back as the DOMElement XMLElementType::cast() builds
+ * A \Dom\Element is stored by its markup too and reads back as the DOMElement XMLElementType::cast() builds
  * from a string.
  */
 final readonly class XmlElementPhysical implements Physical
@@ -45,7 +45,7 @@ final readonly class XmlElementPhysical implements Physical
             return $this->position->physical(
                 $path,
                 $this->canonical($value),
-                (new XmlCharacterReferences())->decoded($xml),
+                new XmlCharacterReferences()->decoded($xml),
             );
         }
 
@@ -57,7 +57,7 @@ final readonly class XmlElementPhysical implements Physical
         return $this->position->physical(
             $path,
             $this->canonical($value),
-            (new XmlCharacterReferences())->decoded($markup),
+            new XmlCharacterReferences()->decoded($markup),
         );
     }
 
@@ -113,7 +113,6 @@ final readonly class XmlElementPhysical implements Physical
             )->assert($document->importNode($element, true))));
         }
 
-        // @mago-ignore analysis:unavailable-method
         $document = XMLDocument::createEmpty();
 
         return type_instance_of(Element::class)->assert($document->appendChild($document->importNode($element, true)));

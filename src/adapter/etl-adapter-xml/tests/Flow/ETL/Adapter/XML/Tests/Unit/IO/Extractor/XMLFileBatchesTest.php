@@ -28,7 +28,7 @@ final class XMLFileBatchesTest extends FlowTestCase
         $filesystem = new CountingFilesystem(MemoryFiles::with([
             'memory://a.xml' => '<root><row><id>1</id></row><row><id>2</id></row></root>',
         ]));
-        $file = (new XMLFileBatches('root/row', 8192))->batches(
+        $file = new XMLFileBatches('root/row', 8192)->batches(
             FileReadMother::of(schema(str_schema('node')), null, 10, $filesystem),
             new Criteria(),
             new SourceFile(path('memory://a.xml')),
@@ -51,7 +51,7 @@ final class XMLFileBatchesTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new XMLFileBatches('root/row', 8192))->batches(
+                    new XMLFileBatches('root/row', 8192)->batches(
                         FileReadMother::of(
                             schema(str_schema('node'), str_schema('note', nullable: true)),
                             null,

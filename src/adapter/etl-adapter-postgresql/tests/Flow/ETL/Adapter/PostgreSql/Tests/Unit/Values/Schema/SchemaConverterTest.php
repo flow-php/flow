@@ -46,7 +46,7 @@ final class SchemaConverterTest extends TestCase
 {
     public function test_composite_primary_key(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(
                 int_schema('order_id', metadata: PostgreSqlMetadata::primaryKey('pk_order_item')),
                 int_schema('item_id', metadata: PostgreSqlMetadata::primaryKey('pk_order_item')),
@@ -62,7 +62,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_default_value(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(bool_schema('active', metadata: PostgreSqlMetadata::default(true))),
             'flags',
         );
@@ -74,12 +74,12 @@ final class SchemaConverterTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        (new SchemaConverter())->toPostgreSqlTable(schema(), 'empty');
+        new SchemaConverter()->toPostgreSqlTable(schema(), 'empty');
     }
 
     public function test_explicit_type_override(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(str_schema('payload', metadata: PostgreSqlMetadata::type('jsonb'))),
             'events',
         );
@@ -89,7 +89,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_forward_maps_scalar_types(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(
                 int_schema('id'),
                 str_schema('name'),
@@ -115,7 +115,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_generated_column(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(int_schema('total', metadata: PostgreSqlMetadata::generated('price * quantity'))),
             'line_items',
         );
@@ -126,7 +126,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_identity_column(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(int_schema('id', metadata: PostgreSqlMetadata::identity(IdentityGeneration::BY_DEFAULT))),
             'users',
         );
@@ -137,7 +137,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_length_produces_varchar(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(str_schema('name', metadata: PostgreSqlMetadata::length(120))),
             'users',
         );
@@ -147,7 +147,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_named_index(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(str_schema('email', metadata: PostgreSqlMetadata::index('idx_email'))),
             'users',
         );
@@ -160,7 +160,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_index_explicit_position_overrides_schema_order(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(
                 int_schema('id', metadata: PostgreSqlMetadata::index('idx', 2)),
                 datetime_schema('created_at', metadata: PostgreSqlMetadata::index('idx', 1)),
@@ -175,7 +175,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_composite_index_without_positions_preserves_schema_order(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(
                 int_schema('id', metadata: PostgreSqlMetadata::index('idx')),
                 datetime_schema('created_at', metadata: PostgreSqlMetadata::index('idx')),
@@ -188,7 +188,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_composite_unique_with_positions_is_ordered(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(
                 int_schema('warehouse', metadata: PostgreSqlMetadata::indexUnique('uq_stock', 2)),
                 int_schema('product_id', metadata: PostgreSqlMetadata::indexUnique('uq_stock', 1)),
@@ -203,7 +203,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_column_can_belong_to_multiple_indexes(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(
                 int_schema(
                     'id',
@@ -249,7 +249,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_nullability_from_definition(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(str_schema('required', nullable: false), str_schema('optional', nullable: true)),
             'records',
         );
@@ -260,7 +260,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_precision_and_scale_produce_numeric(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(float_schema(
                 'amount',
                 metadata: PostgreSqlMetadata::precision(10)->merge(PostgreSqlMetadata::scale(2)),
@@ -273,7 +273,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_primary_key_forces_not_null(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(int_schema('id', nullable: true, metadata: PostgreSqlMetadata::primaryKey())),
             'users',
         );
@@ -294,7 +294,7 @@ final class SchemaConverterTest extends TestCase
             Column::create('document', ColumnType::xml()),
         ]);
 
-        $flowSchema = (new SchemaConverter())->toFlowSchema($table);
+        $flowSchema = new SchemaConverter()->toFlowSchema($table);
 
         static::assertInstanceOf(IntegerType::class, $flowSchema->get('id')->type());
         static::assertInstanceOf(StringType::class, $flowSchema->get('name')->type());
@@ -313,7 +313,7 @@ final class SchemaConverterTest extends TestCase
             ColumnType::varchar(120),
         )]);
 
-        $definition = (new SchemaConverter())->toFlowSchema($table)->get('name');
+        $definition = new SchemaConverter()->toFlowSchema($table)->get('name');
 
         static::assertTrue($definition->metadata()->has(PostgreSqlMetadata::LENGTH->value));
         static::assertSame(120, $definition->metadata()->get(PostgreSqlMetadata::LENGTH->value));
@@ -328,7 +328,7 @@ final class SchemaConverterTest extends TestCase
             primaryKey: new PrimaryKey(['id'], 'pk_users'),
         );
 
-        $definition = (new SchemaConverter())->toFlowSchema($table)->get('id');
+        $definition = new SchemaConverter()->toFlowSchema($table)->get('id');
 
         static::assertFalse($definition->isNullable());
         static::assertSame('pk_users', $definition->metadata()->get(PostgreSqlMetadata::PRIMARY_KEY->value));
@@ -355,7 +355,7 @@ final class SchemaConverterTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        (new SchemaConverter())->toPostgreSqlTable(
+        new SchemaConverter()->toPostgreSqlTable(
             schema(
                 int_schema('a', metadata: PostgreSqlMetadata::primaryKey('pk_a')),
                 int_schema('b', metadata: PostgreSqlMetadata::primaryKey('pk_b')),
@@ -366,7 +366,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_unique_constraint(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(str_schema('email', metadata: PostgreSqlMetadata::indexUnique('uq_email'))),
             'users',
         );
@@ -379,7 +379,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_no_options_keeps_defaults(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(schema(int_schema('id')), 'events');
+        $table = new SchemaConverter()->toPostgreSqlTable(schema(int_schema('id')), 'events');
 
         static::assertFalse($table->unlogged);
         static::assertNull($table->tablespace);
@@ -393,7 +393,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_options_collections_thread_into_table(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(int_schema('id'), int_schema('user_id')),
             'orders',
             'public',
@@ -415,7 +415,7 @@ final class SchemaConverterTest extends TestCase
 
     public function test_options_thread_into_table(): void
     {
-        $table = (new SchemaConverter())->toPostgreSqlTable(
+        $table = new SchemaConverter()->toPostgreSqlTable(
             schema(int_schema('id')),
             'events',
             'public',

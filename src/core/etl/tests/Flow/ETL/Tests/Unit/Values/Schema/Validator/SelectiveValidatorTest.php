@@ -135,13 +135,13 @@ final class SelectiveValidatorTest extends FlowTestCase
     public function test_schema_with_null_definition(): void
     {
         static::assertTrue(
-            (new SelectiveValidator())
+            new SelectiveValidator()
                 ->validate(schema(integer_schema('id', nullable: true)), schema(null_schema('id')))
                 ->isValid(),
         );
 
         static::assertFalse(
-            (new SelectiveValidator())
+            new SelectiveValidator()
                 ->validate(schema(integer_schema('id', nullable: true)), schema(string_schema('id', nullable: true)))
                 ->isValid(),
         );
@@ -150,7 +150,7 @@ final class SelectiveValidatorTest extends FlowTestCase
     public function test_schema_with_multiple_columns_including_null_definition(): void
     {
         static::assertTrue(
-            (new SelectiveValidator())
+            new SelectiveValidator()
                 ->validate(
                     expected: schema(integer_schema('id', nullable: true), string_schema('name')),
                     given: schema(null_schema('id'), string_schema('name')),
@@ -159,7 +159,7 @@ final class SelectiveValidatorTest extends FlowTestCase
         );
 
         static::assertFalse(
-            (new SelectiveValidator())
+            new SelectiveValidator()
                 ->validate(
                     expected: schema(integer_schema('id', nullable: true), string_schema('name', nullable: true)),
                     given: schema(string_schema('id', nullable: true), string_schema('name')),
@@ -168,7 +168,7 @@ final class SelectiveValidatorTest extends FlowTestCase
         );
 
         static::assertFalse(
-            (new SelectiveValidator())
+            new SelectiveValidator()
                 ->validate(
                     expected: schema(integer_schema('id', nullable: true), string_schema('name')),
                     given: schema(string_schema('id', nullable: true), string_schema('name')),
@@ -180,7 +180,7 @@ final class SelectiveValidatorTest extends FlowTestCase
     public function test_schema_with_single_invalid_column(): void
     {
         static::assertFalse(
-            (new SelectiveValidator())
+            new SelectiveValidator()
                 ->validate(
                     schema(integer_schema('id'), bool_schema('name'), bool_schema('active')),
                     schema(integer_schema('id'), string_schema('name'), bool_schema('active', true)),
@@ -192,7 +192,7 @@ final class SelectiveValidatorTest extends FlowTestCase
     public function test_null_definition_against_non_nullable_expected(): void
     {
         static::assertFalse(
-            (new SelectiveValidator())
+            new SelectiveValidator()
                 ->validate(expected: schema(integer_schema('id')), given: schema(null_schema('id')))
                 ->isValid(),
         );

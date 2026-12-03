@@ -43,7 +43,7 @@ final class CriteriaTest extends FlowTestCase
 
     public function test_a_zero_offset_is_accepted_and_keeps_the_offset(): void
     {
-        static::assertSame(2, (new Criteria())->withOffset(2)->withOffset(0)->offset);
+        static::assertSame(2, new Criteria()->withOffset(2)->withOffset(0)->offset);
     }
 
     public function test_a_filter_appends_its_conjuncts_in_push_order(): void
@@ -52,7 +52,7 @@ final class CriteriaTest extends FlowTestCase
         $second = ref('id')->lessThan(lit(10));
         $third = ref('id')->notEquals(lit(5));
 
-        $criteria = (new Criteria(5))
+        $criteria = new Criteria(5)
             ->withFilter($first)
             ->withFilter($second->and($third));
 
@@ -64,7 +64,7 @@ final class CriteriaTest extends FlowTestCase
     public function test_a_second_limit_only_lowers_the_first_and_keeps_the_conjuncts(): void
     {
         $filter = ref('id')->greaterThan(lit(1));
-        $criteria = (new Criteria())
+        $criteria = new Criteria()
             ->withFilter($filter)
             ->withLimit(5);
 
@@ -72,7 +72,7 @@ final class CriteriaTest extends FlowTestCase
         static::assertSame(5, $criteria->withLimit(8)->limit);
         static::assertSame([$filter], $criteria->withLimit(8)->conjuncts);
         static::assertTrue(
-            (new Criteria())
+            new Criteria()
                 ->withLimit(1)
                 ->narrows(),
         );
@@ -84,7 +84,7 @@ final class CriteriaTest extends FlowTestCase
         $first = new RejectingFilter();
         $second = new RejectingFilter();
 
-        $criteria = (new Criteria())
+        $criteria = new Criteria()
             ->withFilter($filter)
             ->withPathFilter($first)
             ->withPathFilter($second);
@@ -92,7 +92,7 @@ final class CriteriaTest extends FlowTestCase
         static::assertEquals(new Filters(new OnlyFiles(), $first, $second), $criteria->pathFilter);
         static::assertSame([$filter], $criteria->conjuncts);
         static::assertTrue(
-            (new Criteria())
+            new Criteria()
                 ->withPathFilter($first)
                 ->narrows(),
         );
@@ -100,7 +100,7 @@ final class CriteriaTest extends FlowTestCase
 
     public function test_a_split_narrows(): void
     {
-        $criteria = (new Criteria())->withSplit(new FileSplit(path('memory://orders.csv'), 0, 1_024));
+        $criteria = new Criteria()->withSplit(new FileSplit(path('memory://orders.csv'), 0, 1_024));
 
         static::assertTrue($criteria->narrows());
         static::assertSame(0, $criteria->split?->start);
@@ -112,7 +112,7 @@ final class CriteriaTest extends FlowTestCase
         $pathFilter = new RejectingFilter();
         $split = new FileSplit(path('memory://orders.csv'), 1_024, 1_024);
 
-        $criteria = (new Criteria(5))
+        $criteria = new Criteria(5)
             ->withFilter($filter)
             ->withPathFilter($pathFilter)
             ->withSplit($split);
@@ -128,17 +128,17 @@ final class CriteriaTest extends FlowTestCase
 
     public function test_pushed_columns_keep_each_name_once(): void
     {
-        static::assertSame(['a', 'b'], (new Criteria())->withColumns('a', 'b', 'a')->columns);
+        static::assertSame(['a', 'b'], new Criteria()->withColumns('a', 'b', 'a')->columns);
     }
 
     public function test_a_second_push_of_columns_keeps_only_the_columns_both_name_in_the_first_order(): void
     {
-        static::assertSame(['a', 'c'], (new Criteria())->withColumns('a', 'b', 'c')->withColumns('c', 'a')->columns);
+        static::assertSame(['a', 'c'], new Criteria()->withColumns('a', 'b', 'c')->withColumns('c', 'a')->columns);
     }
 
     public function test_pushed_columns_survive_every_other_push(): void
     {
-        $criteria = (new Criteria())->withColumns('a', 'b');
+        $criteria = new Criteria()->withColumns('a', 'b');
 
         static::assertSame(['a', 'b'], $criteria->withFilter(ref('a')->greaterThan(lit(1)))->columns);
         static::assertSame(['a', 'b'], $criteria->withLimit(3)->columns);
@@ -157,7 +157,7 @@ final class CriteriaTest extends FlowTestCase
 
     public function test_an_offset_narrows(): void
     {
-        static::assertTrue((new Criteria(offset: 1))->narrows());
+        static::assertTrue(new Criteria(offset: 1)->narrows());
     }
 
     public function test_offsets_add_up_and_keep_limit_path_filter_and_conjuncts(): void
@@ -165,7 +165,7 @@ final class CriteriaTest extends FlowTestCase
         $filter = ref('id')->greaterThan(lit(1));
         $pathFilter = new RejectingFilter();
 
-        $criteria = (new Criteria(5))
+        $criteria = new Criteria(5)
             ->withFilter($filter)
             ->withPathFilter($pathFilter)
             ->withOffset(3)
@@ -185,7 +185,7 @@ final class CriteriaTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Offset must be greater than or equal to 0, given: -1');
 
-        (new Criteria(offset: 5))->withOffset(-1);
+        new Criteria(offset: 5)->withOffset(-1);
     }
 
     public function test_a_read_with_an_offset_cannot_be_split(): void
@@ -193,7 +193,7 @@ final class CriteriaTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('A read with an offset cannot be split, given offset: 3');
 
-        (new Criteria(offset: 3))->withSplit(new FileSplit(path('memory://orders.csv'), 0, 1_024));
+        new Criteria(offset: 3)->withSplit(new FileSplit(path('memory://orders.csv'), 0, 1_024));
     }
 
     public function test_a_split_read_refuses_an_offset(): void
@@ -201,7 +201,7 @@ final class CriteriaTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('A read with an offset cannot be split, given offset: 3');
 
-        (new Criteria())
+        new Criteria()
             ->withSplit(new FileSplit(path('memory://orders.csv'), 0, 1_024))
             ->withOffset(3);
     }

@@ -25,14 +25,14 @@ final class ExpandColumnTest extends FlowTestCase
     {
         $input = NodeMother::read();
 
-        static::assertSame([$input], (new ExpandColumn($input, 'item', array_expand(ref('items'))))->children());
+        static::assertSame([$input], new ExpandColumn($input, 'item', array_expand(ref('items')))->children());
     }
 
     public function test_carries_every_column_until_told_otherwise(): void
     {
         static::assertEquals(
             RequiredColumns::all(),
-            (new ExpandColumn(NodeMother::read(), 'item', array_expand(ref('items'))))->carries,
+            new ExpandColumn(NodeMother::read(), 'item', array_expand(ref('items')))->carries,
         );
     }
 
@@ -48,12 +48,12 @@ final class ExpandColumnTest extends FlowTestCase
     {
         $other = NodeMother::read();
         $function = array_expand(ref('items'));
-        $rebuilt = (new ExpandColumn(
+        $rebuilt = new ExpandColumn(
             NodeMother::read(),
             'item',
             $function,
             RequiredColumns::only('item'),
-        ))->withChildren([$other]);
+        )->withChildren([$other]);
 
         static::assertSame([$other], $rebuilt->children());
         static::assertSame('item', $rebuilt->column);
@@ -64,7 +64,7 @@ final class ExpandColumnTest extends FlowTestCase
     public function test_with_carries_replaces_only_the_carries(): void
     {
         $input = NodeMother::read();
-        $node = (new ExpandColumn($input, 'item', array_expand(ref('items'))))->withCarries(RequiredColumns::allBut(
+        $node = new ExpandColumn($input, 'item', array_expand(ref('items')))->withCarries(RequiredColumns::allBut(
             'items',
         ));
 
@@ -83,9 +83,9 @@ final class ExpandColumnTest extends FlowTestCase
 
     public function test_an_expand_nested_in_a_structure_is_expanding_too(): void
     {
-        static::assertSame(RowCount::expanding, (new ExpandColumn(NodeMother::read(), 'item', structure([
+        static::assertSame(RowCount::expanding, new ExpandColumn(NodeMother::read(), 'item', structure([
             'tag' => array_expand(ref('items')),
-        ])))->rowCount());
+        ]))->rowCount());
     }
 
     public function test_redefines_the_definitions_name_when_the_entry_is_a_definition(): void
@@ -100,11 +100,11 @@ final class ExpandColumnTest extends FlowTestCase
     {
         static::assertEquals(
             RequiredColumns::only('items'),
-            (new ExpandColumn(
+            new ExpandColumn(
                 NodeMother::read(),
                 'item',
                 ref('items')->expand(),
-            ))->requiredInputColumns(RequiredColumns::only('item')),
+            )->requiredInputColumns(RequiredColumns::only('item')),
         );
     }
 
@@ -112,11 +112,11 @@ final class ExpandColumnTest extends FlowTestCase
     {
         static::assertEquals(
             RequiredColumns::only('s.a', 'items'),
-            (new ExpandColumn(
+            new ExpandColumn(
                 NodeMother::read(),
                 's',
                 structure(['a' => ref('items')->expand()])->unpack(schema(int_schema('a'))),
-            ))->requiredInputColumns(RequiredColumns::only('s.a')),
+            )->requiredInputColumns(RequiredColumns::only('s.a')),
         );
     }
 }

@@ -681,7 +681,7 @@ final class TraceableCacheAdapterTest extends KernelTestCase
 
         /** @var TraceableCacheAdapter $cache */
         $cache = $container->get('test.cache.app');
-        $item = (new ArrayCacheAdapter())->getItem('save-key');
+        $item = new ArrayCacheAdapter()->getItem('save-key');
 
         $failures = 0;
 
@@ -815,7 +815,7 @@ final class TraceableCacheAdapterTest extends KernelTestCase
 
         /** @var TagAwareTraceableCacheAdapter $cache */
         $cache = $container->get('test.cache.tags');
-        $item = (new TagAwareArrayCacheAdapter())->getItem('save-key');
+        $item = new TagAwareArrayCacheAdapter()->getItem('save-key');
 
         $failures = 0;
 

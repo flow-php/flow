@@ -16,7 +16,7 @@ final class GuideExamplesTest extends TestCase
     {
         $root = dirname(__DIR__, 5) . '/content';
 
-        foreach ((new Pages($root . '/guides'))->all() as $guide) {
+        foreach (new Pages($root . '/guides')->all() as $guide) {
             foreach ($guide->examples() as $example) {
                 static::assertFileExists($root . '/examples/topics/' . $example . '/code.php', sprintf(
                     'Guide "%s" lists the example "%s", which has no code.php.',

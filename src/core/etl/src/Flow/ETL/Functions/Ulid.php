@@ -87,7 +87,7 @@ final class Ulid implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $refs = (new Parameter($this->ref))->asStrings($rows, $backend);
+        $refs = new Parameter($this->ref)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -110,12 +110,12 @@ final class Ulid implements ScalarFunction
                     }
                 }
 
-                $results[] = (new SymfonyUlid())->toBase32();
+                $results[] = new SymfonyUlid()->toBase32();
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

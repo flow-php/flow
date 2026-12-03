@@ -73,7 +73,7 @@ final class PhpParquetOpenSource implements ParquetOpenSource
             $logical[$definition->name()] = $fileType === null
             || $comparator->equals(type_bare($fileType), type_bare($definition->type()))
                 ? null
-                : (new PhysicalFor())->physical($fileType);
+                : new PhysicalFor()->physical($fileType);
         }
 
         $rows =

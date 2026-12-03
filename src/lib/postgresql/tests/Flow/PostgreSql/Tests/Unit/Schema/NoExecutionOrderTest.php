@@ -21,7 +21,7 @@ final class NoExecutionOrderTest extends TestCase
 
         $tableC = schema_table('gamma', [schema_column_integer('id')], schema_primary_key(['id']), schema: 'public');
 
-        $result = (new NoExecutionOrder())->order([$tableC, $tableA, $tableB]);
+        $result = new NoExecutionOrder()->order([$tableC, $tableA, $tableB]);
 
         static::assertSame([$tableC, $tableA, $tableB], $result);
     }

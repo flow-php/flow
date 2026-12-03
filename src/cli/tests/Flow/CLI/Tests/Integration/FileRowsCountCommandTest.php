@@ -36,7 +36,7 @@ final class FileRowsCountCommandTest extends TestCase
     {
         $output = new BufferedOutput();
 
-        (new FileRowsCountCommand('count'))->run(new ArrayInput([
+        new FileRowsCountCommand('count')->run(new ArrayInput([
             'input-file' => __DIR__ . '/Fixtures/orders.csv',
             '--config' => __DIR__ . '/Fixtures/stepping-clock-config.php',
         ]), $output);

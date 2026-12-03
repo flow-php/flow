@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use DOMDocument;
 use Flow\ETL\Foundation\Calculator\Rounding;
-use Flow\ETL\Foundation\Exception\RequiredPHPVersionException;
 use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Foundation\Hash\HashAlgorithm;
 use Flow\ETL\Functions;
@@ -208,26 +207,17 @@ final class ScalarFunctionFixtures
      * Every declaring class resolved against schema() and split by type_is_nullable() of its
      * returns() answer; the one designed SchemaNotDerivableException refusal counts as NOT NULL.
      *
-     * @return array{list<class-string<ScalarFunction>>, list<class-string<ScalarFunction>>, list<class-string<ScalarFunction>>}
+     * @return array{list<class-string<ScalarFunction>>, list<class-string<ScalarFunction>>}
      */
     public static function nullabilitySplit(): array
     {
         $nullable = [];
         $notNull = [];
-        $unavailable = [];
 
         foreach (ScalarFunctionClasses::declaring(ExtractorClasses::root('core/etl')) as $class) {
             try {
-                $function = self::instance($class);
-            } catch (RequiredPHPVersionException) {
-                $unavailable[] = $class;
-
-                continue;
-            }
-
-            try {
-                $type = (new ReferenceResolver())
-                    ->resolve($function, self::schema())
+                $type = new ReferenceResolver()
+                    ->resolve(self::instance($class), self::schema())
                     ->returns();
             } catch (SchemaNotDerivableException) {
                 $notNull[] = $class;
@@ -242,7 +232,7 @@ final class ScalarFunctionFixtures
             }
         }
 
-        return [$nullable, $notNull, $unavailable];
+        return [$nullable, $notNull];
     }
 
     /**
@@ -322,8 +312,6 @@ final class ScalarFunctionFixtures
 
     /**
      * @param class-string<ScalarFunction> $class
-     *
-     * @throws RequiredPHPVersionException when the class needs a newer PHP than the runtime
      */
     public static function instance(string $class): ScalarFunction
     {

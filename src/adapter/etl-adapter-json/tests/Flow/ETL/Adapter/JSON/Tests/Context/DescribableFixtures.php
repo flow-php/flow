@@ -34,7 +34,7 @@ final class DescribableFixtures
             JsonFileBatches::class => static fn(): Describable => new JsonFileBatches(
                 ETLDescribableFixtures::mountedFilesystem(),
                 self::jsonReader(),
-                inference: (new SchemaInference(500, unionByName: true))->everySource(),
+                inference: new SchemaInference(500, unionByName: true)->everySource(),
             ),
             JsonFileReader::class => self::jsonReader(...),
             JsonLoader::class => static fn(): Describable => new JsonLoader(

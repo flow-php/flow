@@ -76,7 +76,7 @@ final class OffsetIndexTest extends TestCase
             $locations[] = new PageLocation($offset, $size, $page * 5);
         }
 
-        static::assertSame($fits, (new OffsetIndex($locations))->fits(
+        static::assertSame($fits, new OffsetIndex($locations)->fits(
             ColumnChunkMother::spanning(FlatColumn::int64('id'), 100, 30),
             10,
         ));

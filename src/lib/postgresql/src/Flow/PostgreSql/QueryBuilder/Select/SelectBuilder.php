@@ -777,7 +777,7 @@ final readonly class SelectBuilder implements SelectFromStep, SelectJoinStep, Se
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): SelectStmt

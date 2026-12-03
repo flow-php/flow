@@ -25,14 +25,14 @@ final class DropColumnsTransformerTest extends FlowTestCase
     {
         $input = schema(int_schema('id'));
 
-        static::assertEquals($input, (new DropColumnsTransformer('not_existing'))->bind($input)->output);
+        static::assertEquals($input, new DropColumnsTransformer('not_existing')->bind($input)->output);
     }
 
     public function test_bind_removes_the_dropped_columns(): void
     {
         static::assertEquals(
             schema(string_schema('name')),
-            (new DropColumnsTransformer('id', 'array'))->bind(schema(
+            new DropColumnsTransformer('id', 'array')->bind(schema(
                 int_schema('id'),
                 string_schema('name'),
                 json_schema('array'),
@@ -46,7 +46,7 @@ final class DropColumnsTransformerTest extends FlowTestCase
             [
                 ['name' => 'Row Name'],
             ],
-            (new DropColumnsTransformer('id', 'array'))
+            new DropColumnsTransformer('id', 'array')
                 ->transform(
                     array_to_rows(
                         [['id' => 1, 'name' => 'Row Name', 'array' => type_json()->cast(['test'])]],
@@ -64,7 +64,7 @@ final class DropColumnsTransformerTest extends FlowTestCase
             [
                 ['id' => 1, 'name' => 'Row Name', 'array' => ['test']],
             ],
-            (new DropColumnsTransformer('not_existing'))
+            new DropColumnsTransformer('not_existing')
                 ->transform(
                     array_to_rows(
                         [['id' => 1, 'name' => 'Row Name', 'array' => type_json()->cast(['test'])]],

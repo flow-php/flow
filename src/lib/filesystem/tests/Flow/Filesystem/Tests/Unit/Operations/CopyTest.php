@@ -31,7 +31,7 @@ final class CopyTest extends TestCase
         $destPath = sys_get_temp_dir() . '/flow_copy_test_' . bin2hex(random_bytes(4));
         $dest = path('file://' . $destPath);
 
-        static::assertTrue((new Copy($fstab))->execute($src, $dest));
+        static::assertTrue(new Copy($fstab)->execute($src, $dest));
 
         static::assertNotNull($fstab->for($src)->status($src));
         static::assertSame('copy-payload', file_get_contents($destPath));
@@ -49,7 +49,7 @@ final class CopyTest extends TestCase
 
         $dest = path('memory://b.txt');
 
-        static::assertTrue((new Copy($fstab))->execute($src, $dest));
+        static::assertTrue(new Copy($fstab)->execute($src, $dest));
 
         static::assertNotNull($fstab->for($src)->status($src));
         static::assertNotNull($fstab->for($dest)->status($dest));

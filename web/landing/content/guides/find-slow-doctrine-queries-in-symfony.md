@@ -60,7 +60,7 @@ We want every query measured, without touching the code that runs it, and connec
 ## Trace every Doctrine query in Symfony
 
 flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
-The bundle needs PHP 8.3 or newer, Symfony 6.4, 7.4 or 8.0 and DoctrineBundle. The only PHP extension it needs is curl.
+The bundle needs PHP 8.5 or newer, Symfony 7.4 or 8.0 and DoctrineBundle. The only PHP extension it needs is curl.
 
 ```bash
 composer require flow-php/symfony-telemetry-bundle flow-php/telemetry-otlp-bridge

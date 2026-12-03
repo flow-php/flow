@@ -16,7 +16,7 @@ final class FooterStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(rows: Cardinality::exact(30), size: Cardinality::exact(300)),
-            (new FooterStatistics(new Statistics(Cardinality::exact(30), Cardinality::exact(300)), 3))->of(3),
+            new FooterStatistics(new Statistics(Cardinality::exact(30), Cardinality::exact(300)), 3)->of(3),
         );
     }
 
@@ -24,7 +24,7 @@ final class FooterStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(rows: Cardinality::approximately(40), size: Cardinality::approximately(400)),
-            (new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 1))->of(4),
+            new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 1)->of(4),
         );
     }
 
@@ -32,7 +32,7 @@ final class FooterStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(rows: Cardinality::exact(0), size: Cardinality::exact(0)),
-            (new FooterStatistics(new Statistics(Cardinality::exact(0), Cardinality::exact(0)), 0))->of(0),
+            new FooterStatistics(new Statistics(Cardinality::exact(0), Cardinality::exact(0)), 0)->of(0),
         );
     }
 
@@ -40,7 +40,7 @@ final class FooterStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(rows: Cardinality::exact(0), size: Cardinality::exact(0)),
-            (new FooterStatistics(new Statistics(Cardinality::unknown(), Cardinality::unknown()), 3))->of(3),
+            new FooterStatistics(new Statistics(Cardinality::unknown(), Cardinality::unknown()), 3)->of(3),
         );
     }
 
@@ -48,7 +48,7 @@ final class FooterStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(rows: Cardinality::exact(10), size: Cardinality::exact(100)),
-            (new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 0))->of(4),
+            new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 0)->of(4),
         );
     }
 
@@ -56,11 +56,11 @@ final class FooterStatisticsTest extends FlowTestCase
     {
         static::assertEquals(
             new Statistics(rows: Cardinality::approximately(13), size: Cardinality::approximately(133)),
-            (new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 3))->of(4),
+            new FooterStatistics(new Statistics(Cardinality::exact(10), Cardinality::exact(100)), 3)->of(4),
         );
         static::assertEquals(
             new Statistics(rows: Cardinality::approximately(7), size: Cardinality::approximately(67)),
-            (new FooterStatistics(new Statistics(Cardinality::exact(5), Cardinality::exact(50)), 3))->of(4),
+            new FooterStatistics(new Statistics(Cardinality::exact(5), Cardinality::exact(50)), 3)->of(4),
         );
     }
 

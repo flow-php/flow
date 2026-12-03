@@ -132,6 +132,6 @@ final class HttpDecoder
             )));
         }
 
-        return (new XMLConverter())->toArray($document);
+        return new XMLConverter()->toArray($document);
     }
 }

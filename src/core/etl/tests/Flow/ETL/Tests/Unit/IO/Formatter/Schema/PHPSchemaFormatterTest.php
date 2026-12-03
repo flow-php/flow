@@ -41,7 +41,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
 {
     public function test_formatting_empty_schema(): void
     {
-        static::assertEquals('\\Flow\\ETL\\DSL\\schema();', (new PHPSchemaFormatter())->format(schema()));
+        static::assertEquals('\\Flow\\ETL\\DSL\\schema();', new PHPSchemaFormatter()->format(schema()));
     }
 
     public function test_formatting_enum_schema(): void
@@ -50,7 +50,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\enum_schema("enum", type: \Flow\ETL\Tests\Fixtures\Enum\StringEnum::class, nullable: false, metadata: \Flow\ETL\DSL\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(enum_schema(
+            PHP, new PHPSchemaFormatter()->format(schema(enum_schema(
             'enum',
             type: StringEnum::class,
             nullable: false,
@@ -64,7 +64,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\float_schema("float", nullable: false, metadata: \Flow\ETL\DSL\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(float_schema('float', nullable: false, metadata: null))));
+            PHP, new PHPSchemaFormatter()->format(schema(float_schema('float', nullable: false, metadata: null))));
     }
 
     public function test_formatting_list_schema(): void
@@ -73,7 +73,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\list_schema("list", type: \Flow\Types\DSL\type_list(element: \Flow\Types\DSL\type_integer()), nullable: false, metadata: \Flow\ETL\DSL\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(list_schema('list', type: type_list(type_integer())))));
+            PHP, new PHPSchemaFormatter()->format(schema(list_schema('list', type: type_list(type_integer())))));
     }
 
     public function test_formatting_map_schema(): void
@@ -82,7 +82,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\map_schema("map", type: \Flow\Types\DSL\type_map(key_type: \Flow\Types\DSL\type_integer(), value_type: \Flow\Types\DSL\type_string()), nullable: false, metadata: \Flow\ETL\DSL\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(map_schema(
+            PHP, new PHPSchemaFormatter()->format(schema(map_schema(
             'map',
             type_map(type_integer(), type_string()),
             nullable: false,
@@ -96,7 +96,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\definition_from_type("id", type: \Flow\Types\DSL\type_numeric_string(), nullable: true, metadata: \Flow\ETL\DSL\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(definition_from_type('id', type_numeric_string(), true))));
+            PHP, new PHPSchemaFormatter()->format(schema(definition_from_type('id', type_numeric_string(), true))));
     }
 
     public function test_formatting_simple_schema(): void
@@ -116,7 +116,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
                 \\Flow\\ETL\\DSL\\html_schema("html", nullable: true, metadata: \\Flow\\ETL\\DSL\\schema_metadata()),
                 \\Flow\\ETL\\DSL\\html_element_schema("html_element", nullable: true, metadata: \\Flow\\ETL\\DSL\\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(
+            PHP, new PHPSchemaFormatter()->format(schema(
             int_schema('id', nullable: false),
             str_schema('name', nullable: true),
             bool_schema('active', false),
@@ -138,7 +138,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\integer_schema("id", nullable: false, metadata: \Flow\ETL\DSL\schema_metadata(["array_of_arrays" => [[1, 2], ["a", "b"]], "array_of_ints" => [1, 2, 3], "associative_array" => ["key" => "value"], "bool" => true, "empty_array" => [], "float" => 1.1, "int" => 1, "str" => "str"])),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(int_schema(
+            PHP, new PHPSchemaFormatter()->format(schema(int_schema(
             'id',
             nullable: false,
             metadata: Metadata::fromArray([
@@ -165,7 +165,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\time_zone_schema("tz", nullable: false, metadata: \Flow\ETL\DSL\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(time_zone_schema('tz'))));
+            PHP, new PHPSchemaFormatter()->format(schema(time_zone_schema('tz'))));
     }
 
     public function test_php_schema_formatter_renders_a_zoned_datetime_column(): void
@@ -174,7 +174,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\datetime_schema("at", nullable: false, metadata: \Flow\ETL\DSL\schema_metadata(), zone: "Europe/Warsaw"),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(datetime_schema('at', zone: 'Europe/Warsaw'))));
+            PHP, new PHPSchemaFormatter()->format(schema(datetime_schema('at', zone: 'Europe/Warsaw'))));
     }
 
     public function test_formatting_structure_schema(): void
@@ -183,7 +183,7 @@ final class PHPSchemaFormatterTest extends FlowTestCase
             \Flow\ETL\DSL\schema(
                 \Flow\ETL\DSL\structure_schema("structure", type: \Flow\Types\DSL\type_structure(elements: ["int" => \Flow\Types\DSL\type_optional(\Flow\Types\DSL\type_integer()), "string" => \Flow\Types\DSL\type_optional(\Flow\Types\DSL\type_string())]), nullable: false, metadata: \Flow\ETL\DSL\schema_metadata()),
             );
-            PHP, (new PHPSchemaFormatter())->format(schema(structure_schema('structure', type_structure([
+            PHP, new PHPSchemaFormatter()->format(schema(structure_schema('structure', type_structure([
             'int' => type_optional(type_integer()),
             'string' => type_optional(type_string()),
         ])))));

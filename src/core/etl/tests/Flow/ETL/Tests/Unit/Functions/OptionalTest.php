@@ -32,7 +32,7 @@ final class OptionalTest extends FlowTestCase
 
     public function test_optional_returns_null_when_the_inner_function_throws(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             optional(ref('name')->upper()),
             ['other' => 'flow'],
             schema(str_schema('other')),
@@ -66,7 +66,7 @@ final class OptionalTest extends FlowTestCase
             schema(int_schema('v')),
         );
 
-        $values = (new ReferenceResolver())
+        $values = new ReferenceResolver()
             ->resolve(optional($spy), $rows->schema())
             ->eval($rows, flow_context()->backend())
             ->values();
@@ -84,7 +84,7 @@ final class OptionalTest extends FlowTestCase
 
         $this->expectException(Error::class);
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 optional(new FailingOnValuesFunction(ref('v'), [1], FailingOnValuesFunction::ERROR)),
                 $rows->schema(),

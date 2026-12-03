@@ -7,7 +7,7 @@ use function Flow\ETL\Adapter\Doctrine\{from_dbal_queries, to_dbal_table_insert}
 use function Flow\ETL\DSL\{data_frame, to_output};
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\{Column, Table};
-use Doctrine\DBAL\Types\{Type, Types};
+use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\ParametersSet;
 
 require __DIR__ . '/vendor/autoload.php';
@@ -20,10 +20,10 @@ if (!\extension_loaded('pdo_sqlite')) {
 
 $connection = DriverManager::getConnection(['memory' => true, 'driver' => 'pdo_sqlite']);
 $connection->createSchemaManager()->createTable(new Table('orders', [
-    new Column('order_id', Type::getType(Types::GUID), ['notnull' => true]),
-    new Column('created_at', Type::getType(Types::DATETIME_IMMUTABLE), ['notnull' => true]),
-    new Column('customer', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-    new Column('discount', Type::getType(Types::FLOAT), ['notnull' => false]),
+    new Column('order_id', Types::GUID, ['notnull' => true]),
+    new Column('created_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]),
+    new Column('customer', Types::STRING, ['notnull' => true, 'length' => 255]),
+    new Column('discount', Types::FLOAT, ['notnull' => false]),
 ]));
 
 data_frame()

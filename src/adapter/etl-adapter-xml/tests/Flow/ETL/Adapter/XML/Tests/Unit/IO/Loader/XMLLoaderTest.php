@@ -43,7 +43,7 @@ final class XMLLoaderTest extends FlowTestCase
     public function test_setting_content_type_on_path(): void
     {
         static::assertEquals(
-            (new XMLLoader(path(__DIR__ . '/file.csv'), new DOMDocumentWriter()))
+            new XMLLoader(path(__DIR__ . '/file.csv'), new DOMDocumentWriter())
                 ->destination()
                 ->getOption(Option::CONTENT_TYPE),
             ContentType::XML,
@@ -170,25 +170,23 @@ final class XMLLoaderTest extends FlowTestCase
     public function test_a_custom_xml_writer_does_not_describe(): void
     {
         static::assertNull(
-            (new XMLLoader(
-                ($scratch = ReaderRoundTrip::scratch('xml-custom'))->suffix('/rows.xml'),
-                new class implements XMLWriter {
-                    public function attributes(string $name, array $values): array
-                    {
-                        return [];
-                    }
+            new XMLLoader(($scratch = ReaderRoundTrip::scratch('xml-custom'))->suffix('/rows.xml'), new class implements
+                XMLWriter {
+                public function attributes(string $name, array $values): array
+                {
+                    return [];
+                }
 
-                    public function elements(string $name, array $values): array
-                    {
-                        return [];
-                    }
+                public function elements(string $name, array $values): array
+                {
+                    return [];
+                }
 
-                    public function write(XMLNode $node): string
-                    {
-                        return '';
-                    }
-                },
-            ))->describe(),
+                public function write(XMLNode $node): string
+                {
+                    return '';
+                }
+            })->describe(),
         );
 
         native_local_filesystem()->rm($scratch);

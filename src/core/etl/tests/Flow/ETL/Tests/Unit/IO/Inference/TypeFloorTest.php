@@ -224,7 +224,7 @@ final class TypeFloorTest extends FlowTestCase
     #[DataProvider('allStringsTable')]
     public function test_flooring_with_all_strings(Type $input, Type $expected, string $definition): void
     {
-        $floored = (new TypeFloor(new InferredTypes(type_string())))->floor($input);
+        $floored = new TypeFloor(new InferredTypes(type_string()))->floor($input);
 
         static::assertTrue(type_equals($expected, $floored), $expected->toString() . ' !== ' . $floored->toString());
         static::assertInstanceOf($definition, definition_from_type('c', $floored, nullable: true));
@@ -238,7 +238,7 @@ final class TypeFloorTest extends FlowTestCase
     #[DataProvider('scalarsKeptTable')]
     public function test_flooring_with_scalars_kept(Type $input, Type $expected, string $definition): void
     {
-        $floored = (new TypeFloor(self::everyLeaf()))->floor($input);
+        $floored = new TypeFloor(self::everyLeaf())->floor($input);
 
         static::assertTrue(type_equals($expected, $floored), $expected->toString() . ' !== ' . $floored->toString());
         static::assertInstanceOf($definition, definition_from_type('c', $floored, nullable: true));
@@ -246,7 +246,7 @@ final class TypeFloorTest extends FlowTestCase
 
     public function test_structure_element_order_and_optional_flags_survive_the_floor(): void
     {
-        $floored = (new TypeFloor(new InferredTypes(type_string())))->floor(type_structure([
+        $floored = new TypeFloor(new InferredTypes(type_string()))->floor(type_structure([
             'b' => structure_element('b', type_null(), optional: true),
             'a' => type_integer(),
         ]));
@@ -261,10 +261,10 @@ final class TypeFloorTest extends FlowTestCase
     {
         static::assertTrue(type_equals(
             type_list(type_json()),
-            (new TypeFloor(self::everyLeaf()))->floor(type_list(type_array())),
+            new TypeFloor(self::everyLeaf())->floor(type_list(type_array())),
         ));
         static::assertTrue(type_equals(type_structure([
             'a' => type_json(),
-        ]), (new TypeFloor(self::everyLeaf()))->floor(type_structure(['a' => type_empty_array()]))));
+        ]), new TypeFloor(self::everyLeaf())->floor(type_structure(['a' => type_empty_array()]))));
     }
 }

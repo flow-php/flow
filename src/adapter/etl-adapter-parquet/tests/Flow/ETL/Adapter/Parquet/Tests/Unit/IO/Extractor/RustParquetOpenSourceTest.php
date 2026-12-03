@@ -42,9 +42,9 @@ final class RustParquetOpenSourceTest extends FlowTestCase
 
         $read = [];
 
-        foreach ((new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
+        foreach (new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
             'memory://groups.parquet',
-        )))))->batches(
+        ))))->batches(
             schema(int_schema('id')),
             3,
             ParquetFilesContext::plan($filesystem, 'memory://groups.parquet', $offset, $limit),
@@ -66,9 +66,9 @@ final class RustParquetOpenSourceTest extends FlowTestCase
 
         $counted = 0;
 
-        foreach (ParquetFilesContext::rows((new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
+        foreach (ParquetFilesContext::rows(new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
             'memory://groups.parquet',
-        )))))->batches(
+        ))))->batches(
             schema(),
             3,
             ParquetFilesContext::plan($filesystem, 'memory://groups.parquet', $offset, $limit),
@@ -89,9 +89,9 @@ final class RustParquetOpenSourceTest extends FlowTestCase
 
         $counted = 0;
 
-        foreach (ParquetFilesContext::rows((new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
+        foreach (ParquetFilesContext::rows(new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
             'memory://groups.parquet',
-        )))))->batches(
+        ))))->batches(
             schema(),
             100,
             ParquetFilesContext::plan(
@@ -171,9 +171,9 @@ final class RustParquetOpenSourceTest extends FlowTestCase
         $filesystem = memory_filesystem();
         ParquetFilesContext::rowGroups($filesystem, 'memory://groups.parquet', 10, 4);
 
-        (new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
+        new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
             'memory://groups.parquet',
-        )))))->close();
+        ))))->close();
 
         $this->expectNotToPerformAssertions();
     }

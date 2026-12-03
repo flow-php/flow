@@ -31,16 +31,12 @@ final class EnumValueTest extends FlowTestCase
 {
     public function test_enum_value_accepts_literal_enum(): void
     {
-        static::assertSame(1, (new FunctionContext(flow_context()))->eval(
-            enum_value(BackedIntEnum::one),
-            [],
-            schema(),
-        ));
+        static::assertSame(1, new FunctionContext(flow_context())->eval(enum_value(BackedIntEnum::one), [], schema()));
     }
 
     public function test_enum_value_from_scalar_function_chain(): void
     {
-        static::assertSame(1, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(1, new FunctionContext(flow_context())->eval(
             ref('e')->enumValue(),
             [
                 'e' => BackedIntEnum::one,
@@ -53,7 +49,7 @@ final class EnumValueTest extends FlowTestCase
     #[TestWith([BackedIntEnum::one, 1])]
     public function test_enum_value_returns_backing_value(UnitEnum $enum, int|string $expected): void
     {
-        static::assertSame($expected, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($expected, new FunctionContext(flow_context())->eval(
             enum_value(ref('e')),
             ['e' => $enum],
             schema(enum_schema('e', $enum::class)),
@@ -69,13 +65,13 @@ final class EnumValueTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('EnumValue function requires a BackedEnum value');
 
-        (new FunctionContext(flow_context(config())))->eval(enum_value($input), [], schema());
+        new FunctionContext(flow_context(config()))->eval(enum_value($input), [], schema());
     }
 
     public function test_a_non_enum_operand_is_refused_at_bind(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(enum_value(ref('e')), schema(str_schema('e')));
+        $resolved = new ReferenceResolver()->resolve(enum_value(ref('e')), schema(str_schema('e')));
 
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('which is not an enum');
@@ -86,7 +82,7 @@ final class EnumValueTest extends FlowTestCase
     public function test_enum_value_type_is_derived_from_int_backing_value(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             enum_value(ref('e')),
             schema(enum_schema('e', BackedIntEnum::class)),
         );
@@ -97,7 +93,7 @@ final class EnumValueTest extends FlowTestCase
     public function test_enum_value_type_is_derived_from_string_backing_value(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             enum_value(ref('e')),
             schema(enum_schema('e', BackedStringEnum::class)),
         );

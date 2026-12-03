@@ -15,7 +15,7 @@ final class DeltaBinaryPackedValueStorageTest extends TestCase
 {
     public function test_encoding(): void
     {
-        static::assertSame(Encodings::DELTA_BINARY_PACKED, (new DeltaBinaryPackedValueStorage())->encoding());
+        static::assertSame(Encodings::DELTA_BINARY_PACKED, new DeltaBinaryPackedValueStorage()->encoding());
     }
 
     public function test_get_buffer_encodes_non_null_values(): void
@@ -23,12 +23,12 @@ final class DeltaBinaryPackedValueStorageTest extends TestCase
         $storage = new DeltaBinaryPackedValueStorage();
         $storage->addValues(FlatColumn::int32('c'), [1, null, 2]);
 
-        static::assertSame((new DeltaBinaryPackedEncoder())->encode([1, 2]), $storage->getBuffer());
+        static::assertSame(new DeltaBinaryPackedEncoder()->encode([1, 2]), $storage->getBuffer());
     }
 
     public function test_get_buffer_without_values_is_an_empty_stream_header(): void
     {
-        static::assertSame("\x80\x01\x04\x00\x00", (new DeltaBinaryPackedValueStorage())->getBuffer());
+        static::assertSame("\x80\x01\x04\x00\x00", new DeltaBinaryPackedValueStorage()->getBuffer());
     }
 
     public function test_rejects_a_non_integer_value(): void
@@ -36,7 +36,7 @@ final class DeltaBinaryPackedValueStorageTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Delta encoding requires integer values, got string');
 
-        (new DeltaBinaryPackedValueStorage())->addValues(FlatColumn::int32('c'), ['1']);
+        new DeltaBinaryPackedValueStorage()->addValues(FlatColumn::int32('c'), ['1']);
     }
 
     public function test_rejects_a_non_integer_column(): void
@@ -44,7 +44,7 @@ final class DeltaBinaryPackedValueStorageTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Delta encoding only supports INT32 and INT64 physical types');
 
-        (new DeltaBinaryPackedValueStorage())->addValues(FlatColumn::string('c'), ['a']);
+        new DeltaBinaryPackedValueStorage()->addValues(FlatColumn::string('c'), ['a']);
     }
 
     public function test_reset_clears_values_and_size(): void

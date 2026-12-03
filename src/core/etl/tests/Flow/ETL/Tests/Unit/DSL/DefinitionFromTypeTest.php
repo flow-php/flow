@@ -112,7 +112,7 @@ final class DefinitionFromTypeTest extends FlowTestCase
         foreach (['+02:00', 'Europe/Warsaw', 'UTC'] as $value) {
             static::assertInstanceOf(TimeZoneDefinition::class, definition_from_type(
                 'tz',
-                (new StringTypeNarrower())->narrow($value),
+                new StringTypeNarrower()->narrow($value),
             ));
         }
     }

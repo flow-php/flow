@@ -22,7 +22,7 @@ final class AsFilesystemTest extends TestCase
 
     public function test_defaults_fstab_to_null(): void
     {
-        static::assertNull((new AsFilesystem(mount: 'memory'))->fstab);
+        static::assertNull(new AsFilesystem(mount: 'memory')->fstab);
     }
 
     public function test_exposes_mount_and_fstab_as_public_readonly(): void

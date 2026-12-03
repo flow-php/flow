@@ -49,6 +49,6 @@ final readonly class Filter implements Node
 
     public function requiredInputColumns(RequiredColumns $output): RequiredColumns
     {
-        return $output->with(...(new ReferencedColumns())->in($this->function)->names());
+        return $output->with(...new ReferencedColumns()->in($this->function)->names());
     }
 }

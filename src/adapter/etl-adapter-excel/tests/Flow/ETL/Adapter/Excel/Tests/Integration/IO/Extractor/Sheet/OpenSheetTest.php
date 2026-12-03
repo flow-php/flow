@@ -22,7 +22,7 @@ final class OpenSheetTest extends FlowTestCase
 
         $open = new OpenSheet(
             $reader,
-            (new SheetCells((new SheetsManager($reader->getSheetIterator()))->first(), true))->rows(),
+            new SheetCells(new SheetsManager($reader->getSheetIterator())->first(), true)->rows(),
             $decoder = new RecordDecoder(withHeader: true, emptyToNull: true),
         );
 
@@ -37,11 +37,11 @@ final class OpenSheetTest extends FlowTestCase
         $reader = new XlsxReader();
         $reader->open(ExcelFixtureContext::path('fixture.xlsx')->path());
 
-        (new OpenSheet(
+        new OpenSheet(
             $reader,
-            (new SheetCells((new SheetsManager($reader->getSheetIterator()))->first(), true))->rows(),
+            new SheetCells(new SheetsManager($reader->getSheetIterator())->first(), true)->rows(),
             new RecordDecoder(withHeader: true, emptyToNull: true),
-        ))->close();
+        )->close();
 
         $this->expectException(ReaderNotOpenedException::class);
         $this->expectExceptionMessage('Reader should be opened first.');

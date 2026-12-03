@@ -121,7 +121,7 @@ final class StatisticsTruncationTest extends TestCase
     #[DataProvider('increment_utf8')]
     public function test_increment_utf8(string $prefix, string $expected): void
     {
-        static::assertSame($expected, (new StatisticsTruncation(strlen($prefix)))->max(
+        static::assertSame($expected, new StatisticsTruncation(strlen($prefix))->max(
             FlatColumn::string('s'),
             $prefix . 'x',
         ));
@@ -150,14 +150,14 @@ final class StatisticsTruncationTest extends TestCase
     {
         $value = $prefix . 'x';
 
-        static::assertSame($value, (new StatisticsTruncation(strlen($prefix)))->max(FlatColumn::string('s'), $value));
+        static::assertSame($value, new StatisticsTruncation(strlen($prefix))->max(FlatColumn::string('s'), $value));
     }
 
     public function test_not_incrementable_binary_max_stays_whole(): void
     {
         $value = "\xff\xff\xff\x00";
 
-        static::assertSame($value, (new StatisticsTruncation(3))->max(
+        static::assertSame($value, new StatisticsTruncation(3)->max(
             new FlatColumn('b', PhysicalType::BYTE_ARRAY),
             $value,
         ));

@@ -30,7 +30,7 @@ final class XMLNodeCursorTest extends FlowTestCase
     {
         $seen = [];
 
-        foreach ((new XMLNodeCursor($path))->of(
+        foreach (new XMLNodeCursor($path)->of(
             new StringSourceStream(
                 path('memory://a.xml'),
                 '<root><other><items><item id="skipped"/></items></other><items><item id="1"/><item id="2"><item id="nested"/></item></items></root>',
@@ -50,7 +50,7 @@ final class XMLNodeCursorTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            iterator_to_array((new XMLNodeCursor('root/item'))->of(
+            iterator_to_array(new XMLNodeCursor('root/item')->of(
                 new StringSourceStream(path('memory://a.xml'), $xml),
                 8192,
             )),
@@ -62,7 +62,7 @@ final class XMLNodeCursorTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('XML Error: Extra content at the end of the document at line 1');
 
-        iterator_to_array((new XMLNodeCursor('root/item'))->of(
+        iterator_to_array(new XMLNodeCursor('root/item')->of(
             new StringSourceStream(path('memory://a.xml'), '<root><item/></root>junk'),
             8192,
         ));
@@ -73,7 +73,7 @@ final class XMLNodeCursorTest extends FlowTestCase
         $previous = libxml_use_internal_errors(false);
 
         try {
-            $cursor = (new XMLNodeCursor('root/item'))->of(
+            $cursor = new XMLNodeCursor('root/item')->of(
                 new StringSourceStream(path('memory://a.xml'), '<root><item/><item/></root>'),
                 8192,
             );
@@ -94,7 +94,7 @@ final class XMLNodeCursorTest extends FlowTestCase
         $previous = libxml_use_internal_errors(false);
 
         try {
-            $cursor = (new XMLNodeCursor('root/item'))->of(
+            $cursor = new XMLNodeCursor('root/item')->of(
                 new StringSourceStream(path('memory://a.xml'), '<root><item/><item/></root>'),
                 8192,
             );
@@ -112,11 +112,11 @@ final class XMLNodeCursorTest extends FlowTestCase
         $previous = libxml_use_internal_errors(true);
 
         try {
-            (new DOMDocument())->loadXML('<a>');
+            new DOMDocument()->loadXML('<a>');
 
             static::assertMatchesRegularExpression(
                 '/^XML Error: .+ at line 1$/',
-                (new XMLNodeCursor('a'))->failure()->getMessage(),
+                new XMLNodeCursor('a')->failure()->getMessage(),
             );
         } finally {
             libxml_clear_errors();

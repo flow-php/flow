@@ -70,12 +70,12 @@ final class FileRowsCountCommand extends Command
                 null,
             );
 
-        (new ConfigOption('config'))->configure($this);
-        (new JSONInputOptions())->configure($this);
-        (new ExcelInputOptions())->configure($this);
-        (new CSVInputOptions())->configure($this);
-        (new XMLInputOptions())->configure($this);
-        (new ParquetInputOptions())->configure($this);
+        new ConfigOption('config')->configure($this);
+        new JSONInputOptions()->configure($this);
+        new ExcelInputOptions()->configure($this);
+        new CSVInputOptions()->configure($this);
+        new XMLInputOptions()->configure($this);
+        new ParquetInputOptions()->configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -92,7 +92,7 @@ final class FileRowsCountCommand extends Command
             $this->flowConfig->heartbeat($progress, everySeconds: 0.25, onFailure: HeartbeatFailure::log);
         }
 
-        $df = df($this->flowConfig)->read((new ExtractorFactory($this->sourcePath, $this->fileFormat))->get($input));
+        $df = df($this->flowConfig)->read(new ExtractorFactory($this->sourcePath, $this->fileFormat)->get($input));
 
         $limit = option_int_nullable('input-file-limit', $input);
 
@@ -119,8 +119,8 @@ final class FileRowsCountCommand extends Command
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->flowConfig = (new ConfigOption('config'))->get($input);
-        $this->sourcePath = (new FilePathArgument('input-file'))->getExisting($input);
-        $this->fileFormat = (new FileFormatOption($this->sourcePath, 'input-file-format'))->get($input);
+        $this->flowConfig = new ConfigOption('config')->get($input);
+        $this->sourcePath = new FilePathArgument('input-file')->getExisting($input);
+        $this->fileFormat = new FileFormatOption($this->sourcePath, 'input-file-format')->get($input);
     }
 }

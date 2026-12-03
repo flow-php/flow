@@ -13,8 +13,8 @@
         "loader"
     ],
     "require": {
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
-        "doctrine/dbal": "^4.5",
+        "php": "~8.5.0 || ~8.6.0",
+        "doctrine/dbal": "^4.6",
         "flow-php/doctrine-dbal-bulk": "self.version",
         "flow-php/etl": "self.version"
     },

@@ -87,7 +87,7 @@ final class ArrayMerge implements ScalarFunction
 
         if ($left instanceof ListType && $right instanceof ListType) {
             return type_list(
-                (new PromotingUnifier())->unify(
+                new PromotingUnifier()->unify(
                     $left->element(),
                     $right->element(),
                 ) ?? throw InvalidTypeException::noCommonType($left->element(), $right->element()),
@@ -99,8 +99,8 @@ final class ArrayMerge implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $lefts = (new Parameter($this->left))->asArrays($rows, $backend);
-        $rights = (new Parameter($this->right))->asArrays($rows, $backend);
+        $lefts = new Parameter($this->left)->asArrays($rows, $backend);
+        $rights = new Parameter($this->right)->asArrays($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -118,6 +118,6 @@ final class ArrayMerge implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -25,7 +25,7 @@ final class Parser
 
     public function normalize(string $sql): ?string
     {
-        return pg_query_normalize((new NamedParameterNormalizer())->normalize($sql)) ?: null;
+        return pg_query_normalize(new NamedParameterNormalizer()->normalize($sql)) ?: null;
     }
 
     public function normalizeUtility(string $sql): ?string

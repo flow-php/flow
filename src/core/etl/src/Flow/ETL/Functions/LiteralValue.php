@@ -177,7 +177,7 @@ final readonly class LiteralValue
     public function encode(mixed $value): ?array
     {
         try {
-            $type = (new TypeDetector())->detectType($value);
+            $type = new TypeDetector()->detectType($value);
         } catch (Throwable) {
             return null;
         }

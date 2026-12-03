@@ -85,7 +85,7 @@ final class FlowPostgreSqlSenderTest extends TestCase
         $client->fetchSingleReturn = ['id' => 1];
         $sender = new FlowPostgreSqlSender(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new DelayStamp(5000));
+        $envelope = new Envelope((object) [])->with(new DelayStamp(5000));
         $sender->send($envelope);
 
         static::assertCount(1, $client->executedQueries);

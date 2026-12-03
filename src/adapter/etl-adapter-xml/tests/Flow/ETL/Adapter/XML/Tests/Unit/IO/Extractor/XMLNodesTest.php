@@ -125,7 +125,7 @@ final class XMLNodesTest extends FlowTestCase
         $previous = libxml_use_internal_errors(true);
 
         try {
-            (new DOMDocument())->loadXML('<broken>');
+            new DOMDocument()->loadXML('<broken>');
 
             static::assertSame(['<item>1</item>'], SerializedNodes::of('root/item', '<root><item>1</item></root>'));
         } finally {
@@ -140,7 +140,7 @@ final class XMLNodesTest extends FlowTestCase
         $previous = libxml_use_internal_errors($internalErrors);
 
         try {
-            $nodes = (new XMLNodes('root/item'))->documents(
+            $nodes = new XMLNodes('root/item')->documents(
                 new StringSourceStream(path('memory://a.xml'), '<root><item>1</item><item>2</item></root>'),
                 8192,
             );
@@ -160,7 +160,7 @@ final class XMLNodesTest extends FlowTestCase
         $previous = libxml_use_internal_errors(false);
 
         try {
-            $nodes = (new XMLNodes('root/item'))->documents(
+            $nodes = new XMLNodes('root/item')->documents(
                 new StringSourceStream(path('memory://a.xml'), '<root><item>1</item><item>2</item></root>'),
                 8192,
             );
@@ -201,7 +201,7 @@ final class XMLNodesTest extends FlowTestCase
         $previous = libxml_use_internal_errors(false);
 
         try {
-            $texts = (new XMLNodes('root/item'))->texts(
+            $texts = new XMLNodes('root/item')->texts(
                 new StringSourceStream(path('memory://a.xml'), '<root><item>1</item><item>2</item></root>'),
                 8192,
             );
@@ -223,7 +223,7 @@ final class XMLNodesTest extends FlowTestCase
             '/^XML Error: Opening and ending tag mismatch: item line 1 and wrong at line 1$/',
         );
 
-        iterator_to_array((new XMLNodes('root/item'))->texts(
+        iterator_to_array(new XMLNodes('root/item')->texts(
             new StringSourceStream(path('memory://a.xml'), '<root><item>1</item><item>2</wrong></root>'),
             8192,
         ));

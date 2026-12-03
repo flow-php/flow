@@ -20,11 +20,11 @@ final readonly class ListenBuilder implements ListenFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): ListenStmt
     {
-        return (new ListenStmt())->setConditionname($this->channel);
+        return new ListenStmt()->setConditionname($this->channel);
     }
 }

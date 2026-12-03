@@ -27,8 +27,8 @@ final class ReadScenarioTest extends TestCase
     #[DataProvider('sources')]
     public function test_it_runs_for_every_source(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
-        (new ReadScenario($source, self::ROWS))->run();
+        new SourceFixture($source, self::ROWS)->warm();
+        new ReadScenario($source, self::ROWS)->run();
 
         static::assertTrue(true);
     }
@@ -40,11 +40,11 @@ final class ReadScenarioTest extends TestCase
     #[DataProvider('sources')]
     public function test_it_reads_through_the_same_declared_extractor_as_the_other_rungs(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
         static::assertEquals(
-            (new SourceExtractor($source, SchemaMode::declared, self::ROWS))->extractor(),
-            (new ReadScenario($source, self::ROWS))->extractor(),
+            new SourceExtractor($source, SchemaMode::declared, self::ROWS)->extractor(),
+            new ReadScenario($source, self::ROWS)->extractor(),
         );
     }
 }

@@ -24,7 +24,7 @@ final class TimeZoneDefinitionTest extends FlowTestCase
 {
     public function test_is_not_nullable_by_default(): void
     {
-        static::assertFalse((new TimeZoneDefinition('a'))->isNullable());
+        static::assertFalse(new TimeZoneDefinition('a')->isNullable());
     }
 
     public static function provide_is_compatible_cases(): Generator

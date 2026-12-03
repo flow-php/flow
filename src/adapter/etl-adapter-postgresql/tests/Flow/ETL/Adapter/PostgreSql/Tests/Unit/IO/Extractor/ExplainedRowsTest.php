@@ -16,7 +16,7 @@ final class ExplainedRowsTest extends FlowTestCase
     {
         static::assertEquals(
             new Cardinality(atMost: 50, estimate: 7, relativeError: Cardinality::DEFAULT_RELATIVE_ERROR),
-            (new ExplainedRows())->of((new SpyClient())->willExplain(7), 'SELECT 1', maximum: 50),
+            new ExplainedRows()->of(new SpyClient()->willExplain(7), 'SELECT 1', maximum: 50),
         );
     }
 
@@ -24,15 +24,15 @@ final class ExplainedRowsTest extends FlowTestCase
     {
         static::assertEquals(
             new Cardinality(atMost: 5, estimate: 5, relativeError: Cardinality::DEFAULT_RELATIVE_ERROR),
-            (new ExplainedRows())->of((new SpyClient())->willExplain(7), 'SELECT 1', maximum: 5),
+            new ExplainedRows()->of(new SpyClient()->willExplain(7), 'SELECT 1', maximum: 5),
         );
     }
 
     public function test_the_plan_is_asked_for_an_estimate_only(): void
     {
-        $client = (new SpyClient())->willExplain(7);
+        $client = new SpyClient()->willExplain(7);
 
-        static::assertEquals(Cardinality::approximately(7), (new ExplainedRows())->of($client, 'SELECT $1', [3]));
+        static::assertEquals(Cardinality::approximately(7), new ExplainedRows()->of($client, 'SELECT $1', [3]));
         static::assertEquals(
             [['sql' => 'SELECT $1', 'parameters' => [3], 'config' => ExplainConfig::forEstimate()]],
             $client->explained,

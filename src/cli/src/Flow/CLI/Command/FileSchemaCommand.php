@@ -83,13 +83,13 @@ final class FileSchemaCommand extends Command
             ->addOption('output-table', null, InputOption::VALUE_NONE, 'Print schema as ascii table')
             ->addOption('output-ascii', null, InputOption::VALUE_NONE, 'Print schema as ascii list');
 
-        (new ConfigOption('config'))->configure($this);
-        (new JSONInputOptions())->configure($this);
-        (new CSVInputOptions())->configure($this);
-        (new ExcelInputOptions())->configure($this);
-        (new XMLInputOptions())->configure($this);
-        (new ParquetInputOptions())->configure($this);
-        (new SchemaInferenceOptions())->configure($this);
+        new ConfigOption('config')->configure($this);
+        new JSONInputOptions()->configure($this);
+        new CSVInputOptions()->configure($this);
+        new ExcelInputOptions()->configure($this);
+        new XMLInputOptions()->configure($this);
+        new ParquetInputOptions()->configure($this);
+        new SchemaInferenceOptions()->configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -100,9 +100,9 @@ final class FileSchemaCommand extends Command
 
         $style = new SymfonyStyle($input, $output);
 
-        $extractor = (new ExtractorFactory($this->sourcePath, $this->fileFormat))->get($input);
+        $extractor = new ExtractorFactory($this->sourcePath, $this->fileFormat)->get($input);
 
-        if (!(new SchemaInferenceOptions())->apply($extractor, $input, $style)) {
+        if (!new SchemaInferenceOptions()->apply($extractor, $input, $style)) {
             return Command::FAILURE;
         }
 
@@ -133,19 +133,19 @@ final class FileSchemaCommand extends Command
         }
 
         if (option_bool('output-ascii', $input)) {
-            $style->write((new ASCIISchemaFormatter())->format($schema));
+            $style->write(new ASCIISchemaFormatter()->format($schema));
 
             return Command::SUCCESS;
         }
 
         if (option_bool('output-table', $input)) {
-            $style->write((new ASCIISchemaFormatter(true))->format($schema));
+            $style->write(new ASCIISchemaFormatter(true)->format($schema));
 
             return Command::SUCCESS;
         }
 
         if (option_bool('output-php', $input)) {
-            $style->writeln((new PHPSchemaFormatter())->format($schema));
+            $style->writeln(new PHPSchemaFormatter()->format($schema));
 
             return Command::SUCCESS;
         }
@@ -157,8 +157,8 @@ final class FileSchemaCommand extends Command
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->flowConfig = (new ConfigOption('config'))->get($input);
-        $this->sourcePath = (new FilePathArgument('input-file'))->getExisting($input);
-        $this->fileFormat = (new FileFormatOption($this->sourcePath, 'input-file-format'))->get($input);
+        $this->flowConfig = new ConfigOption('config')->get($input);
+        $this->sourcePath = new FilePathArgument('input-file')->getExisting($input);
+        $this->fileFormat = new FileFormatOption($this->sourcePath, 'input-file-format')->get($input);
     }
 }

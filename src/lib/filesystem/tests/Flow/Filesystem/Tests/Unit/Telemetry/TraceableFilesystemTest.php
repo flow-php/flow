@@ -344,9 +344,9 @@ final class TraceableFilesystemTest extends TestCase
 
         static::assertSame(
             ['protocol' => 'file', 'permissions' => null],
-            (new TraceableFilesystem(new NativeLocalFilesystem(), $config))->normalize(),
+            new TraceableFilesystem(new NativeLocalFilesystem(), $config)->normalize(),
         );
-        static::assertNull((new TraceableFilesystem(memory_filesystem(), $config))->normalize());
+        static::assertNull(new TraceableFilesystem(memory_filesystem(), $config)->normalize());
     }
 
     public function test_a_traceable_filesystem_is_rebuilt_as_its_inner_filesystem(): void

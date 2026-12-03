@@ -59,7 +59,7 @@ final readonly class ReferenceResolver
 
         // @mago-ignore analysis:less-specific-return-statement - withChildren(): static preserves
         // the node's class, which the analyzer cannot unify with T.
-        return (new TemporalStringCoercion())->coerce(
+        return new TemporalStringCoercion()->coerce(
             $resolved === $children ? $function : $function->withChildren($resolved),
         );
     }
@@ -82,7 +82,7 @@ final readonly class ReferenceResolver
     {
         $resolved = $this->resolve($function, $schema);
         $this->assertResolved($resolved, $schema);
-        (new ExpandingFunctions())->refuse($resolved, $method);
+        new ExpandingFunctions()->refuse($resolved, $method);
 
         // type_bare() keeps the gate blind to nullability - a null-propagating predicate declares ?boolean
         if (

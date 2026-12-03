@@ -38,7 +38,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_transformations: true));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        (new StepTelemetry())->transform(
+        new StepTelemetry()->transform(
             new ScalarFunctionTransformer('b', lit(1)),
             array_to_rows([['a' => 1], ['a' => 2]], schema(int_schema('a'))),
             $telemetry->flowContext,
@@ -55,7 +55,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_transformations: true));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        static::assertCount(1, (new StepTelemetry())->transform(
+        static::assertCount(1, new StepTelemetry()->transform(
             new LimitTransformer(1),
             array_to_rows([['a' => 1], ['a' => 2]], schema(int_schema('a'))),
             $telemetry->flowContext,
@@ -75,7 +75,7 @@ final class StepTelemetryTest extends FlowTestCase
         $this->expectExceptionObject(new RuntimeException('refused'));
 
         try {
-            (new StepTelemetry())->transform(
+            new StepTelemetry()->transform(
                 new ThrowingTransformer(new RuntimeException('refused')),
                 array_to_rows([['a' => 1]], schema(int_schema('a'))),
                 $telemetry->flowContext,
@@ -90,7 +90,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_loading: true));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        (new StepTelemetry())->load(
+        new StepTelemetry()->load(
             to_floe(path('memory://out/file.floe'), filesystem: memory_filesystem()),
             array_to_rows([['a' => 1]], schema(int_schema('a'))),
             $telemetry->flowContext,
@@ -106,7 +106,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_loading: true));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        (new StepTelemetry())->load(
+        new StepTelemetry()->load(
             new RecordingDatastoreLoader(),
             array_to_rows([['a' => 1]], schema(int_schema('a'))),
             $telemetry->flowContext,
@@ -123,7 +123,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_loading: true));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        (new StepTelemetry())->load(
+        new StepTelemetry()->load(
             to_stream('php://memory'),
             array_to_rows([['a' => 1]], schema(int_schema('a'))),
             $telemetry->flowContext,
@@ -140,7 +140,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_transformations: false));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        (new StepTelemetry())->transform(
+        new StepTelemetry()->transform(
             new ScalarFunctionTransformer('b', lit(1)),
             array_to_rows([['a' => 1]], schema(int_schema('a'))),
             $telemetry->flowContext,
@@ -157,7 +157,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_loading: false));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        (new StepTelemetry())->load(
+        new StepTelemetry()->load(
             to_stream('php://memory'),
             array_to_rows([['a' => 1]], schema(int_schema('a'))),
             $telemetry->flowContext,
@@ -174,7 +174,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_transformations: false));
         $batches = GroupByContext::batches(array_to_rows([['a' => 1]], schema(int_schema('a'))));
 
-        static::assertSame($batches, (new StepTelemetry())->operator(
+        static::assertSame($batches, new StepTelemetry()->operator(
             DistinctProcessor::class,
             $batches,
             $telemetry->flowContext,
@@ -188,7 +188,7 @@ final class StepTelemetryTest extends FlowTestCase
         $first = array_to_rows([['a' => 1]], schema(int_schema('a')));
         $second = array_to_rows([['a' => 2]], schema(int_schema('a')));
 
-        $traced = (new StepTelemetry())->operator(
+        $traced = new StepTelemetry()->operator(
             DistinctProcessor::class,
             (static function () use ($first, $second) {
                 yield $first;
@@ -217,7 +217,7 @@ final class StepTelemetryTest extends FlowTestCase
         $this->expectExceptionObject(new RuntimeException('refused'));
 
         try {
-            iterator_to_array((new StepTelemetry())->operator(
+            iterator_to_array(new StepTelemetry()->operator(
                 DistinctProcessor::class,
                 (static function () {
                     yield array_to_rows([['a' => 1]], schema(int_schema('a')));
@@ -237,7 +237,7 @@ final class StepTelemetryTest extends FlowTestCase
         $telemetry = new MemoryTelemetryContext(telemetry_options(trace_transformations: true));
         $telemetry->flowContext->telemetry()->dataFrameStarted([]);
 
-        $traced = (new StepTelemetry())->operator(
+        $traced = new StepTelemetry()->operator(
             DistinctProcessor::class,
             GroupByContext::batches(
                 array_to_rows([['a' => 1]], schema(int_schema('a'))),
@@ -263,7 +263,7 @@ final class StepTelemetryTest extends FlowTestCase
         $this->expectExceptionObject(new RuntimeException('refused'));
 
         try {
-            (new StepTelemetry())->load(
+            new StepTelemetry()->load(
                 new ThrowingLoader(new RuntimeException('refused')),
                 array_to_rows([['a' => 1]], schema(int_schema('a'))),
                 $telemetry->flowContext,

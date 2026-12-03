@@ -44,7 +44,7 @@ final class ASCIIValueTest extends FlowTestCase
     #[DataProvider('values_without_truncating')]
     public function test_converting_value_to_ascii_value(Type $type, mixed $value, string $asciiValue): void
     {
-        static::assertSame($asciiValue, (new ASCIIValue($type, $value))->print(false));
+        static::assertSame($asciiValue, new ASCIIValue($type, $value)->print(false));
     }
 
     /**
@@ -56,24 +56,24 @@ final class ASCIIValueTest extends FlowTestCase
         mixed $value,
         string $asciiValue,
     ): void {
-        static::assertSame($asciiValue, (new ASCIIValue($type, $value))->print(3));
+        static::assertSame($asciiValue, new ASCIIValue($type, $value)->print(3));
     }
 
     public function test_the_default_truncation_keeps_twenty_characters(): void
     {
-        static::assertSame('abcdefghijklmnopqrst', (new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu'))->print());
-        static::assertSame(20, (new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu'))->length());
-        static::assertSame('abcdefghijklmnopqrst', (new ASCIIValue(type_string(), 'abcdefghijklmnopqrst'))->print());
+        static::assertSame('abcdefghijklmnopqrst', new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu')->print());
+        static::assertSame(20, new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu')->length());
+        static::assertSame('abcdefghijklmnopqrst', new ASCIIValue(type_string(), 'abcdefghijklmnopqrst')->print());
     }
 
     public function test_a_zero_truncation_prints_the_whole_value(): void
     {
-        static::assertSame('abcdefghijklmnopqrstu', (new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu'))->print(0));
+        static::assertSame('abcdefghijklmnopqrstu', new ASCIIValue(type_string(), 'abcdefghijklmnopqrstu')->print(0));
     }
 
     public function test_truncation_counts_characters_not_bytes(): void
     {
-        static::assertSame('ąćę', (new ASCIIValue(type_string(), 'ąćęź'))->print(3));
+        static::assertSame('ąćę', new ASCIIValue(type_string(), 'ąćęź')->print(3));
     }
 
     public function test_mb_str_pad_with_a_multibyte_padding(): void

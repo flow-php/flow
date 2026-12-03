@@ -41,9 +41,8 @@ final readonly class PostgreSQLDialect implements Dialect
 
         return sprintf(
             'DELETE FROM %s WHERE (%s) IN (%s)',
-            $table->name(),
-            // @mago-expect analysis:deprecated-method
-            implode(', ', array_map(fn($column) => $this->platform->quoteIdentifier($column), $columns)),
+            $table->quotedName(),
+            implode(', ', array_map(fn($column) => $this->platform->quoteSingleIdentifier($column), $columns)),
             $bulkData->toSqlCastedPlaceholders($table),
         );
     }
@@ -68,9 +67,8 @@ final readonly class PostgreSQLDialect implements Dialect
         if (count($options->conflictColumns)) {
             return sprintf(
                 'INSERT INTO %s (%s) VALUES %s ON CONFLICT (%s) DO UPDATE SET %s',
-                $table->name(),
-                // @mago-expect analysis:deprecated-method
-                implode(',', array_map(fn(string $column): string => $this->platform->quoteIdentifier(
+                $table->quotedName(),
+                implode(',', array_map(fn(string $column): string => $this->platform->quoteSingleIdentifier(
                     $column,
                 ), $bulkData->columns()->all())),
                 $bulkData->toSqlPlaceholders(),
@@ -79,7 +77,7 @@ final readonly class PostgreSQLDialect implements Dialect
                     ? $this->updatedSelectedColumns(
                         $options->updateColumns,
                         $bulkData->columns(),
-                        $table->name(),
+                        $table->quotedName(),
                         $options->preserveExistingValues,
                     )
                     : $this->updateAllColumns($bulkData->columns()),
@@ -89,9 +87,8 @@ final readonly class PostgreSQLDialect implements Dialect
         if ($options->constraint) {
             return sprintf(
                 'INSERT INTO %s (%s) VALUES %s ON CONFLICT ON CONSTRAINT %s DO UPDATE SET %s',
-                $table->name(),
-                // @mago-expect analysis:deprecated-method
-                implode(',', array_map(fn(string $column): string => $this->platform->quoteIdentifier(
+                $table->quotedName(),
+                implode(',', array_map(fn(string $column): string => $this->platform->quoteSingleIdentifier(
                     $column,
                 ), $bulkData->columns()->all())),
                 $bulkData->toSqlPlaceholders(),
@@ -100,7 +97,7 @@ final readonly class PostgreSQLDialect implements Dialect
                     ? $this->updatedSelectedColumns(
                         $options->updateColumns,
                         $bulkData->columns(),
-                        $table->name(),
+                        $table->quotedName(),
                         $options->preserveExistingValues,
                     )
                     : $this->updateAllColumns($bulkData->columns()),
@@ -110,9 +107,8 @@ final readonly class PostgreSQLDialect implements Dialect
         if ($options->skipConflicts === true) {
             return sprintf(
                 'INSERT INTO %s (%s) VALUES %s ON CONFLICT DO NOTHING',
-                $table->name(),
-                // @mago-expect analysis:deprecated-method
-                implode(',', array_map(fn(string $column): string => $this->platform->quoteIdentifier(
+                $table->quotedName(),
+                implode(',', array_map(fn(string $column): string => $this->platform->quoteSingleIdentifier(
                     $column,
                 ), $bulkData->columns()->all())),
                 $bulkData->toSqlPlaceholders(),
@@ -121,9 +117,8 @@ final readonly class PostgreSQLDialect implements Dialect
 
         return sprintf(
             'INSERT INTO %s (%s) VALUES %s',
-            $table->name(),
-            // @mago-expect analysis:deprecated-method
-            implode(',', array_map(fn(string $column): string => $this->platform->quoteIdentifier(
+            $table->quotedName(),
+            implode(',', array_map(fn(string $column): string => $this->platform->quoteSingleIdentifier(
                 $column,
             ), $bulkData->columns()->all())),
             $bulkData->toSqlPlaceholders(),
@@ -159,18 +154,17 @@ final readonly class PostgreSQLDialect implements Dialect
 
         return sprintf(
             'UPDATE %s as existing_table SET %s FROM (VALUES %s) as excluded (%s) WHERE %s',
-            $table->name(),
+            $table->quotedName(),
             count($options->updateColumns)
                 ? $this->updatedSelectedColumns(
                     $options->updateColumns,
                     $bulkData->columns()->without(...$options->primaryKeyColumns),
-                    $table->name(),
+                    $table->quotedName(),
                     $options->preserveExistingValues,
                 )
                 : $this->updateAllColumns($bulkData->columns()->without(...$options->primaryKeyColumns)),
             $bulkData->toSqlCastedPlaceholders($table),
-            // @mago-expect analysis:deprecated-method
-            implode(',', array_map(fn(string $column): string => $this->platform->quoteIdentifier(
+            implode(',', array_map(fn(string $column): string => $this->platform->quoteSingleIdentifier(
                 $column,
             ), $bulkData->columns()->all())),
             $this->updatedIndexColumns($options->primaryKeyColumns),
@@ -187,11 +181,11 @@ final readonly class PostgreSQLDialect implements Dialect
         return implode(
             ',',
             $columns->map(
-                // @mago-expect analysis:deprecated-method
-                // @mago-expect analysis:deprecated-method
-                fn(string $column): string => "{$this->platform->quoteIdentifier(
+                fn(string $column): string => "{$this->platform->quoteSingleIdentifier(
                     $column,
-                )} = {$this->platform->quoteIdentifier('excluded.' . $column)}",
+                )} = {$this->platform->quoteSingleIdentifier('excluded')}.{$this->platform->quoteSingleIdentifier(
+                    $column,
+                )}",
             ),
         );
     }
@@ -202,10 +196,11 @@ final readonly class PostgreSQLDialect implements Dialect
     private function updatedIndexColumns(array $updateColumns): string
     {
         return implode(' AND ', array_map(
-            // @mago-expect analysis:deprecated-method
-            // @mago-expect analysis:deprecated-method
-            fn(string $column): string => "{$this->platform->quoteIdentifier('existing_table.'
-            . $column)} = {$this->platform->quoteIdentifier('excluded.' . $column)}",
+            fn(string $column): string => "{$this->platform->quoteSingleIdentifier(
+                'existing_table',
+            )}.{$this->platform->quoteSingleIdentifier($column)} = {$this->platform->quoteSingleIdentifier(
+     'excluded',
+ )}.{$this->platform->quoteSingleIdentifier($column)}",
             $updateColumns,
         ));
     }
@@ -224,29 +219,29 @@ final readonly class PostgreSQLDialect implements Dialect
          * The SET and WHERE clauses in ON CONFLICT DO UPDATE have access to the existing row using the
          * table's name (or an alias), and to rows proposed for insertion using the special EXCLUDED table.
          */
-        return (
-            count($updateColumns)
-                ? implode(',', array_map(
-                    function (string $column) use ($tableName, $preserveExistingValues): string {
-                        // @mago-expect analysis:deprecated-method
-                        $clause = "{$this->platform->quoteIdentifier($column)} = ";
+        return count($updateColumns) ? implode(',', array_map(function (string $column) use (
+                $tableName,
+                $preserveExistingValues,
+            ): string {
+                $clause = "{$this->platform->quoteSingleIdentifier($column)} = ";
 
-                        if (true === $preserveExistingValues) {
-                            return (
-                                $clause
-                                // @mago-expect analysis:deprecated-method
-                                // @mago-expect analysis:deprecated-method
-                                . "COALESCE({$this->platform->quoteIdentifier('excluded.'
-                                . $column)}, {$tableName}.{$this->platform->quoteIdentifier($column)})"
-                            );
-                        }
+                if (true === $preserveExistingValues) {
+                    return (
+                        $clause
+                        . "COALESCE({$this->platform->quoteSingleIdentifier(
+                            'excluded',
+                        )}.{$this->platform->quoteSingleIdentifier(
+                            $column,
+                        )}, {$tableName}.{$this->platform->quoteSingleIdentifier($column)})"
+                    );
+                }
 
-                        // @mago-expect analysis:deprecated-method
-                        return $clause . "{$this->platform->quoteIdentifier('excluded.' . $column)}";
-                    },
-                    $updateColumns,
-                ))
-                : $this->updateAllColumns($columns)
-        );
+                return (
+                    $clause
+                    . "{$this->platform->quoteSingleIdentifier('excluded')}.{$this->platform->quoteSingleIdentifier(
+                        $column,
+                    )}"
+                );
+            }, $updateColumns)) : $this->updateAllColumns($columns);
     }
 }

@@ -339,7 +339,7 @@ final readonly class StepRunner
     {
         $this->load(
             $rejects,
-            (new RowsBuilder(
+            new RowsBuilder(
                 new Schema(
                     new StringDefinition('uri', nullable: true),
                     new IntegerDefinition('offset'),
@@ -349,7 +349,7 @@ final readonly class StepRunner
                     new ListDefinition('fields', type_list(type_string()), nullable: true),
                 ),
                 $context->backend(),
-            ))
+            )
                 ->appendRecords($records)
                 ->finish(),
             $context,
@@ -515,9 +515,9 @@ final readonly class StepRunner
         }
 
         if ($input->valid()) {
-            $function = (new ReflectionGenerator(
-                (new ReflectionGenerator($input))->getExecutingGenerator(),
-            ))->getFunction();
+            $function = new ReflectionGenerator(
+                new ReflectionGenerator($input)->getExecutingGenerator(),
+            )->getFunction();
             $context
                 ->telemetry()
                 ->logger()

@@ -9,7 +9,6 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\TransactionIsolationLevel;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Exception;
 use Flow\ETL\Adapter\Doctrine\IO\Loader\DbalTransaction;
@@ -36,8 +35,8 @@ final class MySQLTransactionalTest extends IntegrationTestCase
         }
 
         $table = new Table('test_table', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('value', Type::getType(Types::INTEGER), ['notnull' => true]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('value', Types::INTEGER, ['notnull' => true]),
         ]);
         $table = $table
             ->edit()
@@ -75,8 +74,8 @@ final class MySQLTransactionalTest extends IntegrationTestCase
         }
 
         $table = new Table('test_table', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
         ]);
         $table = $table
             ->edit()
@@ -125,8 +124,8 @@ final class MySQLTransactionalTest extends IntegrationTestCase
         }
 
         $table = new Table('test_table', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
         ]);
         $table = $table
             ->edit()
@@ -165,8 +164,8 @@ final class MySQLTransactionalTest extends IntegrationTestCase
         }
 
         $table = new Table('test_table', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
         ]);
         $table = $table
             ->edit()

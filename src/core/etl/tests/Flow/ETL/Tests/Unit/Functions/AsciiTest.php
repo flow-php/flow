@@ -17,7 +17,7 @@ final class AsciiTest extends FlowTestCase
 {
     public function test_ascii(): void
     {
-        static::assertSame('azcz', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('azcz', new FunctionContext(flow_context())->eval(
             ref('str')->ascii(),
             ['str' => 'ąźćż'],
             schema(str_schema('str')),
@@ -29,7 +29,7 @@ final class AsciiTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Ascii function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->ascii(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

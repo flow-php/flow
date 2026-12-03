@@ -37,7 +37,7 @@ final class BloomFilterPrunerTest extends TestCase
                 new RowSelection(new RowSelector(2, true), new RowSelector(2, false), new RowSelector(2, true)),
                 $matched,
             ),
-            (new BloomFilterPruner(new MetadataRowGroupChunks($footer->metadata()), $indexes))->prune(
+            new BloomFilterPruner(new MetadataRowGroupChunks($footer->metadata()), $indexes)->prune(
                 BoundFilter::bind(parquet_column('id')->equals(4), $footer->schema(), new Options()),
                 new PrunedRows(RowSelection::all(6), $matched),
             ),
@@ -53,10 +53,10 @@ final class BloomFilterPrunerTest extends TestCase
         ]]);
         $rows = new PrunedRows(RowSelection::all(4), RowSelection::none(4));
 
-        static::assertEquals($rows, (new BloomFilterPruner(
+        static::assertEquals($rows, new BloomFilterPruner(
             new MetadataRowGroupChunks($footer->metadata()),
             $indexes,
-        ))->prune(BoundFilter::bind(parquet_column('id')->greaterThan(4), $footer->schema(), new Options()), $rows));
+        )->prune(BoundFilter::bind(parquet_column('id')->greaterThan(4), $footer->schema(), new Options()), $rows));
         static::assertSame([], $indexes->reads);
     }
 
@@ -73,7 +73,7 @@ final class BloomFilterPrunerTest extends TestCase
 
         static::assertEquals(
             new PrunedRows($matched, $matched),
-            (new BloomFilterPruner(new MetadataRowGroupChunks($footer->metadata()), $indexes))->prune(
+            new BloomFilterPruner(new MetadataRowGroupChunks($footer->metadata()), $indexes)->prune(
                 BoundFilter::bind(parquet_column('id')->equals(4), $footer->schema(), new Options()),
                 new PrunedRows($selected, $matched),
             ),

@@ -51,7 +51,7 @@ final class References implements ArrayAccess, Countable, Describable, IteratorA
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        return (new self(...$rebuild->all($data['refs'] ?? null, Reference::class)))->without(
+        return new self(...$rebuild->all($data['refs'] ?? null, Reference::class))->without(
             ...type_list(type_string())->assert($data['without'] ?? null),
         );
     }

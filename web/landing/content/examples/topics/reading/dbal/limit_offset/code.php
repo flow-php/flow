@@ -7,7 +7,7 @@ use function Flow\ETL\Adapter\Doctrine\{from_dbal_limit_offset, to_dbal_table_in
 use function Flow\ETL\DSL\{data_frame, to_output};
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\{Column, Table};
-use Doctrine\DBAL\Types\{Type, Types};
+use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\Order;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\OrderBy;
 
@@ -33,10 +33,10 @@ if ($schemaManager->tablesExist(['orders'])) {
 $schemaManager->createTable(new Table(
     'orders',
     [
-        new Column('order_id', Type::getType(Types::GUID), ['notnull' => true]),
-        new Column('created_at', Type::getType(Types::DATETIME_IMMUTABLE), ['notnull' => true]),
-        new Column('email', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-        new Column('customer', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
+        new Column('order_id', Types::GUID, ['notnull' => true]),
+        new Column('created_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]),
+        new Column('email', Types::STRING, ['notnull' => true, 'length' => 255]),
+        new Column('customer', Types::STRING, ['notnull' => true, 'length' => 255]),
     ],
 ));
 

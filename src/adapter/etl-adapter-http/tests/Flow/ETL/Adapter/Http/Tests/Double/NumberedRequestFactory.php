@@ -21,7 +21,7 @@ final class NumberedRequestFactory implements NextRequestFactory
     public function create(?ResponseInterface $previousResponse = null): ?RequestInterface
     {
         return $this->created < $this->requests
-            ? (new Psr17Factory())->createRequest('GET', $this->baseUri . ++$this->created)
+            ? new Psr17Factory()->createRequest('GET', $this->baseUri . ++$this->created)
             : null;
     }
 }

@@ -50,7 +50,7 @@ final class PartitionedTreeTest extends TestCase
         PartitionCardinality $cardinality,
     ): void {
         try {
-            $root = (new PartitionedWriteScenario($cardinality, self::ROWS))->run();
+            $root = new PartitionedWriteScenario($cardinality, self::ROWS)->run();
             $partitions = glob($root . '/*') ?: [];
 
             static::assertNotSame([], $partitions);
@@ -82,8 +82,8 @@ final class PartitionedTreeTest extends TestCase
         PartitionedTree::clear();
 
         try {
-            $all = (new PartitionedReadScenario(PartitionCardinality::high, false, self::ROWS))->run();
-            $pruned = (new PartitionedReadScenario(PartitionCardinality::high, true, self::ROWS))->run();
+            $all = new PartitionedReadScenario(PartitionCardinality::high, false, self::ROWS)->run();
+            $pruned = new PartitionedReadScenario(PartitionCardinality::high, true, self::ROWS)->run();
 
             static::assertSame(self::ROWS, $all);
             static::assertLessThan($all, $pruned);

@@ -26,7 +26,7 @@ final class ModifyDateTimeTest extends FlowTestCase
     {
         static::assertEquals(
             new DateTimeImmutable('2025-01-01 12:00:00 +00:00'),
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('datetime')->modifyDateTime('noon'),
                 [
                     'datetime' => type_date()->cast('2025-01-01'),
@@ -40,7 +40,7 @@ final class ModifyDateTimeTest extends FlowTestCase
     {
         static::assertEquals(
             new DateTimeImmutable('2025-01-01 00:00:00 +00:00'),
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('datetime')->modifyDateTime('midnight'),
                 [
                     'datetime' => type_datetime()->cast('2025-01-01 10:00:23 +00:00'),
@@ -55,7 +55,7 @@ final class ModifyDateTimeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('datetime')->modifyDateTime(lit(1)),
             [
                 'datetime' => type_datetime()->cast('2025-01-01 10:00:23 +00:00'),
@@ -69,7 +69,7 @@ final class ModifyDateTimeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ModifyDateTime function requires non-null values');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('datetime')->modifyDateTime(ref('modifier')),
             [
                 'datetime' => type_datetime()->cast('2025-01-01 10:00:23 +00:00'),
@@ -83,7 +83,7 @@ final class ModifyDateTimeTest extends FlowTestCase
     {
         static::assertSame(
             'datetime<Europe/Warsaw>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('at')->modifyDateTime('+1 day'), schema(datetime_schema('at', zone: 'Europe/Warsaw')))
                 ->returns()
                 ->toString(),
@@ -94,7 +94,7 @@ final class ModifyDateTimeTest extends FlowTestCase
     {
         static::assertSame(
             'datetime<Europe/Warsaw>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('at')->modifyDateTime('+1 day'),
                     schema(datetime_schema('at', nullable: true, zone: 'Europe/Warsaw')),
@@ -108,7 +108,7 @@ final class ModifyDateTimeTest extends FlowTestCase
     {
         static::assertSame(
             'datetime',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('at')->modifyDateTime('+1 day'), schema(str_schema('at')))
                 ->returns()
                 ->toString(),

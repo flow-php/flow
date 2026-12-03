@@ -31,7 +31,7 @@ final readonly class TolerantEvaluation
         while (true) {
             try {
                 // @mago-ignore analysis:mixed-assignment
-                foreach ((new Selection($live))
+                foreach (new Selection($live)
                     ->evaluate($function, $rows, $backend)
                     ->values() as $k => $value) {
                     $values[$live[$k]] = $value;

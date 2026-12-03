@@ -20,7 +20,7 @@ final class QueryRecorderTest extends TestCase
 {
     public function test_starts_empty(): void
     {
-        static::assertSame([], (new QueryRecorder())->queries());
+        static::assertSame([], new QueryRecorder()->queries());
     }
 
     public function test_add_appends_in_order(): void

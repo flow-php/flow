@@ -135,7 +135,7 @@ final class Options
             );
         }
 
-        $options = (new self())
+        $options = new self()
             ->withBlockFactory(
                 new NativeLocalFileBlocksFactory(
                     $data['block_location'],

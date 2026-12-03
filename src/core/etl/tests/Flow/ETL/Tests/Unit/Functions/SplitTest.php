@@ -24,14 +24,14 @@ final class SplitTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(split(lit(123), ','), [], schema());
+        new FunctionContext(flow_context())->eval(split(lit(123), ','), [], schema());
     }
 
     public function test_split_string(): void
     {
         static::assertSame(
             ['foo', 'bar', 'baz'],
-            (new FunctionContext(flow_context()))->eval(split(lit('foo,bar,baz'), ','), [], schema()),
+            new FunctionContext(flow_context())->eval(split(lit('foo,bar,baz'), ','), [], schema()),
         );
     }
 
@@ -39,7 +39,7 @@ final class SplitTest extends FlowTestCase
     {
         static::assertSame(
             ['foo', 'bar,baz'],
-            (new FunctionContext(flow_context()))->eval(split(lit('foo,bar,baz'), ',', 2), [], schema()),
+            new FunctionContext(flow_context())->eval(split(lit('foo,bar,baz'), ',', 2), [], schema()),
         );
     }
 
@@ -48,7 +48,7 @@ final class SplitTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Split function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             split(ref('value'), ','),
             ['value' => null],
             schema(str_schema('value', nullable: true)),
@@ -62,7 +62,7 @@ final class SplitTest extends FlowTestCase
             'Split function requires non-null separator and limit, separator cannot be empty (row 0)',
         );
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->split(ref('separator')),
             ['value' => 'a,b', 'separator' => null],
             schema(str_schema('value'), str_schema('separator', nullable: true)),
@@ -76,7 +76,7 @@ final class SplitTest extends FlowTestCase
             'Split function requires non-null separator and limit, separator cannot be empty (row 0)',
         );
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('value')->split(',', ref('limit')),
             ['value' => 'a,b', 'limit' => null],
             schema(str_schema('value'), int_schema('limit', nullable: true)),

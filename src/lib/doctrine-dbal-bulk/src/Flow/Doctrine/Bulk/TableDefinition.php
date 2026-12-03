@@ -7,18 +7,27 @@ namespace Flow\Doctrine\Bulk;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
+use Doctrine\DBAL\Schema\Name\Parsers;
+use Doctrine\DBAL\Types\Type;
 use Flow\Doctrine\Bulk\Exception\RuntimeException;
 
-use function array_filter;
-use function array_values;
-use function count;
+use function array_key_exists;
+use function sprintf;
 
 final class TableDefinition
 {
     /**
-     * @var null|array<Column>
+     * @var null|array<string, Column>
      */
     private ?array $columns = null;
+
+    private ?OptionallyQualifiedName $exactName = null;
+
+    /**
+     * @var array<string, Type>
+     */
+    private array $types = [];
 
     public function __construct(
         private readonly string $name,
@@ -30,17 +39,18 @@ final class TableDefinition
      */
     public function dbalColumn(string $columnName): Column
     {
-        $dbColumnNames = array_values(array_filter(
-            $this->getColumns(),
-            // @mago-expect analysis:deprecated-method
-            static fn(Column $dbColumn): bool => $dbColumn->getName() === $columnName,
-        ));
+        $columns = $this->getColumns();
 
-        if (count($dbColumnNames) !== 1) {
+        if (!array_key_exists($columnName, $columns)) {
             throw new RuntimeException("Column with name {$columnName}, not found in table: {$this->name}");
         }
 
-        return $dbColumnNames[0];
+        return $columns[$columnName];
+    }
+
+    public function dbalType(string $typeName): Type
+    {
+        return $this->types[$typeName] ??= $this->connection->getConfiguration()->getTypeProvider()->get($typeName);
     }
 
     /**
@@ -105,13 +115,21 @@ final class TableDefinition
         return $this->name;
     }
 
+    /**
+     * @throws RuntimeException
+     */
+    public function quotedName(): string
+    {
+        return $this->exactName()->toSQL($this->platform());
+    }
+
     public function platform(): AbstractPlatform
     {
         return $this->connection->getDatabasePlatform();
     }
 
     /**
-     * @return array<Column>
+     * @return array<string, Column>
      */
     private function getColumns(): array
     {
@@ -119,9 +137,47 @@ final class TableDefinition
             return $this->columns;
         }
 
-        // @mago-expect analysis:deprecated-method
-        $this->columns = array_values($this->connection->createSchemaManager()->listTableColumns($this->name));
+        $columns = [];
 
-        return $this->columns;
+        foreach ($this->connection->createSchemaManager()->introspectTableColumns($this->exactName()) as $column) {
+            $columns[$column->getObjectName()->getIdentifier()->getValue()] = $column;
+        }
+
+        if ($columns === []) {
+            throw new RuntimeException(sprintf(
+                'Table "%s" not found, no table has the exact name %s.',
+                $this->name,
+                $this->quotedName(),
+            ));
+        }
+
+        return $this->columns = $columns;
+    }
+
+    /**
+     * @throws RuntimeException
+     */
+    private function exactName(): OptionallyQualifiedName
+    {
+        if ($this->exactName !== null) {
+            return $this->exactName;
+        }
+
+        $parsed = Parsers::getOptionallyQualifiedNameParser()->parse($this->name);
+        $qualifier = $parsed->getQualifier()?->getValue();
+
+        if ($qualifier !== null && !$this->platform()->supportsSchemas()) {
+            throw new RuntimeException(sprintf(
+                'Table "%s" has the schema qualifier "%s", but this database platform does not support schemas. Pass the table name without "%s.".',
+                $this->name,
+                $qualifier,
+                $qualifier,
+            ));
+        }
+
+        return $this->exactName = OptionallyQualifiedName::quoted(
+            $parsed->getUnqualifiedName()->getValue(),
+            $qualifier,
+        );
     }
 }

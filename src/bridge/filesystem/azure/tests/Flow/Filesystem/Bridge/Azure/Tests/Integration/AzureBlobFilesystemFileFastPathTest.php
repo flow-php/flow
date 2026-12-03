@@ -18,7 +18,7 @@ final class AzureBlobFilesystemFileFastPathTest extends AzureBlobServiceTestCase
     public function test_list_disabled_fast_path_falls_back_to_listing_for_single_file(): void
     {
         $blobService = new RecordingBlobService($this->blobService('flow-php-list-opt-disabled'));
-        $fs = azure_filesystem($blobService, (new Options())->withFileFastPath(false));
+        $fs = azure_filesystem($blobService, new Options()->withFileFastPath(false));
 
         $fs->writeTo(path('azure-blob://orders/orders.csv'))->append('a,b')->close();
 

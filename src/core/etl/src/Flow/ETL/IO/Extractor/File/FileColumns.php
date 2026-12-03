@@ -117,7 +117,7 @@ final readonly class FileColumns
         }
 
         // only the partition block: $declared may already carry the metadata column declare() adds
-        return (new self($this->partitionNames, $this->partitionTypes, false))
+        return new self($this->partitionNames, $this->partitionTypes, false)
             ->declare($declared)
             ->keep(...array_keys($this->partitionNames));
     }

@@ -104,7 +104,7 @@ final class IsIn implements ComparisonFunction
         };
 
         if ($declaredElement !== null) {
-            (new ValueComparator())->assertComparableTypes($nullability->bare($needle), $declaredElement, '==');
+            new ValueComparator()->assertComparableTypes($nullability->bare($needle), $declaredElement, '==');
         }
 
         return $nullability->any(type_boolean(), $haystack, $needle);
@@ -112,9 +112,9 @@ final class IsIn implements ComparisonFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        return (new ResultColumn($backend))->of($this, (new ValueEquality())->in(
+        return new ResultColumn($backend)->of($this, new ValueEquality()->in(
             $this->needle->eval($rows, $backend),
-            (new Parameter($this->haystack))->arraysOf($this->haystack->eval($rows, $backend)),
+            new Parameter($this->haystack)->arraysOf($this->haystack->eval($rows, $backend)),
             $this->needle instanceof Reference ? $this->needle->to() : 'needle',
             $this->haystack instanceof Reference ? $this->haystack->to() : 'haystack',
         ));

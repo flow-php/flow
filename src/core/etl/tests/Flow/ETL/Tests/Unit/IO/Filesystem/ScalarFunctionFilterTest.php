@@ -32,16 +32,16 @@ final class ScalarFunctionFilterTest extends FlowTestCase
         $partitions = schema(str_schema('year', nullable: true));
         $file = new FileStatus(path('memory://part/a.parquet'), true);
 
-        static::assertTrue((new ScalarFunctionFilter(
+        static::assertTrue(new ScalarFunctionFilter(
             ref('year')->isNull(),
             $partitions,
             flow_context()->backend(),
-        ))->accept($file));
-        static::assertFalse((new ScalarFunctionFilter(
+        )->accept($file));
+        static::assertFalse(new ScalarFunctionFilter(
             ref('year')->equals(lit('2023')),
             $partitions,
             flow_context()->backend(),
-        ))->accept($file));
+        )->accept($file));
     }
 
     public function test_a_listing_keeps_the_files_of_every_partition_the_function_accepts(): void
@@ -111,21 +111,21 @@ final class ScalarFunctionFilterTest extends FlowTestCase
 
         static::assertSame(
             $function,
-            (new ScalarFunctionFilter(
+            new ScalarFunctionFilter(
                 $function,
                 schema(int_schema('year')),
                 flow_context(config())->backend(),
-            ))->function(),
+            )->function(),
         );
     }
 
     public function test_accept_evaluates_the_resolved_function(): void
     {
-        static::assertTrue((new ScalarFunctionFilter(
+        static::assertTrue(new ScalarFunctionFilter(
             new ReportsResolvedOperand(ref('year')),
             schema(int_schema('year')),
             flow_context(config())->backend(),
-        ))->accept(new FileStatus(path('flow-file://data/year=2024/file.csv'), true)));
+        )->accept(new FileStatus(path('flow-file://data/year=2024/file.csv'), true)));
     }
 
     public function test_a_hive_null_partition_value_against_a_declared_nullable_type(): void

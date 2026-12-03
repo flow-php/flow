@@ -239,7 +239,7 @@ final readonly class CreateIndexBuilder implements CreateIndexColumnsStep, Creat
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): IndexStmt

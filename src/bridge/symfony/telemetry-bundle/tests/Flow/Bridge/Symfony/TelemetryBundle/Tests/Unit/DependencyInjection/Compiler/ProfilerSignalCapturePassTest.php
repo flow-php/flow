@@ -21,7 +21,7 @@ final class ProfilerSignalCapturePassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition('flow.telemetry.exporter.primary', new Definition(VoidExporter::class));
 
-        (new ProfilerSignalCapturePass())->process($container);
+        new ProfilerSignalCapturePass()->process($container);
 
         static::assertFalse($container->hasDefinition('flow.telemetry.exporter.primary.profiler_tee'));
     }
@@ -31,7 +31,7 @@ final class ProfilerSignalCapturePassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter('flow.telemetry.profiler.captured_exporters', []);
 
-        (new ProfilerSignalCapturePass())->process($container);
+        new ProfilerSignalCapturePass()->process($container);
 
         static::assertFalse($container->hasDefinition('flow.telemetry.exporter.primary.profiler_tee'));
     }
@@ -42,7 +42,7 @@ final class ProfilerSignalCapturePassTest extends TestCase
         $container->setDefinition('flow.telemetry.exporter.primary', new Definition(VoidExporter::class));
         $container->setParameter('flow.telemetry.profiler.captured_exporters', ['flow.telemetry.exporter.primary']);
 
-        (new ProfilerSignalCapturePass())->process($container);
+        new ProfilerSignalCapturePass()->process($container);
 
         $decorator = $container->getDefinition('flow.telemetry.exporter.primary.profiler_tee');
         static::assertSame(CompositeExporter::class, $decorator->getClass());
@@ -60,7 +60,7 @@ final class ProfilerSignalCapturePassTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        (new ProfilerSignalCapturePass())->process($container);
+        new ProfilerSignalCapturePass()->process($container);
     }
 
     public function test_throws_when_captured_exporter_is_not_defined(): void
@@ -70,6 +70,6 @@ final class ProfilerSignalCapturePassTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        (new ProfilerSignalCapturePass())->process($container);
+        new ProfilerSignalCapturePass()->process($container);
     }
 }

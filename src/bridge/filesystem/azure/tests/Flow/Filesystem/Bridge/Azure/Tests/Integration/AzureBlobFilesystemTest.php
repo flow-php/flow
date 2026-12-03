@@ -112,7 +112,7 @@ final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
 
     public function test_appending_to_existing_block_blob_new_blocks(): void
     {
-        $fs = azure_filesystem($this->blobService('flow-php'), (new Options())->withBlockSize(1024));
+        $fs = azure_filesystem($this->blobService('flow-php'), new Options()->withBlockSize(1024));
 
         $stream = $fs->writeTo(path('azure-blob://file.txt'));
         $output = '';
@@ -142,7 +142,7 @@ final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
 
     public function test_appending_to_existing_non_block_blob_new_blocks(): void
     {
-        $fs = azure_filesystem($this->blobService('flow-php'), (new Options())->withBlockSize(1024));
+        $fs = azure_filesystem($this->blobService('flow-php'), new Options()->withBlockSize(1024));
 
         $stream = $fs->writeTo(path('azure-blob://file.txt'));
         $stream->append("This is first line\n");
@@ -311,7 +311,7 @@ final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
         $service->putBlockBlobBlockList(
             'mv_properties_source.csv',
             new BlockList(new Block($blockId, BlockState::UNCOMMITTED)),
-            (new PutBlockBlobBlockListOptions())
+            new PutBlockBlobBlockListOptions()
                 ->withContentType('text/csv')
                 ->withMetadata(['origin' => 'probe']),
         );
@@ -516,7 +516,7 @@ final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
 
     public function test_writing_to_to_azure_using_blocks(): void
     {
-        $fs = azure_filesystem($this->blobService('flow-php'), (new Options())->withBlockSize(1024));
+        $fs = azure_filesystem($this->blobService('flow-php'), new Options()->withBlockSize(1024));
 
         $stream = $fs->writeTo(path('azure-blob://block_blob.csv'));
 

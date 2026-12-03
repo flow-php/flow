@@ -88,8 +88,8 @@ final class Sprintf implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $formats = (new Parameter($this->format))->asStrings($rows, $backend);
-        $arguments = array_map(static fn(ScalarFunction $value): array => (new Parameter($value))->values(
+        $formats = new Parameter($this->format)->asStrings($rows, $backend);
+        $arguments = array_map(static fn(ScalarFunction $value): array => new Parameter($value)->values(
             $rows,
             $backend,
         ), $this->values);
@@ -116,6 +116,6 @@ final class Sprintf implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

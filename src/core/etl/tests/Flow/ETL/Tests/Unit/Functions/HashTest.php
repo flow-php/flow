@@ -152,7 +152,7 @@ final class HashTest extends FlowTestCase
         HashAlgorithm $algorithm,
         ?string $expected,
     ): void {
-        static::assertSame($expected, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($expected, new FunctionContext(flow_context())->eval(
             ref('value')->hash($algorithm),
             ['value' => $value],
             $schema,
@@ -161,7 +161,7 @@ final class HashTest extends FlowTestCase
 
     public function test_hashing_concat(): void
     {
-        static::assertSame('5d22af35c78f30e5d85f3b65d988f8fb', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('5d22af35c78f30e5d85f3b65d988f8fb', new FunctionContext(flow_context())->eval(
             hash(concat(ref('value'), lit('_'), ref('value')), HashAlgorithm::xxh128),
             [
                 'value' => 'test',

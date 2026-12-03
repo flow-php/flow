@@ -25,7 +25,7 @@ final readonly class AlterMatViewSchemaBuilder implements AlterMatViewSchemaFina
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterObjectSchemaStmt

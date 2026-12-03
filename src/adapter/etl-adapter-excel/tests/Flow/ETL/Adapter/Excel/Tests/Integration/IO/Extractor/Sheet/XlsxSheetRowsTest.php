@@ -105,7 +105,7 @@ final class XlsxSheetRowsTest extends FlowTestCase
             foreach ($reader->getSheetIterator() as $sheet) {
                 static::assertSame(
                     serialize(OpenSpoutRows::of($sheet)),
-                    serialize(iterator_to_array((new XlsxSheetRows($sheet))->values(), false)),
+                    serialize(iterator_to_array(new XlsxSheetRows($sheet)->values(), false)),
                 );
 
                 break;
@@ -126,7 +126,7 @@ final class XlsxSheetRowsTest extends FlowTestCase
 
         try {
             foreach ($reader->getSheetIterator() as $sheet) {
-                static::assertSame([['', 1]], iterator_to_array((new XlsxSheetRows($sheet))->values(), false));
+                static::assertSame([['', 1]], iterator_to_array(new XlsxSheetRows($sheet)->values(), false));
 
                 break;
             }
@@ -153,7 +153,7 @@ final class XlsxSheetRowsTest extends FlowTestCase
                 $this->expectException(XMLProcessingException::class);
                 $this->expectExceptionMessage('Opening and ending tag mismatch: c line 1 and row');
 
-                iterator_to_array((new XlsxSheetRows($sheet))->values(), false);
+                iterator_to_array(new XlsxSheetRows($sheet)->values(), false);
             }
         } finally {
             $reader->close();
@@ -180,7 +180,7 @@ final class XlsxSheetRowsTest extends FlowTestCase
 
                 $this->expectException($expected);
 
-                iterator_to_array((new XlsxSheetRows($sheet))->values(), false);
+                iterator_to_array(new XlsxSheetRows($sheet)->values(), false);
             }
         } finally {
             $reader->close();
@@ -199,7 +199,7 @@ final class XlsxSheetRowsTest extends FlowTestCase
 
         try {
             foreach ($reader->getSheetIterator() as $sheet) {
-                static::assertSame([['', 1]], iterator_to_array((new XlsxSheetRows($sheet))->values(), false));
+                static::assertSame([['', 1]], iterator_to_array(new XlsxSheetRows($sheet)->values(), false));
 
                 break;
             }
@@ -218,7 +218,7 @@ final class XlsxSheetRowsTest extends FlowTestCase
             foreach ($reader->getSheetIterator() as $sheet) {
                 static::assertSame(
                     serialize(OpenSpoutRows::of($sheet)),
-                    serialize(iterator_to_array((new XlsxSheetRows($sheet))->values(), false)),
+                    serialize(iterator_to_array(new XlsxSheetRows($sheet)->values(), false)),
                 );
             }
         } finally {

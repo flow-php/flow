@@ -35,8 +35,8 @@ final class DeltaBinaryPackedEncodingRoundtripTest extends TestCase
     #[DataProvider('problematicInt64ValuesProvider')]
     public function test_roundtrip_problematic_int64_values(array $values): void
     {
-        $encoded = (new DeltaBinaryPackedEncoder())->encode($values);
-        $decoded = (new DeltaBinaryPackedDecoder())->decode(new BinaryBufferReader($encoded), count($values));
+        $encoded = new DeltaBinaryPackedEncoder()->encode($values);
+        $decoded = new DeltaBinaryPackedDecoder()->decode(new BinaryBufferReader($encoded), count($values));
 
         static::assertSame($values, $decoded, 'Values should roundtrip correctly through delta encoding');
     }

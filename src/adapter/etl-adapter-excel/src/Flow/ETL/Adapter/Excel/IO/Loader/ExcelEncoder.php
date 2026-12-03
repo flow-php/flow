@@ -59,7 +59,7 @@ final readonly class ExcelEncoder
         }
 
         if ($bare instanceof DateTimeType || $bare instanceof DateType || $bare instanceof TimeType) {
-            $values = (new PhysicalFor())->physical($bare);
+            $values = new PhysicalFor()->physical($bare);
             $cells = [];
 
             // @mago-ignore analysis:mixed-assignment
@@ -81,7 +81,7 @@ final readonly class ExcelEncoder
         }
 
         if ($bare instanceof EnumType) {
-            $values = (new PhysicalFor())->physical($bare);
+            $values = new PhysicalFor()->physical($bare);
             $cells = [];
 
             // @mago-ignore analysis:mixed-assignment

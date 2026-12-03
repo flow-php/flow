@@ -68,7 +68,7 @@ final class RustLibParityTest extends TestCase
             var_export(ParquetRows::read(Reader::php()->read($path), $batchSize, [], $limit, $offset), true),
             var_export(
                 ParquetRows::read(
-                    (new Reader(engine: new RustParquetEngine()))->read($path),
+                    new Reader(engine: new RustParquetEngine())->read($path),
                     $batchSize,
                     [],
                     $limit,
@@ -98,7 +98,7 @@ final class RustLibParityTest extends TestCase
 
         static::assertSame(
             ParquetRows::read(Reader::php()->read($path), 100, ['id']),
-            ParquetRows::read((new Reader(engine: new RustParquetEngine()))->read($path), 100, ['id']),
+            ParquetRows::read(new Reader(engine: new RustParquetEngine())->read($path), 100, ['id']),
         );
 
         $this->expectException(RuntimeException::class);
@@ -107,7 +107,7 @@ final class RustLibParityTest extends TestCase
             . 'with \Flow\Parquet\Reader::php()',
         );
 
-        ParquetRows::read((new Reader(engine: new RustParquetEngine()))->read($path), 100);
+        ParquetRows::read(new Reader(engine: new RustParquetEngine())->read($path), 100);
     }
 
     public function test_a_uint64_above_php_int_max_reads_as_the_same_decimal_string_on_both_engines(): void
@@ -117,7 +117,7 @@ final class RustLibParityTest extends TestCase
         static::assertSame([['u64' => '18446744073709551615']], ParquetRows::read(Reader::php()->read($path), 100));
         static::assertSame(
             ParquetRows::read(Reader::php()->read($path), 100),
-            ParquetRows::read((new Reader(engine: new RustParquetEngine()))->read($path), 100),
+            ParquetRows::read(new Reader(engine: new RustParquetEngine())->read($path), 100),
         );
     }
 
@@ -127,10 +127,7 @@ final class RustLibParityTest extends TestCase
         $expected = [['col0' => '0'], ['col0' => '9223372036854775808'], ['col0' => '18446744073709551615']];
 
         static::assertSame($expected, ParquetRows::read(Reader::php()->read($path), 10));
-        static::assertSame($expected, ParquetRows::read(
-            (new Reader(engine: new RustParquetEngine()))->read($path),
-            10,
-        ));
+        static::assertSame($expected, ParquetRows::read(new Reader(engine: new RustParquetEngine())->read($path), 10));
     }
 
     #[TestWith(['double_key', 'float'])]
@@ -144,7 +141,7 @@ final class RustLibParityTest extends TestCase
 
         static::assertSame(
             ParquetRows::read(Reader::php()->read($path), 10, ['id']),
-            ParquetRows::read((new Reader(engine: new RustParquetEngine()))->read($path), 10, ['id']),
+            ParquetRows::read(new Reader(engine: new RustParquetEngine())->read($path), 10, ['id']),
         );
 
         try {
@@ -157,6 +154,6 @@ final class RustLibParityTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Map key of Parquet column \"{$column}\" must be int or string, got {$type}");
 
-        ParquetRows::read((new Reader(engine: new RustParquetEngine()))->read($path), 10, [$column]);
+        ParquetRows::read(new Reader(engine: new RustParquetEngine())->read($path), 10, [$column]);
     }
 }

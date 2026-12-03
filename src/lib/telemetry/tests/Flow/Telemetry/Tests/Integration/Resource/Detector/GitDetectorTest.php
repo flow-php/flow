@@ -22,7 +22,7 @@ final class GitDetectorTest extends GitTestCase
             'git@github.com:flow-php/phpstan-types-bridge.git',
         );
 
-        $resource = (new GitDetector($directory))->detect();
+        $resource = new GitDetector($directory)->detect();
 
         static::assertSame(
             'git@github.com:flow-php/phpstan-types-bridge.git',
@@ -34,7 +34,7 @@ final class GitDetectorTest extends GitTestCase
     {
         $directory = $this->gitContext->createLocalRepository(GitContext::BRANCH);
 
-        $resource = (new GitDetector($directory))->detect();
+        $resource = new GitDetector($directory)->detect();
 
         static::assertSame(GitContext::BRANCH, $resource->get(VcsAttribute::REF_HEAD_NAME->value));
         static::assertSame('branch', $resource->get(VcsAttribute::REF_HEAD_TYPE->value));
@@ -44,7 +44,7 @@ final class GitDetectorTest extends GitTestCase
     {
         $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'flow_telemetry_git_non_existing_' . uniqid();
 
-        $resource = (new GitDetector($directory))->detect();
+        $resource = new GitDetector($directory)->detect();
 
         static::assertSame(0, $resource->count());
     }
@@ -53,7 +53,7 @@ final class GitDetectorTest extends GitTestCase
     {
         $directory = $this->gitContext->createLocalRepository(GitContext::BRANCH);
 
-        $resource = (new GitDetector($directory))->detect();
+        $resource = new GitDetector($directory)->detect();
 
         $revision = $resource->get(VcsAttribute::REF_HEAD_REVISION->value);
 
@@ -65,7 +65,7 @@ final class GitDetectorTest extends GitTestCase
     {
         $directory = $this->gitContext->createLocalRepository(GitContext::BRANCH);
 
-        $resource = (new GitDetector($directory))->detect();
+        $resource = new GitDetector($directory)->detect();
 
         static::assertSame(GitContext::REPOSITORY_URL, $resource->get(VcsAttribute::REPOSITORY_URL->value));
     }
@@ -74,7 +74,7 @@ final class GitDetectorTest extends GitTestCase
     {
         $directory = $this->gitContext->createLocalRepository(GitContext::TAG);
 
-        $resource = (new GitDetector($directory))->detect();
+        $resource = new GitDetector($directory)->detect();
 
         static::assertSame(GitContext::TAG, $resource->get(VcsAttribute::REF_HEAD_NAME->value));
         static::assertSame('tag', $resource->get(VcsAttribute::REF_HEAD_TYPE->value));
@@ -90,7 +90,7 @@ final class GitDetectorTest extends GitTestCase
             'https://user:secret@github.com/flow-php/phpstan-types-bridge.git',
         );
 
-        $resource = (new GitDetector($directory))->detect();
+        $resource = new GitDetector($directory)->detect();
 
         static::assertSame(
             'https://github.com/flow-php/phpstan-types-bridge.git',
@@ -108,7 +108,7 @@ final class GitDetectorTest extends GitTestCase
 
         $directory = $this->gitContext->createLocalRepository(GitContext::BRANCH);
 
-        $resource = (new GitDetector($directory, $gitBinary))->detect();
+        $resource = new GitDetector($directory, $gitBinary)->detect();
 
         static::assertSame(GitContext::BRANCH, $resource->get(VcsAttribute::REF_HEAD_NAME->value));
     }

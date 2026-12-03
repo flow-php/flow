@@ -30,14 +30,14 @@ final class LogRecordConverterTest extends TestCase
             }
         };
 
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, $message);
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, $message);
 
         static::assertSame('rendered body', $record->body);
     }
 
     public function test_context_entries_become_attributes_with_raw_keys(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'msg', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'msg', [
             'user_id' => 123,
             'role' => 'admin',
         ]);
@@ -48,7 +48,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_default_normalizer_handles_null_in_attributes(): void
     {
-        $record = (new LogRecordConverter(valueNormalizer: new AttributeValueNormalizer()))->convert(
+        $record = new LogRecordConverter(valueNormalizer: new AttributeValueNormalizer())->convert(
             LogLevel::INFO,
             'msg',
             [
@@ -63,7 +63,7 @@ final class LogRecordConverterTest extends TestCase
     {
         $exception = new RuntimeException('boom');
 
-        $record = (new LogRecordConverter())->convert(LogLevel::ERROR, 'failure', [
+        $record = new LogRecordConverter()->convert(LogLevel::ERROR, 'failure', [
             'exception' => $exception,
         ]);
 
@@ -75,7 +75,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_interpolates_message_placeholders_from_context(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'User {user_id} performed {action}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'User {user_id} performed {action}', [
             'user_id' => 123,
             'action' => 'login',
         ]);
@@ -87,7 +87,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_interpolation_renders_arrays_and_plain_objects(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'Tags {tags} obj {obj}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'Tags {tags} obj {obj}', [
             'tags' => ['a', 'b'],
             'obj' => new stdClass(),
         ]);
@@ -97,7 +97,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_interpolation_leaves_absent_placeholders_intact(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'User {user_id} did {missing}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'User {user_id} did {missing}', [
             'user_id' => 7,
         ]);
 
@@ -106,7 +106,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_interpolation_renders_datetime(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'At {when}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'At {when}', [
             'when' => new DateTimeImmutable('2024-06-15 14:30:00', new DateTimeZone('UTC')),
         ]);
 
@@ -115,7 +115,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_interpolation_renders_enums(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'backed {backed} pure {pure}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'backed {backed} pure {pure}', [
             'backed' => InterpolationBackedEnumFixture::Active,
             'pure' => InterpolationUnitEnumFixture::First,
         ]);
@@ -125,7 +125,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_interpolation_renders_null_as_empty_string(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'val={item}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'val={item}', [
             'item' => null,
         ]);
 
@@ -137,7 +137,7 @@ final class LogRecordConverterTest extends TestCase
         $resource = fopen('php://memory', 'rb');
         static::assertIsResource($resource);
 
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'res={res}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'res={res}', [
             'res' => $resource,
         ]);
 
@@ -155,7 +155,7 @@ final class LogRecordConverterTest extends TestCase
             }
         };
 
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'value={item}', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'value={item}', [
             'item' => $stringable,
         ]);
 
@@ -164,7 +164,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_message_without_braces_is_returned_verbatim(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'no placeholders here', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'no placeholders here', [
             'user_id' => 5,
         ]);
 
@@ -173,7 +173,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_non_throwable_under_exception_key_is_stored_as_attribute(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::ERROR, 'msg', [
+        $record = new LogRecordConverter()->convert(LogLevel::ERROR, 'msg', [
             'exception' => 'not-a-throwable',
         ]);
 
@@ -183,7 +183,7 @@ final class LogRecordConverterTest extends TestCase
 
     public function test_normalizes_arbitrary_php_values_in_context(): void
     {
-        $record = (new LogRecordConverter())->convert(LogLevel::INFO, 'msg', [
+        $record = new LogRecordConverter()->convert(LogLevel::INFO, 'msg', [
             'nullable' => null,
             'object' => new stdClass(),
         ]);
@@ -205,7 +205,7 @@ final class LogRecordConverterTest extends TestCase
             LogLevel::EMERGENCY => Severity::FATAL,
         ]);
 
-        $record = (new LogRecordConverter($mapper))->convert(LogLevel::DEBUG, 'msg');
+        $record = new LogRecordConverter($mapper)->convert(LogLevel::DEBUG, 'msg');
 
         static::assertSame(Severity::TRACE, $record->severity);
     }
@@ -214,6 +214,6 @@ final class LogRecordConverterTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new LogRecordConverter())->convert('verbose', 'msg');
+        new LogRecordConverter()->convert('verbose', 'msg');
     }
 }

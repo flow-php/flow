@@ -25,7 +25,7 @@ final class PageZoneMapsAtRowTest extends TestCase
             )],
         );
 
-        static::assertSame(2, (new PageZoneMapsAtRow($pages, 3))->zone($a)?->min);
-        static::assertSame($pages->zone($a, 0), (new PageZoneMapsAtRow($pages, 1))->zone($a));
+        static::assertSame(2, new PageZoneMapsAtRow($pages, 3)->zone($a)?->min);
+        static::assertSame($pages->zone($a, 0), new PageZoneMapsAtRow($pages, 1)->zone($a));
     }
 }

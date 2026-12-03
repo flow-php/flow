@@ -25,7 +25,7 @@ final class JsonDefinitionTest extends FlowTestCase
 {
     public function test_is_not_nullable_by_default(): void
     {
-        static::assertFalse((new JsonDefinition('a'))->isNullable());
+        static::assertFalse(new JsonDefinition('a')->isNullable());
     }
 
     public static function provideIsCompatibleCases(): Generator

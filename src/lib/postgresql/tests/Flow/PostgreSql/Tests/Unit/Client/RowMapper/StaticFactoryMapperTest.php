@@ -25,11 +25,11 @@ final class StaticFactoryMapperTest extends TestCase
     {
         $row = ['id' => 1, 'name' => 'John Doe', 'email' => 'john@example.com'];
 
-        $withAny = (new StaticFactoryMapper(SimpleFactoryDto::class, 'fromRow'))->map($row, MapperContextMother::any());
-        $withData = (new StaticFactoryMapper(
+        $withAny = new StaticFactoryMapper(SimpleFactoryDto::class, 'fromRow')->map($row, MapperContextMother::any());
+        $withData = new StaticFactoryMapper(
             SimpleFactoryDto::class,
             'fromRow',
-        ))->map($row, MapperContextMother::withData(['tenant_id' => 42]));
+        )->map($row, MapperContextMother::withData(['tenant_id' => 42]));
 
         static::assertEquals($withAny, $withData);
     }
@@ -38,7 +38,7 @@ final class StaticFactoryMapperTest extends TestCase
     {
         $row = ['id' => 7];
 
-        (new StaticFactoryMapper(CapturedRowFactoryDto::class, 'fromRow'))->map($row, MapperContextMother::withData([
+        new StaticFactoryMapper(CapturedRowFactoryDto::class, 'fromRow')->map($row, MapperContextMother::withData([
             'extra' => 'ignored',
         ]));
 
@@ -66,7 +66,7 @@ final class StaticFactoryMapperTest extends TestCase
     {
         $row = ['id' => 42, 'name' => 'John Doe', 'email' => 'john@example.com'];
 
-        $result = (new StaticFactoryMapper(SimpleFactoryDto::class, 'fromRow'))->map($row, MapperContextMother::any());
+        $result = new StaticFactoryMapper(SimpleFactoryDto::class, 'fromRow')->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(SimpleFactoryDto::class, $result);
         static::assertSame(42, $result->id);
@@ -78,7 +78,7 @@ final class StaticFactoryMapperTest extends TestCase
     {
         $row = ['id' => 1, 'name' => 'Bob', 'tags' => ['a', 'b'], 'meta' => null];
 
-        (new StaticFactoryMapper(CapturedRowFactoryDto::class, 'fromRow'))->map($row, MapperContextMother::any());
+        new StaticFactoryMapper(CapturedRowFactoryDto::class, 'fromRow')->map($row, MapperContextMother::any());
 
         static::assertNotNull(CapturedRowFactoryDto::$lastArgs);
         static::assertSame($row, CapturedRowFactoryDto::$lastArgs[0]);
@@ -88,7 +88,7 @@ final class StaticFactoryMapperTest extends TestCase
     {
         $row = ['name' => 'Rex'];
 
-        $result = (new StaticFactoryMapper(Animal::class, 'fromRow'))->map($row, MapperContextMother::any());
+        $result = new StaticFactoryMapper(Animal::class, 'fromRow')->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(Dog::class, $result);
         static::assertInstanceOf(Animal::class, $result);
@@ -141,7 +141,7 @@ final class StaticFactoryMapperTest extends TestCase
     public function test_wraps_factory_throwable_in_mapping_exception(): void
     {
         try {
-            (new StaticFactoryMapper(ThrowingFactoryDto::class, 'fromRow'))->map([
+            new StaticFactoryMapper(ThrowingFactoryDto::class, 'fromRow')->map([
                 'id' => 1,
             ], MapperContextMother::any());
             static::fail('Expected MappingException was not thrown');

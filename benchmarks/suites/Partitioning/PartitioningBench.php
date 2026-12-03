@@ -22,14 +22,14 @@ final class PartitioningBench
     #[Bench\Groups(['partitioning'])]
     public function bench_partitioned_write_low(array $params): void
     {
-        (new PartitionedWriteScenario(PartitionCardinality::low, (int) $params['rows']))->run();
+        new PartitionedWriteScenario(PartitionCardinality::low, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'high'])]
     #[Bench\Groups(['partitioning'])]
     public function bench_partitioned_write_high(array $params): void
     {
-        (new PartitionedWriteScenario(PartitionCardinality::high, (int) $params['rows']))->run();
+        new PartitionedWriteScenario(PartitionCardinality::high, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'high'])]
@@ -37,7 +37,7 @@ final class PartitioningBench
     #[Bench\BeforeMethods('warmTree')]
     public function bench_partitioned_read_all(array $params): void
     {
-        (new PartitionedReadScenario(PartitionCardinality::high, false, (int) $params['rows']))->run();
+        new PartitionedReadScenario(PartitionCardinality::high, false, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'high'])]
@@ -46,7 +46,7 @@ final class PartitioningBench
     #[Bench\Revs(10)]
     public function bench_partitioned_read_pruned(array $params): void
     {
-        (new PartitionedReadScenario(PartitionCardinality::high, true, (int) $params['rows']))->run();
+        new PartitionedReadScenario(PartitionCardinality::high, true, (int) $params['rows'])->run();
     }
 
     public function rows(): Generator

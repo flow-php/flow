@@ -27,7 +27,7 @@ final class ValueOrderTest extends FlowTestCase
     #[TestWith(['B', 'a', -1])]
     public function test_two_strings_order_by_bytes(string $left, string $right, int $expected): void
     {
-        static::assertSame($expected, (new ValueOrder(type_string(), type_string()))->compare($left, $right));
+        static::assertSame($expected, new ValueOrder(type_string(), type_string())->compare($left, $right));
     }
 
     #[TestWith(['9', '10', -1])]
@@ -38,7 +38,7 @@ final class ValueOrderTest extends FlowTestCase
         string $right,
         int $expected,
     ): void {
-        static::assertSame($expected, (new ValueOrder(type_optional(type_numeric_string()), type_string()))->compare(
+        static::assertSame($expected, new ValueOrder(type_optional(type_numeric_string()), type_string())->compare(
             $left,
             $right,
         ));
@@ -46,7 +46,7 @@ final class ValueOrderTest extends FlowTestCase
 
     public function test_an_order_without_operand_types_orders_strings_by_bytes(): void
     {
-        static::assertSame(1, (new ValueOrder())->compare('9', '10'));
+        static::assertSame(1, new ValueOrder()->compare('9', '10'));
     }
 
     public function test_numbers_order_as_php_compares_them(): void
@@ -80,7 +80,7 @@ final class ValueOrderTest extends FlowTestCase
 
     public function test_date_times_order_by_instant(): void
     {
-        static::assertSame(-1, (new ValueOrder())->compare(
+        static::assertSame(-1, new ValueOrder()->compare(
             new DateTimeImmutable('2024-01-01 10:00:00+00:00'),
             new DateTimeImmutable('2024-01-01 11:30:00+01:00'),
         ));
@@ -109,7 +109,7 @@ final class ValueOrderTest extends FlowTestCase
     {
         static::assertSame(
             [null, null, true],
-            (new ValueOrder(type_integer(), type_integer()))->lessThanOrEqual([1, null, 1], [null, 1, 1]),
+            new ValueOrder(type_integer(), type_integer())->lessThanOrEqual([1, null, 1], [null, 1, 1]),
         );
     }
 
@@ -123,14 +123,14 @@ final class ValueOrderTest extends FlowTestCase
 
     public function test_less_than_with_a_numeric_string_operand_orders_numerically(): void
     {
-        static::assertSame([true], (new ValueOrder(type_numeric_string(), type_string()))->lessThan(['9'], ['10']));
+        static::assertSame([true], new ValueOrder(type_numeric_string(), type_string())->lessThan(['9'], ['10']));
     }
 
     public function test_less_than_over_intervals_orders_by_length(): void
     {
         static::assertSame(
             [true, false],
-            (new ValueOrder())->lessThanOrEqual([new DateInterval('PT60M'), new DateInterval('PT61M')], [
+            new ValueOrder()->lessThanOrEqual([new DateInterval('PT60M'), new DateInterval('PT61M')], [
                 new DateInterval('PT1H'),
                 new DateInterval('PT1H'),
             ]),
@@ -141,7 +141,7 @@ final class ValueOrderTest extends FlowTestCase
     {
         static::assertSame(
             [true, false],
-            (new ValueOrder(type_boolean(), type_integer()))->lessThan([false, true], [1, 1]),
+            new ValueOrder(type_boolean(), type_integer())->lessThan([false, true], [1, 1]),
         );
     }
 }

@@ -20,6 +20,6 @@ final class ValueFormatterTest extends FlowTestCase
     #[TestWith(['value' => null, 'output' => 'null'])]
     public function test_format_values(mixed $value, string $output): void
     {
-        static::assertEquals($output, (new ValueFormatter())->format($value));
+        static::assertEquals($output, new ValueFormatter()->format($value));
     }
 }

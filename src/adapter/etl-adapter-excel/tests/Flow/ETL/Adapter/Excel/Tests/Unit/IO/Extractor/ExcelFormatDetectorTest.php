@@ -21,7 +21,7 @@ final class ExcelFormatDetectorTest extends FlowTestCase
     {
         $filesystem = new CountingFilesystem(native_local_filesystem());
 
-        static::assertSame($expected, (new ExcelFormatDetector($filesystem))->detect(path('/does/not/exist/' . $file)));
+        static::assertSame($expected, new ExcelFormatDetector($filesystem)->detect(path('/does/not/exist/' . $file)));
         static::assertSame(0, $filesystem->readFromCalls);
     }
 
@@ -29,6 +29,6 @@ final class ExcelFormatDetectorTest extends FlowTestCase
     {
         $filesystem = native_local_filesystem();
 
-        static::assertSame($filesystem, (new ExcelFormatDetector($filesystem))->filesystem());
+        static::assertSame($filesystem, new ExcelFormatDetector($filesystem)->filesystem());
     }
 }

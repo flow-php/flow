@@ -56,7 +56,7 @@ final class RowPartitionsTest extends FlowTestCase
     ): void {
         static::assertSame(
             $expected,
-            (new RowPartitions(refs(ref('v'))))->of(array_to_rows([['v' => $value]], schema($definition)), 0)->get(
+            new RowPartitions(refs(ref('v')))->of(array_to_rows([['v' => $value]], schema($definition)), 0)->get(
                 'v',
             )->value,
         );
@@ -66,7 +66,7 @@ final class RowPartitionsTest extends FlowTestCase
     {
         static::assertSame(
             '7',
-            (new RowPartitions(refs(ref('v')->as('alias'))))->of(
+            new RowPartitions(refs(ref('v')->as('alias')))->of(
                 array_to_rows([['v' => 7, 'alias' => 9]], schema(int_schema('v'), int_schema('alias'))),
                 0,
             )->get('alias')->value,
@@ -75,7 +75,7 @@ final class RowPartitionsTest extends FlowTestCase
 
     public function test_a_null_value_stays_null(): void
     {
-        static::assertNull((new RowPartitions(refs(ref('v'))))->of(array_to_rows([[
+        static::assertNull(new RowPartitions(refs(ref('v')))->of(array_to_rows([[
             'v' => null,
         ]], schema(str_schema('v', nullable: true))), 0)->get('v')->value);
     }
@@ -85,7 +85,7 @@ final class RowPartitionsTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('can\'t be used as a partition');
 
-        (new RowPartitions(refs(ref('v'))))->of(array_to_rows([['v' => [
+        new RowPartitions(refs(ref('v')))->of(array_to_rows([['v' => [
             1,
             2,
         ]]], schema(list_schema('v', type_list(type_integer())))), 0);
@@ -98,7 +98,7 @@ final class RowPartitionsTest extends FlowTestCase
 
         $structure = type_structure(['a' => type_string()]);
 
-        (new RowPartitions(refs(ref('v'))))->of(array_to_rows([['v' => $structure->cast([
+        new RowPartitions(refs(ref('v')))->of(array_to_rows([['v' => $structure->cast([
             'a' => 'x',
         ])]], schema(structure_schema('v', $structure))), 0);
     }
@@ -108,7 +108,7 @@ final class RowPartitionsTest extends FlowTestCase
         $this->expectException(SchemaDefinitionNotFoundException::class);
         $this->expectExceptionMessage('Schema definition for column "day" not found.');
 
-        (new RowPartitions(refs(ref('date')->as('day'))))->of(array_to_rows([[
+        new RowPartitions(refs(ref('date')->as('day')))->of(array_to_rows([[
             'date' => '2026-11-20',
         ]], schema(str_schema('date'))), 0);
     }

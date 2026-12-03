@@ -46,7 +46,7 @@ final class FlowBufferedResponse extends Response
             throw new InvalidArgumentException('A DataFrame source carries its own config');
         }
 
-        $this->config = $config ?? (new ConfigBuilder())->build();
+        $this->config = $config ?? new ConfigBuilder()->build();
 
         parent::__construct(null, $status, $headers);
     }

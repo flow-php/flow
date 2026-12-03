@@ -37,7 +37,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertTrue($container->hasAlias(FilesystemTable::class . ' $myWarehouseFstab'));
     }
@@ -55,7 +55,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertFalse($container->hasAlias(FilesystemTable::class));
     }
@@ -64,7 +64,7 @@ final class BuildFstabsPassTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertFalse($container->hasDefinition('.flow.filesystem.fstab.default'));
     }
@@ -83,7 +83,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         $definition = $container->getDefinition('.flow.filesystem.fstab.default');
 
@@ -110,7 +110,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         $definition = $container->getDefinition('flow.filesystem.mount.default.memory');
 
@@ -138,7 +138,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertTrue($container->hasAlias(FilesystemTable::class));
         $alias = $container->getAlias(FilesystemTable::class);
@@ -159,7 +159,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         $aliasId = FilesystemTable::class . ' $defaultFstab';
         static::assertTrue($container->hasAlias($aliasId));
@@ -186,7 +186,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         $defaultDef = $container->getDefinition('.flow.filesystem.fstab.default');
         static::assertSame(FilesystemTable::class, $defaultDef->getClass());
@@ -212,7 +212,7 @@ final class BuildFstabsPassTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('flow_filesystem: default_fstab "nope"');
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
     }
 
     public function test_throws_on_unknown_type_at_compile_time(): void
@@ -233,7 +233,7 @@ final class BuildFstabsPassTest extends TestCase
             'Fstab "default" mount "ftp": no filesystem factory registered for type "aws_s3"',
         );
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
     }
 
     public function test_registers_per_mount_filesystem_service_resolving_through_fstab(): void
@@ -249,7 +249,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         $definition = $container->getDefinition('.flow.filesystem.fs.default.memory');
 
@@ -272,7 +272,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertSame(
             '.flow.filesystem.fs.default.memory',
@@ -302,7 +302,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertTrue($container->hasAlias(Filesystem::class . ' $secondaryFile'));
         static::assertFalse($container->hasAlias(Filesystem::class . ' $file'));
@@ -321,7 +321,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertTrue($container->hasDefinition('.flow.filesystem.fs.default.aws-s3'));
         static::assertTrue($container->hasAlias(Filesystem::class . ' $awsS3'));
@@ -353,7 +353,7 @@ final class BuildFstabsPassTest extends TestCase
             AsyncAwsS3FilesystemFactory::class,
         )->addTag('flow.filesystem.factory', ['type' => 'aws_s3']);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertEquals(
             [
@@ -400,7 +400,7 @@ final class BuildFstabsPassTest extends TestCase
             AzureBlobFilesystemFactory::class,
         )->addTag('flow.filesystem.factory', ['type' => 'azure_blob']);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertEquals(
             [
@@ -427,7 +427,7 @@ final class BuildFstabsPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter(BuildFstabsPass::CONFIG_PARAMETER, 'not an array');
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertFalse($container->hasAlias(FilesystemTable::class));
     }
@@ -447,7 +447,7 @@ final class BuildFstabsPassTest extends TestCase
             ],
         ]);
 
-        (new BuildFstabsPass())->process($container);
+        new BuildFstabsPass()->process($container);
 
         static::assertTrue($container->hasDefinition('flow.filesystem.mount.default.memory'));
         static::assertFalse($container->hasDefinition('flow.filesystem.mount.default.broken'));

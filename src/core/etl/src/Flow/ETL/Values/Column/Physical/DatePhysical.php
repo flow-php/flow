@@ -42,7 +42,7 @@ final readonly class DatePhysical implements Physical
     {
         assert(is_int($physical));
 
-        return (new DateTimeImmutable('@' . ($physical * 86_400)))->setTimezone($this->utc);
+        return new DateTimeImmutable('@' . ($physical * 86_400))->setTimezone($this->utc);
     }
 
     public function fromPhysicalAll(array $physicals): array
@@ -58,7 +58,7 @@ final readonly class DatePhysical implements Physical
             }
 
             assert(is_int($physical));
-            $values[] = (new DateTimeImmutable('@' . ($physical * 86_400)))->setTimezone($this->utc);
+            $values[] = new DateTimeImmutable('@' . ($physical * 86_400))->setTimezone($this->utc);
         }
 
         return $values;

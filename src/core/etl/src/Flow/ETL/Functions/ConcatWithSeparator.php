@@ -88,8 +88,8 @@ final class ConcatWithSeparator implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $separators = (new Parameter($this->separator))->asStrings($rows, $backend);
-        $arguments = array_map(static fn(ScalarFunction $ref): array => (new Parameter($ref))->values(
+        $separators = new Parameter($this->separator)->asStrings($rows, $backend);
+        $arguments = array_map(static fn(ScalarFunction $ref): array => new Parameter($ref)->values(
             $rows,
             $backend,
         ), $this->refs);
@@ -122,6 +122,6 @@ final class ConcatWithSeparator implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

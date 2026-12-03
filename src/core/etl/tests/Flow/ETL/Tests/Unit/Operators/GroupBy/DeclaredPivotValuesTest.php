@@ -26,7 +26,7 @@ final class DeclaredPivotValuesTest extends FlowTestCase
 
     public function test_it_keeps_the_declaration_order(): void
     {
-        static::assertSame(['USA', 0, 'China'], (new DeclaredPivotValues('USA', 0, 'China'))->all());
+        static::assertSame(['USA', 0, 'China'], new DeclaredPivotValues('USA', 0, 'China')->all());
     }
 
     public function test_no_values_are_refused(): void

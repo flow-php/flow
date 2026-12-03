@@ -44,7 +44,7 @@ final class CSVLoaderTest extends FlowTestCase
     public function test_setting_content_type_on_path(): void
     {
         static::assertEquals(
-            (new CSVLoader(path(__DIR__ . '/file.csv')))
+            new CSVLoader(path(__DIR__ . '/file.csv'))
                 ->destination()
                 ->getOption(Option::CONTENT_TYPE),
             ContentType::CSV,
@@ -272,7 +272,7 @@ final class CSVLoaderTest extends FlowTestCase
     {
         $stream = new StringDestinationStream(path('memory://out.csv'));
 
-        (new CSVLoader(path('memory://out.csv'), memory_filesystem()))
+        new CSVLoader(path('memory://out.csv'), memory_filesystem())
             ->withSeparator(';')
             ->withNewLineSeparator("\n")
             ->writer($stream, schema(int_schema('id'), str_schema('name')), new PhpBackend())
@@ -285,7 +285,7 @@ final class CSVLoaderTest extends FlowTestCase
     {
         $stream = new StringDestinationStream(path('memory://out.csv'));
 
-        (new CSVLoader(path('memory://out.csv'), memory_filesystem()))
+        new CSVLoader(path('memory://out.csv'), memory_filesystem())
             ->withHeader(false)
             ->withNewLineSeparator("\n")
             ->writer($stream, schema(int_schema('id')), new PhpBackend())
@@ -299,11 +299,11 @@ final class CSVLoaderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('does not match flow-php/etl');
 
-        (new CSVLoader(
+        new CSVLoader(
             path('memory://out.csv'),
             memory_filesystem(),
             new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'),
-        ))->writer(new StringDestinationStream(path('memory://out.csv')), schema(int_schema('id')), new PhpBackend());
+        )->writer(new StringDestinationStream(path('memory://out.csv')), schema(int_schema('id')), new PhpBackend());
     }
 
     public function test_in_task_keeps_the_lane_override(): void
@@ -311,11 +311,11 @@ final class CSVLoaderTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('does not match flow-php/etl');
 
-        (new CSVLoader(
+        new CSVLoader(
             path('memory://out.csv'),
             memory_filesystem(),
             new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'),
-        ))
+        )
             ->inTask(new Part(0, 1, '1a2b3c4d5e6f7a8b', false))
             ->writer(
                 new StringDestinationStream(path('memory://other.csv')),
@@ -328,7 +328,7 @@ final class CSVLoaderTest extends FlowTestCase
     {
         $stream = new StringDestinationStream(path('memory://out.csv'));
 
-        (new CSVLoader(path('memory://out.csv'), memory_filesystem(), new FlowPhpExtension(false, null)))
+        new CSVLoader(path('memory://out.csv'), memory_filesystem(), new FlowPhpExtension(false, null))
             ->withHeader(false)
             ->withNewLineSeparator("\n")
             ->writer($stream, schema(int_schema('id')), new PhpBackend())

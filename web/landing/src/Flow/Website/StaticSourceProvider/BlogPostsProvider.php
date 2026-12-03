@@ -16,7 +16,7 @@ final class BlogPostsProvider implements SourceProvider
     {
         $sources = [];
 
-        foreach ((new Posts())->all() as $post) {
+        foreach (new Posts()->all() as $post) {
             $sources[] = new Source('blog_post', ['date' => $post->date->format('Y-m-d'), 'slug' => $post->slug]);
         }
 

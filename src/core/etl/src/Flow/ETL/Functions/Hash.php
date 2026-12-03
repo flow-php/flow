@@ -110,6 +110,6 @@ final class Hash implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $texts);
+        return new ResultColumn($backend)->of($this, $texts);
     }
 }

@@ -18,7 +18,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 {
     public function test_applies_block_size_option(): void
     {
-        $filesystem = (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        $filesystem = new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1', 'access_key_id' => 'k', 'access_key_secret' => 's'],
             'options' => ['block_size' => 6 * 1024 * 1024],
@@ -29,7 +29,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_mode_a_builds_filesystem_from_resolved_client(): void
     {
-        $filesystem = (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        $filesystem = new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'my-bucket',
             'client' => new S3Client(['accessKeyId' => 'k', 'accessKeySecret' => 's', 'region' => 'us-east-1']),
         ]);
@@ -40,7 +40,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_mode_b_accepts_resolved_http_client_and_logger(): void
     {
-        $filesystem = (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        $filesystem = new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => [
                 'region' => 'us-east-1',
@@ -56,7 +56,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_mode_b_builds_client_from_inline_config(): void
     {
-        $filesystem = (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        $filesystem = new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'my-bucket',
             'client' => [
                 'region' => 'eu-west-1',
@@ -70,7 +70,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_mount_protocol_is_propagated_to_filesystem(): void
     {
-        $filesystem = (new AsyncAwsS3FilesystemFactory())->create('warehouse', [
+        $filesystem = new AsyncAwsS3FilesystemFactory()->create('warehouse', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1', 'access_key_id' => 'k', 'access_key_secret' => 's'],
         ]);
@@ -83,7 +83,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options.block_size` must be an integer');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1'],
             'options' => ['block_size' => 'not-an-int'],
@@ -95,7 +95,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('non-empty `bucket`');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', ['client' => []]);
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', ['client' => []]);
     }
 
     public function test_throws_on_unknown_client_keys(): void
@@ -103,7 +103,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client` contains unknown keys: [nope]');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['nope' => 'x'],
         ]);
@@ -114,7 +114,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options` contains unknown keys: [nope]');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1'],
             'options' => ['nope' => 1],
@@ -126,7 +126,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('received unknown keys: [container]');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1'],
             'container' => 'nope',
@@ -138,7 +138,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client` must be an array or AsyncAws\\S3\\S3Client instance');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => new stdClass(),
         ]);
@@ -149,7 +149,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client.http_client_service_id` must reference a service implementing');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => [
                 'region' => 'us-east-1',
@@ -163,7 +163,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`client.logger_service_id` must reference a service implementing');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => [
                 'region' => 'us-east-1',
@@ -177,7 +177,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('exactly one of');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', ['bucket' => 'b']);
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', ['bucket' => 'b']);
     }
 
     public function test_throws_when_options_is_not_array(): void
@@ -185,7 +185,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options` must be an array');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1'],
             'options' => 'not-an-array',
@@ -194,12 +194,12 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_type_returns_aws_s3(): void
     {
-        static::assertSame('aws_s3', (new AsyncAwsS3FilesystemFactory())->type());
+        static::assertSame('aws_s3', new AsyncAwsS3FilesystemFactory()->type());
     }
 
     public function test_an_inline_client_configuration_builds_a_describable_filesystem(): void
     {
-        $filesystem = (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        $filesystem = new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1', 'access_key_id' => 'k', 'access_key_secret' => 's'],
         ]);
@@ -216,7 +216,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_an_injected_client_builds_a_filesystem_without_configuration(): void
     {
         static::assertNull(
-            (new AsyncAwsS3FilesystemFactory())
+            new AsyncAwsS3FilesystemFactory()
                 ->create('aws-s3', [
                     'bucket' => 'b',
                     'client' => new S3Client(['region' => 'us-east-1', 'accessKeyId' => 'k', 'accessKeySecret' => 's']),
@@ -228,7 +228,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
     public function test_an_injected_http_client_builds_a_filesystem_without_configuration(): void
     {
         static::assertNull(
-            (new AsyncAwsS3FilesystemFactory())
+            new AsyncAwsS3FilesystemFactory()
                 ->create('aws-s3', [
                     'bucket' => 'b',
                     'client' => [
@@ -244,7 +244,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_client_http_keeps_the_filesystem_describable(): void
     {
-        $configuration = (new AsyncAwsS3FilesystemFactory())
+        $configuration = new AsyncAwsS3FilesystemFactory()
             ->create('aws-s3', [
                 'bucket' => 'b',
                 'client' => [
@@ -268,7 +268,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
             'Filesystem factory for backend "aws_s3": client.http cannot be used together with client.http_client_service_id or client.logger_service_id, because the limits apply only to the client the bundle builds.',
         );
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1', 'http' => ['timeout' => 1], 'http_client' => HttpClient::create()],
         ]);
@@ -281,7 +281,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
             'Filesystem factory for backend "aws_s3": client.http cannot be used together with client.http_client_service_id or client.logger_service_id, because the limits apply only to the client the bundle builds.',
         );
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1', 'http' => ['timeout' => 1], 'logger' => new NullLogger()],
         ]);
@@ -292,7 +292,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Filesystem factory for backend "aws_s3" `client.http` must be an array.');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1', 'http' => 30],
         ]);
@@ -300,7 +300,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_options_bulk_delete(): void
     {
-        $configuration = (new AsyncAwsS3FilesystemFactory())
+        $configuration = new AsyncAwsS3FilesystemFactory()
             ->create('aws-s3', [
                 'bucket' => 'b',
                 'client' => ['region' => 'us-east-1'],
@@ -317,7 +317,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options.bulk_delete` must be a boolean.');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1'],
             'options' => ['bulk_delete' => 'false'],
@@ -326,7 +326,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
 
     public function test_options_copy_part_size(): void
     {
-        $configuration = (new AsyncAwsS3FilesystemFactory())
+        $configuration = new AsyncAwsS3FilesystemFactory()
             ->create('aws-s3', [
                 'bucket' => 'b',
                 'client' => ['region' => 'us-east-1'],
@@ -343,7 +343,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(FilesystemInvalidArgumentException::class);
         $this->expectExceptionMessage('Copy part size must be between 5 MiB and 5 GB, got 5000000001 bytes');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1'],
             'options' => ['copy_part_size' => 5_000_000_001],
@@ -355,7 +355,7 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('`options.copy_part_size` must be an integer.');
 
-        (new AsyncAwsS3FilesystemFactory())->create('aws-s3', [
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
             'bucket' => 'b',
             'client' => ['region' => 'us-east-1'],
             'options' => ['copy_part_size' => '5242880'],

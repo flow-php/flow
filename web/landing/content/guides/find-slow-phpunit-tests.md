@@ -48,7 +48,7 @@ We want the same numbers sent to a place that keeps them, from every run, with n
 ## Send every PHPUnit test as a span
 
 flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
-The bridge needs PHP 8.3 or newer, PHPUnit and the curl extension.
+The bridge needs PHP 8.5 or newer, PHPUnit and the curl extension.
 
 ```bash
 composer require --dev flow-php/phpunit-telemetry-bridge

@@ -22,17 +22,17 @@ final class VoidExporterTest extends TestCase
 {
     public function test_export_empty_logs_returns_true(): void
     {
-        static::assertTrue((new VoidExporter())->export(Signals::logs([])));
+        static::assertTrue(new VoidExporter()->export(Signals::logs([])));
     }
 
     public function test_export_empty_metrics_returns_true(): void
     {
-        static::assertTrue((new VoidExporter())->export(Signals::metrics([])));
+        static::assertTrue(new VoidExporter()->export(Signals::metrics([])));
     }
 
     public function test_export_empty_traces_returns_true(): void
     {
-        static::assertTrue((new VoidExporter())->export(Signals::traces([])));
+        static::assertTrue(new VoidExporter()->export(Signals::traces([])));
     }
 
     public function test_export_logs_batch_returns_true(): void
@@ -42,7 +42,7 @@ final class VoidExporterTest extends TestCase
             LogEntryMother::create('Log 2', Severity::WARN),
         ]);
 
-        static::assertTrue((new VoidExporter())->export($batch));
+        static::assertTrue(new VoidExporter()->export($batch));
     }
 
     public function test_export_metrics_batch_returns_true(): void
@@ -59,7 +59,7 @@ final class VoidExporterTest extends TestCase
             ),
         ]);
 
-        static::assertTrue((new VoidExporter())->export($batch));
+        static::assertTrue(new VoidExporter()->export($batch));
     }
 
     public function test_export_traces_batch_returns_true(): void
@@ -69,7 +69,7 @@ final class VoidExporterTest extends TestCase
             SpanMother::withName('span-2'),
         ]);
 
-        static::assertTrue((new VoidExporter())->export($batch));
+        static::assertTrue(new VoidExporter()->export($batch));
     }
 
     public function test_implements_exporter(): void

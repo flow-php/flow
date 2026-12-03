@@ -51,7 +51,7 @@ final class NodeDetailsTest extends FlowTestCase
     {
         static::assertSame(
             ['Sort by: id desc, name asc nulls last'],
-            (new NodeDetails())->labelled(NodeMother::sort(NodeMother::read(), [
+            new NodeDetails()->labelled(NodeMother::sort(NodeMother::read(), [
                 ref('id')->desc(),
                 ref('name')->asc(NullsOrder::LAST),
             ])),
@@ -60,7 +60,7 @@ final class NodeDetailsTest extends FlowTestCase
 
     public function test_a_read_lists_its_extractor_only_when_nothing_was_pushed_into_it(): void
     {
-        static::assertSame(['Extractor: ArrayExtractor'], (new NodeDetails())->lines(NodeMother::read()));
+        static::assertSame(['Extractor: ArrayExtractor'], new NodeDetails()->lines(NodeMother::read()));
     }
 
     public function test_a_read_lists_a_pushed_limit_file_filter_and_each_conjunct(): void
@@ -74,8 +74,8 @@ final class NodeDetailsTest extends FlowTestCase
                 'Filter: year > 1',
                 'Filter: month IS NOT NULL',
             ],
-            (new NodeDetails())->lines(
-                (new Read(PartitionedSourceMother::yearMonth()))
+            new NodeDetails()->lines(
+                new Read(PartitionedSourceMother::yearMonth())
                     ->withLimit(3)
                     ->withPathFilter(new KeepAll())
                     ->withFilter(ref('year')->greaterThan(lit(1))->and(ref('month')->isNotNull())),
@@ -87,7 +87,7 @@ final class NodeDetailsTest extends FlowTestCase
     {
         static::assertSame(
             ["country IN ('PL', 'DE')", 'KeepAll', 'year > 2020'],
-            (new NodeDetails())->files(
+            new NodeDetails()->files(
                 new Filters(
                     new OnlyFiles(),
                     new ScalarFunctionFilter(
@@ -106,7 +106,7 @@ final class NodeDetailsTest extends FlowTestCase
                 ),
             ),
         );
-        static::assertSame([], (new NodeDetails())->files(new OnlyFiles()));
+        static::assertSame([], new NodeDetails()->files(new OnlyFiles()));
     }
 
     public function test_nodes_with_arguments_label_them(): void
@@ -130,7 +130,7 @@ final class NodeDetailsTest extends FlowTestCase
                 'On: id = id',
                 'Changes columns known only at run time',
             ],
-            (new NodeDetails())->lines(NodeMother::join(
+            new NodeDetails()->lines(NodeMother::join(
                 NodeMother::read(),
                 NodeMother::joinRight(NodeMother::plan(NodeMother::read())),
             )),
@@ -147,7 +147,7 @@ final class NodeDetailsTest extends FlowTestCase
                 'Prefix: joined_',
                 'Algorithm: HashJoin',
             ],
-            (new NodeDetails())->labelled(
+            new NodeDetails()->labelled(
                 new JoinNode(
                     NodeMother::read(),
                     NodeMother::joinRight(NodeMother::plan(NodeMother::read())),
@@ -175,13 +175,13 @@ final class NodeDetailsTest extends FlowTestCase
     {
         static::assertSame(
             ['Rows this plan hands out: to the trigger, or to the node reading it'],
-            (new NodeDetails())->lines(new Result(NodeMother::read())),
+            new NodeDetails()->lines(new Result(NodeMother::read())),
         );
     }
 
     public function test_a_node_without_arguments_has_no_details(): void
     {
-        static::assertSame([], (new NodeDetails())->lines(new CollectRefs(NodeMother::read(), refs())));
+        static::assertSame([], new NodeDetails()->lines(new CollectRefs(NodeMother::read(), refs())));
     }
 
     public function test_an_expand_column_shows_the_columns_it_keeps(): void

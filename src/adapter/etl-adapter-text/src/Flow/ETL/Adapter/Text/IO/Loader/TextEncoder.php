@@ -55,7 +55,7 @@ final class TextEncoder
         return (
             implode(
                 $this->newLineSeparator,
-                (new TextValues())->texts($type, $rows->column($definitions[0]->name())->physicals()),
+                new TextValues()->texts($type, $rows->column($definitions[0]->name())->physicals()),
             ) . $this->newLineSeparator
         );
     }

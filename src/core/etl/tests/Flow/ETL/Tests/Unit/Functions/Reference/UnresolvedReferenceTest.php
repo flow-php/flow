@@ -38,7 +38,7 @@ final class UnresolvedReferenceTest extends FlowTestCase
 
     public function test_executing_equals_expression(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->equals(ref('b')),
             ['a' => 1, 'b' => 1],
             schema(int_schema('a'), int_schema('b')),
@@ -47,7 +47,7 @@ final class UnresolvedReferenceTest extends FlowTestCase
 
     public function test_executing_expression(): void
     {
-        static::assertSame(100, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(100, new FunctionContext(flow_context())->eval(
             ref('b')->literal(100),
             ['a' => 1],
             schema(int_schema('a')),
@@ -58,18 +58,18 @@ final class UnresolvedReferenceTest extends FlowTestCase
     {
         $ref = ref('a')->isEven();
 
-        static::assertFalse((new FunctionContext(flow_context()))->eval($ref, ['a' => 1], schema(int_schema('a'))));
+        static::assertFalse(new FunctionContext(flow_context())->eval($ref, ['a' => 1], schema(int_schema('a'))));
 
-        static::assertTrue((new FunctionContext(flow_context()))->eval($ref, ['a' => 2], schema(int_schema('a'))));
+        static::assertTrue(new FunctionContext(flow_context())->eval($ref, ['a' => 2], schema(int_schema('a'))));
     }
 
     public function test_is_odd(): void
     {
         $ref = ref('a')->isOdd();
 
-        static::assertTrue((new FunctionContext(flow_context()))->eval($ref, ['a' => 1], schema(int_schema('a'))));
+        static::assertTrue(new FunctionContext(flow_context())->eval($ref, ['a' => 1], schema(int_schema('a'))));
 
-        static::assertFalse((new FunctionContext(flow_context()))->eval($ref, ['a' => 2], schema(int_schema('a'))));
+        static::assertFalse(new FunctionContext(flow_context())->eval($ref, ['a' => 2], schema(int_schema('a'))));
     }
 
     public function test_nulls_default_to_the_smallest_value_and_can_be_moved(): void

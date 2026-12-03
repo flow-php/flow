@@ -163,11 +163,13 @@ On Linux, the flag also sets `opcache.huge_code_pages=1`. To override a value, c
 
 ## Changing PHP Versions
 
-To change the PHP version, start the nix shell with the `--arg php-version 8.3` flag:
+To change the PHP version, start the nix shell with the `--arg php-version 8.6` flag:
 
 ```shell
-nix-shell --arg php-version 8.3
+nix-shell --arg php-version 8.6
 ```
+
+On PHP 8.6 the shell starts without pcov and protobuf, because nixpkgs does not build them for PHP 8.6 yet.
 
 > Usually, do not change the PHP version. Development must always use the lowest supported PHP version.
 >

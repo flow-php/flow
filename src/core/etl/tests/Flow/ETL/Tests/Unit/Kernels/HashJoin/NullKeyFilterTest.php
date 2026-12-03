@@ -21,7 +21,7 @@ final class NullKeyFilterTest extends FlowTestCase
     {
         static::assertSame(
             [['k' => 1, 'l' => 1]],
-            (new NullKeyFilter(['k', 'l']))->of(array_to_rows(
+            new NullKeyFilter(['k', 'l'])->of(array_to_rows(
                 [['k' => 1, 'l' => 1], ['k' => 2, 'l' => null]],
                 schema(int_schema('k', true), int_schema('l', true)),
             ))->toArray(),
@@ -32,7 +32,7 @@ final class NullKeyFilterTest extends FlowTestCase
     {
         static::assertSame(
             [['k' => 1, 'l' => 1]],
-            (new NullKeyFilter(['k', 'l']))->of(array_to_rows(
+            new NullKeyFilter(['k', 'l'])->of(array_to_rows(
                 [['k' => 1, 'l' => 1], ['k' => null, 'l' => 1], ['k' => 2, 'l' => null]],
                 schema(int_schema('k', true), int_schema('l', true)),
             ))->toArray(),
@@ -43,14 +43,14 @@ final class NullKeyFilterTest extends FlowTestCase
     {
         $batch = array_to_rows([['k' => 1], ['k' => 2]], schema(int_schema('k', true)));
 
-        static::assertSame($batch, (new NullKeyFilter(['k']))->of($batch));
+        static::assertSame($batch, new NullKeyFilter(['k'])->of($batch));
     }
 
     public function test_rows_drops_the_rows_and_the_emptied_batches(): void
     {
         static::assertSame(
             [['k' => 1], ['k' => 2], ['k' => 3]],
-            RowsStorageContext::rows((new NullKeyFilter(['k']))->rows(GroupByContext::batches(
+            RowsStorageContext::rows(new NullKeyFilter(['k'])->rows(GroupByContext::batches(
                 array_to_rows([['k' => 1], ['k' => null], ['k' => 2]], schema(int_schema('k', true))),
                 array_to_rows([['k' => null]], schema(int_schema('k', true))),
                 array_to_rows([['k' => 3]], schema(int_schema('k', true))),
@@ -64,7 +64,7 @@ final class NullKeyFilterTest extends FlowTestCase
             array_to_rows([['k' => 1]], schema(int_schema('k', true))),
             array_to_rows([['k' => 2]], schema(int_schema('k', true))),
         );
-        $rows = (new NullKeyFilter(['k']))->rows($batches->rows());
+        $rows = new NullKeyFilter(['k'])->rows($batches->rows());
         $rows->current();
         $rows->send(Signal::STOP);
 

@@ -9,7 +9,7 @@ use Override;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\HttpKernel\Bundle\BundleInterface;
+use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Symfony\Component\HttpKernel\Kernel;
 
 use function array_merge;
@@ -20,7 +20,7 @@ use function sys_get_temp_dir;
 
 final class TestKernel extends Kernel
 {
-    /** @var array<class-string<BundleInterface>> */
+    /** @var array<class-string<Bundle>> */
     private array $testBundles = [];
 
     /** @var array<string> */
@@ -42,7 +42,7 @@ final class TestKernel extends Kernel
     }
 
     /**
-     * @param class-string<BundleInterface> $bundleClass
+     * @param class-string<Bundle> $bundleClass
      */
     public function addTestBundle(string $bundleClass): void
     {

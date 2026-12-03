@@ -56,7 +56,7 @@ final readonly class PeerFrame implements WindowFrame
     public function ends(Rows $partition): array
     {
         if (!$this->ends->offsetExists($partition)) {
-            $peers = (new RowOrder($this->orderBy))->ties($partition);
+            $peers = new RowOrder($this->orderBy)->ties($partition);
             $ends = [];
             $end = $partition->count() - 1;
 

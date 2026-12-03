@@ -83,10 +83,10 @@ final class CSVLoader implements Closure, Discardable, FileLoader, FileWriterFac
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        $loader = (new self(
+        $loader = new self(
             Path::fromArray(type_array()->assert($data['path'] ?? null)),
             $rebuild->of($data['filesystem'] ?? null, ConfiguredFilesystem::class)->filesystem(),
-        ))
+        )
             ->saveMode(type_enum(SaveMode::class)->assert(constant(
                 SaveMode::class . '::' . type_string()->assert($data['save_mode'] ?? null),
             )))
@@ -170,7 +170,7 @@ final class CSVLoader implements Closure, Discardable, FileLoader, FileWriterFac
 
     public function inTask(Part $task): static
     {
-        $loader = (new self($this->path, $this->filesystem, $this->extension))
+        $loader = new self($this->path, $this->filesystem, $this->extension)
             ->saveMode($this->saveMode)
             ->withDateFormat($this->dateFormat)
             ->withDateTimeFormat($this->dateTimeFormat)

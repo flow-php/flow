@@ -25,7 +25,7 @@ final readonly class AlterViewSchemaBuilder implements AlterViewSchemaFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterObjectSchemaStmt

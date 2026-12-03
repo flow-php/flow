@@ -71,7 +71,7 @@ final class ConstantColumnTest extends TestCase
 
     public function test_expands_to_the_column_kind(): void
     {
-        $expanded = (new ConstantColumn(type_list(type_integer()), new IdentityPhysical(), [1, 2], 2))->expand();
+        $expanded = new ConstantColumn(type_list(type_integer()), new IdentityPhysical(), [1, 2], 2)->expand();
 
         static::assertInstanceOf(ListColumn::class, $expanded);
         static::assertSame([[1, 2], [1, 2]], $expanded->physicals());
@@ -105,7 +105,7 @@ final class ConstantColumnTest extends TestCase
             '2024-01-02 04:04:05 Europe/Warsaw',
             type_instance_of(DateTimeImmutable::class)
                 ->assert(
-                    (new PhpBackend())
+                    new PhpBackend()
                         ->constant(datetime_schema('a'), new DateTimeImmutable('2024-01-02 03:04:05 UTC'), 2)
                         ->withType(type_datetime('Europe/Warsaw'))
                         ->value(1),
@@ -119,7 +119,7 @@ final class ConstantColumnTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('integer and string are different column kinds');
 
-        (new PhpBackend())
+        new PhpBackend()
             ->constant(int_schema('a'), 1, 2)
             ->withType(type_string());
     }

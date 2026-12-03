@@ -22,7 +22,7 @@ final class OptionsTest extends TestCase
 
         static::assertSame(
             $blockFactory,
-            (new Options())
+            new Options()
                 ->withBlockFactory($blockFactory)
                 ->blockFactory(),
         );
@@ -30,7 +30,7 @@ final class OptionsTest extends TestCase
 
     public function test_normalize_round_trips(): void
     {
-        $options = (new Options())
+        $options = new Options()
             ->withFileFastPath(false)
             ->withBulkDelete(false)
             ->withBlockSize(6 * 1024 * 1024)
@@ -63,7 +63,7 @@ final class OptionsTest extends TestCase
 
     public function test_block_permissions_round_trip(): void
     {
-        $options = (new Options())->withBlockFactory(
+        $options = new Options()->withBlockFactory(
             new NativeLocalFileBlocksFactory(sys_get_temp_dir(), Permissions::private()),
         );
         $normalized = $options->normalize();
@@ -76,7 +76,7 @@ final class OptionsTest extends TestCase
     public function test_a_custom_block_factory_does_not_normalize(): void
     {
         static::assertNull(
-            (new Options())
+            new Options()
                 ->withBlockFactory($this->createStub(BlockFactory::class))
                 ->normalize(),
         );
@@ -96,7 +96,7 @@ final class OptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Copy part size must be between 5 MiB and 5 GB, got {$bytes} bytes");
 
-        (new Options())->withCopyPartSize($bytes);
+        new Options()->withCopyPartSize($bytes);
     }
 
     #[TestWith([5242880])]
@@ -105,7 +105,7 @@ final class OptionsTest extends TestCase
     {
         static::assertSame(
             $bytes,
-            (new Options())
+            new Options()
                 ->withCopyPartSize($bytes)
                 ->copyPartSize(),
         );
@@ -113,6 +113,6 @@ final class OptionsTest extends TestCase
 
     public function test_copy_part_size_defaults_to_256_mib(): void
     {
-        static::assertSame(268435456, (new Options())->normalize()['copy_part_size'] ?? null);
+        static::assertSame(268435456, new Options()->normalize()['copy_part_size'] ?? null);
     }
 }

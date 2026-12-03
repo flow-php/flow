@@ -11,7 +11,6 @@ use DOMElement;
 use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\flow_context;
@@ -39,21 +38,19 @@ final class DOMElementValueTest extends FlowTestCase
 
         static::assertSame(
             ['x', 'y'],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('value')->domElementValue(), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_getting_element_value_with_children(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $element = HTMLDocument::createFromString('<p><span>foobar</span></p>', LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
 
         static::assertInstanceOf(HTMLElement::class, $element->documentElement);
-        static::assertEquals('foobar', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('foobar', new FunctionContext(flow_context())->eval(
             ref('value')->domElementValue(),
             [
                 'value' => $element->documentElement,
@@ -62,14 +59,12 @@ final class DOMElementValueTest extends FlowTestCase
         ));
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_getting_simple_element_value(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $element = HTMLDocument::createFromString('<span>bar</span>', LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
 
         static::assertInstanceOf(HTMLElement::class, $element->documentElement);
-        static::assertEquals('bar', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('bar', new FunctionContext(flow_context())->eval(
             ref('value')->domElementValue(),
             [
                 'value' => $element->documentElement,
@@ -84,7 +79,7 @@ final class DOMElementValueTest extends FlowTestCase
         $xml->loadXML('<root><foo><bar>baz</bar></foo></root>');
 
         static::assertInstanceOf(DOMElement::class, $xml->documentElement);
-        static::assertEquals('baz', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('baz', new FunctionContext(flow_context())->eval(
             ref('value')->domElementValue(),
             [
                 'value' => $xml->documentElement->firstChild,
@@ -99,7 +94,7 @@ final class DOMElementValueTest extends FlowTestCase
         $xml->loadXML('<root><foo>bar</foo></root>');
 
         static::assertInstanceOf(DOMElement::class, $xml->documentElement);
-        static::assertEquals('bar', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('bar', new FunctionContext(flow_context())->eval(
             ref('value')->domElementValue(),
             [
                 'value' => $xml->documentElement->firstChild,

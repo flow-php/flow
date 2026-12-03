@@ -81,7 +81,7 @@ final class Now implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $tzes = (new Parameter($this->timeZone))->asInstancesOf($rows, $backend, DateTimeZone::class);
+        $tzes = new Parameter($this->timeZone)->asInstancesOf($rows, $backend, DateTimeZone::class);
         $results = [];
         $i = 0;
 
@@ -97,6 +97,6 @@ final class Now implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

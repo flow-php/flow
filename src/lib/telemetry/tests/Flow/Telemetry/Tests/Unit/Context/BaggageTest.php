@@ -66,7 +66,7 @@ final class BaggageTest extends TestCase
 
     public function test_chained_operations(): void
     {
-        $baggage = (new Baggage())
+        $baggage = new Baggage()
             ->with('a', '1')
             ->with('b', '2')
             ->with('c', '3')

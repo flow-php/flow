@@ -181,7 +181,7 @@ class SchemaReadingTest extends ParquetIntegrationTestCase
     public function test_reading_statistics(string $engineClass): void
     {
         $engine = ParquetEngineMother::create($engineClass);
-        $metadata = (new Reader(engine: $engine))
+        $metadata = new Reader(engine: $engine)
             ->read(__DIR__ . '/Fixtures/primitives.parquet')
             ->metadata();
 

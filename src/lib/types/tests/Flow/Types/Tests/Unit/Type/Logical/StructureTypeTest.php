@@ -658,7 +658,7 @@ final class StructureTypeTest extends TestCase
 
     public function test_element_lookup_returns_null_for_unknown_name(): void
     {
-        static::assertNull((new StructureType([new StructureElement('id', type_integer())]))->element('name'));
+        static::assertNull(new StructureType([new StructureElement('id', type_integer())])->element('name'));
     }
 
     public function test_constructor_requires_at_least_one_element(): void
@@ -713,9 +713,7 @@ final class StructureTypeTest extends TestCase
 
     public function test_optional_flag_defaults_to_false(): void
     {
-        static::assertFalse((new StructureType([new StructureElement('id', type_integer())]))->element(
-            'id',
-        )?->optional);
+        static::assertFalse(new StructureType([new StructureElement('id', type_integer())])->element('id')?->optional);
     }
 
     public function test_normalization_round_trip_preserves_interleaved_field_order(): void

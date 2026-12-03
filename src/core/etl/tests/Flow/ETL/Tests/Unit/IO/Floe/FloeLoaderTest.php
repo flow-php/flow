@@ -55,7 +55,7 @@ final class FloeLoaderTest extends TestCase
     {
         $filesystem = new RecordingFilesystem(memory_filesystem());
 
-        (new FloeLoader(path('memory://never-written.floe'), filesystem: $filesystem))->discard();
+        new FloeLoader(path('memory://never-written.floe'), filesystem: $filesystem)->discard();
 
         static::assertSame([], $filesystem->calls);
     }
@@ -240,7 +240,7 @@ final class FloeLoaderTest extends TestCase
     {
         $scratch = ReaderRoundTrip::scratch('floe-describe');
         $file = $scratch->suffix('/rows.floe');
-        $loader = (new FloeLoader($file, Metadata::fromArray(['owner' => 'tests']), new Options(1024)))
+        $loader = new FloeLoader($file, Metadata::fromArray(['owner' => 'tests']), new Options(1024))
             ->saveMode(SaveMode::Overwrite)
             ->withSchema(schema(int_schema('id'), str_schema('name')));
         $rebuilt = DescribeRoundTrip::rebuilt($loader);
@@ -263,11 +263,11 @@ final class FloeLoaderTest extends TestCase
         static::assertSame(
             ['by' => ['name'], 'write_columns' => true],
             DescribeRoundTrip::rebuilt(
-                (new FloeLoader(
+                new FloeLoader(
                     $scratch->suffix('/{name}/rows.floe'),
                     Metadata::fromArray(['owner' => 'tests']),
                     new Options(1024),
-                ))
+                )
                     ->saveMode(SaveMode::Overwrite)
                     ->withSchema(schema(int_schema('id'), str_schema('name')))
                     ->partitionBy('name', writeColumns: true),
@@ -285,7 +285,7 @@ final class FloeLoaderTest extends TestCase
     public function test_a_loader_with_another_codec_does_not_describe(): void
     {
         static::assertNull(
-            (new FloeLoader(
+            new FloeLoader(
                 ($scratch = ReaderRoundTrip::scratch('floe-codec'))->suffix('/rows.floe'),
                 options: new Options(1024, new class implements Codec {
                     public function encode(string $data): string
@@ -303,7 +303,7 @@ final class FloeLoaderTest extends TestCase
                         return 7;
                     }
                 }),
-            ))->describe(),
+            )->describe(),
         );
 
         native_local_filesystem()->rm($scratch);
@@ -312,11 +312,11 @@ final class FloeLoaderTest extends TestCase
     public function test_in_task_copies_every_setting_and_leaves_the_original(): void
     {
         $scratch = ReaderRoundTrip::scratch('in-task');
-        $loader = (new FloeLoader(
+        $loader = new FloeLoader(
             $scratch->suffix('/rows.out'),
             Metadata::fromArray(['owner' => 'tests']),
             new Options(1024),
-        ))
+        )
             ->saveMode(SaveMode::Overwrite)
             ->partitionBy('name')
             ->withSchema(schema(int_schema('id')));

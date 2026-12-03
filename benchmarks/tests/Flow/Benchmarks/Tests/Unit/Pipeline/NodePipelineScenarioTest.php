@@ -34,10 +34,10 @@ final class NodePipelineScenarioTest extends TestCase
     #[DataProvider('sources')]
     public function test_it_writes_one_record_per_source_row(NodeSource $source, string $marker): void
     {
-        (new NodeFixture($source, self::ROWS))->warm();
+        new NodeFixture($source, self::ROWS)->warm();
 
         $written = new WrittenFile(Paths::var() . '/pipeline_' . $source->value . '_*.txt');
-        (new NodePipelineScenario($source, self::ROWS))->run();
+        new NodePipelineScenario($source, self::ROWS)->run();
 
         $contents = (string) file_get_contents($written->path());
         $written->remove();

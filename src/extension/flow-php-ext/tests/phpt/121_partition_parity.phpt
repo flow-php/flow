@@ -24,7 +24,7 @@ $cases = [
     'a composite key' => [[int_schema('k'), str_schema('s')], [[1, 'a'], [1, 'b'], [2, 'a'], [1, 'a']]],
     'maps with nulls' => [[map_schema('k', type_map(type_string(), type_integer()), nullable: true)], [[['a' => 1]], [['b' => 2, 'a' => 1]], [null], [['a' => 1, 'b' => 2]]]],
     'xml' => [[xml_schema('k')], [['<a/>'], ['<b>1</b>'], ['<a/>']]],
-    ...(class_exists('\Dom\HTMLDocument') ? ['html' => [[html_schema('k')], [[$html('a')], [$html('b')], [$html('a')]]]] : []),
+    'html' => [[html_schema('k')], [[$html('a')], [$html('b')], [$html('a')]]],
 ];
 
 $partitioned = static function (Backend $partitioner, Backend $columns, array $definitions, array $values, int $buckets, int $offset): array {
@@ -55,10 +55,6 @@ foreach ($cases as $label => [$definitions, $values]) {
     }
 
     echo $label, ': ', implode(', ', array_unique($outcomes)), "\n";
-}
-
-if (!class_exists('\Dom\HTMLDocument')) {
-    echo "html: same\n";
 }
 
 $empty = array_to_rows([], schema(int_schema('k')), $rust);

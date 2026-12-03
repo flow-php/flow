@@ -10,7 +10,6 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\Doctrine\Bulk\BulkData;
 use Flow\Doctrine\Bulk\Columns;
@@ -253,7 +252,7 @@ final class BulkDataTest extends TestCase
 
         // Provide custom type for only one column
         $customTypes = [
-            'id' => Type::getType(Types::INTEGER),
+            'id' => Types::INTEGER,
             // 'name' not provided - should fall back to database lookup
         ];
 
@@ -277,8 +276,8 @@ final class BulkDataTest extends TestCase
         $connection = $this->createSQLiteConnection();
 
         $table = new Table('special_table', [
-            new Column('user_id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('first_name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 100]),
+            new Column('user_id', Types::INTEGER, ['notnull' => true]),
+            new Column('first_name', Types::STRING, ['notnull' => true, 'length' => 100]),
         ]);
         $connection->createSchemaManager()->createTable($table);
 
@@ -340,8 +339,8 @@ final class BulkDataTest extends TestCase
         $tableDefinition = new TableDefinition('test_table', $connection);
 
         $customTypes = [
-            'id' => Type::getType(Types::INTEGER),
-            'name' => Type::getType(Types::STRING),
+            'id' => Types::INTEGER,
+            'name' => Types::STRING,
         ];
 
         $bulkData = new BulkData(
@@ -563,7 +562,7 @@ final class BulkDataTest extends TestCase
 
         // Custom type that converts values
         $customTypes = [
-            'id' => Type::getType(Types::INTEGER),
+            'id' => Types::INTEGER,
         ];
 
         $bulkData = new BulkData(
@@ -586,11 +585,11 @@ final class BulkDataTest extends TestCase
     {
         static::assertSame(
             ['2026-01-02 03:04:05'],
-            array_values((new BulkData(
+            array_values(new BulkData(
                 [['name' => new DateTimeImmutable('2026-01-02 03:04:05')]],
-                ['name' => Type::getType(Types::DATETIME_MUTABLE)],
+                ['name' => 'datetime'],
                 $style,
-            ))->toSqlParameters(new TableDefinition('test_table', $this->createConnectionWithTable('test_table')))),
+            )->toSqlParameters(new TableDefinition('test_table', $this->createConnectionWithTable('test_table')))),
         );
     }
 
@@ -600,11 +599,11 @@ final class BulkDataTest extends TestCase
     {
         static::assertSame(
             ['2026-01-02 03:04:05'],
-            array_values((new BulkData(
+            array_values(new BulkData(
                 [['name' => new DateTime('2026-01-02 03:04:05')]],
-                ['name' => Type::getType(Types::DATETIME_IMMUTABLE)],
+                ['name' => Types::DATETIME_IMMUTABLE],
                 $style,
-            ))->toSqlParameters(new TableDefinition('test_table', $this->createConnectionWithTable('test_table')))),
+            )->toSqlParameters(new TableDefinition('test_table', $this->createConnectionWithTable('test_table')))),
         );
     }
 
@@ -767,10 +766,10 @@ final class BulkDataTest extends TestCase
     private function createComplexTestTable(Connection $connection, string $tableName): void
     {
         $table = new Table($tableName, [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('age', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+            new Column('age', Types::INTEGER, ['notnull' => true]),
+            new Column('active', Types::BOOLEAN, ['notnull' => true]),
         ]);
 
         $connection->createSchemaManager()->createTable($table);
@@ -803,8 +802,8 @@ final class BulkDataTest extends TestCase
     private function createTestTable(Connection $connection, string $tableName): void
     {
         $table = new Table($tableName, [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
         ]);
 
         $connection->createSchemaManager()->createTable($table);
@@ -819,8 +818,8 @@ final class BulkDataTest extends TestCase
 
     public function test_chunk_splits_and_preserves_types_and_parameters_style(): void
     {
-        $types = ['id' => Type::getType(Types::INTEGER)];
-        $chunks = (new BulkData([['id' => 1], ['id' => 2], ['id' => 3]], $types, SQLParametersStyle::NAMED))->chunk(2);
+        $types = ['id' => Types::INTEGER];
+        $chunks = new BulkData([['id' => 1], ['id' => 2], ['id' => 3]], $types, SQLParametersStyle::NAMED)->chunk(2);
 
         static::assertCount(2, $chunks);
         static::assertSame([['id' => 1], ['id' => 2]], $chunks[0]->rows());

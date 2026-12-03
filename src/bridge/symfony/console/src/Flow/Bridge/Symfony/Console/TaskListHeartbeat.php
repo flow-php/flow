@@ -74,7 +74,7 @@ final class TaskListHeartbeat implements ConsoleHeartbeat
         $this->graph?->recorded($pulse);
         $this->frame++;
         $this->last = $pulse;
-        $width = min(self::MAX_WIDTH, (new Terminal())->getWidth()) - 1;
+        $width = min(self::MAX_WIDTH, new Terminal()->getWidth()) - 1;
         $exact = $this->lines($pulse, $width, false);
         $this->short = $exact === null;
 
@@ -107,7 +107,7 @@ final class TaskListHeartbeat implements ConsoleHeartbeat
 
         if (StageLine::readCompleted($last)) {
             $this->output->writeln('');
-            $this->output->writeln($this->summary($last, min(self::MAX_WIDTH, (new Terminal())->getWidth()) - 1));
+            $this->output->writeln($this->summary($last, min(self::MAX_WIDTH, new Terminal()->getWidth()) - 1));
             $this->output->writeln('');
         }
 
@@ -381,7 +381,7 @@ final class TaskListHeartbeat implements ConsoleHeartbeat
     private function redraw(array $lines, array $done): void
     {
         $from = $this->frozenLines;
-        $reachable = max(1, (new Terminal())->getHeight() - 1);
+        $reachable = max(1, new Terminal()->getHeight() - 1);
 
         while ((count($lines) - $this->frozenLines) > $reachable && ($done[$this->frozenLines] ?? false)) {
             $this->frozenLines++;

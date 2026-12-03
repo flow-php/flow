@@ -27,7 +27,7 @@ final readonly class ColumnMixScenario
     public function run(): void
     {
         data_frame(BenchmarkConfig::builder())
-            ->read((new SourceExtractor($this->source, SchemaMode::declared, $this->rows))->extractor())
+            ->read(new SourceExtractor($this->source, SchemaMode::declared, $this->rows)->extractor())
             ->select(...$this->columns())
             ->run();
     }

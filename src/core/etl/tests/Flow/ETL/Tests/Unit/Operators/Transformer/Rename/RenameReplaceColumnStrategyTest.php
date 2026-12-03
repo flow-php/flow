@@ -16,7 +16,7 @@ final class RenameReplaceColumnStrategyTest extends FlowTestCase
     {
         static::assertSame(
             ['a_b' => 'a-b', 'c_d' => 'c-d'],
-            (new RenameReplaceColumnStrategy('_', '-'))->renames(schema(
+            new RenameReplaceColumnStrategy('_', '-')->renames(schema(
                 int_schema('a_b'),
                 int_schema('id'),
                 int_schema('c_d'),

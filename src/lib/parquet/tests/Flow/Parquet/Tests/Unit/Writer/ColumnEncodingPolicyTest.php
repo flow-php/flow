@@ -103,13 +103,13 @@ final class ColumnEncodingPolicyTest extends TestCase
     ): void {
         static::assertSame(
             $encoding,
-            (new ColumnEncodingPolicy($writerVersion, $dictionaryEnabled))->encodingFor($column),
+            new ColumnEncodingPolicy($writerVersion, $dictionaryEnabled)->encodingFor($column),
         );
     }
 
     public function test_a_requested_dictionary_wins_over_a_disabled_dictionary(): void
     {
-        static::assertSame(Encodings::RLE_DICTIONARY, (new ColumnEncodingPolicy(1, false))->encodingFor(
+        static::assertSame(Encodings::RLE_DICTIONARY, new ColumnEncodingPolicy(1, false)->encodingFor(
             FlatColumn::string('c'),
             Encodings::RLE_DICTIONARY,
         ));
@@ -117,7 +117,7 @@ final class ColumnEncodingPolicyTest extends TestCase
 
     public function test_a_requested_encoding_the_column_takes_is_kept(): void
     {
-        static::assertSame(Encodings::DELTA_LENGTH_BYTE_ARRAY, (new ColumnEncodingPolicy(1))->encodingFor(
+        static::assertSame(Encodings::DELTA_LENGTH_BYTE_ARRAY, new ColumnEncodingPolicy(1)->encodingFor(
             FlatColumn::string('c'),
             Encodings::DELTA_LENGTH_BYTE_ARRAY,
         ));
@@ -133,7 +133,7 @@ final class ColumnEncodingPolicyTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
 
-        (new ColumnEncodingPolicy($writerVersion))->encodingFor($column, $encoding);
+        new ColumnEncodingPolicy($writerVersion)->encodingFor($column, $encoding);
     }
 
     public function test_fallback_encodings_follow_arrow_rs(): void

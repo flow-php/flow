@@ -28,7 +28,7 @@ final class CSVWriteOptionsTest extends TestCase
 
     public function test_an_empty_escape_is_accepted(): void
     {
-        static::assertSame('', (new CSVWriteOptions(escape: ''))->escape);
+        static::assertSame('', new CSVWriteOptions(escape: '')->escape);
     }
 
     #[TestWith(['', '"', '\\', 'Separator must be a single character'])]

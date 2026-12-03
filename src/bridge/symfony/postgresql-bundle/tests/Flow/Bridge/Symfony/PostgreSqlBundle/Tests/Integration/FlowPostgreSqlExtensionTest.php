@@ -1921,7 +1921,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
 
     public function test_migrate_command_receives_the_configured_lock_timeout(): void
     {
-        $container = (new ExtensionContext())->load([
+        $container = new ExtensionContext()->load([
             'connections' => [
                 'default' => ['dsn' => 'postgresql://postgres:postgres@localhost:5432/postgres'],
             ],

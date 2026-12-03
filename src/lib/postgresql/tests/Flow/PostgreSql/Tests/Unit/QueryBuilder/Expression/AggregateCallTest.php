@@ -44,7 +44,7 @@ final class AggregateCallTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        $deparsed = (new ParsedQuery($parseResult))->deparse();
+        $deparsed = new ParsedQuery($parseResult)->deparse();
 
         static::assertSame('SELECT count(*) FROM users', $deparsed);
     }
@@ -67,7 +67,7 @@ final class AggregateCallTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        $deparsed = (new ParsedQuery($parseResult))->deparse();
+        $deparsed = new ParsedQuery($parseResult)->deparse();
 
         static::assertSame('SELECT sum(amount) FROM orders', $deparsed);
     }
@@ -90,7 +90,7 @@ final class AggregateCallTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        $deparsed = (new ParsedQuery($parseResult))->deparse();
+        $deparsed = new ParsedQuery($parseResult)->deparse();
 
         static::assertSame('SELECT count(DISTINCT user_id) FROM sessions', $deparsed);
     }
@@ -264,7 +264,7 @@ final class AggregateCallTest extends TestCase
     {
         $this->expectException(InvalidExpressionException::class);
 
-        (new ReflectionClass(AggregateCall::class))->newInstance([], []);
+        new ReflectionClass(AggregateCall::class)->newInstance([], []);
     }
 
     public function test_throws_exception_for_star_with_arguments(): void

@@ -11,7 +11,7 @@ final class NullCountTest extends TestCase
 {
     public function test_counts_nulls(): void
     {
-        static::assertSame(2, (new NullCount())->of([null, 0, '', null, false]));
-        static::assertSame(0, (new NullCount())->of([]));
+        static::assertSame(2, new NullCount()->of([null, 0, '', null, false]));
+        static::assertSame(0, new NullCount()->of([]));
     }
 }

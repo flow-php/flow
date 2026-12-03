@@ -17,7 +17,7 @@ final class SkipTransactionRollbackTest extends TestCase
 {
     public function test_attribute_can_target_class(): void
     {
-        $attribute = (new ReflectionClass(SkipTransactionRollback::class))->getAttributes(
+        $attribute = new ReflectionClass(SkipTransactionRollback::class)->getAttributes(
             Attribute::class,
         )[0]->newInstance();
 
@@ -26,7 +26,7 @@ final class SkipTransactionRollbackTest extends TestCase
 
     public function test_attribute_can_target_method(): void
     {
-        $attribute = (new ReflectionClass(SkipTransactionRollback::class))->getAttributes(
+        $attribute = new ReflectionClass(SkipTransactionRollback::class)->getAttributes(
             Attribute::class,
         )[0]->newInstance();
 
@@ -35,7 +35,7 @@ final class SkipTransactionRollbackTest extends TestCase
 
     public function test_attribute_detected_on_class(): void
     {
-        static::assertNotEmpty((new ReflectionClass(SkippedTestCase::class))->getAttributes(
+        static::assertNotEmpty(new ReflectionClass(SkippedTestCase::class)->getAttributes(
             SkipTransactionRollback::class,
         ));
     }
@@ -43,7 +43,7 @@ final class SkipTransactionRollbackTest extends TestCase
     public function test_attribute_detected_on_method(): void
     {
         static::assertNotEmpty(
-            (new ReflectionClass(SkippedMethodTestCase::class))
+            new ReflectionClass(SkippedMethodTestCase::class)
                 ->getMethod('test_something')
                 ->getAttributes(SkipTransactionRollback::class),
         );
@@ -60,8 +60,6 @@ final class SkipTransactionRollbackTest extends TestCase
 
     public function test_attribute_not_present_on_normal_class(): void
     {
-        static::assertEmpty((new ReflectionClass(NormalTestCase::class))->getAttributes(
-            SkipTransactionRollback::class,
-        ));
+        static::assertEmpty(new ReflectionClass(NormalTestCase::class)->getAttributes(SkipTransactionRollback::class));
     }
 }

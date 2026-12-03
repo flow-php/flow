@@ -8,7 +8,6 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Values\Schema;
 
@@ -24,13 +23,13 @@ final readonly class KeySetSqlite
         $connection
             ->createSchemaManager()
             ->createTable(
-                (new Table($table, [
-                    new Column('id', Type::getType(Types::INTEGER)),
-                    new Column('k', Type::getType(Types::STRING), [
+                new Table($table, [
+                    new Column('id', Types::INTEGER),
+                    new Column('k', Types::STRING, [
                         'length' => 10,
                         'platformOptions' => ['collation' => 'NOCASE'],
                     ]),
-                ]))
+                ])
                     ->edit()
                     ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                     ->create(),

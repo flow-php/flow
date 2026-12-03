@@ -39,7 +39,7 @@ final readonly class ListDefinition implements Definition
     ) {
         $this->name = $name;
         $this->metadata = $metadata ?? Metadata::empty();
-        $this->type = (new TypeProjection($this->name))->list($type);
+        $this->type = new TypeProjection($this->name)->list($type);
     }
 
     /**

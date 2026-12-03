@@ -50,7 +50,7 @@ final class CSVLineReaderTest extends TestCase
     {
         static::assertSame(
             ['"a",b', 'c,d'],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream("\"a\",b\nc,d"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream("\"a\",b\nc,d"))),
         );
     }
 
@@ -58,7 +58,7 @@ final class CSVLineReaderTest extends TestCase
     {
         static::assertSame(
             ["\"a\nb\",c", 'd'],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream("\"a\nb\",c\nd"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream("\"a\nb\",c\nd"))),
         );
     }
 
@@ -66,7 +66,7 @@ final class CSVLineReaderTest extends TestCase
     {
         static::assertSame(
             ["\"x\\\"y\nz\",1", '"p",2'],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream("\"x\\\"y\nz\",1\n\"p\",2"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream("\"x\\\"y\nz\",1\n\"p\",2"))),
         );
     }
 
@@ -74,7 +74,7 @@ final class CSVLineReaderTest extends TestCase
     {
         static::assertSame(
             ["\"a\"\"\nb\",1", '"c",2'],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream("\"a\"\"\nb\",1\n\"c\",2"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream("\"a\"\"\nb\",1\n\"c\",2"))),
         );
     }
 
@@ -82,7 +82,7 @@ final class CSVLineReaderTest extends TestCase
     {
         static::assertSame(
             ['x"y,1', '"p",2'],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream("x\"y,1\n\"p\",2"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream("x\"y,1\n\"p\",2"))),
         );
     }
 
@@ -92,11 +92,11 @@ final class CSVLineReaderTest extends TestCase
 
         static::assertSame(
             ["\"x\\\",1\n\"p\",2"],
-            iterator_to_array((new CSVLineReader('"', escape: '\\'))->readLines(new MemorySourceStream($content))),
+            iterator_to_array(new CSVLineReader('"', escape: '\\')->readLines(new MemorySourceStream($content))),
         );
         static::assertSame(
             ['"x\\",1', '"p",2'],
-            iterator_to_array((new CSVLineReader('"', escape: ''))->readLines(new MemorySourceStream($content))),
+            iterator_to_array(new CSVLineReader('"', escape: '')->readLines(new MemorySourceStream($content))),
         );
     }
 
@@ -104,7 +104,7 @@ final class CSVLineReaderTest extends TestCase
     {
         static::assertSame(
             ['a,b', 'c,d'],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream("a,b\nc,d"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream("a,b\nc,d"))),
         );
     }
 
@@ -112,7 +112,7 @@ final class CSVLineReaderTest extends TestCase
     {
         static::assertSame(
             ["x,'y;1", "a;'b\nc';d", 'e;f'],
-            iterator_to_array((new CSVLineReader("'", ';'))->readLines(
+            iterator_to_array(new CSVLineReader("'", ';')->readLines(
                 new MemorySourceStream("x,'y;1\na;'b\nc';d\ne;f"),
             )),
         );
@@ -124,7 +124,7 @@ final class CSVLineReaderTest extends TestCase
 
         static::assertSame(
             [$open . "\nd"],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream($open . "\nd"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream($open . "\nd"))),
         );
         static::assertSame(PREG_NO_ERROR, preg_last_error());
     }
@@ -136,11 +136,11 @@ final class CSVLineReaderTest extends TestCase
 
         static::assertSame(
             [$closed, 'c'],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream($closed . "\nc"))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream($closed . "\nc"))),
         );
         static::assertSame(
             [$open . "\nc\""],
-            iterator_to_array((new CSVLineReader('"'))->readLines(new MemorySourceStream($open . "\nc\""))),
+            iterator_to_array(new CSVLineReader('"')->readLines(new MemorySourceStream($open . "\nc\""))),
         );
     }
 
@@ -158,7 +158,7 @@ final class CSVLineReaderTest extends TestCase
     ): void {
         static::assertSame(
             $expected,
-            iterator_to_array((new CSVLineReader($enclosure, $separator, $escape))->readLines(
+            iterator_to_array(new CSVLineReader($enclosure, $separator, $escape)->readLines(
                 new MemorySourceStream($content),
             )),
         );
@@ -168,7 +168,7 @@ final class CSVLineReaderTest extends TestCase
     {
         $stream = new LengthCapturingSourceStream("id,name\n1,foo", path('s3://bucket/users.csv'));
 
-        iterator_to_array((new CSVLineReader('"', charactersReadInLine: 4096))->readLines($stream));
+        iterator_to_array(new CSVLineReader('"', charactersReadInLine: 4096)->readLines($stream));
 
         static::assertSame([4096], $stream->capturedLengths);
     }
@@ -177,7 +177,7 @@ final class CSVLineReaderTest extends TestCase
     {
         $stream = new LengthCapturingSourceStream("id,name\n1,foo", path('s3://bucket/users.csv'));
 
-        iterator_to_array((new CSVLineReader('"'))->readLines($stream));
+        iterator_to_array(new CSVLineReader('"')->readLines($stream));
 
         static::assertSame([null], $stream->capturedLengths);
     }

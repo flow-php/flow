@@ -185,11 +185,11 @@ final class FlatColumnTest extends TestCase
         static::assertSame($converted, $logical->convertedType());
         static::assertSame(
             $converted->value,
-            (new FlatColumn('c', PhysicalType::BYTE_ARRAY, logicalType: $logical))->toThrift()->converted_type,
+            new FlatColumn('c', PhysicalType::BYTE_ARRAY, logicalType: $logical)->toThrift()->converted_type,
         );
         static::assertSame(
             $converted->value,
-            (new FlatColumn('c', PhysicalType::BYTE_ARRAY, $converted, $logical))->toThrift()->converted_type,
+            new FlatColumn('c', PhysicalType::BYTE_ARRAY, $converted, $logical)->toThrift()->converted_type,
         );
     }
 
@@ -197,23 +197,23 @@ final class FlatColumnTest extends TestCase
     public function test_a_logical_type_without_a_converted_equivalent_writes_none(LogicalType $logical): void
     {
         static::assertNull($logical->convertedType());
-        static::assertNull((new FlatColumn(
+        static::assertNull(new FlatColumn(
             'c',
             PhysicalType::BYTE_ARRAY,
             logicalType: $logical,
-        ))->toThrift()->converted_type);
+        )->toThrift()->converted_type);
     }
 
     public function test_a_converted_type_alone_is_written_as_given(): void
     {
         static::assertSame(
             ConvertedType::INTERVAL->value,
-            (new FlatColumn(
+            new FlatColumn(
                 'c',
                 PhysicalType::FIXED_LEN_BYTE_ARRAY,
                 ConvertedType::INTERVAL,
                 typeLength: 12,
-            ))->toThrift()->converted_type,
+            )->toThrift()->converted_type,
         );
     }
 

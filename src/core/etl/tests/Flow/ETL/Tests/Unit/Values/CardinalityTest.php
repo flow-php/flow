@@ -173,7 +173,7 @@ final class CardinalityTest extends FlowTestCase
     {
         static::assertSame(
             ['at_most' => 10, 'estimate' => 5, 'relative_error' => 0.25],
-            (new Cardinality(10, 5, 0.25))->normalize(),
+            new Cardinality(10, 5, 0.25)->normalize(),
         );
         static::assertSame(
             ['at_most' => null, 'estimate' => null, 'relative_error' => 0.5],
@@ -183,7 +183,7 @@ final class CardinalityTest extends FlowTestCase
 
     public function test_normalize_gives_no_relative_error_when_it_is_not_finite(): void
     {
-        static::assertNull((new Cardinality(null, 5, INF))->normalize()['relative_error']);
-        static::assertNull((new Cardinality(null, 5, NAN))->normalize()['relative_error']);
+        static::assertNull(new Cardinality(null, 5, INF)->normalize()['relative_error']);
+        static::assertNull(new Cardinality(null, 5, NAN)->normalize()['relative_error']);
     }
 }

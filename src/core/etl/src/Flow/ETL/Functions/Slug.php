@@ -90,10 +90,10 @@ final class Slug implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $strings = (new Parameter($this->string))->asStrings($rows, $backend);
-        $separators = (new Parameter($this->separator))->asStrings($rows, $backend, '-');
-        $locales = (new Parameter($this->locale))->asStrings($rows, $backend);
-        $symbolsMaps = (new Parameter($this->symbolsMap))->asArrays($rows, $backend);
+        $strings = new Parameter($this->string)->asStrings($rows, $backend);
+        $separators = new Parameter($this->separator)->asStrings($rows, $backend, '-');
+        $locales = new Parameter($this->locale)->asStrings($rows, $backend);
+        $symbolsMaps = new Parameter($this->symbolsMap)->asArrays($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -107,7 +107,7 @@ final class Slug implements ScalarFunction
                     throw new InvalidArgumentException('Slug function requires non-null value');
                 }
 
-                $results[] = (new AsciiSlugger(symbolsMap: $symbolsMap))
+                $results[] = new AsciiSlugger(symbolsMap: $symbolsMap)
                     ->slug($string, $separator, $locale)
                     ->toString();
             }
@@ -115,6 +115,6 @@ final class Slug implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

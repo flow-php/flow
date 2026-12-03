@@ -16,7 +16,7 @@ final readonly class SpineCopyingRule implements Rewrite, Rule
 {
     public function apply(LogicalPlan $plan, Backend $backend): LogicalPlan
     {
-        return new LogicalPlan((new TransformUp())->of($plan->root, $this));
+        return new LogicalPlan(new TransformUp()->of($plan->root, $this));
     }
 
     public function of(Node $original, Node $rebuilt): Node

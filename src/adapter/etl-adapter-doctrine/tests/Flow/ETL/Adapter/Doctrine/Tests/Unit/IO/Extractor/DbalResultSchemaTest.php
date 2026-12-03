@@ -25,7 +25,7 @@ final class DbalResultSchemaTest extends FlowTestCase
         $this->expectException(DriverException::class);
         $this->expectExceptionMessage('no such column: nope');
 
-        (new DbalResultSchema())->of(
+        new DbalResultSchema()->of(
             InMemorySqlite::withUsers(InMemorySqlite::connection(), 1),
             'SELECT nope FROM users',
             self::class,
@@ -36,13 +36,13 @@ final class DbalResultSchemaTest extends FlowTestCase
     {
         $this->expectException(TableNotFoundException::class);
 
-        (new DbalResultSchema())->of(InMemorySqlite::connection(), 'SELECT id FROM missing', self::class);
+        new DbalResultSchema()->of(InMemorySqlite::connection(), 'SELECT id FROM missing', self::class);
     }
 
     public function test_a_query_the_probe_cannot_wrap_chains_the_driver_error(): void
     {
         try {
-            (new DbalResultSchema())->of(InMemorySqlite::connection(), 'SELECT 1; SELECT 2', self::class);
+            new DbalResultSchema()->of(InMemorySqlite::connection(), 'SELECT 1; SELECT 2', self::class);
             static::fail('a query the probe cannot wrap must not describe');
         } catch (SchemaNotDerivableException $e) {
             static::assertInstanceOf(SyntaxErrorException::class, $e->getPrevious());
@@ -54,7 +54,7 @@ final class DbalResultSchemaTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('id', true), str_schema('name', true)),
-            (new DbalResultSchema())->of(
+            new DbalResultSchema()->of(
                 InMemorySqlite::withUsers(InMemorySqlite::connection(), 3),
                 'SELECT id, name FROM users WHERE id > :min',
                 self::class,
@@ -69,7 +69,7 @@ final class DbalResultSchemaTest extends FlowTestCase
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('reports no column types for a query result, so this query cannot be typed');
 
-        (new DbalResultSchema())->of(
+        new DbalResultSchema()->of(
             InMemorySqlite::withUsers(InMemorySqlite::connection(new NativeHandleStub(new NonSqlitePdo())), 1),
             'SELECT id FROM users',
             self::class,
@@ -83,7 +83,7 @@ final class DbalResultSchemaTest extends FlowTestCase
             'the stdClass driver reports no column types for a query result, so this query cannot be typed',
         );
 
-        (new DbalResultSchema())->of(
+        new DbalResultSchema()->of(
             InMemorySqlite::withUsers(InMemorySqlite::connection(new NativeHandleStub(new stdClass())), 1),
             'SELECT id FROM users',
             self::class,
@@ -94,7 +94,7 @@ final class DbalResultSchemaTest extends FlowTestCase
     {
         static::assertSame(
             ['id'],
-            (new DbalResultSchema())->of(
+            new DbalResultSchema()->of(
                 InMemorySqlite::withUsers(InMemorySqlite::connection(), 1),
                 'SELECT id FROM users;',
                 self::class,

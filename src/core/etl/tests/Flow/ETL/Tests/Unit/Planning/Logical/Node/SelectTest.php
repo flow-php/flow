@@ -52,10 +52,10 @@ final class SelectTest extends FlowTestCase
     {
         static::assertEquals(
             RequiredColumns::only('a', 'b'),
-            (new Select(NodeMother::read(), [
+            new Select(NodeMother::read(), [
                 'a',
                 ref('b'),
-            ]))->requiredInputColumns(RequiredColumns::allBut('x')),
+            ])->requiredInputColumns(RequiredColumns::allBut('x')),
         );
     }
 }

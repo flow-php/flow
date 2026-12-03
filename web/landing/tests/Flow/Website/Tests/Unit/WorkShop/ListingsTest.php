@@ -18,7 +18,7 @@ final class ListingsTest extends TestCase
     {
         static::assertSame(
             ['blueprints', 'ai', 'sponsoring', 'consulting'],
-            array_map(static fn($category): string => $category->id, (new Listings())->all()),
+            array_map(static fn($category): string => $category->id, new Listings()->all()),
         );
     }
 
@@ -26,7 +26,7 @@ final class ListingsTest extends TestCase
     {
         $slugs = [];
 
-        foreach ((new Listings())->all() as $category) {
+        foreach (new Listings()->all() as $category) {
             foreach ($category->listings as $listing) {
                 $slugs[] = $listing->slug;
             }
@@ -37,7 +37,7 @@ final class ListingsTest extends TestCase
 
     public function test_every_available_listing_has_a_route(): void
     {
-        foreach ((new Listings())->all() as $category) {
+        foreach (new Listings()->all() as $category) {
             foreach ($category->listings as $listing) {
                 if ($listing->available) {
                     static::assertNotNull($listing->route, $listing->slug);
@@ -49,7 +49,7 @@ final class ListingsTest extends TestCase
 
     public function test_find_by_slug_returns_the_listing_with_its_category(): void
     {
-        $listing = (new Listings())->findBySlug('claude-skills');
+        $listing = new Listings()->findBySlug('claude-skills');
 
         static::assertSame('Claude Code Skills', $listing->name);
         static::assertSame('AI', $listing->category);
@@ -61,6 +61,6 @@ final class ListingsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Listing not found: unknown');
 
-        (new Listings())->findBySlug('unknown');
+        new Listings()->findBySlug('unknown');
     }
 }

@@ -23,7 +23,7 @@ final class MultisetDigestTest extends TestCase
     {
         static::assertEquals(
             new MultisetDigest(0x1FFFFFFFE, PHP_INT_MIN),
-            (new MultisetDigest(0xFFFFFFFF, PHP_INT_MAX))->plus(new MultisetDigest(0xFFFFFFFF, 1)),
+            new MultisetDigest(0xFFFFFFFF, PHP_INT_MAX)->plus(new MultisetDigest(0xFFFFFFFF, 1)),
         );
     }
 
@@ -39,11 +39,11 @@ final class MultisetDigestTest extends TestCase
     {
         static::assertEquals(
             new MultisetDigest(PHP_INT_MIN, PHP_INT_MAX),
-            MultisetDigest::fromHex((new MultisetDigest(PHP_INT_MIN, PHP_INT_MAX))->hex()),
+            MultisetDigest::fromHex(new MultisetDigest(PHP_INT_MIN, PHP_INT_MAX)->hex()),
         );
         static::assertEquals(
             new MultisetDigest(PHP_INT_MAX, PHP_INT_MIN),
-            MultisetDigest::fromHex((new MultisetDigest(PHP_INT_MAX, PHP_INT_MIN))->hex()),
+            MultisetDigest::fromHex(new MultisetDigest(PHP_INT_MAX, PHP_INT_MIN)->hex()),
         );
     }
 
@@ -82,13 +82,13 @@ final class MultisetDigestTest extends TestCase
     {
         static::assertEquals(
             new MultisetDigest(-2, 0),
-            (new MultisetDigest(-1, PHP_INT_MIN))->plus(new MultisetDigest(-1, PHP_INT_MIN)),
+            new MultisetDigest(-1, PHP_INT_MIN)->plus(new MultisetDigest(-1, PHP_INT_MIN)),
         );
     }
 
     public function test_hex_is_the_high_lane_then_the_low_lane_in_two_complement(): void
     {
-        static::assertSame('800000000000000000000001fffffffe', (new MultisetDigest(0x1FFFFFFFE, PHP_INT_MIN))->hex());
-        static::assertSame('0000000000000002ffffffffffffffff', (new MultisetDigest(-1, 2))->hex());
+        static::assertSame('800000000000000000000001fffffffe', new MultisetDigest(0x1FFFFFFFE, PHP_INT_MIN)->hex());
+        static::assertSame('0000000000000002ffffffffffffffff', new MultisetDigest(-1, 2)->hex());
     }
 }

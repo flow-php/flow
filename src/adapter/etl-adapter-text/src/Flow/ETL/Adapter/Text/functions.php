@@ -35,7 +35,7 @@ function to_text(
     string $new_line_separator = PHP_EOL,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): TextLoader {
-    return (new TextLoader(is_string($path) ? path_real($path) : $path, $filesystem))->withNewLineSeparator(
+    return new TextLoader(is_string($path) ? path_real($path) : $path, $filesystem)->withNewLineSeparator(
         $new_line_separator,
     );
 }

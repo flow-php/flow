@@ -30,10 +30,10 @@ final class ColumnChunkReaderTest extends TestCase
         $offsetIndex = $file->indexes()->offsetIndex(0, $id) ?? static::fail('No offset index');
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
 
-        $pages = iterator_to_array((new ColumnChunkReader(
+        $pages = iterator_to_array(new ColumnChunkReader(
             new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()),
             new Options(),
-        ))->read($file->metadata()->rowGroups()->all()[0]->getColumnChunk($id), $id, $stream, $offsetIndex, [2, 3]));
+        )->read($file->metadata()->rowGroups()->all()[0]->getColumnChunk($id), $id, $stream, $offsetIndex, [2, 3]));
 
         static::assertSame(
             [4 => [4, 5], 6 => [6, 7]],
@@ -58,10 +58,10 @@ final class ColumnChunkReaderTest extends TestCase
         $offsetIndex = $file->indexes()->offsetIndex(0, $word) ?? static::fail('No offset index');
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
 
-        $pages = iterator_to_array((new ColumnChunkReader(
+        $pages = iterator_to_array(new ColumnChunkReader(
             new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()),
             new Options(),
-        ))->read($chunk, $word, $stream, $offsetIndex, [3]));
+        )->read($chunk, $word, $stream, $offsetIndex, [3]));
 
         static::assertSame(
             [6 => ['w0', 'w1']],
@@ -112,10 +112,10 @@ final class ColumnChunkReaderTest extends TestCase
         $offsetIndex = $file->indexes()->offsetIndex(0, $word) ?? static::fail('No offset index');
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
 
-        iterator_to_array((new ColumnChunkReader(
+        iterator_to_array(new ColumnChunkReader(
             new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()),
             new Options(),
-        ))->read($chunk, $word, $stream, $offsetIndex, [0, 1]));
+        )->read($chunk, $word, $stream, $offsetIndex, [0, 1]));
 
         static::assertSame(1, $stream->reads);
         static::assertSame($offsetIndex->pages[2]->offset - $chunk->pageOffset(), $stream->bytes);
@@ -129,10 +129,10 @@ final class ColumnChunkReaderTest extends TestCase
         $chunk = $file->metadata()->rowGroups()->all()[0]->getColumnChunk($word);
         $offsetIndex = $file->indexes()->offsetIndex(0, $word) ?? static::fail('No offset index');
 
-        $pages = iterator_to_array((new ColumnChunkReader(
+        $pages = iterator_to_array(new ColumnChunkReader(
             new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()),
             new Options(),
-        ))->read(ColumnChunkMother::parquet816($chunk), $word, new MemorySourceStream($bytes), $offsetIndex, [3]));
+        )->read(ColumnChunkMother::parquet816($chunk), $word, new MemorySourceStream($bytes), $offsetIndex, [3]));
 
         static::assertSame(
             [6 => ['w0', 'w1']],
@@ -150,7 +150,7 @@ final class ColumnChunkReaderTest extends TestCase
         $word = $file->schema()->getFlat('word');
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
 
-        $pages = (new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()))->read(
+        $pages = new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options())->read(
             $file->metadata()->rowGroups()->all()[0]->getColumnChunk($word),
             $word,
             $stream,
@@ -171,10 +171,10 @@ final class ColumnChunkReaderTest extends TestCase
         $chunk = $file->metadata()->rowGroups()->all()[0]->getColumnChunk($id);
         $stream = new ReadCountingSourceStream(new MemorySourceStream($bytes));
 
-        $pages = iterator_to_array((new ColumnChunkReader(
+        $pages = iterator_to_array(new ColumnChunkReader(
             new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()),
             new Options(),
-        ))->read($chunk, $id, $stream));
+        )->read($chunk, $id, $stream));
 
         static::assertSame([0, 2, 4, 6, 8, 10], array_keys($pages));
         static::assertSame(1, $stream->reads);

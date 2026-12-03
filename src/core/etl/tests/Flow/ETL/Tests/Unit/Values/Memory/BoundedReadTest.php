@@ -16,9 +16,9 @@ final class BoundedReadTest extends FlowTestCase
 {
     public function test_a_stream_within_the_limit_is_read_whole(): void
     {
-        [$read, $fits] = (new BoundedRead(
+        [$read, $fits] = new BoundedRead(
             new MemoryBudget(new PhpBackend(), Unit::fromGb(64), null),
-        ))->read(IdRows::batches([1, 2], [3]));
+        )->read(IdRows::batches([1, 2], [3]));
 
         static::assertTrue($fits);
         static::assertSame([[1, 2], [3]], array_map(static fn($rows): array => $rows->reduceToArray('id'), $read));
@@ -30,7 +30,7 @@ final class BoundedReadTest extends FlowTestCase
         $backend = new ReportedMemoryBackend(0);
         $budget = new MemoryBudget($backend, Unit::fromGb(1), null);
         $backend->reported = Unit::fromGb(2)->inBytes();
-        [$read, $fits] = (new BoundedRead($budget))->read($rows);
+        [$read, $fits] = new BoundedRead($budget)->read($rows);
 
         static::assertFalse($fits);
         static::assertCount(1, $read);
@@ -40,7 +40,7 @@ final class BoundedReadTest extends FlowTestCase
     public function test_followed_by_a_finished_stream_yields_only_what_was_read(): void
     {
         $rows = IdRows::batches([1]);
-        [$read] = (new BoundedRead(new MemoryBudget(new PhpBackend(), Unit::fromGb(64), null)))->read($rows);
+        [$read] = new BoundedRead(new MemoryBudget(new PhpBackend(), Unit::fromGb(64), null))->read($rows);
 
         static::assertSame([1], IdRows::ids(BoundedRead::followedBy($read, $rows)));
     }

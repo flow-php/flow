@@ -98,7 +98,7 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
             $s3Client,
             $bucket,
             $path,
-            ['ContentType' => (new ContentTypeDetector())->from($path)],
+            ['ContentType' => new ContentTypeDetector()->from($path)],
             $blockFactory,
             $blockSize,
         );
@@ -132,7 +132,7 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
             $bucket,
             $target,
             [
-                'ContentType' => $sourceHead->getContentType() ?? (new ContentTypeDetector())->from($target),
+                'ContentType' => $sourceHead->getContentType() ?? new ContentTypeDetector()->from($target),
                 'ContentEncoding' => $sourceHead->getContentEncoding(),
                 'CacheControl' => $sourceHead->getCacheControl(),
                 'ContentDisposition' => $sourceHead->getContentDisposition(),

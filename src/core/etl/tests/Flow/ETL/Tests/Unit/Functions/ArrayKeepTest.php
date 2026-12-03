@@ -25,7 +25,7 @@ final class ArrayKeepTest extends FlowTestCase
     {
         static::assertSame(
             [1 => 2],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('list')->arrayKeep(lit(2)),
                 ['list' => [
                     1,
@@ -40,7 +40,7 @@ final class ArrayKeepTest extends FlowTestCase
     {
         static::assertSame(
             [1 => 2],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('list')->arrayKeep(ref('int')),
                 ['list' => [1, 2], 'int' => 2],
                 schema(list_schema('list', type_list(type_integer())), int_schema('int')),
@@ -53,7 +53,7 @@ final class ArrayKeepTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             ref('map')->arrayKeep(lit(1)),
             ['map' => 'test'],
             schema(str_schema('map')),
@@ -64,7 +64,7 @@ final class ArrayKeepTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('list')->arrayKeep(lit(5)),
                 ['list' => [
                     1,
@@ -80,7 +80,7 @@ final class ArrayKeepTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('map')->arrayKeep(lit(1)),
             ['map' => 'test'],
             schema(str_schema('map')),
@@ -92,7 +92,7 @@ final class ArrayKeepTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayKeep function requires non-null array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('list')->arrayKeep(lit(2)),
             ['list' => null],
             schema(list_schema('list', type_list(type_integer()), nullable: true)),

@@ -77,7 +77,7 @@ data_frame()
 A custom map replaces the default map. To keep the other types, spread `TypesMap::FLOW_TYPES`:
 
 ```php
-use Doctrine\DBAL\Types\TextType;
+use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\Values\Schema\TypesMap;
 use Flow\Types\Type\Native\StringType;
 
@@ -86,7 +86,7 @@ use function Flow\ETL\DSL\{data_frame, from_array};
 
 $customTypesMap = new TypesMap([
     ...TypesMap::FLOW_TYPES,
-    StringType::class => TextType::class,
+    StringType::class => Types::TEXT,
 ]);
 
 data_frame()
@@ -308,21 +308,21 @@ This generates:
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
 
 new Table(
     'test',
     [
-        new Column('int', Type::getType('integer'), ['notnull' => true]),
-        new Column('str', Type::getType('string'), ['notnull' => true]),
-        new Column('str_with_length', Type::getType('string'), ['notnull' => false, 'length' => 255]),
-        new Column('str_unique', Type::getType('string'), ['notnull' => false]),
-        new Column('date', Type::getType('date_immutable'), ['notnull' => false]),
-        new Column('float', Type::getType('float'), ['notnull' => false, 'precision' => 10, 'scale' => 2]),
-        new Column('bool', Type::getType('boolean'), ['notnull' => false, 'default' => true]),
-        new Column('json', Type::getType('json'), ['notnull' => false, 'platformOptions' => ['jsonb' => true]]),
-        new Column('list', Type::getType('json'), ['notnull' => true, 'columnDefinition' => 'integer[]']),
-        new Column('map', Type::getType('json'), ['notnull' => true, 'comment' => 'test comment!']),
+        new Column('int', Types::INTEGER, ['notnull' => true]),
+        new Column('str', Types::STRING, ['notnull' => true]),
+        new Column('str_with_length', Types::STRING, ['notnull' => false, 'length' => 255]),
+        new Column('str_unique', Types::STRING, ['notnull' => false]),
+        new Column('date', Types::DATE_IMMUTABLE, ['notnull' => false]),
+        new Column('float', Types::FLOAT, ['notnull' => false, 'precision' => 10, 'scale' => 2]),
+        new Column('bool', Types::BOOLEAN, ['notnull' => false, 'default' => true]),
+        new Column('json', Types::JSON, ['notnull' => false, 'platformOptions' => ['jsonb' => true]]),
+        new Column('list', Types::JSON, ['notnull' => true, 'columnDefinition' => 'integer[]']),
+        new Column('map', Types::JSON, ['notnull' => true, 'comment' => 'test comment!']),
     ],
     [
         new Index('pk_test', ['int', 'str'], true, true),
@@ -364,16 +364,16 @@ The `TypesMap` class maps Flow types to Doctrine DBAL types, and Doctrine DBAL t
 ```php
 use Flow\ETL\Adapter\Doctrine\Values\Schema\TypesMap;
 use Flow\Types\Type\Native\StringType;
-use Doctrine\DBAL\Types\TextType;
+use Doctrine\DBAL\Types\Types;
 
 // Create custom type mapping
 $customMap = new TypesMap([
-    StringType::class => TextType::class,
+    StringType::class => Types::TEXT,
 ]);
 
 // Convert Flow type to DBAL type
 $dbalType = $customMap->toDbalType(StringType::class);
 
 // Convert DBAL type to Flow type instance
-$flowType = $customMap->toFlowType(TextType::class);
+$flowType = $customMap->toFlowType(Types::TEXT);
 ```

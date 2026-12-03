@@ -93,7 +93,7 @@ final readonly class RepartitionProcessor implements Distributable
         $rows->valid();
         $budget = MemoryBudget::of($backend, $this->config->memoryLimit);
         $buckets = new Buckets($this->config->spilling($backend, $budget));
-        [$read, $fits] = (new BoundedRead($budget))->read($rows);
+        [$read, $fits] = new BoundedRead($budget)->read($rows);
 
         try {
             if ($fits) {
@@ -108,12 +108,12 @@ final readonly class RepartitionProcessor implements Distributable
                 return;
             }
 
-            foreach ((new HashBucketing(
+            foreach (new HashBucketing(
                 new KeyEncoder($this->by->names()),
                 $this->config->bucketsCount,
                 $this->random,
                 'repartition',
-            ))->bucketize(BoundedRead::followedBy($read, $rows), $buckets->storage(), $backend) as $bucket) {
+            )->bucketize(BoundedRead::followedBy($read, $rows), $buckets->storage(), $backend) as $bucket) {
                 $buckets->add($bucket);
             }
 

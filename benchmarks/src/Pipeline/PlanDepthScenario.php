@@ -27,7 +27,7 @@ final readonly class PlanDepthScenario
     public function bind(): Schema
     {
         $frame = data_frame(BenchmarkConfig::builder())
-            ->read((new SourceExtractor($this->source, SchemaMode::declared, $this->rows))->extractor());
+            ->read(new SourceExtractor($this->source, SchemaMode::declared, $this->rows)->extractor());
 
         for ($step = 0; $step < $this->depth; $step++) {
             $frame = $frame->withColumn('c' . $step, ref('customer')->concat(lit((string) $step)));

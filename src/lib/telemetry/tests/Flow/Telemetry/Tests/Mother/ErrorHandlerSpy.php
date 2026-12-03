@@ -7,7 +7,7 @@ namespace Flow\Telemetry\Tests\Mother;
 use Flow\Telemetry\ErrorHandler\ErrorHandler;
 use Throwable;
 
-use function array_key_last;
+use function array_last;
 use function count;
 
 final class ErrorHandlerSpy implements ErrorHandler
@@ -39,6 +39,6 @@ final class ErrorHandlerSpy implements ErrorHandler
             return null;
         }
 
-        return $this->errors[array_key_last($this->errors)];
+        return array_last($this->errors);
     }
 }

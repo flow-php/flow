@@ -33,7 +33,7 @@ final readonly class UnserializeTransformer implements Transformer
 
     public function bind(Schema $input): BoundStep
     {
-        return new BoundStep($this, (new UnpackedColumns())->of($input, $this->mergePrefix, $this->target));
+        return new BoundStep($this, new UnpackedColumns()->of($input, $this->mergePrefix, $this->target));
     }
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static

@@ -76,13 +76,8 @@ final class StringStyle implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $strings = (new Parameter($this->string))->asStrings($rows, $backend);
-        $styles = (new Parameter($this->style))->asTypes(
-            $rows,
-            $backend,
-            type_string(),
-            type_enum(StringStyles::class),
-        );
+        $strings = new Parameter($this->string)->asStrings($rows, $backend);
+        $styles = new Parameter($this->style)->asTypes($rows, $backend, type_string(), type_enum(StringStyles::class));
         $results = [];
         $i = 0;
 
@@ -108,6 +103,6 @@ final class StringStyle implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

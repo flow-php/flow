@@ -25,7 +25,7 @@ final class DateTimeFormatTest extends FlowTestCase
 {
     public function test_date_time_format(): void
     {
-        static::assertEquals('2020-01-01 00:00:00', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('2020-01-01 00:00:00', new FunctionContext(flow_context())->eval(
             date_time_format(ref('date_time'), 'Y-m-d H:i:s'),
             ['date_time' => new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC'))],
             schema(datetime_schema('date_time')),
@@ -36,7 +36,7 @@ final class DateTimeFormatTest extends FlowTestCase
     {
         static::assertSame(
             ['2020', '01'],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     new DateTimeFormat(ref('date_time'), ref('format')),
                     [
@@ -62,7 +62,7 @@ final class DateTimeFormatTest extends FlowTestCase
                     $rows[0]['at']->setTimezone(new DateTimeZone($zone))->format('Y-m-d\TH:i:s.uP T e'),
                     $rows[1]['at']->setTimezone(new DateTimeZone($zone))->format('Y-m-d\TH:i:s.uP T e'),
                 ],
-                (new FunctionContext(flow_context()))
+                new FunctionContext(flow_context())
                     ->column(
                         date_time_format(ref('at'), 'Y-m-d\TH:i:s.uP T e'),
                         $rows,
@@ -77,7 +77,7 @@ final class DateTimeFormatTest extends FlowTestCase
     {
         static::assertSame(
             ['02/01/2026 00:00', '01/01/1970 00:00'],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     date_time_format(ref('on'), 'd/m/Y H:i'),
                     [['on' => new DateTimeImmutable('2026-01-02')], ['on' => new DateTimeImmutable('1970-01-01')]],
@@ -90,7 +90,7 @@ final class DateTimeFormatTest extends FlowTestCase
     public function test_a_null_in_a_datetime_column_is_refused_with_its_row_index(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 date_time_format(ref('at'), 'Y-m-d'),
                 [['at' => new DateTimeImmutable('2026-01-02')], ['at' => null], ['at' => null]],
                 schema(datetime_schema('at', nullable: true)),
@@ -106,7 +106,7 @@ final class DateTimeFormatTest extends FlowTestCase
     public function test_a_null_datetime_with_a_column_format_is_refused(): void
     {
         try {
-            (new FunctionContext(flow_context()))->column(
+            new FunctionContext(flow_context())->column(
                 new DateTimeFormat(ref('at'), ref('format')),
                 [['at' => null, 'format' => 'Y']],
                 schema(datetime_schema('at', nullable: true), str_schema('format')),
@@ -119,7 +119,7 @@ final class DateTimeFormatTest extends FlowTestCase
 
     public function test_formatting_now(): void
     {
-        static::assertInstanceOf(DateTimeImmutable::class, (new FunctionContext(flow_context()))->eval(
+        static::assertInstanceOf(DateTimeImmutable::class, new FunctionContext(flow_context())->eval(
             now(),
             ['date_time' => new DateTimeImmutable('2020-01-01 00:00:00', new DateTimeZone('UTC'))],
             schema(datetime_schema('date_time')),
@@ -131,7 +131,7 @@ final class DateTimeFormatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "object<DateTimeInterface>", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             date_time_format(ref('date_time'), 'Y-m-d H:i:s'),
             [
                 'date_time' => '2020-01-01 00:00:00',

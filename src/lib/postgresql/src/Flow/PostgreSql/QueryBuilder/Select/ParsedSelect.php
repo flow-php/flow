@@ -52,6 +52,6 @@ final readonly class ParsedSelect implements SelectFinalStep
         $parseResult = new ParseResult();
         $parseResult->setStmts([$rawStmt]);
 
-        return (new ParsedQuery($parseResult))->deparse();
+        return new ParsedQuery($parseResult)->deparse();
     }
 }

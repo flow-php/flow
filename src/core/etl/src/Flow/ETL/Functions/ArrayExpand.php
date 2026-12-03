@@ -110,7 +110,7 @@ final class ArrayExpand implements ScalarFunction, ExpandResults
     {
         $lists = [];
 
-        foreach ((new Parameter($this->ref))->asArrays($rows, $backend) as $array) {
+        foreach (new Parameter($this->ref)->asArrays($rows, $backend) as $array) {
             if ($array === null) {
                 $lists[] = [];
 
@@ -128,6 +128,6 @@ final class ArrayExpand implements ScalarFunction, ExpandResults
             };
         }
 
-        return (new ResultColumn($backend))->lists($this, $lists);
+        return new ResultColumn($backend)->lists($this, $lists);
     }
 }

@@ -17,8 +17,8 @@ use ReflectionEnumBackedCase;
 use ReflectionNamedType;
 
 use function array_key_exists;
-use function array_key_last;
 use function array_keys;
+use function array_last;
 use function array_map;
 use function array_slice;
 use function array_values;
@@ -108,7 +108,7 @@ function array_dot_set(array $array, Path|string $path, mixed $value): array
 {
     $path = $path instanceof Path ? $path : Path::fromString($path);
 
-    if ($path->steps[array_key_last($path->steps)] instanceof Multimatch) {
+    if (array_last($path->steps) instanceof Multimatch) {
         throw new InvalidPathException(sprintf(
             'Path "%s" ends with a multimatch, array_dot_set() writes to a key or to every element under a wildcard.',
             $path->toString(),
@@ -302,7 +302,7 @@ function array_dot_get(array $array, Path|string $path, ?Type $type = null): mix
                 return $arraySlice;
             }
 
-            $pathTaken = (new Path($takenSteps))->toString();
+            $pathTaken = new Path($takenSteps)->toString();
             $validatedArrays = array_map(static function (mixed $v) use ($pathTaken): array {
                 if (!is_array($v)) {
                     throw new InvalidPathException(
@@ -366,7 +366,7 @@ function array_dot_get(array $array, Path|string $path, ?Type $type = null): mix
         if (!is_array($arraySlice[$key->name])) {
             throw new InvalidPathException(sprintf(
                 'Expected array under path, "%s", but got: %s',
-                (new Path($takenSteps))->toString(),
+                new Path($takenSteps)->toString(),
                 gettype($arraySlice[$key->name]),
             ));
         }
@@ -388,7 +388,7 @@ function array_dot_rename(array $array, Path|string $path, string $newName): arr
 {
     $path = $path instanceof Path ? $path : Path::fromString($path);
 
-    $last = $path->steps[array_key_last($path->steps)];
+    $last = array_last($path->steps);
 
     if (!$last instanceof Key) {
         throw new InvalidPathException(sprintf(

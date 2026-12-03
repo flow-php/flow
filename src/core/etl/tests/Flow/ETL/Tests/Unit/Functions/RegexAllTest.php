@@ -27,12 +27,12 @@ final class RegexAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(regex_all(lit('/\d+/'), lit(2)), [], schema());
+        new FunctionContext(flow_context())->eval(regex_all(lit('/\d+/'), lit(2)), [], schema());
     }
 
     public function test_regex_all_expression_on_no_match(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             regex_all(lit('/\d+/'), lit('apples and oranges')),
             [],
             schema(),
@@ -47,7 +47,7 @@ final class RegexAllTest extends FlowTestCase
                 ['124.23',     '12',     '45'],
                 ['EUR',        'USD',    'PLN'],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 regex_all(lit('/(\d+(?:\.\d+)?)\s+([A-Z]{3})/'), lit('124.23 EUR 12 USD 45 PLN')),
                 [],
                 schema(),
@@ -72,7 +72,7 @@ final class RegexAllTest extends FlowTestCase
     {
         static::assertSame(
             [['a']],
-            (new FunctionContext(flow_context()))->eval(regex_all(lit('/a/'), lit('ab')), [], schema()),
+            new FunctionContext(flow_context())->eval(regex_all(lit('/a/'), lit('ab')), [], schema()),
         );
     }
 
@@ -81,7 +81,7 @@ final class RegexAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('RegexAll requires non-null subject');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             regex_all(lit('/a/'), ref('subject')),
             ['subject' => null],
             schema(str_schema('subject', nullable: true)),
@@ -92,7 +92,7 @@ final class RegexAllTest extends FlowTestCase
     {
         static::assertSame(
             [[['a']], [['a', 'a']]],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     regex_all(lit('/a/'), ref('subject')),
                     [['subject' => 'a'], ['subject' => 'aa']],
@@ -107,7 +107,7 @@ final class RegexAllTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(regex_all(lit(1), lit('12 apples and 45 oranges')), [], schema());
+        new FunctionContext(flow_context())->eval(regex_all(lit(1), lit('12 apples and 45 oranges')), [], schema());
     }
 
     public function test_describe_round_trips(): void

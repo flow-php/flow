@@ -66,7 +66,7 @@ final class PsrHttpClientPaginatedExtractor implements Extractor
                 ($this->postRequest)($request, $response);
             }
 
-            $signal = yield (new RowsBuilder($this->schema(), $backend))
+            $signal = yield new RowsBuilder($this->schema(), $backend)
                 ->appendRows($decoder->decode([new HttpExchange($request, $response)]))
                 ->finish();
 

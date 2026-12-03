@@ -19,7 +19,7 @@ final class StdOutFilesystemTest extends TestCase
     {
         $this->expectException(InvalidSchemeException::class);
 
-        (new StdOutFilesystem())->appendTo(path('file:///var/foo.txt'));
+        new StdOutFilesystem()->appendTo(path('file:///var/foo.txt'));
     }
 
     public function test_append_to_same_target_as_open_write_throws(): void
@@ -48,7 +48,7 @@ final class StdOutFilesystemTest extends TestCase
     {
         $this->expectExceptionMessage('Cannot create files exclusively in stdout');
 
-        (new StdOutFilesystem())->create(path('stdout://a.stdout'));
+        new StdOutFilesystem()->create(path('stdout://a.stdout'));
     }
 
     public function test_get_system_tmp_dir(): void
@@ -169,8 +169,8 @@ final class StdOutFilesystemTest extends TestCase
 
     public function test_stdout_filesystem_supports_only_stdout_paths(): void
     {
-        static::assertTrue((new StdOutFilesystem())->supports(path('stdout://output.csv')));
-        static::assertFalse((new StdOutFilesystem())->supports(path('/tmp/output.csv')));
+        static::assertTrue(new StdOutFilesystem()->supports(path('stdout://output.csv')));
+        static::assertFalse(new StdOutFilesystem()->supports(path('/tmp/output.csv')));
     }
 
     public function test_write_to_different_targets_concurrently_succeeds(): void
@@ -194,7 +194,7 @@ final class StdOutFilesystemTest extends TestCase
             'Scheme "file://" is not supported by this protocol. Expected scheme is "stdout://"',
         );
 
-        (new StdOutFilesystem())->writeTo(path('file:///var/foo.txt'));
+        new StdOutFilesystem()->writeTo(path('file:///var/foo.txt'));
     }
 
     public function test_write_to_same_target_twice_throws(): void
@@ -209,7 +209,7 @@ final class StdOutFilesystemTest extends TestCase
 
     public function test_a_stdout_filesystem_has_no_configuration(): void
     {
-        static::assertNull((new StdOutFilesystem())->normalize());
+        static::assertNull(new StdOutFilesystem()->normalize());
     }
 
     public function test_a_stdout_filesystem_cannot_be_rebuilt_from_a_configuration(): void

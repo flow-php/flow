@@ -104,7 +104,7 @@ final readonly class CardPainter
     {
         $font = $this->resourcesDir . '/fonts/Cabin-Regular.ttf';
 
-        foreach ((new TextWrapper($font))->wrap(
+        foreach (new TextWrapper($font)->wrap(
             $description,
             fontSize: 19,
             maxWidth: self::CONTENT_WIDTH,
@@ -165,7 +165,7 @@ final readonly class CardPainter
             text: $eyebrow,
         );
 
-        $eyebrowWidth = (new TextWrapper($fontBold))->width($eyebrow, fontSize: 18);
+        $eyebrowWidth = new TextWrapper($fontBold)->width($eyebrow, fontSize: 18);
         imagettftext(
             $canvas,
             size: 18,
@@ -193,10 +193,7 @@ final readonly class CardPainter
 
         $x = self::MARGIN;
 
-        if (
-            $avatarPath !== null
-            && (new CircleAvatar())->draw($canvas, $avatarPath, x: self::MARGIN, y: 523, size: 64)
-        ) {
+        if ($avatarPath !== null && new CircleAvatar()->draw($canvas, $avatarPath, x: self::MARGIN, y: 523, size: 64)) {
             $x += 64 + 18;
         }
 
@@ -215,7 +212,7 @@ final readonly class CardPainter
             return;
         }
 
-        $primaryWidth = (new TextWrapper($fontBold))->width($primary, fontSize: 17);
+        $primaryWidth = new TextWrapper($fontBold)->width($primary, fontSize: 17);
         imagettftext(
             $canvas,
             size: 17,

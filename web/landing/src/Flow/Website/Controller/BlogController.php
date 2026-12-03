@@ -15,7 +15,7 @@ final class BlogController extends AbstractController
     #[Route('/blog/{date}/{slug}/', name: 'blog_post')]
     public function post(string $date, string $slug, CardGenerator $socialCards): Response
     {
-        $post = (new Posts())->findByDateAndSlug($date, $slug);
+        $post = new Posts()->findByDateAndSlug($date, $slug);
 
         return $this->render('blog/posts/' . $date . '/' . $slug . '/post.html.twig', [
             'template_folder' => 'blog/posts/' . $date . '/' . $slug,
@@ -30,7 +30,7 @@ final class BlogController extends AbstractController
     public function posts(): Response
     {
         return $this->render('blog/posts.html.twig', [
-            'posts' => (new Posts())->all(),
+            'posts' => new Posts()->all(),
         ]);
     }
 
@@ -38,7 +38,7 @@ final class BlogController extends AbstractController
     public function rss(): Response
     {
         $response = $this->render('blog/rss.xml.twig', [
-            'posts' => (new Posts())->all(),
+            'posts' => new Posts()->all(),
         ]);
         $response->headers->set('Content-Type', 'application/rss+xml; charset=UTF-8');
 

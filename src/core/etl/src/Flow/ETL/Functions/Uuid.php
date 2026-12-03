@@ -114,10 +114,10 @@ final class Uuid implements ScalarFunction
                 $results[] = new FlowUuid($this->generateV4());
             }
 
-            return (new ResultColumn($backend))->of($this, $results);
+            return new ResultColumn($backend)->of($this, $results);
         }
 
-        $params = (new Parameter($this->value))->asTypes(
+        $params = new Parameter($this->value)->asTypes(
             $rows,
             $backend,
             type_string(),
@@ -137,7 +137,7 @@ final class Uuid implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 
     private function generateV4(): UuidV4|UuidInterface

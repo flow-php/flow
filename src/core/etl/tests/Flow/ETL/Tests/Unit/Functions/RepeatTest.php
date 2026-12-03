@@ -18,7 +18,7 @@ final class RepeatTest extends FlowTestCase
 {
     public function test_repeat_empty_string(): void
     {
-        static::assertSame('', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('', new FunctionContext(flow_context())->eval(
             ref('str')->repeat(3),
             ['str' => ''],
             schema(str_schema('str')),
@@ -30,7 +30,7 @@ final class RepeatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Repeat function requires non-null, positive times');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->repeat(-1),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -42,7 +42,7 @@ final class RepeatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Repeat function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->repeat(3),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -51,7 +51,7 @@ final class RepeatTest extends FlowTestCase
 
     public function test_repeat_string_multiple_times(): void
     {
-        static::assertSame('hellohellohello', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('hellohellohello', new FunctionContext(flow_context())->eval(
             ref('str')->repeat(3),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -63,7 +63,7 @@ final class RepeatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Repeat function requires non-null, positive times');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->repeat(ref('times')),
             ['str' => 'hello', 'times' => null],
             schema(str_schema('str'), str_schema('times', nullable: true)),
@@ -72,7 +72,7 @@ final class RepeatTest extends FlowTestCase
 
     public function test_repeat_with_scalar_function_times(): void
     {
-        static::assertSame('hellohello', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('hellohello', new FunctionContext(flow_context())->eval(
             ref('str')->repeat(ref('times')),
             ['str' => 'hello', 'times' => 2],
             schema(str_schema('str'), int_schema('times')),
@@ -84,10 +84,6 @@ final class RepeatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Repeat function requires non-null, positive times');
 
-        (new FunctionContext(flow_context()))->eval(
-            ref('str')->repeat(0),
-            ['str' => 'hello'],
-            schema(str_schema('str')),
-        );
+        new FunctionContext(flow_context())->eval(ref('str')->repeat(0), ['str' => 'hello'], schema(str_schema('str')));
     }
 }

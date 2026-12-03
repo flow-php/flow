@@ -66,7 +66,7 @@ final class OTLPExporterTest extends TestCase
         $transport = new RecordingTransport();
         $exporter = new OTLPExporter($transport);
         $entry = new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity(Severity::INFO)
                 ->setBody('hello'),
             ResourceMother::default(),

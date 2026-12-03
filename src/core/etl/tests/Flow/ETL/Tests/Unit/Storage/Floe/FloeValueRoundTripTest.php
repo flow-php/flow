@@ -11,7 +11,6 @@ use DateTimeZone;
 use Flow\ETL\Tests\Context\FloeStreamReaderContext;
 use Flow\ETL\Tests\Fixtures\Enum\BackedStringEnum;
 use Flow\ETL\Tests\Fixtures\Enum\BasicEnum;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\array_to_rows;
@@ -133,7 +132,6 @@ final class FloeValueRoundTripTest extends TestCase
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_columns(): void
     {
         $rows = array_to_rows([[

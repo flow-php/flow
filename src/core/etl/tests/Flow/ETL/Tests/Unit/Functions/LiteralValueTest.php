@@ -97,7 +97,7 @@ final class LiteralValueTest extends FlowTestCase
         $document = new DOMDocument();
         $document->loadXML('<root><a>1</a></root>');
 
-        static::assertNull((new LiteralValue())->encode($document->documentElement));
+        static::assertNull(new LiteralValue()->encode($document->documentElement));
     }
 
     public function test_an_array_with_a_dom_node_does_not_encode(): void
@@ -105,14 +105,14 @@ final class LiteralValueTest extends FlowTestCase
         $document = new DOMDocument();
         $document->loadXML('<root><a>1</a></root>');
 
-        static::assertNull((new LiteralValue())->encode(['node' => $document->documentElement]));
+        static::assertNull(new LiteralValue()->encode(['node' => $document->documentElement]));
     }
 
     public function test_decode_refuses_an_unknown_shape(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new LiteralValue())->decode(['type' => ['type' => 'float'], 'value' => 'not a float']);
+        new LiteralValue()->decode(['type' => ['type' => 'float'], 'value' => 'not a float']);
     }
 
     public function test_decode_refuses_a_missing_key(): void
@@ -120,13 +120,13 @@ final class LiteralValueTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('A literal value is encoded as {type, value}');
 
-        (new LiteralValue())->decode(['type' => ['type' => 'integer']]);
+        new LiteralValue()->decode(['type' => ['type' => 'integer']]);
     }
 
     public function test_decode_refuses_an_unknown_enum_case(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new LiteralValue())->decode(['type' => ['type' => 'enum', 'class' => Boundary::class], 'value' => 'NOPE']);
+        new LiteralValue()->decode(['type' => ['type' => 'enum', 'class' => Boundary::class], 'value' => 'NOPE']);
     }
 }

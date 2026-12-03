@@ -48,7 +48,7 @@ final class CommandTestContext
         $this->migrationsDir = dirname(__DIR__, 8) . '/var/tests/flow_test_migrations_' . bin2hex(random_bytes(4));
         mkdir($this->migrationsDir, 0755, true);
 
-        $client = PgSqlClient::connect((new DsnParser())->parse($this->testDsn));
+        $client = PgSqlClient::connect(new DsnParser()->parse($this->testDsn));
         $client->execute('DROP TABLE IF EXISTS test_users, flow_migrations_test CASCADE');
         $client->close();
     }
@@ -146,7 +146,7 @@ final class CommandTestContext
     public function createDatabase(string $name): void
     {
         $client = PgSqlClient::connect(
-            (new DsnParser())
+            new DsnParser()
                 ->parse($this->testDsn)
                 ->withDatabase('postgres'),
         );
@@ -157,7 +157,7 @@ final class CommandTestContext
     public function databaseExists(string $name): bool
     {
         $client = PgSqlClient::connect(
-            (new DsnParser())
+            new DsnParser()
                 ->parse($this->testDsn)
                 ->withDatabase('postgres'),
         );
@@ -170,7 +170,7 @@ final class CommandTestContext
     public function dropDatabase(string $name): void
     {
         $client = PgSqlClient::connect(
-            (new DsnParser())
+            new DsnParser()
                 ->parse($this->testDsn)
                 ->withDatabase('postgres'),
         );
@@ -205,7 +205,7 @@ final class CommandTestContext
 
     public function generateMigrationOlderThanAnyExecuted(): void
     {
-        (new CommandTester($this->command('flow.postgresql.command.generate')))->execute(['name' => 'older']);
+        new CommandTester($this->command('flow.postgresql.command.generate'))->execute(['name' => 'older']);
 
         $this->filesystem->mv(
             path((string) $this->migrationDirs('*_older')[0]),
@@ -215,7 +215,7 @@ final class CommandTestContext
 
     public function isUpToDate(): bool
     {
-        return (new CommandTester($this->command('flow.postgresql.command.up_to_date')))->execute([])
+        return new CommandTester($this->command('flow.postgresql.command.up_to_date'))->execute([])
         === Command::SUCCESS;
     }
 
@@ -244,7 +244,7 @@ final class CommandTestContext
     {
         $this->symfonyContext->shutdown();
 
-        $client = PgSqlClient::connect((new DsnParser())->parse($this->testDsn));
+        $client = PgSqlClient::connect(new DsnParser()->parse($this->testDsn));
         $client->execute('DROP TABLE IF EXISTS test_users, flow_migrations_test, flow_sql_test CASCADE');
         $client->close();
 
@@ -253,7 +253,7 @@ final class CommandTestContext
 
     public function tableExists(string $table, string $schema = 'public'): bool
     {
-        $client = PgSqlClient::connect((new DsnParser())->parse($this->testDsn));
+        $client = PgSqlClient::connect(new DsnParser()->parse($this->testDsn));
         $result = $client->fetch('SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = $2', [
             $schema,
             $table,
@@ -270,7 +270,7 @@ final class CommandTestContext
         if (!is_string($targetDsn)) {
             throw new LogicException('Failed to build target DSN.');
         }
-        $client = PgSqlClient::connect((new DsnParser())->parse($targetDsn));
+        $client = PgSqlClient::connect(new DsnParser()->parse($targetDsn));
         $result = $client->fetch('SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = $2', [
             $schema,
             $table,

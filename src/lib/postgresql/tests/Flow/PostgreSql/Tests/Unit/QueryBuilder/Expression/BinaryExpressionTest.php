@@ -61,7 +61,7 @@ final class BinaryExpressionTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        $deparsed = (new ParsedQuery($parseResult))->deparse();
+        $deparsed = new ParsedQuery($parseResult)->deparse();
 
         static::assertSame('SELECT price * 1.1 FROM products', $deparsed);
     }

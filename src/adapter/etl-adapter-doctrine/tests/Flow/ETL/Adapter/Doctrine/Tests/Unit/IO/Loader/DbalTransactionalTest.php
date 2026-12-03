@@ -8,7 +8,6 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\TransactionIsolationLevel;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Loader\DbalTransaction;
 use Flow\ETL\Adapter\Doctrine\Tests\Context\DatabaseContext;
@@ -45,7 +44,7 @@ final class DbalTransactionalTest extends FlowTestCase
             new SelectQueryCounter(),
             new CommitCounter(),
         );
-        $databaseContext->createTable(new Table('tx_drain', [new Column('id', Type::getType(Types::INTEGER), [
+        $databaseContext->createTable(new Table('tx_drain', [new Column('id', Types::INTEGER, [
             'notnull' => true,
         ])]));
 
@@ -85,7 +84,7 @@ final class DbalTransactionalTest extends FlowTestCase
             new SelectQueryCounter(),
             new CommitCounter(),
         );
-        $databaseContext->createTable(new Table('tx_drain', [new Column('id', Type::getType(Types::INTEGER), [
+        $databaseContext->createTable(new Table('tx_drain', [new Column('id', Types::INTEGER, [
             'notnull' => true,
         ])]));
 

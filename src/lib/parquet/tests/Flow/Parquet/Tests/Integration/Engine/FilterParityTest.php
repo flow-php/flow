@@ -259,7 +259,7 @@ final class FilterParityTest extends TestCase
         $rows = array_map(
             static fn(int $id): array => [
                 'id' => $id,
-                'ts' => (new DateTimeImmutable('2024-01-01 00:00:00.000001 UTC'))->modify('+' . $id . ' microseconds'),
+                'ts' => new DateTimeImmutable('2024-01-01 00:00:00.000001 UTC')->modify('+' . $id . ' microseconds'),
             ],
             range(0, 9),
         );
@@ -399,7 +399,7 @@ final class FilterParityTest extends TestCase
 
         foreach ([parquet_column('id')->equals(1), parquet_column('name')->equals('name-1')] as $filter) {
             foreach ([PhpParquetEngine::class, RustParquetEngine::class] as $engine) {
-                $file = (new Reader(engine: ParquetEngineMother::create($engine)))->read($fixture);
+                $file = new Reader(engine: ParquetEngineMother::create($engine))->read($fixture);
                 static::assertEquals(RowSelection::all(5000), FilePlan::of($file, $filter)->selection);
                 static::assertSame([1], FilterExpectations::ids($file->values(new Query(['id'], $filter))));
             }
@@ -560,7 +560,7 @@ final class FilterParityTest extends TestCase
         $rows = [];
 
         foreach ([PhpParquetEngine::class, RustParquetEngine::class] as $engine) {
-            $file = (new Reader(engine: ParquetEngineMother::create($engine)))->read($fixture);
+            $file = new Reader(engine: ParquetEngineMother::create($engine))->read($fixture);
             $plan = FilePlan::of($file, $filter);
 
             static::assertEquals($selection, $plan->selection);

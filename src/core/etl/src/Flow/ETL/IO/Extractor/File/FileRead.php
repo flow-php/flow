@@ -66,7 +66,7 @@ final readonly class FileRead
      */
     public function scan(Backend $backend, Criteria $criteria, FileBatches $batches): Generator
     {
-        yield from (new FileReadLoop($this, $criteria))->read(
+        yield from new FileReadLoop($this, $criteria)->read(
             $this->files->of($criteria),
             $batches,
             $backend,

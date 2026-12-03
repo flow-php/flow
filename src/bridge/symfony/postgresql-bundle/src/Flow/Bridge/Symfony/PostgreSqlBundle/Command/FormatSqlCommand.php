@@ -144,7 +144,7 @@ final class FormatSqlCommand extends Command
         OutputInterface $output,
         DeparseOptions $options,
     ): int {
-        $files = (new SqlFileFinder(native_local_filesystem()))->find(path($pathString));
+        $files = new SqlFileFinder(native_local_filesystem())->find(path($pathString));
 
         if ($files === []) {
             $output->writeln(sprintf('<comment>No .sql files found at: %s</comment>', $pathString));

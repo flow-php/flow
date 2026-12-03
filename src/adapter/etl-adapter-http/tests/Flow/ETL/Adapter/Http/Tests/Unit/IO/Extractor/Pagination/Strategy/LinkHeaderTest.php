@@ -14,7 +14,7 @@ final class LinkHeaderTest extends FlowTestCase
 {
     public function test_missing_rel_stops(): void
     {
-        static::assertNull((new LinkHeader())->nextRequest(
+        static::assertNull(new LinkHeader()->nextRequest(
             PaginationMother::request('GET', 'https://api.example.com/items'),
             PaginationMother::decoded(['data' => [1]], [
                 'Link' => '<https://api.example.com/items?page=1>; rel="prev"',
@@ -27,7 +27,7 @@ final class LinkHeaderTest extends FlowTestCase
     {
         static::assertSame(
             'https://api.example.com/items?page=2',
-            (new LinkHeader())
+            new LinkHeader()
                 ->nextRequest(
                     PaginationMother::request('GET', 'https://api.example.com/items'),
                     PaginationMother::decoded(['data' => [1]], [
@@ -42,7 +42,7 @@ final class LinkHeaderTest extends FlowTestCase
 
     public function test_next_request_removes_custom_sensitive_headers_on_cross_host(): void
     {
-        $result = (new LinkHeader('next', [...SensitiveHeaders::toArray(), 'X-Tenant-Secret']))->nextRequest(
+        $result = new LinkHeader('next', [...SensitiveHeaders::toArray(), 'X-Tenant-Secret'])->nextRequest(
             PaginationMother::request('GET', 'https://api.example.com/items')
                 ->withHeader('Authorization', 'Bearer secret')
                 ->withHeader('X-Tenant-Secret', 'key'),

@@ -20,10 +20,10 @@ final class ArgumentValueResolverTelemetryPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition(
             'value_resolver.test',
-            (new Definition())->addTag('controller.argument_value_resolver'),
+            new Definition()->addTag('controller.argument_value_resolver'),
         );
 
-        (new ArgumentValueResolverTelemetryPass())->process($container);
+        new ArgumentValueResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('value_resolver.test.flow_telemetry'));
     }
@@ -34,10 +34,10 @@ final class ArgumentValueResolverTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.http_kernel.trace_controller_argument_resolvers', false);
         $container->setDefinition(
             'value_resolver.test',
-            (new Definition())->addTag('controller.argument_value_resolver'),
+            new Definition()->addTag('controller.argument_value_resolver'),
         );
 
-        (new ArgumentValueResolverTelemetryPass())->process($container);
+        new ArgumentValueResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('value_resolver.test.flow_telemetry'));
     }
@@ -46,22 +46,16 @@ final class ArgumentValueResolverTelemetryPassTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->setParameter('flow.telemetry.http_kernel.trace_controller_argument_resolvers', true);
-        $container->setDefinition(
-            'value_resolver.one',
-            (new Definition())->addTag('controller.argument_value_resolver'),
-        );
-        $container->setDefinition(
-            'value_resolver.two',
-            (new Definition())->addTag('controller.argument_value_resolver'),
-        );
+        $container->setDefinition('value_resolver.one', new Definition()->addTag('controller.argument_value_resolver'));
+        $container->setDefinition('value_resolver.two', new Definition()->addTag('controller.argument_value_resolver'));
         $container->setDefinition(
             'value_resolver.abstract',
-            (new Definition())
+            new Definition()
                 ->setAbstract(true)
                 ->addTag('controller.argument_value_resolver'),
         );
 
-        (new ArgumentValueResolverTelemetryPass())->process($container);
+        new ArgumentValueResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('value_resolver.abstract.flow_telemetry'));
 
@@ -84,12 +78,12 @@ final class ArgumentValueResolverTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.http_kernel.trace_controller_argument_resolvers', true);
         $container->setDefinition(
             'value_resolver.listening',
-            (new Definition())
+            new Definition()
                 ->addTag('controller.argument_value_resolver')
                 ->addTag($eventTag),
         );
 
-        (new ArgumentValueResolverTelemetryPass())->process($container);
+        new ArgumentValueResolverTelemetryPass()->process($container);
 
         static::assertFalse($container->hasDefinition('value_resolver.listening.flow_telemetry'));
     }

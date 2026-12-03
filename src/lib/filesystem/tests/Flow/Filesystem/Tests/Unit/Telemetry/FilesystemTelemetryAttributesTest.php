@@ -13,7 +13,7 @@ final class FilesystemTelemetryAttributesTest extends TestCase
     public function test_all_custom_keys_use_the_flow_filesystem_prefix(): void
     {
         // @mago-expect analysis:mixed-assignment
-        foreach ((new ReflectionClass(FilesystemTelemetryAttributes::class))->getConstants() as $name => $value) {
+        foreach (new ReflectionClass(FilesystemTelemetryAttributes::class)->getConstants() as $name => $value) {
             static::assertIsString($value);
             static::assertStringStartsWith(
                 'flow.filesystem.',

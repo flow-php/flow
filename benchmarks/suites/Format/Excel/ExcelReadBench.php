@@ -21,7 +21,7 @@ final class ExcelReadBench
     #[Bench\Groups(['format', 'format-excel'])]
     public function bench_excel_read(array $params): void
     {
-        (new ExcelReadScenario((int) $params['rows']))->run();
+        new ExcelReadScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

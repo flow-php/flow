@@ -365,7 +365,7 @@ final readonly class CopyToBuilder implements CopyToDestinationStep, CopyToOptio
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CopyStmt

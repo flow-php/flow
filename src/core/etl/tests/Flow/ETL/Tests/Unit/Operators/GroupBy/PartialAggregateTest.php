@@ -38,7 +38,7 @@ final class PartialAggregateTest extends FlowTestCase
     {
         $inner = AggregatorFixtures::resolved(Sum::class);
 
-        static::assertSame($inner->partialType()->toString(), (new PartialAggregate($inner))->returns()->toString());
+        static::assertSame($inner->partialType()->toString(), new PartialAggregate($inner)->returns()->toString());
     }
 
     public function test_merge_unwraps_another_partial_aggregate(): void
@@ -66,7 +66,7 @@ final class PartialAggregateTest extends FlowTestCase
 
     public function test_declares_a_not_null_structure_a_column_can_carry(): void
     {
-        $returns = (new PartialAggregate(AggregatorFixtures::resolved(Sum::class)))->returns();
+        $returns = new PartialAggregate(AggregatorFixtures::resolved(Sum::class))->returns();
 
         static::assertFalse(type_is_nullable($returns));
         static::assertFalse(definition_from_type('out', $returns)->isNullable());
@@ -74,7 +74,7 @@ final class PartialAggregateTest extends FlowTestCase
 
     public function test_with_children_rebuilds_the_inner_aggregate(): void
     {
-        $rebuilt = (new PartialAggregate(sum(ref('v'))))->withChildren([ref('w')]);
+        $rebuilt = new PartialAggregate(sum(ref('v')))->withChildren([ref('w')]);
 
         static::assertEquals([ref('w')], $rebuilt->children());
         static::assertSame('w_sum', $rebuilt->outputName());

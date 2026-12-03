@@ -157,7 +157,7 @@ To do it right we would have to cut the file into sorted chunks on disk and merg
 
 ## The same thing with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/etl flow-php/etl-adapter-csv

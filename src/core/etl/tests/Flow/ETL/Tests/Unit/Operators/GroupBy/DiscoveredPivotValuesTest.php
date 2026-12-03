@@ -29,7 +29,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     {
         static::assertSame(
             ['a'],
-            (new DiscoveredPivotValues())->resolve(
+            new DiscoveredPivotValues()->resolve(
                 df()
                     ->read(from_array([['k' => 'a'], ['k' => 'b']]))
                     ->filter(ref('k')->equals(lit('a')))
@@ -43,7 +43,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     {
         static::assertSame(
             ['a!', 'b!'],
-            (new DiscoveredPivotValues())->resolve(
+            new DiscoveredPivotValues()->resolve(
                 df()
                     ->read(from_array([['k' => 'a'], ['k' => 'b']]))
                     ->withColumn('k2', concat(ref('k'), lit('!')))
@@ -58,14 +58,14 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('found no values in column "country"');
 
-        (new DiscoveredPivotValues())->resolve(df()->read(from_array([['country' => null]]))->get(), ref('country'));
+        new DiscoveredPivotValues()->resolve(df()->read(from_array([['country' => null]]))->get(), ref('country'));
     }
 
     public function test_exactly_the_bound_of_distinct_values_is_allowed(): void
     {
         static::assertSame(
             ['PL', 'US'],
-            (new DiscoveredPivotValues(2))->resolve(
+            new DiscoveredPivotValues(2)->resolve(
                 df()->read(from_array([['country' => 'PL'], ['country' => 'US']]))->get(),
                 ref('country'),
             )->all(),
@@ -76,7 +76,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     {
         static::assertCount(
             10_000,
-            (new DiscoveredPivotValues())->resolve(
+            new DiscoveredPivotValues()->resolve(
                 df()->read(from_array(array_map(static fn(int $i): array => ['k' => $i], range(1, 10_000))))->get(),
                 ref('k'),
             )->all(),
@@ -88,7 +88,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('found more than 10000 distinct values in column "k"');
 
-        (new DiscoveredPivotValues())->resolve(
+        new DiscoveredPivotValues()->resolve(
             df()->read(from_array(array_map(static fn(int $i): array => ['k' => $i], range(1, 10_001))))->get(),
             ref('k'),
         );
@@ -99,7 +99,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('found more than 1 distinct values in column "country"');
 
-        (new DiscoveredPivotValues(1))->resolve(
+        new DiscoveredPivotValues(1)->resolve(
             df()->read(from_array([['country' => 'PL'], ['country' => 'US']]))->get(),
             ref('country'),
         );
@@ -109,7 +109,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     {
         static::assertSame(
             ['10', '100', '9', 'B'],
-            (new DiscoveredPivotValues())->resolve(
+            new DiscoveredPivotValues()->resolve(
                 df()->read(from_array([['code' => '9'], ['code' => '10'], ['code' => 'B'], ['code' => '100']]))->get(),
                 ref('code'),
             )->all(),
@@ -121,14 +121,14 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
         $this->expectException(InvalidTypeException::class);
         $this->expectExceptionMessage('Expected type "integer|string", got "float".');
 
-        (new DiscoveredPivotValues())->resolve(df()->read(from_array([['code' => 1.5]]))->get(), ref('code'));
+        new DiscoveredPivotValues()->resolve(df()->read(from_array([['code' => 1.5]]))->get(), ref('code'));
     }
 
     public function test_integers_are_ordered_numerically(): void
     {
         static::assertSame(
             [9, 10, 100],
-            (new DiscoveredPivotValues())->resolve(
+            new DiscoveredPivotValues()->resolve(
                 df()->read(from_array([['code' => 100], ['code' => 9], ['code' => 10]]))->get(),
                 ref('code'),
             )->all(),
@@ -139,7 +139,7 @@ final class DiscoveredPivotValuesTest extends FlowTestCase
     {
         static::assertSame(
             ['China', 'PL', 'US'],
-            (new DiscoveredPivotValues())->resolve(
+            new DiscoveredPivotValues()->resolve(
                 df()->read(from_array([
                     ['country' => 'US'],
                     ['country' => 'PL'],

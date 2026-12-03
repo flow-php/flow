@@ -44,7 +44,7 @@ final class Psr18ClientTelemetryPassTest extends TestCase
         $container->register(Telemetry::class)->setSynthetic(true);
         $container->register('flow.telemetry.url_sanitizer', UrlSanitizer::class);
         $container->register('app.base_client', MockPsr18Client::class)->setAbstract(true);
-        $container->setDefinition('app.child_client', (new ChildDefinition('app.base_client'))->setPublic(true));
+        $container->setDefinition('app.child_client', new ChildDefinition('app.base_client')->setPublic(true));
         $container->addCompilerPass(new Psr18ClientTelemetryPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION);
 
         $container->compile();
@@ -87,7 +87,7 @@ final class Psr18ClientTelemetryPassTest extends TestCase
         $container->setParameter('flow.telemetry.psr18_client.enabled', true);
         $container->register('psr18.http_client', MockPsr18Client::class);
 
-        (new Psr18ClientTelemetryPass())->process($container);
+        new Psr18ClientTelemetryPass()->process($container);
 
         static::assertEquals(
             new Reference('flow.telemetry.url_sanitizer'),

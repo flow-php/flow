@@ -363,7 +363,7 @@ final readonly class CopyFromBuilder implements CopyFromOptionsStep, CopyFromSou
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CopyStmt

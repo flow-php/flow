@@ -145,7 +145,7 @@ final class MathTest extends FlowTestCase
     ): void {
         static::assertEquals(
             [$result],
-            (new ScalarFunctionTransformer('result', ref($a->name())->divide(ref($b->name()), $scale, $rounding)))
+            new ScalarFunctionTransformer('result', ref($a->name())->divide(ref($b->name()), $scale, $rounding))
                 ->transform(
                     array_to_rows([[$a->name() => $aValue, $b->name() => $bValue]], schema($a, $b)),
                     flow_context()->backend(),
@@ -164,7 +164,7 @@ final class MathTest extends FlowTestCase
     {
         static::assertEquals(
             [$result],
-            (new ScalarFunctionTransformer('result', ref($a->name())->minus(ref($b->name()))))
+            new ScalarFunctionTransformer('result', ref($a->name())->minus(ref($b->name())))
                 ->transform(
                     array_to_rows([[$a->name() => $aValue, $b->name() => $bValue]], schema($a, $b)),
                     flow_context()->backend(),
@@ -183,7 +183,7 @@ final class MathTest extends FlowTestCase
     {
         static::assertEquals(
             [$result],
-            (new ScalarFunctionTransformer('result', ref($a->name())->multiply(ref($b->name()))))
+            new ScalarFunctionTransformer('result', ref($a->name())->multiply(ref($b->name())))
                 ->transform(
                     array_to_rows([[$a->name() => $aValue, $b->name() => $bValue]], schema($a, $b)),
                     flow_context()->backend(),
@@ -202,7 +202,7 @@ final class MathTest extends FlowTestCase
     {
         static::assertEquals(
             [$result],
-            (new ScalarFunctionTransformer('result', ref($a->name())->plus(ref($b->name()))))
+            new ScalarFunctionTransformer('result', ref($a->name())->plus(ref($b->name())))
                 ->transform(
                     array_to_rows([[$a->name() => $aValue, $b->name() => $bValue]], schema($a, $b)),
                     flow_context()->backend(),
@@ -221,7 +221,7 @@ final class MathTest extends FlowTestCase
     {
         static::assertEquals(
             [$result],
-            (new ScalarFunctionTransformer('result', ref($a->name())->power(ref($b->name()))))
+            new ScalarFunctionTransformer('result', ref($a->name())->power(ref($b->name())))
                 ->transform(
                     array_to_rows([[$a->name() => $aValue, $b->name() => $bValue]], schema($a, $b)),
                     flow_context()->backend(),

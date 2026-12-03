@@ -65,7 +65,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(
+            new OpenAPIConverter()->toOpenAPI(schema(
                 int_schema(
                     'id',
                     false,
@@ -112,7 +112,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_falls_back_to_legacy_metadata_when_openapi_not_present(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'name',
             false,
             Metadata::with('description', 'Legacy description')->merge(Metadata::with('example', 'Legacy example')),
@@ -127,7 +127,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_mixed_legacy_and_openapi_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'mixed',
             false,
             Metadata::with('description', 'Legacy description')
@@ -145,7 +145,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_multiple_openapi_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'email',
             false,
             OpenAPIMetadata::description('User email address')
@@ -165,7 +165,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_default_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'status',
             false,
             OpenAPIMetadata::default('active'),
@@ -178,7 +178,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_deprecated_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'old_field',
             false,
             OpenAPIMetadata::deprecated(),
@@ -191,7 +191,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_description_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'name',
             false,
             OpenAPIMetadata::description('User full name'),
@@ -204,7 +204,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_example_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'email',
             false,
             OpenAPIMetadata::example('user@example.com'),
@@ -237,7 +237,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_format_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'email',
             false,
             OpenAPIMetadata::format('email'),
@@ -251,7 +251,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     {
         // non-nullable schema definition but nullable in OpenAPI
 
-        $result = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $result = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'optional_field',
             false,
             OpenAPIMetadata::nullable(true),
@@ -267,7 +267,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_read_only_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'created_at',
             false,
             OpenAPIMetadata::readOnly(),
@@ -280,7 +280,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_title_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(int_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(int_schema(
             'id',
             false,
             OpenAPIMetadata::title('User ID'),
@@ -293,7 +293,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_handles_openapi_write_only_metadata(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'password',
             false,
             OpenAPIMetadata::writeOnly(),
@@ -306,7 +306,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_converter_prioritizes_openapi_metadata_over_legacy(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(str_schema(
             'name',
             false,
             Metadata::with('description', 'Legacy description') // Legacy metadata
@@ -324,7 +324,7 @@ final class OpenAPIMetadataIntegrationTest extends TestCase
     public function test_openapi_metadata_usage_with_converter(): void
     {
         /** @var array<string, mixed> $properties */
-        $properties = (new OpenAPIConverter())->toOpenAPI(schema(
+        $properties = new OpenAPIConverter()->toOpenAPI(schema(
             str_schema(
                 'user_email',
                 false,

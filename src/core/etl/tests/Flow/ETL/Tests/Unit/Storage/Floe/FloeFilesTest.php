@@ -48,12 +48,12 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://all-types.floe');
         $rows = RowsMother::withAllColumnTypes();
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $rows->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $rows->schema());
         $writer->write($rows);
         $writer->close();
 
         $batches = iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
         );
@@ -74,11 +74,11 @@ final class FloeFilesTest extends TestCase
             ['id' => 4],
             ['id' => 5],
         ], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
-        $reader = (new FloeFiles($filesystem, new AdaptiveBackend()))->read($path);
+        $reader = new FloeFiles($filesystem, new AdaptiveBackend())->read($path);
 
         $sizes =
             /**
@@ -103,13 +103,13 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://limit.floe');
 
         $data = array_to_rows([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
         $ids = [];
 
-        foreach ((new FloeFiles($filesystem, new AdaptiveBackend()))
+        foreach (new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->rows(batchSize: 100, offset: 0, limit: 2) as $batch) {
             foreach ($batch->toArray() as $row) {
@@ -126,12 +126,12 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://limit-batch.floe');
 
         $data = array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
         $batches = iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(batchSize: 100, limit: 2),
         );
@@ -144,7 +144,7 @@ final class FloeFilesTest extends TestCase
     {
         $filesystem = memory_filesystem();
         $path = path('memory://neg-offset.floe');
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
@@ -152,7 +152,7 @@ final class FloeFilesTest extends TestCase
         $this->expectExceptionMessage('offset must be greater or equal to 0');
 
         iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(offset: -1),
         );
@@ -162,7 +162,7 @@ final class FloeFilesTest extends TestCase
     {
         $filesystem = memory_filesystem();
         $path = path('memory://zero-limit.floe');
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
@@ -170,7 +170,7 @@ final class FloeFilesTest extends TestCase
         $this->expectExceptionMessage('limit must be greater than 0');
 
         iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(limit: 0),
         );
@@ -182,13 +182,13 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://offset-single.floe');
 
         $data = array_to_rows([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
         $ids = [];
 
-        foreach ((new FloeFiles($filesystem, new AdaptiveBackend()))
+        foreach (new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->rows(offset: 2) as $batch) {
             foreach ($batch->toArray() as $row) {
@@ -216,7 +216,7 @@ final class FloeFilesTest extends TestCase
             ],
             schema(int_schema('id'), str_schema('email', nullable: true)),
         );
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
@@ -224,7 +224,7 @@ final class FloeFilesTest extends TestCase
         $names = [];
         $emails = [];
 
-        foreach ((new FloeFiles($filesystem, new AdaptiveBackend()))
+        foreach (new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->rows(offset: 4) as $batch) {
             foreach ($batch->toArray() as $row) {
@@ -246,14 +246,14 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://offset-past-end.floe');
 
         $data = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
         static::assertSame(
             [],
             iterator_to_array(
-                (new FloeFiles($filesystem, new AdaptiveBackend()))
+                new FloeFiles($filesystem, new AdaptiveBackend())
                     ->read($path)
                     ->rows(offset: 2),
             ),
@@ -261,7 +261,7 @@ final class FloeFilesTest extends TestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new FloeFiles($filesystem, new AdaptiveBackend()))
+                new FloeFiles($filesystem, new AdaptiveBackend())
                     ->read($path)
                     ->rows(offset: 5),
             ),
@@ -274,7 +274,7 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://offset-batches.floe');
 
         $data = array_to_rows([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
@@ -283,7 +283,7 @@ final class FloeFilesTest extends TestCase
             array_map(
                 static fn(Rows $batch): int => $batch->count(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($path)
                         ->rows(batchSize: 1, offset: 1),
                 ),
@@ -303,13 +303,13 @@ final class FloeFilesTest extends TestCase
             ['id' => 4],
             ['id' => 5],
         ], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
         $ids = [];
 
-        foreach ((new FloeFiles($filesystem, new AdaptiveBackend()))
+        foreach (new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->rows(batchSize: 100, offset: 1, limit: 2) as $batch) {
             foreach ($batch->toArray() as $row) {
@@ -337,11 +337,11 @@ final class FloeFilesTest extends TestCase
             ],
             schema(int_schema('id'), str_schema('email', nullable: true)),
         );
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
-        $reader = (new FloeFiles($filesystem, new AdaptiveBackend()))->read($path);
+        $reader = new FloeFiles($filesystem, new AdaptiveBackend())->read($path);
         $full = [];
 
         foreach ($reader->rows() as $batch) {
@@ -369,7 +369,7 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://offset-codec.floe');
 
         $data = array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00))))->create(
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00)))->create(
             $path,
             $data->schema(),
         );
@@ -378,7 +378,7 @@ final class FloeFilesTest extends TestCase
 
         $ids = [];
 
-        foreach ((new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00))))
+        foreach (new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00)))
             ->read($path)
             ->rows(offset: 1) as $batch) {
             foreach ($batch->toArray() as $extractedRow) {
@@ -405,7 +405,7 @@ final class FloeFilesTest extends TestCase
         $this->expectExceptionMessage('Floe BATCH frame is truncated, its directory is incomplete');
 
         iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
         );
@@ -427,7 +427,7 @@ final class FloeFilesTest extends TestCase
         $this->expectExceptionMessage('frame body is incomplete');
 
         iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
         );
@@ -439,12 +439,12 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://appended.floe');
 
         $created = array_to_rows([['id' => 1]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $created->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $created->schema());
         $writer->write($created);
         $writer->close();
 
         $appended = array_to_rows([['id' => 2]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, $appended->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, $appended->schema());
         $writer->write($appended);
         $writer->close();
 
@@ -453,7 +453,7 @@ final class FloeFilesTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->toArray(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($path)
                         ->rows(),
                     false,
@@ -467,11 +467,11 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://empty.floe');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
-        $reader = (new FloeFiles($filesystem, new AdaptiveBackend()))->read($path);
+        $reader = new FloeFiles($filesystem, new AdaptiveBackend())->read($path);
 
         static::assertSame([], iterator_to_array($reader->rows(), false));
         static::assertSame(0, $reader->totalRows());
@@ -488,7 +488,7 @@ final class FloeFilesTest extends TestCase
         $evolvedFile = path('memory://evolved-new.floe');
 
         $baseRows = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($baseFile, $baseRows->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($baseFile, $baseRows->schema());
         $writer->write($baseRows);
         $writer->close();
 
@@ -496,14 +496,14 @@ final class FloeFilesTest extends TestCase
             [['id' => 3, 'email' => null], ['id' => 4, 'email' => 'x@flow.php']],
             schema(int_schema('id'), str_schema('email', nullable: true)),
         );
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($evolvedFile, $evolvedRows->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($evolvedFile, $evolvedRows->schema());
         $writer->write($evolvedRows);
         $writer->close();
 
-        (new FloeMerger($filesystem, new AdaptiveBackend()))->merge([$baseFile, $evolvedFile], $path);
+        new FloeMerger($filesystem, new AdaptiveBackend())->merge([$baseFile, $evolvedFile], $path);
 
         $batches = iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
             false,
@@ -536,7 +536,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('footer does not fit inside the file');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->footer();
     }
@@ -552,7 +552,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('too small');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->footer();
     }
@@ -562,14 +562,14 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://unsized.floe');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('requires a sized stream');
 
-        (new FloeFiles(new UnsizedStreamFilesystem($filesystem), new AdaptiveBackend()))
+        new FloeFiles(new UnsizedStreamFilesystem($filesystem), new AdaptiveBackend())
             ->read($path)
             ->footer();
     }
@@ -580,7 +580,7 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://accessors.floe');
 
         $data = array_to_rows([['id' => 1, 'name' => 'x']], schema(int_schema('id'), str_schema('name')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create(
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create(
             $path,
             $data->schema(),
             Metadata::fromArray(['source' => 'unit']),
@@ -588,7 +588,7 @@ final class FloeFilesTest extends TestCase
         $writer->write($data);
         $writer->close();
 
-        $reader = (new FloeFiles($filesystem, new AdaptiveBackend()))->read($path);
+        $reader = new FloeFiles($filesystem, new AdaptiveBackend())->read($path);
 
         static::assertSame(Format::VERSION, $reader->footer()->version);
         static::assertSame(['source' => 'unit'], $reader->metadata()->normalize());
@@ -601,14 +601,14 @@ final class FloeFilesTest extends TestCase
     {
         $filesystem = memory_filesystem();
         $path = path('memory://x.floe');
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('supports only the no-op codec, got codec 0x09');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x09))))->read($path);
+        new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x09)))->read($path);
     }
 
     public function test_reader_with_mismatched_codec_flags_throws(): void
@@ -622,7 +622,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('written with codec 0x07');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->read($path)
             ->footer();
     }
@@ -633,7 +633,7 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://custom-codec.floe');
 
         $data = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00))))->create(
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00)))->create(
             $path,
             $data->schema(),
         );
@@ -641,7 +641,7 @@ final class FloeFilesTest extends TestCase
         $writer->close();
 
         $batches = iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00))))
+            new FloeFiles($filesystem, new AdaptiveBackend(), new Options(codec: new CodecStub(0x00)))
                 ->read($path)
                 ->rows(),
         );
@@ -663,7 +663,7 @@ final class FloeFilesTest extends TestCase
         $this->expectExceptionMessage('magic');
 
         iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
         );
@@ -685,7 +685,7 @@ final class FloeFilesTest extends TestCase
         $this->expectExceptionMessage('unknown frame type 0x55');
 
         iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
         );
@@ -702,7 +702,7 @@ final class FloeFilesTest extends TestCase
         );
         $schema = $data->schema();
 
-        $byPath = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($viaPath, $schema);
+        $byPath = new FloeFiles($filesystem, new AdaptiveBackend())->create($viaPath, $schema);
         $byPath->write($data);
         $byPath->close();
 
@@ -725,11 +725,11 @@ final class FloeFilesTest extends TestCase
 
         $schema = $data->schema();
 
-        $defaultWriter = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($default, $schema);
+        $defaultWriter = new FloeFiles($filesystem, new AdaptiveBackend())->create($default, $schema);
         $defaultWriter->write($data);
         $defaultWriter->close();
 
-        $tinyWriter = (new FloeFiles($filesystem, new AdaptiveBackend(), new Options(bufferSize: 4)))->create(
+        $tinyWriter = new FloeFiles($filesystem, new AdaptiveBackend(), new Options(bufferSize: 4))->create(
             $tiny,
             $schema,
         );
@@ -744,7 +744,7 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://missing.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
 
@@ -757,7 +757,7 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://zero-bytes.floe');
         $filesystem->writeTo($path)->close();
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
 
@@ -769,10 +769,10 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://zero-rows.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema());
         $writer->close();
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
 
@@ -784,10 +784,10 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://zero-rows-schema.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(int_schema('id')));
         $writer->close();
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
 
         $this->expectException(IncompatibleSchemaException::class);
         $this->expectExceptionMessage('new column "name"');
@@ -800,7 +800,7 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://schema-only.floe');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema(int_schema('id')))
             ->close();
 
@@ -815,14 +815,14 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://unsized.floe');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('requires a sized stream');
 
-        (new FloeFiles(new UnsizedStreamFilesystem($filesystem), new AdaptiveBackend()))->append($path, schema());
+        new FloeFiles(new UnsizedStreamFilesystem($filesystem), new AdaptiveBackend())->append($path, schema());
     }
 
     public function test_append_with_footer_length_exceeding_file_throws(): void
@@ -836,7 +836,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('footer does not fit inside the file');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema());
+        new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
 
     public function test_append_metadata_merges_over_existing_footer_metadata(): void
@@ -844,13 +844,13 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://meta.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create(
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create(
             $path,
             schema(),
             Metadata::fromArray(['source' => 'create', 'kept' => 'yes']),
         );
         $writer->close();
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append(
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append(
             $path,
             schema(),
             Metadata::fromArray(['source' => 'append']),
@@ -874,7 +874,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('written with codec 0x05');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema());
+        new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
 
     public function test_append_to_torn_file_throws(): void
@@ -888,7 +888,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('torn');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema());
+        new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
 
     public function test_append_to_truncated_stub_throws(): void
@@ -902,7 +902,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('too small');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema());
+        new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
     }
 
     public function test_append_with_incompatible_schema_keeps_previous_rows_readable(): void
@@ -910,11 +910,11 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://safe.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
 
         try {
             $writer->write(array_to_rows([['id' => 'no longer an int']], schema(str_schema('id'))));
@@ -935,14 +935,14 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://evolve.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
 
         $this->expectException(IncompatibleSchemaException::class);
         $this->expectExceptionMessage('new column "email"');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 2, 'email' => 'x']], schema(int_schema('id'), str_schema('email'))));
     }
 
@@ -951,11 +951,11 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://merge.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
 
         $this->expectException(IncompatibleSchemaException::class);
         $this->expectExceptionMessage('new column "email"');
@@ -971,11 +971,11 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://same-schema.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->close();
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 2]], schema(int_schema('id'))));
         $writer->close();
 
@@ -993,7 +993,7 @@ final class FloeFilesTest extends TestCase
 
     public function test_close_twice_throws(): void
     {
-        $writer = (new FloeFiles(memory_filesystem(), new AdaptiveBackend()))->create(
+        $writer = new FloeFiles(memory_filesystem(), new AdaptiveBackend())->create(
             path('memory://closed.floe'),
             schema(),
         );
@@ -1010,7 +1010,7 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://empty.floe');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
@@ -1028,7 +1028,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('supports only the no-op codec, got codec 0x05');
 
-        (new FloeFiles(memory_filesystem(), new AdaptiveBackend(), new Options(codec: new CodecStub(0x05))))->create(
+        new FloeFiles(memory_filesystem(), new AdaptiveBackend(), new Options(codec: new CodecStub(0x05)))->create(
             path('memory://codec.floe'),
             schema(),
         );
@@ -1039,7 +1039,7 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://continuation.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(int_schema('id')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $writer->write(array_to_rows([['id' => 2]], schema(int_schema('id'))));
         $writer->close();
@@ -1059,7 +1059,7 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://buffered.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(str_schema('data')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(str_schema('data')));
         $writer->write(array_to_rows([['data' => 'x']], schema(str_schema('data'))));
 
         static::assertSame(0, $filesystem->readFrom($path)->size());
@@ -1079,7 +1079,7 @@ final class FloeFilesTest extends TestCase
             schema(int_schema('a'), str_schema('b', nullable: true), str_schema('c', nullable: true)),
         );
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
@@ -1107,7 +1107,7 @@ final class FloeFilesTest extends TestCase
             schema(int_schema('a', nullable: true), str_schema('b', nullable: true)),
         );
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
@@ -1123,7 +1123,7 @@ final class FloeFilesTest extends TestCase
 
     public function test_write_after_close_throws(): void
     {
-        $writer = (new FloeFiles(memory_filesystem(), new AdaptiveBackend()))->create(
+        $writer = new FloeFiles(memory_filesystem(), new AdaptiveBackend())->create(
             path('memory://done.floe'),
             schema(),
         );
@@ -1140,7 +1140,7 @@ final class FloeFilesTest extends TestCase
         $filesystem = memory_filesystem();
         $path = path('memory://zoned.floe');
 
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, schema(datetime_schema('at')));
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, schema(datetime_schema('at')));
         $writer->write(array_to_rows([[
             'at' => new DateTimeImmutable('2026-01-02 03:04:05'),
         ]], schema(datetime_schema('at'))));
@@ -1149,7 +1149,7 @@ final class FloeFilesTest extends TestCase
         $this->expectException(IncompatibleSchemaException::class);
         $this->expectExceptionMessage('Floe append schema does not match the existing file schema.');
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))->append(
+        new FloeFiles($filesystem, new AdaptiveBackend())->append(
             $path,
             schema(datetime_schema('at', zone: 'Europe/Warsaw')),
         );
@@ -1163,7 +1163,7 @@ final class FloeFilesTest extends TestCase
             'x',
             70_000,
         )]], schema(str_schema('s'))));
-        $reader = (new FloeFiles($filesystem, new AdaptiveBackend()))->read($path);
+        $reader = new FloeFiles($filesystem, new AdaptiveBackend())->read($path);
         $reader->footer();
         $footerReads = count($filesystem->openedStreams[0]->reads);
 
@@ -1178,7 +1178,7 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://append-close.floe');
         FloeStreamReaderContext::write($filesystem, $path, array_to_rows([['id' => 1]], schema(int_schema('id'))));
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->append($path, schema(int_schema('id')))
             ->close();
 
@@ -1192,7 +1192,7 @@ final class FloeFilesTest extends TestCase
         $path = path('memory://append-empty-close.floe');
         $filesystem->writeTo($path)->close();
 
-        (new FloeFiles($filesystem, new AdaptiveBackend()))
+        new FloeFiles($filesystem, new AdaptiveBackend())
             ->append($path, schema(int_schema('id')))
             ->close();
 
@@ -1204,13 +1204,13 @@ final class FloeFilesTest extends TestCase
     {
         $memory = memory_filesystem();
         $path = path('memory://unsized-close.floe');
-        (new FloeFiles($memory, new AdaptiveBackend()))
+        new FloeFiles($memory, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
         $filesystem = new CountingFilesystem(new UnsizedStreamFilesystem($memory));
 
         try {
-            (new FloeFiles($filesystem, new AdaptiveBackend()))->append($path, schema());
+            new FloeFiles($filesystem, new AdaptiveBackend())->append($path, schema());
             static::fail('An append over an unsized stream must be refused');
         } catch (FloeException $e) {
             static::assertSame(

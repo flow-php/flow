@@ -29,7 +29,7 @@ final class ListSelectTest extends FlowTestCase
     public function test_selecting_from_a_list_of_maps_declares_optional_map_value_types(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             new ListSelect(ref('list'), 'field'),
             schema(list_schema('list', type_list(type_map(type_string(), type_integer())))),
         );
@@ -40,7 +40,7 @@ final class ListSelectTest extends FlowTestCase
     public function test_selecting_from_a_list_of_maps_of_mixed_keeps_the_value_mixed(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             new ListSelect(ref('list'), 'field'),
             schema(list_schema('list', type_list(type_map(type_string(), type_mixed())))),
         );
@@ -51,7 +51,7 @@ final class ListSelectTest extends FlowTestCase
     public function test_selecting_from_a_list_of_scalars_declares_null_element_types(): void
     {
         /** @var ScalarFunction $resolved */
-        $resolved = (new ReferenceResolver())->resolve(
+        $resolved = new ReferenceResolver()->resolve(
             new ListSelect(ref('list'), 'field'),
             schema(list_schema('list', type_list(type_string()))),
         );
@@ -67,7 +67,7 @@ final class ListSelectTest extends FlowTestCase
                 ['id' => 2, 'mail' => null],
                 ['id' => 3, 'mail' => null],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new ListSelect(ref('list'), ref('id'), ref('mail')),
                 [
                     'list' => [
@@ -92,7 +92,7 @@ final class ListSelectTest extends FlowTestCase
                 ['id' => 2],
                 ['id' => 3],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new ListSelect(ref('list'), 'id'),
                 [
                     'list' => [
@@ -113,7 +113,7 @@ final class ListSelectTest extends FlowTestCase
     {
         static::assertEquals(
             [null, [['id' => 1]]],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     new ListSelect(ref('list'), 'id'),
                     [['list' => null], ['list' => [['id' => 1, 'name' => 'test']]]],
@@ -135,7 +135,7 @@ final class ListSelectTest extends FlowTestCase
                 ['new_id' => 2],
                 ['new_id' => 3],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new ListSelect(ref('list'), ref('id')->as('new_id')),
                 [
                     'list' => [
@@ -161,7 +161,7 @@ final class ListSelectTest extends FlowTestCase
                 ['id' => null],
                 ['id' => null],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new ListSelect(ref('list'), ref('id')),
                 ['list' => [
                     'a',

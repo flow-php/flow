@@ -23,7 +23,6 @@ use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
 use SensitiveParameter;
 
-use function class_exists;
 use function count;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_list;
@@ -93,13 +92,11 @@ final class DOMElementNamespaceValue implements ScalarFunction
             type_list(type_instance_of(DOMNode::class)),
         ];
 
-        if (class_exists('\Dom\Element')) {
-            $types[] = type_instance_of(Element::class);
-            $types[] = type_list(type_instance_of(Element::class));
-        }
+        $types[] = type_instance_of(Element::class);
+        $types[] = type_list(type_instance_of(Element::class));
 
-        $nodes = (new Parameter($this->domElement))->asTypes($rows, $backend, ...$types);
-        $attributeNames = (new Parameter($this->attribute))->asStrings($rows, $backend);
+        $nodes = new Parameter($this->domElement)->asTypes($rows, $backend, ...$types);
+        $attributeNames = new Parameter($this->attribute)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -112,7 +109,7 @@ final class DOMElementNamespaceValue implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 
     /**
@@ -146,7 +143,6 @@ final class DOMElementNamespaceValue implements ScalarFunction
 
         $document = $node->ownerDocument;
 
-        // @mago-expect analysis:unavailable-class-like
         $xpath = $document instanceof Document ? new XPath($document) : new DOMXPath($document);
 
         foreach ($xpath->query('namespace::*') ?: [] as $nsNode) {

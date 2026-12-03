@@ -46,13 +46,13 @@ final class FloeStreamReaderTest extends TestCase
         $path = path('memory://close.floe');
 
         $data = array_to_rows([['id' => 1]], schema(int_schema('id')));
-        $writer = (new FloeFiles($filesystem, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($filesystem, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
         $source = new ClosingSpySourceStream($filesystem->readFrom($path));
 
-        (new FloeStreamReader($source, new NoopCodec(), 65_536, new AdaptiveBackend()))->close();
+        new FloeStreamReader($source, new NoopCodec(), 65_536, new AdaptiveBackend())->close();
 
         static::assertSame(1, $source->closeCount);
     }
@@ -73,7 +73,7 @@ final class FloeStreamReaderTest extends TestCase
         $this->expectExceptionMessage('Floe found unknown frame type 0x02');
 
         iterator_to_array(
-            (new FloeFiles($filesystem, new AdaptiveBackend()))
+            new FloeFiles($filesystem, new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
             false,
@@ -88,8 +88,8 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
-                . Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
+                . Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids(4, 6),
                     new NoopCodec(),
                 )),
@@ -101,7 +101,7 @@ final class FloeStreamReaderTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->toArray(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($path)
                         ->rows(offset: 4),
                     false,
@@ -125,8 +125,8 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
-                . Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
+                . Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids(4, 6),
                     new NoopCodec(),
                 )),
@@ -136,7 +136,7 @@ final class FloeStreamReaderTest extends TestCase
         static::assertSame($expected, array_map(
             static fn(Rows $batch) => $batch->toArray(),
             iterator_to_array(
-                (new FloeFiles($filesystem, new AdaptiveBackend()))
+                new FloeFiles($filesystem, new AdaptiveBackend())
                     ->read($path)
                     ->rows(offset: $offset, limit: $limit),
                 false,
@@ -152,7 +152,7 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 5), new NoopCodec())),
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 5), new NoopCodec())),
             5,
         );
 
@@ -161,7 +161,7 @@ final class FloeStreamReaderTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->toArray(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($path)
                         ->rows(limit: 2),
                     false,
@@ -179,15 +179,15 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $one,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 5), new NoopCodec())),
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 5), new NoopCodec())),
             5,
         );
         FloeStreamReaderContext::writeFrames(
             $filesystem,
             $two,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 2), new NoopCodec()))
-                . Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 2), new NoopCodec()))
+                . Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids(3, 4),
                     new NoopCodec(),
                 )),
@@ -199,7 +199,7 @@ final class FloeStreamReaderTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->count(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($one)
                         ->rows(2),
                     false,
@@ -211,7 +211,7 @@ final class FloeStreamReaderTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->count(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new AdaptiveBackend()))
+                    new FloeFiles($filesystem, new AdaptiveBackend())
                         ->read($two)
                         ->rows(10),
                     false,
@@ -228,8 +228,8 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
-                . Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
+                . Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids(4, 6),
                     new NoopCodec(),
                 )),
@@ -239,7 +239,7 @@ final class FloeStreamReaderTest extends TestCase
         static::assertSame(
             [0, 1, 2, 3],
             array_keys(iterator_to_array(
-                (new FloeFiles($filesystem, new AdaptiveBackend()))
+                new FloeFiles($filesystem, new AdaptiveBackend())
                     ->read($path)
                     ->rows(2),
             )),
@@ -250,7 +250,7 @@ final class FloeStreamReaderTest extends TestCase
     {
         $filesystem = memory_filesystem();
         $path = path('memory://large-frames.floe');
-        $frame = (new PhpBackend())->encodeFrame(array_to_rows([['s' => str_repeat(
+        $frame = new PhpBackend()->encodeFrame(array_to_rows([['s' => str_repeat(
             'x',
             65_536,
         )]], schema(str_schema('s'))), new NoopCodec());
@@ -286,7 +286,7 @@ final class FloeStreamReaderTest extends TestCase
             $path,
             schema(int_schema('id')),
             implode('', array_map(
-                static fn(int $id): string => Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+                static fn(int $id): string => Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids($id, $id),
                     new NoopCodec(),
                 )),
@@ -320,8 +320,8 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
-                . Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
+                . Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids(4, 6),
                     new NoopCodec(),
                 )),
@@ -336,11 +336,11 @@ final class FloeStreamReaderTest extends TestCase
             ],
             array_map(static fn(Rows $batch) => $batch->toArray(), [
                 ...iterator_to_array(
-                    (new FloeStreamReader($filesystem->readFrom($path), new NoopCodec(), 1, new PhpBackend()))->rows(),
+                    new FloeStreamReader($filesystem->readFrom($path), new NoopCodec(), 1, new PhpBackend())->rows(),
                     false,
                 ),
                 ...iterator_to_array(
-                    (new FloeStreamReader($filesystem->readFrom($path), new NoopCodec(), 1, new PhpBackend()))->rows(
+                    new FloeStreamReader($filesystem->readFrom($path), new NoopCodec(), 1, new PhpBackend())->rows(
                         offset: 4,
                     ),
                     false,
@@ -371,7 +371,7 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                 RowsMother::ids(1, 1001),
                 new NoopCodec(),
             )),
@@ -383,7 +383,7 @@ final class FloeStreamReaderTest extends TestCase
             array_map(
                 static fn(Rows $batch): int => $batch->count(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new PhpBackend()))
+                    new FloeFiles($filesystem, new PhpBackend())
                         ->read($path)
                         ->rows(),
                     false,
@@ -400,7 +400,7 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 3), new NoopCodec())),
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 3), new NoopCodec())),
             3,
         );
         $source = new ClosingSpySourceStream($filesystem->readFrom($path));
@@ -417,7 +417,7 @@ final class FloeStreamReaderTest extends TestCase
     {
         $filesystem = memory_filesystem();
         $path = path('memory://exact-chunk.floe');
-        $frame = (new PhpBackend())->encodeFrame(array_to_rows([['s' => str_repeat(
+        $frame = new PhpBackend()->encodeFrame(array_to_rows([['s' => str_repeat(
             'x',
             8192,
         )]], schema(str_schema('s'))), new NoopCodec());
@@ -473,7 +473,7 @@ final class FloeStreamReaderTest extends TestCase
             $path,
             schema(int_schema('id')),
             Format::frame(Format::FRAME_BATCH, "\x00\x00\x00\x00")
-                . Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+                . Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids(1, 2),
                     new NoopCodec(),
                 )),
@@ -485,7 +485,7 @@ final class FloeStreamReaderTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->toArray(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new PhpBackend()))
+                    new FloeFiles($filesystem, new PhpBackend())
                         ->read($path)
                         ->rows(),
                     false,
@@ -502,9 +502,9 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 3), new NoopCodec()))
                 . Format::frame(Format::FRAME_BATCH, "\x00\x00\x00\x00")
-                . Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(
+                . Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(
                     RowsMother::ids(4, 5),
                     new NoopCodec(),
                 )),
@@ -516,7 +516,7 @@ final class FloeStreamReaderTest extends TestCase
             array_map(
                 static fn(Rows $batch) => $batch->toArray(),
                 iterator_to_array(
-                    (new FloeFiles($filesystem, new PhpBackend()))
+                    new FloeFiles($filesystem, new PhpBackend())
                         ->read($path)
                         ->rows(offset: 1),
                     false,
@@ -533,7 +533,7 @@ final class FloeStreamReaderTest extends TestCase
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frame(Format::FRAME_BATCH, (new PhpBackend())->encodeFrame(RowsMother::ids(1, 3), new NoopCodec())),
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 3), new NoopCodec())),
             3,
         );
         $source = new ClosingSpySourceStream($filesystem->readFrom($path));

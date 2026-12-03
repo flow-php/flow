@@ -28,7 +28,7 @@ final readonly class CountModifier implements NodeModifier
     public function modify(object $node, ModificationContext $context): int|object|null
     {
         if ($node instanceof ParseResult) {
-            (new ParsedQuery($node))->statements()->assertReadOnlySelect();
+            new ParsedQuery($node)->statements()->assertReadOnlySelect();
 
             return null;
         }
@@ -57,9 +57,9 @@ final readonly class CountModifier implements NodeModifier
 
     private function wrapWithCount(SelectStmt $stmt): Node
     {
-        return (new Node())->setSelectStmt(
+        return new Node()->setSelectStmt(
             select(agg_count())
-                ->from((new SubqueryReference((new Node())->setSelectStmt($stmt)))->as('_count_subq'))
+                ->from(new SubqueryReference(new Node()->setSelectStmt($stmt))->as('_count_subq'))
                 ->toAst(),
         );
     }

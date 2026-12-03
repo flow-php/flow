@@ -80,7 +80,7 @@ final class NumericTotalTest extends FlowTestCase
 
     public function test_nothing_added_has_no_sum(): void
     {
-        static::assertNull((new NumericTotal())->sum());
+        static::assertNull(new NumericTotal()->sum());
     }
 
     public function test_a_partial_merged_into_a_fresh_total_restores_it(): void
@@ -89,7 +89,7 @@ final class NumericTotalTest extends FlowTestCase
         $total->aggregate(array_to_rows([['v' => 4], ['v' => 5]], schema(int_schema('v')))->column('v'), [0, 1]);
         $restored = new NumericTotal();
         $restored->merge($total->partial());
-        $restored->merge((new NumericTotal())->partial());
+        $restored->merge(new NumericTotal()->partial());
 
         static::assertSame(9, $restored->sum());
         static::assertSame(2, $restored->count());

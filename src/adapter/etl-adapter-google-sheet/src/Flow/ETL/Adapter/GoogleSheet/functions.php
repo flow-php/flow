@@ -38,7 +38,7 @@ function from_google_sheet(
         $sheets = new Sheets($client);
     }
 
-    return (new GoogleSheetExtractor($sheets, $spreadsheet_id, new Columns($sheet_name, 'A', 'Z')))
+    return new GoogleSheetExtractor($sheets, $spreadsheet_id, new Columns($sheet_name, 'A', 'Z'))
         ->withHeader($with_header)
         ->withRowsPerPage($rows_per_page)
         ->withOptions($options);
@@ -74,11 +74,11 @@ function from_google_sheet_columns(
         $sheets = new Sheets($client);
     }
 
-    return (new GoogleSheetExtractor(
+    return new GoogleSheetExtractor(
         $sheets,
         $spreadsheet_id,
         new Columns($sheet_name, $start_range_column, $end_range_column),
-    ))
+    )
         ->withHeader($with_header)
         ->withRowsPerPage($rows_per_page)
         ->withOptions($options);

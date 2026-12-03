@@ -64,7 +64,7 @@ final readonly class RequiredColumns
 
     public function beforeWriting(string $name, ScalarFunction $function): self
     {
-        $read = (new ReferencedColumns())->in($function)->names();
+        $read = new ReferencedColumns()->in($function)->names();
 
         // an unpack writes "name.*", known only once bound: keep the demand, add what it reads
         return $function instanceof UnpackResults ? $this->with(...$read) : $this->without($name)->with(...$read);

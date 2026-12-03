@@ -41,7 +41,7 @@ final class MemoryRowsStorageTest extends FlowTestCase
 
     public function test_get_unknown_bucket_yields_nothing(): void
     {
-        static::assertSame([], RowsStorageContext::rows((new MemoryRowsStorage())->get('unknown')));
+        static::assertSame([], RowsStorageContext::rows(new MemoryRowsStorage()->get('unknown')));
     }
 
     public function test_is_resident_storage(): void

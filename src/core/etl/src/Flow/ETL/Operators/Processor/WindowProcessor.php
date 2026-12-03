@@ -117,7 +117,7 @@ final class WindowProcessor implements Processor
      */
     private function boundTo(Schema $input): BoundWindow
     {
-        $resolved = (new ReferenceResolver())->bind($this->function, $input, 'over');
+        $resolved = new ReferenceResolver()->bind($this->function, $input, 'over');
         self::assertWindowReferences($resolved, $input);
 
         $derived = $this->column instanceof Definition

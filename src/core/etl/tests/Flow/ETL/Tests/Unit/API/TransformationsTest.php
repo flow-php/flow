@@ -25,7 +25,7 @@ final class TransformationsTest extends FlowTestCase
         $transformation1->expects(self::once())->method('__invoke')->with($dataFrame)->willReturn($dataFrame);
         $transformation2->expects(self::once())->method('__invoke')->with($dataFrame)->willReturn($dataFrame);
 
-        static::assertSame($dataFrame, (new Transformations($transformation1, $transformation2))($dataFrame));
+        static::assertSame($dataFrame, new Transformations($transformation1, $transformation2)($dataFrame));
     }
 
     public function test_invoking_transformations_gives_the_rows_of_with(): void
@@ -33,7 +33,7 @@ final class TransformationsTest extends FlowTestCase
         $dataFrame = df()->read(from_array([['id' => 1, 'name' => 'a'], ['id' => 2, 'name' => 'b']]));
         $expected = [['id' => 1]];
 
-        static::assertSame($expected, (new Transformations(select('id'), limit(1)))($dataFrame)->fetch()->toArray());
+        static::assertSame($expected, new Transformations(select('id'), limit(1))($dataFrame)->fetch()->toArray());
         static::assertSame(
             $expected,
             $dataFrame

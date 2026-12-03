@@ -39,7 +39,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
         $this->expectException(SchemaException::class);
         $this->expectExceptionMessage('Circular foreign key dependency');
 
-        (new ForeignKeyDependencyOrder())->order([$tableA, $tableB]);
+        new ForeignKeyDependencyOrder()->order([$tableA, $tableB]);
     }
 
     public function test_diamond_dependency(): void
@@ -73,7 +73,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
             schema: 'public',
         );
 
-        $result = (new ForeignKeyDependencyOrder())->order([$bottom, $left, $right, $root]);
+        $result = new ForeignKeyDependencyOrder()->order([$bottom, $left, $right, $root]);
 
         $names = array_map(static fn($t) => $t->name, $result);
 
@@ -87,7 +87,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
 
     public function test_empty_list(): void
     {
-        static::assertSame([], (new ForeignKeyDependencyOrder())->order([]));
+        static::assertSame([], new ForeignKeyDependencyOrder()->order([]));
     }
 
     public function test_fk_referencing_table_outside_the_list_is_ignored(): void
@@ -112,7 +112,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
             schema: 'public',
         );
 
-        $result = (new ForeignKeyDependencyOrder())->order([$independent, $child]);
+        $result = new ForeignKeyDependencyOrder()->order([$independent, $child]);
 
         static::assertCount(2, $result);
     }
@@ -142,7 +142,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
             schema: 'public',
         );
 
-        $result = (new ForeignKeyDependencyOrder())->order([$child, $parent, $grandparent]);
+        $result = new ForeignKeyDependencyOrder()->order([$child, $parent, $grandparent]);
 
         $names = array_map(static fn($t) => $t->name, $result);
 
@@ -167,7 +167,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
             schema: 'public',
         );
 
-        $result = (new ForeignKeyDependencyOrder())->order([$products, $categories]);
+        $result = new ForeignKeyDependencyOrder()->order([$products, $categories]);
 
         $names = array_map(static fn($t) => $t->name, $result);
 
@@ -183,7 +183,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
             schema: 'public',
         );
 
-        $result = (new ForeignKeyDependencyOrder())->order([$table]);
+        $result = new ForeignKeyDependencyOrder()->order([$table]);
 
         static::assertCount(1, $result);
         static::assertSame('users', $result[0]->name);
@@ -197,7 +197,7 @@ final class ForeignKeyDependencyOrderTest extends TestCase
 
         $tableC = schema_table('gamma', [schema_column_integer('id')], schema_primary_key(['id']), schema: 'public');
 
-        $result = (new ForeignKeyDependencyOrder())->order([$tableA, $tableB, $tableC]);
+        $result = new ForeignKeyDependencyOrder()->order([$tableA, $tableB, $tableC]);
 
         $names = array_map(static fn($t) => $t->name, $result);
 

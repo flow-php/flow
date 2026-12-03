@@ -16,11 +16,11 @@ final class OffsetLimitTest extends FlowTestCase
     {
         static::assertSame(
             25,
-            (new OffsetLimit(
+            new OffsetLimit(
                 RequestOption::queryParam('offset'),
                 RequestOption::queryParam('limit'),
                 25,
-            ))->countResults(PaginationMother::decoded(['data' => [1]])),
+            )->countResults(PaginationMother::decoded(['data' => [1]])),
         );
     }
 

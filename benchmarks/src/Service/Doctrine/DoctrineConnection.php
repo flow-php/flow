@@ -22,7 +22,7 @@ final class DoctrineConnection
         $dsn = Services::pgsqlDsn();
 
         try {
-            $connection = DriverManager::getConnection((new DsnParser(['postgresql' => 'pdo_pgsql']))->parse($dsn));
+            $connection = DriverManager::getConnection(new DsnParser(['postgresql' => 'pdo_pgsql'])->parse($dsn));
             $connection->executeQuery('SELECT 1');
 
             return $connection;
@@ -44,7 +44,7 @@ final class DoctrineConnection
      */
     public static function createTable(Connection $connection, string $table, bool $keyed = false): void
     {
-        $definition = to_dbal_schema_table((new FakeRandomOrdersExtractor())->schema(), $table);
+        $definition = to_dbal_schema_table(new FakeRandomOrdersExtractor()->schema(), $table);
 
         if ($keyed) {
             $definition = $definition

@@ -96,11 +96,11 @@ final class JsonExtractorTest extends FlowTestCase
             [],
             iterator_to_array(
                 FlowTestCase::extracted(
-                    (new JsonExtractor(
+                    new JsonExtractor(
                         path('memory://framing/empty.json'),
                         MemoryFiles::with(['memory://framing/empty.json' => "[\n\n]"]),
                         JsonFraming::ArrayLines,
-                    ))->withSchema(schema(int_schema('id'))),
+                    )->withSchema(schema(int_schema('id'))),
                     flow_context(config())->backend(),
                     new Criteria(),
                 ),
@@ -932,7 +932,7 @@ final class JsonExtractorTest extends FlowTestCase
         $generator = FlowTestCase::extracted(
             $extractor,
             flow_context()->backend(),
-            (new Criteria())->withSplit($extractor->splits(new Criteria(), 1)[0]),
+            new Criteria()->withSplit($extractor->splits(new Criteria(), 1)[0]),
         );
         $totalRows = 0;
 
@@ -974,7 +974,7 @@ final class JsonExtractorTest extends FlowTestCase
 
         static::assertEquals(
             [new FileSplit($extractor->source(), 0, null)],
-            $extractor->splits((new Criteria())->withPathFilter(new RejectingFilter()), 1),
+            $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }
 }

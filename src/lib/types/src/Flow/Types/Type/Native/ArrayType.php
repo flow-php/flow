@@ -64,7 +64,7 @@ final readonly class ArrayType implements Type
             }
 
             if ($value instanceof DOMDocument) {
-                return (new XMLConverter())->toArray($value);
+                return new XMLConverter()->toArray($value);
             }
 
             if (is_object($value)) {

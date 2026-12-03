@@ -128,7 +128,7 @@ final class CurlTransportTest extends TestCase
         $transport = new CurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new CurlTransportOptions())
+            new CurlTransportOptions()
                 ->withConnectTimeout(1)
                 ->withTimeout(1),
             $failover,
@@ -164,7 +164,7 @@ final class CurlTransportTest extends TestCase
         $transport = new CurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new CurlTransportOptions())
+            new CurlTransportOptions()
                 ->withConnectTimeout(1)
                 ->withTimeout(1),
             $failover,
@@ -209,7 +209,7 @@ final class CurlTransportTest extends TestCase
         $transport = new CurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new CurlTransportOptions())
+            new CurlTransportOptions()
                 ->withConnectTimeout(1)
                 ->withTimeout(1),
             $failover,

@@ -28,19 +28,19 @@ final class MemorySortProcessorTest extends FlowTestCase
     {
         $columns = [ref('id')->desc()];
 
-        static::assertSame($columns, (new MemorySortProcessor($columns))->distribution()?->order);
+        static::assertSame($columns, new MemorySortProcessor($columns)->distribution()?->order);
     }
 
     public function test_its_distribution_carries_no_sort_configuration(): void
     {
-        static::assertNull((new MemorySortProcessor([ref('id')->asc()]))->distribution()?->sort);
+        static::assertNull(new MemorySortProcessor([ref('id')->asc()])->distribution()?->sort);
     }
 
     public function test_bind_returns_the_input_schema_and_declares_it_on_the_rebound_step(): void
     {
         $columns = [ref('id')->asc()];
         $input = schema(int_schema('id'));
-        $bound = (new MemorySortProcessor($columns))->bind($input);
+        $bound = new MemorySortProcessor($columns)->bind($input);
 
         static::assertEquals($input, $bound->output);
         static::assertEquals(new MemorySortProcessor($columns, $input), $bound->step);
@@ -55,7 +55,7 @@ final class MemorySortProcessorTest extends FlowTestCase
         $declared = schema(int_schema('id', nullable: true));
 
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new MemorySortProcessor([ref('id')->asc()], $declared))->process(
+        $result = iterator_to_array(new MemorySortProcessor([ref('id')->asc()], $declared)->process(
             (static function () {
                 yield array_to_rows([['id' => 2], ['id' => 1]], schema(int_schema('id')));
             })(),
@@ -70,7 +70,7 @@ final class MemorySortProcessorTest extends FlowTestCase
     {
         static::assertCount(
             0,
-            iterator_to_array((new MemorySortProcessor([ref('id')->asc()]))->process(
+            iterator_to_array(new MemorySortProcessor([ref('id')->asc()])->process(
                 (static function () {
                     yield from [];
                 })(),
@@ -82,7 +82,7 @@ final class MemorySortProcessorTest extends FlowTestCase
     public function test_sorts_across_multiple_batches(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new MemorySortProcessor([ref('id')->asc()]))->process(
+        $result = iterator_to_array(new MemorySortProcessor([ref('id')->asc()])->process(
             (static function () {
                 yield array_to_rows([['id' => 3]], schema(int_schema('id')));
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
@@ -104,7 +104,7 @@ final class MemorySortProcessorTest extends FlowTestCase
     public function test_sorts_rows_ascending(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new MemorySortProcessor([ref('id')->asc()]))->process(
+        $result = iterator_to_array(new MemorySortProcessor([ref('id')->asc()])->process(
             (static function () {
                 yield array_to_rows([['id' => 3], ['id' => 1], ['id' => 2]], schema(int_schema('id')));
             })(),
@@ -124,7 +124,7 @@ final class MemorySortProcessorTest extends FlowTestCase
     public function test_sorts_rows_descending(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new MemorySortProcessor([ref('id')->desc()]))->process(
+        $result = iterator_to_array(new MemorySortProcessor([ref('id')->desc()])->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 3], ['id' => 2]], schema(int_schema('id')));
             })(),
@@ -164,7 +164,7 @@ final class MemorySortProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort)))
+            new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort))
                 ->bind(schema(int_schema('id')))
                 ->step->process(
                     (static function () {
@@ -183,7 +183,7 @@ final class MemorySortProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort)))->process(
+            new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort))->process(
                 (static function () {
                     yield array_to_rows([['id' => 2], ['id' => 1]], schema(int_schema('id')));
                     yield array_to_rows([['id' => 3]], schema(int_schema('id')));
@@ -211,7 +211,7 @@ final class MemorySortProcessorTest extends FlowTestCase
     public function test_memory_sort_processor_is_done_after_its_last_batch(): void
     {
         $progress = new ProgressSpy();
-        $output = (new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort)))->process(
+        $output = new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort))->process(
             (static function (): Generator {
                 yield array_to_rows([['id' => 2], ['id' => 1]], schema(int_schema('id')));
             })(),
@@ -233,7 +233,7 @@ final class MemorySortProcessorTest extends FlowTestCase
 
         static::assertSame(
             $stage,
-            (new MemorySortProcessor([ref('id')->desc()], progress: $stage))->distribution()?->progress,
+            new MemorySortProcessor([ref('id')->desc()], progress: $stage)->distribution()?->progress,
         );
     }
 
@@ -242,7 +242,7 @@ final class MemorySortProcessorTest extends FlowTestCase
         $progress = new ProgressSpy();
 
         iterator_to_array(
-            (new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort)))->process(
+            new MemorySortProcessor([ref('id')->asc()], progress: $progress->stage(StageName::sort))->process(
                 (static function (): Generator {
                     yield from [];
                 })(),
@@ -261,7 +261,7 @@ final class MemorySortProcessorTest extends FlowTestCase
             array_map(
                 static fn(Rows $batch): array => $batch->toArray(),
                 iterator_to_array(
-                    (new MemorySortProcessor([ref('id')->asc()]))->process(
+                    new MemorySortProcessor([ref('id')->asc()])->process(
                         (static function (): Generator {
                             yield array_to_rows([['id' => 3]], schema(int_schema('id')));
                             yield array_to_rows([['id' => 1]], schema(int_schema('id')));

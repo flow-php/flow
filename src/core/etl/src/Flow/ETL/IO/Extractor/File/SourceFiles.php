@@ -44,7 +44,7 @@ final class SourceFiles
     {
         if ($criteria->split !== null) {
             return iterator_to_array(
-                (new FileListing($this->filesystem))->list(
+                new FileListing($this->filesystem)->list(
                     $criteria->split->path,
                     new VisibleFiles($criteria->split->path->staticPart()),
                 ),
@@ -53,7 +53,7 @@ final class SourceFiles
         }
 
         $this->statuses ??= iterator_to_array(
-            (new FileListing($this->filesystem))->list($this->path, new VisibleFiles($this->path->staticPart())),
+            new FileListing($this->filesystem)->list($this->path, new VisibleFiles($this->path->staticPart())),
             false,
         );
 

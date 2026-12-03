@@ -25,7 +25,7 @@ final class ProfilerClientTest extends TestCase
         $inner = new FakeClient();
         $inner->executeReturn = 3;
 
-        $affected = (new ProfilerClient($inner, $recorder))->execute('DELETE FROM users WHERE id = $1', [42]);
+        $affected = new ProfilerClient($inner, $recorder)->execute('DELETE FROM users WHERE id = $1', [42]);
 
         static::assertSame(3, $affected);
         static::assertCount(1, $recorder->queries());
@@ -48,7 +48,7 @@ final class ProfilerClientTest extends TestCase
         $inner = new FakeClient();
         $inner->executeReturn = 2;
 
-        $affected = (new ProfilerClient($inner, $recorder))->execute(
+        $affected = new ProfilerClient($inner, $recorder)->execute(
             'DELETE FROM users WHERE id = $1',
             new ConvertedParameters(['42']),
         );
@@ -64,7 +64,7 @@ final class ProfilerClientTest extends TestCase
     {
         $recorder = new QueryRecorder();
 
-        (new ProfilerClient(new FakeClient(), $recorder, 'analytics'))->execute('SELECT 1');
+        new ProfilerClient(new FakeClient(), $recorder, 'analytics')->execute('SELECT 1');
 
         static::assertSame('analytics', $recorder->queries()[0]->connection);
     }
@@ -146,7 +146,7 @@ final class ProfilerClientTest extends TestCase
         $inner = new FakeClient();
         $inner->fetchReturn = ['id' => 1];
 
-        $row = (new ProfilerClient($inner, $recorder))->fetch('SELECT * FROM users LIMIT 1');
+        $row = new ProfilerClient($inner, $recorder)->fetch('SELECT * FROM users LIMIT 1');
 
         static::assertSame(['id' => 1], $row);
         static::assertSame(1, $recorder->queries()[0]->rowCount);
@@ -158,7 +158,7 @@ final class ProfilerClientTest extends TestCase
         $inner = new FakeClient();
         $inner->fetchReturn = null;
 
-        (new ProfilerClient($inner, $recorder))->fetch('SELECT * FROM users WHERE 1 = 0');
+        new ProfilerClient($inner, $recorder)->fetch('SELECT * FROM users WHERE 1 = 0');
 
         static::assertSame(0, $recorder->queries()[0]->rowCount);
     }
@@ -169,7 +169,7 @@ final class ProfilerClientTest extends TestCase
         $inner = new FakeClient();
         $inner->fetchAllReturn = [['id' => 1], ['id' => 2], ['id' => 3]];
 
-        $rows = (new ProfilerClient($inner, $recorder))->fetchAll('SELECT * FROM users');
+        $rows = new ProfilerClient($inner, $recorder)->fetchAll('SELECT * FROM users');
 
         static::assertCount(3, $rows);
         static::assertSame(3, $recorder->queries()[0]->rowCount);
@@ -181,7 +181,7 @@ final class ProfilerClientTest extends TestCase
         $inner = new FakeClient();
         $inner->fetchScalarIntReturn = 7;
 
-        $count = (new ProfilerClient($inner, $recorder))->fetchScalarInt('SELECT COUNT(*) FROM users');
+        $count = new ProfilerClient($inner, $recorder)->fetchScalarInt('SELECT COUNT(*) FROM users');
 
         static::assertSame(7, $count);
         static::assertSame('SELECT COUNT(*) FROM users', $recorder->queries()[0]->sql);
@@ -198,7 +198,7 @@ final class ProfilerClientTest extends TestCase
             }
         };
 
-        (new ProfilerClient(new FakeClient(), $recorder))->execute($sql);
+        new ProfilerClient(new FakeClient(), $recorder)->execute($sql);
 
         static::assertSame('SELECT 1', $recorder->queries()[0]->sql);
     }
@@ -231,7 +231,7 @@ final class ProfilerClientTest extends TestCase
         $cursor = $this->createStub(Cursor::class);
         $inner = new FakeClient($cursor);
 
-        $returned = (new ProfilerClient($inner, $recorder))->cursor('SELECT * FROM big_table');
+        $returned = new ProfilerClient($inner, $recorder)->cursor('SELECT * FROM big_table');
 
         static::assertSame($cursor, $returned);
         static::assertCount(1, $recorder->queries());

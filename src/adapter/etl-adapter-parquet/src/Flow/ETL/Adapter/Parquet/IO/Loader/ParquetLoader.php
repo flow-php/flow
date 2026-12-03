@@ -83,10 +83,10 @@ final class ParquetLoader implements Closure, Discardable, FileLoader
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        $loader = (new self(
+        $loader = new self(
             Path::fromArray(type_array()->assert($data['path'] ?? null)),
             $rebuild->of($data['filesystem'] ?? null, ConfiguredFilesystem::class)->filesystem(),
-        ))
+        )
             ->saveMode(type_enum(SaveMode::class)->assert(constant(
                 SaveMode::class . '::' . type_string()->assert($data['save_mode'] ?? null),
             )))
@@ -141,7 +141,7 @@ final class ParquetLoader implements Closure, Discardable, FileLoader
                 ...ConfiguredParquetEngine::EXTENSIONS,
                 ...match (true) {
                     $this->engine === null => FlowPhpExtension::detect()->available() ? ['flow_php'] : $codecs,
-                    is_string((new ReflectionClass($this->engine))->getExtensionName()) => [],
+                    is_string(new ReflectionClass($this->engine)->getExtensionName()) => [],
                     default => $codecs,
                 },
             ],
@@ -191,7 +191,7 @@ final class ParquetLoader implements Closure, Discardable, FileLoader
 
     public function inTask(Part $task): static
     {
-        $loader = (new self($this->path, $this->filesystem))
+        $loader = new self($this->path, $this->filesystem)
             ->saveMode($this->saveMode)
             ->withCompressions($this->compressions)
             ->withEngine($this->engine)

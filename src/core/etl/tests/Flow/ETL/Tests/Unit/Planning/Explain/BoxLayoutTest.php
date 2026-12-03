@@ -29,7 +29,7 @@ final class BoxLayoutTest extends FlowTestCase
             │   ────────────────────    │
             │ Extractor: ArrayExtractor │
             └───────────────────────────┘
-            PLAN, (new BoxLayout())->render((new LogicalOutline())->of(NodeMother::read())));
+            PLAN, new BoxLayout()->render(new LogicalOutline()->of(NodeMother::read())));
     }
 
     public function test_a_chain_stacks_boxes_joined_at_their_centers(): void
@@ -56,7 +56,7 @@ final class BoxLayoutTest extends FlowTestCase
             │ Extractor: ArrayExtractor │
             │         Limit: 5          │
             └───────────────────────────┘
-            PLAN, (new BoxLayout())->render((new LogicalOutline())->of(new Result(NodeMother::limit(
+            PLAN, new BoxLayout()->render(new LogicalOutline()->of(new Result(NodeMother::limit(
             new Collect(NodeMother::read()->withLimit(5)),
             5,
         )))));
@@ -87,7 +87,7 @@ final class BoxLayoutTest extends FlowTestCase
             │   ────────────────────    │
             │ Extractor: ArrayExtractor │
             └───────────────────────────┘
-            PLAN, (new BoxLayout())->render((new LogicalOutline())->of(
+            PLAN, new BoxLayout()->render(new LogicalOutline()->of(
             new Outputs(new Result($filter), new Write($filter, to_memory(new ArrayMemory()))),
         )));
     }
@@ -116,7 +116,7 @@ final class BoxLayoutTest extends FlowTestCase
                                                                       │          #1 Read          │
                                                                       │         (shared)          │
                                                                       └───────────────────────────┘
-            PLAN, (new BoxLayout())->render((new LogicalOutline())->of(
+            PLAN, new BoxLayout()->render(new LogicalOutline()->of(
             new Outputs(
                 new Result($read),
                 new Write($read, to_memory(new ArrayMemory())),
@@ -143,7 +143,7 @@ final class BoxLayoutTest extends FlowTestCase
             │   ────────────────────    │
             │ Extractor: ArrayExtractor │
             └───────────────────────────┘
-            PLAN, (new BoxLayout())->render((new LogicalOutline())->of(
+            PLAN, new BoxLayout()->render(new LogicalOutline()->of(
             new Rename(NodeMother::read(), 'id', 'identifier_of_the_customer_order'),
         )));
     }
@@ -154,7 +154,7 @@ final class BoxLayoutTest extends FlowTestCase
 
         static::assertSame(
             3,
-            (new BoxLayout())->span((new LogicalOutline())->of(
+            new BoxLayout()->span(new LogicalOutline()->of(
                 new Outputs(
                     new Result($read),
                     new Write($read, to_memory(new ArrayMemory())),
@@ -162,11 +162,11 @@ final class BoxLayoutTest extends FlowTestCase
                 ),
             )),
         );
-        static::assertSame(1, (new BoxLayout())->span((new LogicalOutline())->of($read)));
+        static::assertSame(1, new BoxLayout()->span(new LogicalOutline()->of($read)));
     }
 
     public function test_wrap_keeps_short_text_on_one_line(): void
     {
-        static::assertSame(['Limit: 5'], (new BoxLayout())->wrap('Limit: 5'));
+        static::assertSame(['Limit: 5'], new BoxLayout()->wrap('Limit: 5'));
     }
 }

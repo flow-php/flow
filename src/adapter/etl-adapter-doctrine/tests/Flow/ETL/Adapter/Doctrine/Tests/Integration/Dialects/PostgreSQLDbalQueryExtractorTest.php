@@ -7,7 +7,6 @@ namespace Flow\ETL\Adapter\Doctrine\Tests\Integration\Dialects;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\ParametersSet;
 use Flow\ETL\Adapter\Doctrine\IO\Loader\DbalLoader;
@@ -34,11 +33,11 @@ final class PostgreSQLDbalQueryExtractorTest extends IntegrationTestCase
     public function test_extracting_multiple_rows_at_once(): void
     {
         $this->pgsqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -69,11 +68,11 @@ final class PostgreSQLDbalQueryExtractorTest extends IntegrationTestCase
     public function test_extracting_multiple_rows_multiple_times(): void
     {
         $this->pgsqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -130,11 +129,11 @@ final class PostgreSQLDbalQueryExtractorTest extends IntegrationTestCase
     public function test_extracting_multiple_rows_with_schema(): void
     {
         $this->pgsqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('tags', Type::getType(Types::JSON), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('tags', Types::JSON, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),

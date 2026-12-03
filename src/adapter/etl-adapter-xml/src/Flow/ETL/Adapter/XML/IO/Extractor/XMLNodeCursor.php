@@ -99,7 +99,7 @@ final readonly class XMLNodeCursor
                 $error !== false
                 && $error->level === LIBXML_ERR_FATAL
                 && $error->code !== self::DOCUMENT_EMPTY
-                && !($error->code === self::EXTRA_CONTENT && (new RootlessDocument())->matches($stream, $bufferSize))
+                && !($error->code === self::EXTRA_CONTENT && new RootlessDocument()->matches($stream, $bufferSize))
             ) {
                 throw $this->failure();
             }

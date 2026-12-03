@@ -33,7 +33,7 @@ final class MissingElementCastingExceptionTest extends TestCase
 
         static::assertSame(
             $previous,
-            (new MissingElementCastingException(null, type_string(), 'name', $previous))->getPrevious(),
+            new MissingElementCastingException(null, type_string(), 'name', $previous)->getPrevious(),
         );
     }
 

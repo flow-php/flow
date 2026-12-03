@@ -22,7 +22,7 @@ final class ViewDependencyOrderTest extends TestCase
         $this->expectException(SchemaException::class);
         $this->expectExceptionMessage('Circular view dependency');
 
-        (new ViewDependencyOrder(new Parser()))->order([$viewA, $viewB]);
+        new ViewDependencyOrder(new Parser())->order([$viewA, $viewB]);
     }
 
     public function test_cte_name_is_not_a_dependency(): void
@@ -32,13 +32,13 @@ final class ViewDependencyOrderTest extends TestCase
 
         static::assertSame(
             ['a', 'b'],
-            array_map(static fn(View $v) => $v->name, (new ViewDependencyOrder(new Parser()))->order([$a, $b])),
+            array_map(static fn(View $v) => $v->name, new ViewDependencyOrder(new Parser())->order([$a, $b])),
         );
     }
 
     public function test_empty_list(): void
     {
-        static::assertSame([], (new ViewDependencyOrder(new Parser()))->order([]));
+        static::assertSame([], new ViewDependencyOrder(new Parser())->order([]));
     }
 
     public function test_for_update_of_alias_is_not_a_dependency(): void
@@ -48,7 +48,7 @@ final class ViewDependencyOrderTest extends TestCase
 
         static::assertSame(
             ['a', 'b'],
-            array_map(static fn(View $v) => $v->name, (new ViewDependencyOrder(new Parser()))->order([$a, $b])),
+            array_map(static fn(View $v) => $v->name, new ViewDependencyOrder(new Parser())->order([$a, $b])),
         );
     }
 
@@ -58,7 +58,7 @@ final class ViewDependencyOrderTest extends TestCase
         $middle = new View('middle_view', 'SELECT id FROM base_view WHERE id > 0');
         $top = new View('top_view', 'SELECT * FROM middle_view');
 
-        $result = (new ViewDependencyOrder(new Parser()))->order([$top, $middle, $base]);
+        $result = new ViewDependencyOrder(new Parser())->order([$top, $middle, $base]);
 
         $names = array_map(static fn(View $v) => $v->name, $result);
 
@@ -71,7 +71,7 @@ final class ViewDependencyOrderTest extends TestCase
         $subquery = new View('v2', 'SELECT a FROM v1 WHERE a IN (SELECT a FROM v1)');
         $locked = new View('v3', 'SELECT a FROM v1 FOR UPDATE OF v1');
 
-        $result = (new ViewDependencyOrder(new Parser()))->order([$subquery, $locked, $base]);
+        $result = new ViewDependencyOrder(new Parser())->order([$subquery, $locked, $base]);
 
         static::assertSame(['v1', 'v2', 'v3'], array_map(static fn(View $v) => $v->name, $result));
     }
@@ -81,7 +81,7 @@ final class ViewDependencyOrderTest extends TestCase
         $recursive = new View('recursive_view', 'SELECT * FROM recursive_view');
         $other = new View('other_view', 'SELECT * FROM recursive_view');
 
-        $result = (new ViewDependencyOrder(new Parser()))->order([$other, $recursive]);
+        $result = new ViewDependencyOrder(new Parser())->order([$other, $recursive]);
 
         $names = array_map(static fn(View $v) => $v->name, $result);
 
@@ -92,7 +92,7 @@ final class ViewDependencyOrderTest extends TestCase
     {
         $view = new View('my_view', 'SELECT * FROM users');
 
-        $result = (new ViewDependencyOrder(new Parser()))->order([$view]);
+        $result = new ViewDependencyOrder(new Parser())->order([$view]);
 
         static::assertCount(1, $result);
         static::assertSame('my_view', $result[0]->name);
@@ -103,7 +103,7 @@ final class ViewDependencyOrderTest extends TestCase
         $viewA = new View('view_a', 'SELECT * FROM external_table');
         $viewB = new View('view_b', 'SELECT * FROM another_external');
 
-        $result = (new ViewDependencyOrder(new Parser()))->order([$viewA, $viewB]);
+        $result = new ViewDependencyOrder(new Parser())->order([$viewA, $viewB]);
 
         static::assertCount(2, $result);
         static::assertSame('view_a', $result[0]->name);
@@ -116,7 +116,7 @@ final class ViewDependencyOrderTest extends TestCase
         $viewB = new View('beta', 'SELECT 2 AS val');
         $viewC = new View('gamma', 'SELECT 3 AS val');
 
-        $result = (new ViewDependencyOrder(new Parser()))->order([$viewA, $viewB, $viewC]);
+        $result = new ViewDependencyOrder(new Parser())->order([$viewA, $viewB, $viewC]);
 
         $names = array_map(static fn(View $v) => $v->name, $result);
 

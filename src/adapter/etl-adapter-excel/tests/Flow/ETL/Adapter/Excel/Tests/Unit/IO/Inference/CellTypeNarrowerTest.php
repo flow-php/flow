@@ -23,7 +23,7 @@ final class CellTypeNarrowerTest extends FlowTestCase
     {
         static::assertSame(
             $expected,
-            (new CellTypeNarrower(InferredTypes::default()))
+            new CellTypeNarrower(InferredTypes::default())
                 ->narrow($value)
                 ->toString(),
         );
@@ -37,7 +37,7 @@ final class CellTypeNarrowerTest extends FlowTestCase
     {
         static::assertSame(
             'string',
-            (new CellTypeNarrower(InferredTypes::default()))
+            new CellTypeNarrower(InferredTypes::default())
                 ->narrow($value)
                 ->toString(),
         );

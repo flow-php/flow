@@ -80,7 +80,7 @@ final class MysqliTypesMapTest extends FlowTestCase
     #[DataProvider('provide_mapped_constants')]
     public function test_every_mapped_constant(int $mysqliType, Type $expected): void
     {
-        static::assertEquals($expected, (new MysqliTypesMap())->toFlowType($mysqliType));
+        static::assertEquals($expected, new MysqliTypesMap()->toFlowType($mysqliType));
     }
 
     #[TestWith([MYSQLI_TYPE_BIT])]
@@ -88,11 +88,11 @@ final class MysqliTypesMapTest extends FlowTestCase
     #[TestWith([MYSQLI_TYPE_NULL])]
     public function test_an_unmapped_constant_returns_null(int $mysqliType): void
     {
-        static::assertNull((new MysqliTypesMap())->toFlowType($mysqliType));
+        static::assertNull(new MysqliTypesMap()->toFlowType($mysqliType));
     }
 
     public function test_tinyint_maps_to_integer_not_boolean(): void
     {
-        static::assertEquals(type_integer(), (new MysqliTypesMap())->toFlowType(MYSQLI_TYPE_TINY));
+        static::assertEquals(type_integer(), new MysqliTypesMap()->toFlowType(MYSQLI_TYPE_TINY));
     }
 }

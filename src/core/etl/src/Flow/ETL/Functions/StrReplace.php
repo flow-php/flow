@@ -89,9 +89,9 @@ final class StrReplace implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asStrings($rows, $backend);
-        $searches = (new Parameter($this->search))->asTypes($rows, $backend, type_string(), type_array());
-        $replaces = (new Parameter($this->replace))->asTypes($rows, $backend, type_string(), type_array());
+        $values = new Parameter($this->value)->asStrings($rows, $backend);
+        $searches = new Parameter($this->search)->asTypes($rows, $backend, type_string(), type_array());
+        $replaces = new Parameter($this->replace)->asTypes($rows, $backend, type_string(), type_array());
         $results = [];
         $i = 0;
 
@@ -118,6 +118,6 @@ final class StrReplace implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

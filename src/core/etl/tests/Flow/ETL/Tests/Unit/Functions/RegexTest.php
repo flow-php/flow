@@ -32,7 +32,7 @@ final class RegexTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(regex(lit(1), lit('12 apples and 45 oranges')), [], schema());
+        new FunctionContext(flow_context())->eval(regex(lit(1), lit('12 apples and 45 oranges')), [], schema());
     }
 
     public function test_regex_expression_on_invalid_subject(): void
@@ -40,12 +40,12 @@ final class RegexTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(regex(lit('/\d+/'), lit(2)), [], schema());
+        new FunctionContext(flow_context())->eval(regex(lit('/\d+/'), lit(2)), [], schema());
     }
 
     public function test_regex_expression_on_no_match(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             regex(lit('/\d+/'), lit('apples and oranges')),
             [],
             schema(),
@@ -56,7 +56,7 @@ final class RegexTest extends FlowTestCase
     {
         static::assertSame(
             ['a'],
-            (new FunctionContext(flow_context()))->eval(regex(lit('/^a/'), lit('ab')), [], schema()),
+            new FunctionContext(flow_context())->eval(regex(lit('/^a/'), lit('ab')), [], schema()),
         );
     }
 
@@ -65,7 +65,7 @@ final class RegexTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Regex requires non-null subject');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             regex(lit('/a/'), ref('subject')),
             ['subject' => null],
             schema(str_schema('subject', nullable: true)),
@@ -82,7 +82,7 @@ final class RegexTest extends FlowTestCase
 
     public function test_regex_expression_on_valid_strings(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             regex_match_all(lit('/\d+/'), lit('12 apples and 45 oranges')),
             [],
             schema(),
@@ -116,14 +116,14 @@ final class RegexTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Regex does not support PREG_OFFSET_CAPTURE');
 
-        (new Rebuild())->of($data, ScalarFunction::class);
+        new Rebuild()->of($data, ScalarFunction::class);
     }
 
     public function test_a_match_keeps_the_rows_after_it(): void
     {
         static::assertSame(
             [['a'], ['a']],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('subject')->regex('/a/'),
                     [['subject' => 'ab'], ['subject' => 'ba']],

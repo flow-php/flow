@@ -18,14 +18,14 @@ final class InlineSchemaFormatterTest extends FlowTestCase
 {
     public function test_formatting_an_empty_schema(): void
     {
-        static::assertSame('', (new InlineSchemaFormatter())->format(schema()));
+        static::assertSame('', new InlineSchemaFormatter()->format(schema()));
     }
 
     public function test_formatting_names_nullability_and_types_in_schema_order(): void
     {
         static::assertSame(
             'id: integer, name: ?string, tags: list<integer>',
-            (new InlineSchemaFormatter())->format(schema(
+            new InlineSchemaFormatter()->format(schema(
                 int_schema('id'),
                 str_schema('name', nullable: true),
                 list_schema('tags', type_list(type_integer())),

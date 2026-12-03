@@ -29,7 +29,7 @@ final class CountingProcessorTest extends FlowTestCase
 
         static::assertEquals(
             [array_to_rows([['count' => 3]], schema(int_schema('count')))],
-            iterator_to_array((new CountingProcessor())->process($batches, flow_context()->backend())),
+            iterator_to_array(new CountingProcessor()->process($batches, flow_context()->backend())),
         );
     }
 
@@ -41,13 +41,13 @@ final class CountingProcessorTest extends FlowTestCase
 
         static::assertEquals(
             [array_to_rows([['count' => 0]], schema(int_schema('count')))],
-            iterator_to_array((new CountingProcessor())->process($batches, flow_context()->backend())),
+            iterator_to_array(new CountingProcessor()->process($batches, flow_context()->backend())),
         );
     }
 
     public function test_bind_outputs_the_count_column_whatever_the_input(): void
     {
-        $bound = (new CountingProcessor())->bind(schema(int_schema('id'), str_schema('name')));
+        $bound = new CountingProcessor()->bind(schema(int_schema('id'), str_schema('name')));
 
         static::assertEquals(schema(int_schema('count')), $bound->output);
         static::assertEquals(new CountingProcessor(), $bound->step);
@@ -60,7 +60,7 @@ final class CountingProcessorTest extends FlowTestCase
             yield array_to_rows([['id' => 1]], schema(int_schema('id')));
         })();
 
-        iterator_to_array((new CountingProcessor())->process(
+        iterator_to_array(new CountingProcessor()->process(
             $batches,
             flow_context(config_builder()->backend($backend)->build())->backend(),
         ));

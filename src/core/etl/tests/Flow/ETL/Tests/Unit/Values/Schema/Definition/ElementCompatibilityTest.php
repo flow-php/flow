@@ -98,6 +98,6 @@ final class ElementCompatibilityTest extends FlowTestCase
     #[DataProvider('provideCases')]
     public function test_element_compatibility(Type $declared, Type $given, bool $expected): void
     {
-        static::assertSame($expected, (new ElementCompatibility())->isCompatible('data.element', $declared, $given));
+        static::assertSame($expected, new ElementCompatibility()->isCompatible('data.element', $declared, $given));
     }
 }

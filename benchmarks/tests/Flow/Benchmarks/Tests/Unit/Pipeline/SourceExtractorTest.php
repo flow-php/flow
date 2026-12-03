@@ -36,33 +36,33 @@ final class SourceExtractorTest extends TestCase
     #[DataProvider('sources')]
     public function test_declared_mode_attaches_the_frozen_schema(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
         static::assertEquals(
             OrdersSchema::of($source),
-            (new SourceExtractor($source, SchemaMode::declared, self::ROWS))->extractor()->schema(),
+            new SourceExtractor($source, SchemaMode::declared, self::ROWS)->extractor()->schema(),
         );
     }
 
     #[DataProvider('sources_taking_a_schema')]
     public function test_inferred_mode_attaches_no_schema(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
         static::assertNotEquals(
-            (new SourceExtractor($source, SchemaMode::declared, self::ROWS))->extractor(),
-            (new SourceExtractor($source, SchemaMode::inferred, self::ROWS))->extractor(),
+            new SourceExtractor($source, SchemaMode::declared, self::ROWS)->extractor(),
+            new SourceExtractor($source, SchemaMode::inferred, self::ROWS)->extractor(),
         );
     }
 
     #[DataProvider('sources')]
     public function test_the_frozen_schema_still_equals_what_the_source_infers(Source $source): void
     {
-        (new SourceFixture($source, self::ROWS))->warm();
+        new SourceFixture($source, self::ROWS)->warm();
 
         static::assertEquals(
             OrdersSchema::of($source),
-            (new SourceExtractor($source, SchemaMode::inferred, self::ROWS))->extractor()->schema(),
+            new SourceExtractor($source, SchemaMode::inferred, self::ROWS)->extractor()->schema(),
         );
     }
 }

@@ -21,12 +21,12 @@ final readonly class NotifyBuilder implements NotifyFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): NotifyStmt
     {
-        $stmt = (new NotifyStmt())->setConditionname($this->channel);
+        $stmt = new NotifyStmt()->setConditionname($this->channel);
 
         if ($this->payload !== '') {
             $stmt->setPayload($this->payload);

@@ -21,7 +21,7 @@ final class JsonWriteBench
     #[Bench\Groups(['format', 'format-json'])]
     public function bench_json_write(array $params): void
     {
-        (new JsonWriteScenario((int) $params['rows']))->run();
+        new JsonWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

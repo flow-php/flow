@@ -29,7 +29,7 @@ Over HTTP every kind of data has its own path: `/v1/traces`, `/v1/metrics` and `
 
 ## Send traces from PHP over OTLP/HTTP
 
-flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP. It needs PHP 8.3 or newer and the curl extension, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
+flow-php/telemetry is an independent implementation of OpenTelemetry, written in PHP. It needs PHP 8.5 or newer and the curl extension, and it is [not a wrapper around the official SDK](/documentation/components/libs/telemetry/opentelemetry-sdk).
 
 ```bash
 composer require flow-php/telemetry flow-php/telemetry-otlp-bridge flow-php/etl

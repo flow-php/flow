@@ -19,7 +19,7 @@ final class TagIconsTest extends TestCase
     {
         $missing = [];
 
-        foreach ((new Examples(dirname(__DIR__, 5) . '/content/examples'))->cards() as $card) {
+        foreach (new Examples(dirname(__DIR__, 5) . '/content/examples')->cards() as $card) {
             foreach ($card['tags'] as $tag) {
                 $icon = str_replace(' ', '-', mb_strtolower($tag)) . '.svg';
 
@@ -36,7 +36,7 @@ final class TagIconsTest extends TestCase
     {
         $missing = [];
 
-        foreach ((new Pages(dirname(__DIR__, 5) . '/content/guides'))->all() as $guide) {
+        foreach (new Pages(dirname(__DIR__, 5) . '/content/guides')->all() as $guide) {
             foreach ($guide->card()['tags'] as $tag) {
                 $icon = str_replace(' ', '-', mb_strtolower($tag)) . '.svg';
 

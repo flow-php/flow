@@ -49,11 +49,11 @@ final class PreImageDifferential
                 $comparison = new Comparison(parquet_column($column->name()), $operator, $literal);
 
                 foreach ($physicals as $physical) {
-                    $matches = (new FilterEvaluator(BoundFilter::bind(
+                    $matches = new FilterEvaluator(BoundFilter::bind(
                         $comparison,
                         Schema::with($column),
                         new Options(),
-                    )))->mask([
+                    ))->mask([
                         $column->name() => [$converter === null ? $physical : $converter->fromParquetType($physical)],
                     ]) === [0];
 

@@ -33,7 +33,7 @@ final class LastBatchColumnTest extends FlowTestCase
 
     public function test_a_batch_without_the_column_has_none(): void
     {
-        static::assertNull((new LastBatchColumn('missing'))->of(array_to_rows([[
+        static::assertNull(new LastBatchColumn('missing')->of(array_to_rows([[
             'id' => 1,
         ]], schema(int_schema('id')))));
     }

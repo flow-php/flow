@@ -24,10 +24,8 @@ final readonly class DatabaseContext
     {
         $schemaManager = $this->connection->createSchemaManager();
 
-        // @mago-expect analysis:deprecated-method
-        if ($schemaManager->tablesExist([$table->getName()])) {
-            // @mago-expect analysis:deprecated-method
-            $schemaManager->dropTable($table->getName());
+        if ($schemaManager->tablesExist([$table->getObjectName()->toString()])) {
+            $schemaManager->dropTable($table->getObjectName()->toString());
         }
 
         $schemaManager->createTable($table);

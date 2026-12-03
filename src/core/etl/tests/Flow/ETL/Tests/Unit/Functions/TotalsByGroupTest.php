@@ -33,7 +33,7 @@ final class TotalsByGroupTest extends FlowTestCase
         static::assertSame([3.0, 4.0], $sums->groupValues(2, $backend)->values());
         static::assertSame(
             [1.5, 4.0],
-            (new TotalsByGroup(average(ref('v')), $totals))
+            new TotalsByGroup(average(ref('v')), $totals)
                 ->groupValues(2, $backend)
                 ->values(),
         );
@@ -91,8 +91,8 @@ final class TotalsByGroupTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new TotalsByGroup(sum(ref('v')), (new PhpBackend())->groupedTotals()))->absorbEarlier(
-            new CountsByGroup(null, (new PhpBackend())->groupedCounts()),
+        new TotalsByGroup(sum(ref('v')), new PhpBackend()->groupedTotals())->absorbEarlier(
+            new CountsByGroup(null, new PhpBackend()->groupedCounts()),
             [],
             new PhpBackend(),
         );

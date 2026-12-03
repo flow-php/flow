@@ -15,7 +15,6 @@ use Flow\ETL\Foundation\Calculator\Exception\NonNumericValueException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 
 use function abs;
-use function defined;
 use function floor;
 use function ini_get;
 use function is_finite;
@@ -87,30 +86,18 @@ final class Calculator
             $aDecimal = BigDecimal::of((string) $a);
             $effectiveScale = $scale ?? $aDecimal->getScale();
 
-            $useNewNaming = defined('Brick\Math\RoundingMode::Up');
-
             // @mago-ignore analysis:possibly-invalid-argument
             $result = $aDecimal->dividedBy(BigDecimal::of((string) $b), $effectiveScale, match ($rounding) {
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::UP => $useNewNaming ? RoundingMode::Up : RoundingMode::UP,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::DOWN => $useNewNaming ? RoundingMode::Down : RoundingMode::DOWN,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::CEILING => $useNewNaming ? RoundingMode::Ceiling : RoundingMode::CEILING,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::FLOOR => $useNewNaming ? RoundingMode::Floor : RoundingMode::FLOOR,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::HALF_UP => $useNewNaming ? RoundingMode::HalfUp : RoundingMode::HALF_UP,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::HALF_DOWN => $useNewNaming ? RoundingMode::HalfDown : RoundingMode::HALF_DOWN,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::HALF_CEILING => $useNewNaming ? RoundingMode::HalfCeiling : RoundingMode::HALF_CEILING,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::HALF_FLOOR => $useNewNaming ? RoundingMode::HalfFloor : RoundingMode::HALF_FLOOR,
-                // @mago-ignore analysis:non-existent-class-constant
-                Rounding::HALF_EVEN => $useNewNaming ? RoundingMode::HalfEven : RoundingMode::HALF_EVEN,
-                // @mago-ignore analysis:non-existent-class-constant
-                default => $useNewNaming ? RoundingMode::Unnecessary : RoundingMode::UNNECESSARY,
+                Rounding::UP => RoundingMode::Up,
+                Rounding::DOWN => RoundingMode::Down,
+                Rounding::CEILING => RoundingMode::Ceiling,
+                Rounding::FLOOR => RoundingMode::Floor,
+                Rounding::HALF_UP => RoundingMode::HalfUp,
+                Rounding::HALF_DOWN => RoundingMode::HalfDown,
+                Rounding::HALF_CEILING => RoundingMode::HalfCeiling,
+                Rounding::HALF_FLOOR => RoundingMode::HalfFloor,
+                Rounding::HALF_EVEN => RoundingMode::HalfEven,
+                default => RoundingMode::Unnecessary,
             });
 
             return $result->toFloat();

@@ -18,7 +18,7 @@ final class DerivedSchemaTest extends FlowTestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new DerivedSchema(schema(int_schema('id')), 'memory://a.floe'))->refuseDivergence(
+        new DerivedSchema(schema(int_schema('id')), 'memory://a.floe')->refuseDivergence(
             'memory://b.floe',
             schema(int_schema('id')),
         );
@@ -29,7 +29,7 @@ final class DerivedSchemaTest extends FlowTestCase
         $this->expectException(InferredSchemaException::class);
         $this->expectExceptionMessage('memory://b.floe');
 
-        (new DerivedSchema(schema(int_schema('id')), 'memory://a.floe'))->refuseDivergence(
+        new DerivedSchema(schema(int_schema('id')), 'memory://a.floe')->refuseDivergence(
             'memory://b.floe',
             schema(str_schema('name')),
         );

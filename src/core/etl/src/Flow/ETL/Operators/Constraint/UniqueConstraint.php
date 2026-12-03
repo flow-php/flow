@@ -39,7 +39,7 @@ final class UniqueConstraint implements Constraint, Stateful
             return null;
         }
 
-        $new = $this->seen->add((new KeyEncoder($this->reference->names()))->of($rows));
+        $new = $this->seen->add(new KeyEncoder($this->reference->names())->of($rows));
 
         // rows 0..n-1 all bring a new key until the first that does not
         foreach ($new as $position => $row) {

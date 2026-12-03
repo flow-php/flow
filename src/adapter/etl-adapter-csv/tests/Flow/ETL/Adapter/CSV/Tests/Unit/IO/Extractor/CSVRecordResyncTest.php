@@ -23,7 +23,7 @@ final class CSVRecordResyncTest extends TestCase
     {
         $csv = "a,b\n1,2\n3,4\n5,6\n";
 
-        static::assertSame(4, (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+        static::assertSame(4, new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
             new StringSourceStream(path('memory://resync.csv'), $csv),
             4,
         ));
@@ -36,7 +36,7 @@ final class CSVRecordResyncTest extends TestCase
 
         static::assertSame(
             strlen($record),
-            (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+            new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
                 new StringSourceStream(path('memory://resync.csv'), $record . "2,x\n3,y\n4,z\n"),
                 strlen($inside),
             ),
@@ -50,7 +50,7 @@ final class CSVRecordResyncTest extends TestCase
 
         static::assertSame(
             strlen($record),
-            (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+            new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
                 new StringSourceStream(path('memory://resync.csv'), $record . "2,x\n3,y\n4,z\n"),
                 strlen($inside),
             ),
@@ -64,7 +64,7 @@ final class CSVRecordResyncTest extends TestCase
 
         static::assertSame(
             strlen($record),
-            (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+            new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
                 new StringSourceStream(path('memory://resync.csv'), $record . "2,x\n3,y\n4,z\n"),
                 strlen($inside),
             ),
@@ -79,7 +79,7 @@ final class CSVRecordResyncTest extends TestCase
     #[TestWith([100])]
     public function test_a_cut_past_the_last_record_returns_null(int $from): void
     {
-        static::assertNull((new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+        static::assertNull(new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
             new StringSourceStream(path('memory://resync.csv'), "a,b\n1,2\n3,4\n5,6\n"),
             $from,
         ));
@@ -91,7 +91,7 @@ final class CSVRecordResyncTest extends TestCase
 
         static::assertSame(
             strlen($ragged),
-            (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+            new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
                 new StringSourceStream(path('memory://resync.csv'), $ragged . "4,5\n6,7\n8,9\n"),
                 4,
             ),
@@ -105,7 +105,7 @@ final class CSVRecordResyncTest extends TestCase
 
         static::assertSame(
             strlen("a,b\n1," . $long . "\n"),
-            (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+            new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
                 new StringSourceStream(path('memory://resync.csv'), $csv),
                 10,
             ),
@@ -114,7 +114,7 @@ final class CSVRecordResyncTest extends TestCase
 
     public function test_fewer_records_than_confirmations_before_the_end_are_enough(): void
     {
-        static::assertSame(8, (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after(
+        static::assertSame(8, new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after(
             new StringSourceStream(path('memory://resync.csv'), "a,b\n1,2\n3,4"),
             5,
         ));
@@ -122,7 +122,7 @@ final class CSVRecordResyncTest extends TestCase
 
     public function test_offset_zero_starts_a_record(): void
     {
-        static::assertSame(0, (new CSVRecordResync(new CSVDialect(',', '"', '\\'), 5))->after(
+        static::assertSame(0, new CSVRecordResync(new CSVDialect(',', '"', '\\'), 5)->after(
             new StringSourceStream(path('memory://resync.csv'), "a,b\n"),
             0,
         ));
@@ -130,7 +130,7 @@ final class CSVRecordResyncTest extends TestCase
 
     public function test_offset_zero_of_an_empty_stream_starts_nothing(): void
     {
-        static::assertNull((new CSVRecordResync(new CSVDialect(',', '"', '\\'), 1))->after(
+        static::assertNull(new CSVRecordResync(new CSVDialect(',', '"', '\\'), 1)->after(
             new StringSourceStream(path('memory://resync.csv'), ''),
             0,
         ));
@@ -152,7 +152,7 @@ final class CSVRecordResyncTest extends TestCase
             new StringSourceStream(path('memory://resync.csv'), "a,b\n" . str_repeat("1\n", 50_000)),
         );
 
-        static::assertNull((new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2))->after($stream, 5));
+        static::assertNull(new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2)->after($stream, 5));
         static::assertLessThan(5, count($stream->reads));
     }
 
@@ -182,16 +182,15 @@ final class CSVRecordResyncTest extends TestCase
         int $records,
         bool $confirms,
     ): void {
-        static::assertSame($confirms, (new CSVRecordResync(
-            new CSVDialect(',', '"', '\\'),
-            $fields,
-            $records,
-        ))->confirms(new StringSourceStream(path('memory://shape.csv'), $csv), 0));
+        static::assertSame($confirms, new CSVRecordResync(new CSVDialect(',', '"', '\\'), $fields, $records)->confirms(
+            new StringSourceStream(path('memory://shape.csv'), $csv),
+            0,
+        ));
     }
 
     public function test_a_blank_separator_is_a_separator_not_a_blank(): void
     {
-        static::assertTrue((new CSVRecordResync(new CSVDialect("\t", '"', '\\'), 3, 1))->confirms(
+        static::assertTrue(new CSVRecordResync(new CSVDialect("\t", '"', '\\'), 3, 1)->confirms(
             new StringSourceStream(path('memory://shape.tsv'), "a\t\t\"b\"\n"),
             0,
         ));
@@ -199,7 +198,7 @@ final class CSVRecordResyncTest extends TestCase
 
     public function test_an_escape_equal_to_the_enclosure_only_doubles(): void
     {
-        static::assertTrue((new CSVRecordResync(new CSVDialect(',', '"', '"'), 2, 1))->confirms(
+        static::assertTrue(new CSVRecordResync(new CSVDialect(',', '"', '"'), 2, 1)->confirms(
             new StringSourceStream(path('memory://shape.csv'), "\"a\"\"b\",1\n"),
             0,
         ));
@@ -207,7 +206,7 @@ final class CSVRecordResyncTest extends TestCase
 
     public function test_it_reads_from_the_position(): void
     {
-        static::assertTrue((new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2, 1))->confirms(
+        static::assertTrue(new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2, 1)->confirms(
             new StringSourceStream(path('memory://shape.csv'), "garbage\"\n1,2\n"),
             9,
         ));
@@ -215,7 +214,7 @@ final class CSVRecordResyncTest extends TestCase
 
     public function test_records_span_read_chunks(): void
     {
-        static::assertTrue((new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2, 2))->confirms(
+        static::assertTrue(new CSVRecordResync(new CSVDialect(',', '"', '\\'), 2, 2)->confirms(
             new StringSourceStream(path('memory://shape.csv'), '"' . str_repeat("x\n", 40_000) . "\",1\n2,3\n"),
             0,
         ));

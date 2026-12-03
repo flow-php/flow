@@ -22,7 +22,7 @@ final class IsEmptyTest extends FlowTestCase
 
         static::assertSame(
             [null, true],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->isEmpty(), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -31,7 +31,7 @@ final class IsEmptyTest extends FlowTestCase
 
     public function test_is_empty_empty_string(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('str')->isEmpty(),
             ['str' => ''],
             schema(str_schema('str')),
@@ -40,7 +40,7 @@ final class IsEmptyTest extends FlowTestCase
 
     public function test_is_empty_non_empty_string(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('str')->isEmpty(),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -49,7 +49,7 @@ final class IsEmptyTest extends FlowTestCase
 
     public function test_is_empty_returns_null_for_null_input(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->isEmpty(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -58,7 +58,7 @@ final class IsEmptyTest extends FlowTestCase
 
     public function test_is_empty_single_character_string(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('str')->isEmpty(),
             ['str' => 'a'],
             schema(str_schema('str')),

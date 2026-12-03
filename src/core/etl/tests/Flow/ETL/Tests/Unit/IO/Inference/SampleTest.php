@@ -28,13 +28,13 @@ final class SampleTest extends FlowTestCase
         $second->observe(['id' => 'a']);
         $second->observe(['id' => 'b']);
 
-        $merged = (new Sample($first->folded(), 2, true))->merge(new Sample($second->folded(), 4, false));
+        $merged = new Sample($first->folded(), 2, true)->merge(new Sample($second->folded(), 4, false));
 
         static::assertEquals($first->folded()->merge($second->folded(), true), $merged->columns);
         static::assertSame(3, $merged->columns->rows);
         static::assertSame(6, $merged->bytes);
         static::assertFalse($merged->complete);
-        static::assertTrue((new Sample($first->folded(), 1, true))->merge(
+        static::assertTrue(new Sample($first->folded(), 1, true)->merge(
             new Sample($second->folded(), 1, true),
         )->complete);
     }

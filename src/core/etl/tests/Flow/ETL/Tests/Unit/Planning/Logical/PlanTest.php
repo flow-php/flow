@@ -48,7 +48,7 @@ final class PlanTest extends FlowTestCase
         );
 
         static::assertSame(
-            (new Explain())->of(NodeMother::plan(new Limit(NodeMother::read(), 3)), Format::tree),
+            new Explain()->of(NodeMother::plan(new Limit(NodeMother::read(), 3)), Format::tree),
             $plan->toString(),
         );
     }
@@ -61,7 +61,7 @@ final class PlanTest extends FlowTestCase
         );
 
         static::assertSame(
-            (new Explain())->of($plan->logical, Format::boxes),
+            new Explain()->of($plan->logical, Format::boxes),
             $plan->toString(Stage::unoptimized, Format::boxes),
         );
         static::assertNotSame($plan->toString(), $plan->toString(Stage::unoptimized));
@@ -72,7 +72,7 @@ final class PlanTest extends FlowTestCase
         $plan = Plan::of(NodeMother::plan(NodeMother::read()), config()->planner());
 
         static::assertSame(
-            (new Explain())->physical($plan->planner->plan($plan->logical), Format::tree),
+            new Explain()->physical($plan->planner->plan($plan->logical), Format::tree),
             $plan->toString(Stage::physical),
         );
         static::assertStringStartsWith('Physical plan', $plan->toString(Stage::physical));

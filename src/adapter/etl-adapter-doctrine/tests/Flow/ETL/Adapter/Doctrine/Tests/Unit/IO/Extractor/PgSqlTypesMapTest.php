@@ -57,7 +57,7 @@ final class PgSqlTypesMapTest extends FlowTestCase
     #[DataProvider('provide_mapped_types')]
     public function test_every_mapped_type(string $pgType, Type $expected): void
     {
-        static::assertEquals($expected, (new PgSqlTypesMap())->toFlowType($pgType));
+        static::assertEquals($expected, new PgSqlTypesMap()->toFlowType($pgType));
     }
 
     #[TestWith(['_int4'])]
@@ -72,6 +72,6 @@ final class PgSqlTypesMapTest extends FlowTestCase
     #[TestWith(['oid'])]
     public function test_an_unmapped_type_returns_null(string $pgType): void
     {
-        static::assertNull((new PgSqlTypesMap())->toFlowType($pgType));
+        static::assertNull(new PgSqlTypesMap()->toFlowType($pgType));
     }
 }

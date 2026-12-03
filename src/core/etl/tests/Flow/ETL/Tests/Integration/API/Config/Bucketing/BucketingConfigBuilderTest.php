@@ -20,7 +20,7 @@ final class BucketingConfigBuilderTest extends FlowIntegrationTestCase
     {
         $spillRoot = $this->cacheDir->suffix('/spill-root');
 
-        (new BucketingConfigBuilder('/flow-php-sort/', 64))
+        new BucketingConfigBuilder('/flow-php-sort/', 64)
             ->build($spillRoot, new PhpBackend())
             ->storage->append('bucket-1', array_to_rows([['id' => 1]], schema(int_schema('id'))));
 

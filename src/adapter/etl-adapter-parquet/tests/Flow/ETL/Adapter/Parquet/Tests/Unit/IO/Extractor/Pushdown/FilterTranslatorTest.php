@@ -129,7 +129,7 @@ final class FilterTranslatorTest extends FlowTestCase
     #[DataProvider('translated')]
     public function test_a_pushable_conjunct_is_translated(ScalarFunction $function, Filter $expected): void
     {
-        $translated = (new FilterTranslator())->translate([$function], BodySchemaMother::everyLeafType());
+        $translated = new FilterTranslator()->translate([$function], BodySchemaMother::everyLeafType());
 
         static::assertCount(1, $translated);
         static::assertEquals($expected, $translated[0]->filter);
@@ -170,7 +170,7 @@ final class FilterTranslatorTest extends FlowTestCase
     #[DataProvider('refused')]
     public function test_a_conjunct_that_cannot_be_pushed_is_refused(ScalarFunction $function): void
     {
-        static::assertSame([], (new FilterTranslator())->translate([$function], BodySchemaMother::everyLeafType()));
+        static::assertSame([], new FilterTranslator()->translate([$function], BodySchemaMother::everyLeafType()));
     }
 
     public static function throwingInPhp(): Generator
@@ -188,7 +188,7 @@ final class FilterTranslatorTest extends FlowTestCase
     public function test_a_pushed_conjunct_runs_before_the_kept_ones_so_one_that_can_throw_in_php_is_never_translated(
         ScalarFunction $function,
     ): void {
-        static::assertSame([], (new FilterTranslator())->translate([$function], BodySchemaMother::everyLeafType()));
+        static::assertSame([], new FilterTranslator()->translate([$function], BodySchemaMother::everyLeafType()));
     }
 
     public static function inexact(): Generator
@@ -202,7 +202,7 @@ final class FilterTranslatorTest extends FlowTestCase
     public function test_a_conjunct_whose_filter_keeps_more_rows_is_translated_as_inexact(
         ScalarFunction $function,
     ): void {
-        static::assertFalse((new FilterTranslator())->translate(
+        static::assertFalse(new FilterTranslator()->translate(
             [$function],
             BodySchemaMother::everyLeafType(),
         )[0]->exact);
@@ -210,7 +210,7 @@ final class FilterTranslatorTest extends FlowTestCase
 
     public function test_a_conjunct_without_an_is_in_holding_null_is_translated_as_exact(): void
     {
-        static::assertTrue((new FilterTranslator())->translate([ref('id')->isIn(lit([
+        static::assertTrue(new FilterTranslator()->translate([ref('id')->isIn(lit([
             1,
             2,
         ]))], BodySchemaMother::everyLeafType())[0]->exact);
@@ -243,13 +243,13 @@ final class FilterTranslatorTest extends FlowTestCase
     ): void {
         static::assertSame(
             $columns,
-            (new FilterTranslator())->translate([$function], BodySchemaMother::everyLeafType())[0]->nanSensitiveColumns,
+            new FilterTranslator()->translate([$function], BodySchemaMother::everyLeafType())[0]->nanSensitiveColumns,
         );
     }
 
     public function test_every_conjunct_is_translated_on_its_own(): void
     {
-        $translated = (new FilterTranslator())->translate([
+        $translated = new FilterTranslator()->translate([
             ref('id')->greaterThan(lit(1)),
             ref('name')->endsWith(lit('a')),
             ref('name')->equals(lit('b'))->or(ref('price')->lessThan(lit(2.0))),

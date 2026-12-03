@@ -158,9 +158,7 @@ final class ParsedQueryTest extends TestCase
     {
         static::assertSame(
             sql_parse(self::COMMENTED_SQL)->deparse(sql_deparse_options()),
-            (new ParsedQuery(sql_parse(self::COMMENTED_SQL)->raw()))->deparse(
-                sql_deparse_options()->preserveComments(),
-            ),
+            new ParsedQuery(sql_parse(self::COMMENTED_SQL)->raw())->deparse(sql_deparse_options()->preserveComments()),
         );
     }
 
@@ -184,7 +182,7 @@ final class ParsedQueryTest extends TestCase
     {
         static::assertSame(
             'The loaded pg_query extension does not keep comments in deparse. Update flow-php/pg-query-ext to 0.49 or later, or remove the DeparseOptions::preserveComments() call.',
-            (new ExtensionOutdatedException())->getMessage(),
+            new ExtensionOutdatedException()->getMessage(),
         );
     }
 

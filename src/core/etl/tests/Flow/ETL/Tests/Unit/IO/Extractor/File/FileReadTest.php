@@ -61,12 +61,12 @@ final class FileReadTest extends FlowTestCase
 
     public function test_a_read_skips_the_offset_of_its_criteria(): void
     {
-        $rows = (new FileRead(
+        $rows = new FileRead(
             new SourceFiles(MemoryFiles::with(['memory://a.csv' => 'abcd']), path('memory://a.csv')),
             FileColumnsContext::discovering([]),
             schema(int_schema('id')),
             10,
-        ))
+        )
             ->scan(
                 flow_context()->backend(),
                 new Criteria(offset: 2),

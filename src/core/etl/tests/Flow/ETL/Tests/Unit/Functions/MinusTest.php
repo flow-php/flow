@@ -26,7 +26,7 @@ final class MinusTest extends FlowTestCase
 {
     public function test_exact_keeps_decimal_arithmetic(): void
     {
-        static::assertSame(0.2, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0.2, new FunctionContext(flow_context())->eval(
             ref('a')->minus(ref('b'), exact: true),
             ['a' => 0.3, 'b' => 0.1],
             schema(float_schema('a'), float_schema('b')),
@@ -35,7 +35,7 @@ final class MinusTest extends FlowTestCase
 
     public function test_floats_use_ieee_arithmetic(): void
     {
-        static::assertSame(0.19999999999999998, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0.19999999999999998, new FunctionContext(flow_context())->eval(
             ref('a')->minus(ref('b')),
             ['a' => 0.3, 'b' => 0.1],
             schema(float_schema('a'), float_schema('b')),
@@ -44,7 +44,7 @@ final class MinusTest extends FlowTestCase
 
     public function test_integers_stay_integers(): void
     {
-        static::assertSame(2, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(2, new FunctionContext(flow_context())->eval(
             ref('a')->minus(ref('b')),
             ['a' => 5, 'b' => 3],
             schema(int_schema('a'), int_schema('b')),
@@ -56,7 +56,7 @@ final class MinusTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Minus function integer overflow (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->minus(ref('b')),
             ['a' => PHP_INT_MIN, 'b' => 1],
             schema(int_schema('a'), int_schema('b')),
@@ -87,7 +87,7 @@ final class MinusTest extends FlowTestCase
     public function test_a_refusal_message(Backend $backend, array $row, string $message): void
     {
         try {
-            (new FunctionContext(flow_context(config_builder()->backend($backend)->build())))->eval(
+            new FunctionContext(flow_context(config_builder()->backend($backend)->build()))->eval(
                 ref('a')->minus(ref('b')),
                 $row,
                 schema(int_schema('a', nullable: true), int_schema('b', nullable: true)),
@@ -103,7 +103,7 @@ final class MinusTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Minus function requires non-null values (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->minus(ref('b'), exact: true),
             ['a' => 5, 'b' => null],
             schema(int_schema('a'), int_schema('b', nullable: true)),

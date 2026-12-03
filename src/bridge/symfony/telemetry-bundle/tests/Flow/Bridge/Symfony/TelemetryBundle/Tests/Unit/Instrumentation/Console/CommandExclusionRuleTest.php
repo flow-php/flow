@@ -22,6 +22,6 @@ final class CommandExclusionRuleTest extends TestCase
     #[TestWith(['/^messenger:consume$/', 'messenger:consume-failed', false])]
     public function test_matches(string $pattern, string $commandName, bool $expected): void
     {
-        static::assertSame($expected, (new CommandExclusionRule($pattern))->matches($commandName));
+        static::assertSame($expected, new CommandExclusionRule($pattern)->matches($commandName));
     }
 }

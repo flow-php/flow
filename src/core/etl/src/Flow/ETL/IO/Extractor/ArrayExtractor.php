@@ -184,7 +184,7 @@ final class ArrayExtractor implements BatchableExtractor, Extractor, InfersSchem
         $inPlace = $this->inPlace();
 
         if ($inPlace !== null) {
-            return $this->derivedSchema = (new SchemaInferrer($this->inference))->infer(
+            return $this->derivedSchema = new SchemaInferrer($this->inference)->infer(
                 new InMemoryRows($inPlace),
                 $this->inferenceProgress,
             )->schema;
@@ -197,11 +197,11 @@ final class ArrayExtractor implements BatchableExtractor, Extractor, InfersSchem
         );
 
         // SpilledRows writes every row, so the inference reads every row
-        return $this->derivedSchema = (new SchemaInferrer(
-            (new SchemaInference(types: $this->inference->types, unionByName: $this->inference->unionByName))
+        return $this->derivedSchema = new SchemaInferrer(
+            new SchemaInference(types: $this->inference->types, unionByName: $this->inference->unionByName)
                 ->everyRow()
                 ->everySource(),
-        ))->infer($this->source, $this->inferenceProgress)->schema;
+        )->infer($this->source, $this->inferenceProgress)->schema;
     }
 
     public function statistics(): Statistics

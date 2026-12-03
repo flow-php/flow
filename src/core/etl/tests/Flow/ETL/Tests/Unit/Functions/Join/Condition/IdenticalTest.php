@@ -41,7 +41,7 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
                 array_to_rows([['id' => 2]], schema(int_schema('id'))),
             ),
@@ -52,7 +52,7 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([['id' => null]], schema(str_schema('id', nullable: true))),
                 array_to_rows([['id' => null]], schema(str_schema('id', nullable: true))),
             ),
@@ -63,14 +63,14 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([['id' => null]], schema(int_schema('id', nullable: true))),
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
             ),
         );
         static::assertSame(
             [false],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
                 array_to_rows([['id' => null]], schema(int_schema('id', nullable: true))),
             ),
@@ -81,7 +81,7 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [true],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
             ),
@@ -92,7 +92,7 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [true, false, false],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([['id' => 1], ['id' => 2], ['id' => null]], schema(int_schema('id', nullable: true))),
                 array_to_rows([['id' => 1], ['id' => 3], ['id' => null]], schema(int_schema('id', nullable: true))),
             ),
@@ -103,7 +103,7 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [true],
-            (new Identical('at', 'at'))->compare(
+            new Identical('at', 'at')->compare(
                 array_to_rows([['at' => new DateTimeImmutable('2024-01-01 00:00:00')]], schema(datetime_schema('at'))),
                 array_to_rows([['at' => new DateTimeImmutable('2024-01-01 00:00:00')]], schema(datetime_schema('at'))),
             ),
@@ -114,7 +114,7 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [true, false],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([
                     ['id' => '00000000-0000-4000-8000-000000000001'],
                     ['id' => '00000000-0000-4000-8000-000000000001'],
@@ -131,7 +131,7 @@ final class IdenticalTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new Identical('id', 'id'))->compare(
+            new Identical('id', 'id')->compare(
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
                 array_to_rows([['id' => '1']], schema(str_schema('id'))),
             ),

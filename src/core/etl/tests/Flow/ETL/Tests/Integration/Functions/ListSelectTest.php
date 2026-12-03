@@ -24,7 +24,7 @@ final class ListSelectTest extends FlowTestCase
     {
         static::assertSame(
             '?list<structure{b?: string, a: integer}>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     list_ref('list')->select('b', 'a'),
                     schema(list_schema(
@@ -45,7 +45,7 @@ final class ListSelectTest extends FlowTestCase
     {
         static::assertSame(
             '?list<structure{0: integer}>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     list_ref('list')->select('0'),
                     schema(list_schema('list', type_list(type_structure([0 => type_integer(), 'b' => type_string()])))),

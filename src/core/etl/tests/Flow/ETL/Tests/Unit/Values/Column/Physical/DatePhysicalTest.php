@@ -18,11 +18,11 @@ final class DatePhysicalTest extends TestCase
     {
         static::assertSame(
             19_787,
-            (new DatePhysical())->toPhysical(
+            new DatePhysical()->toPhysical(
                 new DateTimeImmutable('2024-03-05 00:30:00', new DateTimeZone('Asia/Tokyo')),
             ),
         );
-        static::assertSame(-1, (new DatePhysical())->toPhysical(new DateTimeImmutable('1969-12-31 23:59:59 UTC')));
+        static::assertSame(-1, new DatePhysical()->toPhysical(new DateTimeImmutable('1969-12-31 23:59:59 UTC')));
     }
 
     public function test_reads_back_midnight_utc(): void
@@ -41,6 +41,6 @@ final class DatePhysicalTest extends TestCase
         $this->expectException(CastingException::class);
         $this->expectExceptionMessage('outside the day range of a date column');
 
-        (new DatePhysical())->toPhysical(new DateTimeImmutable('@' . ((2 ** 31) * 86_400)));
+        new DatePhysical()->toPhysical(new DateTimeImmutable('@' . ((2 ** 31) * 86_400)));
     }
 }

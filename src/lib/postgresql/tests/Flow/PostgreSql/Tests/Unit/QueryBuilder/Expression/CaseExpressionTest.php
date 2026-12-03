@@ -185,7 +185,7 @@ final class CaseExpressionTest extends TestCase
     {
         $this->expectException(InvalidExpressionException::class);
 
-        (new ReflectionClass(CaseExpression::class))->newInstance(null, []);
+        new ReflectionClass(CaseExpression::class)->newInstance(null, []);
     }
 
     public function test_with_else_creates_new_instance(): void

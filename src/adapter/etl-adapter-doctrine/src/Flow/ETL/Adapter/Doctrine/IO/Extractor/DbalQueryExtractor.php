@@ -108,7 +108,7 @@ final class DbalQueryExtractor implements BatchableExtractor, Extractor
                 return;
             }
 
-            $all = (new RowsBuilder($schema, $backend))
+            $all = new RowsBuilder($schema, $backend)
                 ->appendRows($this->connection->fetchAllAssociative($this->query, $parameters, $this->types))
                 ->finish();
 
@@ -144,7 +144,7 @@ final class DbalQueryExtractor implements BatchableExtractor, Extractor
 
         try {
             // The SQL - and so the result shape - is identical for every parameter set, so the probe binds none of them.
-            return $this->derived ??= (new DbalResultSchema())->of($this->connection, $this->query, self::class);
+            return $this->derived ??= new DbalResultSchema()->of($this->connection, $this->query, self::class);
         } catch (SchemaNotDerivableException $refusal) {
             $this->refusal = $refusal;
 
@@ -164,7 +164,7 @@ final class DbalQueryExtractor implements BatchableExtractor, Extractor
             $rows = Cardinality::exact(0);
 
             foreach ($explained as $parameters) {
-                $rows = $rows->merge((new ExplainedRows())->of(
+                $rows = $rows->merge(new ExplainedRows()->of(
                     $this->connection,
                     $this->query,
                     $parameters,

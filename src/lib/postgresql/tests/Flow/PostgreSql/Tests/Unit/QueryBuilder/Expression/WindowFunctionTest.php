@@ -98,10 +98,10 @@ final class WindowFunctionTest extends TestCase
     public function test_recreates_from_ast(): void
     {
         $funcNameNode = new Node();
-        $funcNameNode->setString((new PBString())->setSval('row_number'));
+        $funcNameNode->setString(new PBString()->setSval('row_number'));
 
         $partitionNode = Column::name('category')->toAst();
-        $orderByNode = (new OrderBy(Column::name('created_at')))->toNode();
+        $orderByNode = new OrderBy(Column::name('created_at'))->toNode();
 
         $windowDef = new WindowDef();
         $windowDef->setPartitionClause([$partitionNode]);
@@ -142,7 +142,7 @@ final class WindowFunctionTest extends TestCase
     {
         $this->expectException(InvalidExpressionException::class);
 
-        (new ReflectionClass(WindowFunction::class))->newInstance([]);
+        new ReflectionClass(WindowFunction::class)->newInstance([]);
     }
 
     public function test_with_args_creates_new_instance(): void

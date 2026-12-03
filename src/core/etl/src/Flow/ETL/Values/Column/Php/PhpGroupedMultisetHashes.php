@@ -75,7 +75,7 @@ final class PhpGroupedMultisetHashes implements GroupedMultisetHashes
     {
         return new ScalarColumn(
             type_string(),
-            (new PhysicalFor())->physical(type_string()),
+            new PhysicalFor()->physical(type_string()),
             array_map(static fn(MultisetDigest $digest): string => $digest->hex(), $this->digests),
             0,
         );

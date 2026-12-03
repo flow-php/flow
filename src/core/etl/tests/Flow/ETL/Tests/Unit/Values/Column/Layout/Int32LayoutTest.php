@@ -18,7 +18,7 @@ final class Int32LayoutTest extends TestCase
     {
         static::assertSame(
             ['fdffffff0000000001000000'],
-            array_map(bin2hex(...), (new Int32Layout())->encode([-3, null, 1])),
+            array_map(bin2hex(...), new Int32Layout()->encode([-3, null, 1])),
         );
     }
 
@@ -42,7 +42,7 @@ final class Int32LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Int32 values buffer of 3 bytes, expected 4 for 1 rows');
 
-        (new Int32Layout())->decode(new Buffers(["\0\0\0"]), 1, [true]);
+        new Int32Layout()->decode(new Buffers(["\0\0\0"]), 1, [true]);
     }
 
     public function test_refuses_a_wrong_length_for_two_rows(): void
@@ -50,6 +50,6 @@ final class Int32LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Int32 values buffer of 3 bytes, expected 8 for 2 rows');
 
-        (new Int32Layout())->decode(new Buffers(["\0\0\0"]), 2, [true, true]);
+        new Int32Layout()->decode(new Buffers(["\0\0\0"]), 2, [true, true]);
     }
 }

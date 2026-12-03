@@ -31,7 +31,7 @@ final class MetadataColumnsExtractorTest extends FlowTestCase
     #[DataProvider('extractors')]
     public function test_an_extractor_carries_the_metadata_setter_only_when_it_declares_metadata(string $class): void
     {
-        if ((new ReflectionClass($class))->implementsInterface(MetadataColumnsExtractor::class)) {
+        if (new ReflectionClass($class)->implementsInterface(MetadataColumnsExtractor::class)) {
             MetadataColumnsContract::declares($class);
 
             return;

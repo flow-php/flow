@@ -18,7 +18,7 @@ class EdgeCasesReadingTest extends ParquetIntegrationTestCase
         $engine = ParquetEngineMother::create($engineClass);
         $path = __DIR__ . '/Fixtures/EdgeCases/nonnullable.impala.parquet';
 
-        $reader = (new Reader(engine: $engine))->read($path);
+        $reader = new Reader(engine: $engine)->read($path);
 
         static::assertEquals(
             [
@@ -74,7 +74,7 @@ class EdgeCasesReadingTest extends ParquetIntegrationTestCase
                 ['a' => 'abc', 'b' => 5, 'c' => 2.0, 'd' => true, 'e' => [1, 2]],
             ],
             iterator_to_array(
-                (new Reader(engine: $engine))
+                new Reader(engine: $engine)
                     ->read(__DIR__ . '/Fixtures/EdgeCases/datapage_v2.snappy.parquet')
                     ->values(),
                 false,
@@ -88,7 +88,7 @@ class EdgeCasesReadingTest extends ParquetIntegrationTestCase
         $engine = ParquetEngineMother::create($engineClass);
         $path = __DIR__ . '/Fixtures/EdgeCases/null_list.parquet';
 
-        $reader = (new Reader(engine: $engine))->read($path);
+        $reader = new Reader(engine: $engine)->read($path);
 
         $rows = [];
 

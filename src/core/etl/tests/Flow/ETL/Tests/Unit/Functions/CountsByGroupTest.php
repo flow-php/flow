@@ -76,8 +76,8 @@ final class CountsByGroupTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new CountsByGroup(null, (new PhpBackend())->groupedCounts()))->absorbEarlier(
-            new TotalsByGroup(sum(ref('v')), (new PhpBackend())->groupedTotals()),
+        new CountsByGroup(null, new PhpBackend()->groupedCounts())->absorbEarlier(
+            new TotalsByGroup(sum(ref('v')), new PhpBackend()->groupedTotals()),
             [],
             new PhpBackend(),
         );

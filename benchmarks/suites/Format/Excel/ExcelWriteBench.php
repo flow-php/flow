@@ -21,7 +21,7 @@ final class ExcelWriteBench
     #[Bench\Groups(['format', 'format-excel'])]
     public function bench_excel_write(array $params): void
     {
-        (new ExcelWriteScenario((int) $params['rows']))->run();
+        new ExcelWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

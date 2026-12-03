@@ -87,12 +87,12 @@ final class KeyEncoderTest extends FlowTestCase
 
     public function test_an_empty_batch_has_no_keys(): void
     {
-        static::assertSame([], (new KeyEncoder(['k']))->of(rows(schema(int_schema('k')))));
+        static::assertSame([], new KeyEncoder(['k'])->of(rows(schema(int_schema('k')))));
     }
 
     public function test_equal_rows_share_a_key_and_others_do_not(): void
     {
-        $keys = (new KeyEncoder(['k', 'l']))->of(array_to_rows(
+        $keys = new KeyEncoder(['k', 'l'])->of(array_to_rows(
             [['k' => 'a', 'l' => [1, 2]], ['k' => 'a', 'l' => [1, 2]], ['k' => 'a', 'l' => [2, 1]]],
             schema(str_schema('k'), list_schema('l', type_list(type_integer()))),
         ));
@@ -103,7 +103,7 @@ final class KeyEncoderTest extends FlowTestCase
 
     public function test_zero_and_negative_zero_are_one_key(): void
     {
-        $keys = (new KeyEncoder(['k']))->of(array_to_rows([
+        $keys = new KeyEncoder(['k'])->of(array_to_rows([
             ['k' => 0.0],
             ['k' => -0.0],
             ['k' => 1.5],
@@ -115,7 +115,7 @@ final class KeyEncoderTest extends FlowTestCase
 
     public function test_a_float_keeps_every_digit(): void
     {
-        $keys = (new KeyEncoder(['k']))->of(array_to_rows([
+        $keys = new KeyEncoder(['k'])->of(array_to_rows([
             ['k' => 0.1 + 0.2],
             ['k' => 0.3],
         ], schema(float_schema('k'))));
@@ -128,23 +128,23 @@ final class KeyEncoderTest extends FlowTestCase
         static::assertCount(
             10,
             array_unique(array_merge(
-                (new KeyEncoder(['k']))->of(array_to_rows([['k' => 1], ['k' => 0]], schema(int_schema('k')))),
-                (new KeyEncoder(['k']))->of(array_to_rows([['k' => 1.0]], schema(float_schema('k')))),
-                (new KeyEncoder(['k']))->of(array_to_rows([
+                new KeyEncoder(['k'])->of(array_to_rows([['k' => 1], ['k' => 0]], schema(int_schema('k')))),
+                new KeyEncoder(['k'])->of(array_to_rows([['k' => 1.0]], schema(float_schema('k')))),
+                new KeyEncoder(['k'])->of(array_to_rows([
                     ['k' => '1'],
                     ['k' => '1.0'],
                     ['k' => ''],
                     ['k' => '0'],
                 ], schema(str_schema('k')))),
-                (new KeyEncoder(['k']))->of(array_to_rows([['k' => true], ['k' => false]], schema(bool_schema('k')))),
-                (new KeyEncoder(['k']))->of(array_to_rows([['k' => null]], schema(int_schema('k', nullable: true)))),
+                new KeyEncoder(['k'])->of(array_to_rows([['k' => true], ['k' => false]], schema(bool_schema('k')))),
+                new KeyEncoder(['k'])->of(array_to_rows([['k' => null]], schema(int_schema('k', nullable: true)))),
             )),
         );
     }
 
     public function test_a_value_never_runs_into_the_next_one(): void
     {
-        $keys = (new KeyEncoder(['a', 'b']))->of(array_to_rows(
+        $keys = new KeyEncoder(['a', 'b'])->of(array_to_rows(
             [['a' => 'ab', 'b' => ''], ['a' => 'a', 'b' => 'b']],
             schema(str_schema('a'), str_schema('b')),
         ));
@@ -157,8 +157,8 @@ final class KeyEncoderTest extends FlowTestCase
         $declared = schema(int_schema('k'), int_schema('missing', nullable: true));
 
         static::assertSame(
-            (new KeyEncoder(['k', 'missing']))->of(array_to_rows([['k' => 1, 'missing' => null]], $declared)),
-            (new KeyEncoder(['k', 'missing'], declared: $declared))->of(array_to_rows([[
+            new KeyEncoder(['k', 'missing'])->of(array_to_rows([['k' => 1, 'missing' => null]], $declared)),
+            new KeyEncoder(['k', 'missing'], declared: $declared)->of(array_to_rows([[
                 'k' => 1,
             ]], schema(int_schema('k')))),
         );
@@ -169,17 +169,14 @@ final class KeyEncoderTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Column "missing" does not exist.');
 
-        (new KeyEncoder(['k', 'missing'], declared: schema(int_schema('k'), int_schema('missing'))))->of(array_to_rows(
-            [[
-                'k' => 1,
-            ]],
-            schema(int_schema('k')),
-        ));
+        new KeyEncoder(['k', 'missing'], declared: schema(int_schema('k'), int_schema('missing')))->of(array_to_rows([[
+            'k' => 1,
+        ]], schema(int_schema('k'))));
     }
 
     public function test_a_date_is_keyed_by_its_day(): void
     {
-        $keys = (new KeyEncoder(['d']))->of(array_to_rows([
+        $keys = new KeyEncoder(['d'])->of(array_to_rows([
             ['d' => new DateTimeImmutable('2026-01-01')],
             ['d' => new DateTimeImmutable('2026-01-01')],
             ['d' => new DateTimeImmutable('2026-01-02')],
@@ -192,18 +189,18 @@ final class KeyEncoderTest extends FlowTestCase
     public function test_a_column_cast_to_a_type_keys_like_a_column_of_that_type(): void
     {
         static::assertSame(
-            (new KeyEncoder(['k']))->of(array_to_rows([['k' => 1.0]], schema(float_schema('k')))),
-            (new KeyEncoder(['k'], [type_float()]))->of(array_to_rows([['k' => 1]], schema(int_schema('k')))),
+            new KeyEncoder(['k'])->of(array_to_rows([['k' => 1.0]], schema(float_schema('k')))),
+            new KeyEncoder(['k'], [type_float()])->of(array_to_rows([['k' => 1]], schema(int_schema('k')))),
         );
         static::assertSame(
-            (new KeyEncoder(['k']))->of(array_to_rows([['k' => 1]], schema(int_schema('k')))),
-            (new KeyEncoder(['k'], [type_integer()]))->of(array_to_rows([['k' => '1']], schema(str_schema('k')))),
+            new KeyEncoder(['k'])->of(array_to_rows([['k' => 1]], schema(int_schema('k')))),
+            new KeyEncoder(['k'], [type_integer()])->of(array_to_rows([['k' => '1']], schema(str_schema('k')))),
         );
     }
 
     public function test_nans_share_a_key(): void
     {
-        $keys = (new KeyEncoder(['k']))->of(array_to_rows([['k' => NAN], ['k' => NAN]], schema(float_schema('k'))));
+        $keys = new KeyEncoder(['k'])->of(array_to_rows([['k' => NAN], ['k' => NAN]], schema(float_schema('k'))));
 
         static::assertSame($keys[0], $keys[1]);
     }
@@ -238,11 +235,11 @@ final class KeyEncoderTest extends FlowTestCase
 
         static::assertSame(
             ["\x03\x00\x00\x00\x00\x00\x00\xF0\x3F"],
-            (new KeyEncoder(['k'], declared: $declared))->of(array_to_rows([['k' => 1]], schema(int_schema('k')))),
+            new KeyEncoder(['k'], declared: $declared)->of(array_to_rows([['k' => 1]], schema(int_schema('k')))),
         );
         static::assertSame(
             ["\x03\x00\x00\x00\x00\x00\x00\xF0\x3F"],
-            (new KeyEncoder(['k'], declared: $declared))->of(array_to_rows([['k' => 1.0]], $declared)),
+            new KeyEncoder(['k'], declared: $declared)->of(array_to_rows([['k' => 1.0]], $declared)),
         );
     }
 
@@ -250,10 +247,10 @@ final class KeyEncoderTest extends FlowTestCase
     {
         static::assertSame(
             ["\x00\x02\x01\x00\x00\x00\x00\x00\x00\x00"],
-            (new KeyEncoder(
+            new KeyEncoder(
                 ['k', 'id'],
                 declared: schema(int_schema('k', nullable: true), int_schema('id')),
-            ))->of(array_to_rows([['id' => 1]], schema(int_schema('id')))),
+            )->of(array_to_rows([['id' => 1]], schema(int_schema('id')))),
         );
     }
 }

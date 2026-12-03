@@ -19,9 +19,9 @@ final class DeltaByteArrayDecoderTest extends TestCase
 {
     public function test_decode_leaves_the_bytes_after_the_stream(): void
     {
-        $reader = new BinaryBufferReader((new DeltaByteArrayEncoder())->encode(['ab', 'abc']) . 'tail');
+        $reader = new BinaryBufferReader(new DeltaByteArrayEncoder()->encode(['ab', 'abc']) . 'tail');
 
-        static::assertSame(['ab', 'abc'], (new DeltaByteArrayDecoder())->decode($reader, 2));
+        static::assertSame(['ab', 'abc'], new DeltaByteArrayDecoder()->decode($reader, 2));
         static::assertSame('tail', $reader->readBytes(4));
     }
 
@@ -29,8 +29,8 @@ final class DeltaByteArrayDecoderTest extends TestCase
     {
         $values = array_map(static fn(int $i): string => sprintf('key_%05d', $i), range(1, 300));
 
-        static::assertSame($values, (new DeltaByteArrayDecoder())->decode(
-            new BinaryBufferReader((new DeltaByteArrayEncoder())->encode($values)),
+        static::assertSame($values, new DeltaByteArrayDecoder()->decode(
+            new BinaryBufferReader(new DeltaByteArrayEncoder()->encode($values)),
             300,
         ));
     }
@@ -41,7 +41,7 @@ final class DeltaByteArrayDecoderTest extends TestCase
 
         static::assertSame(
             ['axis', 'axle', 'babble', 'babyhood'],
-            (new DeltaByteArrayDecoder())->decode(new BinaryBufferReader($encoder->encode([0, 2, 0, 3])
+            new DeltaByteArrayDecoder()->decode(new BinaryBufferReader($encoder->encode([0, 2, 0, 3])
             . $encoder->encode([4, 2, 6, 5])
             . 'axislebabbleyhood'), 4),
         );
@@ -56,7 +56,7 @@ final class DeltaByteArrayDecoderTest extends TestCase
             'Invalid DELTA_BYTE_ARRAY prefix length 5 of value 1, the previous value has 2 bytes',
         );
 
-        (new DeltaByteArrayDecoder())->decode(
+        new DeltaByteArrayDecoder()->decode(
             new BinaryBufferReader($encoder->encode([0, 5]) . $encoder->encode([2, 1]) . 'abc'),
             2,
         );
@@ -71,7 +71,7 @@ final class DeltaByteArrayDecoderTest extends TestCase
             'Invalid DELTA_BYTE_ARRAY prefix length -1 of value 0, the previous value has 0 bytes',
         );
 
-        (new DeltaByteArrayDecoder())->decode(
+        new DeltaByteArrayDecoder()->decode(
             new BinaryBufferReader($encoder->encode([-1]) . $encoder->encode([1]) . 'a'),
             1,
         );

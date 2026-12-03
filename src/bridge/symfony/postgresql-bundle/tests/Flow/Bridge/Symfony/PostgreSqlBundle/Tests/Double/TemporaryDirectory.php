@@ -23,6 +23,6 @@ final readonly class TemporaryDirectory
 
     public function cleanUp(): void
     {
-        (new NativeLocalFilesystem())->rm(path_real($this->path));
+        new NativeLocalFilesystem()->rm(path_real($this->path));
     }
 }

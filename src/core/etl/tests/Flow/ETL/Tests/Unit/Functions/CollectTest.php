@@ -89,7 +89,7 @@ final class CollectTest extends FlowTestCase
     {
         static::assertSame(
             '?list<?integer>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(collect(ref('v')), schema(int_schema('v', true)))
                 ->returns()
                 ->toString(),

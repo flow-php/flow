@@ -22,7 +22,7 @@ final class ValueColumnTest extends TestCase
             'An untyped function result (mixed) cannot be concatenated; it exists only inside function evaluation',
         );
 
-        (new ValueColumn([1]))->concat(new ValueColumn([2]));
+        new ValueColumn([1])->concat(new ValueColumn([2]));
     }
 
     public function test_encode_is_refused(): void
@@ -32,7 +32,7 @@ final class ValueColumnTest extends TestCase
             'An untyped function result (mixed) cannot be encoded; it exists only inside function evaluation',
         );
 
-        (new ValueColumn([1]))->encode();
+        new ValueColumn([1])->encode();
     }
 
     public function test_reads_values_as_given(): void
@@ -67,6 +67,6 @@ final class ValueColumnTest extends TestCase
             'An untyped function result (mixed) cannot be retyped to integer; it exists only inside function evaluation',
         );
 
-        (new ValueColumn([1]))->withType(type_integer());
+        new ValueColumn([1])->withType(type_integer());
     }
 }

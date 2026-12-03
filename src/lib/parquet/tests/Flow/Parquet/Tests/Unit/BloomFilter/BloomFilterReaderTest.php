@@ -31,7 +31,7 @@ final class BloomFilterReaderTest extends TestCase
 
         static::assertEquals(
             $sbbf,
-            (new BloomFilterReader($stream))->read(ColumnChunkMother::withBloomFilter($id, 4, strlen($bytes))),
+            new BloomFilterReader($stream)->read(ColumnChunkMother::withBloomFilter($id, 4, strlen($bytes))),
         );
         static::assertSame(1, $stream->reads);
     }
@@ -44,7 +44,7 @@ final class BloomFilterReaderTest extends TestCase
 
         static::assertEquals(
             $sbbf,
-            (new BloomFilterReader($stream))->read(ColumnChunkMother::withBloomFilter($id, 4, null)),
+            new BloomFilterReader($stream)->read(ColumnChunkMother::withBloomFilter($id, 4, null)),
         );
         static::assertSame(2, $stream->reads);
     }
@@ -57,7 +57,7 @@ final class BloomFilterReaderTest extends TestCase
 
         static::assertEquals(
             $sbbf,
-            (new BloomFilterReader($stream))->read(ColumnChunkMother::withBloomFilter($id, 4, 0)),
+            new BloomFilterReader($stream)->read(ColumnChunkMother::withBloomFilter($id, 4, 0)),
         );
         static::assertSame(2, $stream->reads);
     }
@@ -69,7 +69,7 @@ final class BloomFilterReaderTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('The bloom filter at offset 4 declares 0 bytes');
 
-        (new BloomFilterReader(new MemorySourceStream('PAR1' . $bytes)))->read(ColumnChunkMother::withBloomFilter(
+        new BloomFilterReader(new MemorySourceStream('PAR1' . $bytes))->read(ColumnChunkMother::withBloomFilter(
             FlatColumn::int64('id'),
             4,
             strlen($bytes),
@@ -80,7 +80,7 @@ final class BloomFilterReaderTest extends TestCase
     {
         $stream = new ReadCountingSourceStream(new MemorySourceStream('PAR1'));
 
-        static::assertNull((new BloomFilterReader($stream))->read(ColumnChunkMother::withStatistics(
+        static::assertNull(new BloomFilterReader($stream)->read(ColumnChunkMother::withStatistics(
             FlatColumn::int64('id'),
             null,
         )));
@@ -97,8 +97,8 @@ final class BloomFilterReaderTest extends TestCase
             BloomFilterBytes::of($bitset, hash: new BloomFilterHash()),
             BloomFilterBytes::of($bitset, compression: new BloomFilterCompression()),
         ] as $bytes) {
-            static::assertNull((new BloomFilterReader(new MemorySourceStream('PAR1'
-            . $bytes)))->read(ColumnChunkMother::withBloomFilter($id, 4, strlen($bytes))));
+            static::assertNull(new BloomFilterReader(new MemorySourceStream('PAR1'
+            . $bytes))->read(ColumnChunkMother::withBloomFilter($id, 4, strlen($bytes))));
         }
     }
 
@@ -106,7 +106,7 @@ final class BloomFilterReaderTest extends TestCase
     {
         $stream = new ReadCountingSourceStream(new MemorySourceStream('PAR1'));
 
-        static::assertNull((new BloomFilterReader($stream))->read(ColumnChunkMother::withBloomFilter(
+        static::assertNull(new BloomFilterReader($stream)->read(ColumnChunkMother::withBloomFilter(
             FlatColumn::int64('id'),
             -1,
             40,
@@ -121,7 +121,7 @@ final class BloomFilterReaderTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('The bloom filter at offset 4 declares 64 bytes, 32 were read');
 
-        (new BloomFilterReader(new MemorySourceStream('PAR1' . $bytes)))->read(ColumnChunkMother::withBloomFilter(
+        new BloomFilterReader(new MemorySourceStream('PAR1' . $bytes))->read(ColumnChunkMother::withBloomFilter(
             FlatColumn::int64('id'),
             4,
             strlen($bytes),

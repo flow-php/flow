@@ -51,7 +51,7 @@ final readonly class ContainerUnification
         if ($left instanceof MapType && $right instanceof MapType) {
             $key = $strictPairwise($left->key(), $right->key());
 
-            if ($key === null || (new Nullability())->is($key)) {
+            if ($key === null || new Nullability()->is($key)) {
                 return null;
             }
 

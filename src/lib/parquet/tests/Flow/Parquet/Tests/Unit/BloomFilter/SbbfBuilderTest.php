@@ -21,13 +21,13 @@ final class SbbfBuilderTest extends TestCase
         $builder = SbbfBuilder::for(new BloomFilterOptions(0.05, 1_048_576));
 
         for ($id = 0; $id < 500; $id++) {
-            $builder->insert((new BloomHash())->of(FlatColumn::int64('id'), $id));
+            $builder->insert(new BloomHash()->of(FlatColumn::int64('id'), $id));
         }
 
         $sbbf = $builder->build();
 
         for ($id = 0; $id < 500; $id++) {
-            static::assertTrue($sbbf->check((new BloomHash())->of(FlatColumn::int64('id'), $id)));
+            static::assertTrue($sbbf->check(new BloomHash()->of(FlatColumn::int64('id'), $id)));
         }
     }
 
@@ -37,7 +37,7 @@ final class SbbfBuilderTest extends TestCase
         $builder = SbbfBuilder::for(new BloomFilterOptions(0.01, 1000));
 
         for ($id = 0; $id < 2000; $id++) {
-            $builder->insert((new BloomHash())->of(FlatColumn::int64('id'), $id));
+            $builder->insert(new BloomHash()->of(FlatColumn::int64('id'), $id));
         }
 
         static::assertSame(
@@ -52,8 +52,8 @@ final class SbbfBuilderTest extends TestCase
         $fresh = SbbfBuilder::for(new BloomFilterOptions(0.01, 2000));
 
         for ($id = 0; $id < 2000; $id++) {
-            $folded->insert((new BloomHash())->of(FlatColumn::int64('id'), $id));
-            $fresh->insert((new BloomHash())->of(FlatColumn::int64('id'), $id));
+            $folded->insert(new BloomHash()->of(FlatColumn::int64('id'), $id));
+            $fresh->insert(new BloomHash()->of(FlatColumn::int64('id'), $id));
         }
 
         static::assertSame(
@@ -69,8 +69,8 @@ final class SbbfBuilderTest extends TestCase
         $explicit = SbbfBuilder::for(new BloomFilterOptions(0.01, BloomFilterOptions::DEFAULT_NDV));
 
         for ($id = 0; $id < 2000; $id++) {
-            $default->insert((new BloomHash())->of(FlatColumn::int64('id'), $id));
-            $explicit->insert((new BloomHash())->of(FlatColumn::int64('id'), $id));
+            $default->insert(new BloomHash()->of(FlatColumn::int64('id'), $id));
+            $explicit->insert(new BloomHash()->of(FlatColumn::int64('id'), $id));
         }
 
         static::assertEquals($explicit->build(), $default->build());

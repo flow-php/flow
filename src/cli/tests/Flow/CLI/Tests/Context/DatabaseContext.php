@@ -17,7 +17,7 @@ final readonly class DatabaseContext
 
     public function __construct()
     {
-        $this->connection = DriverManager::getConnection((new DsnParser(['postgresql' => 'pdo_pgsql']))->parse(
+        $this->connection = DriverManager::getConnection(new DsnParser(['postgresql' => 'pdo_pgsql'])->parse(
             getenv('PGSQL_DATABASE_URL') ?: '',
         ));
     }

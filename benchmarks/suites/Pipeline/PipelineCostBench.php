@@ -16,21 +16,21 @@ final class PipelineCostBench
 {
     public function warm(array $params): void
     {
-        (new SourceFixture(Source::csv, (int) $params['rows']))->warm();
+        new SourceFixture(Source::csv, (int) $params['rows'])->warm();
     }
 
     #[Bench\ParamProviders(['rows', 'mixes'])]
     #[Bench\Groups(['pipeline-cost'])]
     public function bench_pipeline_column_mix(array $params): void
     {
-        (new ColumnMixScenario(Source::csv, ColumnMix::from((string) $params['mix']), (int) $params['rows']))->run();
+        new ColumnMixScenario(Source::csv, ColumnMix::from((string) $params['mix']), (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'widths'])]
     #[Bench\Groups(['pipeline-cost'])]
     public function bench_pipeline_width(array $params): void
     {
-        (new PipelineWidthScenario(Source::csv, (int) $params['width'], (int) $params['rows']))->run();
+        new PipelineWidthScenario(Source::csv, (int) $params['width'], (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'depths'])]
@@ -38,14 +38,14 @@ final class PipelineCostBench
     #[Bench\Revs(10)]
     public function bench_plan_bind_depth(array $params): void
     {
-        (new PlanDepthScenario(Source::csv, (int) $params['depth'], (int) $params['rows']))->run();
+        new PlanDepthScenario(Source::csv, (int) $params['depth'], (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['pipeline-cost'])]
     public function bench_fetch_materialisation(array $params): void
     {
-        (new FetchScenario(Source::csv, (int) $params['rows']))->run();
+        new FetchScenario(Source::csv, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'limits'])]
@@ -54,7 +54,7 @@ final class PipelineCostBench
     {
         $limit = $params['limit'] === null ? null : (int) $params['limit'];
 
-        (new LimitPushdownScenario(Source::csv, $limit, (int) $params['rows']))->run();
+        new LimitPushdownScenario(Source::csv, $limit, (int) $params['rows'])->run();
     }
 
     public function rows(): Generator

@@ -175,7 +175,7 @@ function to_pgsql_schema_table(
     ?TypesMap $typesMap = null,
     ?TableOptions $options = null,
 ): Table {
-    return (new SchemaConverter($typesMap))->toPostgreSqlTable($schema, $tableName, $databaseSchema, $options);
+    return new SchemaConverter($typesMap)->toPostgreSqlTable($schema, $tableName, $databaseSchema, $options);
 }
 
 /**
@@ -184,7 +184,7 @@ function to_pgsql_schema_table(
 #[DocumentationDSL(module: Module::POSTGRESQL, type: DSLType::HELPER)]
 function pgsql_table_to_flow_schema(Table $table, ?TypesMap $typesMap = null): Schema
 {
-    return (new SchemaConverter($typesMap))->toFlowSchema($table);
+    return new SchemaConverter($typesMap)->toFlowSchema($table);
 }
 
 #[DocumentationDSL(module: Module::POSTGRESQL, type: DSLType::HELPER)]

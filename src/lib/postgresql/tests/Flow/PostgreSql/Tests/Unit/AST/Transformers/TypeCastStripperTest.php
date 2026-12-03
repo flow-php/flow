@@ -90,6 +90,6 @@ final class TypeCastStripperTest extends TestCase
     private function normalize(string $expression): string
     {
         // Routes through ExpressionParser::normalize(), which uses TypeCastStripper.
-        return (new ExpressionParser(new TypeCastStripper()))->normalize($expression);
+        return new ExpressionParser(new TypeCastStripper())->normalize($expression);
     }
 }

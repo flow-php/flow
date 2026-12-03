@@ -33,7 +33,7 @@ final class SchemaDefinitionNotFoundException extends InvalidArgumentException
 
     public static function withAvailable(string $column, string ...$available): self
     {
-        return new self($column, (new SimilarNames())->closestTo($column, array_values($available)));
+        return new self($column, new SimilarNames()->closestTo($column, array_values($available)));
     }
 
     /**

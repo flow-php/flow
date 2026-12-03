@@ -117,7 +117,7 @@ final readonly class ReturningClause implements AstConvertible
             $expressionNode = $expression->toAst();
 
             if ($expressionNode->getResTarget() === null) {
-                $expressionNode = (new Node())->setResTarget((new ResTarget())->setVal($expressionNode));
+                $expressionNode = new Node()->setResTarget(new ResTarget()->setVal($expressionNode));
             }
 
             $expressionNodes[] = $expressionNode;
@@ -127,13 +127,13 @@ final readonly class ReturningClause implements AstConvertible
         $returningClause->setExprs($expressionNodes);
         $returningClause->setOptions($options);
 
-        return (new Node())->setReturningClause($returningClause);
+        return new Node()->setReturningClause($returningClause);
     }
 
     private static function optionNode(int $kind, string $alias): Node
     {
-        return (new Node())->setReturningOption(
-            (new ReturningOption())
+        return new Node()->setReturningOption(
+            new ReturningOption()
                 ->setOption($kind)
                 ->setValue($alias),
         );

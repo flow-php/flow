@@ -13,12 +13,12 @@ final class EmptyResponseBodyTest extends FlowTestCase
 {
     public function test_empty_body_stops(): void
     {
-        static::assertTrue((new EmptyResponseBody())->shouldStop(PaginationMother::decoded([]), new PageState()));
+        static::assertTrue(new EmptyResponseBody()->shouldStop(PaginationMother::decoded([]), new PageState()));
     }
 
     public function test_non_empty_body_does_not_stop(): void
     {
-        static::assertFalse((new EmptyResponseBody())->shouldStop(PaginationMother::decoded(['data' => [
+        static::assertFalse(new EmptyResponseBody()->shouldStop(PaginationMother::decoded(['data' => [
             1,
         ]]), new PageState()));
     }

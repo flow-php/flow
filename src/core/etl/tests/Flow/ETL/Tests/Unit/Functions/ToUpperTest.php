@@ -19,7 +19,7 @@ final class ToUpperTest extends FlowTestCase
 {
     public function test_string_to_upper(): void
     {
-        static::assertSame('UPPER', (new FunctionContext(flow_context()))->eval(upper(lit('upper')), [], schema()));
+        static::assertSame('UPPER', new FunctionContext(flow_context())->eval(upper(lit('upper')), [], schema()));
     }
 
     public function test_upper_on_null(): void
@@ -27,7 +27,7 @@ final class ToUpperTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ToUpper function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             upper(ref('string')),
             ['string' => null],
             schema(str_schema('string', nullable: true)),
@@ -36,6 +36,6 @@ final class ToUpperTest extends FlowTestCase
 
     public function test_multibyte_letters_are_upper_cased(): void
     {
-        static::assertSame('ŻÓŁW', (new FunctionContext(flow_context()))->eval(upper(lit('żółw')), [], schema()));
+        static::assertSame('ŻÓŁW', new FunctionContext(flow_context())->eval(upper(lit('żółw')), [], schema()));
     }
 }

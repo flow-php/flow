@@ -30,10 +30,10 @@ final class JsonFileBatchesTest extends FlowTestCase
     public function test_a_document_yields_its_rows_consumes_no_offset_and_closes_its_stream(): void
     {
         $filesystem = new CountingFilesystem(MemoryFiles::with(['memory://a.json' => '[{"id":1},{"id":2},{"id":3}]']));
-        $file = (new JsonFileBatches(
+        $file = new JsonFileBatches(
             $filesystem,
             new JsonFileReader($filesystem, JsonFraming::Array, null, false),
-        ))->batches(
+        )->batches(
             FileReadMother::of(schema(int_schema('id')), null, 2),
             new Criteria(),
             new SourceFile(path('memory://a.json')),
@@ -65,10 +65,10 @@ final class JsonFileBatchesTest extends FlowTestCase
                     $rows instanceof Rows ? $rows->toArray() : [$rows->getMessage()]
                 ),
                 iterator_to_array(
-                    (new JsonFileBatches(
+                    new JsonFileBatches(
                         $filesystem,
                         new JsonFileReader($filesystem, JsonFraming::Lines, null, false),
-                    ))->batches(
+                    )->batches(
                         FileReadMother::of(schema(int_schema('id')), null, 10),
                         new Criteria(),
                         new SourceFile(path('memory://a.jsonl')),

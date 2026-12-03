@@ -89,13 +89,13 @@ final class FileWriteTest extends FlowTestCase
         $out = ReaderRoundTrip::scratch('frame-empty-overwrite');
         native_local_filesystem()->writeTo($out->suffix('/part-00007.txt'))->append('old')->close();
 
-        (new FileWrite(
+        new FileWrite(
             native_local_filesystem(),
             $out->suffix('/part-{part}.txt'),
             SaveMode::Overwrite,
             new PartitionRouter(Partitioning::none()),
             new SpyFileWriterFactory(),
-        ))->closure(new VoidProgress());
+        )->closure(new VoidProgress());
 
         static::assertSame([], WrittenFiles::under($out));
 
@@ -107,13 +107,13 @@ final class FileWriteTest extends FlowTestCase
         $out = ReaderRoundTrip::scratch('frame-empty-overwrite-partitioned');
         native_local_filesystem()->writeTo($out->suffix('/group=a/part-00007.txt'))->append('old')->close();
 
-        (new FileWrite(
+        new FileWrite(
             native_local_filesystem(),
             $out->suffix('/part-{part}.txt'),
             SaveMode::Overwrite,
             new PartitionRouter(Partitioning::by('group')),
             new SpyFileWriterFactory(),
-        ))->closure(new VoidProgress());
+        )->closure(new VoidProgress());
 
         static::assertSame(['group=a/part-00007.txt'], WrittenFiles::under($out));
 
@@ -127,13 +127,13 @@ final class FileWriteTest extends FlowTestCase
         $out = ReaderRoundTrip::scratch('frame-empty-' . $mode->name);
         native_local_filesystem()->writeTo($out->suffix('/part-00007.txt'))->append('old')->close();
 
-        (new FileWrite(
+        new FileWrite(
             native_local_filesystem(),
             $out->suffix('/part-{part}.txt'),
             $mode,
             new PartitionRouter(Partitioning::none()),
             new SpyFileWriterFactory(),
-        ))->closure(new VoidProgress());
+        )->closure(new VoidProgress());
 
         static::assertSame(['part-00007.txt'], WrittenFiles::under($out));
 

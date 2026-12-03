@@ -162,7 +162,7 @@ final readonly class CSVSourceOpener implements Describable
             return new CSVDialect($this->options->separator, $this->options->enclosure, $this->options->escape);
         }
 
-        $detected = (new CSVDetector($stream))->detect();
+        $detected = new CSVDetector($stream)->detect();
 
         return new CSVDialect(
             $this->options->separator ?? $detected->separator,

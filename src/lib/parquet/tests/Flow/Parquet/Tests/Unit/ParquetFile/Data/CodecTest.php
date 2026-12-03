@@ -37,7 +37,7 @@ final class CodecTest extends TestCase
     {
         $data = 'this is some test data to be compressed';
 
-        $codec = new Codec((new Options())->set(Option::GZIP_COMPRESSION_LEVEL, 9));
+        $codec = new Codec(new Options()->set(Option::GZIP_COMPRESSION_LEVEL, 9));
 
         static::assertSame($data, $codec->decompress($codec->compress($data, Compressions::GZIP), Compressions::GZIP));
     }

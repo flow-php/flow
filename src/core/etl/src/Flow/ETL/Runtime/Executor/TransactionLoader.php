@@ -52,7 +52,7 @@ final readonly class TransactionLoader implements NestedLoader
                         $this->writes->offsetGet($child)->advanced($rows->count());
                     }
 
-                    (new StepTelemetry())->load($child, $rows, $this->context);
+                    new StepTelemetry()->load($child, $rows, $this->context);
                 } else {
                     $error = $child->load($rows);
                 }

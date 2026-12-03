@@ -11,8 +11,8 @@
         "upsert"
     ],
     "require": {
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
-        "doctrine/dbal": "^4.5",
+        "php": "~8.5.0 || ~8.6.0",
+        "doctrine/dbal": "^4.6",
         "flow-php/types": "self.version"
     },
     "autoload": {

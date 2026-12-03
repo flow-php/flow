@@ -38,7 +38,7 @@ final class ArrayUnpackTest extends FlowTestCase
                 'status' => 'PENDING',
                 'enabled' => true,
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 new ArrayUnpack(ref('array_entry'), schema(str_schema('status'), bool_schema('enabled'))),
                 [
                     'id' => 1,
@@ -65,7 +65,7 @@ final class ArrayUnpackTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('array_unpack() requires a non-null array');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             new ArrayUnpack(ref('array_entry'), schema(str_schema('status'))),
             [
                 'id' => 1,
@@ -90,7 +90,7 @@ final class ArrayUnpackTest extends FlowTestCase
                 'status' => structure_element('status', type_optional(type_string())),
                 'enabled' => structure_element('enabled', type_optional(type_boolean())),
             ]),
-            (new ArrayUnpack(ref('array_entry'), schema(str_schema('status'), bool_schema('enabled'))))->returns(),
+            new ArrayUnpack(ref('array_entry'), schema(str_schema('status'), bool_schema('enabled')))->returns(),
         );
     }
 
@@ -98,7 +98,7 @@ final class ArrayUnpackTest extends FlowTestCase
     {
         static::assertEquals(
             type_structure(['payload' => structure_element('payload', type_optional(type_json()))]),
-            (new ArrayUnpack(ref('array_entry'), schema(json_schema('payload'))))->returns(),
+            new ArrayUnpack(ref('array_entry'), schema(json_schema('payload')))->returns(),
         );
     }
 

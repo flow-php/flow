@@ -92,11 +92,11 @@ final class XMLLoader implements Closure, Discardable, FileLoader, FileWriterFac
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        $loader = (new self(
+        $loader = new self(
             Path::fromArray(type_array()->assert($data['path'] ?? null)),
             $rebuild->of($data['xml_writer'] ?? null, XMLWriter::class),
             $rebuild->of($data['filesystem'] ?? null, ConfiguredFilesystem::class)->filesystem(),
-        ))
+        )
             ->saveMode(type_enum(SaveMode::class)->assert(constant(
                 SaveMode::class . '::' . type_string()->assert($data['save_mode'] ?? null),
             )))
@@ -191,7 +191,7 @@ final class XMLLoader implements Closure, Discardable, FileLoader, FileWriterFac
 
     public function inTask(Part $task): static
     {
-        $loader = (new self($this->path, $this->xmlWriter, $this->filesystem))
+        $loader = new self($this->path, $this->xmlWriter, $this->filesystem)
             ->saveMode($this->saveMode)
             ->withAttributePrefix($this->attributePrefix)
             ->withDateFormat($this->dateFormat)

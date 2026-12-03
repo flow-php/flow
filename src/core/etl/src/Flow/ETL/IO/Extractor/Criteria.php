@@ -85,7 +85,7 @@ final readonly class Criteria
             $this->limit,
             $this->offset,
             $this->pathFilter,
-            [...$this->conjuncts, ...(new Conjuncts())->of($filter)],
+            [...$this->conjuncts, ...new Conjuncts()->of($filter)],
             $this->split,
             $this->columns,
         );

@@ -53,8 +53,8 @@ final class OnEachTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer"');
 
-        (new FunctionContext(flow_context()))->eval(
-            (new ReferenceResolver())->resolve(
+        new FunctionContext(flow_context())->eval(
+            new ReferenceResolver()->resolve(
                 ref('array')->onEach(ref('element')->upper()),
                 schema(list_schema('array', type_list(type_integer()))),
             ),
@@ -71,8 +71,8 @@ final class OnEachTest extends FlowTestCase
     {
         $this->expectException(SchemaMismatchException::class);
 
-        (new FunctionContext(flow_context()))->eval(
-            (new ReferenceResolver())->resolve(
+        new FunctionContext(flow_context())->eval(
+            new ReferenceResolver()->resolve(
                 ref('array')->onEach(ref('element')->upper()),
                 schema(list_schema('array', type_list(type_string()))),
             ),
@@ -88,8 +88,8 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             ['1', '2', '3', '4', '5'],
-            (new FunctionContext(flow_context()))->eval(
-                (new ReferenceResolver())->resolve(
+            new FunctionContext(flow_context())->eval(
+                new ReferenceResolver()->resolve(
                     ref('array')->onEach(ref('element')->cast(type_string())),
                     schema(list_schema('array', type_list(type_integer()))),
                 ),
@@ -109,8 +109,8 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new FunctionContext(flow_context()))->eval(
-                (new ReferenceResolver())->resolve(
+            new FunctionContext(flow_context())->eval(
+                new ReferenceResolver()->resolve(
                     ref('array')->onEach(ref('element')->cast(type_string())),
                     schema(list_schema('array', type_list(type_integer()))),
                 ),
@@ -124,8 +124,8 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             ['a' => '1', 'b' => '2', 'c' => '3', 'd' => '4', 'e' => '5'],
-            (new FunctionContext(flow_context()))->eval(
-                (new ReferenceResolver())->resolve(
+            new FunctionContext(flow_context())->eval(
+                new ReferenceResolver()->resolve(
                     ref('array')->onEach(ref('element')->cast(type_string()), true),
                     schema(map_schema('array', type_map(type_string(), type_integer()))),
                 ),
@@ -145,8 +145,8 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             ['a' => '1', 'b' => '2'],
-            (new FunctionContext(flow_context()))->eval(
-                (new ReferenceResolver())->resolve(
+            new FunctionContext(flow_context())->eval(
+                new ReferenceResolver()->resolve(
                     new OnEach(ref('array'), ref('element')->cast(type_string())),
                     schema(map_schema('array', type_map(type_string(), type_integer()))),
                 ),
@@ -160,8 +160,8 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             ['1', '2', '3', '4', '5'],
-            (new FunctionContext(flow_context()))->eval(
-                (new ReferenceResolver())->resolve(
+            new FunctionContext(flow_context())->eval(
+                new ReferenceResolver()->resolve(
                     ref('array')->onEach(ref('element')->cast(type_string()), false),
                     schema(map_schema('array', type_map(type_string(), type_integer()))),
                 ),
@@ -184,8 +184,8 @@ final class OnEachTest extends FlowTestCase
         $this->expectException(SchemaNotDerivableException::class);
         $this->expectExceptionMessage('the array operand declares "json", which has no element type');
 
-        (new FunctionContext(flow_context()))->eval(
-            (new ReferenceResolver())->resolve(
+        new FunctionContext(flow_context())->eval(
+            new ReferenceResolver()->resolve(
                 ref('array')->onEach(ref('element')->cast(type_string())),
                 schema(definition_from_type('array', type_array())),
             ),
@@ -201,7 +201,7 @@ final class OnEachTest extends FlowTestCase
     {
         $operand = new CountingReturnsFunction(lit([1, 2, 3, 4, 5]), type_list(type_integer()));
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             new OnEach($operand, ref('element')->cast(type_string())),
             [],
             schema(),
@@ -214,7 +214,7 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             'structure{a: string, b: string}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->onEach(ref('element')->cast(type_string())),
                     schema(structure_schema('structure', type_structure(['a' => type_integer(), 'b' => type_float()]))),
@@ -228,7 +228,7 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             'structure{z: string, a?: string, b: string}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->onEach(ref('element')->cast(type_string())),
                     schema(structure_schema('structure', type_structure([
@@ -246,7 +246,7 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             'list<string>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('structure')->onEach(ref('element')->cast(type_string()), preserveKeys: false),
                     schema(structure_schema('structure', type_structure(['a' => type_integer()]))),
@@ -260,7 +260,7 @@ final class OnEachTest extends FlowTestCase
     {
         static::assertSame(
             'map<string, string>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('map')->onEach(ref('element')->cast(type_string())),
                     schema(map_schema('map', type_map(type_string(), type_integer()))),
@@ -274,7 +274,7 @@ final class OnEachTest extends FlowTestCase
     {
         $this->expectException(SchemaNotDerivableException::class);
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 ref('structure')->onEach(ref('element')->cast(type_string())),
                 schema(structure_schema('structure', type_structure([
@@ -310,7 +310,7 @@ final class OnEachTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('OnEach requires non-null array');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('tags')->onEach(ref('element')),
             ['tags' => null],
             schema(str_schema('tags', nullable: true)),
@@ -323,7 +323,7 @@ final class OnEachTest extends FlowTestCase
         // two stateless instances are equal, but serialize() names an instance it already wrote only by back-reference
         static::assertSame(1, substr_count(serialize([
             $elementSchema,
-            (new OnEach(ref('a'), ref('element'), true, $elementSchema))->withChildren([ref('b')]),
+            new OnEach(ref('a'), ref('element'), true, $elementSchema)->withChildren([ref('b')]),
         ]), 'OnEachElementSchema'));
     }
 
@@ -345,7 +345,7 @@ final class OnEachTest extends FlowTestCase
 
         static::assertSame(
             [['1', '2']],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(new OnEach(ref('l'), ref('element')->cast(type_string())), $rows->schema())
                 ->eval($rows, $backend)
                 ->values(),
@@ -364,7 +364,7 @@ final class OnEachTest extends FlowTestCase
 
         static::assertSame(
             [[1, 2], [3], []],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(new OnEach(ref('l'), $spy), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),

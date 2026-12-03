@@ -62,10 +62,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): int => $rows->count(),
                 iterator_to_array(
-                    (new DbalLimitOffsetExtractor(
+                    new DbalLimitOffsetExtractor(
                         $connection,
                         $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id'),
-                    ))
+                    )
                         ->withBatchSize(5)
                         ->withMaximum(10)
                         ->extract(flow_context()->backend(), new Criteria()),
@@ -82,7 +82,7 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
 
         static::assertEquals(
             schema(int_schema('id')),
-            (new DbalLimitOffsetExtractor($connection, $connection->createQueryBuilder()->select('*')->from('users')))
+            new DbalLimitOffsetExtractor($connection, $connection->createQueryBuilder()->select('*')->from('users'))
                 ->withSchema(schema(int_schema('id')))
                 ->schema(),
         );
@@ -94,10 +94,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(new Middleware($counter)), 5);
         $counter->reset();
 
-        $extractor = (new DbalLimitOffsetExtractor(
+        $extractor = new DbalLimitOffsetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id'),
-        ))->withBatchSize(2);
+        )->withBatchSize(2);
 
         $batches = 0;
 
@@ -118,7 +118,7 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 3);
         $queryBuilder = $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id');
 
-        foreach ((new DbalLimitOffsetExtractor($connection, $queryBuilder))
+        foreach (new DbalLimitOffsetExtractor($connection, $queryBuilder)
             ->withBatchSize(2)
             ->extract(flow_context()->backend(), new Criteria()) as $_rows) {
         }
@@ -161,7 +161,7 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 1);
         $queryBuilder = $connection->createQueryBuilder()->select('*')->from('users');
 
-        (new DbalLimitOffsetExtractor($connection, $queryBuilder))->schema();
+        new DbalLimitOffsetExtractor($connection, $queryBuilder)->schema();
 
         static::assertNull($queryBuilder->getMaxResults());
         static::assertSame(0, $queryBuilder->getFirstResult());
@@ -173,10 +173,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
 
         static::assertEquals(
             schema(str_schema('id', true), str_schema('name', true), str_schema('amount', true)),
-            (new DbalLimitOffsetExtractor(
+            new DbalLimitOffsetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users'),
-            ))->schema(),
+            )->schema(),
         );
     }
 
@@ -186,7 +186,7 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
 
         static::assertEquals(
             schema(int_schema('id')),
-            (new DbalLimitOffsetExtractor($connection, $connection->createQueryBuilder()->select('*')->from('users')))
+            new DbalLimitOffsetExtractor($connection, $connection->createQueryBuilder()->select('*')->from('users'))
                 ->withSchema(schema(int_schema('id')))
                 ->schema(),
         );
@@ -198,10 +198,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
 
         $rows = [];
 
-        foreach ((new DbalLimitOffsetExtractor(
+        foreach (new DbalLimitOffsetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users'),
-        ))->extract(flow_context()->backend(), new Criteria()) as $batch) {
+        )->extract(flow_context()->backend(), new Criteria()) as $batch) {
             $rows = [...$rows, ...$batch->toArray()];
         }
 
@@ -212,10 +212,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
     {
         $counter = new SelectQueryCounter();
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(new Middleware($counter)), 5);
-        $extractor = (new DbalLimitOffsetExtractor(
+        $extractor = new DbalLimitOffsetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id'),
-        ))->withBatchSize(2);
+        )->withBatchSize(2);
         $counter->reset();
 
         self::assertExtractedRowsCount(5, $extractor, criteria: new Criteria(5));
@@ -228,10 +228,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
     {
         $counter = new SelectQueryCounter();
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(new Middleware($counter)), 3);
-        $extractor = (new DbalLimitOffsetExtractor(
+        $extractor = new DbalLimitOffsetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id'),
-        ))
+        )
             ->withBatchSize(2)
             ->withMaximum(1000);
         $counter->reset();
@@ -246,20 +246,20 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
         $connection = InMemorySqlite::connection();
 
         static::assertTrue(
-            (new DbalLimitOffsetExtractor(
+            new DbalLimitOffsetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users'),
-            ))->isRepeatable(),
+            )->isRepeatable(),
         );
     }
 
     public function test_a_new_maximum_drops_the_statistics(): void
     {
         $connection = InMemorySqlite::withUsers(InMemorySqlite::connection(), 3);
-        $extractor = (new DbalLimitOffsetExtractor(
+        $extractor = new DbalLimitOffsetExtractor(
             $connection,
             $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id'),
-        ))->withMaximum(2);
+        )->withMaximum(2);
 
         static::assertSame($extractor->statistics(), $extractor->statistics());
         static::assertEquals(Cardinality::atMost(2), $extractor->statistics()->rows);
@@ -275,10 +275,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
 
         static::assertEquals(
             Cardinality::atMost(2),
-            (new DbalLimitOffsetExtractor(
+            new DbalLimitOffsetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id')->setMaxResults(2),
-            ))->statistics()->rows,
+            )->statistics()->rows,
         );
     }
 
@@ -288,10 +288,10 @@ final class DbalLimitOffsetExtractorTest extends FlowTestCase
         $backend = new SpyBackend();
 
         iterator_to_array(
-            (new DbalLimitOffsetExtractor(
+            new DbalLimitOffsetExtractor(
                 $connection,
                 $connection->createQueryBuilder()->select('*')->from('users')->orderBy('id'),
-            ))->extract(flow_context(config_builder()->backend($backend)->build())->backend(), new Criteria()),
+            )->extract(flow_context(config_builder()->backend($backend)->build())->backend(), new Criteria()),
             false,
         );
 

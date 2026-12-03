@@ -74,7 +74,7 @@ final class FileCommit
         }
 
         if (
-            (new Part(0, 1, $run, false))->fill($destination)->isPattern()
+            new Part(0, 1, $run, false)->fill($destination)->isPattern()
             && [] === $destination->partitionPlaceholders()
         ) {
             throw new RuntimeException("Destination path can't be pattern, given: " . $destination->uri());

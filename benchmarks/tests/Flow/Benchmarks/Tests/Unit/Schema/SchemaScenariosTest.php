@@ -44,8 +44,8 @@ final class SchemaScenariosTest extends TestCase
     public function test_the_footer_and_inference_scenarios_agree_on_the_schema(): void
     {
         static::assertEquals(
-            (new FooterSchemaScenario(self::ROWS))->run(),
-            (new SchemaInferenceScenario(self::ROWS))->run(),
+            new FooterSchemaScenario(self::ROWS)->run(),
+            new SchemaInferenceScenario(self::ROWS)->run(),
         );
     }
 }

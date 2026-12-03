@@ -113,7 +113,7 @@ final class AsyncCurlTransportTest extends TestCase
         $transport = new AsyncCurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new AsyncCurlTransportOptions())
+            new AsyncCurlTransportOptions()
                 ->withConnectTimeout(1)
                 ->withTimeout(1),
             $failover,
@@ -155,7 +155,7 @@ final class AsyncCurlTransportTest extends TestCase
         $transport = new AsyncCurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new AsyncCurlTransportOptions())
+            new AsyncCurlTransportOptions()
                 ->withConnectTimeout(1)
                 ->withTimeout(1),
             $failover,
@@ -227,7 +227,7 @@ final class AsyncCurlTransportTest extends TestCase
         $transport = new AsyncCurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new AsyncCurlTransportOptions())
+            new AsyncCurlTransportOptions()
                 ->withConnectTimeout(1)
                 ->withTimeout(1),
             $failover,
@@ -293,7 +293,7 @@ final class AsyncCurlTransportTest extends TestCase
         $transport = new AsyncCurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new AsyncCurlTransportOptions())
+            new AsyncCurlTransportOptions()
                 ->withConnectTimeout(60_000)
                 ->withTimeout(60_000)
                 ->withShutdownTimeout(0),
@@ -324,7 +324,7 @@ final class AsyncCurlTransportTest extends TestCase
         $transport = new AsyncCurlTransport(
             'http://127.0.0.1:1',
             new JsonSerializer(),
-            (new AsyncCurlTransportOptions())
+            new AsyncCurlTransportOptions()
                 ->withConnectTimeout(60_000)
                 ->withTimeout(60_000)
                 ->withShutdownTimeout(0),

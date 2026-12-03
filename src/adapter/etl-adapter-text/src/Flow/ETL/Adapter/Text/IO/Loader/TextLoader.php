@@ -65,10 +65,10 @@ final class TextLoader implements Closure, Discardable, FileLoader, FileWriterFa
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        $loader = (new self(
+        $loader = new self(
             Path::fromArray(type_array()->assert($data['path'] ?? null)),
             $rebuild->of($data['filesystem'] ?? null, ConfiguredFilesystem::class)->filesystem(),
-        ))
+        )
             ->saveMode(type_enum(SaveMode::class)->assert(constant(
                 SaveMode::class . '::' . type_string()->assert($data['save_mode'] ?? null),
             )))
@@ -140,7 +140,7 @@ final class TextLoader implements Closure, Discardable, FileLoader, FileWriterFa
 
     public function inTask(Part $task): static
     {
-        $loader = (new self($this->path, $this->filesystem))
+        $loader = new self($this->path, $this->filesystem)
             ->saveMode($this->saveMode)
             ->withNewLineSeparator($this->newLineSeparator);
 

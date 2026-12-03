@@ -31,11 +31,11 @@ final class FooterReaderTest extends TestCase
         $fs = memory_filesystem();
         $path = path('memory://footer.floe');
         $data = array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
-        $writer = (new FloeFiles($fs, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($fs, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
-        $location = (new FooterReader())->read($fs->readFrom($path), new NoopCodec());
+        $location = new FooterReader()->read($fs->readFrom($path), new NoopCodec());
 
         static::assertSame(2, $location->footer->statistics->rows);
         static::assertGreaterThan(Format::HEADER_LENGTH, $location->footerFrameStart);
@@ -46,14 +46,14 @@ final class FooterReaderTest extends TestCase
     {
         $fs = memory_filesystem();
         $path = path('memory://unsized.floe');
-        (new FloeFiles($fs, new AdaptiveBackend()))
+        new FloeFiles($fs, new AdaptiveBackend())
             ->create($path, schema())
             ->close();
 
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('requires a sized stream');
 
-        (new FooterReader())->read(new UnsizedSourceStream($fs->readFrom($path)), new NoopCodec());
+        new FooterReader()->read(new UnsizedSourceStream($fs->readFrom($path)), new NoopCodec());
     }
 
     public function test_stream_too_small_throws(): void
@@ -61,7 +61,7 @@ final class FooterReaderTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('too small');
 
-        (new FooterReader())->read(new MemorySourceStream('FLOE'), new NoopCodec());
+        new FooterReader()->read(new MemorySourceStream('FLOE'), new NoopCodec());
     }
 
     public function test_codec_mismatch_throws(): void
@@ -69,7 +69,7 @@ final class FooterReaderTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('written with codec 0x05, expected 0x00');
 
-        (new FooterReader())->read(
+        new FooterReader()->read(
             new MemorySourceStream('FLOE' . chr(Format::VERSION) . "\x05" . str_repeat("\0", 10)),
             new NoopCodec(),
         );
@@ -87,7 +87,7 @@ final class FooterReaderTest extends TestCase
         $this->expectException(FloeException::class);
         $this->expectExceptionMessage('footer does not fit inside the file');
 
-        (new FooterReader())->read($fs->readFrom($path), new NoopCodec());
+        new FooterReader()->read($fs->readFrom($path), new NoopCodec());
     }
 
     public function test_leaves_the_source_open_on_success(): void
@@ -95,13 +95,13 @@ final class FooterReaderTest extends TestCase
         $fs = memory_filesystem();
         $path = path('memory://close-ok.floe');
         $data = array_to_rows([['id' => 1]], schema(int_schema('id')));
-        $writer = (new FloeFiles($fs, new AdaptiveBackend()))->create($path, $data->schema());
+        $writer = new FloeFiles($fs, new AdaptiveBackend())->create($path, $data->schema());
         $writer->write($data);
         $writer->close();
 
         $spy = new ClosingSpySourceStream($fs->readFrom($path));
 
-        (new FooterReader())->read($spy, new NoopCodec());
+        new FooterReader()->read($spy, new NoopCodec());
 
         static::assertSame(0, $spy->closeCount);
     }
@@ -111,7 +111,7 @@ final class FooterReaderTest extends TestCase
         $spy = new ClosingSpySourceStream(new MemorySourceStream('FLOE'));
 
         try {
-            (new FooterReader())->read($spy, new NoopCodec());
+            new FooterReader()->read($spy, new NoopCodec());
         } catch (FloeException) {
         }
 
@@ -122,7 +122,7 @@ final class FooterReaderTest extends TestCase
     {
         $this->expectExceptionMessage('is torn, footer does not fit inside the file');
 
-        (new FooterReader())->read(
+        new FooterReader()->read(
             new MemorySourceStream(
                 Format::header(0x00) . str_repeat("\0", 10) . Format::trailer(10 - Format::FRAME_HEADER_LENGTH + 1),
             ),

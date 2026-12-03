@@ -6,8 +6,8 @@ namespace Flow\Doctrine\Bulk\Tests\Integration;
 
 use Doctrine\DBAL\Exception\NotNullConstraintViolationException;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\Doctrine\Bulk\Bulk;
 use Flow\Doctrine\Bulk\BulkData;
@@ -47,13 +47,17 @@ final class SqliteBulkUpdateTest extends SqliteIntegrationTestCase
 
     public function test_update_multiple_rows_with_all_columns_at_once(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         Bulk::create()->insert($this->databaseContext->connection(), $table, new BulkData([
             ['id' => 1, 'name' => 'Name One', 'description' => 'Description One', 'active' => false],

@@ -166,7 +166,7 @@ final class Average implements AggregatesNumericTotal, FrameAccumulating, Window
 
     public function values(Rows $partition, Backend $backend, Progress $progress): array
     {
-        return (new FrameAccumulation($this->window()->frame()))->values($this, $partition, $backend, $progress);
+        return new FrameAccumulation($this->window()->frame())->values($this, $partition, $backend, $progress);
     }
 
     public function over(Window $window): static
@@ -223,7 +223,7 @@ final class Average implements AggregatesNumericTotal, FrameAccumulating, Window
 
         return $sum === null
             ? null
-            : (new Calculator())->divide($sum, $this->total->count(), $this->scale, $this->rounding);
+            : new Calculator()->divide($sum, $this->total->count(), $this->scale, $this->rounding);
     }
 
     public function toString(): string

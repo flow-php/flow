@@ -19,7 +19,7 @@ final class SimpleXMLNormalizerTest extends TestCase
             </Root>
             XML;
 
-        static::assertSame(['Name' => 'example', 'Size' => '1234'], (new SimpleXMLNormalizer())->toArray($xml));
+        static::assertSame(['Name' => 'example', 'Size' => '1234'], new SimpleXMLNormalizer()->toArray($xml));
     }
 
     public function test_to_array_normalizes_nested_elements_to_nested_arrays(): void
@@ -41,7 +41,7 @@ final class SimpleXMLNormalizerTest extends TestCase
                     'Content-Length' => '5678',
                 ],
             ],
-            (new SimpleXMLNormalizer())->toArray($xml),
+            new SimpleXMLNormalizer()->toArray($xml),
         );
     }
 
@@ -54,7 +54,7 @@ final class SimpleXMLNormalizerTest extends TestCase
             </Root>
             XML;
 
-        static::assertSame(['Empty' => null], (new SimpleXMLNormalizer())->toArray($xml));
+        static::assertSame(['Empty' => null], new SimpleXMLNormalizer()->toArray($xml));
     }
 
     public function test_to_array_normalizes_repeated_siblings_into_indexed_array(): void
@@ -80,7 +80,7 @@ final class SimpleXMLNormalizerTest extends TestCase
                     ['Name' => 'b', 'Size' => '2'],
                 ],
             ],
-            (new SimpleXMLNormalizer())->toArray($xml),
+            new SimpleXMLNormalizer()->toArray($xml),
         );
     }
 
@@ -96,6 +96,6 @@ final class SimpleXMLNormalizerTest extends TestCase
             </Blocks>
             XML;
 
-        static::assertSame(['Block' => ['Name' => 'only', 'Size' => '9']], (new SimpleXMLNormalizer())->toArray($xml));
+        static::assertSame(['Block' => ['Name' => 'only', 'Size' => '9']], new SimpleXMLNormalizer()->toArray($xml));
     }
 }

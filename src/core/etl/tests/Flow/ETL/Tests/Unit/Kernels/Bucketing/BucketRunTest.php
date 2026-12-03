@@ -27,7 +27,7 @@ final class BucketRunTest extends FlowTestCase
         $storageB->append('shared-id', array_to_rows([['id' => 2]], schema(int_schema('id'))));
         $b->add(BucketMother::withTotalRows('shared-id', 1));
 
-        (new BucketRun('shared-id', $a))->remove();
+        new BucketRun('shared-id', $a)->remove();
 
         static::assertSame([], RowsStorageContext::rows($storageA->get('shared-id')));
         static::assertCount(1, RowsStorageContext::rows($storageB->get('shared-id')));
@@ -41,7 +41,7 @@ final class BucketRunTest extends FlowTestCase
         $storageA->append('shared-id', array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $storageB->append('shared-id', array_to_rows([['id' => 2]], schema(int_schema('id'))));
 
-        static::assertSame([1], array_column(RowsStorageContext::rows((new BucketRun('shared-id', $a))->rows()), 'id'));
-        static::assertSame([2], array_column(RowsStorageContext::rows((new BucketRun('shared-id', $b))->rows()), 'id'));
+        static::assertSame([1], array_column(RowsStorageContext::rows(new BucketRun('shared-id', $a)->rows()), 'id'));
+        static::assertSame([2], array_column(RowsStorageContext::rows(new BucketRun('shared-id', $b)->rows()), 'id'));
     }
 }

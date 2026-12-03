@@ -42,7 +42,7 @@ final class Int96DateTimeConverterTest extends TestCase
     {
         static::assertSame(
             $datetime,
-            (new Int96DateTimeConverter())
+            new Int96DateTimeConverter()
                 ->fromParquetType($bytes)
                 ->format('Y-m-d H:i:s.u'),
         );

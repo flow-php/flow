@@ -96,13 +96,13 @@ final class FileReadCommand extends Command
                 [],
             );
 
-        (new ConfigOption('config'))->configure($this);
-        (new JSONInputOptions())->configure($this);
-        (new CSVInputOptions())->configure($this);
-        (new ExcelInputOptions())->configure($this);
-        (new XMLInputOptions())->configure($this);
-        (new ParquetInputOptions())->configure($this);
-        (new SchemaInferenceOptions())->configure($this);
+        new ConfigOption('config')->configure($this);
+        new JSONInputOptions()->configure($this);
+        new CSVInputOptions()->configure($this);
+        new ExcelInputOptions()->configure($this);
+        new XMLInputOptions()->configure($this);
+        new ParquetInputOptions()->configure($this);
+        new SchemaInferenceOptions()->configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -113,9 +113,9 @@ final class FileReadCommand extends Command
 
         $style = new SymfonyStyle($input, $output);
 
-        $extractor = (new ExtractorFactory($this->sourcePath, $this->fileFormat))->get($input);
+        $extractor = new ExtractorFactory($this->sourcePath, $this->fileFormat)->get($input);
 
-        if (!(new SchemaInferenceOptions())->apply($extractor, $input, $style)) {
+        if (!new SchemaInferenceOptions()->apply($extractor, $input, $style)) {
             return Command::FAILURE;
         }
 
@@ -161,8 +161,8 @@ final class FileReadCommand extends Command
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->flowConfig = (new ConfigOption('config'))->get($input);
-        $this->sourcePath = (new FilePathArgument('input-file'))->getExisting($input);
-        $this->fileFormat = (new FileFormatOption($this->sourcePath, 'input-file-format'))->get($input);
+        $this->flowConfig = new ConfigOption('config')->get($input);
+        $this->sourcePath = new FilePathArgument('input-file')->getExisting($input);
+        $this->fileFormat = new FileFormatOption($this->sourcePath, 'input-file-format')->get($input);
     }
 }

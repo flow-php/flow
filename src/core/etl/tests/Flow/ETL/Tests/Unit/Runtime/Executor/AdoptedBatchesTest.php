@@ -46,7 +46,7 @@ final class AdoptedBatchesTest extends FlowTestCase
             }
         })();
         $context = flow_context();
-        $adopted = (new AdoptedBatches($context->backend()))->of($source);
+        $adopted = new AdoptedBatches($context->backend())->of($source);
         $adopted->current();
         $runner = new StepRunner();
         $failure = new RuntimeException('failed');
@@ -68,7 +68,7 @@ final class AdoptedBatchesTest extends FlowTestCase
             yield array_to_rows([['id' => 2, 'name' => 'b']], $schema, new PhpBackend());
         })();
 
-        static::assertCount(2, iterator_to_array((new AdoptedBatches($backend))->of($source), false));
+        static::assertCount(2, iterator_to_array(new AdoptedBatches($backend)->of($source), false));
         static::assertSame(4, $backend->adopts());
     }
 
@@ -81,7 +81,7 @@ final class AdoptedBatchesTest extends FlowTestCase
             yield $batch;
         })();
 
-        static::assertSame($batch, (new AdoptedBatches(new PhpBackend()))->of($source)->current());
+        static::assertSame($batch, new AdoptedBatches(new PhpBackend())->of($source)->current());
     }
 
     public function test_a_stop_ends_the_source_without_sending_it_on(): void
@@ -97,7 +97,7 @@ final class AdoptedBatchesTest extends FlowTestCase
                 $ended[] = 'finally';
             }
         })();
-        $adopted = (new AdoptedBatches(new PhpBackend()))->of($source);
+        $adopted = new AdoptedBatches(new PhpBackend())->of($source);
         unset($source);
         $adopted->current();
 
@@ -118,7 +118,7 @@ final class AdoptedBatchesTest extends FlowTestCase
             yield $rows;
         })();
 
-        $adopted = iterator_to_array((new AdoptedBatches(new PhpBackend()))->of($source), false);
+        $adopted = iterator_to_array(new AdoptedBatches(new PhpBackend())->of($source), false);
 
         static::assertSame([$corrupted, $rows], $adopted);
     }

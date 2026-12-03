@@ -796,7 +796,6 @@ dependencies = [
  "arrow-schema",
  "bytes",
  "ext-php-rs",
- "ext-php-rs-build",
  "parquet",
 ]
 
@@ -812,7 +811,6 @@ dependencies = [
  "arrow-select",
  "bytes",
  "ext-php-rs",
- "ext-php-rs-build",
  "flow-batch-frame",
  "flow-column-kernels",
  "flow-column-text",

@@ -29,7 +29,7 @@ final class ConsoleOutputLogProcessorTest extends TestCase
 
     public function test_flush_is_a_noop_returning_true(): void
     {
-        static::assertTrue((new ConsoleOutputLogProcessor(ConsoleVerbosityLevels::default()))->flush());
+        static::assertTrue(new ConsoleOutputLogProcessor(ConsoleVerbosityLevels::default())->flush());
     }
 
     public function test_includes_attributes(): void

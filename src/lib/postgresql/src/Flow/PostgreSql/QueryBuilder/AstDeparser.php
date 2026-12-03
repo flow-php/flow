@@ -28,6 +28,6 @@ final readonly class AstDeparser
             ]),
         ]);
 
-        return (new ParsedQuery($parseResult))->deparse();
+        return new ParsedQuery($parseResult)->deparse();
     }
 }

@@ -119,7 +119,7 @@ final readonly class SFTPFilesystem implements Filesystem
 
         $root = rtrim(($path->isPattern() ? $path->staticPart() : $path)->path(), '/') ?: '/';
 
-        foreach ((new DirectoryListing($this->client->client()))->read($root) as $entry) {
+        foreach (new DirectoryListing($this->client->client())->read($root) as $entry) {
             $entryPath = path($path->protocol() . '://' . $entry->path, $path->options());
 
             if ($path->isPattern() && !$path->matches($entryPath)) {

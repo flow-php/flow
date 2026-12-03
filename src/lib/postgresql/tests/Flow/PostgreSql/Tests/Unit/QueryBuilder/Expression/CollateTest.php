@@ -39,7 +39,7 @@ final class CollateTest extends TestCase
 
     public function test_as_aliases(): void
     {
-        $aliased = (new Collate(col('name'), 'C'))->as('n');
+        $aliased = new Collate(col('name'), 'C')->as('n');
 
         static::assertInstanceOf(AliasedExpression::class, $aliased);
         static::assertSame('SELECT name COLLATE "C" AS n', select($aliased)->toSql());
@@ -67,7 +67,7 @@ final class CollateTest extends TestCase
         $this->expectException(InvalidAstException::class);
         $this->expectExceptionMessage('Invalid value for field "collname" in CollateClause node: expected String node');
 
-        Collate::fromAst((new Node())->setCollateClause((new CollateClause())
+        Collate::fromAst(new Node()->setCollateClause(new CollateClause()
             ->setArg(col('name')->toAst())
             ->setCollname([
                 new Node(),
@@ -79,7 +79,7 @@ final class CollateTest extends TestCase
         $this->expectException(InvalidAstException::class);
         $this->expectExceptionMessage('Missing required field "arg" in CollateClause node');
 
-        Collate::fromAst((new Node())->setCollateClause(new CollateClause()));
+        Collate::fromAst(new Node()->setCollateClause(new CollateClause()));
     }
 
     public function test_from_ast_throws_without_collname(): void
@@ -87,7 +87,7 @@ final class CollateTest extends TestCase
         $this->expectException(InvalidAstException::class);
         $this->expectExceptionMessage('Missing required field "collname" in CollateClause node');
 
-        Collate::fromAst((new Node())->setCollateClause((new CollateClause())->setArg(col('name')->toAst())));
+        Collate::fromAst(new Node()->setCollateClause(new CollateClause()->setArg(col('name')->toAst())));
     }
 
     public function test_to_ast_deparses_schema_qualified_collation(): void

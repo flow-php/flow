@@ -34,7 +34,7 @@ final class ArrayMergeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             ref('a')->arrayMerge(ref('b')),
             ['a' => 1, 'b' => ['b' => 2]],
             schema(int_schema('a'), map_schema('b', type_map(type_string(), type_integer()))),
@@ -45,7 +45,7 @@ final class ArrayMergeTest extends FlowTestCase
     {
         static::assertSame(
             ['a' => 1, 'b' => 2],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 ref('a')->arrayMerge(ref('b')),
                 ['a' => ['a' => 1], 'b' => ['b' => 2]],
                 schema(
@@ -60,7 +60,7 @@ final class ArrayMergeTest extends FlowTestCase
     {
         static::assertSame(
             ['a' => 1, 'b' => 2],
-            (new FunctionContext(flow_context()))->eval(new ArrayMerge(lit(['a' => 1]), lit(['b' => 2])), [], schema()),
+            new FunctionContext(flow_context())->eval(new ArrayMerge(lit(['a' => 1]), lit(['b' => 2])), [], schema()),
         );
     }
 
@@ -69,7 +69,7 @@ final class ArrayMergeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->arrayMerge(ref('b')),
             ['a' => 1, 'b' => ['b' => 2]],
             schema(int_schema('a'), map_schema('b', type_map(type_string(), type_integer()))),
@@ -81,7 +81,7 @@ final class ArrayMergeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->arrayMerge(ref('b')),
             ['a' => ['a' => 1], 'b' => 2],
             schema(map_schema('a', type_map(type_string(), type_integer())), int_schema('b')),
@@ -92,7 +92,7 @@ final class ArrayMergeTest extends FlowTestCase
     {
         static::assertEquals(
             type_array(),
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     ref('a')->arrayMerge(ref('b')),
                     schema(
@@ -109,7 +109,7 @@ final class ArrayMergeTest extends FlowTestCase
         $this->expectException(InvalidTypeException::class);
         $this->expectExceptionMessage('Cannot combine types "boolean", "datetime"');
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 ref('a')->arrayMerge(ref('b')),
                 schema(list_schema('a', type_list(type_boolean())), list_schema('b', type_list(type_datetime()))),
@@ -122,7 +122,7 @@ final class ArrayMergeTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('ArrayMerge function requires two non-null arrays');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->arrayMerge(ref('b')),
             ['a' => null, 'b' => ['b' => 2]],
             schema(

@@ -28,7 +28,7 @@ final class FlowPostgreSqlTransportTest extends TestCase
         $client->executeReturn = 1;
         $transport = new FlowPostgreSqlTransport(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('1'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('1'));
         $transport->ack($envelope);
 
         static::assertSame([1], $client->executedQueries[0]['parameters']);
@@ -47,7 +47,7 @@ final class FlowPostgreSqlTransportTest extends TestCase
 
     public function test_does_not_implement_setupable_transport_interface(): void
     {
-        static::assertFalse((new ReflectionClass(FlowPostgreSqlTransport::class))->implementsInterface(
+        static::assertFalse(new ReflectionClass(FlowPostgreSqlTransport::class)->implementsInterface(
             SetupableTransportInterface::class,
         ));
     }
@@ -94,7 +94,7 @@ final class FlowPostgreSqlTransportTest extends TestCase
         $client = new SpyClient();
         $transport = new FlowPostgreSqlTransport(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('1'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('1'));
         $transport->keepalive($envelope);
 
         static::assertCount(1, $client->executedQueries);
@@ -106,7 +106,7 @@ final class FlowPostgreSqlTransportTest extends TestCase
         $client->executeReturn = 1;
         $transport = new FlowPostgreSqlTransport(new Connection($client), new FakeSerializer());
 
-        $envelope = (new Envelope((object) []))->with(new TransportMessageIdStamp('1'));
+        $envelope = new Envelope((object) [])->with(new TransportMessageIdStamp('1'));
         $transport->reject($envelope);
 
         static::assertSame([1], $client->executedQueries[0]['parameters']);

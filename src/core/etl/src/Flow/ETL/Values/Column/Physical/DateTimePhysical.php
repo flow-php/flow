@@ -9,14 +9,10 @@ use DateTimeInterface;
 use DateTimeZone;
 use Flow\Types\Exception\CastingException;
 
-use function abs;
 use function assert;
 use function Flow\Types\DSL\type_datetime;
 use function intdiv;
 use function is_int;
-use function sprintf;
-
-use const PHP_VERSION_ID;
 
 final readonly class DateTimePhysical implements Physical
 {
@@ -47,34 +43,20 @@ final readonly class DateTimePhysical implements Physical
     {
         assert(is_int($physical));
 
-        if (PHP_VERSION_ID >= 80400) {
-            $seconds = intdiv($physical, 1_000_000);
-            $micros = $physical % 1_000_000;
+        $seconds = intdiv($physical, 1_000_000);
+        $micros = $physical % 1_000_000;
 
-            if ($micros < 0) {
-                $micros += 1_000_000;
-                $seconds--;
-            }
-
-            // @mago-ignore analysis:unavailable-method
-            $instant = DateTimeImmutable::createFromTimestamp($seconds);
-
-            // @mago-ignore analysis:unavailable-method
-            return $instant->setMicrosecond($micros)->setTimezone($this->zone);
+        if ($micros < 0) {
+            $micros += 1_000_000;
+            $seconds--;
         }
 
-        return (new DateTimeImmutable(sprintf(
-            '@%s%d.%06d',
-            $physical < 0 ? '-' : '',
-            intdiv(abs($physical), 1_000_000),
-            abs($physical) % 1_000_000,
-        )))->setTimezone($this->zone);
+        return DateTimeImmutable::createFromTimestamp($seconds)->setMicrosecond($micros)->setTimezone($this->zone);
     }
 
     public function fromPhysicalAll(array $physicals): array
     {
         $values = [];
-        $modern = PHP_VERSION_ID >= 80400;
 
         // @mago-ignore analysis:mixed-assignment
         foreach ($physicals as $physical) {
@@ -86,29 +68,17 @@ final readonly class DateTimePhysical implements Physical
 
             assert(is_int($physical));
 
-            if ($modern) {
-                $seconds = intdiv($physical, 1_000_000);
-                $micros = $physical % 1_000_000;
+            $seconds = intdiv($physical, 1_000_000);
+            $micros = $physical % 1_000_000;
 
-                if ($micros < 0) {
-                    $micros += 1_000_000;
-                    $seconds--;
-                }
-
-                // @mago-ignore analysis:unavailable-method
-                $instant = DateTimeImmutable::createFromTimestamp($seconds);
-                // @mago-ignore analysis:unavailable-method
-                $values[] = $instant->setMicrosecond($micros)->setTimezone($this->zone);
-
-                continue;
+            if ($micros < 0) {
+                $micros += 1_000_000;
+                $seconds--;
             }
 
-            $values[] = (new DateTimeImmutable(sprintf(
-                '@%s%d.%06d',
-                $physical < 0 ? '-' : '',
-                intdiv(abs($physical), 1_000_000),
-                abs($physical) % 1_000_000,
-            )))->setTimezone($this->zone);
+            $values[] = DateTimeImmutable::createFromTimestamp($seconds)
+                ->setMicrosecond($micros)
+                ->setTimezone($this->zone);
         }
 
         return $values;

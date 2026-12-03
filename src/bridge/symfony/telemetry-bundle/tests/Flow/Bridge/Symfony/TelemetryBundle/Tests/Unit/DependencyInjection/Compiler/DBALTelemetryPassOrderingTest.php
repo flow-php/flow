@@ -34,7 +34,7 @@ final class DBALTelemetryPassOrderingTest extends TestCase
         $consumer = new NoopCompilerPass();
         $container->addCompilerPass($consumer, PassConfig::TYPE_BEFORE_OPTIMIZATION, 0);
 
-        (new FlowTelemetryBundle())->build($container);
+        new FlowTelemetryBundle()->build($container);
 
         $passes = $container->getCompiler()->getPassConfig()->getBeforeOptimizationPasses();
         $dbalIndex = null;
@@ -61,7 +61,7 @@ final class DBALTelemetryPassOrderingTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter('flow.telemetry.dbal.enabled', true);
 
-        (new FlowTelemetryBundle())->build($container);
+        new FlowTelemetryBundle()->build($container);
 
         $consumer = new NoopCompilerPass();
         $container->addCompilerPass($consumer, PassConfig::TYPE_BEFORE_OPTIMIZATION, 0);

@@ -29,7 +29,7 @@ final readonly class Equal implements Condition
         $equal = [];
 
         // SQL semantics - null never equals anything, including null
-        foreach ((new ValueEquality())->equal(
+        foreach (new ValueEquality()->equal(
             $left->column($this->left()[0]->base()),
             $right->column($this->right()[0]->base()),
             $this->left()[0]->name(),

@@ -26,7 +26,7 @@ final class EnsureEndTest extends FlowTestCase
 
         static::assertSame(
             ['a', 'ax'],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->ensureEnd(ref('suffix')), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -35,7 +35,7 @@ final class EnsureEndTest extends FlowTestCase
 
     public function test_empty_string_with_suffix(): void
     {
-        static::assertEquals('_suffix', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('_suffix', new FunctionContext(flow_context())->eval(
             ref('str')->ensureEnd('_suffix'),
             ['str' => ''],
             schema(str_schema('str')),
@@ -44,7 +44,7 @@ final class EnsureEndTest extends FlowTestCase
 
     public function test_null_suffix(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->ensureEnd(ref('suffix')),
             ['str' => 'hello', 'suffix' => null],
             schema(str_schema('str'), str_schema('suffix', nullable: true)),
@@ -56,7 +56,7 @@ final class EnsureEndTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('EnsureEnd function requires non-null value');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->ensureEnd('_suffix'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -65,7 +65,7 @@ final class EnsureEndTest extends FlowTestCase
 
     public function test_string_already_ends_with_suffix(): void
     {
-        static::assertEquals('document.txt', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('document.txt', new FunctionContext(flow_context())->eval(
             ref('str')->ensureEnd('.txt'),
             ['str' => 'document.txt'],
             schema(str_schema('str')),
@@ -74,7 +74,7 @@ final class EnsureEndTest extends FlowTestCase
 
     public function test_string_doesnt_end_with_suffix(): void
     {
-        static::assertEquals('document.txt', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('document.txt', new FunctionContext(flow_context())->eval(
             ref('str')->ensureEnd('.txt'),
             ['str' => 'document'],
             schema(str_schema('str')),
@@ -83,7 +83,7 @@ final class EnsureEndTest extends FlowTestCase
 
     public function test_string_with_empty_suffix(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->ensureEnd(''),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -92,7 +92,7 @@ final class EnsureEndTest extends FlowTestCase
 
     public function test_with_scalar_function_parameter(): void
     {
-        static::assertEquals('document.pdf', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('document.pdf', new FunctionContext(flow_context())->eval(
             ref('str')->ensureEnd(ref('suffix')),
             ['str' => 'document', 'suffix' => '.pdf'],
             schema(str_schema('str'), str_schema('suffix')),

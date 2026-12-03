@@ -32,11 +32,11 @@ final class PsrRowsStorageTest extends FlowTestCase
     public function test_custom_prefix_is_used_in_keys(): void
     {
         $cache = new ArrayCache();
-        (new PsrRowsStorage(
+        new PsrRowsStorage(
             $cache,
             new FloeSerializer(new AdaptiveBackend()),
             prefix: 'custom.pfx',
-        ))->append('bucket', array_to_rows([[
+        )->append('bucket', array_to_rows([[
             'id' => 1,
         ]], schema(int_schema('id'))));
 
@@ -52,7 +52,7 @@ final class PsrRowsStorageTest extends FlowTestCase
 
         static::assertSame(
             [],
-            RowsStorageContext::rows((new PsrRowsStorage($cache, new FloeSerializer(new AdaptiveBackend())))->get(
+            RowsStorageContext::rows(new PsrRowsStorage($cache, new FloeSerializer(new AdaptiveBackend()))->get(
                 'bucket',
             )),
         );
@@ -91,7 +91,7 @@ final class PsrRowsStorageTest extends FlowTestCase
 
         static::assertSame(
             0,
-            (new PsrRowsStorage($cache, new FloeSerializer(new AdaptiveBackend())))
+            new PsrRowsStorage($cache, new FloeSerializer(new AdaptiveBackend()))
                 ->rows('bucket')
                 ->exactly(),
         );
@@ -104,7 +104,7 @@ final class PsrRowsStorageTest extends FlowTestCase
 
         static::assertSame(
             [],
-            RowsStorageContext::rows((new PsrRowsStorage($cache, new FloeSerializer(new AdaptiveBackend())))->get(
+            RowsStorageContext::rows(new PsrRowsStorage($cache, new FloeSerializer(new AdaptiveBackend()))->get(
                 'bucket',
             )),
         );
@@ -114,10 +114,10 @@ final class PsrRowsStorageTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            RowsStorageContext::rows((new PsrRowsStorage(
+            RowsStorageContext::rows(new PsrRowsStorage(
                 new ArrayCache(),
                 new FloeSerializer(new AdaptiveBackend()),
-            ))->get('unknown')),
+            )->get('unknown')),
         );
     }
 

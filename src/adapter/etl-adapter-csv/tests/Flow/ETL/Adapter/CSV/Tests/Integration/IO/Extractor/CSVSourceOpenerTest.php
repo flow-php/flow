@@ -39,10 +39,10 @@ final class CSVSourceOpenerTest extends FlowTestCase
 {
     public function test_a_pinned_separator_wins_over_detection(): void
     {
-        $open = (new CSVSourceOpener(
+        $open = new CSVSourceOpener(
             new CountingFilesystem(new NativeLocalFilesystem()),
             new CSVReadOptions(separator: ','),
-        ))->open(CSVFixtureContext::source('semicolon.csv'));
+        )->open(CSVFixtureContext::source('semicolon.csv'));
 
         try {
             static::assertSame(['id;name'], $open->columns());
@@ -53,10 +53,10 @@ final class CSVSourceOpenerTest extends FlowTestCase
 
     public function test_a_fully_declared_dialect_is_not_detected(): void
     {
-        $dialect = (new CSVSourceOpener(
+        $dialect = new CSVSourceOpener(
             new NativeLocalFilesystem(),
             new CSVReadOptions(separator: ';', enclosure: '"', escape: '\\'),
-        ))->dialect(new ThrowingSourceStream(path(CSVFixtureContext::path('semicolon.csv'))));
+        )->dialect(new ThrowingSourceStream(path(CSVFixtureContext::path('semicolon.csv'))));
 
         static::assertSame([';', '"', '\\'], [$dialect->separator, $dialect->enclosure, $dialect->escape]);
     }
@@ -74,11 +74,11 @@ final class CSVSourceOpenerTest extends FlowTestCase
         $filesystem = new LengthCapturingFilesystem(new NativeLocalFilesystem());
         static::assertNotSame(
             [],
-            CSVFixtureContext::records((new CSVSourceOpener(
+            CSVFixtureContext::records(new CSVSourceOpener(
                 $filesystem,
                 new CSVReadOptions(),
                 extension: $native ? null : new FlowPhpExtension(false, null),
-            ))->openSplit(
+            )->openSplit(
                 CSVFixtureContext::source('five_rows.csv'),
                 new FileSplit(path(CSVFixtureContext::path('five_rows.csv')), $start, $length),
             )),
@@ -110,7 +110,7 @@ final class CSVSourceOpenerTest extends FlowTestCase
     public function test_columns_leaves_the_stream_open(): void
     {
         $opener = new CSVSourceOpener(new NativeLocalFilesystem(), new CSVReadOptions());
-        $stream = (new NativeLocalFilesystem())->readFrom(path(CSVFixtureContext::path('five_rows.csv')));
+        $stream = new NativeLocalFilesystem()->readFrom(path(CSVFixtureContext::path('five_rows.csv')));
 
         try {
             static::assertSame(['id', 'name'], $opener->columns($stream, $opener->dialect($stream)));
@@ -181,7 +181,7 @@ final class CSVSourceOpenerTest extends FlowTestCase
     {
         $source = CSVFixtureContext::source('semicolon.csv');
         $dialects = new CSVDialects();
-        (new CSVSourceOpener(new NativeLocalFilesystem(), new CSVReadOptions(), $dialects))
+        new CSVSourceOpener(new NativeLocalFilesystem(), new CSVReadOptions(), $dialects)
             ->open($source)
             ->close();
 
@@ -190,10 +190,10 @@ final class CSVSourceOpenerTest extends FlowTestCase
 
     public function test_open_detects_the_dialect(): void
     {
-        $open = (new CSVSourceOpener(
+        $open = new CSVSourceOpener(
             new CountingFilesystem(new NativeLocalFilesystem()),
             new CSVReadOptions(),
-        ))->open(CSVFixtureContext::source('semicolon.csv'));
+        )->open(CSVFixtureContext::source('semicolon.csv'));
 
         try {
             static::assertSame(['id', 'name'], $open->columns());
@@ -205,7 +205,7 @@ final class CSVSourceOpenerTest extends FlowTestCase
     public function test_open_opens_the_source_exactly_once(): void
     {
         $counting = new CountingFilesystem(new NativeLocalFilesystem());
-        $open = (new CSVSourceOpener($counting, new CSVReadOptions()))->open(CSVFixtureContext::source('two_rows.csv'));
+        $open = new CSVSourceOpener($counting, new CSVReadOptions())->open(CSVFixtureContext::source('two_rows.csv'));
 
         static::assertSame(1, $counting->readFromCalls);
         static::assertSame(0, $counting->closedStreams());
@@ -237,10 +237,10 @@ final class CSVSourceOpenerTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            CSVFixtureContext::records((new CSVSourceOpener(
+            CSVFixtureContext::records(new CSVSourceOpener(
                 new NativeLocalFilesystem(),
                 new CSVReadOptions(),
-            ))->openSplit(
+            )->openSplit(
                 CSVFixtureContext::source('empty.csv'),
                 new FileSplit(path(CSVFixtureContext::path('empty.csv')), 0, 10),
             )),
@@ -251,10 +251,10 @@ final class CSVSourceOpenerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => '1', 'name' => 'a']],
-            CSVFixtureContext::records((new CSVSourceOpener(
+            CSVFixtureContext::records(new CSVSourceOpener(
                 new NativeLocalFilesystem(),
                 new CSVReadOptions(),
-            ))->openSplit(
+            )->openSplit(
                 CSVFixtureContext::source('five_rows.csv'),
                 new FileSplit(path(CSVFixtureContext::path('five_rows.csv')), 0, 12),
             )),
@@ -265,10 +265,10 @@ final class CSVSourceOpenerTest extends FlowTestCase
     {
         static::assertSame(
             [['id' => '3', 'name' => 'c'], ['id' => '4', 'name' => 'd']],
-            CSVFixtureContext::records((new CSVSourceOpener(
+            CSVFixtureContext::records(new CSVSourceOpener(
                 new NativeLocalFilesystem(),
                 new CSVReadOptions(),
-            ))->openSplit(
+            )->openSplit(
                 CSVFixtureContext::source('five_rows.csv'),
                 new FileSplit(path(CSVFixtureContext::path('five_rows.csv')), 13, 8),
             )),
@@ -277,13 +277,13 @@ final class CSVSourceOpenerTest extends FlowTestCase
 
     public function test_an_opener_over_the_local_filesystem_describes_and_rebuilds_equal(): void
     {
-        $opener = new CSVSourceOpener(new NativeLocalFilesystem(), (new CSVReadOptions())->withSeparator(';'));
+        $opener = new CSVSourceOpener(new NativeLocalFilesystem(), new CSVReadOptions()->withSeparator(';'));
         $description = $opener->describe();
 
         static::assertNotNull($description);
         static::assertTrue($description->sensitive());
         static::assertSame(';', type_array()->assert($description->data['options'])['separator']);
-        static::assertEquals($opener, (new Rebuild())->object(
+        static::assertEquals($opener, new Rebuild()->object(
             Description::fromArray($description->normalize()),
             CSVSourceOpener::class,
         ));
@@ -291,7 +291,7 @@ final class CSVSourceOpenerTest extends FlowTestCase
 
     public function test_an_opener_over_a_memory_filesystem_does_not_describe(): void
     {
-        static::assertNull((new CSVSourceOpener(CSVFixtureContext::memory('id\n'), new CSVReadOptions()))->describe());
+        static::assertNull(new CSVSourceOpener(CSVFixtureContext::memory('id\n'), new CSVReadOptions())->describe());
     }
 
     public function test_a_rebuilt_opener_keeps_the_dialects_it_learned(): void
@@ -299,11 +299,11 @@ final class CSVSourceOpenerTest extends FlowTestCase
         $source = CSVFixtureContext::source('semicolon.csv');
         $dialects = new CSVDialects();
         $dialects->learn($source->uri(), new CSVDialect(',', '"', '\\'));
-        $description = (new CSVSourceOpener(new NativeLocalFilesystem(), new CSVReadOptions(), $dialects))->describe();
+        $description = new CSVSourceOpener(new NativeLocalFilesystem(), new CSVReadOptions(), $dialects)->describe();
 
         static::assertNotNull($description);
 
-        $open = (new Rebuild())
+        $open = new Rebuild()
             ->object(Description::fromArray($description->normalize()), CSVSourceOpener::class)
             ->open($source);
 
@@ -316,10 +316,9 @@ final class CSVSourceOpenerTest extends FlowTestCase
 
     public function test_a_file_without_a_record_has_no_columns(): void
     {
-        $open = (new CSVSourceOpener(
-            new NativeLocalFilesystem(),
-            new CSVReadOptions(),
-        ))->open(CSVFixtureContext::source('empty.csv'));
+        $open = new CSVSourceOpener(new NativeLocalFilesystem(), new CSVReadOptions())->open(CSVFixtureContext::source(
+            'empty.csv',
+        ));
 
         try {
             static::assertSame([], $open->columns());
@@ -333,8 +332,8 @@ final class CSVSourceOpenerTest extends FlowTestCase
         $filesystem = new CountingFilesystem(new NativeLocalFilesystem());
         $source = CSVFixtureContext::source('header_only.csv');
 
-        $first = (new CSVSourceOpener($filesystem, new CSVReadOptions()))->open($source);
-        $second = (new CSVSourceOpener($filesystem, new CSVReadOptions()))->open($source);
+        $first = new CSVSourceOpener($filesystem, new CSVReadOptions())->open($source);
+        $second = new CSVSourceOpener($filesystem, new CSVReadOptions())->open($source);
 
         try {
             static::assertSame(['id', 'name'], $first->columns());
@@ -351,7 +350,7 @@ final class CSVSourceOpenerTest extends FlowTestCase
             static::markTestSkipped('flow_php extension is not loaded');
         }
 
-        $open = (new CSVSourceOpener(CSVFixtureContext::memory("id,name\n1,a\n"), new CSVReadOptions()))->open(
+        $open = new CSVSourceOpener(CSVFixtureContext::memory("id,name\n1,a\n"), new CSVReadOptions())->open(
             CSVFixtureContext::memorySource(),
         );
 
@@ -368,7 +367,7 @@ final class CSVSourceOpenerTest extends FlowTestCase
             static::markTestSkipped('flow_php extension is loaded');
         }
 
-        $open = (new CSVSourceOpener(CSVFixtureContext::memory("id,name\n1,a\n"), new CSVReadOptions()))->open(
+        $open = new CSVSourceOpener(CSVFixtureContext::memory("id,name\n1,a\n"), new CSVReadOptions())->open(
             CSVFixtureContext::memorySource(),
         );
 
@@ -382,7 +381,7 @@ final class CSVSourceOpenerTest extends FlowTestCase
     public function test_characters_read_in_line_reaches_the_opened_source(): void
     {
         $filesystem = new LengthCapturingFilesystem(CSVFixtureContext::memory("id,name\n1,a\n"));
-        $open = (new CSVSourceOpener($filesystem, (new CSVReadOptions())->withCharactersReadInLine(4096)))->open(
+        $open = new CSVSourceOpener($filesystem, new CSVReadOptions()->withCharactersReadInLine(4096))->open(
             CSVFixtureContext::memorySource(),
         );
 
@@ -402,11 +401,11 @@ final class CSVSourceOpenerTest extends FlowTestCase
         $filesystem = new CountingFilesystem(new NativeLocalFilesystem());
 
         try {
-            (new CSVSourceOpener(
+            new CSVSourceOpener(
                 $filesystem,
                 new CSVReadOptions(),
                 extension: new FlowPhpExtension(true, FlowPhpExtension::ABI + 1, '0.46.0'),
-            ))->open(CSVFixtureContext::source('header_only.csv'));
+            )->open(CSVFixtureContext::source('header_only.csv'));
             static::fail('a skewed flow_php must be refused');
         } catch (ETLRuntimeException $e) {
             static::assertStringContainsString('does not match flow-php/etl', $e->getMessage());

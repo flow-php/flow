@@ -9,7 +9,7 @@ use function Flow\ETL\Adapter\Doctrine\{from_dbal_queries,
 use function Flow\ETL\DSL\{data_frame, to_output};
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\{Column, Table, UniqueConstraint};
-use Doctrine\DBAL\Types\{Type, Types};
+use Doctrine\DBAL\Types\Types;
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -30,15 +30,15 @@ if (!$schemaManager->tablesExist(['orders'])) {
     $schemaManager->createTable(new Table(
         $table = 'orders',
         [
-            new Column('order_id', Type::getType(Types::GUID), ['notnull' => true]),
-            new Column('created_at', Type::getType(Types::DATETIME_IMMUTABLE), ['notnull' => true]),
-            new Column('updated_at', Type::getType(Types::DATETIME_IMMUTABLE), ['notnull' => false]),
-            new Column('discount', Type::getType(Types::FLOAT), ['notnull' => false]),
-            new Column('email', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('customer', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('address', Type::getType(Types::JSON), ['notnull' => true]),
-            new Column('notes', Type::getType(Types::JSON), ['notnull' => true]),
-            new Column('items', Type::getType(Types::JSON), ['notnull' => true]),
+            new Column('order_id', Types::GUID, ['notnull' => true]),
+            new Column('created_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]),
+            new Column('updated_at', Types::DATETIME_IMMUTABLE, ['notnull' => false]),
+            new Column('discount', Types::FLOAT, ['notnull' => false]),
+            new Column('email', Types::STRING, ['notnull' => true, 'length' => 255]),
+            new Column('customer', Types::STRING, ['notnull' => true, 'length' => 255]),
+            new Column('address', Types::JSON, ['notnull' => true]),
+            new Column('notes', Types::JSON, ['notnull' => true]),
+            new Column('items', Types::JSON, ['notnull' => true]),
         ],
         uniqueConstraints: [
             new UniqueConstraint('orders_order_id', ['order_id']),

@@ -60,11 +60,11 @@ final class PageZoneMapsTest extends TestCase
 
         static::assertEquals(
             new ZoneMap('a', 'b', false, false, 0, null, 4, false),
-            (new PageZoneMaps($chunks, ['name' => PageIndexMother::consistent(
+            new PageZoneMaps($chunks, ['name' => PageIndexMother::consistent(
                 new ColumnIndex([false], ['a'], ['b'], BoundaryOrder::ASCENDING, [0]),
                 PageIndexMother::pagesAt(0),
                 4,
-            )]))->at(0)->zone($name),
+            )])->at(0)->zone($name),
         );
     }
 
@@ -72,12 +72,12 @@ final class PageZoneMapsTest extends TestCase
     {
         $ratio = FlatColumn::double('ratio');
         $chunks = new MetadataRowGroupChunks(
-            (new SpyFooter(
+            new SpyFooter(
                 Schema::with($ratio),
                 4,
                 [new RowGroup([ColumnChunkMother::withStatistics($ratio, null)], 4)],
                 [ColumnOrder::Ieee754TotalOrder],
-            ))->metadata(),
+            )->metadata(),
         );
         $pageIndexes = ['ratio' => PageIndexMother::consistent(
             new ColumnIndex(
@@ -94,26 +94,26 @@ final class PageZoneMapsTest extends TestCase
 
         static::assertEquals(
             new ZoneMap(1.5, 2.5, true, true, 0, 1, 2, false),
-            (new PageZoneMaps($chunks, $pageIndexes))->at(0)->zone($ratio),
+            new PageZoneMaps($chunks, $pageIndexes)->at(0)->zone($ratio),
         );
-        static::assertTrue((new PageZoneMaps($chunks, $pageIndexes))->at(3)->zone($ratio)?->allNaN);
+        static::assertTrue(new PageZoneMaps($chunks, $pageIndexes)->at(3)->zone($ratio)?->allNaN);
     }
 
     public function test_bounds_an_order_does_not_trust_are_absent(): void
     {
         $a = FlatColumn::int64('a');
-        $chunks = new MetadataRowGroupChunks((new SpyFooter(Schema::with($a), 4, [new RowGroup(
+        $chunks = new MetadataRowGroupChunks(new SpyFooter(Schema::with($a), 4, [new RowGroup(
             [ColumnChunkMother::withStatistics($a, null)],
             4,
-        )]))->metadata());
+        )])->metadata());
 
         static::assertEquals(
             new ZoneMap(null, null, true, true, 0, null, 4, false),
-            (new PageZoneMaps($chunks, ['a' => PageIndexMother::consistent(
+            new PageZoneMaps($chunks, ['a' => PageIndexMother::consistent(
                 PageIndexMother::int64([[0, 3]]),
                 PageIndexMother::pagesAt(0),
                 4,
-            )]))->at(0)->zone($a),
+            )])->at(0)->zone($a),
         );
     }
 
@@ -121,7 +121,7 @@ final class PageZoneMapsTest extends TestCase
     {
         $chunks = new MetadataRowGroupChunks(FooterMother::oneGroup(4, $a = FlatColumn::int64('a'))->metadata());
 
-        static::assertNull((new PageZoneMaps($chunks, []))->at(0)->zone($a));
+        static::assertNull(new PageZoneMaps($chunks, [])->at(0)->zone($a));
     }
 
     public function test_each_page_is_decoded_once(): void

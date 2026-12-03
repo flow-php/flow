@@ -108,7 +108,7 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_to_curl_options_with_all_settings(): void
     {
-        $options = (new CurlTransportOptions())
+        $options = new CurlTransportOptions()
             ->withTimeout(2000)
             ->withConnectTimeout(500)
             ->withSslVerification(false, false)
@@ -132,14 +132,14 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_ca_info(): void
     {
-        $options = (new CurlTransportOptions())->withCaInfo('/path/to/ca-bundle.crt');
+        $options = new CurlTransportOptions()->withCaInfo('/path/to/ca-bundle.crt');
 
         static::assertSame('/path/to/ca-bundle.crt', $options->caInfoPath());
     }
 
     public function test_with_compression_disabled(): void
     {
-        $options = (new CurlTransportOptions())
+        $options = new CurlTransportOptions()
             ->withCompression(true)
             ->withCompression(false);
 
@@ -148,14 +148,14 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_compression_enabled(): void
     {
-        $options = (new CurlTransportOptions())->withCompression();
+        $options = new CurlTransportOptions()->withCompression();
 
         static::assertTrue($options->compression());
     }
 
     public function test_with_connect_timeout(): void
     {
-        $options = (new CurlTransportOptions())->withConnectTimeout(750);
+        $options = new CurlTransportOptions()->withConnectTimeout(750);
 
         static::assertSame(750, $options->connectTimeoutMs());
     }
@@ -165,19 +165,19 @@ final class CurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Connect timeout must be non-negative');
 
-        (new CurlTransportOptions())->withConnectTimeout(-1);
+        new CurlTransportOptions()->withConnectTimeout(-1);
     }
 
     public function test_with_follow_redirects_disabled(): void
     {
-        $options = (new CurlTransportOptions())->withFollowRedirects(false);
+        $options = new CurlTransportOptions()->withFollowRedirects(false);
 
         static::assertFalse($options->followRedirects());
     }
 
     public function test_with_follow_redirects_enabled(): void
     {
-        $options = (new CurlTransportOptions())->withFollowRedirects(true, 5);
+        $options = new CurlTransportOptions()->withFollowRedirects(true, 5);
 
         static::assertTrue($options->followRedirects());
         static::assertSame(5, $options->maxRedirects());
@@ -188,12 +188,12 @@ final class CurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Max redirects must be non-negative');
 
-        (new CurlTransportOptions())->withFollowRedirects(true, -1);
+        new CurlTransportOptions()->withFollowRedirects(true, -1);
     }
 
     public function test_with_header(): void
     {
-        $options = (new CurlTransportOptions())
+        $options = new CurlTransportOptions()
             ->withHeader('Authorization', 'Bearer token')
             ->withHeader('X-Custom', 'value');
 
@@ -208,7 +208,7 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_headers(): void
     {
-        $options = (new CurlTransportOptions())->withHeaders([
+        $options = new CurlTransportOptions()->withHeaders([
             'Authorization' => 'Bearer token',
             'X-Custom' => 'value',
         ]);
@@ -224,7 +224,7 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_headers_replaces_previous_headers(): void
     {
-        $options = (new CurlTransportOptions())
+        $options = new CurlTransportOptions()
             ->withHeader('Old-Header', 'old-value')
             ->withHeaders(['New-Header' => 'new-value']);
 
@@ -233,14 +233,14 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_proxy(): void
     {
-        $options = (new CurlTransportOptions())->withProxy('http://proxy:8080');
+        $options = new CurlTransportOptions()->withProxy('http://proxy:8080');
 
         static::assertSame('http://proxy:8080', $options->proxy());
     }
 
     public function test_with_shutdown_timeout(): void
     {
-        $options = (new CurlTransportOptions())->withShutdownTimeout(7500);
+        $options = new CurlTransportOptions()->withShutdownTimeout(7500);
 
         static::assertSame(7500, $options->shutdownTimeoutMs());
     }
@@ -250,12 +250,12 @@ final class CurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Shutdown timeout must be non-negative');
 
-        (new CurlTransportOptions())->withShutdownTimeout(-1);
+        new CurlTransportOptions()->withShutdownTimeout(-1);
     }
 
     public function test_with_ssl_certificate(): void
     {
-        $options = (new CurlTransportOptions())->withSslCertificate('/path/to/cert.pem');
+        $options = new CurlTransportOptions()->withSslCertificate('/path/to/cert.pem');
 
         static::assertSame('/path/to/cert.pem', $options->sslCertPath());
         static::assertNull($options->sslKeyPath());
@@ -263,7 +263,7 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_ssl_certificate_and_key(): void
     {
-        $options = (new CurlTransportOptions())->withSslCertificate('/path/to/cert.pem', '/path/to/key.pem');
+        $options = new CurlTransportOptions()->withSslCertificate('/path/to/cert.pem', '/path/to/key.pem');
 
         static::assertSame('/path/to/cert.pem', $options->sslCertPath());
         static::assertSame('/path/to/key.pem', $options->sslKeyPath());
@@ -271,7 +271,7 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_ssl_verification_disabled(): void
     {
-        $options = (new CurlTransportOptions())->withSslVerification(false, false);
+        $options = new CurlTransportOptions()->withSslVerification(false, false);
 
         static::assertFalse($options->sslVerifyPeer());
         static::assertFalse($options->sslVerifyHost());
@@ -279,7 +279,7 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_ssl_verification_enabled(): void
     {
-        $options = (new CurlTransportOptions())->withSslVerification(true, true);
+        $options = new CurlTransportOptions()->withSslVerification(true, true);
 
         static::assertTrue($options->sslVerifyPeer());
         static::assertTrue($options->sslVerifyHost());
@@ -287,7 +287,7 @@ final class CurlTransportOptionsTest extends TestCase
 
     public function test_with_timeout(): void
     {
-        $options = (new CurlTransportOptions())->withTimeout(2500);
+        $options = new CurlTransportOptions()->withTimeout(2500);
 
         static::assertSame(2500, $options->timeoutMs());
     }
@@ -297,6 +297,6 @@ final class CurlTransportOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Timeout must be non-negative');
 
-        (new CurlTransportOptions())->withTimeout(-1);
+        new CurlTransportOptions()->withTimeout(-1);
     }
 }

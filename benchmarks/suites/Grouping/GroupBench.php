@@ -21,21 +21,21 @@ final class GroupBench
     #[Bench\Groups(['grouping'])]
     public function bench_group_by(array $params): void
     {
-        (new GroupByScenario((int) $params['rows']))->run();
+        new GroupByScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['grouping'])]
     public function bench_group_by_aggregate(array $params): void
     {
-        (new GroupByAggregateScenario((int) $params['rows']))->run();
+        new GroupByAggregateScenario((int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['grouping'])]
     public function bench_group_by_spilling(array $params): void
     {
-        (new GroupBySpillingScenario((int) $params['rows']))->run();
+        new GroupBySpillingScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

@@ -149,7 +149,7 @@ final class ArrayKeysStyleConvert implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $arrays = (new Parameter($this->ref))->asArrays($rows, $backend);
+        $arrays = new Parameter($this->ref)->asArrays($rows, $backend);
         $converter = new ArrayKeyConverter(fn(string $key): string => $this->style->convert($key));
         $results = [];
         $i = 0;
@@ -166,6 +166,6 @@ final class ArrayKeysStyleConvert implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

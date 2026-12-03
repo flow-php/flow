@@ -75,7 +75,7 @@ function all_types_schema(string $zone = 'Europe/Warsaw'): Schema
             'b' => structure_element('b', type_optional(type_string()), true),
         ])),
         null_schema('null'),
-        ...class_exists('\Dom\HTMLDocument') ? [html_schema('html')] : [],
+        html_schema('html'),
     );
 }
 
@@ -112,7 +112,7 @@ function all_types_values(): array
             'bool' => false,
             'datetime' => '2024-10-27T00:30:00Z',
             'date' => '2024-02-29',
-            'time' => (new DateTimeImmutable('2024-01-01 01:02:03'))->diff(new DateTimeImmutable('2024-01-01')),
+            'time' => new DateTimeImmutable('2024-01-01 01:02:03')->diff(new DateTimeImmutable('2024-01-01')),
             'uuid' => '00000000-0000-0000-0000-000000000000',
             'json' => '[1,2]',
             'enum' => BasicEnum::two,
@@ -197,10 +197,8 @@ function all_types_values(): array
         ],
     ];
 
-    if (class_exists('\\Dom\\HTMLDocument')) {
-        foreach ($rows as $index => $row) {
-            $rows[$index] = $row + ['html' => '<!DOCTYPE html><html><head></head><body><p>html</p></body></html>'];
-        }
+    foreach ($rows as $index => $row) {
+        $rows[$index] = $row + ['html' => '<!DOCTYPE html><html><head></head><body><p>html</p></body></html>'];
     }
 
     return $rows;
@@ -211,7 +209,7 @@ function all_types_values(): array
  */
 function php_rows(Schema $schema, array $values): Rows
 {
-    return (new RowsBuilder($schema, new PhpBackend()))
+    return new RowsBuilder($schema, new PhpBackend())
         ->appendRows($values)
         ->finish();
 }
@@ -221,7 +219,7 @@ function php_rows(Schema $schema, array $values): Rows
  */
 function native_rows(Schema $schema, array $values): Rows
 {
-    return (new RowsBuilder($schema, new RustBackend()))
+    return new RowsBuilder($schema, new RustBackend())
         ->appendRows($values)
         ->finish();
 }
@@ -248,7 +246,7 @@ function comparable(mixed $value): string
             return $value;
         }
 
-        // @mago-expect analysis:unavailable-method,mixed-method-access,ambiguous-object-property-access
+        // @mago-expect analysis:mixed-method-access,ambiguous-object-property-access
         return [
             $value::class,
             $value instanceof Dom\HTMLDocument ? $value->saveHtml() : $value->ownerDocument->saveHtml($value),
@@ -273,7 +271,7 @@ function rust_parquet_batches(
 ): Iterator {
     $file = new FlowPhpParquetFileReader($stream);
 
-    return (new RustParquetOpenSource($file))->batches(
+    return new RustParquetOpenSource($file)->batches(
         $schema,
         $batchSize,
         ReadPlan::window(
@@ -667,7 +665,7 @@ function rust_sniff_column(array $values, Flow\Types\Type\TypeNarrower $typer, b
         $csv .= '"' . str_replace('"', '""', $value ?? '') . '"' . "\n";
     }
 
-    return (new RustCSVOpenSource(
+    return new RustCSVOpenSource(
         new Flow\Filesystem\Stream\MemorySourceStream($csv),
         ',',
         '"',
@@ -675,7 +673,7 @@ function rust_sniff_column(array $values, Flow\Types\Type\TypeNarrower $typer, b
         true,
         $emptyToNull,
         false,
-    ))->sniff([], null, $typer, new Flow\ETL\Foundation\VoidProgress());
+    )->sniff([], null, $typer, new Flow\ETL\Foundation\VoidProgress());
 }
 
 /**
@@ -889,9 +887,9 @@ function write_random_type(int $depth): array
         4 => (static function () use ($zones): array {
             return [
                 Flow\Types\DSL\type_datetime($zones[mt_rand(0, count($zones) - 1)]),
-                static fn(): DateTimeImmutable => (new DateTimeImmutable(
+                static fn(): DateTimeImmutable => new DateTimeImmutable(
                     '@' . mt_rand(-3_000_000_000, 5_000_000_000),
-                ))->modify('+' . mt_rand(0, 999_999) . ' usec'),
+                )->modify('+' . mt_rand(0, 999_999) . ' usec'),
             ];
         })(),
         5 => [
@@ -900,7 +898,7 @@ function write_random_type(int $depth): array
         ],
         6 => [
             Flow\Types\DSL\type_time(),
-            static fn(): DateInterval => (new DateTimeImmutable('@0'))->diff(
+            static fn(): DateInterval => new DateTimeImmutable('@0')->diff(
                 new DateTimeImmutable('@' . mt_rand(-200_000, 200_000)),
             ),
         ],

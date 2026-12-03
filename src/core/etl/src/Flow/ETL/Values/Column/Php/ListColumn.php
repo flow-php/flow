@@ -80,8 +80,8 @@ final readonly class ListColumn implements Column
     public function encode(): array
     {
         return [
-            (new Validity())->fromNulls($this->nulls, $this->count()),
-            (new Offsets())->pack($this->offsets),
+            new Validity()->fromNulls($this->nulls, $this->count()),
+            new Offsets()->pack($this->offsets),
             ...$this->element->encode(),
         ];
     }
@@ -166,7 +166,7 @@ final readonly class ListColumn implements Column
 
     public function withType(Type $type): Column
     {
-        (new Retype())->assert($this->type, $type, count($this->nulls));
+        new Retype()->assert($this->type, $type, count($this->nulls));
 
         $list = $type instanceof OptionalType ? $type->base() : $type;
         assert($list instanceof ListType);

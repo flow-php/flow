@@ -8,7 +8,6 @@ use DateTimeInterface;
 use Flow\Types\Type\Logical\OptionalType;
 use Flow\Types\Type\Native\String\StringTypeNarrower;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\Types\DSL\type_boolean;
@@ -197,10 +196,9 @@ final class StringTypeNarrowerTest extends TestCase
     {
         // StringTemporalParts recognises '20240305' as a date so type_date() can cast it, but the
         // ladder runs its isInteger rung above the temporal ones and must keep doing so
-        static::assertEquals(type_integer(), (new StringTypeNarrower())->narrow('20240305'));
+        static::assertEquals(type_integer(), new StringTypeNarrower()->narrow('20240305'));
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_detecting_html(): void
     {
         $narrower = new StringTypeNarrower();
@@ -213,20 +211,9 @@ final class StringTypeNarrowerTest extends TestCase
         static::assertEquals(type_string(), $narrower->narrow('not html'));
     }
 
-    #[RequiresPhp('< 8.4.0')]
-    public function test_html_is_not_detected_without_dom_html_document(): void
-    {
-        static::assertEquals(
-            type_string(),
-            (new StringTypeNarrower([type_html(), type_string()]))->narrow(
-                '<!DOCTYPE html><html lang="en"><head></head><body><div><span>1</span></div></body></html>',
-            ),
-        );
-    }
-
     public function test_form_feed_padded_integer_narrows_to_integer(): void
     {
-        static::assertEquals(type_integer(), (new StringTypeNarrower())->narrow("\f1\f"));
+        static::assertEquals(type_integer(), new StringTypeNarrower()->narrow("\f1\f"));
     }
 
     public function test_detecting_integer(): void
@@ -327,13 +314,13 @@ final class StringTypeNarrowerTest extends TestCase
                 '<!DOCTYPE html><html lang="en"><head></head><body><div><span>1</span></div></body></html>',
             ),
         );
-        static::assertEquals(type_xml(), (new StringTypeNarrower())->narrow('<a><b>1</b></a>'));
+        static::assertEquals(type_xml(), new StringTypeNarrower()->narrow('<a><b>1</b></a>'));
     }
 
     #[DataProvider('fixtureValues')]
     public function test_narrowing_never_returns_an_optional_type(string $value): void
     {
-        static::assertNotInstanceOf(OptionalType::class, (new StringTypeNarrower())->narrow($value));
+        static::assertNotInstanceOf(OptionalType::class, new StringTypeNarrower()->narrow($value));
     }
 
     public function test_time_zone_identifiers_are_matched_after_the_cache_is_warm(): void

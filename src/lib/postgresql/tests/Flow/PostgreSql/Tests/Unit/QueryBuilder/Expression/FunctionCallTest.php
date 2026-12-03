@@ -130,7 +130,7 @@ final class FunctionCallTest extends TestCase
     {
         $this->expectException(InvalidExpressionException::class);
 
-        (new ReflectionClass(FunctionCall::class))->newInstance([], []);
+        new ReflectionClass(FunctionCall::class)->newInstance([], []);
     }
 
     public function test_with_args_creates_new_instance(): void
@@ -167,6 +167,6 @@ final class FunctionCallTest extends TestCase
 
     public function test_function_call_constructor_still_allows_keyword_name_for_round_trip(): void
     {
-        static::assertSame(['greatest'], (new FunctionCall(['greatest'], [col('a')]))->getFuncName());
+        static::assertSame(['greatest'], new FunctionCall(['greatest'], [col('a')])->getFuncName());
     }
 }

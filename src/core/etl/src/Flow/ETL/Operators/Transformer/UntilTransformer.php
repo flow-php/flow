@@ -79,6 +79,6 @@ final class UntilTransformer implements Limiting
      */
     private function resolve(Schema $input): ScalarFunction
     {
-        return (new ReferenceResolver())->bind($this->function, $input, 'until', type_boolean());
+        return new ReferenceResolver()->bind($this->function, $input, 'until', type_boolean());
     }
 }

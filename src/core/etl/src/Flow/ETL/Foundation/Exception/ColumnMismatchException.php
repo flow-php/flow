@@ -72,7 +72,7 @@ final class ColumnMismatchException extends InvalidArgumentException
                     : sprintf(
                         ': could not convert %s (%s) to %s',
                         self::describe($value),
-                        (new TypeDetector())
+                        new TypeDetector()
                             ->detectType($value)
                             ->toString(),
                         $type,

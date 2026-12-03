@@ -22,7 +22,7 @@ final class PipelineStepsTest extends FlowTestCase
 
         static::assertEquals(
             new PipelineSteps([$offset], $collect),
-            (new PipelineSteps([$first, $offset], $collect))->from($offset),
+            new PipelineSteps([$first, $offset], $collect)->from($offset),
         );
     }
 
@@ -32,14 +32,14 @@ final class PipelineStepsTest extends FlowTestCase
 
         static::assertEquals(
             new PipelineSteps([], $collect),
-            (new PipelineSteps([new LimitTransformer(1)], $collect))->from($collect),
+            new PipelineSteps([new LimitTransformer(1)], $collect)->from($collect),
         );
     }
 
     public function test_from_null_leaves_nothing(): void
     {
         static::assertTrue(
-            (new PipelineSteps([new LimitTransformer(1)], new CollectingProcessor()))
+            new PipelineSteps([new LimitTransformer(1)], new CollectingProcessor())
                 ->from(null)
                 ->isEmpty(),
         );
@@ -47,14 +47,14 @@ final class PipelineStepsTest extends FlowTestCase
 
     public function test_steps_with_only_a_breaker_are_not_empty(): void
     {
-        static::assertFalse((new PipelineSteps([], new CollectingProcessor()))->isEmpty());
+        static::assertFalse(new PipelineSteps([], new CollectingProcessor())->isEmpty());
     }
 
     public function test_a_later_step_of_another_class_is_not_a_follower(): void
     {
         $limit = new LimitTransformer(1);
 
-        static::assertFalse((new PipelineSteps([$limit, new RenameColumnTransformer('b', 'c')]))->followedBy(
+        static::assertFalse(new PipelineSteps([$limit, new RenameColumnTransformer('b', 'c')])->followedBy(
             $limit,
             LimitTransformer::class,
         ));

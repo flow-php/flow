@@ -123,7 +123,7 @@ final readonly class ReadQuery
         $copy->mergeFrom($this->select->raw());
 
         return select(literal(1))
-            ->from(new DerivedTable((new Node())->setSelectStmt($copy), '_flow_keyset_nulls'))
+            ->from(new DerivedTable(new Node()->setSelectStmt($copy), '_flow_keyset_nulls'))
             ->where(or_(...$conditions))
             ->limit(1)
             ->toSql();

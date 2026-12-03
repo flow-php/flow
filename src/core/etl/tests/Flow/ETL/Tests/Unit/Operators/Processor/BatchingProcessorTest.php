@@ -37,7 +37,7 @@ final class BatchingProcessorTest extends FlowTestCase
     public function test_a_batch_under_another_schema_is_conformed_to_the_first(int $size): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new BatchingProcessor(new BatchSize($size)))->process(
+        $result = iterator_to_array(new BatchingProcessor(new BatchSize($size))->process(
             (static function () {
                 yield array_to_rows([['id' => 1, 'name' => 'a']], schema(int_schema('id'), str_schema('name', true)));
                 yield array_to_rows([['id' => 2]], schema(int_schema('id')));
@@ -54,7 +54,7 @@ final class BatchingProcessorTest extends FlowTestCase
         $this->expectExceptionMessage('column "extra" (row 0) is not declared by the schema');
 
         iterator_to_array(
-            (new BatchingProcessor(new BatchSize(2)))->process(
+            new BatchingProcessor(new BatchSize(2))->process(
                 FlowTestCase::extracted(
                     new VaryingBatchesExtractor(
                         array_to_rows([['id' => 1]], schema(int_schema('id'))),
@@ -71,8 +71,8 @@ final class BatchingProcessorTest extends FlowTestCase
 
     public function test_batching_processor_forwards_stop_to_its_upstream(): void
     {
-        $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
-        $processed = (new BatchingProcessor(new BatchSize(1)))->process(
+        $upstream = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5))->withBatchSize(1);
+        $processed = new BatchingProcessor(new BatchSize(1))->process(
             FlowTestCase::extracted($upstream, flow_context()->backend(), new Criteria()),
             flow_context()->backend(),
         );
@@ -91,7 +91,7 @@ final class BatchingProcessorTest extends FlowTestCase
             array_to_rows([['id' => 1]], schema(int_schema('id'))),
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
         );
-        $processed = (new BatchingProcessor(new BatchSize(1)))->process($upstream->rows(), flow_context()->backend());
+        $processed = new BatchingProcessor(new BatchSize(1))->process($upstream->rows(), flow_context()->backend());
 
         static::assertTrue($processed->valid());
 
@@ -103,7 +103,7 @@ final class BatchingProcessorTest extends FlowTestCase
 
     public function test_stop_ends_the_windows_still_pending_in_one_batch(): void
     {
-        $processed = (new BatchingProcessor(new BatchSize(1)))->process(
+        $processed = new BatchingProcessor(new BatchSize(1))->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
             })(),
@@ -129,7 +129,7 @@ final class BatchingProcessorTest extends FlowTestCase
         }
 
         $windows = iterator_to_array(
-            (new BatchingProcessor(new BatchSize(1_000)))->process(
+            new BatchingProcessor(new BatchSize(1_000))->process(
                 FlowTestCase::extracted(
                     new VaryingBatchesExtractor(...$children),
                     flow_context()->backend(),
@@ -151,14 +151,14 @@ final class BatchingProcessorTest extends FlowTestCase
     {
         $input = schema(int_schema('id'), str_schema('name'));
 
-        static::assertEquals($input, (new BatchingProcessor(new BatchSize(2)))->bind($input)->output);
+        static::assertEquals($input, new BatchingProcessor(new BatchSize(2))->bind($input)->output);
     }
 
     public function test_handles_empty_input(): void
     {
         static::assertCount(
             0,
-            iterator_to_array((new BatchingProcessor(new BatchSize(2)))->process(
+            iterator_to_array(new BatchingProcessor(new BatchSize(2))->process(
                 (static function () {
                     yield from [];
                 })(),
@@ -170,7 +170,7 @@ final class BatchingProcessorTest extends FlowTestCase
     public function test_handles_exact_batch_size_multiple(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new BatchingProcessor(new BatchSize(2)))->process(
+        $result = iterator_to_array(new BatchingProcessor(new BatchSize(2))->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]], schema(int_schema('id')));
             })(),
@@ -184,7 +184,7 @@ final class BatchingProcessorTest extends FlowTestCase
     public function test_handles_single_large_batch(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new BatchingProcessor(new BatchSize(3)))->process(
+        $result = iterator_to_array(new BatchingProcessor(new BatchSize(3))->process(
             (static function () {
                 yield array_to_rows([
                     ['id' => 1],
@@ -204,7 +204,7 @@ final class BatchingProcessorTest extends FlowTestCase
     public function test_rebatches_rows_into_fixed_size(): void
     {
         /** @var list<Rows> $result */
-        $result = iterator_to_array((new BatchingProcessor(new BatchSize(2)))->process(
+        $result = iterator_to_array(new BatchingProcessor(new BatchSize(2))->process(
             (static function () {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
                 yield array_to_rows([['id' => 2]], schema(int_schema('id')));

@@ -42,7 +42,7 @@ final class GoogleSheetFixtureContext
         SchemaInference $inference,
         GoogleSheetReadOptions $options = new GoogleSheetReadOptions(),
     ): Schema {
-        return (new SchemaInferrer($inference))->infer(
+        return new SchemaInferrer($inference)->infer(
             new GoogleSheetSniffer($reader, $inference->sampleSize, $options->typer($inference->candidates())),
             new VoidProgress(),
         )->schema;
@@ -67,7 +67,7 @@ final class GoogleSheetFixtureContext
         return new GoogleSheetSniffer(
             self::reader(self::service($rowCount, $values), $options),
             $rowBudget,
-            $options->typer((new SchemaInference())->candidates()),
+            $options->typer(new SchemaInference()->candidates()),
         );
     }
 

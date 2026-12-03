@@ -430,7 +430,7 @@ final class ConfigurationTest extends TestCase
         ], static function (ContainerBuilder $container): void {
             $container->setDefinition(
                 'x',
-                (new Definition(S3Client::class))->setArguments([[
+                new Definition(S3Client::class)->setArguments([[
                     'accessKeyId' => 'k',
                     'accessKeySecret' => 's',
                     'region' => 'us-east-1',
@@ -438,7 +438,7 @@ final class ConfigurationTest extends TestCase
             );
             $container->setDefinition(
                 'y',
-                (new Definition(BlobServiceInterface::class))
+                new Definition(BlobServiceInterface::class)
                     ->setSynthetic(true)
                     ->setPublic(false),
             );
@@ -540,11 +540,9 @@ final class ConfigurationTest extends TestCase
         ], static function (ContainerBuilder $container): void {
             $container->setDefinition(
                 'app.telemetry',
-                (new Definition(Telemetry::class))->setFactory([TelemetryStubFactory::class, 'create'])->setPublic(
-                    true,
-                ),
+                new Definition(Telemetry::class)->setFactory([TelemetryStubFactory::class, 'create'])->setPublic(true),
             );
-            $container->setDefinition('app.clock', (new Definition(SystemClock::class))->setPublic(true));
+            $container->setDefinition('app.clock', new Definition(SystemClock::class)->setPublic(true));
         });
 
         $fstabs = is_array($config['fstabs'] ?? null) ? $config['fstabs'] : [];

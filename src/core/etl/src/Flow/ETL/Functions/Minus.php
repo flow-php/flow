@@ -98,13 +98,13 @@ final class Minus implements ScalarFunction
     {
         if (!$this->exact) {
             return $backend->subtract(
-                (new Parameter($this->left))->asNumberColumn($rows, $backend),
-                (new Parameter($this->right))->asNumberColumn($rows, $backend),
+                new Parameter($this->left)->asNumberColumn($rows, $backend),
+                new Parameter($this->right)->asNumberColumn($rows, $backend),
             );
         }
 
-        $lefts = (new Parameter($this->left))->asNumbers($rows, $backend);
-        $rights = (new Parameter($this->right))->asNumbers($rows, $backend);
+        $lefts = new Parameter($this->left)->asNumbers($rows, $backend);
+        $rights = new Parameter($this->right)->asNumbers($rows, $backend);
         $calculator = new Calculator();
         $results = [];
         $i = 0;
@@ -123,6 +123,6 @@ final class Minus implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

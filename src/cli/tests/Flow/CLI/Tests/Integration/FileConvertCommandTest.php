@@ -52,7 +52,7 @@ final class FileConvertCommandTest extends TestCase
         $output = __DIR__ . '/var/' . bin2hex(random_bytes(16)) . '.csv';
         $buffered = new BufferedOutput();
 
-        (new FileConvertCommand('convert'))->run(new ArrayInput([
+        new FileConvertCommand('convert')->run(new ArrayInput([
             'input-file' => __DIR__ . '/Fixtures/orders.csv',
             'output-file' => $output,
             '--config' => __DIR__ . '/Fixtures/stepping-clock-config.php',

@@ -60,7 +60,7 @@ final class CoalesceTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        $deparsed = (new ParsedQuery($parseResult))->deparse();
+        $deparsed = new ParsedQuery($parseResult)->deparse();
 
         static::assertSame("SELECT COALESCE(email, 'no-email@example.com') FROM users", $deparsed);
     }

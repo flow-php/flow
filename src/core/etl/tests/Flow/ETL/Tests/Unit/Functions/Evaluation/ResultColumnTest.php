@@ -45,7 +45,7 @@ final class ResultColumnTest extends TestCase
 {
     public function test_a_not_null_return_still_accepts_null(): void
     {
-        $column = (new ResultColumn(new PhpBackend()))->of(lit(5), [5, null]);
+        $column = new ResultColumn(new PhpBackend())->of(lit(5), [5, null]);
 
         static::assertSame([5, null], $column->values());
         static::assertEquals(type_integer(), $column->type());
@@ -55,27 +55,27 @@ final class ResultColumnTest extends TestCase
     {
         $this->expectException(InvalidLogicException::class);
 
-        (new ResultColumn(new PhpBackend()))->of(ref('a'), [1]);
+        new ResultColumn(new PhpBackend())->of(ref('a'), [1]);
     }
 
     public function test_casts_each_value_into_the_returned_type(): void
     {
-        static::assertSame([5, 6], (new ResultColumn(new PhpBackend()))->of(lit(1), ['5', 6])->values());
+        static::assertSame([5, 6], new ResultColumn(new PhpBackend())->of(lit(1), ['5', 6])->values());
     }
 
     public function test_builds_through_the_backend_it_was_given(): void
     {
         $backend = new SpyBackend();
 
-        (new ResultColumn($backend))->of(lit(1), [1, 2]);
-        (new ResultColumn($backend))->of(lit(1), ['1', 2]);
+        new ResultColumn($backend)->of(lit(1), [1, 2]);
+        new ResultColumn($backend)->of(lit(1), ['1', 2]);
 
         static::assertSame(2, $backend->builders());
     }
 
     public function test_null_type_builds_a_null_column(): void
     {
-        $column = (new ResultColumn(new PhpBackend()))->of(lit(null), [null, null]);
+        $column = new ResultColumn(new PhpBackend())->of(lit(null), [null, null]);
 
         static::assertEquals(type_null(), $column->type());
         static::assertSame(2, $column->nullCount());
@@ -84,7 +84,7 @@ final class ResultColumnTest extends TestCase
     public function test_refusal_names_the_row_of_the_value(): void
     {
         try {
-            (new ResultColumn(new PhpBackend()))->of(lit(1), [1, 2, 'x']);
+            new ResultColumn(new PhpBackend())->of(lit(1), [1, 2, 'x']);
             static::fail('expected a SchemaMismatchException');
         } catch (SchemaMismatchException $e) {
             static::assertSame(2, $e->rowIndex);
@@ -93,7 +93,7 @@ final class ResultColumnTest extends TestCase
 
     public function test_type_without_a_column_kind_is_an_untyped_column(): void
     {
-        $column = (new ResultColumn(new PhpBackend()))->of(call(lit('strval'), type_instance_of(ArrayObject::class)), [
+        $column = new ResultColumn(new PhpBackend())->of(call(lit('strval'), type_instance_of(ArrayObject::class)), [
             new ArrayObject(),
             null,
         ]);
@@ -104,8 +104,8 @@ final class ResultColumnTest extends TestCase
 
     public function test_underivable_return_is_an_untyped_column(): void
     {
-        $column = (new ResultColumn(new PhpBackend()))->of(
-            (new ReferenceResolver())->resolve(ref('j')->jsonDecode()->arrayGet('name'), schema(json_schema('j'))),
+        $column = new ResultColumn(new PhpBackend())->of(
+            new ReferenceResolver()->resolve(ref('j')->jsonDecode()->arrayGet('name'), schema(json_schema('j'))),
             ['a', ['b' => 1]],
         );
 
@@ -137,13 +137,13 @@ final class ResultColumnTest extends TestCase
         Type $type,
         bool $holds,
     ): void {
-        static::assertSame($holds, (new ResultColumn(new PhpBackend()))->holdsLosslessly($type));
+        static::assertSame($holds, new ResultColumn(new PhpBackend())->holdsLosslessly($type));
     }
 
     public function test_an_untyped_array_keeps_its_objects(): void
     {
         $object = new ArrayObject();
-        $column = (new ResultColumn(new PhpBackend()))->typed(type_optional(type_array()), [[$object, 'count']]);
+        $column = new ResultColumn(new PhpBackend())->typed(type_optional(type_array()), [[$object, 'count']]);
 
         static::assertInstanceOf(ValueColumn::class, $column);
         static::assertSame([[$object, 'count']], $column->values());
@@ -151,7 +151,7 @@ final class ResultColumnTest extends TestCase
 
     public function test_lists_of_an_expand_are_a_list_column(): void
     {
-        $column = (new ResultColumn(new PhpBackend()))->lists(lit(1), [[1, 2], []]);
+        $column = new ResultColumn(new PhpBackend())->lists(lit(1), [[1, 2], []]);
 
         static::assertEquals(type_list(type_integer()), $column->type());
         static::assertSame([[1, 2], []], $column->values());
@@ -192,7 +192,7 @@ final class ResultColumnTest extends TestCase
     #[DataProvider('valuesOfTheColumnTypePerBackend')]
     public function test_values_of_the_column_type_stay_unchanged(Backend $backend, Type $type, array $values): void
     {
-        $column = (new ResultColumn($backend))->typed(type_optional($type), $values);
+        $column = new ResultColumn($backend)->typed(type_optional($type), $values);
 
         static::assertSame($values, $column->physicals());
         static::assertSame(1, $column->nullCount());
@@ -220,7 +220,7 @@ final class ResultColumnTest extends TestCase
     ): void {
         static::assertSame(
             $expected,
-            (new ResultColumn($backend))
+            new ResultColumn($backend)
                 ->typed(type_optional($type), $values)
                 ->physicals(),
         );

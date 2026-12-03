@@ -52,7 +52,7 @@ final readonly class HeartbeatContext
     {
         $this->clock = new FakeClock();
         $this->logs = new MemoryLogProcessor(new VoidExporter());
-        $this->logger = (new LoggerProvider($this->logs, $this->clock, new MemoryContextStorage()))->logger(
+        $this->logger = new LoggerProvider($this->logs, $this->clock, new MemoryContextStorage())->logger(
             Resource::create(['service.name' => 'flow-test']),
             'flow_php_dataframe',
         );
@@ -138,7 +138,7 @@ final readonly class HeartbeatContext
 
     public static function stageWithId(StageName $name, int $id): HeartbeatStage
     {
-        return (new self())
+        return new self()
             ->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 120))
             ->stage($name, ProgressUnit::rows, $id);
     }

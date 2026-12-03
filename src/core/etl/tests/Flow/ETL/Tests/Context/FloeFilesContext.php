@@ -38,7 +38,7 @@ final class FloeFilesContext
     public static function columns(Filesystem $filesystem, Path $file): array
     {
         return Schema::fromArray(
-            (new FooterReader())->read($filesystem->readFrom($file), new NoopCodec())->footer->schema,
+            new FooterReader()->read($filesystem->readFrom($file), new NoopCodec())->footer->schema,
         )->names();
     }
 

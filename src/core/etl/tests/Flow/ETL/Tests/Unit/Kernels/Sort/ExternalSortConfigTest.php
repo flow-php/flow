@@ -40,10 +40,10 @@ final class ExternalSortConfigTest extends FlowTestCase
     public function test_an_undescribable_merge_storage_makes_the_config_undescribable(): void
     {
         static::assertNull(
-            (new ExternalSortConfig(
+            new ExternalSortConfig(
                 new BucketingConfig(new MemoryRowsStorage(), 4, 100, Unit::fromBytes(1)),
                 new PsrRowsStorage(new ArrayCache(), new FloeSerializer(new PhpBackend())),
-            ))->describe(),
+            )->describe(),
         );
     }
 }

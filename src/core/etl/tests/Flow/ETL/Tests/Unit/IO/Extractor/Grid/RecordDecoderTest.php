@@ -137,7 +137,7 @@ final class RecordDecoderTest extends FlowTestCase
 
     public function test_headers_are_null_before_the_first_decode(): void
     {
-        static::assertNull((new RecordDecoder(withHeader: true, emptyToNull: true))->headers());
+        static::assertNull(new RecordDecoder(withHeader: true, emptyToNull: true)->headers());
     }
 
     /**

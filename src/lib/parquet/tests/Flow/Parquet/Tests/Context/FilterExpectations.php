@@ -88,7 +88,7 @@ final class FilterExpectations
 
         $ids = [];
 
-        foreach ((new FilterEvaluator(BoundFilter::bind($filter, $schema, new Options())))->mask($batch) as $row) {
+        foreach (new FilterEvaluator(BoundFilter::bind($filter, $schema, new Options()))->mask($batch) as $row) {
             /** @var int $id */
             $id = $batch['id'][$row];
             $ids[] = $id;

@@ -29,11 +29,11 @@ function to_seal_delete(EngineInterface $engine, string $index): SealLoader
 #[DocumentationDSL(module: Module::SEAL, type: Type::HELPER)]
 function to_seal_schema(Schema $schema, string $index_name, ?string $identifier = null): SealSchema
 {
-    return (new SchemaConverter())->toSealSchema($schema, $index_name, $identifier);
+    return new SchemaConverter()->toSealSchema($schema, $index_name, $identifier);
 }
 
 #[DocumentationDSL(module: Module::SEAL, type: Type::HELPER)]
 function seal_schema_to_flow(SealSchema $schema): Schema
 {
-    return (new SchemaConverter())->toFlowSchema($schema);
+    return new SchemaConverter()->toFlowSchema($schema);
 }

@@ -218,10 +218,7 @@ final class ArrayExpandTest extends FlowTestCase
             ->select('item')
             ->explain();
 
-        static::assertStringContainsString(
-            'Keeps: item',
-            (new Explain())->of($plan->planner->optimize($plan->logical)),
-        );
+        static::assertStringContainsString('Keeps: item', new Explain()->of($plan->planner->optimize($plan->logical)));
     }
 
     public function test_expand_nested_in_a_structure_gives_one_row_per_element(): void

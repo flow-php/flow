@@ -210,7 +210,7 @@ final class FileCommitTest extends FlowIntegrationTestCase
         ]);
 
         static::assertCount(4, iterator_to_array(
-            (new FileListing($this->fs))->list($this->context->path(__FUNCTION__ . '/**/*.txt'), new KeepAll()),
+            new FileListing($this->fs)->list($this->context->path(__FUNCTION__ . '/**/*.txt'), new KeepAll()),
             false,
         ));
     }

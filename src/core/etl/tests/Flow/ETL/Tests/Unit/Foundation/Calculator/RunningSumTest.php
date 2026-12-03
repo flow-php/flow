@@ -18,7 +18,7 @@ final class RunningSumTest extends TestCase
 {
     public function test_empty_partial_is_the_partial_of_a_fresh_sum(): void
     {
-        static::assertSame(RunningSum::emptyPartial(), (new RunningSum())->partial());
+        static::assertSame(RunningSum::emptyPartial(), new RunningSum()->partial());
         static::assertSame(0, RunningSum::fromPartial(RunningSum::emptyPartial())->value());
     }
 

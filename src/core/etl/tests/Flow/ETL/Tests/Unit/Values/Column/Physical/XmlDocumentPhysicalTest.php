@@ -36,7 +36,7 @@ final class XmlDocumentPhysicalTest extends TestCase
     {
         static::assertSame(
             'ISO-8859-1',
-            type_instance_of(DOMDocument::class)->assert((new XmlDocumentPhysical())->fromPhysical(
+            type_instance_of(DOMDocument::class)->assert(new XmlDocumentPhysical()->fromPhysical(
                 '<?xml version="1.0" encoding="ISO-8859-1"?><root/>',
             ))->encoding,
         );
@@ -47,7 +47,7 @@ final class XmlDocumentPhysicalTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Floe failed to restore DOMDocument from "<root>"');
 
-        (new XmlDocumentPhysical())->fromPhysical('<root>');
+        new XmlDocumentPhysical()->fromPhysical('<root>');
     }
 
     public static function nodes(): Generator
@@ -77,7 +77,7 @@ final class XmlDocumentPhysicalTest extends TestCase
     #[TestWith(['<a/>'])]
     public function test_bytes_physical_did_not_produce_have_no_text(string $physical): void
     {
-        static::assertNull((new XmlDocumentPhysical())->text($physical));
+        static::assertNull(new XmlDocumentPhysical()->text($physical));
     }
 
     public function test_the_physical_of_a_node_is_the_markup_of_its_utf8_document(): void
@@ -89,8 +89,8 @@ final class XmlDocumentPhysicalTest extends TestCase
         $row->appendChild(new DOMElement('b', 'ść'));
 
         static::assertSame(
-            (new XmlDocumentPhysical())->toPhysical($document),
-            (new XmlDocumentPhysical())->physical('<row a="żółć"><b>ść</b></row>'),
+            new XmlDocumentPhysical()->toPhysical($document),
+            new XmlDocumentPhysical()->physical('<row a="żółć"><b>ść</b></row>'),
         );
     }
 }

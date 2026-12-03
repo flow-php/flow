@@ -11,7 +11,7 @@ final class JsonReadProgressTest extends FlowTestCase
 {
     public function test_it_starts_at_zero(): void
     {
-        static::assertSame(0, (new JsonReadProgress())->total());
+        static::assertSame(0, new JsonReadProgress()->total());
     }
 
     public function test_it_sums_what_was_added(): void

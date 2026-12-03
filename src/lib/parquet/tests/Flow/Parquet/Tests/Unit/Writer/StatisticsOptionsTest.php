@@ -25,7 +25,7 @@ final class StatisticsOptionsTest extends TestCase
             [StatisticsLevel::CHUNK, true],
             [StatisticsLevel::PAGE,  true],
         ] as [$level, $written]) {
-            $statistics = StatisticsOptions::fromOptions((new Options())->set(Option::STATISTICS_LEVEL, $level));
+            $statistics = StatisticsOptions::fromOptions(new Options()->set(Option::STATISTICS_LEVEL, $level));
             $counter = $statistics->counter($id);
             $counter->addBatch([1]);
 
@@ -39,7 +39,7 @@ final class StatisticsOptionsTest extends TestCase
         $options = static fn(
             StatisticsLevel $level,
             bool $header,
-        ): StatisticsOptions => StatisticsOptions::fromOptions((new Options())->set(
+        ): StatisticsOptions => StatisticsOptions::fromOptions(new Options()->set(
             Option::STATISTICS_LEVEL,
             $level,
         )->set(Option::PAGE_HEADER_STATISTICS, $header));
@@ -54,7 +54,7 @@ final class StatisticsOptionsTest extends TestCase
     public function test_each_page_index_is_new_and_truncates_to_the_column_index_length(): void
     {
         $name = FlatColumn::string('name');
-        $statistics = StatisticsOptions::fromOptions((new Options())->set(Option::COLUMN_INDEX_TRUNCATE_LENGTH, 4));
+        $statistics = StatisticsOptions::fromOptions(new Options()->set(Option::COLUMN_INDEX_TRUNCATE_LENGTH, 4));
         $page = $statistics->counter($name);
         $page->addBatch([str_repeat('a', 10)]);
         $first = $statistics->pageIndex($name);
@@ -70,6 +70,6 @@ final class StatisticsOptionsTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('COLUMN_INDEX_TRUNCATE_LENGTH must be greater than 0, 0 given');
 
-        StatisticsOptions::fromOptions((new Options())->set(Option::COLUMN_INDEX_TRUNCATE_LENGTH, 0));
+        StatisticsOptions::fromOptions(new Options()->set(Option::COLUMN_INDEX_TRUNCATE_LENGTH, 0));
     }
 }

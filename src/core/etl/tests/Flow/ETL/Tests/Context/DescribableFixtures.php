@@ -326,7 +326,7 @@ final class DescribableFixtures
                 ProgressUnit::rows,
                 7,
                 'memory://in/orders.floe',
-                (new HeartbeatContext())->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 1)),
+                new HeartbeatContext()->throttle(new ScheduledHeartbeat(new RecordingHeartbeat(), 1)),
                 0,
             ),
             IgnoreError::class => static fn(): Describable => new IgnoreError(),
@@ -372,7 +372,7 @@ final class DescribableFixtures
             ),
             ScalarFunctionTransformer::class => static fn(): Describable => type_instance_of(
                 ScalarFunctionTransformer::class,
-            )->assert((new ScalarFunctionTransformer('double', ref('id')->multiply(lit(2))))->bind(schema(int_schema(
+            )->assert(new ScalarFunctionTransformer('double', ref('id')->multiply(lit(2)))->bind(schema(int_schema(
                 'id',
             )))->step),
             SchemaValidationLoader::class => static fn(): Describable => new SchemaValidationLoader(
@@ -413,7 +413,7 @@ final class DescribableFixtures
             ),
             UntilTransformer::class => static fn(): Describable => type_instance_of(
                 UntilTransformer::class,
-            )->assert((new UntilTransformer(ref('id')->lessThan(lit(10))))->bind(schema(int_schema('id')))->step),
+            )->assert(new UntilTransformer(ref('id')->lessThan(lit(10)))->bind(schema(int_schema('id')))->step),
             Window::class => self::window(...),
             WholePartitionFrame::class => static fn(): Describable => new WholePartitionFrame(),
             BatchingByProcessor::class => static fn(): Describable => new BatchingByProcessor(ref('country'), 5),
@@ -427,25 +427,25 @@ final class DescribableFixtures
             CountingProcessor::class => static fn(): Describable => new CountingProcessor(),
             DistinctProcessor::class => static fn(): Describable => type_instance_of(
                 DistinctProcessor::class,
-            )->assert((new DistinctProcessor(['country', ref('day')]))->bind(schema(
+            )->assert(new DistinctProcessor(['country', ref('day')])->bind(schema(
                 str_schema('country'),
                 int_schema('day'),
             ))->step),
             ExpandingProcessor::class => static fn(): Describable => type_instance_of(
                 ExpandingProcessor::class,
-            )->assert((new ExpandingProcessor(
+            )->assert(new ExpandingProcessor(
                 'tag',
                 ref('tags')->expand(),
                 RequiredColumns::allBut('tags'),
                 new BatchSize(9),
-            ))->bind(schema(int_schema('id'), list_schema('tags', type_list(type_string()))))->step),
+            )->bind(schema(int_schema('id'), list_schema('tags', type_list(type_string()))))->step),
             GroupByAggregationProcessor::class => static fn(): Describable => type_instance_of(
                 GroupByAggregationProcessor::class,
-            )->assert((new GroupByAggregationProcessor(
+            )->assert(new GroupByAggregationProcessor(
                 new GroupBy(refs('country'), new Aggregators(sum(ref('amount')))),
                 self::bucketing(),
                 new NativePHPRandomValueGenerator(),
-            ))->bind(schema(str_schema('country'), int_schema('amount')))->step),
+            )->bind(schema(str_schema('country'), int_schema('amount')))->step),
             HashJoin::class => self::hashJoin(...),
             MemorySortProcessor::class => static fn(): Describable => new MemorySortProcessor([ref(
                 'id',
@@ -458,14 +458,14 @@ final class DescribableFixtures
             OffsetProcessor::class => static fn(): Describable => new OffsetProcessor(3),
             PivotProcessor::class => static fn(): Describable => type_instance_of(
                 PivotProcessor::class,
-            )->assert((new PivotProcessor(
+            )->assert(new PivotProcessor(
                 new GroupBy(
                     refs('name'),
                     new Aggregators(sum(ref('id'))),
                     new Pivot(ref('country'), new DeclaredPivotValues('USA', 'China')),
                 ),
                 self::bucketing(),
-            ))->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step),
+            )->bind(schema(str_schema('name'), int_schema('id'), str_schema('country')))->step),
             RepartitionProcessor::class => static fn(): Describable => new RepartitionProcessor(
                 refs('country'),
                 self::bucketing(),
@@ -482,7 +482,7 @@ final class DescribableFixtures
             VoidProgress::class => static fn(): Describable => new VoidProgress(),
             WindowProcessor::class => static fn(): Describable => type_instance_of(
                 WindowProcessor::class,
-            )->assert((new WindowProcessor('rank', new Rank(self::window())))->bind(schema(
+            )->assert(new WindowProcessor('rank', new Rank(self::window()))->bind(schema(
                 str_schema('country'),
                 int_schema('id'),
             ))->step),

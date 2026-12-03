@@ -31,6 +31,6 @@ final class BytesPreImageTest extends TestCase
     #[TestWith(['', [[null, false, null, false]]])]
     public function test_a_prefix_is_the_range_up_to_its_increment(string $prefix, array $expected): void
     {
-        static::assertSame($expected, PhysicalIntervalEdges::of((new BytesPreImage())->startsWith($prefix)));
+        static::assertSame($expected, PhysicalIntervalEdges::of(new BytesPreImage()->startsWith($prefix)));
     }
 }

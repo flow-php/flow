@@ -69,7 +69,7 @@ final class EnumName implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $enums = (new Parameter($this->value))->values($rows, $backend);
+        $enums = new Parameter($this->value)->values($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -86,6 +86,6 @@ final class EnumName implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -64,7 +64,7 @@ final readonly class InsertQueryBuilder
         $columnConverters = [];
 
         foreach ($names as $column) {
-            $types[$column] = $schema->get((new UnresolvedReference($column))->name())->type();
+            $types[$column] = $schema->get(new UnresolvedReference($column)->name())->type();
         }
 
         for ($i = 0; $i < $count; $i++) {

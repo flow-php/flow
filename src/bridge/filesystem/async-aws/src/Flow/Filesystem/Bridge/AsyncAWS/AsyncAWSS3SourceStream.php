@@ -78,7 +78,7 @@ final class AsyncAWSS3SourceStream implements SourceStream
         $response = $this->s3Client->getObject([
             'Bucket' => $this->bucket,
             'Key' => ltrim($this->path->path(), '/'),
-            'Range' => (new Range($offset, $length))->toString(),
+            'Range' => new Range($offset, $length)->toString(),
         ]);
 
         return $response->getBody()->getContentAsString();
@@ -136,7 +136,7 @@ final class AsyncAWSS3SourceStream implements SourceStream
                 ->getObject([
                     'Bucket' => $this->bucket,
                     'Key' => ltrim($this->path->path(), '/'),
-                    'Range' => (new Range($offset, $rangeLength))->toString(),
+                    'Range' => new Range($offset, $rangeLength)->toString(),
                 ])
                 ->getBody()
                 ->getChunks() as $chunk) {

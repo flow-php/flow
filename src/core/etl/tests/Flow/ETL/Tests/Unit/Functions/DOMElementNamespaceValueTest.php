@@ -10,7 +10,6 @@ use DOMDocument;
 use DOMElement;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Tests\Context\FunctionContext;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\flow_context;
@@ -33,16 +32,14 @@ final class DOMElementNamespaceValueTest extends TestCase
         </Invoice>
         XML;
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_getting_element_namespace(): void
     {
-        // @mago-ignore analysis:unavailable-method
         $element = XMLDocument::createFromString(self::XML, LIBXML_HTML_NOIMPLIED | LIBXML_NOERROR);
 
         static::assertInstanceOf(Element::class, $element->documentElement);
-        static::assertSame('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2', (new FunctionContext(
+        static::assertSame('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2', new FunctionContext(
             flow_context(),
-        ))->eval(
+        )->eval(
             ref('node')->domElementNamespace(),
             [
                 'node' => $element->documentElement,
@@ -57,9 +54,9 @@ final class DOMElementNamespaceValueTest extends TestCase
         $xml->loadXML(self::XML);
 
         static::assertInstanceOf(DOMElement::class, $xml->documentElement);
-        static::assertSame('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2', (new FunctionContext(
+        static::assertSame('urn:oasis:names:specification:ubl:schema:xsd:Invoice-2', new FunctionContext(
             flow_context(),
-        ))->eval(
+        )->eval(
             ref('node')->domElementNamespace(),
             [
                 'node' => $xml->documentElement,
@@ -74,9 +71,9 @@ final class DOMElementNamespaceValueTest extends TestCase
         $xml->loadXML(self::XML);
 
         static::assertInstanceOf(DOMElement::class, $xml->documentElement);
-        static::assertSame('http://www.unece.org/cefact/nodes/StandardBusinessDocumentHeader', (new FunctionContext(
+        static::assertSame('http://www.unece.org/cefact/nodes/StandardBusinessDocumentHeader', new FunctionContext(
             flow_context(),
-        ))->eval(
+        )->eval(
             ref('node')->domElementNamespace('xmlns:sh'),
             [
                 'node' => $xml->documentElement,
@@ -90,7 +87,7 @@ final class DOMElementNamespaceValueTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('DOMElementNamespaceValue requires non-null DOMNode');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('node')->domElementNamespace(),
             ['node' => null],
             schema(xml_element_schema('node', nullable: true)),

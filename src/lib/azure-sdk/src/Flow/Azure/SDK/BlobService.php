@@ -401,7 +401,7 @@ final readonly class BlobService implements BlobServiceInterface
             throw new AzureException(__METHOD__, $request, $response);
         }
 
-        $normalized = (new SimpleXMLNormalizer())->toArray($response->getBody()->getContents());
+        $normalized = new SimpleXMLNormalizer()->toArray($response->getBody()->getContents());
 
         $blocks = [];
 
@@ -529,7 +529,7 @@ final readonly class BlobService implements BlobServiceInterface
             throw new AzureException(__METHOD__, $request, $response);
         }
 
-        $normalized = (new SimpleXMLNormalizer())->toArray($response->getBody()->getContents());
+        $normalized = new SimpleXMLNormalizer()->toArray($response->getBody()->getContents());
 
         if (array_key_exists('Blobs', $normalized) && is_array($normalized['Blobs'])) {
             $blobsData = type_array()->assert($normalized['Blobs']);

@@ -27,7 +27,7 @@ final class AzureBlobDestinationStreamTest extends AzureBlobServiceTestCase
 
     public function test_writing_content_bigger_than_block_size_to_azure(): void
     {
-        $fs = azure_filesystem($this->blobService('flow-php'), (new Options())->withBlockSize(100));
+        $fs = azure_filesystem($this->blobService('flow-php'), new Options()->withBlockSize(100));
 
         $stream = $fs->writeTo(path('azure-blob://file.txt'));
         $stream->append($content = str_repeat('a', 200));
@@ -45,7 +45,7 @@ final class AzureBlobDestinationStreamTest extends AzureBlobServiceTestCase
     public function test_writing_content_bigger_than_block_size_is_invisible_until_close(): void
     {
         $blocks = path('azure-blob://blocks-' . bin2hex(random_bytes(4)) . '.txt');
-        $fs = azure_filesystem($this->blobService('flow-php'), (new Options())->withBlockSize(100));
+        $fs = azure_filesystem($this->blobService('flow-php'), new Options()->withBlockSize(100));
 
         $stream = $fs->writeTo($blocks);
         $stream->append($content = str_repeat('a', 250));

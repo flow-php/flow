@@ -20,7 +20,7 @@ final class FrameworkLoggerPassTest extends TestCase
         $container->setParameter('flow.telemetry.enabled', false);
         $container->setDefinition('logger', new Definition(SymfonyDefaultLogger::class));
 
-        (new FrameworkLoggerPass())->process($container);
+        new FrameworkLoggerPass()->process($container);
 
         static::assertFalse($container->hasAlias('logger'));
         static::assertSame(SymfonyDefaultLogger::class, $container->getDefinition('logger')->getClass());
@@ -32,7 +32,7 @@ final class FrameworkLoggerPassTest extends TestCase
         $container->setParameter('flow.telemetry.enabled', true);
         $container->setDefinition('logger', new Definition(SymfonyDefaultLogger::class));
 
-        (new FrameworkLoggerPass())->process($container);
+        new FrameworkLoggerPass()->process($container);
 
         static::assertTrue($container->hasAlias('logger'));
         static::assertSame('flow.telemetry.default.logger.psr3', (string) $container->getAlias('logger'));
@@ -44,7 +44,7 @@ final class FrameworkLoggerPassTest extends TestCase
         $container->setParameter('flow.telemetry.logger_provider.has_destination', false);
         $container->setDefinition('logger', new Definition(SymfonyDefaultLogger::class));
 
-        (new FrameworkLoggerPass())->process($container);
+        new FrameworkLoggerPass()->process($container);
 
         static::assertFalse($container->hasAlias('logger'));
         static::assertSame(SymfonyDefaultLogger::class, $container->getDefinition('logger')->getClass());
@@ -56,7 +56,7 @@ final class FrameworkLoggerPassTest extends TestCase
         $container->setParameter('flow.telemetry.logger_provider.has_destination', true);
         $container->setDefinition('logger', new Definition(SymfonyDefaultLogger::class));
 
-        (new FrameworkLoggerPass())->process($container);
+        new FrameworkLoggerPass()->process($container);
 
         static::assertSame('flow.telemetry.default.logger.psr3', (string) $container->getAlias('logger'));
     }
@@ -69,7 +69,7 @@ final class FrameworkLoggerPassTest extends TestCase
         $container->setDefinition('logger', new Definition(SymfonyDefaultLogger::class));
         $container->setDefinition('flow.telemetry.default.logger.psr3', new Definition(SymfonyDefaultLogger::class));
 
-        (new FrameworkLoggerPass())->process($container);
+        new FrameworkLoggerPass()->process($container);
 
         static::assertSame('flow.telemetry.default.logger.psr3', (string) $container->getAlias('logger'));
     }
@@ -79,7 +79,7 @@ final class FrameworkLoggerPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition('logger', new Definition(SymfonyDefaultLogger::class));
 
-        (new FrameworkLoggerPass())->process($container);
+        new FrameworkLoggerPass()->process($container);
 
         static::assertTrue($container->hasAlias('logger'));
     }

@@ -43,7 +43,7 @@ final class InvalidTypeException extends InvalidArgumentException
         return new self(sprintf(
             'Expected type "%s", got "%s".',
             $expectedType->toString(),
-            (new TypeDetector())
+            new TypeDetector()
                 ->detectType($value)
                 ->toString(),
         ));

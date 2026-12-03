@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Flow\Doctrine\Bulk\Tests\Integration;
 
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\Doctrine\Bulk\Bulk;
 use Flow\Doctrine\Bulk\BulkData;
@@ -19,11 +19,15 @@ final class SqliteBulkDeleteTest extends SqliteIntegrationTestCase
 {
     public function test_delete_nonexistent_rows(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         $this->databaseContext->connection()->executeStatement("INSERT INTO {$table} (id, name) VALUES
             (1, 'Name One'),
@@ -76,13 +80,19 @@ final class SqliteBulkDeleteTest extends SqliteIntegrationTestCase
     }
 
     public function test_delete_rows_with_composite_key_condition(): void
-    // @mago-expect analysis:deprecated-method
     {
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('group_name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 1]),
-            new Column('value', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-        ]))->setPrimaryKey(['id', 'group_name']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('group_name', Types::STRING, ['notnull' => true, 'length' => 1]),
+                new Column('value', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(
+                    PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id', 'group_name')->create(),
+                )
+                ->create(),
+        );
 
         $this->databaseContext->connection()->executeStatement("INSERT INTO {$table} (id, group_name, value) VALUES
             (1, 'A', 'Value One A'),
@@ -117,12 +127,16 @@ final class SqliteBulkDeleteTest extends SqliteIntegrationTestCase
 
     public function test_delete_rows_with_single_column_condition(): void
     {
-        // @mago-expect analysis:deprecated-method
-        $this->databaseContext->createTable((new Table($table = 'flow_doctrine_bulk_test', [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-        ]))->setPrimaryKey(['id']));
+        $this->databaseContext->createTable(
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
+                ->edit()
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->create(),
+        );
 
         $this->databaseContext->connection()->executeStatement("INSERT INTO {$table} (id, name, description) VALUES
             (1, 'Name One', 'Description One'),

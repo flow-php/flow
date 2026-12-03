@@ -32,7 +32,7 @@ final class SerializeTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('serialized')),
-            (new SerializeTransformer('serialized', config()->serializer()))->bind(schema(int_schema('id')))->output,
+            new SerializeTransformer('serialized', config()->serializer())->bind(schema(int_schema('id')))->output,
         );
     }
 
@@ -40,7 +40,7 @@ final class SerializeTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('payload')),
-            (new SerializeTransformer('payload', config()->serializer()))->bind(schema(
+            new SerializeTransformer('payload', config()->serializer())->bind(schema(
                 int_schema('id'),
                 int_schema('payload'),
             ))->output,
@@ -60,7 +60,7 @@ final class SerializeTransformerTest extends FlowTestCase
                     )),
                 ],
             ],
-            (new SerializeTransformer('serialized', config()->serializer()))
+            new SerializeTransformer('serialized', config()->serializer())
                 ->transform($rows, flow_context()->backend())
                 ->toArray(),
         );
@@ -104,7 +104,7 @@ final class SerializeTransformerTest extends FlowTestCase
                     )),
                 ],
             ],
-            (new SerializeTransformer('serialized', config()->serializer()))
+            new SerializeTransformer('serialized', config()->serializer())
                 ->transform($rows, flow_context()->backend())
                 ->toArray(),
         );

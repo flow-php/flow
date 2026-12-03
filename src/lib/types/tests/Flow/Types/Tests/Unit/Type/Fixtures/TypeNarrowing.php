@@ -644,9 +644,6 @@ final class TypeNarrowing
     }
 
     /**
-     * Split out of the methods above because `Dom\HTMLDocument` and `Dom\HTMLElement` only exist on PHP >= 8.4;
-     * keeping them here lets the rest stay executable on 8.3.
-     *
      * @return array<string, mixed>
      */
     public function narrowsHtml(

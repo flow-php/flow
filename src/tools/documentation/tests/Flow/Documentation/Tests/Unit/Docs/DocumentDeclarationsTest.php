@@ -23,26 +23,26 @@ final class DocumentDeclarationsTest extends TestCase
 
     public function test_declaration_lookup_ignores_case(): void
     {
-        static::assertTrue((new DocumentDeclarations([new Fence(
+        static::assertTrue(new DocumentDeclarations([new Fence(
             'a.md',
             1,
             FenceInfo::parse('php'),
             'function Helper(): void {}',
-        )]))->declares('helper'));
+        )])->declares('helper'));
     }
 
     public function test_a_name_nothing_declares_is_not_declared(): void
     {
-        static::assertFalse((new DocumentDeclarations([]))->declares('helper'));
+        static::assertFalse(new DocumentDeclarations([])->declares('helper'));
     }
 
     public function test_a_method_declaration_counts_too(): void
     {
-        static::assertTrue((new DocumentDeclarations([new Fence(
+        static::assertTrue(new DocumentDeclarations([new Fence(
             'a.md',
             1,
             FenceInfo::parse('php'),
             'class A { public function run(): void {} }',
-        )]))->declares('run'));
+        )])->declares('run'));
     }
 }

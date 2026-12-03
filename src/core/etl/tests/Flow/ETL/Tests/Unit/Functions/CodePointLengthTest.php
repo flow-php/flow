@@ -17,7 +17,7 @@ final class CodePointLengthTest extends FlowTestCase
 {
     public function test_code_point_length_ascii_string(): void
     {
-        static::assertSame(5, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(5, new FunctionContext(flow_context())->eval(
             ref('str')->codePointLength(),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -26,7 +26,7 @@ final class CodePointLengthTest extends FlowTestCase
 
     public function test_code_point_length_empty_string(): void
     {
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('str')->codePointLength(),
             ['str' => ''],
             schema(str_schema('str')),
@@ -38,7 +38,7 @@ final class CodePointLengthTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('CodePointLength function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->codePointLength(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

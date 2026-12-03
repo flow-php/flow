@@ -38,7 +38,7 @@ final readonly class GrantRoleBuilder implements GrantRoleFinalStep, GrantRoleTo
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): GrantRoleStmt

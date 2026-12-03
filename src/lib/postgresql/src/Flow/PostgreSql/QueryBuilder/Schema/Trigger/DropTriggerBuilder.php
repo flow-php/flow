@@ -56,7 +56,7 @@ final readonly class DropTriggerBuilder implements DropTriggerFinalStep, DropTri
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): DropStmt

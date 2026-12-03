@@ -39,11 +39,11 @@ final class MergeSortProcessorTest extends FlowTestCase
 
         static::assertSame(
             $columns,
-            (new MergeSortProcessor(
+            new MergeSortProcessor(
                 new ExternalSortConfig(config()->grouping),
                 $columns,
                 new NativePHPRandomValueGenerator(),
-            ))->distribution()?->order,
+            )->distribution()?->order,
         );
     }
 
@@ -61,22 +61,22 @@ final class MergeSortProcessorTest extends FlowTestCase
     public function test_a_sort_that_does_not_describe_has_no_distribution(): void
     {
         static::assertNull(
-            (new MergeSortProcessor(
+            new MergeSortProcessor(
                 new ExternalSortConfig(config()->grouping),
                 [ref('id')->asc()],
                 new FixedRandomValueGenerator('fixed'),
-            ))->distribution(),
+            )->distribution(),
         );
     }
 
     public function test_a_processor_with_an_undescribable_random_value_generator_does_not_describe(): void
     {
         static::assertNull(
-            (new MergeSortProcessor(
+            new MergeSortProcessor(
                 new ExternalSortConfig(config()->grouping),
                 [ref('id')->asc()],
                 new FixedRandomValueGenerator('fixed'),
-            ))->describe(),
+            )->describe(),
         );
     }
 
@@ -86,11 +86,11 @@ final class MergeSortProcessorTest extends FlowTestCase
 
         static::assertEquals(
             $input,
-            (new MergeSortProcessor(
+            new MergeSortProcessor(
                 ExternalSortMother::inMemoryConfig(),
                 [ref('id')->asc()],
                 new NativePHPRandomValueGenerator(),
-            ))->bind($input)->output,
+            )->bind($input)->output,
         );
     }
 
@@ -102,11 +102,11 @@ final class MergeSortProcessorTest extends FlowTestCase
             array_merge(...array_map(
                 static fn(Rows $rows): array => $rows->reduceToArray('id'),
                 iterator_to_array(
-                    (new MergeSortProcessor(
+                    new MergeSortProcessor(
                         ExternalSortMother::spillingConfig($storage),
                         [ref('id')->asc()],
                         new NativePHPRandomValueGenerator(),
-                    ))->process(
+                    )->process(
                         (static function (): Generator {
                             yield array_to_rows([['id' => 3], ['id' => 1]], schema(int_schema('id')));
                             yield array_to_rows([['id' => 2]], schema(int_schema('id')));
@@ -127,11 +127,11 @@ final class MergeSortProcessorTest extends FlowTestCase
         static::assertSame(
             [],
             iterator_to_array(
-                (new MergeSortProcessor(
+                new MergeSortProcessor(
                     ExternalSortMother::spillingConfig($storage),
                     [ref('id')->asc()],
                     new NativePHPRandomValueGenerator(),
-                ))->process((static fn(): Generator => yield from [])(), flow_context()->backend()),
+                )->process((static fn(): Generator => yield from [])(), flow_context()->backend()),
                 false,
             ),
         );
@@ -183,12 +183,12 @@ final class MergeSortProcessorTest extends FlowTestCase
     public function test_merge_sort_processor_is_done_after_its_last_batch(): void
     {
         $progress = new ProgressSpy();
-        $output = (new MergeSortProcessor(
+        $output = new MergeSortProcessor(
             new ExternalSortConfig(config()->grouping),
             [ref('id')->asc()],
             new NativePHPRandomValueGenerator(),
             $progress->stage(StageName::sort),
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows([['id' => 2], ['id' => 1]], schema(int_schema('id')));
             })(),
@@ -210,12 +210,12 @@ final class MergeSortProcessorTest extends FlowTestCase
 
         static::assertSame(
             $stage,
-            (new MergeSortProcessor(
+            new MergeSortProcessor(
                 new ExternalSortConfig(config()->grouping),
                 [ref('id')->desc()],
                 new NativePHPRandomValueGenerator(),
                 $stage,
-            ))->distribution()?->progress,
+            )->distribution()?->progress,
         );
     }
 }

@@ -23,7 +23,7 @@ final readonly class StructureValues
     public static function type(string $function, StructureType $structure): Type
     {
         return (
-            (new PromotingUnifier())->unifyAll(NullabilityRule::ANY, ...array_map(
+            new PromotingUnifier()->unifyAll(NullabilityRule::ANY, ...array_map(
                 static fn(StructureElement $element): Type => $element->type,
                 $structure->elements(),
             )) ?? throw SchemaNotDerivableException::function(

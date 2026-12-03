@@ -56,7 +56,7 @@ final readonly class Uuid implements Stringable
         }
 
         $hex = bin2hex($bytes);
-        $uuid = (new ReflectionClass(self::class))->newInstanceWithoutConstructor();
+        $uuid = new ReflectionClass(self::class)->newInstanceWithoutConstructor();
         // @mago-ignore analysis:invalid-property-write
         $uuid->value = sprintf(
             '%s-%s-%s-%s-%s',

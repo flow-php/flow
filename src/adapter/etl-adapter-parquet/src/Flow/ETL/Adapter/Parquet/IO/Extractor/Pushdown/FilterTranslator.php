@@ -78,7 +78,7 @@ final readonly class FilterTranslator
             if ($parquet !== null) {
                 $translated[$position] = new TranslatedConjunct(
                     $parquet,
-                    array_values((new ReferencedColumns())->in($conjunct)->names()),
+                    array_values(new ReferencedColumns()->in($conjunct)->names()),
                     !$this->listsNull($conjunct),
                     array_values(array_unique($this->nanSensitiveColumns($parquet, $body))),
                 );
@@ -355,7 +355,7 @@ final readonly class FilterTranslator
                 => $value instanceof DateTimeInterface ? $value : null,
             $column::class !== $literal::class,
             $ordering && $column instanceof UuidType,
-            !(new ComparableValues())->equalByPhysical($column),
+            !new ComparableValues()->equalByPhysical($column),
                 => null,
             $value instanceof Uuid => $value->toString(),
             is_bool($value),

@@ -28,7 +28,7 @@ final class FloeStreamReaderTest extends FlowIntegrationTestCase
         $fileThree = $this->cacheDir->suffix('evolving-3.floe');
 
         $rowsOne = array_to_rows([['id' => 1]], schema(int_schema('id')));
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->create($fileOne, $rowsOne->schema());
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->create($fileOne, $rowsOne->schema());
         $writer->write($rowsOne);
         $writer->close();
 
@@ -36,7 +36,7 @@ final class FloeStreamReaderTest extends FlowIntegrationTestCase
             [['id' => 2, 'email' => null]],
             schema(int_schema('id'), str_schema('email', nullable: true)),
         );
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->create($fileTwo, $rowsTwo->schema());
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->create($fileTwo, $rowsTwo->schema());
         $writer->write($rowsTwo);
         $writer->close();
 
@@ -44,13 +44,13 @@ final class FloeStreamReaderTest extends FlowIntegrationTestCase
             [['id' => 3, 'email' => 'third@flow.php']],
             schema(int_schema('id'), str_schema('email')),
         );
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->create($fileThree, $rowsThree->schema());
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->create($fileThree, $rowsThree->schema());
         $writer->write($rowsThree);
         $writer->close();
 
-        (new FloeMerger($this->fs(), new AdaptiveBackend()))->merge([$fileOne, $fileTwo, $fileThree], $path);
+        new FloeMerger($this->fs(), new AdaptiveBackend())->merge([$fileOne, $fileTwo, $fileThree], $path);
 
-        $reader = (new FloeFiles($this->fs(), new AdaptiveBackend()))->read($path);
+        $reader = new FloeFiles($this->fs(), new AdaptiveBackend())->read($path);
 
         static::assertSame(3, $reader->totalRows());
 
@@ -74,7 +74,7 @@ final class FloeStreamReaderTest extends FlowIntegrationTestCase
             [['id' => 0, 'payload' => str_pad('row_0', 300, 'x')]],
             schema(int_schema('id'), str_schema('payload')),
         )->schema();
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->create($path, $schema);
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->create($path, $schema);
         $written = 0;
 
         for ($i = 0; $i < 4000; $i++) {
@@ -89,7 +89,7 @@ final class FloeStreamReaderTest extends FlowIntegrationTestCase
 
         $read = 0;
 
-        foreach ((new FloeFiles($this->fs(), new AdaptiveBackend(), chunkSize: 4096))
+        foreach (new FloeFiles($this->fs(), new AdaptiveBackend(), chunkSize: 4096)
             ->read($path)
             ->rows(500) as $batch) {
             foreach ($batch->toArray() as $row) {
@@ -106,12 +106,12 @@ final class FloeStreamReaderTest extends FlowIntegrationTestCase
         $rows = RowsMother::withAllColumnTypes();
         $path = $this->cacheDir->suffix('all-types.floe');
 
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->create($path, $rows->schema());
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->create($path, $rows->schema());
         $writer->write($rows);
         $writer->close();
 
         $batches = iterator_to_array(
-            (new FloeFiles($this->fs(), new AdaptiveBackend()))
+            new FloeFiles($this->fs(), new AdaptiveBackend())
                 ->read($path)
                 ->rows(),
         );
@@ -125,13 +125,13 @@ final class FloeStreamReaderTest extends FlowIntegrationTestCase
         $rows = RowsMother::heterogeneous();
         $path = $this->cacheDir->suffix('heterogeneous.floe');
 
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->create($path, $rows->schema());
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->create($path, $rows->schema());
         $writer->write($rows);
         $writer->close();
 
         $read = 0;
 
-        foreach ((new FloeFiles($this->fs(), new AdaptiveBackend()))
+        foreach (new FloeFiles($this->fs(), new AdaptiveBackend())
             ->read($path)
             ->rows() as $batch) {
             $read += $batch->count();

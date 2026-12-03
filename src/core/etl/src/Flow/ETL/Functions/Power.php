@@ -98,8 +98,8 @@ final class Power implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $lefts = (new Parameter($this->left))->asNumbers($rows, $backend);
-        $rights = (new Parameter($this->right))->asInts($rows, $backend);
+        $lefts = new Parameter($this->left)->asNumbers($rows, $backend);
+        $rights = new Parameter($this->right)->asInts($rows, $backend);
         $calculator = new Calculator();
         $results = [];
         $i = 0;
@@ -134,6 +134,6 @@ final class Power implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

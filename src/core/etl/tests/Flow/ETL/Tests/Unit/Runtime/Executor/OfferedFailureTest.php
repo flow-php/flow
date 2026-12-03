@@ -25,7 +25,7 @@ final class OfferedFailureTest extends FlowTestCase
 {
     public function test_nothing_is_offered_before_the_first_failure(): void
     {
-        static::assertNull((new OfferedFailure(null))->undecided(new RuntimeException('boom')));
+        static::assertNull(new OfferedFailure(null)->undecided(new RuntimeException('boom')));
     }
 
     public function test_an_extraction_failure_is_left_to_the_handler_and_not_remembered(): void

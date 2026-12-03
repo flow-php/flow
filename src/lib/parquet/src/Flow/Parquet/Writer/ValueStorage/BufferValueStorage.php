@@ -28,7 +28,7 @@ final class BufferValueStorage implements ValueStorage
     public function addValues(FlatColumn $column, array $values): void
     {
         $localBuffer = '';
-        (new PlainValuesPacker(new BinaryBufferWriter($localBuffer), $this->byteOrder))->packValues($column, $values);
+        new PlainValuesPacker(new BinaryBufferWriter($localBuffer), $this->byteOrder)->packValues($column, $values);
         $this->buffer .= $localBuffer;
         $this->size += strlen($localBuffer);
     }

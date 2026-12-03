@@ -197,7 +197,7 @@ final class PartitionedOutputHasherTest extends TestCase
             . 'partition names. Cast it to a decimal string or an integer first.',
         );
 
-        (new PartitionedOutputHasher(refs('price'), HashAlgorithm::xxh128))->add(array_to_rows([[
+        new PartitionedOutputHasher(refs('price'), HashAlgorithm::xxh128)->add(array_to_rows([[
             'price' => 1.5,
         ]], schema(float_schema('price'))), new PhpBackend());
     }
@@ -207,7 +207,7 @@ final class PartitionedOutputHasherTest extends TestCase
         $this->expectException(PartitionException::class);
         $this->expectExceptionMessage('Column "payload" of type json can\'t be used as a partition');
 
-        (new PartitionedOutputHasher(refs('payload'), HashAlgorithm::xxh128))->add(array_to_rows([[
+        new PartitionedOutputHasher(refs('payload'), HashAlgorithm::xxh128)->add(array_to_rows([[
             'payload' => '{"a":1}',
         ]], schema(json_schema('payload'))), new PhpBackend());
     }
@@ -220,7 +220,7 @@ final class PartitionedOutputHasherTest extends TestCase
             . 'that every row of the output has.',
         );
 
-        (new PartitionedOutputHasher(refs('country'), HashAlgorithm::xxh128))->add(array_to_rows([[
+        new PartitionedOutputHasher(refs('country'), HashAlgorithm::xxh128)->add(array_to_rows([[
             'id' => 1,
         ]], schema(int_schema('id'))), new PhpBackend());
     }
@@ -339,7 +339,7 @@ final class PartitionedOutputHasherTest extends TestCase
         $this->expectException(SchemaDefinitionNotFoundException::class);
         $this->expectExceptionMessage('Schema definition for column "day" not found.');
 
-        (new PartitionedOutputHasher(refs(ref('date')->as('day')), HashAlgorithm::xxh128))->add(
+        new PartitionedOutputHasher(refs(ref('date')->as('day')), HashAlgorithm::xxh128)->add(
             array_to_rows([['date' => '2026-11-20', 'id' => 1]], schema(str_schema('date'), int_schema('id'))),
             new PhpBackend(),
         );

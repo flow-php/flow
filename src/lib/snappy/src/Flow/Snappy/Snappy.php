@@ -21,7 +21,7 @@ final class Snappy
         $byteArray = array_values(unpack('C*', $plainText) ?: []);
 
         $outputBuffer = [];
-        (new SnappyCompressor($byteArray))->compressToBuffer($outputBuffer);
+        new SnappyCompressor($byteArray)->compressToBuffer($outputBuffer);
 
         return pack('C*', ...$outputBuffer);
     }
@@ -35,7 +35,7 @@ final class Snappy
         $byteArray = array_values(unpack('C*', $compressedText) ?: []);
 
         $outputBuffer = [];
-        if (!(new SnappyDecompressor($byteArray))->uncompressToBuffer($outputBuffer)) {
+        if (!new SnappyDecompressor($byteArray)->uncompressToBuffer($outputBuffer)) {
             return false;
         }
 

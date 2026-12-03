@@ -37,7 +37,7 @@ final class TreeLayoutTest extends FlowTestCase
 {
     public function test_a_leaf_has_no_branches(): void
     {
-        static::assertSame([], (new TreeLayout())->branches(RenderedNodeMother::named('Read', 1), '│  '));
+        static::assertSame([], new TreeLayout()->branches(RenderedNodeMother::named('Read', 1), '│  '));
     }
 
     public function test_branches_keep_the_rail_open_for_every_child_but_the_last(): void
@@ -52,7 +52,7 @@ final class TreeLayoutTest extends FlowTestCase
                 [$second, '│  ├─ ', '│  │  '],
                 [$third,  '│  └─ ', '│     '],
             ],
-            (new TreeLayout())->branches(RenderedNodeMother::named('Read', 1, [$first, $second, $third]), '│  '),
+            new TreeLayout()->branches(RenderedNodeMother::named('Read', 1, [$first, $second, $third]), '│  '),
         );
     }
 
@@ -67,7 +67,7 @@ final class TreeLayoutTest extends FlowTestCase
                   └─ #1 Read
                         Extractor: ArrayExtractor
                         Limit: 5
-            PLAN, (new TreeLayout())->render((new LogicalOutline())->of(new Result(NodeMother::limit(
+            PLAN, new TreeLayout()->render(new LogicalOutline()->of(new Result(NodeMother::limit(
             new Collect(NodeMother::read()->withLimit(5)),
             5,
         )))));
@@ -88,7 +88,7 @@ final class TreeLayoutTest extends FlowTestCase
             └─ #4 Write
                │  Loader: MemoryLoader
                └─ #2 Filter (shared)
-            PLAN, (new TreeLayout())->render((new LogicalOutline())->of(
+            PLAN, new TreeLayout()->render(new LogicalOutline()->of(
             new Outputs(new Result($filter), new Write($filter, to_memory(new ArrayMemory()))),
         )));
     }
@@ -111,7 +111,7 @@ final class TreeLayoutTest extends FlowTestCase
                └─ #4 Select
                   │  Keeps only: id
                   └─ #1 Read (shared)
-            PLAN, (new TreeLayout())->render((new LogicalOutline())->of(
+            PLAN, new TreeLayout()->render(new LogicalOutline()->of(
             new Outputs(
                 new Result($read),
                 new Write($read, to_memory(new ArrayMemory())),
@@ -131,9 +131,9 @@ final class TreeLayoutTest extends FlowTestCase
                   │  Keeps only: id
                   └─ #1 Read  source · transparent
                         Extractor: ArrayExtractor
-            PLAN, (new TreeLayout())->render((new LogicalOutline(
+            PLAN, new TreeLayout()->render(new LogicalOutline(
             declarations: true,
-        ))->of((new LogicalPlan(new Result(NodeMother::limit(NodeMother::select(NodeMother::read()), 5))))->root)));
+        )->of(new LogicalPlan(new Result(NodeMother::limit(NodeMother::select(NodeMother::read()), 5)))->root)));
     }
 
     public function test_with_declarations_a_subtree_two_consumers_share_is_printed_once(): void
@@ -151,9 +151,9 @@ final class TreeLayoutTest extends FlowTestCase
             └─ #4 Write  preserving · opaque
                │  Loader: MemoryLoader
                └─ #2 Filter (shared)
-            PLAN, (new TreeLayout())->render((new LogicalOutline(declarations: true))->of((new LogicalPlan(
+            PLAN, new TreeLayout()->render(new LogicalOutline(declarations: true)->of(new LogicalPlan(
             new Outputs(new Result($filter), new Write($filter, to_memory(new ArrayMemory()))),
-        ))->root)));
+        )->root)));
     }
 
     public function test_with_declarations_payloads_and_redefinitions(): void
@@ -172,7 +172,7 @@ final class TreeLayoutTest extends FlowTestCase
                         └─ #2 RenameEach  preserving · transparent · redefines unknown
                            └─ #1 Read  source · transparent
                                  Extractor: ArrayExtractor
-            PLAN, (new TreeLayout())->render((new LogicalOutline(declarations: true))->of((new LogicalPlan(new Result(
+            PLAN, new TreeLayout()->render(new LogicalOutline(declarations: true)->of(new LogicalPlan(new Result(
             new Until(
                 new Offset(
                     new Rename(
@@ -188,7 +188,7 @@ final class TreeLayoutTest extends FlowTestCase
                 ),
                 lit(true),
             ),
-        )))->root)));
+        ))->root)));
     }
 
     public function test_with_declarations_a_joined_frame_is_part_of_the_tree(): void
@@ -202,18 +202,18 @@ final class TreeLayoutTest extends FlowTestCase
                │     Extractor: ArrayExtractor
                └─ #2 Read  source · transparent
                      Extractor: ArrayExtractor
-            PLAN, (new TreeLayout())->render((new LogicalOutline(declarations: true))->of((new LogicalPlan(new Result(
+            PLAN, new TreeLayout()->render(new LogicalOutline(declarations: true)->of(new LogicalPlan(new Result(
             new CrossJoin(NodeMother::read(), NodeMother::joinRight(NodeMother::plan(NodeMother::read()))),
-        )))->root)));
+        ))->root)));
     }
 
     public function test_with_declarations_a_pushed_limit_shows_on_the_read_line(): void
     {
         static::assertStringContainsString(
             "Read  source · transparent\n      Extractor: ArrayExtractor\n      Limit: 3",
-            (new TreeLayout())->render((new LogicalOutline(
+            new TreeLayout()->render(new LogicalOutline(
                 declarations: true,
-            ))->of((new LogicalPlan(new Result(NodeMother::read()->withLimit(3))))->root)),
+            )->of(new LogicalPlan(new Result(NodeMother::read()->withLimit(3)))->root)),
         );
     }
 
@@ -232,7 +232,7 @@ final class TreeLayoutTest extends FlowTestCase
             └─ #4 Write  preserving · opaque
                │  Loader: MemoryLoader
                └─ #1 Read (shared)
-            PLAN, (new TreeLayout())->render((new LogicalOutline(declarations: true))->of(Trigger::run->plan(
+            PLAN, new TreeLayout()->render(new LogicalOutline(declarations: true)->of(Trigger::run->plan(
             NodeMother::select($read),
             new Writes(new Write($read, to_memory(new ArrayMemory()))),
         )->root)));
@@ -257,7 +257,7 @@ final class TreeLayoutTest extends FlowTestCase
                   └─ #4 Select  preserving · transparent · redefines all but id
                      │  Keeps only: id
                      └─ #1 Read (shared)
-            PLAN, (new TreeLayout())->render((new LogicalOutline(declarations: true))->of((new LogicalPlan(
+            PLAN, new TreeLayout()->render(new LogicalOutline(declarations: true)->of(new LogicalPlan(
             new Outputs(
                 new Result($read),
                 new Transaction(
@@ -266,6 +266,6 @@ final class TreeLayoutTest extends FlowTestCase
                     new Write(NodeMother::select($read), to_memory(new ArrayMemory())),
                 ),
             ),
-        ))->root)));
+        )->root)));
     }
 }

@@ -32,13 +32,13 @@ final readonly class ExplainedRows
     ): Cardinality {
         $platform = $connection->getDatabasePlatform();
         $planned = match (true) {
-            $platform instanceof PostgreSQLPlatform => (new PostgreSqlExplainedRows())->of(
+            $platform instanceof PostgreSQLPlatform => new PostgreSqlExplainedRows()->of(
                 $connection,
                 $sql,
                 $parameters,
                 $types,
             ),
-            $platform instanceof MySQL80Platform => (new MySqlExplainedRows())->of(
+            $platform instanceof MySQL80Platform => new MySqlExplainedRows()->of(
                 $connection,
                 $sql,
                 $parameters,

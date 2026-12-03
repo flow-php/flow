@@ -18,7 +18,7 @@ final class StringAfterLastTest extends FlowTestCase
 {
     public function test_string_after_last(): void
     {
-        static::assertSame('rld', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('rld', new FunctionContext(flow_context())->eval(
             ref('str')->stringAfterLast(ref('needle')),
             ['str' => 'hello world', 'needle' => 'o'],
             schema(str_schema('str'), str_schema('needle')),
@@ -27,7 +27,7 @@ final class StringAfterLastTest extends FlowTestCase
 
     public function test_the_needle_is_excluded_by_default(): void
     {
-        static::assertSame('c', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('c', new FunctionContext(flow_context())->eval(
             ref('str')->stringAfterLast('.'),
             ['str' => 'a.b.c'],
             schema(str_schema('str')),
@@ -36,7 +36,7 @@ final class StringAfterLastTest extends FlowTestCase
 
     public function test_a_null_include_needle_excludes_the_needle(): void
     {
-        static::assertSame('c', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('c', new FunctionContext(flow_context())->eval(
             ref('str')->stringAfterLast('.', ref('include')),
             ['str' => 'a.b.c', 'include' => null],
             schema(str_schema('str'), bool_schema('include', nullable: true)),
@@ -45,7 +45,7 @@ final class StringAfterLastTest extends FlowTestCase
 
     public function test_string_after_last_including_needle(): void
     {
-        static::assertSame('orld', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('orld', new FunctionContext(flow_context())->eval(
             ref('str')->stringAfterLast(ref('needle'), includeNeedle: true),
             ['str' => 'hello world', 'needle' => 'o'],
             schema(str_schema('str'), str_schema('needle')),
@@ -57,7 +57,7 @@ final class StringAfterLastTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('StringAfterLast function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->stringAfterLast('x'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

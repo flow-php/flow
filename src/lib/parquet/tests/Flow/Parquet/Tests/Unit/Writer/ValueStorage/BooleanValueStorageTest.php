@@ -16,7 +16,7 @@ final class BooleanValueStorageTest extends TestCase
 {
     public function test_encoding(): void
     {
-        static::assertSame(Encodings::PLAIN, (new BooleanValueStorage())->encoding());
+        static::assertSame(Encodings::PLAIN, new BooleanValueStorage()->encoding());
     }
 
     /**

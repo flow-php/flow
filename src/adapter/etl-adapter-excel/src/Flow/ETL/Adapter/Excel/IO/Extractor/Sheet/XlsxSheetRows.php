@@ -58,15 +58,15 @@ final readonly class XlsxSheetRows
         // OpenSpout keeps the sheet's XML part and its formatter on private RowIterator properties alone
         $rows = $sheet->getRowIterator();
 
-        $this->file = type_string()->assert((new ReflectionProperty(RowIterator::class, 'filePath'))->getValue($rows));
-        $this->part = type_string()->assert((new ReflectionProperty(
+        $this->file = type_string()->assert(new ReflectionProperty(RowIterator::class, 'filePath')->getValue($rows));
+        $this->part = type_string()->assert(new ReflectionProperty(
             RowIterator::class,
             'sheetDataXMLFilePath',
-        ))->getValue($rows));
-        $this->formatter = type_instance_of(CellValueFormatter::class)->assert((new ReflectionProperty(
+        )->getValue($rows));
+        $this->formatter = type_instance_of(CellValueFormatter::class)->assert(new ReflectionProperty(
             RowIterator::class,
             'cellValueFormatter',
-        ))->getValue($rows));
+        )->getValue($rows));
     }
 
     /**

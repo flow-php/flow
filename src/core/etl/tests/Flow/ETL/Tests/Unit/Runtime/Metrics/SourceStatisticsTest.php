@@ -24,12 +24,12 @@ final class SourceStatisticsTest extends FlowTestCase
     ): void {
         static::assertEqualsWithDelta(
             $error,
-            (new SourceStatistics(
+            new SourceStatistics(
                 'Source',
                 new Statistics(Cardinality::approximately($estimate)),
                 $measured,
                 true,
-            ))->rowsError(),
+            )->rowsError(),
             0.000_001,
         );
     }
@@ -38,26 +38,26 @@ final class SourceStatisticsTest extends FlowTestCase
     {
         static::assertSame(
             0.0,
-            (new SourceStatistics('Source', new Statistics(Cardinality::exact(5)), 5, true))->rowsError(),
+            new SourceStatistics('Source', new Statistics(Cardinality::exact(5)), 5, true)->rowsError(),
         );
     }
 
     public function test_an_incomplete_read_has_no_error(): void
     {
         static::assertNull(
-            (new SourceStatistics('Source', new Statistics(Cardinality::exact(100)), 10, false))->rowsError(),
+            new SourceStatistics('Source', new Statistics(Cardinality::exact(100)), 10, false)->rowsError(),
         );
     }
 
     public function test_there_is_no_error_without_declared_rows(): void
     {
-        static::assertNull((new SourceStatistics('Source', new Statistics(), 5, true))->rowsError());
+        static::assertNull(new SourceStatistics('Source', new Statistics(), 5, true)->rowsError());
     }
 
     public function test_an_upper_bound_alone_has_no_error(): void
     {
         static::assertNull(
-            (new SourceStatistics('Source', new Statistics(Cardinality::atMost(10)), 5, true))->rowsError(),
+            new SourceStatistics('Source', new Statistics(Cardinality::atMost(10)), 5, true)->rowsError(),
         );
     }
 
@@ -65,7 +65,7 @@ final class SourceStatisticsTest extends FlowTestCase
     {
         static::assertSame(
             0.0,
-            (new SourceStatistics('Source', new Statistics(Cardinality::approximately(0)), 0, true))->rowsError(),
+            new SourceStatistics('Source', new Statistics(Cardinality::approximately(0)), 0, true)->rowsError(),
         );
     }
 
@@ -73,7 +73,7 @@ final class SourceStatisticsTest extends FlowTestCase
     {
         static::assertSame(
             INF,
-            (new SourceStatistics('Source', new Statistics(Cardinality::approximately(500)), 0, true))->rowsError(),
+            new SourceStatistics('Source', new Statistics(Cardinality::approximately(500)), 0, true)->rowsError(),
         );
     }
 
@@ -90,26 +90,21 @@ final class SourceStatisticsTest extends FlowTestCase
                 'complete' => true,
                 'rows_error' => 0.0,
             ],
-            (new SourceStatistics('Source', new Statistics(Cardinality::exact(5)), 5, true))->normalize(),
+            new SourceStatistics('Source', new Statistics(Cardinality::exact(5)), 5, true)->normalize(),
         );
     }
 
     public function test_normalize_gives_no_rows_error_when_it_is_infinite_or_unknown(): void
     {
         static::assertNull(
-            (new SourceStatistics('Source', new Statistics(Cardinality::exact(5)), 0, true))->normalize()['rows_error'],
+            new SourceStatistics('Source', new Statistics(Cardinality::exact(5)), 0, true)->normalize()['rows_error'],
         );
         static::assertNull(
-            (new SourceStatistics(
-                'Source',
-                new Statistics(Cardinality::exact(5)),
-                2,
-                false,
-            ))->normalize()['rows_error'],
+            new SourceStatistics('Source', new Statistics(Cardinality::exact(5)), 2, false)->normalize()['rows_error'],
         );
         static::assertSame(
             0.5,
-            (new SourceStatistics('Source', new Statistics(Cardinality::exact(3)), 2, true))->normalize()['rows_error'],
+            new SourceStatistics('Source', new Statistics(Cardinality::exact(3)), 2, true)->normalize()['rows_error'],
         );
     }
 }

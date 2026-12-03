@@ -17,7 +17,7 @@ final class FlowFilesystemBundleTest extends TestCase
     public function test_build_registers_as_filesystem_factory_attribute_for_autoconfiguration(): void
     {
         $container = new ContainerBuilder();
-        (new FlowFilesystemBundle())->build($container);
+        new FlowFilesystemBundle()->build($container);
         $container
             ->register(AutoconfiguredStubFilesystemFactory::class, AutoconfiguredStubFilesystemFactory::class)
             ->setAutoconfigured(true)
@@ -35,7 +35,7 @@ final class FlowFilesystemBundleTest extends TestCase
 
     public function test_bundle_alias_resolves_to_flow_filesystem(): void
     {
-        $extension = (new FlowFilesystemBundle())->getContainerExtension();
+        $extension = new FlowFilesystemBundle()->getContainerExtension();
 
         static::assertNotNull($extension);
         static::assertSame('flow_filesystem', $extension->getAlias());

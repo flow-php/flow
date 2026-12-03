@@ -40,7 +40,7 @@ final class ColumnChunkBuildersTest extends TestCase
         $schema = Schema::with($id, NestedColumn::struct('address', [$city]), FlatColumn::int64('other'));
         $builders = ColumnChunkBuilders::initialize(
             $schema,
-            (new Options())->set(Option::COLUMNS_BLOOM_FILTERS, [
+            new Options()->set(Option::COLUMNS_BLOOM_FILTERS, [
                 'id' => new BloomFilterOptions(),
                 'address.city' => new BloomFilterOptions(),
             ]),
@@ -59,15 +59,15 @@ final class ColumnChunkBuildersTest extends TestCase
             $bloomFilters[$container->columnChunk->flatPath()] = $container->bloomFilter;
         }
 
-        static::assertTrue($bloomFilters['id']?->check((new BloomHash())->of($id, 7)));
-        static::assertTrue($bloomFilters['address.city']?->check((new BloomHash())->of($city, 'Oslo')));
+        static::assertTrue($bloomFilters['id']?->check(new BloomHash()->of($id, 7)));
+        static::assertTrue($bloomFilters['address.city']?->check(new BloomHash()->of($city, 'Oslo')));
         static::assertNull($bloomFilters['other']);
 
         foreach ($builders->flush(4) as $container) {
             $bloomFilters[$container->columnChunk->flatPath()] = $container->bloomFilter;
         }
 
-        static::assertFalse($bloomFilters['id']?->check((new BloomHash())->of($id, 7)));
+        static::assertFalse($bloomFilters['id']?->check(new BloomHash()->of($id, 7)));
     }
 
     public function test_a_chunk_without_a_non_null_value_gets_one_empty_block(): void
@@ -75,7 +75,7 @@ final class ColumnChunkBuildersTest extends TestCase
         $schema = Schema::with(FlatColumn::int64('id'));
         $builders = ColumnChunkBuilders::initialize(
             $schema,
-            (new Options())->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => new BloomFilterOptions()]),
+            new Options()->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => new BloomFilterOptions()]),
             Compressions::UNCOMPRESSED,
         );
         $ids = new WriteFlatColumnValues($schema->getFlat('id'), [0], [0], []);
@@ -93,7 +93,7 @@ final class ColumnChunkBuildersTest extends TestCase
 
         ColumnChunkBuilders::initialize(
             Schema::with(FlatColumn::int64('id')),
-            (new Options())->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => 0.05]),
+            new Options()->set(Option::COLUMNS_BLOOM_FILTERS, ['id' => 0.05]),
             Compressions::UNCOMPRESSED,
         );
     }

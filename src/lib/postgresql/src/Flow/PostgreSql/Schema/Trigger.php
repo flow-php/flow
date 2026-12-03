@@ -32,7 +32,7 @@ final readonly class Trigger
         public bool $forEachRow = false,
         public ?string $whenCondition = null,
     ) {
-        $this->whenConditionKey = $whenCondition !== null ? (new ExpressionParser())->normalize($whenCondition) : null;
+        $this->whenConditionKey = $whenCondition !== null ? new ExpressionParser()->normalize($whenCondition) : null;
     }
 
     /**
@@ -88,7 +88,7 @@ final readonly class Trigger
         }
 
         if ($this->whenCondition !== null) {
-            $optionsStep = $optionsStep->when(ConditionFactory::fromAst((new ExpressionParser())->parse($this->whenCondition)));
+            $optionsStep = $optionsStep->when(ConditionFactory::fromAst(new ExpressionParser()->parse($this->whenCondition)));
         }
 
         return $optionsStep->execute($this->functionName);

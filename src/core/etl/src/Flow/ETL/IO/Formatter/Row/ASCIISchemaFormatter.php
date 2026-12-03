@@ -34,7 +34,7 @@ final readonly class ASCIISchemaFormatter implements SchemaFormatter
     public function format(Schema $schema): string
     {
         if ($this->asTable) {
-            return (new AsciiTableFormatter())->format($this->table($schema), false);
+            return new AsciiTableFormatter()->format($this->table($schema), false);
         }
 
         /** @var array<string, string> $buffer */
@@ -77,7 +77,7 @@ final readonly class ASCIISchemaFormatter implements SchemaFormatter
             $columns[] = new StringDefinition('metadata');
         }
 
-        return (new RowsBuilder(new Schema(...$columns), new AdaptiveBackend()))
+        return new RowsBuilder(new Schema(...$columns), new AdaptiveBackend())
             ->appendRows($rows)
             ->finish();
     }

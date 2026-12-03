@@ -39,7 +39,7 @@ final class MoveTest extends TestCase
         $fstab = new FilesystemTable($throwing, memory_filesystem('dest'));
 
         try {
-            (new Copy($fstab))->execute($src, $dest);
+            new Copy($fstab)->execute($src, $dest);
             static::fail('Expected RuntimeException to be thrown from throwing iterate()');
         } catch (RuntimeException $e) {
             static::assertSame('Throwing source stream failed mid-iterate', $e->getMessage());
@@ -60,7 +60,7 @@ final class MoveTest extends TestCase
         $srcStream->append('move-payload');
         $srcStream->close();
 
-        static::assertFalse((new Move($fstab))->execute($src, $dest));
+        static::assertFalse(new Move($fstab)->execute($src, $dest));
 
         static::assertNotNull($fstab->for($dest)->status($dest));
         static::assertSame('move-payload', $fstab->for($dest)->readFrom($dest)->content());
@@ -78,7 +78,7 @@ final class MoveTest extends TestCase
         $destPath = sys_get_temp_dir() . '/flow_move_test_' . bin2hex(random_bytes(4));
         $dest = path('file://' . $destPath);
 
-        static::assertTrue((new Move($fstab))->execute($src, $dest));
+        static::assertTrue(new Move($fstab)->execute($src, $dest));
 
         static::assertNull($fstab->for($src)->status($src));
         static::assertSame('move-payload', file_get_contents($destPath));
@@ -93,7 +93,7 @@ final class MoveTest extends TestCase
         file_put_contents($tmp, 'local-bytes');
         $destPath = $tmp . '.moved';
 
-        static::assertTrue((new Move($fstab))->execute(path('file://' . $tmp), path('file://' . $destPath)));
+        static::assertTrue(new Move($fstab)->execute(path('file://' . $tmp), path('file://' . $destPath)));
 
         static::assertFileDoesNotExist($tmp);
         static::assertSame('local-bytes', file_get_contents($destPath));

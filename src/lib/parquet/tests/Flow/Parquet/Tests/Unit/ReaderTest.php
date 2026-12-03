@@ -21,7 +21,7 @@ final class ReaderTest extends TestCase
 
         static::assertInstanceOf(
             AdaptiveParquetEngine::class,
-            (new ReflectionClass($reader))
+            new ReflectionClass($reader)
                 ->getProperty('engine')
                 ->getValue($reader),
         );
@@ -33,7 +33,7 @@ final class ReaderTest extends TestCase
 
         static::assertInstanceOf(
             PhpParquetEngine::class,
-            (new ReflectionClass($reader))
+            new ReflectionClass($reader)
                 ->getProperty('engine')
                 ->getValue($reader),
         );

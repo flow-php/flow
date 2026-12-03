@@ -59,7 +59,7 @@ final class UdpSyslogHandler implements ErrorHandler
             }
 
             $priority = $this->facility->value | $this->severity->value;
-            $timestamp = (new DateTimeImmutable())->format(DateTimeInterface::RFC3339);
+            $timestamp = new DateTimeImmutable()->format(DateTimeInterface::RFC3339);
             $hostname = gethostname();
 
             if ($hostname === false) {

@@ -7,7 +7,6 @@ namespace Flow\ETL\Adapter\Doctrine\Tests\Integration\Dialects;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use DOMDocument;
 use Flow\Doctrine\Bulk\Dialect\MySQLInsertOptions;
@@ -26,10 +25,10 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_delete_non_existent_rows(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -66,10 +65,10 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_delete_rows_using_existing_connection(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -106,11 +105,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_delete_with_composite_keys(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('group_id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('group_id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(
                     PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id', 'group_id')->create(),
@@ -151,11 +150,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_deletes_rows_by_single_key(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -195,11 +194,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_inserts_empty_rows(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -224,11 +223,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_inserts_multiple_rows_at_once(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -251,11 +250,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_inserts_multiple_rows_at_once_using_existing_connection(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -279,11 +278,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_inserts_multiple_rows_in_two_insert_queries(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -304,11 +303,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_inserts_new_rows_and_skip_already_existed(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -350,11 +349,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_inserts_xml_element_entry(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -394,11 +393,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_inserts_xml_entry(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
@@ -438,11 +437,11 @@ final class MySQLDbalLoaderTest extends IntegrationTestCase
     public function test_update_multiple_rows_at_once(): void
     {
         $this->mysqlDatabaseContext->createTable(
-            (new Table($table = 'flow_doctrine_bulk_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-                new Column('description', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            ]))
+            new Table($table = 'flow_doctrine_bulk_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+                new Column('description', Types::STRING, ['notnull' => true, 'length' => 255]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),

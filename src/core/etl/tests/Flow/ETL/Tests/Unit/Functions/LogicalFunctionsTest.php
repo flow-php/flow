@@ -17,22 +17,22 @@ final class LogicalFunctionsTest extends FlowTestCase
 {
     public function test_logical_operations(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('id')->isEven()->andNot(ref('id')->equals(lit(1))),
             ['id' => 1],
             schema(int_schema('id')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('id')->isOdd()->and(ref('id')->equals(lit(1))),
             ['id' => 1],
             schema(int_schema('id')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('id')->isEven()->or(ref('id')->equals(lit(1))),
             ['id' => 1],
             schema(int_schema('id')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('id')->isOdd()->andNot(ref('id')->equals(lit(1))),
             ['id' => 1],
             schema(int_schema('id')),

@@ -115,7 +115,7 @@ final class PostgreSqlKeySetExtractor implements BatchableExtractor, Extractor
             $page = KeySetPage::of($this->keySet, $fetched, $size, $expected);
 
             if ($page->rows !== []) {
-                $rows = (new RowsBuilder($schema, $backend))
+                $rows = new RowsBuilder($schema, $backend)
                     ->appendRows($page->rows)
                     ->finish();
 
@@ -153,7 +153,7 @@ final class PostgreSqlKeySetExtractor implements BatchableExtractor, Extractor
         }
 
         try {
-            return $this->derivedSchema ??= (new ResultSchema())->of(
+            return $this->derivedSchema ??= new ResultSchema()->of(
                 $this->client,
                 $this->read ??= ReadQuery::of($this->query, self::class),
                 $this->parameters,
@@ -168,7 +168,7 @@ final class PostgreSqlKeySetExtractor implements BatchableExtractor, Extractor
 
     public function statistics(): Statistics
     {
-        return $this->statistics ??= new Statistics(rows: (new ExplainedRows())->of(
+        return $this->statistics ??= new Statistics(rows: new ExplainedRows()->of(
             $this->client,
             $this->query,
             $this->parameters,

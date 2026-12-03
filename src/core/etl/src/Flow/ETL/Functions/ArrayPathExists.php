@@ -74,14 +74,14 @@ final class ArrayPathExists implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->array->returns(), $this->path->returns());
+        return new Nullability()->any(type_boolean(), $this->array->returns(), $this->path->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
         try {
-            $arrays = (new Parameter($this->array))->asArrays($rows, $backend);
-            $paths = (new Parameter($this->path))->asStrings($rows, $backend);
+            $arrays = new Parameter($this->array)->asArrays($rows, $backend);
+            $paths = new Parameter($this->path)->asStrings($rows, $backend);
         } catch (EvaluationException $e) {
             throw new EvaluationException(
                 $e->rowIndex,
@@ -114,6 +114,6 @@ final class ArrayPathExists implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

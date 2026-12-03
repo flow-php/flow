@@ -74,7 +74,7 @@ final class FloeStatisticsTest extends FlowIntegrationTestCase
         FloeStreamReaderContext::write($this->fs(), $path, array_to_rows([['id' => 1]], schema(int_schema('id'))));
 
         foreach ([[2, 3], [4, 5, 6]] as $ids) {
-            $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+            $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->append($path, schema(int_schema('id')));
 
             foreach ($ids as $id) {
                 $writer->write(array_to_rows([['id' => $id]], schema(int_schema('id'))));
@@ -117,7 +117,7 @@ final class FloeStatisticsTest extends FlowIntegrationTestCase
         FloeStreamReaderContext::write($this->fs(), $path, array_to_rows([['id' => 1]], schema(int_schema('id'))));
         $before = FloeStreamReaderContext::footer($this->fs(), $path)->statistics->byteSize;
 
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend()))->append($path, schema(int_schema('id')));
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend())->append($path, schema(int_schema('id')));
         $writer->write(array_to_rows([['id' => 2], ['id' => 3]], schema(int_schema('id'))));
         $writer->close();
 

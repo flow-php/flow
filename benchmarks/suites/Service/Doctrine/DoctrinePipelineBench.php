@@ -17,19 +17,19 @@ final class DoctrinePipelineBench
 {
     public static function seed(): void
     {
-        (new DoctrinePipelineScenario(BenchmarkRows::count()))->seed();
+        new DoctrinePipelineScenario(BenchmarkRows::count())->seed();
     }
 
     public static function drop(): void
     {
-        (new DoctrinePipelineScenario(BenchmarkRows::count()))->dropTable();
+        new DoctrinePipelineScenario(BenchmarkRows::count())->dropTable();
     }
 
     #[Bench\ParamProviders('rows')]
     #[Bench\Groups(['pipeline-service', 'service', 'service-doctrine'])]
     public function bench_pipeline_doctrine(array $params): void
     {
-        (new DoctrinePipelineScenario((int) $params['rows']))->run();
+        new DoctrinePipelineScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

@@ -99,7 +99,7 @@ final class RunCountsTest extends FlowTestCase
 
     public function test_a_run_without_workers_reports_the_parent_only(): void
     {
-        static::assertEquals(new Processes(Unit::fromBytes(7), []), (new RunCounts())->processes(Unit::fromBytes(7)));
+        static::assertEquals(new Processes(Unit::fromBytes(7), []), new RunCounts()->processes(Unit::fromBytes(7)));
     }
 
     public function test_absorb_takes_over_the_worker_peaks_with_the_reads(): void

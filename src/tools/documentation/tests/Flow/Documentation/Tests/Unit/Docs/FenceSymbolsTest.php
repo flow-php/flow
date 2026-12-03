@@ -19,14 +19,12 @@ final class FenceSymbolsTest extends TestCase
 
     public function test_a_fragment_without_a_php_tag_still_tokenizes(): void
     {
-        static::assertTrue((new FenceSymbols())->tokenizes($this->fences->php('echo from_csv("a.csv");')));
+        static::assertTrue(new FenceSymbols()->tokenizes($this->fences->php('echo from_csv("a.csv");')));
     }
 
     public function test_a_snippet_missing_its_terminator_does_not_tokenize(): void
     {
-        static::assertFalse((new FenceSymbols())->tokenizes($this->fences->php(
-            'data_frame()->read(from_csv("a.csv"))',
-        )));
+        static::assertFalse(new FenceSymbols()->tokenizes($this->fences->php('data_frame()->read(from_csv("a.csv"))')));
     }
 
     public function test_it_reports_a_function_this_project_does_not_define(): void

@@ -21,7 +21,7 @@ final class CSVEnclosureScanTest extends TestCase
     ): void {
         static::assertSame(
             $complete,
-            (new CSVEnclosureScan($separator, $enclosure, $escape))->endsOutsideAnEnclosure($buffer),
+            new CSVEnclosureScan($separator, $enclosure, $escape)->endsOutsideAnEnclosure($buffer),
         );
     }
 }

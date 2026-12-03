@@ -21,7 +21,7 @@ final class Int64DateTimeConverterTest extends TestCase
 {
     public function test_converting_date_times(): void
     {
-        $date = (new DateTimeImmutable('2021-01-01'))
+        $date = new DateTimeImmutable('2021-01-01')
             ->setTimezone(new DateTimeZone('UTC'))
             ->setTime(14, 56, 24, 54324);
 
@@ -72,7 +72,7 @@ final class Int64DateTimeConverterTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new Int64DateTimeConverter($unit))
+            new Int64DateTimeConverter($unit)
                 ->fromParquetType($value)
                 ->format('Y-m-d H:i:s.u P'),
         );
@@ -86,7 +86,7 @@ final class Int64DateTimeConverterTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new Int64DateTimeConverter($unit))->toParquetType(new DateTimeImmutable($dateTime)),
+            new Int64DateTimeConverter($unit)->toParquetType(new DateTimeImmutable($dateTime)),
         );
     }
 
@@ -97,7 +97,7 @@ final class Int64DateTimeConverterTest extends TestCase
             'DateTime 2262-04-12T00:00:00+00:00 is outside the TIMESTAMP(NANOS) range 1677-09-21 – 2262-04-11',
         );
 
-        (new Int64DateTimeConverter(TimeUnit::NANOSECONDS))->toParquetType(
+        new Int64DateTimeConverter(TimeUnit::NANOSECONDS)->toParquetType(
             new DateTimeImmutable('2262-04-12 00:00:00 UTC'),
         );
     }

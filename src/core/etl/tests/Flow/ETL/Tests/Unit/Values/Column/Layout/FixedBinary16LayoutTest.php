@@ -17,7 +17,7 @@ final class FixedBinary16LayoutTest extends TestCase
     {
         static::assertSame(
             [str_repeat('a', 16) . str_repeat("\0", 16)],
-            (new FixedBinary16Layout())->encode([str_repeat('a', 16), null]),
+            new FixedBinary16Layout()->encode([str_repeat('a', 16), null]),
         );
     }
 
@@ -35,7 +35,7 @@ final class FixedBinary16LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('FixedBinary16 values buffer of 15 bytes, expected 16 for 1 rows');
 
-        (new FixedBinary16Layout())->decode(new Buffers([str_repeat('a', 15)]), 1, [true]);
+        new FixedBinary16Layout()->decode(new Buffers([str_repeat('a', 15)]), 1, [true]);
     }
 
     public function test_refuses_a_wrong_length_for_two_rows(): void
@@ -43,6 +43,6 @@ final class FixedBinary16LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('FixedBinary16 values buffer of 15 bytes, expected 32 for 2 rows');
 
-        (new FixedBinary16Layout())->decode(new Buffers([str_repeat('a', 15)]), 2, [true, true]);
+        new FixedBinary16Layout()->decode(new Buffers([str_repeat('a', 15)]), 2, [true, true]);
     }
 }

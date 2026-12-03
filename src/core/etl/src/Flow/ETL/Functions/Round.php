@@ -82,9 +82,9 @@ final class Round implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asNumbers($rows, $backend);
-        $precisions = (new Parameter($this->precision))->asInts($rows, $backend);
-        $modes = (new Parameter($this->mode))->asInts($rows, $backend);
+        $values = new Parameter($this->value)->asNumbers($rows, $backend);
+        $precisions = new Parameter($this->precision)->asInts($rows, $backend);
+        $modes = new Parameter($this->mode)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -110,6 +110,6 @@ final class Round implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

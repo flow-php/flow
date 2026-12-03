@@ -24,7 +24,7 @@ final readonly class Flow
             $config = $config->build();
         }
 
-        $this->config = $config ?: (new ConfigBuilder())->build();
+        $this->config = $config ?: new ConfigBuilder()->build();
     }
 
     public static function setUp(ConfigBuilder|Config $config): self

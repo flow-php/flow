@@ -352,6 +352,6 @@ final class CopyFromBuilderTest extends TestCase
         $parseResult = $parsed->raw();
         $parseResult->setStmts([$rawStmt]);
 
-        return (new ParsedQuery($parseResult))->deparse();
+        return new ParsedQuery($parseResult)->deparse();
     }
 }

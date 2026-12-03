@@ -41,7 +41,7 @@ The Arrow Rust crates have more I/O features. This extension can add them in the
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.5+
 - Rust toolchain (rustc, cargo), from [rustup.rs](https://rustup.rs/)
 - clang / libclang (for ext-php-rs bindgen)
 - make

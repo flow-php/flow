@@ -838,6 +838,33 @@ final class HashJoinTest extends FlowTestCase
         static::assertSame([], $storage->liveBucketIds());
     }
 
+    public function test_storages_are_cleared_when_the_consumer_stops_early(): void
+    {
+        $storage = new SpyRowsStorage(new MemoryRowsStorage());
+        $joined = HashJoinMother::grace(
+            Expression::on(['id' => 'user_id']),
+            JoinType::left,
+            $storage,
+            batchSize: 1,
+        )->join(
+            (static function () {
+                yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
+            })(),
+            (static function () {
+                yield array_to_rows(
+                    [['user_id' => 1, 'name' => 'Alice']],
+                    schema(int_schema('user_id'), str_schema('name')),
+                );
+            })(),
+            flow_context()->backend(),
+        );
+
+        $joined->current();
+        unset($joined);
+
+        static::assertSame([], $storage->liveBucketIds());
+    }
+
     public function test_pairs_with_a_missing_right_side_read_only_left_buckets(): void
     {
         $storage = new SpyRowsStorage(new MemoryRowsStorage());
@@ -866,7 +893,7 @@ final class HashJoinTest extends FlowTestCase
 
     public function test_resident_join_forwards_stop_to_its_left_upstream(): void
     {
-        $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
+        $upstream = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5))->withBatchSize(1);
         $joined = HashJoinMother::resident(Expression::on(['id' => 'id']), JoinType::inner, batchSize: 1)->join(
             FlowTestCase::extracted($upstream, flow_context()->backend(), new Criteria()),
             (static function () {

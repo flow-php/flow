@@ -45,7 +45,7 @@ final class TracingValueResolverTest extends TestCase
         $request->attributes->set(HttpKernelSpanSubscriber::SPAN_ATTRIBUTE, $requestSpan);
         $argument = new ArgumentMetadata('id', 'int', false, false, null);
 
-        $resolved = iterator_to_array((new TracingValueResolver($inner, $telemetry))->resolve($request, $argument));
+        $resolved = iterator_to_array(new TracingValueResolver($inner, $telemetry)->resolve($request, $argument));
 
         static::assertSame(['resolved'], $resolved);
 
@@ -66,7 +66,7 @@ final class TracingValueResolverTest extends TestCase
         $inner = $this->createStub(ValueResolverInterface::class);
         $inner->method('resolve')->willReturn(['resolved']);
 
-        $resolved = iterator_to_array((new TracingValueResolver($inner, $telemetry))->resolve(
+        $resolved = iterator_to_array(new TracingValueResolver($inner, $telemetry)->resolve(
             new Request(),
             new ArgumentMetadata('id', 'int', false, false, null),
         ));
@@ -100,7 +100,7 @@ final class TracingValueResolverTest extends TestCase
         $caught = false;
 
         try {
-            iterator_to_array((new TracingValueResolver($inner, $telemetry))->resolve($request, $argument));
+            iterator_to_array(new TracingValueResolver($inner, $telemetry)->resolve($request, $argument));
         } catch (RuntimeException) {
             $caught = true;
         }

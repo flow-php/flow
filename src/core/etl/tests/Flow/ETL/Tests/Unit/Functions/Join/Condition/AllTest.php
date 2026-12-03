@@ -32,7 +32,7 @@ final class AllTest extends FlowTestCase
 
     public function test_from_description_takes_string_keyed_comparisons(): void
     {
-        $described = (new Equal('a', 'b'))->describe();
+        $described = new Equal('a', 'b')->describe();
 
         static::assertNotNull($described);
         static::assertEquals(
@@ -43,7 +43,7 @@ final class AllTest extends FlowTestCase
 
     public function test_describe_lists_comparisons_given_by_name(): void
     {
-        $described = (new All(new Equal('a', 'b'), x: new Equal('c', 'd')))->describe();
+        $described = new All(new Equal('a', 'b'), x: new Equal('c', 'd'))->describe();
 
         static::assertNotNull($described);
         static::assertTrue(array_is_list(type_array()->assert(
@@ -53,12 +53,12 @@ final class AllTest extends FlowTestCase
 
     public function test_left_lists_a_shared_column_once(): void
     {
-        static::assertEquals([ref('a')], (new All(new Equal('a', 'b'), new Equal('a', 'c')))->left());
+        static::assertEquals([ref('a')], new All(new Equal('a', 'b'), new Equal('a', 'c'))->left());
     }
 
     public function test_right_lists_a_shared_column_once(): void
     {
-        static::assertEquals([ref('b')], (new All(new Equal('a', 'b'), new Equal('c', 'b')))->right());
+        static::assertEquals([ref('b')], new All(new Equal('a', 'b'), new Equal('c', 'b'))->right());
     }
 
     public function test_describe_round_trips(): void
@@ -83,7 +83,7 @@ final class AllTest extends FlowTestCase
     {
         static::assertSame(
             [false],
-            (new All(new ConstantComparison(true), new ConstantComparison(false)))->compare(
+            new All(new ConstantComparison(true), new ConstantComparison(false))->compare(
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
                 array_to_rows([['id' => 2]], schema(int_schema('id'))),
             ),
@@ -94,7 +94,7 @@ final class AllTest extends FlowTestCase
     {
         static::assertSame(
             [true],
-            (new All(new ConstantComparison(true), new ConstantComparison(true)))->compare(
+            new All(new ConstantComparison(true), new ConstantComparison(true))->compare(
                 array_to_rows([['id' => 1]], schema(int_schema('id'))),
                 array_to_rows([['id' => 2]], schema(int_schema('id'))),
             ),
@@ -105,7 +105,7 @@ final class AllTest extends FlowTestCase
     {
         static::assertSame(
             [true, false, false],
-            (new All(new Equal('a', 'a'), new Equal('b', 'b')))->compare(
+            new All(new Equal('a', 'a'), new Equal('b', 'b'))->compare(
                 array_to_rows(
                     [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2], ['a' => 3, 'b' => 3]],
                     schema(int_schema('a'), int_schema('b')),

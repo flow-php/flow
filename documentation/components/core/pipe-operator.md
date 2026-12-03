@@ -113,13 +113,3 @@ final class UppercaseNames implements Transformation
 ```php ignore
 df() |> read(from_array([['name' => 'alice']])) |> new UppercaseNames() |> fetch();
 ```
-
-## PHP 8.3 and 8.4
-
-`|>` needs PHP 8.5. The steps work on every supported PHP version as plain calls:
-
-```php
-use function Flow\ETL\DSL\{df, fetch, filter, from_array, lit, ref};
-
-$rows = fetch()(filter(ref('a')->greaterThan(lit(1)))(df()->read(from_array([['a' => 1], ['a' => 2]]))));
-```

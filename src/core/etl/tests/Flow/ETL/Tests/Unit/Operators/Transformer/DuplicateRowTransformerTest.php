@@ -34,10 +34,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(float_schema('amount')),
-            (new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
+            new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
                 'amount',
                 lit(1.5),
-            )]))->bind(schema(int_schema('amount')))->output,
+            )])->bind(schema(int_schema('amount')))->output,
         );
     }
 
@@ -48,17 +48,17 @@ final class DuplicateRowTransformerTest extends FlowTestCase
             'Cannot combine types "integer", "list<integer>" - an explicit cast is required.',
         );
 
-        (new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
+        new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
             'amount',
             lit([1, 2]),
-        )]))->bind(schema(int_schema('amount')));
+        )])->bind(schema(int_schema('amount')));
     }
 
     public function test_a_null_condition_does_not_duplicate_the_row(): void
     {
         static::assertSame(
             [['id' => 1, 'dup' => null]],
-            (new DuplicateRowTransformer(ref('dup'), [new ScalarFunctionTransformer('id', lit(9))]))
+            new DuplicateRowTransformer(ref('dup'), [new ScalarFunctionTransformer('id', lit(9))])
                 ->transform(
                     array_to_rows(
                         [['id' => 1, 'dup' => null]],
@@ -79,7 +79,7 @@ final class DuplicateRowTransformerTest extends FlowTestCase
                 ['id' => 2, 'flag' => null],
                 ['id' => 2, 'flag' => true],
             ],
-            (new DuplicateRowTransformer(true, [new ScalarFunctionTransformer('flag', lit(true))]))
+            new DuplicateRowTransformer(true, [new ScalarFunctionTransformer('flag', lit(true))])
                 ->transform(array_to_rows([
                     ['id' => 1],
                     ['id' => 2],
@@ -90,10 +90,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
 
     public function test_a_transformation_that_adds_a_column_conforms_the_untouched_rows(): void
     {
-        $transformed = (new DuplicateRowTransformer(
+        $transformed = new DuplicateRowTransformer(
             ref('status')->equals(lit('inactive')),
             [new ScalarFunctionTransformer('flag', lit(true))],
-        ))->transform(
+        )->transform(
             array_to_rows(
                 [['id' => 1, 'status' => 'active'], ['id' => 2, 'status' => 'inactive']],
                 schema(int_schema('id'), string_schema('status')),
@@ -117,10 +117,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
         // Multiply::returns() strips nullability, so the duplicated batch declares a narrower column than
         // the source; the emitted batch must describe both.
         static::assertTrue(
-            (new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [new ScalarFunctionTransformer(
+            new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [new ScalarFunctionTransformer(
                 'amount',
                 ref('amount')->multiply(lit(-1)),
-            )]))
+            )])
                 ->transform(
                     array_to_rows(
                         [
@@ -173,10 +173,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
             ),
         );
 
-        $transformedRows = (new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [
+        $transformedRows = new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [
             new ScalarFunctionTransformer('amount', ref('amount')->multiply(lit(-1))),
             new ScalarFunctionTransformer('date_updated', ref('date_deactivated')),
-        ]))->transform($rows, flow_context()->backend());
+        ])->transform($rows, flow_context()->backend());
 
         static::assertCount(4, $transformedRows);
 
@@ -223,10 +223,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), string_schema('status'), bool_schema('flag', nullable: true)),
-            (new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [new ScalarFunctionTransformer(
+            new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [new ScalarFunctionTransformer(
                 'flag',
                 lit(true),
-            )]))->bind(schema(int_schema('id'), string_schema('status')))->output,
+            )])->bind(schema(int_schema('id'), string_schema('status')))->output,
         );
     }
 
@@ -234,18 +234,18 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new DuplicateRowTransformer(ref('missing')->equals(lit('x')), [new ScalarFunctionTransformer(
+        new DuplicateRowTransformer(ref('missing')->equals(lit('x')), [new ScalarFunctionTransformer(
             'flag',
             lit(true),
-        )]))->bind(schema(int_schema('id')));
+        )])->bind(schema(int_schema('id')));
     }
 
     public function test_doing_nothing_when_condition_is_not_satisfied(): void
     {
-        $transformedRows = (new DuplicateRowTransformer(
+        $transformedRows = new DuplicateRowTransformer(
             ref('status')->equals(lit('inactive')),
             [new ScalarFunctionTransformer('amount', ref('amount')->multiply(lit(-1)))],
-        ))->transform(
+        )->transform(
             array_to_rows(
                 [
                     ['id' => 1, 'status' => 'active', 'amount' => 100],
@@ -271,10 +271,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
 
     public function test_duplicating_row(): void
     {
-        $transformedRows = (new DuplicateRowTransformer(
+        $transformedRows = new DuplicateRowTransformer(
             ref('status')->equals(lit('inactive')),
             [new ScalarFunctionTransformer('amount', ref('amount')->multiply(lit(-1)))],
-        ))->transform(
+        )->transform(
             array_to_rows(
                 [
                     ['id' => 1, 'status' => 'active', 'amount' => 100],
@@ -303,7 +303,7 @@ final class DuplicateRowTransformerTest extends FlowTestCase
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new DuplicateRowTransformer(ref('missing')->equals(lit(1)), []))->transform(
+        new DuplicateRowTransformer(ref('missing')->equals(lit(1)), [])->transform(
             rows(schema()),
             flow_context()->backend(),
         );
@@ -316,10 +316,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
             'duplicateRow() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new DuplicateRowTransformer(ref('flags')->expand()->equals(lit(true)), [new ScalarFunctionTransformer(
+        new DuplicateRowTransformer(ref('flags')->expand()->equals(lit(true)), [new ScalarFunctionTransformer(
             'flag',
             lit(true),
-        )]))->bind(ListColumnsMother::schema());
+        )])->bind(ListColumnsMother::schema());
     }
 
     public function test_bind_refuses_an_expand_in_an_entry(): void
@@ -329,10 +329,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
             'duplicateRow() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
+        new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
             't',
             ref('tags')->expand(),
-        )]))->bind(ListColumnsMother::schema());
+        )])->bind(ListColumnsMother::schema());
     }
 
     public function test_an_unbound_transform_refuses_an_expand_in_an_entry(): void
@@ -342,15 +342,15 @@ final class DuplicateRowTransformerTest extends FlowTestCase
             'duplicateRow() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
+        new DuplicateRowTransformer(lit(true), [new ScalarFunctionTransformer(
             't',
             ref('tags')->expand(),
-        )]))->transform(ListColumnsMother::rows()->matchTo(ListColumnsMother::schema(), new AdaptiveBackend()), flow_context(config())->backend());
+        )])->transform(ListColumnsMother::rows()->matchTo(ListColumnsMother::schema(), new AdaptiveBackend()), flow_context(config())->backend());
     }
 
     public function test_does_not_describe(): void
     {
-        static::assertNull((new DuplicateRowTransformer(lit(true), []))->describe());
+        static::assertNull(new DuplicateRowTransformer(lit(true), [])->describe());
     }
 
     public function test_bind_declares_every_column_added_only_to_the_matched_rows(): void
@@ -362,10 +362,10 @@ final class DuplicateRowTransformerTest extends FlowTestCase
                 bool_schema('flag', nullable: true),
                 bool_schema('mark', nullable: true),
             ),
-            (new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [
+            new DuplicateRowTransformer(ref('status')->equals(lit('inactive')), [
                 new ScalarFunctionTransformer('flag', lit(true)),
                 new ScalarFunctionTransformer('mark', lit(false)),
-            ]))->bind(schema(int_schema('id'), string_schema('status')))->output,
+            ])->bind(schema(int_schema('id'), string_schema('status')))->output,
         );
     }
 }

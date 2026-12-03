@@ -286,7 +286,7 @@ final class ConstraintComparatorTest extends TestCase
 
     public function test_unnamed_checks_are_keyed_by_normalised_expression(): void
     {
-        $result = (new ConstraintComparator())->diffCheckConstraints([new CheckConstraint(
+        $result = new ConstraintComparator()->diffCheckConstraints([new CheckConstraint(
             "((status)::text = 'active'::text)",
         )], [new CheckConstraint("status = 'active'")]);
 

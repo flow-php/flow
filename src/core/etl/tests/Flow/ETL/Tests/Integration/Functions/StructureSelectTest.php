@@ -23,7 +23,7 @@ final class StructureSelectTest extends FlowTestCase
     {
         static::assertSame(
             '?structure{b?: string, a: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     structure_ref('user')->select('b', 'a'),
                     schema(structure_schema('user', type_structure([
@@ -41,7 +41,7 @@ final class StructureSelectTest extends FlowTestCase
     {
         static::assertSame(
             '?structure{0: integer}',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     structure_ref('user')->select('0'),
                     schema(structure_schema('user', type_structure([0 => type_integer(), 'b' => type_string()]))),

@@ -64,7 +64,7 @@ final readonly class KeyEncoder
         return (
             $rows->isEmpty()
                 ? []
-                : (new CanonicalEncoding())->ordered($this->columns($rows, new PhpBackend()), $rows->count())
+                : new CanonicalEncoding()->ordered($this->columns($rows, new PhpBackend()), $rows->count())
         );
     }
 
@@ -75,7 +75,7 @@ final readonly class KeyEncoder
      */
     public static function ofColumns(array $columns, int $count): array
     {
-        return $count < 1 ? [] : (new CanonicalEncoding())->ordered($columns, $count);
+        return $count < 1 ? [] : new CanonicalEncoding()->ordered($columns, $count);
     }
 
     public static function bucketOf(string $key, int $buckets, int $hashOffset): int

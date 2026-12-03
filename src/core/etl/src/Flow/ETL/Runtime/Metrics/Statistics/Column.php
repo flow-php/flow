@@ -96,7 +96,7 @@ final class Column
         };
 
         // every non-null value of the batch, typed: -0.0 is 0.0, NaN is NaN, datetimes keep their microseconds
-        $keys = (new KeyEncoder([$definition->name()]))->of(Rows::fromColumns(
+        $keys = new KeyEncoder([$definition->name()])->of(Rows::fromColumns(
             new Schema($definition),
             [$definition->name() => $column],
             $column->count(),

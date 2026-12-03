@@ -77,6 +77,6 @@ final class GlobPatternTest extends TestCase
     #[DataProvider('patterns')]
     public function test_matching(string $pattern, string $path, bool $expected): void
     {
-        static::assertSame($expected, (new GlobPattern($pattern))->matches($path));
+        static::assertSame($expected, new GlobPattern($pattern)->matches($path));
     }
 }

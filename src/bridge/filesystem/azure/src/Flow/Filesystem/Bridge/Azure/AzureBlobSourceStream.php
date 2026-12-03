@@ -75,7 +75,7 @@ final class AzureBlobSourceStream implements SourceStream
         $offset = $offset < 0 ? ($this->size() ?? 0) + $offset : $offset;
 
         return $this->blobService
-            ->getBlob($this->path->path(), (new GetBlobOptions())->withRange(new Range($offset, $offset + $length - 1)))
+            ->getBlob($this->path->path(), new GetBlobOptions()->withRange(new Range($offset, $offset + $length - 1)))
             ->content();
     }
 
@@ -125,7 +125,7 @@ final class AzureBlobSourceStream implements SourceStream
             $body = $this->blobService
                 ->getBlob(
                     $this->path->path(),
-                    (new GetBlobOptions())->withRange(new Range($offset, $offset + $rangeLength - 1)),
+                    new GetBlobOptions()->withRange(new Range($offset, $offset + $rangeLength - 1)),
                 )
                 ->stream();
             $received = 0;

@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Flow\Doctrine\Bulk\Tests\Unit;
 
+use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\DecimalType;
+use Doctrine\DBAL\Types\Exception\UnknownColumnType;
+use Doctrine\DBAL\Types\IntegerType;
+use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\DBAL\Types\Types;
 use Exception;
 use Flow\Doctrine\Bulk\BulkData;
@@ -50,9 +54,7 @@ final class TableDefinitionTest extends TestCase
         $column1 = $tableDefinition->dbalColumn('id');
         $column2 = $tableDefinition->dbalColumn('id');
 
-        // @mago-expect analysis:deprecated-method
-        // @mago-expect analysis:deprecated-method
-        static::assertSame($column1->getName(), $column2->getName());
+        static::assertSame($column1->getObjectName()->toString(), $column2->getObjectName()->toString());
         static::assertSame($column1->getTypeName(), $column2->getTypeName());
     }
 
@@ -87,6 +89,75 @@ final class TableDefinitionTest extends TestCase
         $tableDefinition->dbalColumn('ID');
     }
 
+    public function test_dbal_column_reads_columns_of_a_mixed_case_table(): void
+    {
+        $connection = $this->createSQLiteConnection();
+        $connection->createSchemaManager()->createTable(new Table('MixedCase', [
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('Name', Types::STRING, ['notnull' => true, 'length' => 255]),
+        ]));
+
+        static::assertSame(
+            'Name',
+            new TableDefinition('MixedCase', $connection)
+                ->dbalColumn('Name')
+                ->getObjectName()
+                ->getIdentifier()
+                ->getValue(),
+        );
+    }
+
+    public function test_dbal_column_reads_columns_of_a_quoted_table(): void
+    {
+        $connection = $this->createSQLiteConnection();
+        $connection->createSchemaManager()->createTable(new Table('"Quoted"', [
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('Name', Types::STRING, ['notnull' => true, 'length' => 255]),
+        ]));
+
+        static::assertSame(
+            'Name',
+            new TableDefinition('"Quoted"', $connection)
+                ->dbalColumn('Name')
+                ->getObjectName()
+                ->getIdentifier()
+                ->getValue(),
+        );
+    }
+
+    public function test_dbal_type_resolves_a_type_registered_only_on_the_connection(): void
+    {
+        static::assertInstanceOf(
+            DecimalType::class,
+            new TableDefinition('test_table', DriverManager::getConnection(
+                ['driver' => 'sqlite3', 'memory' => true],
+                new Configuration()->setTypeProvider(new TypeRegistry(['money' => new DecimalType()])),
+            ))->dbalType('money'),
+        );
+    }
+
+    public function test_dbal_type_resolves_each_type_name_once(): void
+    {
+        $connection = $this->createConnectionWithTable('test_table');
+        $tableDefinition = new TableDefinition('test_table', $connection);
+        $integerType = $tableDefinition->dbalType(Types::INTEGER);
+
+        $connection->getConfiguration()->setTypeProvider(new TypeRegistry([]));
+
+        static::assertInstanceOf(IntegerType::class, $integerType);
+        static::assertSame($integerType, $tableDefinition->dbalType(Types::INTEGER));
+    }
+
+    public function test_dbal_type_throws_doctrine_exception_for_unknown_type_name(): void
+    {
+        $tableDefinition = new TableDefinition('test_table', $this->createConnectionWithTable('test_table'));
+
+        $this->expectException(UnknownColumnType::class);
+        $this->expectExceptionMessage('Unknown column type "unknown_type" requested.');
+
+        $tableDefinition->dbalType('unknown_type');
+    }
+
     public function test_dbal_column_returns_column_with_correct_type(): void
     {
         $connection = $this->createConnectionWithTable('test_table');
@@ -94,8 +165,7 @@ final class TableDefinitionTest extends TestCase
 
         $nameColumn = $tableDefinition->dbalColumn('name');
 
-        // @mago-expect analysis:deprecated-method
-        static::assertSame('name', $nameColumn->getName());
+        static::assertSame('name', $nameColumn->getObjectName()->getIdentifier()->getValue());
         static::assertSame(Types::STRING, $nameColumn->getTypeName());
     }
 
@@ -107,8 +177,7 @@ final class TableDefinitionTest extends TestCase
         $column = $tableDefinition->dbalColumn('id');
 
         static::assertInstanceOf(Column::class, $column);
-        // @mago-expect analysis:deprecated-method
-        static::assertSame('id', $column->getName());
+        static::assertSame('id', $column->getObjectName()->getIdentifier()->getValue());
     }
 
     public function test_dbal_column_throws_exception_for_empty_column_name(): void
@@ -212,7 +281,7 @@ final class TableDefinitionTest extends TestCase
             array_diff_key($types, ['created_at_0' => true]),
         );
         // doctrine/dbal 4.6 reads datetime columns back as datetime_immutable
-        static::assertContains($types['created_at_0'], [Types::DATETIME_MUTABLE, Types::DATETIME_IMMUTABLE]);
+        static::assertContains($types['created_at_0'], ['datetime', Types::DATETIME_IMMUTABLE]);
     }
 
     public function test_dbal_types_with_empty_bulk_data_throws_exception(): void
@@ -397,11 +466,11 @@ final class TableDefinitionTest extends TestCase
     private function createComplexTestTable(Connection $connection, string $tableName): void
     {
         $table = new Table($tableName, [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
-            new Column('age', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('active', Type::getType(Types::BOOLEAN), ['notnull' => true]),
-            new Column('created_at', Type::getType(Types::DATETIME_MUTABLE), ['notnull' => true]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
+            new Column('age', Types::INTEGER, ['notnull' => true]),
+            new Column('active', Types::BOOLEAN, ['notnull' => true]),
+            new Column('created_at', 'datetime', ['notnull' => true]),
         ]);
 
         $connection->createSchemaManager()->createTable($table);
@@ -434,8 +503,8 @@ final class TableDefinitionTest extends TestCase
     private function createTestTable(Connection $connection, string $tableName): void
     {
         $table = new Table($tableName, [
-            new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-            new Column('name', Type::getType(Types::STRING), ['notnull' => true, 'length' => 255]),
+            new Column('id', Types::INTEGER, ['notnull' => true]),
+            new Column('name', Types::STRING, ['notnull' => true, 'length' => 255]),
         ]);
 
         $connection->createSchemaManager()->createTable($table);

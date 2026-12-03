@@ -23,7 +23,7 @@ final class IsValidExcelSheetNameTest extends FlowTestCase
     #[TestWith(['Sheet?Name'])]
     public function test_invalid_excel_sheet_name(string $invalidNames): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             is_valid_excel_sheet_name($invalidNames),
             [],
             schema(),
@@ -34,7 +34,7 @@ final class IsValidExcelSheetNameTest extends FlowTestCase
     #[TestWith(['Excel Sheet'])]
     public function test_valid_excel_sheet_name(string $sheetName): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             is_valid_excel_sheet_name(ref('sheet_name')),
             ['sheet_name' => $sheetName],
             schema(str_schema('sheet_name')),

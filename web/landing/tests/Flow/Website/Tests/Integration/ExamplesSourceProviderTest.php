@@ -17,7 +17,7 @@ final class ExamplesSourceProviderTest extends TestCase
 {
     public function test_data_sources_are_emitted_for_example_with_options(): void
     {
-        $sources = (new ExamplesSourceProvider(new Examples(__DIR__ . '/../Fixtures/WithDataFiles')))->all();
+        $sources = new ExamplesSourceProvider(new Examples(__DIR__ . '/../Fixtures/WithDataFiles'))->all();
 
         static::assertContainsEquals(
             new Source('example_option_data', [
@@ -32,7 +32,7 @@ final class ExamplesSourceProviderTest extends TestCase
 
     public function test_data_sources_are_emitted_for_example_without_options(): void
     {
-        $sources = (new ExamplesSourceProvider(new Examples(__DIR__ . '/../Fixtures/WithDataFiles')))->all();
+        $sources = new ExamplesSourceProvider(new Examples(__DIR__ . '/../Fixtures/WithDataFiles'))->all();
 
         static::assertContainsEquals(
             new Source('example_data', [
@@ -46,7 +46,7 @@ final class ExamplesSourceProviderTest extends TestCase
 
     public function test_no_data_sources_are_emitted_when_example_ships_no_input(): void
     {
-        $sources = (new ExamplesSourceProvider(new Examples(__DIR__ . '/../Fixtures/Valid')))->all();
+        $sources = new ExamplesSourceProvider(new Examples(__DIR__ . '/../Fixtures/Valid'))->all();
 
         static::assertSame(
             ['example', 'example_playground'],

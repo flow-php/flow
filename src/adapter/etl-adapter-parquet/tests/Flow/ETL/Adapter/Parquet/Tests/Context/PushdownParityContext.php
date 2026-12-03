@@ -88,9 +88,9 @@ final class PushdownParityContext
             'd92' => $id + 0.25,
             'd182' => $id + 0.25,
             'tenth' => $id + 0.1,
-            'day' => (new DateTimeImmutable('2024-01-01'))->modify(sprintf('+%d days', $id)),
-            'ts_us' => (new DateTimeImmutable('2024-01-01 00:00:00.123456'))->modify(sprintf('+%d hours', $id)),
-            'ts_ns' => (new DateTimeImmutable('2024-01-01 00:00:00.123456'))->modify(sprintf('+%d hours', $id)),
+            'day' => new DateTimeImmutable('2024-01-01')->modify(sprintf('+%d days', $id)),
+            'ts_us' => new DateTimeImmutable('2024-01-01 00:00:00.123456')->modify(sprintf('+%d hours', $id)),
+            'ts_ns' => new DateTimeImmutable('2024-01-01 00:00:00.123456')->modify(sprintf('+%d hours', $id)),
             'uuid' => sprintf('00000000-0000-4000-8000-%012d', $id),
         ];
 

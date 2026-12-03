@@ -70,11 +70,11 @@ final class SchemaExpressionRoundTripTest extends PostgreSqlTestCase
             ->table('t');
 
         static::assertTrue(
-            (new TableComparator(
+            new TableComparator(
                 new IndexComparator(new GreedySimilarityRenameStrategy(new SimilarTextStrategy())),
                 new ConstraintComparator(),
                 new GreedySimilarityRenameStrategy(new SimilarTextStrategy()),
-            ))
+            )
                 ->compare($introspected, $declared)
                 ->isEmpty(),
         );
@@ -105,11 +105,11 @@ final class SchemaExpressionRoundTripTest extends PostgreSqlTestCase
             ->table('t');
 
         static::assertTrue(
-            (new TableComparator(
+            new TableComparator(
                 new IndexComparator(new GreedySimilarityRenameStrategy(new SimilarTextStrategy())),
                 new ConstraintComparator(),
                 new GreedySimilarityRenameStrategy(new SimilarTextStrategy()),
-            ))
+            )
                 ->compare($introspected, $declared)
                 ->isEmpty(),
         );
@@ -157,11 +157,11 @@ final class SchemaExpressionRoundTripTest extends PostgreSqlTestCase
             ->table('t');
 
         static::assertTrue(
-            (new TableComparator(
+            new TableComparator(
                 new IndexComparator(new GreedySimilarityRenameStrategy(new SimilarTextStrategy())),
                 new ConstraintComparator(),
                 new GreedySimilarityRenameStrategy(new SimilarTextStrategy()),
-            ))
+            )
                 ->compare($introspected, $declared)
                 ->isEmpty(),
         );

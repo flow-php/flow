@@ -28,7 +28,7 @@ final class CombineSortAndLimitTest extends FlowTestCase
         $read = NodeMother::read();
         $columns = [ref('id')->asc()];
 
-        $topN = (new CombineSortAndLimit())
+        $topN = new CombineSortAndLimit()
             ->apply(NodeMother::plan(NodeMother::limit(new Sort($read, $columns), 5)), config()->backend())
             ->spine();
         static::assertInstanceOf(TopN::class, $topN);
@@ -41,7 +41,7 @@ final class CombineSortAndLimitTest extends FlowTestCase
     {
         $plan = NodeMother::plan(NodeMother::limit(NodeMother::select(NodeMother::sort(NodeMother::read())), 5));
 
-        static::assertSame($plan->root, (new CombineSortAndLimit())->apply($plan, config()->backend())->root);
+        static::assertSame($plan->root, new CombineSortAndLimit()->apply($plan, config()->backend())->root);
     }
 
     public function test_a_sort_another_consumer_reads_stays_for_that_consumer(): void
@@ -49,7 +49,7 @@ final class CombineSortAndLimitTest extends FlowTestCase
         $sort = NodeMother::sort(NodeMother::read());
         $write = new Write($sort, to_memory(new ArrayMemory()));
 
-        $plan = (new CombineSortAndLimit())->apply(
+        $plan = new CombineSortAndLimit()->apply(
             new LogicalPlan(new Outputs(new Result(NodeMother::limit($sort, 5)), $write)),
             config()->backend(),
         );
@@ -63,14 +63,14 @@ final class CombineSortAndLimitTest extends FlowTestCase
     {
         $sort = NodeMother::sort(NodeMother::read());
 
-        static::assertSame($sort, (new CombineSortAndLimit())->of($sort, $sort));
+        static::assertSame($sort, new CombineSortAndLimit()->of($sort, $sort));
     }
 
     public function test_a_limit_over_anything_but_a_sort_is_returned_as_is(): void
     {
         $limit = NodeMother::limit(NodeMother::select(NodeMother::sort(NodeMother::read())), 5);
 
-        static::assertSame($limit, (new CombineSortAndLimit())->of($limit, $limit));
+        static::assertSame($limit, new CombineSortAndLimit()->of($limit, $limit));
     }
 
     public function test_a_limit_over_a_sort_becomes_a_top_n_over_the_sorts_input_columns_and_limit(): void
@@ -79,7 +79,7 @@ final class CombineSortAndLimitTest extends FlowTestCase
         $columns = [ref('id')->asc()];
 
         $limit = NodeMother::limit(new Sort($read, $columns), 5);
-        $topN = (new CombineSortAndLimit())->of($limit, $limit);
+        $topN = new CombineSortAndLimit()->of($limit, $limit);
 
         static::assertInstanceOf(TopN::class, $topN);
         static::assertSame([$read], $topN->children());
@@ -92,7 +92,7 @@ final class CombineSortAndLimitTest extends FlowTestCase
         $algorithm = external_sort()->memoryLimit(Unit::fromMb(1));
 
         $limit = NodeMother::limit(new Sort(NodeMother::read(), [ref('id')->asc()], $algorithm), 1_000_000);
-        $topN = (new CombineSortAndLimit())->of($limit, $limit);
+        $topN = new CombineSortAndLimit()->of($limit, $limit);
 
         static::assertInstanceOf(TopN::class, $topN);
         static::assertSame($algorithm, $topN->algorithm);

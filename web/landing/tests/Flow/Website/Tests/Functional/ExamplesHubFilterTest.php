@@ -19,7 +19,7 @@ final class ExamplesHubFilterTest extends EndToEndTestCase
         $expected = array_values(array_map(
             static fn(array $card): string => $card['topic'] . '/' . $card['example'],
             array_filter(
-                (new Examples(dirname(__DIR__, 5) . '/content/examples'))->cards(),
+                new Examples(dirname(__DIR__, 5) . '/content/examples')->cards(),
                 static fn(array $card): bool => $card['topic'] === 'reading' && in_array('CSV', $card['tags'], true),
             ),
         ));

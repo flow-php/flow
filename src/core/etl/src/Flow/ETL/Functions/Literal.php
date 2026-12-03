@@ -65,7 +65,7 @@ final class Literal implements ScalarFunction
 
     public static function fromDescription(#[SensitiveParameter] array $data, Rebuild $rebuild): static
     {
-        return new self((new LiteralValue())->decode(type_array()->assert($data['value'] ?? null)));
+        return new self(new LiteralValue()->decode(type_array()->assert($data['value'] ?? null)));
     }
 
     /**
@@ -81,7 +81,7 @@ final class Literal implements ScalarFunction
      */
     public function describe(): ?Description
     {
-        $value = (new LiteralValue())->encode($this->value);
+        $value = new LiteralValue()->encode($this->value);
 
         return $value === null ? null : new Description(self::class, ['value' => $value]);
     }
@@ -101,7 +101,7 @@ final class Literal implements ScalarFunction
     public function returns(): Type
     {
         // lit(null) is a nullable null column - a bare NullType would count as NOT NULL.
-        return $this->value === null ? type_optional(type_null()) : (new TypeDetector())->detectType($this->value);
+        return $this->value === null ? type_optional(type_null()) : new TypeDetector()->detectType($this->value);
     }
 
     public function eval(Rows $rows, Backend $backend): Column
@@ -115,7 +115,7 @@ final class Literal implements ScalarFunction
         $type = $type instanceof NullType ? $type : type_optional($type);
 
         // @mago-ignore analysis:possibly-invalid-argument
-        return $this->column = (new ResultColumn($backend))->holdsLosslessly($type)
+        return $this->column = new ResultColumn($backend)->holdsLosslessly($type)
             ? $backend->constant(Definitions::of('value', $type), $this->value, $rows->count())
             : new ValueColumn($rows->isEmpty() ? [] : array_fill(0, $rows->count(), $this->value));
     }

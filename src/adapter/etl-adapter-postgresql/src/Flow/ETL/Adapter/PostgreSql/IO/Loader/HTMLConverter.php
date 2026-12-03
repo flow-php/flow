@@ -28,7 +28,6 @@ final readonly class HTMLConverter implements ValueConverter
         }
 
         if ($value instanceof HTMLDocument) {
-            // @mago-ignore analysis:unavailable-method
             return $value->saveHTML() ?: null;
         }
 

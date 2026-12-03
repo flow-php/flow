@@ -44,10 +44,10 @@ final class MemoryMeterProviderTest extends TestCase
 
     public function test_meter_returns_meter_instance(): void
     {
-        static::assertInstanceOf(Meter::class, (new MeterProvider(
+        static::assertInstanceOf(Meter::class, new MeterProvider(
             $this->createProcessor(),
             ClockMother::frozen(),
-        ))->meter(ResourceMother::default(), 'test-lib', '1.0.0'));
+        )->meter(ResourceMother::default(), 'test-lib', '1.0.0'));
     }
 
     public function test_metrics_returns_empty_before_flush(): void

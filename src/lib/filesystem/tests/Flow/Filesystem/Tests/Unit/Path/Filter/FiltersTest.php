@@ -16,6 +16,6 @@ final class FiltersTest extends TestCase
         $onlyFiles = new OnlyFiles();
         $keepAll = new KeepAll();
 
-        static::assertSame([$onlyFiles, $keepAll], (new Filters($onlyFiles))->add($keepAll)->filters());
+        static::assertSame([$onlyFiles, $keepAll], new Filters($onlyFiles)->add($keepAll)->filters());
     }
 }

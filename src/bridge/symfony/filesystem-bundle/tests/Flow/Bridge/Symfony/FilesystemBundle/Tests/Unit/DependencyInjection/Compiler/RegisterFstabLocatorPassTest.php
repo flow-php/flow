@@ -23,7 +23,7 @@ final class RegisterFstabLocatorPassTest extends TestCase
             'fstabs' => ['primary' => ['filesystems' => ['memory' => []]]],
         ]);
 
-        (new RegisterFstabLocatorPass())->process($container);
+        new RegisterFstabLocatorPass()->process($container);
 
         static::assertSame('', $container->getParameter(RegisterFstabLocatorPass::DEFAULT_FSTAB_PARAMETER));
     }
@@ -32,7 +32,7 @@ final class RegisterFstabLocatorPassTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new RegisterFstabLocatorPass())->process($container);
+        new RegisterFstabLocatorPass()->process($container);
 
         static::assertFalse($container->hasDefinition(RegisterFstabLocatorPass::LOCATOR_SERVICE_ID));
         static::assertFalse($container->hasParameter(RegisterFstabLocatorPass::DEFAULT_FSTAB_PARAMETER));
@@ -46,7 +46,7 @@ final class RegisterFstabLocatorPassTest extends TestCase
             'fstabs' => ['primary' => ['filesystems' => ['memory' => []]]],
         ]);
 
-        (new RegisterFstabLocatorPass())->process($container);
+        new RegisterFstabLocatorPass()->process($container);
 
         static::assertSame('primary', $container->getParameter(RegisterFstabLocatorPass::DEFAULT_FSTAB_PARAMETER));
     }
@@ -62,7 +62,7 @@ final class RegisterFstabLocatorPassTest extends TestCase
             ],
         ]);
 
-        (new RegisterFstabLocatorPass())->process($container);
+        new RegisterFstabLocatorPass()->process($container);
 
         $definition = $container->getDefinition(RegisterFstabLocatorPass::LOCATOR_SERVICE_ID);
         static::assertSame(ServiceLocator::class, $definition->getClass());

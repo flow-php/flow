@@ -62,7 +62,7 @@ final class CachePoolRegistrationTest extends KernelTestCase
                 $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container): void {
                     $container->setDefinition(
                         'test.marshaller',
-                        (new Definition(DefaultMarshaller::class))->setPublic(true),
+                        new Definition(DefaultMarshaller::class)->setPublic(true),
                     );
                 });
             },
@@ -74,7 +74,7 @@ final class CachePoolRegistrationTest extends KernelTestCase
 
         static::assertSame(
             $container->get('test.marshaller'),
-            (new ReflectionObject($adapter))
+            new ReflectionObject($adapter)
                 ->getProperty('marshaller')
                 ->getValue($adapter),
         );

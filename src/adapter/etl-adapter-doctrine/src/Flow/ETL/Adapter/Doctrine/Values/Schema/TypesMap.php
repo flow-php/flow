@@ -4,27 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\Doctrine\Values\Schema;
 
-use Doctrine\DBAL\Types\BigIntType;
-use Doctrine\DBAL\Types\BlobType;
-use Doctrine\DBAL\Types\BooleanType as DoctrineBooleanType;
-use Doctrine\DBAL\Types\DateImmutableType;
-use Doctrine\DBAL\Types\DateTimeImmutableType;
-use Doctrine\DBAL\Types\DateTimeType as DoctrineDateTimeType;
-use Doctrine\DBAL\Types\DateTimeTzImmutableType;
-use Doctrine\DBAL\Types\DateTimeTzType;
-use Doctrine\DBAL\Types\DateType as DoctrineDateType;
-use Doctrine\DBAL\Types\DecimalType;
-use Doctrine\DBAL\Types\FloatType as DoctrineFloatType;
-use Doctrine\DBAL\Types\GuidType;
-use Doctrine\DBAL\Types\IntegerType as DoctrineIntegerType;
-use Doctrine\DBAL\Types\JsonType as DoctrineJsonType;
-use Doctrine\DBAL\Types\SmallFloatType;
-use Doctrine\DBAL\Types\SmallIntType;
-use Doctrine\DBAL\Types\StringType as DoctrineStringType;
-use Doctrine\DBAL\Types\TextType;
-use Doctrine\DBAL\Types\TimeImmutableType;
-use Doctrine\DBAL\Types\TimeType as DoctrineTimeType;
-use Doctrine\DBAL\Types\Type as DbalType;
+use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Values\Schema;
 use Flow\Types\Type as FlowType;
@@ -48,7 +28,6 @@ use Flow\Types\Type\Native\IntegerType;
 use Flow\Types\Type\Native\StringType;
 use InvalidArgumentException as BaseInvalidArgumentException;
 
-use function array_flip;
 use function array_key_exists;
 use function count;
 use function is_a;
@@ -57,57 +36,57 @@ use function sprintf;
 final class TypesMap
 {
     /**
-     * @var array<class-string<DbalType>, class-string<FlowType<mixed>>>
+     * @var array<string, class-string<FlowType<mixed>>>
      */
     public const array DBAL_TYPES = [
-        DoctrineStringType::class => StringType::class,
-        TextType::class => StringType::class,
-        DoctrineIntegerType::class => IntegerType::class,
-        BigIntType::class => IntegerType::class,
-        SmallIntType::class => IntegerType::class,
-        DoctrineFloatType::class => FloatType::class,
-        SmallFloatType::class => FloatType::class,
-        DoctrineBooleanType::class => BooleanType::class,
-        DoctrineDateType::class => DateType::class,
-        DateImmutableType::class => DateType::class,
-        TimeImmutableType::class => TimeType::class,
-        DoctrineTimeType::class => TimeType::class,
-        DateTimeImmutableType::class => DateTimeType::class,
-        DateTimeTzImmutableType::class => DateTimeType::class,
-        DateTimeTzType::class => DateTimeType::class,
-        DoctrineDateTimeType::class => DateTimeType::class,
-        GuidType::class => UuidType::class,
-        DoctrineJsonType::class => JsonType::class,
-        BlobType::class => StringType::class,
-        DecimalType::class => FloatType::class,
+        Types::STRING => StringType::class,
+        Types::TEXT => StringType::class,
+        Types::INTEGER => IntegerType::class,
+        Types::BIGINT => IntegerType::class,
+        Types::SMALLINT => IntegerType::class,
+        Types::FLOAT => FloatType::class,
+        Types::SMALLFLOAT => FloatType::class,
+        Types::BOOLEAN => BooleanType::class,
+        'date' => DateType::class,
+        Types::DATE_IMMUTABLE => DateType::class,
+        Types::TIME_IMMUTABLE => TimeType::class,
+        'time' => TimeType::class,
+        Types::DATETIME_IMMUTABLE => DateTimeType::class,
+        Types::DATETIMETZ_IMMUTABLE => DateTimeType::class,
+        'datetimetz' => DateTimeType::class,
+        'datetime' => DateTimeType::class,
+        Types::GUID => UuidType::class,
+        Types::JSON => JsonType::class,
+        Types::BLOB => StringType::class,
+        Types::DECIMAL => FloatType::class,
     ];
 
     /**
-     * @var array<class-string<FlowType<mixed>>, class-string<DbalType>>
+     * @var array<class-string<FlowType<mixed>>, non-empty-string>
      */
     public const array FLOW_TYPES = [
-        StringType::class => DoctrineStringType::class,
-        IntegerType::class => DoctrineIntegerType::class,
-        FloatType::class => DoctrineFloatType::class,
-        BooleanType::class => DoctrineBooleanType::class,
-        DateType::class => DateImmutableType::class,
-        TimeType::class => TimeImmutableType::class,
-        DateTimeType::class => DateTimeImmutableType::class,
-        UuidType::class => GuidType::class,
-        TimeZoneType::class => DoctrineStringType::class,
-        JsonType::class => DoctrineJsonType::class,
-        XMLType::class => DoctrineStringType::class,
-        XMLElementType::class => DoctrineStringType::class,
-        HTMLType::class => DoctrineStringType::class,
-        HTMLElementType::class => DoctrineStringType::class,
-        EnumType::class => DoctrineStringType::class,
-        ListType::class => DoctrineJsonType::class,
-        MapType::class => DoctrineJsonType::class,
-        StructureType::class => DoctrineJsonType::class,
+        StringType::class => Types::STRING,
+        IntegerType::class => Types::INTEGER,
+        FloatType::class => Types::FLOAT,
+        BooleanType::class => Types::BOOLEAN,
+        DateType::class => Types::DATE_IMMUTABLE,
+        TimeType::class => Types::TIME_IMMUTABLE,
+        DateTimeType::class => Types::DATETIME_IMMUTABLE,
+        UuidType::class => Types::GUID,
+        TimeZoneType::class => Types::STRING,
+        JsonType::class => Types::JSON,
+        XMLType::class => Types::STRING,
+        XMLElementType::class => Types::STRING,
+        HTMLType::class => Types::STRING,
+        HTMLElementType::class => Types::STRING,
+        EnumType::class => Types::STRING,
+        ListType::class => Types::JSON,
+        MapType::class => Types::JSON,
+        StructureType::class => Types::JSON,
     ];
 
     /**
-     * @var array<class-string<FlowType<mixed>>, class-string<DbalType>>
+     * @var array<class-string<FlowType<mixed>>, non-empty-string>
      */
     private array $map;
 
@@ -121,37 +100,31 @@ final class TypesMap
                 throw new InvalidArgumentException(sprintf('"%s" is not a valid type.', $flowType));
             }
 
-            if (!is_a($dbalType, DbalType::class, true)) {
-                throw new InvalidArgumentException(sprintf('"%s" is not a valid Doctrine DBAL type.', $dbalType));
+            if ($dbalType === '') {
+                throw new InvalidArgumentException(sprintf(
+                    'Doctrine DBAL type name for "%s" must be a non-empty string.',
+                    $flowType,
+                ));
             }
         }
 
         if (!count($map)) {
             $this->map = self::FLOW_TYPES;
         } else {
-            /** @var array<class-string<FlowType<mixed>>, class-string<DbalType>> $map */
+            /** @var array<class-string<FlowType<mixed>>, non-empty-string> $map */
             $this->map = $map;
         }
     }
 
     /**
-     * Build DBAL types array from a schema's definitions.
-     *
-     * @return array<string, DbalType> Column name => DBAL Type instance
+     * @return array<string, non-empty-string> Column name => DBAL type name
      */
     public function flowSchemaTypes(Schema $schema): array
     {
         $types = [];
-        $typeClassToName = array_flip(DbalType::getTypesMap());
 
         foreach ($schema->definitions() as $definition) {
-            $dbalTypeClass = $this->toDbalType($definition->type()::class);
-
-            if (!array_key_exists($dbalTypeClass, $typeClassToName)) {
-                throw new BaseInvalidArgumentException(sprintf('DBAL type "%s" is not registered.', $dbalTypeClass));
-            }
-
-            $types[$definition->name()] = DbalType::getType($typeClassToName[$dbalTypeClass]);
+            $types[$definition->name()] = $this->toDbalType($definition->type()::class);
         }
 
         return $types;
@@ -160,7 +133,7 @@ final class TypesMap
     /**
      * @param class-string<FlowType<mixed>> $flowType
      *
-     * @return class-string<DbalType>
+     * @return non-empty-string
      */
     public function toDbalType(string $flowType): string
     {

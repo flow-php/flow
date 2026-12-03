@@ -170,7 +170,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(enum_schema('single_enum', FlowTestSingleEnum::class, false))),
+            new OpenAPIConverter()->toOpenAPI(schema(enum_schema('single_enum', FlowTestSingleEnum::class, false))),
         );
     }
 
@@ -179,7 +179,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
         static::assertSame(
             ['c', 'a', 'b'],
             array_keys(type_array()->assert(
-                (new OpenAPIConverter())->toOpenAPI(schema(
+                new OpenAPIConverter()->toOpenAPI(schema(
                     str_schema('c'),
                     str_schema('a'),
                     str_schema('b'),
@@ -201,7 +201,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(definition_from_type('items', type_array(), false))),
+            new OpenAPIConverter()->toOpenAPI(schema(definition_from_type('items', type_array(), false))),
         );
     }
 
@@ -218,7 +218,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(enum_schema('priority', FlowTestBackedEnum::class, false))),
+            new OpenAPIConverter()->toOpenAPI(schema(enum_schema('priority', FlowTestBackedEnum::class, false))),
         );
     }
 
@@ -235,7 +235,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(enum_schema('int_enum', FlowTestIntBackedEnum::class, false))),
+            new OpenAPIConverter()->toOpenAPI(schema(enum_schema('int_enum', FlowTestIntBackedEnum::class, false))),
         );
     }
 
@@ -246,7 +246,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
     #[DataProvider('basic_types_provider')]
     public function test_to_open_api_with_basic_types(Definition $definition, array $expected): void
     {
-        $result = (new OpenAPIConverter())->toOpenAPI(schema($definition));
+        $result = new OpenAPIConverter()->toOpenAPI(schema($definition));
 
         static::assertSame(
             [
@@ -280,7 +280,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(
+            new OpenAPIConverter()->toOpenAPI(schema(
                 int_schema('id', false),
                 str_schema('name', true, Metadata::empty()->add('description', 'User name')),
                 bool_schema('active', false, Metadata::empty()->add('example', true)),
@@ -315,7 +315,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(structure_schema('s', type_structure([
+            new OpenAPIConverter()->toOpenAPI(schema(structure_schema('s', type_structure([
                 'z' => type_integer(),
                 'a' => structure_element('a', type_string(), optional: true),
                 'b' => type_string(),
@@ -350,7 +350,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(structure_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(structure_schema(
                 'nested',
                 type_structure([
                     'level1' => type_structure([
@@ -371,7 +371,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                 'type' => 'object',
                 'properties' => [],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema()),
+            new OpenAPIConverter()->toOpenAPI(schema()),
         );
     }
 
@@ -388,7 +388,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(list_schema('tags', type_list(type_string()), false))),
+            new OpenAPIConverter()->toOpenAPI(schema(list_schema('tags', type_list(type_string()), false))),
         );
     }
 
@@ -405,7 +405,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(map_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(map_schema(
                 'metadata',
                 type_map(type_string(), type_integer()),
                 false,
@@ -427,7 +427,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(str_schema(
                 'name',
                 false,
                 Metadata::empty()->add('description', 'User full name')->add('example', 'John Doe'),
@@ -448,7 +448,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(str_schema(
                 'name',
                 false,
                 Metadata::empty()->add('description', 'User name'),
@@ -469,11 +469,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(int_schema(
-                'age',
-                false,
-                Metadata::empty()->add('example', 25),
-            ))),
+            new OpenAPIConverter()->toOpenAPI(schema(int_schema('age', false, Metadata::empty()->add('example', 25)))),
         );
     }
 
@@ -489,7 +485,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(str_schema(
                 'name',
                 false,
                 Metadata::empty()->add('custom_key', 'custom_value'),
@@ -511,7 +507,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(str_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(str_schema(
                 'mixed_meta',
                 false,
                 Metadata::empty()
@@ -535,7 +531,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     'price' => ['type' => 'number', 'nullable' => true],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(
+            new OpenAPIConverter()->toOpenAPI(schema(
                 int_schema('id', false),
                 str_schema('name', true),
                 bool_schema('active', false),
@@ -560,7 +556,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(list_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(list_schema(
                 'nested_tags',
                 type_list(type_list(type_integer())),
                 false,
@@ -571,7 +567,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
     public function test_to_open_api_with_special_field_names(): void
     {
         $properties = type_array()->assert(
-            (new OpenAPIConverter())->toOpenAPI(schema(
+            new OpenAPIConverter()->toOpenAPI(schema(
                 str_schema('field-with-dashes', false),
                 str_schema('field_with_underscores', false),
                 str_schema('fieldWithCamelCase', false),
@@ -595,7 +591,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
     #[DataProvider('special_types_provider')]
     public function test_to_open_api_with_special_types(Definition $definition, array $expected): void
     {
-        $result = (new OpenAPIConverter())->toOpenAPI(schema($definition));
+        $result = new OpenAPIConverter()->toOpenAPI(schema($definition));
 
         static::assertSame(
             [
@@ -623,7 +619,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(structure_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(structure_schema(
                 'optional_only',
                 type_structure(['optional_field' => structure_element(
                     'optional_field',
@@ -652,7 +648,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(structure_schema(
+            new OpenAPIConverter()->toOpenAPI(schema(structure_schema(
                 'address',
                 type_structure([
                     'street' => type_string(),
@@ -675,7 +671,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     'active' => ['type' => 'boolean', 'nullable' => false],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(
+            new OpenAPIConverter()->toOpenAPI(schema(
                 int_schema('id', false),
                 str_schema('name', true),
                 bool_schema('active', false, Metadata::empty()->add('key', 'value')),
@@ -696,7 +692,7 @@ final class FlowToOpenAPIConverterTest extends TestCase
                     ],
                 ],
             ],
-            (new OpenAPIConverter())->toOpenAPI(schema(enum_schema('status', FlowTestUnitEnum::class, false))),
+            new OpenAPIConverter()->toOpenAPI(schema(enum_schema('status', FlowTestUnitEnum::class, false))),
         );
     }
 

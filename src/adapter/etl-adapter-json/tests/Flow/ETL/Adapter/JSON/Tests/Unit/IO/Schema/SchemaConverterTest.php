@@ -53,7 +53,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(structure_schema('profile', type_structure(['name' => type_string(), 'age' => type_integer()]))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['profile'],
                 'properties' => [
@@ -81,7 +81,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(UnsupportedKeywordException::class);
         $this->expectExceptionMessage('JSON Schema keyword "allOf" at path "value"');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'properties' => [
                 'value' => ['allOf' => [['type' => 'string'], ['type' => 'integer']]],
@@ -93,7 +93,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         $this->expectException(UnsupportedUnionTypeException::class);
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'required' => ['value'],
             'properties' => [
@@ -106,7 +106,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('value', true)),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['value'],
                 'properties' => [
@@ -120,7 +120,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(null_schema('value')),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'properties' => [
                     'value' => ['anyOf' => [['type' => 'null']]],
@@ -133,7 +133,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(json_schema('values')),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['values'],
                 'properties' => [
@@ -147,7 +147,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('name'), float_schema('price'), bool_schema('active')),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['id', 'name', 'price', 'active'],
                 'properties' => [
@@ -165,7 +165,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(CircularReferenceException::class);
         $this->expectExceptionMessage('Circular reference detected: "#/$defs/node"');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'properties' => [
                 'node' => ['$ref' => '#/$defs/node'],
@@ -183,7 +183,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('status', metadata: Metadata::with(JsonSchemaMetadata::ENUM->value, ['fixed']))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['status'],
                 'properties' => [
@@ -198,7 +198,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JSON Schema "false" at path "nothing" rejects all values');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'properties' => [
                 'nothing' => false,
@@ -210,7 +210,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(json_schema('anything', true, Metadata::with(JsonSchemaMetadata::ANY->value, true))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'properties' => [
                     'anything' => true,
@@ -226,7 +226,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'name' => type_string(),
                 'payload' => type_json(),
             ]))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['profile'],
                 'properties' => [
@@ -247,7 +247,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(json_schema('anything', true, Metadata::with(JsonSchemaMetadata::ANY->value, true))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'properties' => [
                     'anything' => [],
@@ -260,7 +260,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         $this->expectException(UnsupportedUnionTypeException::class);
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'required' => ['value'],
             'properties' => [
@@ -273,7 +273,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('status', metadata: Metadata::with(JsonSchemaMetadata::ENUM->value, ['on', 'off']))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['status'],
                 'properties' => [
@@ -288,7 +288,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JSON Schema "enum" at path "value" must contain only scalar or null values');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'properties' => [
                 'value' => ['enum' => [['nested' => 'array']]],
@@ -300,7 +300,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('status', true, Metadata::with(JsonSchemaMetadata::ENUM->value, ['on', 'off']))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['status'],
                 'properties' => [
@@ -314,7 +314,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(json_schema('attributes')),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['attributes'],
                 'properties' => [
@@ -331,7 +331,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'amount' => type_float(),
                 'currency' => structure_element('currency', type_string(), optional: true),
             ]))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['money'],
                 'properties' => [
@@ -355,7 +355,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('status')),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['status'],
                 'properties' => [
@@ -373,7 +373,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JSON Schema document is not valid JSON');
 
-        (new SchemaConverter())->toFlowSchema('{invalid');
+        new SchemaConverter()->toFlowSchema('{invalid');
     }
 
     public function test_to_flow_nested_structures_lists_and_maps(): void
@@ -387,7 +387,7 @@ final class SchemaConverterTest extends FlowTestCase
                     'quantity' => structure_element('quantity', type_integer(), optional: true),
                 ])),
             )),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['orders'],
                 'properties' => [
@@ -413,7 +413,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(UnsupportedUnionTypeException::class);
         $this->expectExceptionMessage('Column "config" cannot hold elements of type "integer|string"');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'required' => ['config'],
             'properties' => [
@@ -433,7 +433,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(UnsupportedUnionTypeException::class);
         $this->expectExceptionMessage('Column "tags" cannot hold elements of type "integer|string"');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'required' => ['tags'],
             'properties' => [
@@ -446,7 +446,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertSame(
             'list<?integer>',
-            (new SchemaConverter())
+            new SchemaConverter()
                 ->toFlowSchema([
                     'type' => 'object',
                     'required' => ['tags'],
@@ -467,7 +467,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(json_schema('document')),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['document'],
                 'properties' => [
@@ -484,7 +484,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ['type' => 'string'],
                 ['type' => 'integer'],
             ]))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['pair'],
                 'properties' => [
@@ -496,7 +496,7 @@ final class SchemaConverterTest extends FlowTestCase
 
     public function test_to_flow_property_annotations_are_stored_in_metadata(): void
     {
-        $flowSchema = (new SchemaConverter())->toFlowSchema([
+        $flowSchema = new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'required' => ['name'],
             'properties' => [
@@ -546,7 +546,7 @@ final class SchemaConverterTest extends FlowTestCase
                     true,
                 ),
             ),
-            (new SchemaConverter())->toFlowSchema(path(__DIR__ . '/../../../Fixtures/json-schema/person.json')),
+            new SchemaConverter()->toFlowSchema(path(__DIR__ . '/../../../Fixtures/json-schema/person.json')),
         );
     }
 
@@ -554,7 +554,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id'), str_schema('note', true)),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['id'],
                 'properties' => [
@@ -569,7 +569,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id')),
-            (new SchemaConverter())->toFlowSchema(
+            new SchemaConverter()->toFlowSchema(
                 '{"type":"object","required":["id"],"properties":{"id":{"type":"integer"}}}',
             ),
         );
@@ -580,7 +580,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(UnresolvableReferenceException::class);
         $this->expectExceptionMessage('resolving remote references requires a PSR-18 http client');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'properties' => [
                 'remote' => ['$ref' => 'https://example.com/schema.json#/$defs/x'],
@@ -593,7 +593,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JSON Schema root must have type "object"');
 
-        (new SchemaConverter())->toFlowSchema(['type' => 'array', 'items' => ['type' => 'string']]);
+        new SchemaConverter()->toFlowSchema(['type' => 'array', 'items' => ['type' => 'string']]);
     }
 
     public function test_to_flow_root_without_properties_throws_exception(): void
@@ -601,7 +601,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('JSON Schema root must have "properties"');
 
-        (new SchemaConverter())->toFlowSchema(['type' => 'object']);
+        new SchemaConverter()->toFlowSchema(['type' => 'object']);
     }
 
     public function test_to_flow_string_formats(): void
@@ -614,7 +614,7 @@ final class SchemaConverterTest extends FlowTestCase
                 uuid_schema('uuid'),
                 str_schema('email', metadata: Metadata::with(JsonSchemaMetadata::FORMAT->value, 'email')),
             ),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['created_date', 'created_at', 'created_time', 'uuid', 'email'],
                 'properties' => [
@@ -632,7 +632,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(float_schema('score', true)),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['score'],
                 'properties' => [
@@ -646,7 +646,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         $this->expectException(UnsupportedUnionTypeException::class);
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'required' => ['value'],
             'properties' => [
@@ -659,7 +659,7 @@ final class SchemaConverterTest extends FlowTestCase
     {
         static::assertEquals(
             schema(null_schema('nothing')),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'properties' => [
                     'nothing' => ['type' => 'null'],
@@ -673,7 +673,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Unsupported JSON Schema type "money" at path "value"');
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'properties' => [
                 'value' => ['type' => 'money'],
@@ -699,7 +699,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(UnsupportedKeywordException::class);
         $this->expectExceptionMessage(sprintf('JSON Schema keyword "%s" at path "value"', $keyword));
 
-        (new SchemaConverter())->toFlowSchema([
+        new SchemaConverter()->toFlowSchema([
             'type' => 'object',
             'properties' => [
                 'value' => ['type' => 'string', $keyword => []],
@@ -748,7 +748,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ],
                 'required' => ['s'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(structure_schema('s', type_structure([
+            new SchemaConverter()->toJsonSchema(schema(structure_schema('s', type_structure([
                 'z' => type_integer(),
                 'a' => structure_element('a', type_string(), optional: true),
                 'b' => type_string(),
@@ -790,7 +790,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'type' => 'object',
                 'properties' => ['anything' => true],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(json_schema(
+            new SchemaConverter()->toJsonSchema(schema(json_schema(
                 'anything',
                 true,
                 Metadata::with(JsonSchemaMetadata::ANY->value, true),
@@ -806,7 +806,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'type' => 'object',
                 'properties' => ['anything' => ['description' => 'accepts anything']],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(json_schema(
+            new SchemaConverter()->toJsonSchema(schema(json_schema(
                 'anything',
                 true,
                 Metadata::with(JsonSchemaMetadata::ANY->value, true)->add(
@@ -822,7 +822,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Cannot convert empty Flow schema to JSON Schema');
 
-        (new SchemaConverter())->toJsonSchema(schema());
+        new SchemaConverter()->toJsonSchema(schema());
     }
 
     public function test_to_json_schema_basic_types_and_required(): void
@@ -839,7 +839,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ],
                 'required' => ['id', 'price', 'active'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(
+            new SchemaConverter()->toJsonSchema(schema(
                 int_schema('id'),
                 str_schema('name', true),
                 float_schema('price'),
@@ -861,7 +861,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ],
                 'required' => ['string_enum', 'int_enum', 'unit_enum'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(
+            new SchemaConverter()->toJsonSchema(schema(
                 enum_schema('string_enum', BackedStringEnum::class),
                 enum_schema('int_enum', BackedIntEnum::class),
                 enum_schema('unit_enum', BasicEnum::class),
@@ -878,7 +878,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'properties' => ['values' => ['type' => 'array']],
                 'required' => ['values'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(list_schema('values', type_list(type_mixed())))),
+            new SchemaConverter()->toJsonSchema(schema(list_schema('values', type_list(type_mixed())))),
         );
     }
 
@@ -896,7 +896,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ],
                 'required' => ['created_date', 'created_at', 'created_time', 'uuid'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(
+            new SchemaConverter()->toJsonSchema(schema(
                 date_schema('created_date'),
                 datetime_schema('created_at'),
                 time_schema('created_time'),
@@ -914,7 +914,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'properties' => ['attributes' => ['type' => 'object']],
                 'required' => ['attributes'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(map_schema('attributes', type_map(
+            new SchemaConverter()->toJsonSchema(schema(map_schema('attributes', type_map(
                 type_string(),
                 type_mixed(),
             )))),
@@ -926,7 +926,7 @@ final class SchemaConverterTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Only maps with string keys can be converted to JSON Schema');
 
-        (new SchemaConverter())->toJsonSchema(schema(map_schema('lookup', type_map(type_integer(), type_string()))));
+        new SchemaConverter()->toJsonSchema(schema(map_schema('lookup', type_map(type_integer(), type_string()))));
     }
 
     public function test_to_json_schema_metadata_is_reemitted_as_keywords(): void
@@ -945,7 +945,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ],
                 'required' => ['name'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(str_schema('name', metadata: Metadata::empty()->add(
+            new SchemaConverter()->toJsonSchema(schema(str_schema('name', metadata: Metadata::empty()->add(
                 JsonSchemaMetadata::DESCRIPTION->value,
                 'Full name',
             )->add(JsonSchemaMetadata::PATTERN->value, '^[a-z]+$')->add(JsonSchemaMetadata::FORMAT->value, 'email')))),
@@ -960,7 +960,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'type' => 'object',
                 'properties' => ['nothing' => ['type' => 'null']],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(null_schema('nothing'))),
+            new SchemaConverter()->toJsonSchema(schema(null_schema('nothing'))),
         );
     }
 
@@ -975,7 +975,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ],
                 'required' => ['pair'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(json_schema('pair', metadata: Metadata::with(
+            new SchemaConverter()->toJsonSchema(schema(json_schema('pair', metadata: Metadata::with(
                 JsonSchemaMetadata::PREFIX_ITEMS->value,
                 [['type' => 'string'], ['type' => 'integer']],
             )))),
@@ -1000,7 +1000,7 @@ final class SchemaConverterTest extends FlowTestCase
                 ],
                 'required' => ['address'],
             ],
-            (new SchemaConverter())->toJsonSchema(schema(structure_schema('address', type_structure([
+            new SchemaConverter()->toJsonSchema(schema(structure_schema('address', type_structure([
                 'street' => type_string(),
                 'zip' => structure_element('zip', type_optional(type_string()), optional: true),
             ])))),
@@ -1014,7 +1014,7 @@ final class SchemaConverterTest extends FlowTestCase
                 'name' => type_string(),
                 'age' => type_optional(type_integer()),
             ]))),
-            (new SchemaConverter())->toFlowSchema([
+            new SchemaConverter()->toFlowSchema([
                 'type' => 'object',
                 'required' => ['profile'],
                 'properties' => [

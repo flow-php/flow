@@ -27,7 +27,7 @@ final readonly class TextDataset
 
         $fixture->prune();
 
-        $parquetPath = (new OrdersDataset($this->rows))->parquet();
+        $parquetPath = new OrdersDataset($this->rows)->parquet();
         $lines = [];
 
         foreach (data_frame()->read(from_parquet($parquetPath)->withColumns(['customer', 'notes']))->get() as $batch) {

@@ -56,6 +56,6 @@ final class CompositeErrorHandlerTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new CompositeErrorHandler())->handle(new RuntimeException('boom'));
+        new CompositeErrorHandler()->handle(new RuntimeException('boom'));
     }
 }

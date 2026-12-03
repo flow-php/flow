@@ -57,13 +57,13 @@ final class IsInTest extends FlowTestCase
             "Column \"needle\" value 'a' cannot be cast to integer to compare: \"a\" is not a number (row 0)",
         );
 
-        (new FunctionContext(flow_context()))->eval(lit('a')->isIn(lit([1, 'a'])), [], schema());
+        new FunctionContext(flow_context())->eval(lit('a')->isIn(lit([1, 'a'])), [], schema());
     }
 
     public function test_is_in_matches_two_equal_datetimes(): void
     {
         // in_array(strict: true) compared these by identity and answered false
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             lit(new DateTimeImmutable('2024-01-01 10:00:00'))
                 ->isIn(lit([new DateTimeImmutable('2024-01-01 10:00:00')])),
             [],
@@ -74,12 +74,12 @@ final class IsInTest extends FlowTestCase
     public function test_is_in_matches_two_equal_date_intervals_by_value(): void
     {
         // a time list of the needle's type compares by the physical form, as equals() does
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             lit(new DateInterval('PT1H'))->equals(lit(new DateInterval('PT60M'))),
             [],
             schema(),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             lit(new DateInterval('PT1H'))->isIn(lit([new DateInterval('PT60M')])),
             [],
             schema(),
@@ -89,17 +89,17 @@ final class IsInTest extends FlowTestCase
     public function test_is_in_over_an_empty_haystack(): void
     {
         static::assertSame('boolean', lit('a')->isIn(lit([]))->returns()->toString());
-        static::assertFalse((new FunctionContext(flow_context()))->eval(lit('a')->isIn(lit([])), [], schema()));
+        static::assertFalse(new FunctionContext(flow_context())->eval(lit('a')->isIn(lit([])), [], schema()));
     }
 
     public function test_is_in_agrees_with_equals_on_numeric_operands(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->equals(lit(1)),
             ['a' => '1'],
             schema(str_schema('a')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->isIn(lit([1])),
             ['a' => '1'],
             schema(str_schema('a')),
@@ -108,7 +108,7 @@ final class IsInTest extends FlowTestCase
 
     public function test_a_string_candidate_casts_to_the_needle_type(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('n')->isIn(lit(['1'])),
             ['n' => 1],
             schema(int_schema('n')),
@@ -117,7 +117,7 @@ final class IsInTest extends FlowTestCase
 
     public function test_a_number_candidate_widens_with_the_needle(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('n')->isIn(lit([1.0])),
             ['n' => 1],
             schema(int_schema('n')),
@@ -134,11 +134,7 @@ final class IsInTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage("value 'x' cannot be cast to integer to compare");
 
-        (new FunctionContext(flow_context()))->eval(
-            ref('n')->isIn(lit($haystack)),
-            ['n' => 1],
-            schema(int_schema('n')),
-        );
+        new FunctionContext(flow_context())->eval(ref('n')->isIn(lit($haystack)), ['n' => 1], schema(int_schema('n')));
     }
 
     public function test_a_cast_error_names_the_needle_column_read_never_the_alias(): void
@@ -146,7 +142,7 @@ final class IsInTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage("Column \"n\" value 'x' cannot be cast to integer to compare");
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('n')->as('m')->isIn(lit([1])),
             ['n' => 'x'],
             schema(str_schema('n')),
@@ -165,27 +161,27 @@ final class IsInTest extends FlowTestCase
 
     public function test_a_match_beats_a_null_element(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(lit(5)->isIn(lit([1, null, 5])), [], schema()));
+        static::assertTrue(new FunctionContext(flow_context())->eval(lit(5)->isIn(lit([1, null, 5])), [], schema()));
     }
 
     public function test_no_match_with_a_null_element_is_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(lit(7)->isIn(lit([1, null, 5])), [], schema()));
+        static::assertNull(new FunctionContext(flow_context())->eval(lit(7)->isIn(lit([1, null, 5])), [], schema()));
     }
 
     public function test_no_match_without_a_null_element_is_false(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(lit(7)->isIn(lit([1, 3, 5])), [], schema()));
+        static::assertFalse(new FunctionContext(flow_context())->eval(lit(7)->isIn(lit([1, 3, 5])), [], schema()));
     }
 
     public function test_a_null_needle_is_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(lit(null)->isIn(lit([1, 3, 5])), [], schema()));
+        static::assertNull(new FunctionContext(flow_context())->eval(lit(null)->isIn(lit([1, 3, 5])), [], schema()));
     }
 
     public function test_a_null_haystack_is_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(lit(5)->isIn(lit(null)), [], schema()));
+        static::assertNull(new FunctionContext(flow_context())->eval(lit(5)->isIn(lit(null)), [], schema()));
     }
 
     /**
@@ -240,7 +236,7 @@ final class IsInTest extends FlowTestCase
         mixed $element,
         bool $in,
     ): void {
-        static::assertSame($in, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($in, new FunctionContext(flow_context())->eval(
             ref('a')->isIn(ref('h')),
             ['a' => $needle, 'h' => [$element]],
             schema(definition_from_type('a', $type), definition_from_type('h', type_list($type))),
@@ -257,7 +253,7 @@ final class IsInTest extends FlowTestCase
         mixed $element,
         bool $in,
     ): void {
-        static::assertSame($in, (new FunctionContext(flow_context()))->eval(
+        static::assertSame($in, new FunctionContext(flow_context())->eval(
             ref('a')->isIn(ref('h')),
             ['a' => $needle, 'h' => ['k' => $element]],
             schema(definition_from_type('a', $type), definition_from_type('h', type_map(type_string(), $type))),

@@ -144,7 +144,7 @@ final class BatchingLogProcessorTest extends TestCase
         $processor = new BatchingLogProcessor($exporter, 10);
         $processor->process(
             new LogEntry(
-                (new LogRecord())
+                new LogRecord()
                     ->setSeverity(Severity::ERROR)
                     ->setBody('Error message')
                     ->setAttributes($attributes),
@@ -239,7 +239,7 @@ final class BatchingLogProcessorTest extends TestCase
     private function createEntry(Severity $severity, string $body): LogEntry
     {
         return new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity($severity)
                 ->setBody($body),
             $this->resource,

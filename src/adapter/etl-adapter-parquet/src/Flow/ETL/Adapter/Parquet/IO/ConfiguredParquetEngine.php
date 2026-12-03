@@ -43,7 +43,7 @@ final readonly class ConfiguredParquetEngine implements Describable
     {
         $class = type_string()->assert($data['engine'] ?? null);
 
-        if (!is_a($class, ParquetEngine::class, true) || (new ReflectionClass($class))->isAbstract()) {
+        if (!is_a($class, ParquetEngine::class, true) || new ReflectionClass($class)->isAbstract()) {
             throw InvalidArgumentException::because('%s is not a concrete ParquetEngine', $class);
         }
 
@@ -54,7 +54,7 @@ final readonly class ConfiguredParquetEngine implements Describable
     public function describe(): ?Description
     {
         $configuration = $this->engine->normalize();
-        $module = (new ReflectionClass($this->engine))->getExtensionName();
+        $module = new ReflectionClass($this->engine)->getExtensionName();
 
         return (
             $configuration === null

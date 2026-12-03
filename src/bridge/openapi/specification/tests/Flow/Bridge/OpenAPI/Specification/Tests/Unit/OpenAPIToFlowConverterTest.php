@@ -149,7 +149,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
 
     public function test_from_openapi_with_array_type(): void
     {
-        $schema = (new OpenAPIConverter())->fromOpenAPI([
+        $schema = new OpenAPIConverter()->fromOpenAPI([
             'type' => 'object',
             'properties' => [
                 'tags' => [
@@ -169,7 +169,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
 
     public function test_from_openapi_with_basic_types(): void
     {
-        $schema = (new OpenAPIConverter())->fromOpenAPI([
+        $schema = new OpenAPIConverter()->fromOpenAPI([
             'type' => 'object',
             'properties' => [
                 'id' => ['type' => 'integer', 'nullable' => false],
@@ -242,7 +242,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
     {
         static::assertCount(
             0,
-            (new OpenAPIConverter())->fromOpenAPI([
+            new OpenAPIConverter()->fromOpenAPI([
                 'type' => 'object',
                 'properties' => [],
             ])->definitions(),
@@ -251,7 +251,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
 
     public function test_from_openapi_with_metadata(): void
     {
-        $schema = (new OpenAPIConverter())->fromOpenAPI([
+        $schema = new OpenAPIConverter()->fromOpenAPI([
             'type' => 'object',
             'properties' => [
                 'name' => [
@@ -274,7 +274,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
 
     public function test_from_openapi_with_nested_structure(): void
     {
-        $schema = (new OpenAPIConverter())->fromOpenAPI([
+        $schema = new OpenAPIConverter()->fromOpenAPI([
             'type' => 'object',
             'properties' => [
                 'address' => [
@@ -297,7 +297,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
 
     public function test_from_openapi_with_object_with_additional_properties(): void
     {
-        $schema = (new OpenAPIConverter())->fromOpenAPI([
+        $schema = new OpenAPIConverter()->fromOpenAPI([
             'type' => 'object',
             'properties' => [
                 'metadata' => [
@@ -317,7 +317,7 @@ final class OpenAPIToFlowConverterTest extends TestCase
 
     public function test_from_openapi_with_special_string_formats(): void
     {
-        $schema = (new OpenAPIConverter())->fromOpenAPI([
+        $schema = new OpenAPIConverter()->fromOpenAPI([
             'type' => 'object',
             'properties' => [
                 'birth_date' => ['type' => 'string', 'format' => 'date', 'nullable' => false],

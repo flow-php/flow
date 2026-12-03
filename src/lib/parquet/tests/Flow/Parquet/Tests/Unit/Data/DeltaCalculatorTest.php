@@ -349,7 +349,7 @@ final class DeltaCalculatorTest extends TestCase
     #[TestWith([[PHP_INT_MAX, PHP_INT_MIN], PHP_INT_MIN, [-1, 0]])]
     public function test_calculate_relative_deltas(array $deltas, int $minDelta, array $expected): void
     {
-        static::assertSame($expected, (new DeltaCalculator())->calculateRelativeDeltas($deltas, $minDelta));
+        static::assertSame($expected, new DeltaCalculator()->calculateRelativeDeltas($deltas, $minDelta));
     }
 
     /**
@@ -362,13 +362,13 @@ final class DeltaCalculatorTest extends TestCase
     #[TestWith([[-1, 0], PHP_INT_MIN, [PHP_INT_MAX, PHP_INT_MIN]])]
     public function test_calculate_absolute_deltas(array $relativeDeltas, int $minDelta, array $expected): void
     {
-        static::assertSame($expected, (new DeltaCalculator())->calculateAbsoluteDeltas($relativeDeltas, $minDelta));
+        static::assertSame($expected, new DeltaCalculator()->calculateAbsoluteDeltas($relativeDeltas, $minDelta));
     }
 
     public function test_calculate_absolute_and_relative_deltas_of_nothing(): void
     {
-        static::assertSame([], (new DeltaCalculator())->calculateAbsoluteDeltas([], 3));
-        static::assertSame([], (new DeltaCalculator())->calculateRelativeDeltas([], 3));
+        static::assertSame([], new DeltaCalculator()->calculateAbsoluteDeltas([], 3));
+        static::assertSame([], new DeltaCalculator()->calculateRelativeDeltas([], 3));
     }
 
     /**
@@ -379,7 +379,7 @@ final class DeltaCalculatorTest extends TestCase
     #[TestWith([[2305843009213693953, -2305843009213693953], [-4611686018427387906]])]
     public function test_calculate_deltas_at_the_overflow_free_bound(array $values, array $expected): void
     {
-        static::assertSame($expected, (new DeltaCalculator())->calculateDeltas($values));
+        static::assertSame($expected, new DeltaCalculator()->calculateDeltas($values));
     }
 
     #[TestWith([0, 0])]
@@ -391,6 +391,6 @@ final class DeltaCalculatorTest extends TestCase
     #[TestWith([PHP_INT_MIN, 0])]
     public function test_to_int32_wraps_to_signed_32_bits(int $value, int $expected): void
     {
-        static::assertSame($expected, (new DeltaCalculator())->toInt32($value));
+        static::assertSame($expected, new DeltaCalculator()->toInt32($value));
     }
 }

@@ -122,7 +122,7 @@ final readonly class DeleteBuilder implements DeleteFromStep, DeleteUsingStep
             where: $whereCondition,
             returning: $returningClause === null
                 ? null
-                : ReturningClause::fromAst((new Node())->setReturningClause($returningClause)),
+                : ReturningClause::fromAst(new Node()->setReturningClause($returningClause)),
         );
     }
 
@@ -186,7 +186,7 @@ final readonly class DeleteBuilder implements DeleteFromStep, DeleteUsingStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): DeleteStmt

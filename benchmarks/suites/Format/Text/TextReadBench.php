@@ -21,7 +21,7 @@ final class TextReadBench
     #[Bench\Groups(['format', 'format-text'])]
     public function bench_text_read(array $params): void
     {
-        (new TextReadScenario((int) $params['rows']))->run();
+        new TextReadScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

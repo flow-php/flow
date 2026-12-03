@@ -465,7 +465,7 @@ final class ParquetTest extends FlowTestCase
             ->read(from_rows(array_to_rows([['name' => "\xff\xfe"]], schema(str_schema('name')))))
             ->write(to_parquet(
                 $path,
-                options: (new Options())->set(Option::VALIDATE_DATA, false),
+                options: new Options()->set(Option::VALIDATE_DATA, false),
                 engine: new PhpParquetEngine(),
                 filesystem: $memory,
             ))

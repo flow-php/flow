@@ -97,8 +97,8 @@ final class JsonEncode implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->values($rows, $backend);
-        $flagsList = (new Parameter($this->flags))->asInts($rows, $backend);
+        $values = new Parameter($this->value)->values($rows, $backend);
+        $flagsList = new Parameter($this->flags)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -137,6 +137,6 @@ final class JsonEncode implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

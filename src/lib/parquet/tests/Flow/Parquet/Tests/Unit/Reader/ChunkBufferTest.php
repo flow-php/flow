@@ -23,7 +23,7 @@ final class ChunkBufferTest extends TestCase
         $file = MemoryParquetFile::read(Reader::php(), $bytes);
         $chunk = $file->metadata()->rowGroups()->all()[0]->getColumnChunk($file->schema()->getFlat('word'));
 
-        $buffer = (new ChunkBuffer(new Options()))->of($chunk, new MemorySourceStream($bytes));
+        $buffer = new ChunkBuffer(new Options())->of($chunk, new MemorySourceStream($bytes));
 
         static::assertSame($chunk->totalCompressedSize(), strlen((string) stream_get_contents($buffer)));
     }
@@ -37,7 +37,7 @@ final class ChunkBufferTest extends TestCase
             ->rowGroups()
             ->all()[0]->getColumnChunk($file->schema()->getFlat('word')));
 
-        $buffer = (new ChunkBuffer(new Options()))->of($chunk, new MemorySourceStream($bytes));
+        $buffer = new ChunkBuffer(new Options())->of($chunk, new MemorySourceStream($bytes));
 
         static::assertGreaterThan($chunk->totalCompressedSize(), strlen((string) stream_get_contents($buffer)));
     }

@@ -45,7 +45,7 @@ final class AsyncCurlTransportTickSubscriberTest extends TestCase
             }
         };
 
-        (new AsyncCurlTransportTickSubscriber($transports))->onWorkerRunning(
+        new AsyncCurlTransportTickSubscriber($transports)->onWorkerRunning(
             new WorkerRunningEvent(new Worker([], $bus), false),
         );
 

@@ -18,7 +18,7 @@ final class TraceContextUrlGeneratorPassTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new TraceContextUrlGeneratorPass())->process($container);
+        new TraceContextUrlGeneratorPass()->process($container);
 
         static::assertFalse($container->hasDefinition('flow.telemetry.trace_context_url_generator'));
     }
@@ -29,7 +29,7 @@ final class TraceContextUrlGeneratorPassTest extends TestCase
         $container->register('flow.telemetry.trace_context_url_generator', stdClass::class);
         $container->register('router', stdClass::class);
 
-        (new TraceContextUrlGeneratorPass())->process($container);
+        new TraceContextUrlGeneratorPass()->process($container);
 
         static::assertTrue($container->hasDefinition('flow.telemetry.trace_context_url_generator'));
     }
@@ -40,7 +40,7 @@ final class TraceContextUrlGeneratorPassTest extends TestCase
         $container->register('flow.telemetry.trace_context_url_generator', stdClass::class);
         $container->setAlias(TraceContextUrlGenerator::class, 'flow.telemetry.trace_context_url_generator');
 
-        (new TraceContextUrlGeneratorPass())->process($container);
+        new TraceContextUrlGeneratorPass()->process($container);
 
         static::assertFalse($container->hasDefinition('flow.telemetry.trace_context_url_generator'));
     }

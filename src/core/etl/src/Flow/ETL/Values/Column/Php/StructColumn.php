@@ -12,8 +12,8 @@ use Flow\Types\Type;
 use Flow\Types\Type\Logical\OptionalType;
 use Flow\Types\Type\Logical\StructureType;
 
+use function array_first;
 use function array_key_exists;
-use function array_key_first;
 use function assert;
 use function count;
 use function range;
@@ -90,12 +90,12 @@ final readonly class StructColumn implements Column
 
     public function count(): int
     {
-        return $this->children[array_key_first($this->children)]->count();
+        return array_first($this->children)->count();
     }
 
     public function encode(): array
     {
-        $buffers = [(new Validity())->fromNulls($this->nulls, $this->count())];
+        $buffers = [new Validity()->fromNulls($this->nulls, $this->count())];
 
         foreach ($this->children as $child) {
             foreach ($child->encode() as $buffer) {
@@ -255,7 +255,7 @@ final readonly class StructColumn implements Column
 
     public function withType(Type $type): Column
     {
-        (new Retype())->assert($this->type, $type, count($this->nulls));
+        new Retype()->assert($this->type, $type, count($this->nulls));
 
         $structure = $type instanceof OptionalType ? $type->base() : $type;
         assert($structure instanceof StructureType);

@@ -61,7 +61,7 @@ class PaginationTest extends ParquetIntegrationTestCase
             array_map(static fn(int $i): array => ['id' => $i], range(0, 99)),
         );
 
-        $file = (new Reader(engine: $engine))->read($path);
+        $file = new Reader(engine: $engine)->read($path);
 
         static::assertSame(
             array_map(static fn(int $i): array => ['id' => $i], range(30, 99)),
@@ -75,12 +75,12 @@ class PaginationTest extends ParquetIntegrationTestCase
         $engine = ParquetEngineMother::create($engineClass);
         $path = __DIR__ . '/Fixtures/pagination_row_group_1kb_5k_rows.snappy.parquet';
 
-        $totalRows = (new Reader(engine: $engine))
+        $totalRows = new Reader(engine: $engine)
             ->read($path)
             ->metadata()
             ->rowsNumber();
 
-        $file = (new Reader(engine: $engine))->read($path);
+        $file = new Reader(engine: $engine)->read($path);
 
         static::assertEquals(
             array_merge(...array_map(
@@ -101,7 +101,7 @@ class PaginationTest extends ParquetIntegrationTestCase
         $engine = ParquetEngineMother::create($engineClass);
         $path = __DIR__ . '/Fixtures/pagination_row_group_1kb_5k_rows.snappy.parquet';
 
-        $file = (new Reader(engine: $engine))->read($path);
+        $file = new Reader(engine: $engine)->read($path);
 
         static::assertCount(
             $results,
@@ -117,7 +117,7 @@ class PaginationTest extends ParquetIntegrationTestCase
         $this->expectExceptionMessage('Batch size must be greater than 0');
 
         iterator_to_array(
-            (new Reader(engine: $engine))
+            new Reader(engine: $engine)
                 ->read(__DIR__ . '/Fixtures/pagination_row_group_1kb_5k_rows.snappy.parquet')
                 ->columns(new Query(['id']), 0),
         );
@@ -126,7 +126,7 @@ class PaginationTest extends ParquetIntegrationTestCase
     #[DataProvider('engine_provider')]
     public function test_columns_with_a_limit_of_zero_read_no_row(string $engineClass): void
     {
-        $file = (new Reader(engine: ParquetEngineMother::create($engineClass)))->read(__DIR__
+        $file = new Reader(engine: ParquetEngineMother::create($engineClass))->read(__DIR__
         . '/Fixtures/pagination_row_group_1kb_5k_rows.snappy.parquet');
 
         static::assertSame([], iterator_to_array($file->columns(new Query(['id'], limit: 0), 2)));
@@ -140,7 +140,7 @@ class PaginationTest extends ParquetIntegrationTestCase
         $this->expectExceptionMessage('Column "nope" does not exist');
 
         iterator_to_array(
-            (new Reader(engine: $engine))
+            new Reader(engine: $engine)
                 ->read(__DIR__ . '/Fixtures/pagination_row_group_1kb_5k_rows.snappy.parquet')
                 ->columns(new Query(['nope']), 2),
         );
@@ -150,7 +150,7 @@ class PaginationTest extends ParquetIntegrationTestCase
     public function test_values_equal_the_zip_of_columns(string $engineClass): void
     {
         $engine = ParquetEngineMother::create($engineClass);
-        $file = (new Reader(engine: $engine))->read(__DIR__
+        $file = new Reader(engine: $engine)->read(__DIR__
         . '/Fixtures/pagination_row_group_1kb_5k_rows.snappy.parquet');
 
         $zipped = [];
@@ -177,7 +177,7 @@ class PaginationTest extends ParquetIntegrationTestCase
         // Uncomment only to apply changes to the dataset
         // $this->generateDataset($path);
 
-        $file = (new Reader(engine: $engine))->read($path);
+        $file = new Reader(engine: $engine)->read($path);
 
         static::assertEquals(
             array_merge(...array_map(static fn(int $i): array => [['id' => $i]], range(1020, 1029))),

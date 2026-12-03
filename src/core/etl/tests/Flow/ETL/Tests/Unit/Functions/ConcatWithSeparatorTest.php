@@ -24,12 +24,12 @@ final class ConcatWithSeparatorTest extends FlowTestCase
 {
     public function test_children_of_named_parts_are_a_list(): void
     {
-        static::assertTrue(array_is_list((new ConcatWithSeparator('-', ...['p' => 'a', 'q' => lit('b')]))->children()));
+        static::assertTrue(array_is_list(new ConcatWithSeparator('-', ...['p' => 'a', 'q' => lit('b')])->children()));
     }
 
     public function test_concat_with_separator(): void
     {
-        static::assertSame('a,1', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('a,1', new FunctionContext(flow_context())->eval(
             concat_ws(lit(','), ref('string'), ref('integer')),
             [
                 'string' => 'a',
@@ -41,7 +41,7 @@ final class ConcatWithSeparatorTest extends FlowTestCase
 
     public function test_a_null_value_is_skipped(): void
     {
-        static::assertSame('a', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('a', new FunctionContext(flow_context())->eval(
             concat_ws(lit(','), ref('string'), ref('missing_value')),
             [
                 'string' => 'a',
@@ -53,7 +53,7 @@ final class ConcatWithSeparatorTest extends FlowTestCase
 
     public function test_string_parts_are_literals(): void
     {
-        static::assertSame('a,b', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('a,b', new FunctionContext(flow_context())->eval(
             concat_ws(',', 'a', lit('b')),
             [],
             schema(),

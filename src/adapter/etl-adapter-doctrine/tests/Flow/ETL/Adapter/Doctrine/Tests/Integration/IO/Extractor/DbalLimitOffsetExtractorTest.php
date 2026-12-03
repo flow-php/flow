@@ -7,9 +7,6 @@ namespace Flow\ETL\Adapter\Doctrine\Tests\Integration\IO\Extractor;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Table as DoctrineTable;
-use Doctrine\DBAL\Types\IntegerType as DoctrineIntegerType;
-use Doctrine\DBAL\Types\TextType;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\Order;
 use Flow\ETL\Adapter\Doctrine\IO\Extractor\OrderBy;
@@ -32,21 +29,21 @@ final class DbalLimitOffsetExtractorTest extends IntegrationTestCase
     public function test_creating_limit_offset_extractor_for_table(): void
     {
         $this->pgsqlDatabaseContext->createTable(
-            (new DoctrineTable($table = 'flow_doctrine_order_by_test', [
-                new Column('id', Type::getType(Types::INTEGER), ['notnull' => true]),
-                new Column('code', Type::getType(Types::INTEGER), ['notnull' => true]),
-            ]))
+            new DoctrineTable($table = 'flow_doctrine_order_by_test', [
+                new Column('id', Types::INTEGER, ['notnull' => true]),
+                new Column('code', Types::INTEGER, ['notnull' => true]),
+            ])
                 ->edit()
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->create(),
         );
 
         $customTypesMap = new TypesMap([
-            StringType::class => TextType::class,
-            IntegerType::class => DoctrineIntegerType::class,
+            StringType::class => Types::TEXT,
+            IntegerType::class => Types::INTEGER,
         ]);
 
-        $loader = (new DbalLoader($table, $this->postgresqlConnectionParams()))->withTypesMap($customTypesMap);
+        $loader = new DbalLoader($table, $this->postgresqlConnectionParams())->withTypesMap($customTypesMap);
 
         data_frame()
             ->read(from_array([

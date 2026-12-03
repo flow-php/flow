@@ -18,7 +18,7 @@ final class AppendTest extends FlowTestCase
 {
     public function test_append_empty_string_to_content(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->append(''),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -27,7 +27,7 @@ final class AppendTest extends FlowTestCase
 
     public function test_append_to_empty_string(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->append('hello'),
             ['str' => ''],
             schema(str_schema('str')),
@@ -36,7 +36,7 @@ final class AppendTest extends FlowTestCase
 
     public function test_append_to_non_empty_string(): void
     {
-        static::assertEquals('hello world', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello world', new FunctionContext(flow_context())->eval(
             ref('str')->append(' world'),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -45,7 +45,7 @@ final class AppendTest extends FlowTestCase
 
     public function test_append_with_null_suffix(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->append(ref('suffix')),
             ['str' => 'hello', 'suffix' => null],
             schema(str_schema('str'), str_schema('suffix', nullable: true)),
@@ -56,7 +56,7 @@ final class AppendTest extends FlowTestCase
     {
         static::assertSame(
             ['hello', 'worldx'],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('str')->append(ref('suffix')),
                     [['str' => 'hello', 'suffix' => null], ['str' => 'world', 'suffix' => 'x']],
@@ -71,7 +71,7 @@ final class AppendTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Append function requires non-null value');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->append(' world'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -83,7 +83,7 @@ final class AppendTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Append function requires non-null value');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             ref('str')->append(' world'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -92,7 +92,7 @@ final class AppendTest extends FlowTestCase
 
     public function test_append_with_scalar_function_parameter(): void
     {
-        static::assertEquals('hello world', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello world', new FunctionContext(flow_context())->eval(
             ref('str')->append(ref('suffix')),
             ['str' => 'hello', 'suffix' => ' world'],
             schema(str_schema('str'), str_schema('suffix')),

@@ -26,7 +26,7 @@ final class EnumNameTest extends FlowTestCase
 {
     public function test_enum_name_accepts_literal_enum(): void
     {
-        static::assertSame('one', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('one', new FunctionContext(flow_context())->eval(
             enum_name(BackedStringEnum::one),
             [],
             schema(),
@@ -40,7 +40,7 @@ final class EnumNameTest extends FlowTestCase
 
     public function test_enum_name_from_scalar_function_chain(): void
     {
-        static::assertSame('one', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('one', new FunctionContext(flow_context())->eval(
             ref('e')->enumName(),
             [
                 'e' => BackedIntEnum::one,
@@ -54,7 +54,7 @@ final class EnumNameTest extends FlowTestCase
     #[TestWith([BasicEnum::one])]
     public function test_enum_name_returns_case_name(UnitEnum $enum): void
     {
-        static::assertSame('one', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('one', new FunctionContext(flow_context())->eval(
             enum_name(ref('e')),
             ['e' => $enum],
             schema(enum_schema('e', $enum::class)),
@@ -69,6 +69,6 @@ final class EnumNameTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('EnumName function requires a UnitEnum value');
 
-        (new FunctionContext(flow_context(config())))->eval(enum_name($input), [], schema());
+        new FunctionContext(flow_context(config()))->eval(enum_name($input), [], schema());
     }
 }

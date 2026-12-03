@@ -47,7 +47,7 @@ final class DeltaByteArrayEncoderTest extends TestCase
         static::assertSame(
             $encoder->encode($prefixLengths) . $encoder->encode(array_map(strlen(...), $suffixes))
                 . implode('', $suffixes),
-            (new DeltaByteArrayEncoder())->encode($values),
+            new DeltaByteArrayEncoder()->encode($values),
         );
     }
 }

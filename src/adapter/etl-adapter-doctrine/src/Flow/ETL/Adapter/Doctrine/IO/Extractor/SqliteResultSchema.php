@@ -20,10 +20,10 @@ final readonly class SqliteResultSchema
      */
     public function of(SQLite3|PDO $connection, string $sql, string $extractor): Schema
     {
-        $probe = (new DescribeQuery())->of($sql);
+        $probe = new DescribeQuery()->of($sql);
         $names = $connection instanceof SQLite3
-            ? (new Sqlite3ColumnNames())->of($connection, $probe)
-            : (new PdoSqliteColumnNames())->of($connection, $probe);
+            ? new Sqlite3ColumnNames()->of($connection, $probe)
+            : new PdoSqliteColumnNames()->of($connection, $probe);
 
         $columns = [];
 
@@ -31,6 +31,6 @@ final readonly class SqliteResultSchema
             $columns[] = new ResultColumn($name);
         }
 
-        return (new TypedColumns())->schema($columns, new SqliteTypes(), $extractor);
+        return new TypedColumns()->schema($columns, new SqliteTypes(), $extractor);
     }
 }

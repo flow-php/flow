@@ -28,7 +28,7 @@ final class WindowProcessorContext
 
         $batches = [];
 
-        foreach ((new WindowProcessor($column, $function))->process($input, flow_context()->backend()) as $batch) {
+        foreach (new WindowProcessor($column, $function)->process($input, flow_context()->backend()) as $batch) {
             $batches[] = $batch;
         }
 

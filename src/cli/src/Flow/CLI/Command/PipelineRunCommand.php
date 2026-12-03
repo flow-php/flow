@@ -56,7 +56,7 @@ final class PipelineRunCommand extends Command
                 false,
             );
 
-        (new StatisticsOptions())->configure($this);
+        new StatisticsOptions()->configure($this);
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
@@ -86,7 +86,7 @@ final class PipelineRunCommand extends Command
             $extension = $this->pipelinePath->extension();
 
             $df = match ($extension) {
-                'php' => (new PipelineFactory($this->pipelinePath))->fromPHP(),
+                'php' => new PipelineFactory($this->pipelinePath)->fromPHP(),
                 default => throw new InvalidFileFormatException('php', is_string($extension) ? $extension : 'unknown'),
             };
             $report = $df->run(analyze: $analyze);
@@ -95,7 +95,7 @@ final class PipelineRunCommand extends Command
             $style->writeln($buffered !== false ? $buffered : '');
 
             if ($report !== null) {
-                (new PipelineReportFormatter($report, $style, $input))->format();
+                new PipelineReportFormatter($report, $style, $input)->format();
             }
         } catch (Exception $exception) {
             $style->error($exception->getMessage());
@@ -108,6 +108,6 @@ final class PipelineRunCommand extends Command
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->pipelinePath = (new FilePathArgument('pipeline-file'))->getExisting($input);
+        $this->pipelinePath = new FilePathArgument('pipeline-file')->getExisting($input);
     }
 }

@@ -17,21 +17,21 @@ final class NodePipelineBench
 {
     public function warm(array $params): void
     {
-        (new NodeFixture(NodeSource::from((string) $params['source']), (int) $params['rows']))->warm();
+        new NodeFixture(NodeSource::from((string) $params['source']), (int) $params['rows'])->warm();
     }
 
     #[Bench\ParamProviders(['rows', 'source_xml'])]
     #[Bench\Groups(['pipeline-node', 'pipeline-xml'])]
     public function bench_pipeline_xml(array $params): void
     {
-        (new NodePipelineScenario(NodeSource::xml, (int) $params['rows']))->run();
+        new NodePipelineScenario(NodeSource::xml, (int) $params['rows'])->run();
     }
 
     #[Bench\ParamProviders(['rows', 'source_text'])]
     #[Bench\Groups(['pipeline-node', 'pipeline-text'])]
     public function bench_pipeline_text(array $params): void
     {
-        (new NodePipelineScenario(NodeSource::text, (int) $params['rows']))->run();
+        new NodePipelineScenario(NodeSource::text, (int) $params['rows'])->run();
     }
 
     public function rows(): Generator

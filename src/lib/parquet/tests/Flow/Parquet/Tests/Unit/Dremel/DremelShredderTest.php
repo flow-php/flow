@@ -313,10 +313,10 @@ final class DremelShredderTest extends TestCase
 
     public function test_shred_columns_writes_a_column_the_array_lacks_as_nulls(): void
     {
-        $result = (new DremelShredder(
+        $result = new DremelShredder(
             new DisabledValidator(),
             DataConverter::initialize(Options::default()),
-        ))->shredColumns(
+        )->shredColumns(
             Schema::with(FlatColumn::int32('id'), FlatColumn::string('name')),
             ['id' => [1, 2], 'unknown' => ['x', 'y']],
             2,
@@ -334,7 +334,7 @@ final class DremelShredderTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('Column "id" row 12: ');
 
-        (new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default())))->shredColumns(
+        new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()))->shredColumns(
             Schema::with(FlatColumn::int32('id')),
             ['id' => [1, 2, 4_000_000_000]],
             3,

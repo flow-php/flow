@@ -56,8 +56,8 @@ final class PhysicalCodecTest extends TestCase
 
     public function test_a_statistic_of_the_wrong_width_decodes_to_null(): void
     {
-        static::assertNull((new PhysicalCodec())->decodeStatistic(FlatColumn::int64('i'), "\x00\x00\x00\x00"));
-        static::assertNull((new PhysicalCodec())->decodeStatistic(FlatColumn::int32('i'), "\x00"));
+        static::assertNull(new PhysicalCodec()->decodeStatistic(FlatColumn::int64('i'), "\x00\x00\x00\x00"));
+        static::assertNull(new PhysicalCodec()->decodeStatistic(FlatColumn::int32('i'), "\x00"));
     }
 
     public function test_encoding_a_value_of_the_wrong_type_is_refused(): void
@@ -65,13 +65,13 @@ final class PhysicalCodecTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Column "i": string is not a INT64 physical value');
 
-        (new PhysicalCodec())->encodeStatistic(FlatColumn::int64('i'), '1');
+        new PhysicalCodec()->encodeStatistic(FlatColumn::int64('i'), '1');
     }
 
     public function test_float_accepts_an_int(): void
     {
-        static::assertSame("\x00\x00\x00\x40", (new PhysicalCodec())->encodeStatistic(FlatColumn::float('f'), 2));
-        static::assertSame("\x00\x00\x00\x00\x00\x00\x00\x40", (new PhysicalCodec())->encodeStatistic(
+        static::assertSame("\x00\x00\x00\x40", new PhysicalCodec()->encodeStatistic(FlatColumn::float('f'), 2));
+        static::assertSame("\x00\x00\x00\x00\x00\x00\x00\x40", new PhysicalCodec()->encodeStatistic(
             FlatColumn::double('d'),
             2,
         ));

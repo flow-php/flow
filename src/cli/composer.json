@@ -8,11 +8,11 @@
         "cli"
     ],
     "require": {
-        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
-        "symfony/console": "^6.4.34 || ^7.4.6 || ^8.0.6",
-        "symfony/http-client": "^6.4 || ^7.4 || ^8.0",
+        "php": "~8.5.0 || ~8.6.0",
+        "symfony/console": "^7.4.6 || ^8.0.6",
+        "symfony/http-client": "^7.4 || ^8.0",
         "nyholm/psr7": "^1.8",
-        "symfony/uid": "^6.4 || ^7.4 || ^8.0",
+        "symfony/uid": "^7.4 || ^8.0",
         "flow-php/etl": "self.version",
         "flow-php/etl-adapter-csv": "self.version",
         "flow-php/etl-adapter-parquet": "self.version",

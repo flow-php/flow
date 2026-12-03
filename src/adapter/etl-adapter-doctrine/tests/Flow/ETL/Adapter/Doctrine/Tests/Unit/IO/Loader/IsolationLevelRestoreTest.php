@@ -20,7 +20,7 @@ final class IsolationLevelRestoreTest extends TestCase
             ->method('setTransactionIsolation')
             ->with(TransactionIsolationLevel::READ_COMMITTED);
 
-        (new IsolationLevelRestore($connection, TransactionIsolationLevel::READ_COMMITTED))->restore();
+        new IsolationLevelRestore($connection, TransactionIsolationLevel::READ_COMMITTED)->restore();
     }
 
     public function test_a_failing_restore_is_suppressed(): void
@@ -28,7 +28,7 @@ final class IsolationLevelRestoreTest extends TestCase
         $connection = $this->createStub(Connection::class);
         $connection->method('setTransactionIsolation')->willThrowException(new RuntimeException('restore failed'));
 
-        (new IsolationLevelRestore($connection, TransactionIsolationLevel::READ_COMMITTED))->restore();
+        new IsolationLevelRestore($connection, TransactionIsolationLevel::READ_COMMITTED)->restore();
 
         $this->addToAssertionCount(1);
     }

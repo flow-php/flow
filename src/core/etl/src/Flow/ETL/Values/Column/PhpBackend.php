@@ -96,14 +96,14 @@ final readonly class PhpBackend implements Backend, Describable
     {
         return new CastingColumnBuilder(
             $definition,
-            (new PhysicalFor())->definition($definition),
-            (new PhysicalFor())->builder($definition->type()),
+            new PhysicalFor()->definition($definition),
+            new PhysicalFor()->builder($definition->type()),
         );
     }
 
     public function constant(Definition $definition, mixed $value, int $count): Column
     {
-        $physical = (new PhysicalFor())->definition($definition);
+        $physical = new PhysicalFor()->definition($definition);
 
         if ($value === null) {
             if (!$definition->isNullable() && !$definition instanceof NullDefinition) {
@@ -128,7 +128,7 @@ final readonly class PhpBackend implements Backend, Describable
     public function decode(Definition $definition, array $buffers, int $count, int $nullCount): Column
     {
         $cursor = new Buffers($buffers);
-        $column = (new ColumnDecoder())->decode($definition->type(), $cursor, $count, $nullCount);
+        $column = new ColumnDecoder()->decode($definition->type(), $cursor, $count, $nullCount);
 
         if ($cursor->remaining() !== 0) {
             throw new InvalidArgumentException(sprintf(
@@ -370,8 +370,8 @@ final readonly class PhpBackend implements Backend, Describable
         $order = new ValueOrder($left->type(), $right->type());
         $comparable = new ComparableValues();
         $results = match ($operator) {
-            Operator::EQUAL, Operator::NOT_EQUAL => (new ValueEquality())->equal($left, $right, $leftName, $rightName),
-            Operator::IDENTICAL, Operator::NOT_IDENTICAL => (new ValueEquality())->identical($left, $right),
+            Operator::EQUAL, Operator::NOT_EQUAL => new ValueEquality()->equal($left, $right, $leftName, $rightName),
+            Operator::IDENTICAL, Operator::NOT_IDENTICAL => new ValueEquality()->identical($left, $right),
             Operator::GREATER_THAN => $order->lessThan(...$comparable->orderings($right, $left)),
             Operator::GREATER_THAN_EQUAL => $order->lessThanOrEqual(...$comparable->orderings($right, $left)),
             Operator::LESS_THAN => $order->lessThan(...$comparable->orderings($left, $right)),
@@ -391,7 +391,7 @@ final readonly class PhpBackend implements Backend, Describable
 
         return new ScalarColumn(
             $definition->type(),
-            (new PhysicalFor())->definition($definition),
+            new PhysicalFor()->definition($definition),
             $results,
             count(array_keys($results, null, true)),
         );
@@ -537,7 +537,7 @@ final readonly class PhpBackend implements Backend, Describable
 
         $definition = Definitions::of('value', type_integer());
 
-        return new ScalarColumn($definition->type(), (new PhysicalFor())->definition($definition), $results, 0);
+        return new ScalarColumn($definition->type(), new PhysicalFor()->definition($definition), $results, 0);
     }
 
     public function startsWith(Column $haystack, Column $needle): Column
@@ -645,7 +645,7 @@ final readonly class PhpBackend implements Backend, Describable
 
         return ($perRow * $column->count())
         + match (true) {
-            (new ComparableValues())->equalByPhysical($column->type()) => 0,
+            new ComparableValues()->equalByPhysical($column->type()) => 0,
             // values() builds a PHP array per row: packed (8 slots at least) for a list, hashed for a map or a structure
             $column instanceof ListColumn => (192 * $column->count())
                 + (32 * $column->element->count())
@@ -675,10 +675,10 @@ final readonly class PhpBackend implements Backend, Describable
     {
         return new ScalarColumn(
             type_string(),
-            (new PhysicalFor())->physical(type_string()),
+            new PhysicalFor()->physical(type_string()),
             array_map(
                 static fn(string $bytes): string => hash(HashAlgorithm::xxh128->value, $bytes),
-                (new CanonicalEncoding())->named($columns, $count),
+                new CanonicalEncoding()->named($columns, $count),
             ),
             0,
         );
@@ -690,7 +690,7 @@ final readonly class PhpBackend implements Backend, Describable
 
         return new ScalarColumn(
             $definition->type(),
-            (new PhysicalFor())->definition($definition),
+            new PhysicalFor()->definition($definition),
             array_map(static fn(?string $text): ?string => $text === null
                 ? null
                 : hash($algorithm->value, $text), $strings->physicals()),
@@ -800,7 +800,7 @@ final readonly class PhpBackend implements Backend, Describable
                 : type_float(),
         );
 
-        return new ScalarColumn($definition->type(), (new PhysicalFor())->definition($definition), $results, 0);
+        return new ScalarColumn($definition->type(), new PhysicalFor()->definition($definition), $results, 0);
     }
 
     /**
@@ -812,7 +812,7 @@ final readonly class PhpBackend implements Backend, Describable
 
         return new ScalarColumn(
             $definition->type(),
-            (new PhysicalFor())->definition($definition),
+            new PhysicalFor()->definition($definition),
             $results,
             count(array_keys($results, null, true)),
         );
@@ -833,6 +833,6 @@ final readonly class PhpBackend implements Backend, Describable
 
         $definition = Definitions::of('value', type_boolean());
 
-        return new ScalarColumn($definition->type(), (new PhysicalFor())->definition($definition), $results, 0);
+        return new ScalarColumn($definition->type(), new PhysicalFor()->definition($definition), $results, 0);
     }
 }

@@ -214,11 +214,11 @@ final class OptionsTest extends TestCase
 
     public function test_an_enum_option_is_read_as_its_enum_class(): void
     {
-        static::assertSame(StatisticsLevel::PAGE, (new Options())->getEnum(
+        static::assertSame(StatisticsLevel::PAGE, new Options()->getEnum(
             Option::STATISTICS_LEVEL,
             StatisticsLevel::class,
         ));
-        static::assertSame(StatisticsLevel::NONE, (new Options())->set(
+        static::assertSame(StatisticsLevel::NONE, new Options()->set(
             Option::STATISTICS_LEVEL,
             StatisticsLevel::NONE,
         )->getEnum(Option::STATISTICS_LEVEL, StatisticsLevel::class));
@@ -231,7 +231,7 @@ final class OptionsTest extends TestCase
             'Option STATISTICS_LEVEL is not a Flow\\Parquet\\Writer\\StatisticsLevel, but: Flow\\Parquet\\ParquetFile\\Compressions',
         );
 
-        (new Options())->set(Option::STATISTICS_LEVEL, Compressions::GZIP)->getEnum(
+        new Options()->set(Option::STATISTICS_LEVEL, Compressions::GZIP)->getEnum(
             Option::STATISTICS_LEVEL,
             StatisticsLevel::class,
         );

@@ -13,14 +13,14 @@ final class PutBlockBlobBlockListOptionsTest extends TestCase
 {
     public function test_if_none_match_header_is_absent_by_default(): void
     {
-        static::assertFalse(array_key_exists('If-None-Match', (new PutBlockBlobBlockListOptions())->toHeaders()));
+        static::assertFalse(array_key_exists('If-None-Match', new PutBlockBlobBlockListOptions()->toHeaders()));
     }
 
     public function test_if_none_match_header_is_sent_when_set(): void
     {
         static::assertSame(
             '*',
-            (new PutBlockBlobBlockListOptions())
+            new PutBlockBlobBlockListOptions()
                 ->withIfNoneMatch('*')
                 ->toHeaders()['If-None-Match'],
         );
@@ -28,7 +28,7 @@ final class PutBlockBlobBlockListOptionsTest extends TestCase
 
     public function test_the_blob_properties_become_headers(): void
     {
-        $headers = (new PutBlockBlobBlockListOptions())
+        $headers = new PutBlockBlobBlockListOptions()
             ->withContentType('text/csv')
             ->withContentEncoding('gzip')
             ->withContentLanguage('pl')
@@ -47,7 +47,7 @@ final class PutBlockBlobBlockListOptionsTest extends TestCase
 
     public function test_unset_blob_properties_send_no_headers(): void
     {
-        $headers = (new PutBlockBlobBlockListOptions())->toHeaders();
+        $headers = new PutBlockBlobBlockListOptions()->toHeaders();
 
         static::assertFalse(array_key_exists('x-ms-blob-content-type', $headers));
         static::assertFalse(array_key_exists('x-ms-blob-content-encoding', $headers));
@@ -59,8 +59,8 @@ final class PutBlockBlobBlockListOptionsTest extends TestCase
     public function test_null_blob_properties_send_no_headers(): void
     {
         static::assertSame(
-            (new PutBlockBlobBlockListOptions())->toHeaders(),
-            (new PutBlockBlobBlockListOptions())
+            new PutBlockBlobBlockListOptions()->toHeaders(),
+            new PutBlockBlobBlockListOptions()
                 ->withContentType(null)
                 ->withContentEncoding(null)
                 ->withContentLanguage(null)

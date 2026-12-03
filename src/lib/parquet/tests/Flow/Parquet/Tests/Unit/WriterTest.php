@@ -18,7 +18,7 @@ final class WriterTest extends TestCase
 
         static::assertInstanceOf(
             AdaptiveParquetEngine::class,
-            (new ReflectionClass($writer))
+            new ReflectionClass($writer)
                 ->getProperty('engine')
                 ->getValue($writer),
         );
@@ -30,7 +30,7 @@ final class WriterTest extends TestCase
 
         static::assertInstanceOf(
             PhpParquetEngine::class,
-            (new ReflectionClass($writer))
+            new ReflectionClass($writer)
                 ->getProperty('engine')
                 ->getValue($writer),
         );

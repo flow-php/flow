@@ -63,7 +63,7 @@ final class DecimalConverterTest extends TestCase
     #[TestWith([2, 123456789012345678, 1234567890123456.8])]
     public function test_from_parquet_type(int $scale, int $value, float $expected): void
     {
-        static::assertSame($expected, (new DecimalConverter(PhysicalType::INT64, 18, $scale))->fromParquetType($value));
+        static::assertSame($expected, new DecimalConverter(PhysicalType::INT64, 18, $scale)->fromParquetType($value));
     }
 
     #[TestWith([9, 2, 12345.67, 1234567])]
@@ -72,7 +72,7 @@ final class DecimalConverterTest extends TestCase
     {
         static::assertSame(
             $expected,
-            (new DecimalConverter(PhysicalType::INT32, $precision, $scale))->toParquetType($value),
+            new DecimalConverter(PhysicalType::INT32, $precision, $scale)->toParquetType($value),
         );
     }
 
@@ -80,7 +80,7 @@ final class DecimalConverterTest extends TestCase
     {
         $this->expectException(OverflowException::class);
 
-        (new DecimalConverter(PhysicalType::INT32, 9, 2))->toParquetType(12345678.9);
+        new DecimalConverter(PhysicalType::INT32, 9, 2)->toParquetType(12345678.9);
     }
 
     #[TestWith([true])]
@@ -90,6 +90,6 @@ final class DecimalConverterTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Decimal must be written as int or float, got ');
 
-        (new DecimalConverter(PhysicalType::INT64, 10, 2))->toParquetType($value);
+        new DecimalConverter(PhysicalType::INT64, 10, 2)->toParquetType($value);
     }
 }

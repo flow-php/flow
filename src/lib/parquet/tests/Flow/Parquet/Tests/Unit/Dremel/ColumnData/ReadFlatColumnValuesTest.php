@@ -83,11 +83,11 @@ final class ReadFlatColumnValuesTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('A selection of 2 rows cannot select from a page of 3 rows');
 
-        (new ReadFlatColumnValues(
+        new ReadFlatColumnValues(
             FlatColumn::int32('int32'),
             array_to_generator([1, 2, 3]),
             repetitionLevels: [0, 0, 0],
             definitionLevels: [1, 1, 1],
-        ))->select(RowSelection::all(2));
+        )->select(RowSelection::all(2));
     }
 }

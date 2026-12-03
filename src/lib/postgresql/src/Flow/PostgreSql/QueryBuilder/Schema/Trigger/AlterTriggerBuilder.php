@@ -66,7 +66,7 @@ final readonly class AlterTriggerBuilder implements AlterTriggerActionStep, Alte
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): RenameStmt|AlterObjectDependsStmt

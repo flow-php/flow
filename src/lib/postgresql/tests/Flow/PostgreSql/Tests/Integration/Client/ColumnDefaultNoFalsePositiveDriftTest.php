@@ -78,7 +78,7 @@ final class ColumnDefaultNoFalsePositiveDriftTest extends PostgreSqlTestCase
         foreach ($declared as $name => $declaredColumn) {
             static::assertSame(
                 [],
-                (new ColumnDiff(self::SCHEMA . '.' . self::TABLE, $table->column($name), $declaredColumn))->generate(),
+                new ColumnDiff(self::SCHEMA . '.' . self::TABLE, $table->column($name), $declaredColumn)->generate(),
                 sprintf('Column "%s" reported spurious drift', $name),
             );
         }
@@ -98,11 +98,11 @@ final class ColumnDefaultNoFalsePositiveDriftTest extends PostgreSqlTestCase
         foreach (['n', 's', 't', 'ts', 'seq_col'] as $name) {
             static::assertSame(
                 [],
-                (new ColumnDiff(
+                new ColumnDiff(
                     self::SCHEMA . '.' . self::TABLE,
                     $first->column($name),
                     $second->column($name),
-                ))->generate(),
+                )->generate(),
                 sprintf('Column "%s" reported spurious drift on round-trip', $name),
             );
         }

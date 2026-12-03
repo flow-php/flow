@@ -32,7 +32,7 @@ final class FlowLayoutTest extends FlowTestCase
                   │  Limit: 5
                   └─ #4 Result
                         Rows this plan hands out: to the trigger, or to the node reading it
-            PLAN, (new FlowLayout())->render((new LogicalOutline())->of(new Result(NodeMother::limit(
+            PLAN, new FlowLayout()->render(new LogicalOutline()->of(new Result(NodeMother::limit(
             new Collect(NodeMother::read()->withLimit(5)),
             5,
         )))));
@@ -51,7 +51,7 @@ final class FlowLayoutTest extends FlowTestCase
                │     Rows this plan hands out: to the trigger, or to the node reading it
                └─ #4 Write
                      Loader: MemoryLoader
-            PLAN, (new FlowLayout())->render((new LogicalOutline())->of(
+            PLAN, new FlowLayout()->render(new LogicalOutline()->of(
             new Outputs(new Result($filter), new Write($filter, to_memory(new ArrayMemory()))),
         )));
     }
@@ -71,7 +71,7 @@ final class FlowLayoutTest extends FlowTestCase
                │  Keeps only: id
                └─ #5 Write
                      Loader: MemoryLoader
-            PLAN, (new FlowLayout())->render((new LogicalOutline())->of(
+            PLAN, new FlowLayout()->render(new LogicalOutline()->of(
             new Outputs(
                 new Result($read),
                 new Write($read, to_memory(new ArrayMemory())),
@@ -93,7 +93,7 @@ final class FlowLayoutTest extends FlowTestCase
             #2 Read
             │  Extractor: ArrayExtractor
             └─ #3 CrossJoin (shared)
-            PLAN, (new FlowLayout())->render((new LogicalOutline())->of(new Result(
+            PLAN, new FlowLayout()->render(new LogicalOutline()->of(new Result(
             new CrossJoin(NodeMother::read(), NodeMother::joinRight(NodeMother::plan(NodeMother::read()))),
         ))));
     }

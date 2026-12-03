@@ -203,6 +203,80 @@ To keep the old deadline, set `timeout_ms: 5000`.
 | `Scope: my-tracer vunknown`                     | `Scope: my-tracer unknown`                |
 | the `STDOUT` constant, an error outside the CLI | the `php://stdout` stream                 |
 
+### 20) all `flow-php/*` packages - PHP 8.3 and 8.4 are no longer supported
+
+| Before                                            | After                       |
+|---------------------------------------------------|-----------------------------|
+| `"php": "~8.3.0 \|\| ~8.4.0 \|\| ~8.5.0 \|\| ~8.6.0"` | `"php": "~8.5.0 \|\| ~8.6.0"` |
+
+### 21) `flow-php/*` packages that require Symfony - Symfony 6.4 is no longer supported
+
+| Before                              | After                  |
+|-------------------------------------|------------------------|
+| `"^6.4 \|\| ^7.4 \|\| ^8.0"`        | `"^7.4 \|\| ^8.0"`     |
+| `"^6.4.34 \|\| ^7.4.6 \|\| ^8.0.6"` | `"^7.4.6 \|\| ^8.0.6"` |
+
+Applies to these packages:
+
+- `flow-php/etl`, `flow-php/cli`, `flow-php/parquet-viewer`
+- `flow-php/filesystem-async-aws-bridge`, `flow-php/filesystem-azure-bridge`
+- `flow-php/symfony-console-bridge`, `flow-php/symfony-filesystem-bundle`, `flow-php/symfony-filesystem-cache-bridge`
+- `flow-php/symfony-http-foundation-bridge`, `flow-php/symfony-http-foundation-telemetry-bridge`
+- `flow-php/symfony-postgresql-bundle`, `flow-php/symfony-postgresql-cache-bridge`
+- `flow-php/symfony-postgresql-messenger-bridge`, `flow-php/symfony-postgresql-session-bridge`
+- `flow-php/symfony-telemetry-bundle`
+
+### 22) `flow-php/etl` - `RequiredPHPVersionException` is removed
+
+| Before                                                      | After   |
+|-------------------------------------------------------------|---------|
+| `Flow\ETL\Foundation\Exception\RequiredPHPVersionException` | removed |
+
+### 23) `flow-php/etl-adapter-doctrine`, `flow-php/doctrine-dbal-bulk`, `flow-php/symfony-telemetry-bundle` - `doctrine/dbal` 4.5 is no longer supported
+
+| Before                     | After                      |
+|----------------------------|----------------------------|
+| `"doctrine/dbal": "^4.5"`  | `"doctrine/dbal": "^4.6"`  |
+
+### 24) `flow-php/etl-adapter-doctrine`, `flow-php/doctrine-dbal-bulk` - DBAL types are given by name, not by class or instance
+
+| Before                                                                                       | After                                                                                    |
+|----------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| `new TypesMap([StringType::class => TextType::class])`                                       | `new TypesMap([StringType::class => Types::TEXT])`                                       |
+| `to_dbal_schema_table($schema, 'orders', types_map: [StringType::class => TextType::class])` | `to_dbal_schema_table($schema, 'orders', types_map: [StringType::class => Types::TEXT])` |
+| `table_schema_to_flow_schema($table, [StringType::class => TextType::class])`                | `table_schema_to_flow_schema($table, [StringType::class => Types::TEXT])`                |
+| `TypesMap::DBAL_TYPES` keys and `TypesMap::FLOW_TYPES` values are type classes               | DBAL type names                                                                          |
+| `TypesMap::toFlowType(TextType::class)`                                                      | `TypesMap::toFlowType(Types::TEXT)`                                                      |
+| `TypesMap::flowSchemaTypes()` returns `array<string, Type>`                                  | returns `array<string, string>`, column name to type name                                |
+| `new BulkData($rows, ['id' => Type::getType(Types::INTEGER)])`                               | `new BulkData($rows, ['id' => Types::INTEGER])`                                          |
+| `BulkData::types()` returns `array<Type>`                                                    | returns `array<string, string>`                                                          |
+| an unknown DBAL type in `TypesMap` fails in the constructor                                  | fails at first use with Doctrine's `UnknownColumnType`                                   |
+| a type registered only on the connection fails in `BulkData`                                 | `BulkData` resolves it through the type provider of the connection                       |
+| no `TableDefinition::dbalType()`                                                             | `TableDefinition::dbalType(string $typeName): Type`                                      |
+
+### 25) `flow-php/doctrine-dbal-bulk`, `flow-php/etl-adapter-doctrine` - the table name is the exact stored name
+
+| Before                                                                     | After                                                                                                   |
+|----------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| the table name is written into the SQL as given                            | the table name is the exact stored name. A `.` separates the schema. Flow quotes every part             |
+| `'Orders'` for a PostgreSQL table created as `CREATE TABLE Orders`         | `'orders'`, the name that PostgreSQL stores                                                              |
+| `'"Orders"'` to keep the case                                              | `'Orders'`. Double quotes only group a part that contains a `.`, for example `'"my.table"'`             |
+| `'flow.orders'` on MySQL or SQLite                                         | `'orders'`. A schema qualifier on MySQL or SQLite throws `RuntimeException`                             |
+| a missing table fails with `Column with name id, not found in table: ...`  | `Table "orders" not found, no table has the exact name "orders".`                                       |
+| no `TableDefinition::quotedName()`                                         | `TableDefinition::quotedName(): string`, the table name as the dialects write it                        |
+
+### 26) `flow-php/etl-adapter-parquet` - `empty_generator()` is removed
+
+| Before                                        | After                                |
+|-----------------------------------------------|--------------------------------------|
+| `Flow\ETL\Adapter\Parquet\empty_generator()`  | `Flow\Parquet\empty_generator()`     |
+
+### 27) `flow-php/etl` - `brick/math` 0.12, 0.13 and 0.14.0 to 0.14.1 are no longer supported
+
+| Before                                                 | After                              |
+|--------------------------------------------------------|------------------------------------|
+| `"brick/math": "^0.12 \|\| ^0.13 \|\| ^0.14 \|\| ..."` | `"brick/math": "^0.14.2 \|\| ..."` |
+
 ---
 
 ## Upgrading from 0.47.x to 0.48.x

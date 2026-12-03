@@ -60,7 +60,7 @@ final class FloeWriteContractTest extends FlowIntegrationTestCase
         string $expectedMessage,
     ): void {
         $path = $this->cacheDir->suffix('contract-' . md5($expectedMessage) . '.floe');
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend(), new Options()))->create($path, $schema);
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend(), new Options())->create($path, $schema);
 
         try {
             $writer->write($batch);
@@ -81,7 +81,7 @@ final class FloeWriteContractTest extends FlowIntegrationTestCase
     public function test_a_rejected_batch_leaves_previously_written_rows_readable(): void
     {
         $path = $this->cacheDir->suffix('contract-survivor.floe');
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend(), new Options()))->create(
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend(), new Options())->create(
             $path,
             schema(int_schema('id')),
         );
@@ -101,7 +101,7 @@ final class FloeWriteContractTest extends FlowIntegrationTestCase
     public function test_a_batch_omitting_a_nullable_column_still_writes(): void
     {
         $path = $this->cacheDir->suffix('contract-absent.floe');
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend(), new Options()))->create($path, schema(
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend(), new Options())->create($path, schema(
             int_schema('id'),
             str_schema('name', nullable: true),
         ));
@@ -125,7 +125,7 @@ final class FloeWriteContractTest extends FlowIntegrationTestCase
     public function test_a_batch_omitting_a_not_null_column_is_refused(): void
     {
         $path = $this->cacheDir->suffix('contract-absent-not-null.floe');
-        $writer = (new FloeFiles($this->fs(), new AdaptiveBackend(), new Options()))->create($path, schema(
+        $writer = new FloeFiles($this->fs(), new AdaptiveBackend(), new Options())->create($path, schema(
             int_schema('id'),
             str_schema('name'),
         ));

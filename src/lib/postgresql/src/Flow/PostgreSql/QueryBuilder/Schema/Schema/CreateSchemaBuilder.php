@@ -34,7 +34,7 @@ final readonly class CreateSchemaBuilder implements CreateSchemaFinalStep, Creat
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CreateSchemaStmt

@@ -48,11 +48,11 @@ final class VoidTracerProviderTest extends TestCase
 
     public function test_tracer_creates_functional_tracer(): void
     {
-        $tracer = (new TracerProvider(
+        $tracer = new TracerProvider(
             new VoidSpanProcessor(),
             ClockMother::frozen(),
             new MemoryContextStorage(),
-        ))->tracer($this->resource, 'my-library', '1.0.0');
+        )->tracer($this->resource, 'my-library', '1.0.0');
         $span = $tracer->span('test-operation');
 
         static::assertSame('test-operation', $span->name());
@@ -64,11 +64,11 @@ final class VoidTracerProviderTest extends TestCase
 
     public function test_tracer_returns_tracer(): void
     {
-        $tracer = (new TracerProvider(
+        $tracer = new TracerProvider(
             new VoidSpanProcessor(),
             ClockMother::frozen(),
             new MemoryContextStorage(),
-        ))->tracer($this->resource, 'my-library', '1.0.0');
+        )->tracer($this->resource, 'my-library', '1.0.0');
 
         static::assertInstanceOf(Tracer::class, $tracer);
         static::assertSame('my-library', $tracer->name());
@@ -79,7 +79,7 @@ final class VoidTracerProviderTest extends TestCase
     {
         static::assertSame(
             'unknown',
-            (new TracerProvider(new VoidSpanProcessor(), ClockMother::frozen(), new MemoryContextStorage()))
+            new TracerProvider(new VoidSpanProcessor(), ClockMother::frozen(), new MemoryContextStorage())
                 ->tracer($this->resource, 'my-library')
                 ->version(),
         );

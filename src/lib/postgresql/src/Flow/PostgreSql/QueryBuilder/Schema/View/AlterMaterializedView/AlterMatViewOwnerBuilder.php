@@ -30,7 +30,7 @@ final readonly class AlterMatViewOwnerBuilder implements AlterMatViewOwnerFinalS
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterTableStmt

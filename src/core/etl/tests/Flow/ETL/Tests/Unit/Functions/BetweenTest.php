@@ -25,7 +25,7 @@ final class BetweenTest extends FlowTestCase
 {
     public function test_a_definite_false_short_circuits_past_a_null(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             ref('value')->between(lit(10), lit(null)),
             ['value' => 5],
             schema(int_schema('value')),
@@ -34,7 +34,7 @@ final class BetweenTest extends FlowTestCase
 
     public function test_a_null_bound_that_could_change_the_answer_is_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->between(lit(10), lit(null)),
             ['value' => 50],
             schema(int_schema('value')),
@@ -43,28 +43,28 @@ final class BetweenTest extends FlowTestCase
 
     public function test_between_exclusive(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::EXCLUSIVE),
             [
                 'value' => 11,
             ],
             schema(int_schema('value')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::EXCLUSIVE),
             [
                 'value' => 49,
             ],
             schema(int_schema('value')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::EXCLUSIVE),
             [
                 'value' => 10,
             ],
             schema(int_schema('value')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::EXCLUSIVE),
             [
                 'value' => 50,
@@ -75,28 +75,28 @@ final class BetweenTest extends FlowTestCase
 
     public function test_between_inclusive(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::INCLUSIVE),
             [
                 'value' => 10,
             ],
             schema(int_schema('value')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::INCLUSIVE),
             [
                 'value' => 50,
             ],
             schema(int_schema('value')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::INCLUSIVE),
             [
                 'value' => 9,
             ],
             schema(int_schema('value')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::INCLUSIVE),
             [
                 'value' => 51,
@@ -107,14 +107,14 @@ final class BetweenTest extends FlowTestCase
 
     public function test_between_left_inclusive(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50)),
             [
                 'value' => 10,
             ],
             schema(int_schema('value')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50)),
             [
                 'value' => 9,
@@ -125,14 +125,14 @@ final class BetweenTest extends FlowTestCase
 
     public function test_between_right_inclusive(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::RIGHT_INCLUSIVE),
             [
                 'value' => 50,
             ],
             schema(int_schema('value')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), Boundary::RIGHT_INCLUSIVE),
             [
                 'value' => 51,
@@ -146,7 +146,7 @@ final class BetweenTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "object<Flow\ETL\Functions\Between\Boundary>", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             between(ref('value'), lit(10), lit(50), lit('invalid')),
             [
                 'value' => 20,
@@ -178,7 +178,7 @@ final class BetweenTest extends FlowTestCase
 
     public function test_with_operands_keeps_value_lower_and_upper_bound_in_order(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             between(lit(0), lit(0), lit(0), Boundary::EXCLUSIVE)->withOperands([lit(5), lit(1), lit(10)]),
             [],
             schema(),
@@ -187,7 +187,7 @@ final class BetweenTest extends FlowTestCase
 
     public function test_between_orders_strings_by_bytes(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             ref('a')->between(lit('10'), lit('9')),
             ['a' => '100'],
             schema(str_schema('a')),
@@ -198,17 +198,17 @@ final class BetweenTest extends FlowTestCase
     {
         $context = flow_context();
 
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->between(lit('10'), lit('9')),
             ['a' => '100'],
             schema(definition_from_type('a', type_numeric_string())),
         ));
-        static::assertTrue((new FunctionContext($context))->eval(
+        static::assertTrue(new FunctionContext($context)->eval(
             ref('a')->between(lit('9'), lit('18446744073709551615'), lit(Boundary::INCLUSIVE)),
             ['a' => '18446744073709551615'],
             schema(definition_from_type('a', type_numeric_string())),
         ));
-        static::assertFalse((new FunctionContext($context))->eval(
+        static::assertFalse(new FunctionContext($context)->eval(
             ref('a')->between(lit('9'), lit('18446744073709551614'), lit(Boundary::INCLUSIVE)),
             ['a' => '18446744073709551615'],
             schema(definition_from_type('a', type_numeric_string())),
@@ -217,7 +217,7 @@ final class BetweenTest extends FlowTestCase
 
     public function test_a_null_value_is_null(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('value')->between(lit(1), lit(10)),
             ['value' => null],
             schema(int_schema('value', nullable: true)),

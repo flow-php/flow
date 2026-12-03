@@ -16,7 +16,7 @@ final class ResponseCarrierTest extends TestCase
     {
         $response = new Response();
 
-        $modifiedResponse = (new ResponseCarrier($response))
+        $modifiedResponse = new ResponseCarrier($response)
             ->set('X-Header-1', 'value1')
             ->set('X-Header-2', 'value2')
             ->unwrap();

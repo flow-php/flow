@@ -21,7 +21,7 @@ final class CsvWriteBench
     #[Bench\Groups(['format', 'format-csv'])]
     public function bench_csv_write(array $params): void
     {
-        (new CsvWriteScenario((int) $params['rows']))->run();
+        new CsvWriteScenario((int) $params['rows'])->run();
     }
 
     public function rows(): Generator

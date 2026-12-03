@@ -26,12 +26,12 @@ final class PowerTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "integer", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('int')->power(lit('non numeric')),
             ['int' => 10],
             schema(int_schema('int')),
         );
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->power(lit(2)),
             ['str' => 'abc'],
             schema(str_schema('str')),
@@ -40,7 +40,7 @@ final class PowerTest extends FlowTestCase
 
     public function test_power_two_numeric_values(): void
     {
-        static::assertSame(100, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(100, new FunctionContext(flow_context())->eval(
             ref('int')->power(lit(2)),
             ['int' => 10],
             schema(int_schema('int')),
@@ -49,7 +49,7 @@ final class PowerTest extends FlowTestCase
 
     public function test_exact_keeps_decimal_arithmetic(): void
     {
-        static::assertSame(1.21, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(1.21, new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b'), exact: true),
             ['a' => 1.1, 'b' => 2],
             schema(float_schema('a'), int_schema('b')),
@@ -58,7 +58,7 @@ final class PowerTest extends FlowTestCase
 
     public function test_floats_use_ieee_arithmetic(): void
     {
-        static::assertSame(1.2100000000000002, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(1.2100000000000002, new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),
             ['a' => 1.1, 'b' => 2],
             schema(float_schema('a'), int_schema('b')),
@@ -70,7 +70,7 @@ final class PowerTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Power function of an integer requires a non-negative exponent (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),
             ['a' => 2, 'b' => -1],
             schema(int_schema('a'), int_schema('b')),
@@ -79,7 +79,7 @@ final class PowerTest extends FlowTestCase
 
     public function test_a_zero_exponent_of_an_integer_is_one(): void
     {
-        static::assertSame(1, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(1, new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),
             ['a' => 2, 'b' => 0],
             schema(int_schema('a'), int_schema('b')),
@@ -91,7 +91,7 @@ final class PowerTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Power function requires non-null values (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),
             ['a' => 2, 'b' => null],
             schema(int_schema('a'), int_schema('b', nullable: true)),
@@ -102,7 +102,7 @@ final class PowerTest extends FlowTestCase
     {
         static::assertSame(
             [1.21, 1.44],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('a')->power(ref('b'), exact: true),
                     [['a' => 1.1, 'b' => 2], ['a' => 1.2, 'b' => 2]],
@@ -130,7 +130,7 @@ final class PowerTest extends FlowTestCase
         $this->expectException(EvaluationException::class);
         $this->expectExceptionMessage('Power function integer overflow (row 0)');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('a')->power(ref('b')),
             ['a' => 10, 'b' => 30],
             schema(int_schema('a'), int_schema('b')),

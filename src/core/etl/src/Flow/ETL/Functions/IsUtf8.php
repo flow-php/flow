@@ -64,12 +64,12 @@ final class IsUtf8 implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->string->returns());
+        return new Nullability()->any(type_boolean(), $this->string->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $strings = (new Parameter($this->string))->asStrings($rows, $backend);
+        $strings = new Parameter($this->string)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -87,6 +87,6 @@ final class IsUtf8 implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

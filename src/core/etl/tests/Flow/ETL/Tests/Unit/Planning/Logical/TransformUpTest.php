@@ -24,7 +24,7 @@ final class TransformUpTest extends FlowTestCase
     {
         $visited = [];
 
-        (new TransformUp())->of(NodeMother::limit(NodeMother::select(NodeMother::read()), 5), new class(
+        new TransformUp()->of(NodeMother::limit(NodeMother::select(NodeMother::read()), 5), new class(
             $visited,
         ) implements Rewrite {
             /**
@@ -49,7 +49,7 @@ final class TransformUpTest extends FlowTestCase
     {
         $root = NodeMother::limit(NodeMother::select(NodeMother::read()), 5);
 
-        static::assertSame($root, (new TransformUp())->of($root, new class implements Rewrite {
+        static::assertSame($root, new TransformUp()->of($root, new class implements Rewrite {
             public function of(Node $original, Node $rebuilt): Node
             {
                 return $rebuilt;
@@ -71,7 +71,7 @@ final class TransformUpTest extends FlowTestCase
 
     public function test_a_parent_sees_its_rewritten_child(): void
     {
-        $rewritten = (new TransformUp())->of(
+        $rewritten = new TransformUp()->of(
             NodeMother::limit(NodeMother::select(NodeMother::read()), 5),
             new RenameSelectRewrite(),
         );
@@ -100,7 +100,7 @@ final class TransformUpTest extends FlowTestCase
     public function test_a_joins_right_side_is_handed_back_untouched_even_when_it_shares_a_node_with_the_left(
         JoinsFrame $join,
     ): void {
-        $rewritten = (new TransformUp())->of($join, new RenameSelectRewrite());
+        $rewritten = new TransformUp()->of($join, new RenameSelectRewrite());
 
         static::assertInstanceOf(JoinsFrame::class, $rewritten);
         $left = $rewritten->children()[0];

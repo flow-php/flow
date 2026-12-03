@@ -18,7 +18,7 @@ final class Int64LayoutTest extends TestCase
     {
         static::assertSame(
             ['01000000000000000000000000000000ffffffffffffffff'],
-            array_map(bin2hex(...), (new Int64Layout())->encode([1, null, -1])),
+            array_map(bin2hex(...), new Int64Layout()->encode([1, null, -1])),
         );
     }
 
@@ -34,7 +34,7 @@ final class Int64LayoutTest extends TestCase
 
     public function test_decodes_zero_rows(): void
     {
-        static::assertSame([], (new Int64Layout())->decode(new Buffers(['']), 0, []));
+        static::assertSame([], new Int64Layout()->decode(new Buffers(['']), 0, []));
     }
 
     public function test_refuses_a_wrong_length(): void
@@ -42,6 +42,6 @@ final class Int64LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Int64 values buffer of 7 bytes, expected 8 for 1 rows');
 
-        (new Int64Layout())->decode(new Buffers(["\0\0\0\0\0\0\0"]), 1, [true]);
+        new Int64Layout()->decode(new Buffers(["\0\0\0\0\0\0\0"]), 1, [true]);
     }
 }

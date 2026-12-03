@@ -23,7 +23,7 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new RegisterFilesystemFactoriesPass())->process($container);
+        new RegisterFilesystemFactoriesPass()->process($container);
 
         static::assertFalse($container->hasDefinition('.flow.filesystem.factory_registry'));
     }
@@ -31,9 +31,9 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
     public function test_injects_tagged_factories_as_references(): void
     {
         $container = new ContainerBuilder();
-        $container->setDefinition('.flow.filesystem.factory_registry', (new Definition(
+        $container->setDefinition('.flow.filesystem.factory_registry', new Definition(
             FilesystemFactoryRegistry::class,
-        ))->setArgument(0, []));
+        )->setArgument(0, []));
 
         $memory = new Definition(MemoryFilesystemFactory::class);
         $memory->addTag('flow.filesystem.factory', ['type' => 'memory']);
@@ -43,7 +43,7 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
         $native->addTag('flow.filesystem.factory', ['type' => 'file']);
         $container->setDefinition('.flow.filesystem.factory.file', $native);
 
-        (new RegisterFilesystemFactoriesPass())->process($container);
+        new RegisterFilesystemFactoriesPass()->process($container);
 
         // @mago-expect analysis:mixed-assignment
         $argument = $container->getDefinition('.flow.filesystem.factory_registry')->getArgument(0);
@@ -59,11 +59,11 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
     public function test_leaves_registry_empty_when_no_tagged_services(): void
     {
         $container = new ContainerBuilder();
-        $container->setDefinition('.flow.filesystem.factory_registry', (new Definition(
+        $container->setDefinition('.flow.filesystem.factory_registry', new Definition(
             FilesystemFactoryRegistry::class,
-        ))->setArgument(0, []));
+        )->setArgument(0, []));
 
-        (new RegisterFilesystemFactoriesPass())->process($container);
+        new RegisterFilesystemFactoriesPass()->process($container);
 
         static::assertSame([], $container->getDefinition('.flow.filesystem.factory_registry')->getArgument(0));
     }
@@ -71,9 +71,9 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
     public function test_throws_on_duplicate_type_across_services(): void
     {
         $container = new ContainerBuilder();
-        $container->setDefinition('.flow.filesystem.factory_registry', (new Definition(
+        $container->setDefinition('.flow.filesystem.factory_registry', new Definition(
             FilesystemFactoryRegistry::class,
-        ))->setArgument(0, []));
+        )->setArgument(0, []));
 
         $a = new Definition(MemoryFilesystemFactory::class);
         $a->addTag('flow.filesystem.factory', ['type' => 'memory']);
@@ -86,15 +86,15 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Duplicate filesystem factory for type "memory"');
 
-        (new RegisterFilesystemFactoriesPass())->process($container);
+        new RegisterFilesystemFactoriesPass()->process($container);
     }
 
     public function test_throws_on_tag_without_type_attribute(): void
     {
         $container = new ContainerBuilder();
-        $container->setDefinition('.flow.filesystem.factory_registry', (new Definition(
+        $container->setDefinition('.flow.filesystem.factory_registry', new Definition(
             FilesystemFactoryRegistry::class,
-        ))->setArgument(0, []));
+        )->setArgument(0, []));
 
         $memory = new Definition(MemoryFilesystemFactory::class);
         $memory->addTag('flow.filesystem.factory');
@@ -103,6 +103,6 @@ final class RegisterFilesystemFactoriesPassTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('missing a non-empty "type" attribute');
 
-        (new RegisterFilesystemFactoriesPass())->process($container);
+        new RegisterFilesystemFactoriesPass()->process($container);
     }
 }

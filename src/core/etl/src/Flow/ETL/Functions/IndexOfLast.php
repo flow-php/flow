@@ -88,10 +88,10 @@ final class IndexOfLast implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $strings = (new Parameter($this->string))->asStrings($rows, $backend);
-        $needles = (new Parameter($this->needle))->asStrings($rows, $backend);
-        $offsets = (new Parameter($this->offset))->asTypes($rows, $backend, type_integer());
-        $ignoreCases = (new Parameter($this->ignoreCase))->asBooleans($rows, $backend);
+        $strings = new Parameter($this->string)->asStrings($rows, $backend);
+        $needles = new Parameter($this->needle)->asStrings($rows, $backend);
+        $offsets = new Parameter($this->offset)->asTypes($rows, $backend, type_integer());
+        $ignoreCases = new Parameter($this->ignoreCase)->asBooleans($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -120,6 +120,6 @@ final class IndexOfLast implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

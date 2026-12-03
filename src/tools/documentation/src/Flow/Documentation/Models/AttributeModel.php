@@ -56,7 +56,7 @@ final readonly class AttributeModel
             && $argument->name instanceof Identifier
             && enum_exists($argument->class->toString())
                 ? constant($argument->class->toString() . '::' . $argument->name->toString())
-                : (new Standard())->prettyPrintExpr($argument));
+                : new Standard()->prettyPrintExpr($argument));
 
         return new self(
             substr($reflectionAttribute->getName(), $separator === 0 ? 0 : $separator + 1),

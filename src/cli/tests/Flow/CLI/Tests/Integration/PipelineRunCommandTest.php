@@ -19,7 +19,7 @@ final class PipelineRunCommandTest extends TestCase
         $this->expectException(InvalidOptionException::class);
         $this->expectExceptionMessage('The "--config" option does not exist.');
 
-        (new CommandTester(new PipelineRunCommand('run')))->execute([
+        new CommandTester(new PipelineRunCommand('run'))->execute([
             'pipeline-file' => __DIR__ . '/Fixtures/pipeline.php',
             '--config' => 'x.php',
         ]);

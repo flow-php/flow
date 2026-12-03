@@ -43,11 +43,10 @@ final class PartitionedTree
             return self::$trees[$key];
         }
 
-        $root =
-            Paths::datasets() . '/partitioned_' . $key . '.' . (new FixtureFingerprint(FixtureFormat::csv))->value();
+        $root = Paths::datasets() . '/partitioned_' . $key . '.' . new FixtureFingerprint(FixtureFormat::csv)->value();
 
         if (!is_dir($root)) {
-            (new PartitionedOrders($cardinality, $rows))->writeTo($root);
+            new PartitionedOrders($cardinality, $rows)->writeTo($root);
         }
 
         $directories = glob($root . '/*') ?: [];

@@ -13,12 +13,12 @@ final class BatchSizeTest extends FlowTestCase
 {
     public function test_the_default_size_is_2048(): void
     {
-        static::assertSame(2048, (new BatchSize())->size);
+        static::assertSame(2048, new BatchSize()->size);
     }
 
     public function test_one_row_is_the_smallest_batch(): void
     {
-        static::assertSame(1, (new BatchSize(1))->size);
+        static::assertSame(1, new BatchSize(1)->size);
     }
 
     #[TestWith([0])]

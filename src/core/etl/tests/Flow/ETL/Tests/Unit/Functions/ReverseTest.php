@@ -17,7 +17,7 @@ final class ReverseTest extends FlowTestCase
 {
     public function test_reverse_ascii_string(): void
     {
-        static::assertSame('olleh', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('olleh', new FunctionContext(flow_context())->eval(
             ref('str')->reverse(),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -26,7 +26,7 @@ final class ReverseTest extends FlowTestCase
 
     public function test_reverse_empty_string(): void
     {
-        static::assertSame('', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('', new FunctionContext(flow_context())->eval(
             ref('str')->reverse(),
             ['str' => ''],
             schema(str_schema('str')),
@@ -38,7 +38,7 @@ final class ReverseTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Reverse function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->reverse(),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

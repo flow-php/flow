@@ -57,7 +57,7 @@ final class PhpGroupedTotals implements GroupedTotals
             $sums[] = is_float($sum) && is_finite($sum) ? $sum + $this->compensations[$id] : (float) $sum;
         }
 
-        return new ScalarColumn(type_float(), (new PhysicalFor())->physical(type_float()), $sums, $nulls);
+        return new ScalarColumn(type_float(), new PhysicalFor()->physical(type_float()), $sums, $nulls);
     }
 
     public function absorbEarlier(GroupedTotals $earlier, array $into): void

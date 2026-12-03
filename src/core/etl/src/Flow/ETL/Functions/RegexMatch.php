@@ -85,7 +85,7 @@ final class RegexMatch implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(
+        return new Nullability()->any(
             type_boolean(),
             $this->pattern->returns(),
             $this->subject->returns(),
@@ -96,10 +96,10 @@ final class RegexMatch implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $patterns = (new Parameter($this->pattern))->asStrings($rows, $backend);
-        $subjects = (new Parameter($this->subject))->asStrings($rows, $backend);
-        $flagsList = (new Parameter($this->flags))->asInts($rows, $backend);
-        $offsets = (new Parameter($this->offset))->asInts($rows, $backend);
+        $patterns = new Parameter($this->pattern)->asStrings($rows, $backend);
+        $subjects = new Parameter($this->subject)->asStrings($rows, $backend);
+        $flagsList = new Parameter($this->flags)->asInts($rows, $backend);
+        $offsets = new Parameter($this->offset)->asInts($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -121,6 +121,6 @@ final class RegexMatch implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

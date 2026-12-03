@@ -93,7 +93,7 @@ And both of them still read the whole query result first, so they take the same 
 
 ## Export and stream the download with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/etl flow-php/etl-adapter-doctrine flow-php/symfony-http-foundation-bridge

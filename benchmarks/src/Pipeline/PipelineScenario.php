@@ -14,9 +14,9 @@ final readonly class PipelineScenario
 
     public function run(): void
     {
-        (new CanonicalPipeline(
-            (new SourceExtractor($this->source, $this->mode, $this->rows))->extractor(),
+        new CanonicalPipeline(
+            new SourceExtractor($this->source, $this->mode, $this->rows)->extractor(),
             $this->source->value,
-        ))->run();
+        )->run();
     }
 }

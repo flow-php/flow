@@ -25,20 +25,20 @@ final class DictionaryBuilder
     ): Dictionary {
         return match ($column->type()) {
             PhysicalType::INT64, PhysicalType::INT32 => match ($column->logicalType()?->name()) {
-                LogicalType::DATE, LogicalType::TIME, LogicalType::TIMESTAMP => (new ObjectDictionaryBuilder())->build(
+                LogicalType::DATE, LogicalType::TIME, LogicalType::TIMESTAMP => new ObjectDictionaryBuilder()->build(
                     $data,
                     $dictionary,
                 ),
-                default => (new ScalarDictionaryBuilder())->build($data, $dictionary),
+                default => new ScalarDictionaryBuilder()->build($data, $dictionary),
             },
-            PhysicalType::BOOLEAN => (new ScalarDictionaryBuilder())->build($data, $dictionary),
-            PhysicalType::FLOAT, PhysicalType::DOUBLE => (new FloatDictionaryBuilder())->build($data, $dictionary),
+            PhysicalType::BOOLEAN => new ScalarDictionaryBuilder()->build($data, $dictionary),
+            PhysicalType::FLOAT, PhysicalType::DOUBLE => new FloatDictionaryBuilder()->build($data, $dictionary),
             PhysicalType::FIXED_LEN_BYTE_ARRAY, PhysicalType::BYTE_ARRAY => match ($column->logicalType()?->name()) {
-                LogicalType::DATE, LogicalType::TIME, LogicalType::TIMESTAMP => (new ObjectDictionaryBuilder())->build(
+                LogicalType::DATE, LogicalType::TIME, LogicalType::TIMESTAMP => new ObjectDictionaryBuilder()->build(
                     $data,
                     $dictionary,
                 ),
-                default => (new ScalarDictionaryBuilder())->build($data, $dictionary),
+                default => new ScalarDictionaryBuilder()->build($data, $dictionary),
             },
             default => throw new RuntimeException(
                 'Building dictionary for "' . $column->type()->name . '" is not supported',

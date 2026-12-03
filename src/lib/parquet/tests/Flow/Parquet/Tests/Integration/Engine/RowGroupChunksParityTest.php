@@ -42,7 +42,7 @@ final class RowGroupChunksParityTest extends TestCase
         $file = MemoryParquetFile::read(Reader::php(), $bytes);
         $columns = array_values($file->schema()->columnsFlat());
         $php = $file->reader()->footer()->rowGroupChunks($columns);
-        $rust = (new RustParquetFileReader(new MemorySourceStream($bytes)))
+        $rust = new RustParquetFileReader(new MemorySourceStream($bytes))
             ->footer()
             ->rowGroupChunks($columns);
 
@@ -53,8 +53,8 @@ final class RowGroupChunksParityTest extends TestCase
                 static::assertSame($php->columnOrder($column), $rust->columnOrder($column));
                 // var_export: a NaN bound never equals itself
                 static::assertSame(
-                    var_export((new RowGroupZoneMaps($php, $group))->zone($column), true),
-                    var_export((new RowGroupZoneMaps($rust, $group))->zone($column), true),
+                    var_export(new RowGroupZoneMaps($php, $group)->zone($column), true),
+                    var_export(new RowGroupZoneMaps($rust, $group)->zone($column), true),
                 );
             }
         }
@@ -64,14 +64,14 @@ final class RowGroupChunksParityTest extends TestCase
     {
         $fixture = __DIR__ . '/../IO/Fixtures/EdgeCases/datapage_v2.snappy.parquet';
         $columns = array_values(Reader::php()->read($fixture)->schema()->columnsFlat());
-        $chunks = (new RustParquetFileReader(NativeLocalSourceStream::open(path_real($fixture))))
+        $chunks = new RustParquetFileReader(NativeLocalSourceStream::open(path_real($fixture)))
             ->footer()
             ->rowGroupChunks($columns);
 
         foreach ($columns as $column) {
             static::assertNotNull($chunks->chunk(0, $column)->statistics()?->min($column));
-            static::assertNull((new RowGroupZoneMaps($chunks, 0))->zone($column)?->min);
-            static::assertNull((new RowGroupZoneMaps($chunks, 0))->zone($column)?->max);
+            static::assertNull(new RowGroupZoneMaps($chunks, 0)->zone($column)?->min);
+            static::assertNull(new RowGroupZoneMaps($chunks, 0)->zone($column)?->max);
         }
     }
 
@@ -79,7 +79,7 @@ final class RowGroupChunksParityTest extends TestCase
     {
         $bytes = FilterRows::bytes('row_groups_php');
         $columns = array_values(MemoryParquetFile::read(Reader::php(), $bytes)->schema()->columnsFlat());
-        $footer = (new RustParquetFileReader(new MemorySourceStream($bytes)))->footer();
+        $footer = new RustParquetFileReader(new MemorySourceStream($bytes))->footer();
 
         static::assertSame(
             $footer->rowGroupChunks($columns)->chunk(0, $columns[0]),

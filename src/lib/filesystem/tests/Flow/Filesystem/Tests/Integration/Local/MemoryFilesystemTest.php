@@ -403,7 +403,7 @@ final class MemoryFilesystemTest extends NativeLocalFilesystemTestCase
 
     public function test_a_memory_filesystem_has_no_configuration(): void
     {
-        static::assertNull((new MemoryFilesystem())->normalize());
+        static::assertNull(new MemoryFilesystem()->normalize());
     }
 
     public function test_a_memory_filesystem_cannot_be_rebuilt_from_a_configuration(): void

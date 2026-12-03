@@ -82,7 +82,7 @@ final class ParquetLoaderTest extends TestCase
     public function test_setting_content_type_on_path(): void
     {
         static::assertEquals(
-            (new ParquetLoader(path(__DIR__ . '/file.parquet')))
+            new ParquetLoader(path(__DIR__ . '/file.parquet'))
                 ->destination()
                 ->getOption(Option::CONTENT_TYPE),
             ContentType::PARQUET,

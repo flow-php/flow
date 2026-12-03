@@ -36,7 +36,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 {
     public function test_equals(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::EQUAL, ref('b')),
             [
                 'a' => 100,
@@ -47,7 +47,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), datetime_schema('d'), datetime_schema('e')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('d'), Operator::EQUAL, ref('e')),
             [
                 'a' => 100,
@@ -58,7 +58,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), datetime_schema('d'), datetime_schema('e')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::EQUAL, ref('c')),
             [
                 'a' => 100,
@@ -73,7 +73,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_greater_than(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN, ref('c')),
             [
                 'a' => 100,
@@ -92,7 +92,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN, ref('f')),
             [
                 'a' => 100,
@@ -111,7 +111,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('f'), Operator::GREATER_THAN, ref('c')),
             [
                 'a' => 100,
@@ -130,7 +130,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('f'), Operator::GREATER_THAN, ref('f')),
             [
                 'a' => 100,
@@ -149,7 +149,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN, ref('b')),
             [
                 'a' => 100,
@@ -168,7 +168,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN_EQUAL, ref('c')),
             [
                 'a' => 100,
@@ -187,7 +187,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN_EQUAL, ref('b')),
             [
                 'a' => 100,
@@ -206,7 +206,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('e'), Operator::GREATER_THAN_EQUAL, ref('d')),
             [
                 'a' => 100,
@@ -225,7 +225,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(
                 ref('e'),
                 Operator::GREATER_THAN_EQUAL,
@@ -248,7 +248,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(
                 ref('e'),
                 Operator::GREATER_THAN_EQUAL,
@@ -271,7 +271,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN_EQUAL, ref('f')),
             [
                 'a' => 100,
@@ -290,7 +290,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('f'), Operator::GREATER_THAN_EQUAL, ref('c')),
             [
                 'a' => 100,
@@ -309,7 +309,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('f', nullable: true),
             ),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('f'), Operator::GREATER_THAN_EQUAL, ref('f')),
             [
                 'a' => 100,
@@ -332,7 +332,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_greater_than_equal_with_null_in_strict_mode(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN_EQUAL, ref('f')),
             ['a' => 100, 'f' => null],
             schema(int_schema('a'), str_schema('f', nullable: true)),
@@ -341,7 +341,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_greater_than_with_null_in_strict_mode(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::GREATER_THAN, ref('f')),
             ['a' => 100, 'f' => null],
             schema(int_schema('a'), str_schema('f', nullable: true)),
@@ -350,7 +350,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_is_in(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsIn(ref('a'), lit(1)),
             [
                 'a' => [1, 2, 3, 4, 5],
@@ -367,7 +367,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('e'),
             ),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new IsIn(ref('a'), lit(10)),
             [
                 'a' => [1, 2, 3, 4, 5],
@@ -384,7 +384,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('e'),
             ),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsIn(ref('a'), ref('d')),
             [
                 'a' => [1, 2, 3, 4, 5],
@@ -401,7 +401,7 @@ final class BinaryComparisonsTest extends FlowTestCase
                 str_schema('e'),
             ),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsIn(ref('b'), ref('e')),
             [
                 'a' => [1, 2, 3, 4, 5],
@@ -422,7 +422,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_is_in_with_null_array_in_strict_mode(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new IsIn(ref('a'), ref('d')),
             ['a' => null, 'd' => 1],
             schema(str_schema('a', nullable: true), int_schema('d')),
@@ -431,32 +431,32 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_is_numeric(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsNumeric(ref('a')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new IsNumeric(ref('b')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new IsNotNumeric(ref('a')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new IsNotNumeric(ref('b')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new IsNotNumeric(lit(null)),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsNumeric(lit(1000)),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
@@ -465,12 +465,12 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_is_type(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsType(ref('a'), 'integer', 'string'),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new IsType(ref('a'), type_string()),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
@@ -481,7 +481,7 @@ final class BinaryComparisonsTest extends FlowTestCase
     {
         $this->expectExceptionMessage('Unknown type \'aaa\'');
 
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new IsType(ref('a'), 'aaa'),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
@@ -490,52 +490,52 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_less_than(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::LESS_THAN, ref('c')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::LESS_THAN, ref('d')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('d'), Operator::LESS_THAN, ref('d')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('d'), Operator::LESS_THAN, ref('c')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::LESS_THAN, ref('b')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('c'), Operator::LESS_THAN_EQUAL, ref('a')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::LESS_THAN_EQUAL, ref('b')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::LESS_THAN_EQUAL, ref('d')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('d'), Operator::LESS_THAN_EQUAL, ref('c')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
         ));
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('d'), Operator::LESS_THAN_EQUAL, ref('d')),
             ['a' => 100, 'b' => 100, 'c' => 10, 'd' => null],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), str_schema('d', nullable: true)),
@@ -544,7 +544,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_less_than_equal_with_null_in_strict_mode(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::LESS_THAN_EQUAL, ref('d')),
             ['a' => 100, 'd' => null],
             schema(int_schema('a'), str_schema('d', nullable: true)),
@@ -553,7 +553,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_less_than_with_null_in_strict_mode(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::LESS_THAN, ref('d')),
             ['a' => 100, 'd' => null],
             schema(int_schema('a'), str_schema('d', nullable: true)),
@@ -562,12 +562,12 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_not_equals(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::NOT_EQUAL, ref('b')),
             ['a' => 100, 'b' => 100, 'c' => 10],
             schema(int_schema('a'), int_schema('b'), int_schema('c')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::NOT_EQUAL, ref('c')),
             ['a' => 100, 'b' => 100, 'c' => 10],
             schema(int_schema('a'), int_schema('b'), int_schema('c')),
@@ -576,12 +576,12 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_not_same(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::NOT_IDENTICAL, ref('c')),
             ['a' => 100, 'b' => 100, 'c' => 10],
             schema(int_schema('a'), int_schema('b'), int_schema('c')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::NOT_IDENTICAL, ref('b')),
             ['a' => 100, 'b' => 100, 'c' => 10],
             schema(int_schema('a'), int_schema('b'), int_schema('c')),
@@ -590,32 +590,32 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_null(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new IsNull(ref('a')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsNull(ref('b')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsNotNull(ref('a')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new IsNotNull(ref('b')),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsNull(lit(null)),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new IsNotNull(lit(1000)),
             ['a' => 100, 'b' => null],
             schema(int_schema('a'), str_schema('b', nullable: true)),
@@ -624,7 +624,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_same(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::IDENTICAL, ref('b')),
             [
                 'a' => 100,
@@ -636,7 +636,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             schema(int_schema('a'), int_schema('b'), int_schema('c'), datetime_schema('d'), datetime_schema('e')),
         ));
         // two datetimes of the same instant are the same value
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Comparison(ref('d'), Operator::IDENTICAL, ref('e')),
             [
                 'a' => 100,
@@ -647,7 +647,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(int_schema('a'), int_schema('b'), int_schema('c'), datetime_schema('d'), datetime_schema('e')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Comparison(ref('a'), Operator::IDENTICAL, ref('c')),
             [
                 'a' => 100,
@@ -662,7 +662,7 @@ final class BinaryComparisonsTest extends FlowTestCase
 
     public function test_starts_ends_with(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new StartsWith(ref('a'), lit('some not')),
             [
                 'a' => 'some not too long string',
@@ -672,7 +672,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(str_schema('a'), str_schema('b'), str_schema('c'), str_schema('d')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new EndsWith(ref('a'), lit('long string')),
             [
                 'a' => 'some not too long string',
@@ -682,7 +682,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(str_schema('a'), str_schema('b'), str_schema('c'), str_schema('d')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new StartsWith(ref('b'), ref('c')),
             [
                 'a' => 'some not too long string',
@@ -692,7 +692,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(str_schema('a'), str_schema('b'), str_schema('c'), str_schema('d')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new EndsWith(ref('b'), ref('d')),
             [
                 'a' => 'some not too long string',
@@ -702,7 +702,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(str_schema('a'), str_schema('b'), str_schema('c'), str_schema('d')),
         ));
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             new Contains(ref('a'), lit('too long')),
             [
                 'a' => 'some not too long string',
@@ -712,7 +712,7 @@ final class BinaryComparisonsTest extends FlowTestCase
             ],
             schema(str_schema('a'), str_schema('b'), str_schema('c'), str_schema('d')),
         ));
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             new Contains(ref('a'), lit('blablabla')),
             [
                 'a' => 'some not too long string',

@@ -28,7 +28,7 @@ final class ArrayKeyRenameTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             array_key_rename(ref('integer_entry'), 'invalid_path', 'new_name'),
             ['integer_entry' => 1],
             schema(int_schema('integer_entry')),
@@ -40,7 +40,7 @@ final class ArrayKeyRenameTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_key_rename(ref('integer_entry'), 'invalid_path', 'new_name'),
             ['integer_entry' => 1],
             schema(int_schema('integer_entry')),
@@ -54,7 +54,7 @@ final class ArrayKeyRenameTest extends FlowTestCase
                 'first_name' => 'John',
                 'last' => 'Snow',
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_key_rename(ref('customer'), 'first', 'first_name'),
                 [
                     'customer' => [
@@ -87,7 +87,7 @@ final class ArrayKeyRenameTest extends FlowTestCase
                 ],
                 'estimated_delivery_date' => '2023-04-01T10:00:00+00:00',
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_key_rename(ref('shipping'), 'address.line', 'street'),
                 [
                     'customer' => [
@@ -124,7 +124,7 @@ final class ArrayKeyRenameTest extends FlowTestCase
                 'enabled' => true,
                 'array' => ['new_name' => 'bar'],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_key_rename(ref('array_entry'), 'array.foo', 'new_name'),
                 $rows->values(0),
                 $rows->schema(),
@@ -137,7 +137,7 @@ final class ArrayKeyRenameTest extends FlowTestCase
         $rows = RowsMother::arrayColumn();
 
         try {
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_key_rename(ref('array_entry'), 'invalid_path', 'new_name'),
                 $rows->values(0),
                 $rows->schema(),

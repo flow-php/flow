@@ -28,14 +28,14 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new ScalarFunctionFilterTransformer(ref('a')))->bind(schema(int_schema('a')));
+        new ScalarFunctionFilterTransformer(ref('a'))->bind(schema(int_schema('a')));
     }
 
     public function test_bind_refuses_a_predicate_referencing_a_column_missing_from_the_input(): void
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new ScalarFunctionFilterTransformer(ref('missing')->equals(lit(1))))->bind(schema(int_schema('a')));
+        new ScalarFunctionFilterTransformer(ref('missing')->equals(lit(1)))->bind(schema(int_schema('a')));
     }
 
     public function test_bind_returns_the_input_schema(): void
@@ -44,7 +44,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
 
         static::assertEquals(
             $input,
-            (new ScalarFunctionFilterTransformer(ref('a')->equals(ref('b'))))->bind($input)->output,
+            new ScalarFunctionFilterTransformer(ref('a')->equals(ref('b')))->bind($input)->output,
         );
     }
 
@@ -54,7 +54,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 1],
             ],
-            (new ScalarFunctionFilterTransformer(ref('a')->equals(ref('b'))))
+            new ScalarFunctionFilterTransformer(ref('a')->equals(ref('b')))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -72,7 +72,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 2],
             ],
-            (new ScalarFunctionFilterTransformer(ref('b')->equals(lit(2))))
+            new ScalarFunctionFilterTransformer(ref('b')->equals(lit(2)))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -90,7 +90,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 2],
             ],
-            (new ScalarFunctionFilterTransformer(ref('b')->greaterThan(ref('a'))))
+            new ScalarFunctionFilterTransformer(ref('b')->greaterThan(ref('a')))
                 ->transform(
                     array_to_rows([['a' => 1, 'b' => 2]], schema(int_schema('a'), int_schema('b'))),
                     flow_context(config())->backend(),
@@ -106,7 +106,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
                 ['a' => 1, 'b' => 1],
                 ['a' => 1, 'b' => 2],
             ],
-            (new ScalarFunctionFilterTransformer(ref('b')->greaterThanEqual(ref('a'))))
+            new ScalarFunctionFilterTransformer(ref('b')->greaterThanEqual(ref('a')))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -124,7 +124,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 2],
             ],
-            (new ScalarFunctionFilterTransformer(ref('a')->lessThan(ref('b'))))
+            new ScalarFunctionFilterTransformer(ref('a')->lessThan(ref('b')))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -143,7 +143,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
                 ['a' => 1, 'b' => 1],
                 ['a' => 1, 'b' => 2],
             ],
-            (new ScalarFunctionFilterTransformer(ref('a')->lessThanEqual(ref('b'))))
+            new ScalarFunctionFilterTransformer(ref('a')->lessThanEqual(ref('b')))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -161,7 +161,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 2],
             ],
-            (new ScalarFunctionFilterTransformer(ref('a')->notEquals(ref('b'))))
+            new ScalarFunctionFilterTransformer(ref('a')->notEquals(ref('b')))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -179,7 +179,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 2],
             ],
-            (new ScalarFunctionFilterTransformer(ref('a')->notSame(ref('b'))))
+            new ScalarFunctionFilterTransformer(ref('a')->notSame(ref('b')))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -197,7 +197,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['a' => 1, 'b' => 1],
             ],
-            (new ScalarFunctionFilterTransformer(ref('a')->same(ref('b'))))
+            new ScalarFunctionFilterTransformer(ref('a')->same(ref('b')))
                 ->transform(
                     array_to_rows(
                         [['a' => 1, 'b' => 1], ['a' => 1, 'b' => 2]],
@@ -214,7 +214,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('filter() requires a predicate returning boolean');
 
-        (new ScalarFunctionFilterTransformer(ref('score')))->transform(array_to_rows([
+        new ScalarFunctionFilterTransformer(ref('score'))->transform(array_to_rows([
             ['score' => 1],
             ['score' => null],
         ], schema(int_schema('score', nullable: true))), flow_context(config())->backend());
@@ -226,7 +226,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             [
                 ['score' => 11],
             ],
-            (new ScalarFunctionFilterTransformer(ref('score')->greaterThan(lit(10))))
+            new ScalarFunctionFilterTransformer(ref('score')->greaterThan(lit(10)))
                 ->transform(array_to_rows([
                     ['score' => 11],
                     ['score' => 2],
@@ -240,7 +240,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
     {
         $this->expectException(SchemaDefinitionNotFoundException::class);
 
-        (new ScalarFunctionFilterTransformer(ref('missing')->equals(lit(1))))->transform(
+        new ScalarFunctionFilterTransformer(ref('missing')->equals(lit(1)))->transform(
             rows(schema()),
             flow_context(config())->backend(),
         );
@@ -253,9 +253,7 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             'filter() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new ScalarFunctionFilterTransformer(ref('tags')->expand()->equals(lit('x'))))->bind(
-            ListColumnsMother::schema(),
-        );
+        new ScalarFunctionFilterTransformer(ref('tags')->expand()->equals(lit('x')))->bind(ListColumnsMother::schema());
     }
 
     public function test_bind_refuses_a_root_expand_over_booleans(): void
@@ -265,13 +263,13 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
             'filter() cannot contain array_expand(), it turns one row into many rows. Expand with withColumn() first, then use the new column.',
         );
 
-        (new ScalarFunctionFilterTransformer(ref('flags')->expand()))->bind(ListColumnsMother::schema());
+        new ScalarFunctionFilterTransformer(ref('flags')->expand())->bind(ListColumnsMother::schema());
     }
 
     public function test_the_bound_transformer_keeps_the_rows_its_predicate_matches(): void
     {
         $input = schema(int_schema('a'));
-        $bound = (new ScalarFunctionFilterTransformer(ref('a')->greaterThan(lit(1))))->bind($input)->step;
+        $bound = new ScalarFunctionFilterTransformer(ref('a')->greaterThan(lit(1)))->bind($input)->step;
 
         static::assertInstanceOf(ScalarFunctionFilterTransformer::class, $bound);
         static::assertSame(

@@ -111,7 +111,7 @@ final readonly class AlterFunctionBuilder implements AlterFunctionArgsStep, Alte
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterFunctionStmt|RenameStmt

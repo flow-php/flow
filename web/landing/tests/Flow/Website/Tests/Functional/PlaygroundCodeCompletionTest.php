@@ -19,7 +19,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\ndata_frame()\n    ->read(from_array([{$rows}]))\n    ",
         );
 
-        static::assertContains('write', (new CodeCompletionContext($page))->suggestionsAfterTyping('->wri'));
+        static::assertContains('write', new CodeCompletionContext($page)->suggestionsAfterTyping('->wri'));
     }
 
     public function test_suggests_grouped_data_frame_methods_after_group_by(): void
@@ -30,7 +30,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\ndata_frame()->read(from_array([]))->groupBy('id')",
         );
 
-        static::assertSame(['pivot'], (new CodeCompletionContext($page))->suggestionsAfterTyping('->piv'));
+        static::assertSame(['pivot'], new CodeCompletionContext($page)->suggestionsAfterTyping('->piv'));
     }
 
     public function test_suggests_scalar_function_chain_methods_after_any_chained_method(): void
@@ -38,7 +38,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse function Flow\\ETL\\DSL\\ref;\n\nref('a(')->upper()->isNull()");
 
-        static::assertContains('and', (new CodeCompletionContext($page))->suggestionsAfterTyping('->an'));
+        static::assertContains('and', new CodeCompletionContext($page)->suggestionsAfterTyping('->an'));
     }
 
     public function test_suggests_methods_of_classes_returned_by_adapter_dsl(): void
@@ -49,7 +49,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\Adapter\\CSV\\from_csv;\n\nfrom_csv('orders.csv')",
         );
 
-        static::assertContains('withHeader', (new CodeCompletionContext($page))->suggestionsAfterTyping('->withHea'));
+        static::assertContains('withHeader', new CodeCompletionContext($page)->suggestionsAfterTyping('->withHea'));
     }
 
     public function test_suggests_methods_of_an_assigned_variable(): void
@@ -60,7 +60,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\n\$df = data_frame()->read(from_array([]));\n\n\$df",
         );
 
-        static::assertContains('limit', (new CodeCompletionContext($page))->suggestionsAfterTyping('->lim'));
+        static::assertContains('limit', new CodeCompletionContext($page)->suggestionsAfterTyping('->lim'));
     }
 
     public function test_suggests_nothing_inside_a_string(): void
@@ -68,7 +68,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n\$name = ");
 
-        static::assertSame([], (new CodeCompletionContext($page))->suggestionsSettledAfterTyping("'data_fr"));
+        static::assertSame([], new CodeCompletionContext($page)->suggestionsSettledAfterTyping("'data_fr"));
     }
 
     public function test_accepting_a_function_adds_it_to_the_matching_import_group(): void
@@ -214,7 +214,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse Flow\\ETL\\Runtime\\Metrics\\Report;\n\nReport");
 
-        static::assertSame(['class'], (new CodeCompletionContext($page))->suggestionsAfterTyping('::cla'));
+        static::assertSame(['class'], new CodeCompletionContext($page)->suggestionsAfterTyping('::cla'));
     }
 
     public function test_suggests_methods_of_a_static_method_result(): void
@@ -222,7 +222,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\nuse Flow\\ETL\\Values\\Schema;\n\nSchema::fromArray([])");
 
-        static::assertContains('addMetadata', (new CodeCompletionContext($page))->suggestionsAfterTyping('->addMeta'));
+        static::assertContains('addMetadata', new CodeCompletionContext($page)->suggestionsAfterTyping('->addMeta'));
     }
 
     public function test_tab_accepts_the_selected_suggestion(): void
@@ -257,7 +257,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n\$plan->toString(format: ");
 
-        static::assertContains('Format', (new CodeCompletionContext($page))->suggestionsAfterTyping('Forma'));
+        static::assertContains('Format', new CodeCompletionContext($page)->suggestionsAfterTyping('Forma'));
     }
 
     public function test_hover_shows_function_signature_and_documentation(): void
@@ -268,7 +268,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false);",
         );
 
-        $tooltip = (new CodeCompletionContext($page))->hoverTooltipOver('to_output', 1);
+        $tooltip = new CodeCompletionContext($page)->hoverTooltipOver('to_output', 1);
 
         static::assertStringContainsString('to_output(', $tooltip);
         static::assertStringContainsString('$truncate', $tooltip);
@@ -287,7 +287,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\{data_frame, from_array};\n\ndata_frame()->read(from_array([]))->limit(10);",
         );
 
-        $tooltip = (new CodeCompletionContext($page))->hoverTooltipOver('limit');
+        $tooltip = new CodeCompletionContext($page)->hoverTooltipOver('limit');
 
         static::assertStringContainsString('Flow\\ETL\\API\\DataFrame', $tooltip);
         static::assertStringContainsString('limit(', $tooltip);
@@ -305,7 +305,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\data_frame;\n\n\$flow = data_frame();\n\$flow->read(1);",
         );
 
-        static::assertSame('$flow: Flow\\ETL\\Flow', (new CodeCompletionContext($page))->hoverTooltipOver('$flow', 1));
+        static::assertSame('$flow: Flow\\ETL\\Flow', new CodeCompletionContext($page)->hoverTooltipOver('$flow', 1));
     }
 
     public function test_signature_hint_highlights_the_current_parameter(): void
@@ -339,7 +339,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             $page,
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false, ",
         );
-        $suggestions = (new CodeCompletionContext($page))->suggestionsAfterTyping('o');
+        $suggestions = new CodeCompletionContext($page)->suggestionsAfterTyping('o');
 
         static::assertSame('output:', $suggestions[0]);
         static::assertNotContains('truncate:', $suggestions);
@@ -371,9 +371,9 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false);",
         );
 
-        static::assertSame('/documentation/dsl/core/to-output/#dsl-function', (new CodeCompletionContext(
+        static::assertSame('/documentation/dsl/core/to-output/#dsl-function', new CodeCompletionContext(
             $page,
-        ))->documentationOpenedByModifierClickOn('to_output', 1));
+        )->documentationOpenedByModifierClickOn('to_output', 1));
     }
 
     public function test_accepting_a_php_function_adds_no_import(): void
@@ -422,7 +422,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         $page = $this->pageOf($this->openPlayground('/playground/'));
         $this->setPlaygroundCode($page, "<?php\n\n(new DateTimeImmutable())->modify('+1 day')");
 
-        static::assertContains('format', (new CodeCompletionContext($page))->suggestionsAfterTyping('->form'));
+        static::assertContains('format', new CodeCompletionContext($page)->suggestionsAfterTyping('->form'));
     }
 
     public function test_modifier_click_on_a_php_function_opens_the_php_manual(): void
@@ -432,7 +432,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
 
         static::assertSame(
             'https://www.php.net/manual/en/function.array-map.php',
-            (new CodeCompletionContext($page))->documentationOpenedByModifierClickOn('array_map'),
+            new CodeCompletionContext($page)->documentationOpenedByModifierClickOn('array_map'),
         );
     }
 }

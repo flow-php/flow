@@ -77,14 +77,14 @@ final readonly class SchemaConverter
             );
         }
 
-        return (new Table(
+        return new Table(
             schema: $databaseSchema,
             name: $tableName,
             columns: $columns,
             primaryKey: $this->primaryKey($schema),
             indexes: $this->indexes($schema),
             uniqueConstraints: $this->uniqueConstraints($schema),
-        ))->withOptions($options ?? new TableOptions());
+        )->withOptions($options ?? new TableOptions());
     }
 
     /**

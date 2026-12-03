@@ -21,14 +21,14 @@ final class BlogControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         static::assertStringContainsString(
-            (new Posts())->all()[0]->title,
+            new Posts()->all()[0]->title,
             $crawler->filter('article h2')->first()->text(),
         );
     }
 
     public function test_blog_post_page_generates_social_card_and_points_open_graph_image_to_it(): void
     {
-        $post = (new Posts())->all()[0];
+        $post = new Posts()->all()[0];
         $socialCardPath = sprintf('/images/blog/social/%s-%s.png', $post->date->format('Y-m-d'), $post->slug);
 
         $client = self::createClient();

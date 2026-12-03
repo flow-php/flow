@@ -78,14 +78,14 @@ final class EnumValue implements ScalarFunction
             );
         }
 
-        $backingType = (new ReflectionEnum($value->class))->getBackingType();
+        $backingType = new ReflectionEnum($value->class)->getBackingType();
 
         return $backingType !== null && $backingType->getName() === 'int' ? type_integer() : type_string();
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $enums = (new Parameter($this->value))->values($rows, $backend);
+        $enums = new Parameter($this->value)->values($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -102,6 +102,6 @@ final class EnumValue implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

@@ -145,7 +145,7 @@ final class ExpansionTest extends FlowTestCase
     public function test_of_is_null_without_an_expand(): void
     {
         static::assertNull(Expansion::of(
-            (new ReferenceResolver())->resolve(concat(ref('id'), lit('x')), ListColumnsMother::schema()),
+            new ReferenceResolver()->resolve(concat(ref('id'), lit('x')), ListColumnsMother::schema()),
             ListColumnsMother::schema(),
         ));
     }

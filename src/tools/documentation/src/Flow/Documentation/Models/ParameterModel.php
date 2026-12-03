@@ -100,6 +100,6 @@ final readonly class ParameterModel
         // PHP stubs write constants fully qualified (\null, \PHP_INT_MAX), source code does not.
         return $defaultValue instanceof ConstFetch
             ? $defaultValue->name->toString()
-            : (new Standard())->prettyPrintExpr($defaultValue);
+            : new Standard()->prettyPrintExpr($defaultValue);
     }
 }

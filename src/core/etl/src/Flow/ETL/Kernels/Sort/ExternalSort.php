@@ -283,7 +283,7 @@ final readonly class ExternalSort
             }
 
             // held in a variable, so the keys are still alive when the second measurement runs
-            $_keys = (new RowOrder($this->columns))->keys($first);
+            $_keys = new RowOrder($this->columns)->keys($first);
             $perFrame = $full - $budget->remaining();
             // a merge round copies the held rows twice more
             $remaining = intdiv($full, 2);
@@ -304,7 +304,7 @@ final readonly class ExternalSort
                     );
                 }
 
-                yield from (new KWayMerge($this->columns, $backend, $output))->merge($streams);
+                yield from new KWayMerge($this->columns, $backend, $output)->merge($streams);
 
                 return;
             }
@@ -313,7 +313,7 @@ final readonly class ExternalSort
                 ? self::MERGE_CURSOR_ROWS
                 : min(self::MERGE_CURSOR_ROWS, $frames * max(1, $first->count()));
 
-            yield from (new KWayMerge($this->columns, $backend, $output))->merge(array_map(
+            yield from new KWayMerge($this->columns, $backend, $output)->merge(array_map(
                 static fn(Generator $stream): Generator => self::coalesced($stream, $cursorRows, $backend),
                 $streams,
             ));

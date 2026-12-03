@@ -33,7 +33,7 @@ final readonly class FixturePath
             . '_'
             . $this->rows
             . '.'
-            . (new FixtureFingerprint($this->format))->value()
+            . new FixtureFingerprint($this->format)->value()
             . '.'
             . $this->format->extension()
         );

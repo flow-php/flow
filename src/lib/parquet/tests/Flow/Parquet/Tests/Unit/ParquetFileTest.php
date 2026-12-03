@@ -75,11 +75,11 @@ final class ParquetFileTest extends TestCase
 
         static::assertSame(
             $options,
-            (new ParquetFile(
+            new ParquetFile(
                 new MemorySourceStream('PAR1'),
                 $options,
                 new SpyParquetFileReader(Schema::with(FlatColumn::int64('id'))),
-            ))->options(),
+            )->options(),
         );
     }
 
@@ -423,7 +423,7 @@ final class ParquetFileTest extends TestCase
     public function test_a_filtered_read_on_a_struct_leaf_reads_each_page_of_the_leaf_once(): void
     {
         $bytes = MemoryParquetFile::written(
-            Writer::php(options: (new Options())->set(Option::PAGE_SIZE_BYTES, 16)->set(
+            Writer::php(options: new Options()->set(Option::PAGE_SIZE_BYTES, 16)->set(
                 Option::PAGE_SIZE_CHECK_INTERVAL,
                 2,
             )->set(Option::COLUMNS_ENCODINGS, ['address.city' => Encodings::PLAIN])),

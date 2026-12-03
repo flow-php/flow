@@ -37,7 +37,7 @@ final readonly class OffsetPaginationModifier implements NodeModifier
     public function modify(object $node, ModificationContext $context): int|object|null
     {
         if ($node instanceof ParseResult) {
-            (new ParsedQuery($node))->statements()->assertReadOnlySelect();
+            new ParsedQuery($node)->statements()->assertReadOnlySelect();
 
             return null;
         }
@@ -47,11 +47,11 @@ final readonly class OffsetPaginationModifier implements NodeModifier
             return null;
         }
 
-        if ($this->hasOffset() && !(new SelectStatement($node))->hasOrderBy()) {
+        if ($this->hasOffset() && !new SelectStatement($node)->hasOrderBy()) {
             throw new PaginationException('OFFSET without ORDER BY produces non-deterministic results');
         }
 
-        if ((new SelectStatement($node))->hasSetOperation()) {
+        if (new SelectStatement($node)->hasSetOperation()) {
             return $this->wrapSetOperationWithPagination($node);
         }
 
@@ -87,10 +87,10 @@ final readonly class OffsetPaginationModifier implements NodeModifier
     private function wrapSetOperationWithPagination(SelectStmt $stmt): Node
     {
         $outerSelect = select(star())
-            ->from((new SubqueryReference((new Node())->setSelectStmt($stmt)))->as('_pagination_subq'))
+            ->from(new SubqueryReference(new Node()->setSelectStmt($stmt))->as('_pagination_subq'))
             ->toAst();
         $this->applyPagination($outerSelect);
 
-        return (new Node())->setSelectStmt($outerSelect);
+        return new Node()->setSelectStmt($outerSelect);
     }
 }

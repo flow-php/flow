@@ -19,6 +19,6 @@ final class KeyTest extends TestCase
         bool $nullsafe,
         string $expected,
     ): void {
-        static::assertSame($expected, (new Key($name, $nullsafe))->toString());
+        static::assertSame($expected, new Key($name, $nullsafe)->toString());
     }
 }

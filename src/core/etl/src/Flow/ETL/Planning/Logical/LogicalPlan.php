@@ -145,7 +145,7 @@ final readonly class LogicalPlan
      */
     public function transformUp(Rewrite $rewrite): self
     {
-        $root = (new TransformUp())->of($this->root, $rewrite);
+        $root = new TransformUp()->of($this->root, $rewrite);
 
         return $root === $this->root ? $this : new self($root);
     }

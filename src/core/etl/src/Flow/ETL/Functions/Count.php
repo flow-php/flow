@@ -190,7 +190,7 @@ final class Count implements AggregatesByGroup, FrameAccumulating, WindowFunctio
 
     public function values(Rows $partition, Backend $backend, Progress $progress): array
     {
-        return (new FrameAccumulation($this->window()->frame()))->values($this, $partition, $backend, $progress);
+        return new FrameAccumulation($this->window()->frame())->values($this, $partition, $backend, $progress);
     }
 
     public function over(Window $window): static

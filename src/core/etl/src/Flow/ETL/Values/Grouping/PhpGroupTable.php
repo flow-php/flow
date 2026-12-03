@@ -51,7 +51,7 @@ final class PhpGroupTable implements GroupTable
         }
 
         return new GroupIds(
-            new ScalarColumn(type_integer(), (new PhysicalFor())->physical(type_integer()), $byRow, 0),
+            new ScalarColumn(type_integer(), new PhysicalFor()->physical(type_integer()), $byRow, 0),
             $firstRows,
         );
     }
@@ -70,7 +70,7 @@ final class PhpGroupTable implements GroupTable
             }
         }
 
-        return new ScalarColumn(type_integer(), (new PhysicalFor())->physical(type_integer()), $byRow, $nullCount);
+        return new ScalarColumn(type_integer(), new PhysicalFor()->physical(type_integer()), $byRow, $nullCount);
     }
 
     public function count(): int

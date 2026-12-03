@@ -34,13 +34,13 @@ final class HashBucketingTest extends FlowTestCase
 
         static::assertSame(
             (int) hexdec(substr($hash, 0, 8)) % 16,
-            (new HashBucketing(new KeyEncoder(['id']), 16, new NativePHPRandomValueGenerator()))->indexOf(
+            new HashBucketing(new KeyEncoder(['id']), 16, new NativePHPRandomValueGenerator())->indexOf(
                 "\x02\x01\x00\x00\x00\x00\x00\x00\x00",
             ),
         );
         static::assertSame(
             (int) hexdec(substr($hash, 8, 8)) % 16,
-            (new HashBucketing(new KeyEncoder(['id']), 16, new NativePHPRandomValueGenerator(), 'bucket', 8))->indexOf(
+            new HashBucketing(new KeyEncoder(['id']), 16, new NativePHPRandomValueGenerator(), 'bucket', 8)->indexOf(
                 "\x02\x01\x00\x00\x00\x00\x00\x00\x00",
             ),
         );
@@ -50,7 +50,7 @@ final class HashBucketingTest extends FlowTestCase
     {
         static::assertSame(
             1,
-            (new HashBucketing(new KeyEncoder(['id']), 2, new NativePHPRandomValueGenerator()))->indexOf(
+            new HashBucketing(new KeyEncoder(['id']), 2, new NativePHPRandomValueGenerator())->indexOf(
                 "\x02\x01\x00\x00\x00\x00\x00\x00\x00",
             ),
         );
@@ -60,7 +60,7 @@ final class HashBucketingTest extends FlowTestCase
     {
         static::assertSame(
             0,
-            (new HashBucketing(new KeyEncoder(['id']), 1, new NativePHPRandomValueGenerator()))->indexOf(
+            new HashBucketing(new KeyEncoder(['id']), 1, new NativePHPRandomValueGenerator())->indexOf(
                 "\x02\x01\x00\x00\x00\x00\x00\x00\x00",
             ),
         );
@@ -123,11 +123,11 @@ final class HashBucketingTest extends FlowTestCase
 
     public function test_one_bucket_holds_every_row(): void
     {
-        $buckets = iterator_to_array((new HashBucketing(
+        $buckets = iterator_to_array(new HashBucketing(
             new KeyEncoder(['id']),
             1,
             new NativePHPRandomValueGenerator(),
-        ))->bucketize(
+        )->bucketize(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
             })(),
@@ -209,11 +209,11 @@ final class HashBucketingTest extends FlowTestCase
 
     public function test_missing_key_column_is_bucketed_as_null_when_the_schema_allows_it(): void
     {
-        $buckets = iterator_to_array((new HashBucketing(
+        $buckets = iterator_to_array(new HashBucketing(
             new KeyEncoder(['id']),
             4,
             new NativePHPRandomValueGenerator(),
-        ))->bucketize(
+        )->bucketize(
             (static function () {
                 yield array_to_rows(
                     [['id' => null], ['other' => 1]],
@@ -233,11 +233,7 @@ final class HashBucketingTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Column "id" does not exist.');
 
-        iterator_to_array((new HashBucketing(
-            new KeyEncoder(['id']),
-            4,
-            new NativePHPRandomValueGenerator(),
-        ))->bucketize(
+        iterator_to_array(new HashBucketing(new KeyEncoder(['id']), 4, new NativePHPRandomValueGenerator())->bucketize(
             (static function () {
                 yield array_to_rows([['other' => 1]], schema(int_schema('other')));
             })(),

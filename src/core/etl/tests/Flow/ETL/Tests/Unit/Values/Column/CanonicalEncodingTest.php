@@ -18,7 +18,6 @@ use Flow\ETL\Values\Column\Php\MapColumn;
 use Flow\ETL\Values\Schema\Definition;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function array_map;
@@ -52,6 +51,7 @@ use function Flow\Types\DSL\type_class_string;
 use function Flow\Types\DSL\type_date;
 use function Flow\Types\DSL\type_enum;
 use function Flow\Types\DSL\type_float;
+use function Flow\Types\DSL\type_html;
 use function Flow\Types\DSL\type_html_element;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
@@ -142,6 +142,13 @@ final class CanonicalEncodingTest extends TestCase
             [['<a/>']],
             ['0e0100000000000000071b000000000000003c3f786d6c2076657273696f6e3d22312e30223f3e0a3c612f3e0a'],
         ];
+        yield 'list of html' => [
+            list_schema('v', type_list(type_html())),
+            [['<!DOCTYPE html><html><head></head><body><p>a</p></body></html>']],
+            [
+                '0e0100000000000000083e000000000000003c21444f43545950452068746d6c3e3c68746d6c3e3c686561643e3c2f686561643e3c626f64793e3c703e613c2f703e3c2f626f64793e3c2f68746d6c3e',
+            ],
+        ];
         yield 'list of time zones' => [
             list_schema('v', type_list(type_time_zone())),
             [[new DateTimeZone('UTC')]],
@@ -214,7 +221,7 @@ final class CanonicalEncodingTest extends TestCase
 
         static::assertSame(
             ['02010000000000000003000000000000f83f0e020000000000000002010000000000000000'],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([
                 $rows->column('a'),
                 $rows->column('b'),
                 $rows->column('c'),
@@ -237,12 +244,11 @@ final class CanonicalEncodingTest extends TestCase
             'v' => $value,
         ], $values), schema($definition));
 
-        static::assertSame($expected, array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column(
+        static::assertSame($expected, array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column(
             'v',
         )], $rows->count())));
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_takes_tag_08(): void
     {
         $rows = array_to_rows([[
@@ -253,7 +259,7 @@ final class CanonicalEncodingTest extends TestCase
             [
                 '083e000000000000003c21444f43545950452068746d6c3e3c68746d6c3e3c686561643e3c2f686561643e3c626f64793e3c703e613c2f703e3c2f626f64793e3c2f68746d6c3e',
             ],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 1)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column('v')], 1)),
         );
     }
 
@@ -263,7 +269,7 @@ final class CanonicalEncodingTest extends TestCase
             ['v' => type_xml_element()->cast('<div><a x="1"/></div>')->firstElementChild],
             ['v' => type_xml_element()->cast('<section><b/><a x="1"/></section>')->lastElementChild],
             ['v' => type_xml_element()->cast('<div><a/></div>')->firstElementChild],
-            ['v' => (new DOMDocument())->createElement('a')],
+            ['v' => new DOMDocument()->createElement('a')],
         ], schema(xml_element_schema('v')));
 
         static::assertSame(
@@ -273,7 +279,7 @@ final class CanonicalEncodingTest extends TestCase
                 '1107000000000000003c613e3c2f613e',
                 '1107000000000000003c613e3c2f613e',
             ],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 4)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column('v')], 4)),
         );
     }
 
@@ -285,12 +291,11 @@ final class CanonicalEncodingTest extends TestCase
         );
 
         static::assertNotSame(
-            (new CanonicalEncoding())->ordered([$rows->column('d')], 1),
-            (new CanonicalEncoding())->ordered([$rows->column('e')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('d')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('e')], 1),
         );
     }
 
-    #[RequiresPhp('>= 8.4.0')]
     public function test_html_element_is_encoded_by_its_markup_wherever_it_lives(): void
     {
         $rows = array_to_rows([
@@ -300,7 +305,7 @@ final class CanonicalEncodingTest extends TestCase
 
         static::assertSame(
             ['1208000000000000003c703e613c2f703e', '1208000000000000003c703e613c2f703e'],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 2)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column('v')], 2)),
         );
     }
 
@@ -308,11 +313,11 @@ final class CanonicalEncodingTest extends TestCase
     {
         $rows = array_to_rows([['a' => 1, 'b' => true]], schema(int_schema('a'), bool_schema('b')));
 
-        static::assertSame(['0201000000000000000101'], array_map(bin2hex(...), (new CanonicalEncoding())->ordered([
+        static::assertSame(['0201000000000000000101'], array_map(bin2hex(...), new CanonicalEncoding()->ordered([
             $rows->column('a'),
             $rows->column('b'),
         ], 1)));
-        static::assertSame(['0101020100000000000000'], array_map(bin2hex(...), (new CanonicalEncoding())->ordered([
+        static::assertSame(['0101020100000000000000'], array_map(bin2hex(...), new CanonicalEncoding()->ordered([
             $rows->column('b'),
             $rows->column('a'),
         ], 1)));
@@ -334,7 +339,7 @@ final class CanonicalEncodingTest extends TestCase
         static::assertCount(
             5,
             array_unique(array_map(
-                static fn($column): string => (new CanonicalEncoding())->ordered([$column], 1)[0],
+                static fn($column): string => new CanonicalEncoding()->ordered([$column], 1)[0],
                 array_values($rows->columns()),
             )),
         );
@@ -344,7 +349,7 @@ final class CanonicalEncodingTest extends TestCase
     {
         $rows = array_to_rows([['v' => null], ['v' => '']], schema(str_schema('v', true)));
 
-        static::assertSame(['00', '040000000000000000'], array_map(bin2hex(...), (new CanonicalEncoding())->ordered(
+        static::assertSame(['00', '040000000000000000'], array_map(bin2hex(...), new CanonicalEncoding()->ordered(
             [$rows->column('v')],
             2,
         )));
@@ -356,7 +361,7 @@ final class CanonicalEncodingTest extends TestCase
 
         static::assertSame(
             ['030000000000000000', '030000000000000000', '03000000000000f87f', '03000000000000f87f'],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 4)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column('v')], 4)),
         );
     }
 
@@ -366,7 +371,7 @@ final class CanonicalEncodingTest extends TestCase
             'v' => unpack('e', (string) hex2bin('010000000000f87f'))[1],
         ]], schema(float_schema('v')));
 
-        static::assertSame(['03000000000000f87f'], array_map(bin2hex(...), (new CanonicalEncoding())->ordered(
+        static::assertSame(['03000000000000f87f'], array_map(bin2hex(...), new CanonicalEncoding()->ordered(
             [$rows->column('v')],
             1,
         )));
@@ -374,8 +379,8 @@ final class CanonicalEncodingTest extends TestCase
 
     public function test_negative_count_encodes_to_no_values(): void
     {
-        static::assertSame([], (new CanonicalEncoding())->ordered([], -1));
-        static::assertSame([], (new CanonicalEncoding())->named([], -1));
+        static::assertSame([], new CanonicalEncoding()->ordered([], -1));
+        static::assertSame([], new CanonicalEncoding()->named([], -1));
     }
 
     public function test_float_nan_differs_from_string_nan(): void
@@ -383,8 +388,8 @@ final class CanonicalEncodingTest extends TestCase
         $rows = array_to_rows([['f' => NAN, 's' => 'NaN']], schema(float_schema('f'), str_schema('s')));
 
         static::assertNotSame(
-            (new CanonicalEncoding())->ordered([$rows->column('f')], 1),
-            (new CanonicalEncoding())->ordered([$rows->column('s')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('f')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('s')], 1),
         );
     }
 
@@ -397,7 +402,7 @@ final class CanonicalEncodingTest extends TestCase
 
         static::assertSame(
             ['0c0040204648470600', '0c0040204648470600'],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 2)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column('v')], 2)),
         );
     }
 
@@ -409,8 +414,8 @@ final class CanonicalEncodingTest extends TestCase
         );
 
         static::assertSame(['0b01000000', '0c0060d71d14000000'], [
-            bin2hex((new CanonicalEncoding())->ordered([$rows->column('d')], 1)[0]),
-            bin2hex((new CanonicalEncoding())->ordered([$rows->column('t')], 1)[0]),
+            bin2hex(new CanonicalEncoding()->ordered([$rows->column('d')], 1)[0]),
+            bin2hex(new CanonicalEncoding()->ordered([$rows->column('t')], 1)[0]),
         ]);
     }
 
@@ -420,7 +425,7 @@ final class CanonicalEncodingTest extends TestCase
             ['v' => ['a' => 1, 'b' => 2]],
             ['v' => ['b' => 2, 'a' => 1]],
         ], schema(map_schema('v', type_map(type_string(), type_integer()))));
-        $encoded = (new CanonicalEncoding())->ordered([$rows->column('v')], 2);
+        $encoded = new CanonicalEncoding()->ordered([$rows->column('v')], 2);
 
         static::assertSame($encoded[0], $encoded[1]);
     }
@@ -431,7 +436,7 @@ final class CanonicalEncodingTest extends TestCase
 
         static::assertSame(
             ['0f010000000000000002010000000000000004010000000000000061'],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 1)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column('v')], 1)),
         );
     }
 
@@ -447,14 +452,14 @@ final class CanonicalEncodingTest extends TestCase
 
         static::assertSame(
             ['0f010000000000000004010000000000000031020100000000000000'],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$column], 1)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$column], 1)),
         );
     }
 
     public function test_list_order_counts(): void
     {
         $rows = array_to_rows([['v' => [1, 2]], ['v' => [2, 1]]], schema(list_schema('v', type_list(type_integer()))));
-        $encoded = (new CanonicalEncoding())->ordered([$rows->column('v')], 2);
+        $encoded = new CanonicalEncoding()->ordered([$rows->column('v')], 2);
 
         static::assertNotSame($encoded[0], $encoded[1]);
     }
@@ -470,8 +475,8 @@ final class CanonicalEncodingTest extends TestCase
         );
 
         static::assertSame(
-            (new CanonicalEncoding())->ordered([$rows->column('l')], 1),
-            (new CanonicalEncoding())->ordered([$rows->column('r')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('l')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('r')], 1),
         );
     }
 
@@ -486,8 +491,8 @@ final class CanonicalEncodingTest extends TestCase
         );
 
         static::assertNotSame(
-            (new CanonicalEncoding())->ordered([$rows->column('l')], 1),
-            (new CanonicalEncoding())->ordered([$rows->column('r')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('l')], 1),
+            new CanonicalEncoding()->ordered([$rows->column('r')], 1),
         );
     }
 
@@ -506,14 +511,14 @@ final class CanonicalEncodingTest extends TestCase
                 '100100000000000000010000000000000061020100000000000000',
                 '100100000000000000010000000000000061020100000000000000',
             ],
-            array_map(bin2hex(...), (new CanonicalEncoding())->ordered([$rows->column('v')], 2)),
+            array_map(bin2hex(...), new CanonicalEncoding()->ordered([$rows->column('v')], 2)),
         );
     }
 
     public function test_json_whitespace_counts(): void
     {
         $rows = array_to_rows([['v' => '{"a":1}'], ['v' => '{"a": 1}']], schema(json_schema('v')));
-        $encoded = (new CanonicalEncoding())->ordered([$rows->column('v')], 2);
+        $encoded = new CanonicalEncoding()->ordered([$rows->column('v')], 2);
 
         static::assertNotSame($encoded[0], $encoded[1]);
     }
@@ -524,7 +529,7 @@ final class CanonicalEncodingTest extends TestCase
 
         static::assertSame(
             ['0100000000000000610201000000000000000100000000000000620101'],
-            array_map(bin2hex(...), (new CanonicalEncoding())->named($rows->columns(), 1)),
+            array_map(bin2hex(...), new CanonicalEncoding()->named($rows->columns(), 1)),
         );
     }
 
@@ -533,8 +538,8 @@ final class CanonicalEncodingTest extends TestCase
         $rows = array_to_rows([['a' => 1, 'b' => 'x']], schema(int_schema('a'), str_schema('b')));
 
         static::assertSame(
-            (new CanonicalEncoding())->named(['a' => $rows->column('a'), 'b' => $rows->column('b')], 1),
-            (new CanonicalEncoding())->named(['b' => $rows->column('b'), 'a' => $rows->column('a')], 1),
+            new CanonicalEncoding()->named(['a' => $rows->column('a'), 'b' => $rows->column('b')], 1),
+            new CanonicalEncoding()->named(['b' => $rows->column('b'), 'a' => $rows->column('a')], 1),
         );
     }
 
@@ -543,8 +548,8 @@ final class CanonicalEncodingTest extends TestCase
         $rows = array_to_rows([['a' => 1]], schema(int_schema('a')));
 
         static::assertNotSame(
-            (new CanonicalEncoding())->named(['a' => $rows->column('a')], 1),
-            (new CanonicalEncoding())->named(['c' => $rows->column('a')], 1),
+            new CanonicalEncoding()->named(['a' => $rows->column('a')], 1),
+            new CanonicalEncoding()->named(['c' => $rows->column('a')], 1),
         );
     }
 
@@ -554,8 +559,8 @@ final class CanonicalEncodingTest extends TestCase
         $without = array_to_rows([['a' => 1]], schema(int_schema('a')));
 
         static::assertSame(
-            (new CanonicalEncoding())->named($with->columns(), 1),
-            (new CanonicalEncoding())->named($without->columns(), 1),
+            new CanonicalEncoding()->named($with->columns(), 1),
+            new CanonicalEncoding()->named($without->columns(), 1),
         );
     }
 
@@ -563,7 +568,7 @@ final class CanonicalEncodingTest extends TestCase
     {
         $rows = array_to_rows([['a' => null, 'b' => null]], schema(int_schema('a', true), null_schema('b')));
 
-        static::assertSame([''], (new CanonicalEncoding())->named($rows->columns(), 1));
+        static::assertSame([''], new CanonicalEncoding()->named($rows->columns(), 1));
     }
 
     public function test_type_outside_the_table_is_refused(): void
@@ -571,7 +576,7 @@ final class CanonicalEncodingTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('type mixed has no canonical encoding, declare the type of the column');
 
-        (new CanonicalEncoding())->ordered([new MistypedColumnStub(
+        new CanonicalEncoding()->ordered([new MistypedColumnStub(
             ColumnMother::of(int_schema('a'), [1]),
             type_mixed(),
         )], 1);
@@ -581,7 +586,7 @@ final class CanonicalEncodingTest extends TestCase
     {
         $rows = array_to_rows([], schema(int_schema('a')));
 
-        static::assertSame([], (new CanonicalEncoding())->named($rows->columns(), 0));
-        static::assertSame([], (new CanonicalEncoding())->ordered([$rows->column('a')], 0));
+        static::assertSame([], new CanonicalEncoding()->named($rows->columns(), 0));
+        static::assertSame([], new CanonicalEncoding()->ordered([$rows->column('a')], 0));
     }
 }

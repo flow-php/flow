@@ -12,7 +12,7 @@ final class BlobTest extends TestCase
 {
     public function test_name_returns_blob_name_from_data(): void
     {
-        static::assertSame('my-blob.txt', (new Blob(['Name' => 'my-blob.txt']))->name());
+        static::assertSame('my-blob.txt', new Blob(['Name' => 'my-blob.txt'])->name());
     }
 
     public function test_name_throws_when_blob_name_missing(): void
@@ -20,7 +20,7 @@ final class BlobTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Blob name must be a string');
 
-        (new Blob([]))->name();
+        new Blob([])->name();
     }
 
     public function test_name_throws_when_blob_name_is_not_string(): void
@@ -28,17 +28,17 @@ final class BlobTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Blob name must be a string');
 
-        (new Blob(['Name' => 123]))->name();
+        new Blob(['Name' => 123])->name();
     }
 
     public function test_size_returns_integer_from_string_content_length(): void
     {
-        static::assertSame(4096, (new Blob(['Properties' => ['Content-Length' => '4096']]))->size());
+        static::assertSame(4096, new Blob(['Properties' => ['Content-Length' => '4096']])->size());
     }
 
     public function test_size_returns_integer_from_int_content_length(): void
     {
-        static::assertSame(4096, (new Blob(['Properties' => ['Content-Length' => 4096]]))->size());
+        static::assertSame(4096, new Blob(['Properties' => ['Content-Length' => 4096]])->size());
     }
 
     public function test_size_throws_when_properties_missing(): void
@@ -46,7 +46,7 @@ final class BlobTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Blob properties must be an array');
 
-        (new Blob([]))->size();
+        new Blob([])->size();
     }
 
     public function test_size_throws_when_content_length_missing(): void
@@ -54,7 +54,7 @@ final class BlobTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Content-Length must be a string or integer');
 
-        (new Blob(['Properties' => []]))->size();
+        new Blob(['Properties' => []])->size();
     }
 
     public function test_size_throws_when_content_length_wrong_type(): void
@@ -62,7 +62,7 @@ final class BlobTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Content-Length must be a string or integer');
 
-        (new Blob(['Properties' => ['Content-Length' => 1.5]]))->size();
+        new Blob(['Properties' => ['Content-Length' => 1.5]])->size();
     }
 
     public function test_last_modified_at_returns_datetime_for_valid_rfc7231_string(): void
@@ -77,21 +77,21 @@ final class BlobTest extends TestCase
 
     public function test_last_modified_at_returns_null_when_properties_missing(): void
     {
-        static::assertNull((new Blob([]))->lastModifiedAt());
+        static::assertNull(new Blob([])->lastModifiedAt());
     }
 
     public function test_last_modified_at_returns_null_when_last_modified_missing(): void
     {
-        static::assertNull((new Blob(['Properties' => []]))->lastModifiedAt());
+        static::assertNull(new Blob(['Properties' => []])->lastModifiedAt());
     }
 
     public function test_last_modified_at_returns_null_for_empty_last_modified(): void
     {
-        static::assertNull((new Blob(['Properties' => ['Last-Modified' => '']]))->lastModifiedAt());
+        static::assertNull(new Blob(['Properties' => ['Last-Modified' => '']])->lastModifiedAt());
     }
 
     public function test_last_modified_at_returns_null_for_unparseable_last_modified(): void
     {
-        static::assertNull((new Blob(['Properties' => ['Last-Modified' => 'not-a-date']]))->lastModifiedAt());
+        static::assertNull(new Blob(['Properties' => ['Last-Modified' => 'not-a-date']])->lastModifiedAt());
     }
 }

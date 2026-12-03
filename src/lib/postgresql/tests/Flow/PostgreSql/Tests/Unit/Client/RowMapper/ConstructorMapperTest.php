@@ -27,7 +27,7 @@ final class ConstructorMapperTest extends TestCase
             'extra_column' => 'ignored',
         ];
 
-        $result = (new ConstructorMapper(SimpleDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(SimpleDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(SimpleDto::class, $result);
         static::assertSame(1, $result->id);
@@ -41,7 +41,7 @@ final class ConstructorMapperTest extends TestCase
             'nickname' => null,
         ];
 
-        $result = (new ConstructorMapper(NullableDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(NullableDto::class)->map($row, MapperContextMother::any());
 
         static::assertNull($result->nickname);
     }
@@ -64,7 +64,7 @@ final class ConstructorMapperTest extends TestCase
             'tags' => $tags,
         ];
 
-        $result = (new ConstructorMapper(FullTypedDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(FullTypedDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(FullTypedDto::class, $result);
         static::assertSame(42, $result->id);
@@ -85,7 +85,7 @@ final class ConstructorMapperTest extends TestCase
             'tags' => $tags,
         ];
 
-        $result = (new ConstructorMapper(ArrayDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(ArrayDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(ArrayDto::class, $result);
         static::assertSame($tags, $result->tags);
@@ -99,7 +99,7 @@ final class ConstructorMapperTest extends TestCase
             'verified' => false,
         ];
 
-        $result = (new ConstructorMapper(BoolDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(BoolDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(BoolDto::class, $result);
         static::assertTrue($result->active);
@@ -114,7 +114,7 @@ final class ConstructorMapperTest extends TestCase
             'createdAt' => $createdAt,
         ];
 
-        $result = (new ConstructorMapper(DateTimeDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(DateTimeDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(DateTimeDto::class, $result);
         static::assertSame($createdAt, $result->createdAt);
@@ -128,7 +128,7 @@ final class ConstructorMapperTest extends TestCase
             'discount' => NAN,
         ];
 
-        $result = (new ConstructorMapper(FloatDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(FloatDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(FloatDto::class, $result);
         static::assertSame(INF, $result->price);
@@ -143,7 +143,7 @@ final class ConstructorMapperTest extends TestCase
             'discount' => 0.15,
         ];
 
-        $result = (new ConstructorMapper(FloatDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(FloatDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(FloatDto::class, $result);
         static::assertSame(99.99, $result->price);
@@ -158,7 +158,7 @@ final class ConstructorMapperTest extends TestCase
             'metadata' => $json,
         ];
 
-        $result = (new ConstructorMapper(JsonDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(JsonDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(JsonDto::class, $result);
         static::assertSame($json, $result->metadata);
@@ -174,7 +174,7 @@ final class ConstructorMapperTest extends TestCase
             'id' => 1,
         ];
 
-        $result = (new ConstructorMapper(NullableTypedDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(NullableTypedDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(NullableTypedDto::class, $result);
         static::assertSame(1, $result->id);
@@ -199,7 +199,7 @@ final class ConstructorMapperTest extends TestCase
             'tags' => $tags,
         ];
 
-        $result = (new ConstructorMapper(NullableTypedDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(NullableTypedDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(NullableTypedDto::class, $result);
         static::assertSame($createdAt, $result->createdAt);
@@ -215,7 +215,7 @@ final class ConstructorMapperTest extends TestCase
             'name' => 'John Doe',
         ];
 
-        $result = (new ConstructorMapper(NullableDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(NullableDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(NullableDto::class, $result);
         static::assertSame(1, $result->id);
@@ -231,7 +231,7 @@ final class ConstructorMapperTest extends TestCase
             'email' => 'john@example.com',
         ];
 
-        $result = (new ConstructorMapper(SimpleDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(SimpleDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(SimpleDto::class, $result);
         static::assertSame(1, $result->id);
@@ -247,7 +247,7 @@ final class ConstructorMapperTest extends TestCase
             'uuid' => $uuid,
         ];
 
-        $result = (new ConstructorMapper(UuidDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(UuidDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(UuidDto::class, $result);
         static::assertSame($uuid, $result->uuid);
@@ -270,7 +270,7 @@ final class ConstructorMapperTest extends TestCase
         $this->expectException(MappingException::class);
         $this->expectExceptionMessage('Property "name" not found');
 
-        (new ConstructorMapper(SimpleDto::class))->map($row, MapperContextMother::any());
+        new ConstructorMapper(SimpleDto::class)->map($row, MapperContextMother::any());
     }
 
     public function test_uses_default_values(): void
@@ -280,7 +280,7 @@ final class ConstructorMapperTest extends TestCase
             'name' => 'John Doe',
         ];
 
-        $result = (new ConstructorMapper(DefaultValueDto::class))->map($row, MapperContextMother::any());
+        $result = new ConstructorMapper(DefaultValueDto::class)->map($row, MapperContextMother::any());
 
         static::assertInstanceOf(DefaultValueDto::class, $result);
         static::assertSame(1, $result->id);

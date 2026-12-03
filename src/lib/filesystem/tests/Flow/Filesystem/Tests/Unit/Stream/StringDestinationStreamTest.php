@@ -25,7 +25,7 @@ final class StringDestinationStreamTest extends TestCase
 
     public function test_content_of_empty_stream_is_empty_string(): void
     {
-        static::assertSame('', (new StringDestinationStream(path('memory://empty.bin')))->content());
+        static::assertSame('', new StringDestinationStream(path('memory://empty.bin'))->content());
     }
 
     public function test_from_resource_appends_resource_contents(): void
@@ -42,7 +42,7 @@ final class StringDestinationStreamTest extends TestCase
 
     public function test_is_open_is_always_true(): void
     {
-        static::assertTrue((new StringDestinationStream(path('memory://open.bin')))->isOpen());
+        static::assertTrue(new StringDestinationStream(path('memory://open.bin'))->isOpen());
     }
 
     public function test_close_is_a_noop_and_keeps_content_readable(): void
@@ -58,7 +58,7 @@ final class StringDestinationStreamTest extends TestCase
     {
         static::assertSame(
             'memory://value.bin',
-            (new StringDestinationStream(path('memory://value.bin')))->path()->uri(),
+            new StringDestinationStream(path('memory://value.bin'))->path()->uri(),
         );
     }
 }

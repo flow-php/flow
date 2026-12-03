@@ -86,7 +86,7 @@ We could raise `memory_limit`, but that only moves the problem to the next, bigg
 
 ## Read a large file from S3 line by line
 
-Flow reads the file in pieces and hands us one line at a time. It needs PHP 8.3 or newer.
+Flow reads the file in pieces and hands us one line at a time. It needs PHP 8.5 or newer.
 Its S3 filesystem uses [AsyncAws](https://async-aws.com/), so the AWS SDK is not needed.
 The same code works with Azure Blob Storage and with an SFTP server, so every example has a tab for each of them.
 

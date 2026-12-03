@@ -48,7 +48,7 @@ final readonly class DropDomainBuilder implements DropDomainFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): DropStmt

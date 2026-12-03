@@ -101,7 +101,7 @@ function from_dbal_limit_offset_qb(
     int $page_size = 1000,
     ?int $maximum = null,
 ): DbalLimitOffsetExtractor {
-    $loader = (new DbalLimitOffsetExtractor($connection, $queryBuilder))->withBatchSize($page_size);
+    $loader = new DbalLimitOffsetExtractor($connection, $queryBuilder)->withBatchSize($page_size);
 
     if ($maximum !== null) {
         $loader->withMaximum($maximum);
@@ -206,7 +206,7 @@ function dbal_from_query(
 function to_dbal_table_insert(array|Connection $connection, string $table, ?InsertOptions $options = null): DbalLoader
 {
     return is_array($connection)
-        ? (new DbalLoader($table, $connection))->withOperationOptions($options)
+        ? new DbalLoader($table, $connection)->withOperationOptions($options)
         : DbalLoader::fromConnection($connection, $table, $options);
 }
 
@@ -223,7 +223,7 @@ function to_dbal_table_insert(array|Connection $connection, string $table, ?Inse
 function to_dbal_table_update(array|Connection $connection, string $table, ?UpdateOptions $options = null): DbalLoader
 {
     return is_array($connection)
-        ? (new DbalLoader($table, $connection))
+        ? new DbalLoader($table, $connection)
             ->withOperation('update')
             ->withOperationOptions($options)
         : DbalLoader::fromConnection($connection, $table, $options, 'update');
@@ -243,7 +243,7 @@ function to_dbal_table_delete(array|Connection $connection, string $table): Dbal
 {
     return $connection instanceof Connection
         ? DbalLoader::fromConnection($connection, $table, null, 'delete')
-        : (new DbalLoader($table, $connection))->withOperation('delete');
+        : new DbalLoader($table, $connection)->withOperation('delete');
 }
 
 /**
@@ -251,7 +251,7 @@ function to_dbal_table_delete(array|Connection $connection, string $table): Dbal
  *
  * @param Schema $schema
  * @param array<string, mixed> $table_options
- * @param array<class-string<\Flow\Types\Type<mixed>>, class-string<\Doctrine\DBAL\Types\Type>> $types_map
+ * @param array<class-string<\Flow\Types\Type<mixed>>, string> $types_map
  */
 #[DocumentationDSL(module: Module::DOCTRINE, type: DSLType::HELPER)]
 function to_dbal_schema_table(
@@ -260,20 +260,20 @@ function to_dbal_schema_table(
     array $table_options = [],
     array $types_map = [],
 ): DoctrineTable {
-    return (new SchemaConverter($types_map))->toDbalTable($schema, $table_name, $table_options);
+    return new SchemaConverter($types_map)->toDbalTable($schema, $table_name, $table_options);
 }
 
 /**
  * Converts a Doctrine\DBAL\Schema\Table to a Flow\ETL\Values\Schema.
  *
- * @param array<class-string<\Flow\Types\Type<mixed>>, class-string<\Doctrine\DBAL\Types\Type>> $types_map
+ * @param array<class-string<\Flow\Types\Type<mixed>>, string> $types_map
  *
  * @return Schema
  */
 #[DocumentationDSL(module: Module::DOCTRINE, type: DSLType::HELPER)]
 function table_schema_to_flow_schema(DoctrineTable $table, array $types_map = []): Schema
 {
-    return (new SchemaConverter($types_map))->toFlowSchema($table);
+    return new SchemaConverter($types_map)->toFlowSchema($table);
 }
 
 /**

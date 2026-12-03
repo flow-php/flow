@@ -43,7 +43,7 @@ final class ColumnReaderTest extends TestCase
     public function test_a_flat_column_reads_the_rows_of_one_row_group(int $group, array $ids): void
     {
         $stream = new MemorySourceStream(MemoryParquetFile::threeRowGroups());
-        $metadata = (new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options()))->footer()->metadata();
+        $metadata = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer()->metadata();
         $reader = new ColumnReader(
             new SelectedPages(
                 new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
@@ -79,7 +79,7 @@ final class ColumnReaderTest extends TestCase
         array $ids,
     ): void {
         $stream = new MemorySourceStream(MemoryParquetFile::threeRowGroups());
-        $metadata = (new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options()))->footer()->metadata();
+        $metadata = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer()->metadata();
         $reader = new ColumnReader(
             new SelectedPages(
                 new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
@@ -106,7 +106,7 @@ final class ColumnReaderTest extends TestCase
     public function test_a_nested_column_reads_the_rows_of_one_row_group(): void
     {
         $stream = new MemorySourceStream(MemoryParquetFile::threeRowGroups());
-        $metadata = (new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options()))->footer()->metadata();
+        $metadata = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer()->metadata();
         $reader = new ColumnReader(
             new SelectedPages(
                 new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
@@ -133,7 +133,7 @@ final class ColumnReaderTest extends TestCase
     public function test_a_nested_leaf_keeps_only_the_masked_rows_inside_a_page(): void
     {
         $stream = new MemorySourceStream(MemoryParquetFile::pagedColumns());
-        $footer = (new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options()))->footer();
+        $footer = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer();
         $metadata = $footer->metadata();
         $reader = new ColumnReader(
             new SelectedPages(
@@ -185,7 +185,7 @@ final class ColumnReaderTest extends TestCase
                 ['day' => new DateTimeImmutable('1970-01-05 UTC'), 'address' => ['city' => 'b']],
             ],
         ));
-        $metadata = (new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options()))->footer()->metadata();
+        $metadata = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer()->metadata();
         $reader = new ColumnReader(
             new SelectedPages(
                 new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),
@@ -233,11 +233,11 @@ final class ColumnReaderTest extends TestCase
     public function test_the_dictionary_read_for_the_physical_values_is_not_read_again_for_the_output(): void
     {
         $bytes = MemoryParquetFile::pagedColumns();
-        $footer = (new PhpParquetFileReader(
+        $footer = new PhpParquetFileReader(
             new MemorySourceStream($bytes),
             ByteOrder::LITTLE_ENDIAN,
             new Options(),
-        ))->footer();
+        )->footer();
         $indexes = new StreamIndexes($footer, new MemorySourceStream($bytes));
         $word = $footer->metadata()->schema()->getFlat('word');
         $rowGroup = $footer->metadata()->rowGroups()->all()[0];
@@ -271,7 +271,7 @@ final class ColumnReaderTest extends TestCase
     public function test_physical_values_of_a_repeated_leaf_are_refused(): void
     {
         $stream = new MemorySourceStream(MemoryParquetFile::threeRowGroups());
-        $metadata = (new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options()))->footer()->metadata();
+        $metadata = new PhpParquetFileReader($stream, ByteOrder::LITTLE_ENDIAN, new Options())->footer()->metadata();
         $reader = new ColumnReader(
             new SelectedPages(
                 new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options()),

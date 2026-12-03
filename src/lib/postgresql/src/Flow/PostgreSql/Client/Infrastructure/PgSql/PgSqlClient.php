@@ -235,7 +235,7 @@ final class PgSqlClient implements Client
             return array_map(static fn(array $column): array => [
                 'name' => $column['name'],
                 'type' => column_type_from_string($column['type']),
-            ], (new ResultColumns())->of($result));
+            ], new ResultColumns()->of($result));
         } finally {
             pg_free_result($result);
         }
@@ -262,18 +262,18 @@ final class PgSqlClient implements Client
         $config ??= ExplainConfig::forAnalysis();
         $query = $sql instanceof Sql ? $sql->toSql() : $sql;
 
-        $parsed = (new Parser())->parse($query);
+        $parsed = new Parser()->parse($query);
         $parsed->traverse(new ExplainModifier($config));
         $explainQuery = $parsed->deparse();
 
         if (!$config->analyze) {
-            return (new ExplainParser())->parse($this->fetchScalarString($explainQuery, $parameters));
+            return new ExplainParser()->parse($this->fetchScalarString($explainQuery, $parameters));
         }
 
         $this->beginTransaction();
 
         try {
-            return (new ExplainParser())->parse($this->fetchScalarString($explainQuery, $parameters));
+            return new ExplainParser()->parse($this->fetchScalarString($explainQuery, $parameters));
         } finally {
             $this->rollBack();
         }
@@ -694,7 +694,7 @@ final class PgSqlClient implements Client
     {
         $types = [];
 
-        foreach ((new ResultColumns())->of($result) as $column) {
+        foreach (new ResultColumns()->of($result) as $column) {
             $types[$column['name']] = $column['type'];
         }
 

@@ -33,7 +33,7 @@ final class AttributeValueNormalizerTest extends TestCase
 
     public function test_normalizes_null_to_string(): void
     {
-        static::assertSame('null', (new AttributeValueNormalizer())->normalize(null));
+        static::assertSame('null', new AttributeValueNormalizer()->normalize(null));
     }
 
     public function test_normalizes_object_with_to_string_to_string(): void
@@ -45,12 +45,12 @@ final class AttributeValueNormalizerTest extends TestCase
             }
         };
 
-        static::assertSame('rendered', (new AttributeValueNormalizer())->normalize($object));
+        static::assertSame('rendered', new AttributeValueNormalizer()->normalize($object));
     }
 
     public function test_normalizes_object_without_to_string_to_class_name(): void
     {
-        static::assertSame(stdClass::class, (new AttributeValueNormalizer())->normalize(new stdClass()));
+        static::assertSame(stdClass::class, new AttributeValueNormalizer()->normalize(new stdClass()));
     }
 
     public function test_normalizes_resource_to_debug_type(): void
@@ -59,7 +59,7 @@ final class AttributeValueNormalizerTest extends TestCase
         static::assertNotFalse($resource);
 
         try {
-            static::assertSame('resource (stream)', (new AttributeValueNormalizer())->normalize($resource));
+            static::assertSame('resource (stream)', new AttributeValueNormalizer()->normalize($resource));
         } finally {
             fclose($resource);
         }
@@ -79,6 +79,6 @@ final class AttributeValueNormalizerTest extends TestCase
     {
         $exception = new RuntimeException('boom');
 
-        static::assertSame($exception, (new AttributeValueNormalizer())->normalize($exception));
+        static::assertSame($exception, new AttributeValueNormalizer()->normalize($exception));
     }
 }

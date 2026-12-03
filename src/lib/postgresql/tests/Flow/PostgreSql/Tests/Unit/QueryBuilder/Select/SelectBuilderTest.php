@@ -186,9 +186,9 @@ final class SelectBuilderTest extends TestCase
     {
         $original = SelectBuilder::create()
             ->select(Column::tableColumn('u', 'name'), Column::tableColumn('o', 'total'))
-            ->from((new Table('users'))->as('u'))
+            ->from(new Table('users')->as('u'))
             ->leftJoin(
-                (new Table('orders'))->as('o'),
+                new Table('orders')->as('o'),
                 new Comparison(
                     Column::tableColumn('u', 'id'),
                     ComparisonOperator::EQ,
@@ -675,9 +675,9 @@ final class SelectBuilderTest extends TestCase
     {
         $query = SelectBuilder::create()
             ->select(Star::all())
-            ->from((new Table('users'))->as('u'))
+            ->from(new Table('users')->as('u'))
             ->fullJoin(
-                (new Table('orders'))->as('o'),
+                new Table('orders')->as('o'),
                 new Comparison(
                     Column::tableColumn('u', 'id'),
                     ComparisonOperator::EQ,
@@ -750,9 +750,9 @@ final class SelectBuilderTest extends TestCase
     {
         $query = SelectBuilder::create()
             ->select(Star::all())
-            ->from((new Table('users'))->as('u'))
+            ->from(new Table('users')->as('u'))
             ->join(
-                (new Table('orders'))->as('o'),
+                new Table('orders')->as('o'),
                 new Comparison(
                     Column::tableColumn('u', 'id'),
                     ComparisonOperator::EQ,
@@ -820,9 +820,9 @@ final class SelectBuilderTest extends TestCase
     {
         $query = SelectBuilder::create()
             ->select(Column::tableColumn('u', 'name'), Column::tableColumn('o', 'total'))
-            ->from((new Table('users'))->as('u'))
+            ->from(new Table('users')->as('u'))
             ->leftJoin(
-                (new Table('orders'))->as('o'),
+                new Table('orders')->as('o'),
                 new Comparison(
                     Column::tableColumn('u', 'id'),
                     ComparisonOperator::EQ,
@@ -949,9 +949,9 @@ final class SelectBuilderTest extends TestCase
     {
         $query = SelectBuilder::create()
             ->select(Star::all())
-            ->from((new Table('users'))->as('u'))
+            ->from(new Table('users')->as('u'))
             ->leftJoin(
-                (new Table('orders'))->as('o'),
+                new Table('orders')->as('o'),
                 new Comparison(
                     Column::tableColumn('u', 'id'),
                     ComparisonOperator::EQ,
@@ -959,7 +959,7 @@ final class SelectBuilderTest extends TestCase
                 ),
             )
             ->leftJoin(
-                (new Table('payments'))->as('p'),
+                new Table('payments')->as('p'),
                 new Comparison(
                     Column::tableColumn('o', 'id'),
                     ComparisonOperator::EQ,
@@ -1180,9 +1180,9 @@ final class SelectBuilderTest extends TestCase
     {
         $query = SelectBuilder::create()
             ->select(Star::all())
-            ->from((new Table('users'))->as('u'))
+            ->from(new Table('users')->as('u'))
             ->rightJoin(
-                (new Table('orders'))->as('o'),
+                new Table('orders')->as('o'),
                 new Comparison(
                     Column::tableColumn('u', 'id'),
                     ComparisonOperator::EQ,

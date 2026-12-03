@@ -27,7 +27,7 @@ final class ParquetWriteBench
     {
         $engine = $params['engine'] === RustParquetEngine::class ? new RustParquetEngine() : new PhpParquetEngine();
 
-        (new ParquetWriteScenario((int) $params['rows'], $engine))->run();
+        new ParquetWriteScenario((int) $params['rows'], $engine)->run();
     }
 
     public function rows(): Generator

@@ -44,7 +44,7 @@ To bind with exactly your types, give them to `BulkData`:
 ```php
 <?php
 
-use Doctrine\DBAL\Types\{Type, Types};
+use Doctrine\DBAL\Types\Types;
 use Flow\Doctrine\Bulk\{Bulk, BulkData};
 
 Bulk::create()->insert(
@@ -56,9 +56,9 @@ Bulk::create()->insert(
             ['id' => 2, 'name' => 'Name Two', 'created_at' => new \DateTimeImmutable()],
         ],
         [
-            'id' => Type::getType(Types::INTEGER),
-            'name' => Type::getType(Types::STRING),
-            'created_at' => Type::getType(Types::DATETIME_IMMUTABLE),
+            'id' => Types::INTEGER,
+            'name' => Types::STRING,
+            'created_at' => Types::DATETIME_IMMUTABLE,
         ],
     ),
 );

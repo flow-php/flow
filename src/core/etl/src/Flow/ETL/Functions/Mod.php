@@ -71,8 +71,8 @@ final class Mod implements ScalarFunction
     public function eval(Rows $rows, Backend $backend): Column
     {
         return $backend->modulo(
-            (new Parameter($this->left))->asIntegerColumn($rows, $backend),
-            (new Parameter($this->right))->asIntegerColumn($rows, $backend),
+            new Parameter($this->left)->asIntegerColumn($rows, $backend),
+            new Parameter($this->right)->asIntegerColumn($rows, $backend),
         );
     }
 }

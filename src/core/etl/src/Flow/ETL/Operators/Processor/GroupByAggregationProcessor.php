@@ -133,18 +133,18 @@ final readonly class GroupByAggregationProcessor implements Distributable
             $this->shape->input,
             $partial->aggregations()->resolved($this->shape->input),
         );
-        $partialStep = (new self(
+        $partialStep = new self(
             $partial,
             $this->config,
             $this->random,
             progress: $this->progress,
-        ))->bind($this->shape->input)->step;
-        $finalStep = (new self(
+        )->bind($this->shape->input)->step;
+        $finalStep = new self(
             new GroupBy($this->groupBy->refs(), new Aggregators(...$merged)),
             $this->config,
             $this->random,
             progress: $this->progress,
-        ))->bind($partialSchema)->step;
+        )->bind($partialSchema)->step;
 
         $keys = $this->groupBy->refs()->names();
 
@@ -233,7 +233,7 @@ final readonly class GroupByAggregationProcessor implements Distributable
 
             // SQL scalar aggregate: no input still yields one row
             if ($shape !== null && $this->groupBy->isGlobal()) {
-                yield (new AggregatedGroups($this->groupBy, $shape, $backend, $this->progress))->noInputRow($backend);
+                yield new AggregatedGroups($this->groupBy, $shape, $backend, $this->progress)->noInputRow($backend);
             }
 
             $this->progress->done();

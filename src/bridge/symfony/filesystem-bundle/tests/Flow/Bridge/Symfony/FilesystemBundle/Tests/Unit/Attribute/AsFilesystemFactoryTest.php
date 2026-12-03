@@ -22,6 +22,6 @@ final class AsFilesystemFactoryTest extends TestCase
 
     public function test_exposes_type_as_public_readonly(): void
     {
-        static::assertSame('file', (new AsFilesystemFactory(type: 'file'))->type);
+        static::assertSame('file', new AsFilesystemFactory(type: 'file')->type);
     }
 }

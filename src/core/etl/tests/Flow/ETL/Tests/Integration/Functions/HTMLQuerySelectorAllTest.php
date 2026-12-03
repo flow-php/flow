@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Integration\Functions;
 
 use Dom\HTMLDocument;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\array_to_rows;
@@ -18,8 +17,6 @@ use function Flow\ETL\DSL\schema;
 use const LIBXML_HTML_NOIMPLIED;
 use const LIBXML_NOERROR;
 
-// @mago-ignore analysis:unavailable-method
-#[RequiresPhp('>= 8.4.0')]
 final class HTMLQuerySelectorAllTest extends TestCase
 {
     public function test_invalid_query_all_on_html_document(): void

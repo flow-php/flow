@@ -30,7 +30,7 @@ final readonly class Identical implements Condition
         $result = [];
 
         // SQL semantics - null never equals anything, including null
-        foreach ((new ValueEquality())->identical(
+        foreach (new ValueEquality()->identical(
             $leftColumn,
             $right->column($this->right()[0]->base()),
         ) as $i => $identical) {

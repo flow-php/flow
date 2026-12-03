@@ -57,7 +57,7 @@ final readonly class DropFunctionBuilder implements DropFunctionFinalStep
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): DropStmt

@@ -74,7 +74,7 @@ final class JsonArrayElementsTest extends FlowTestCase
         };
 
         try {
-            $actual = iterator_to_array((new JsonArrayElements(4))->of($stream, $stream->read(5, 0), $fallback));
+            $actual = iterator_to_array(new JsonArrayElements(4)->of($stream, $stream->read(5, 0), $fallback));
         } catch (Throwable $exception) {
             $actual = $exception::class;
         }

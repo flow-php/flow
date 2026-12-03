@@ -21,7 +21,7 @@ final readonly class ReadScenario
 
     public function extractor(): Extractor
     {
-        return (new SourceExtractor($this->source, SchemaMode::declared, $this->rows))->extractor();
+        return new SourceExtractor($this->source, SchemaMode::declared, $this->rows)->extractor();
     }
 
     public function run(): void

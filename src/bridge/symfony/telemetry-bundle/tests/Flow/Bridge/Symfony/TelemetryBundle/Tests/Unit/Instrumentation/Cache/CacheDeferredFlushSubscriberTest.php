@@ -38,7 +38,7 @@ final class CacheDeferredFlushSubscriberTest extends TestCase
         $itemB->set('value');
         $poolB->saveDeferred($itemB);
 
-        (new CacheDeferredFlushSubscriber([$poolA, $poolB], $telemetry))->onFlush(new stdClass());
+        new CacheDeferredFlushSubscriber([$poolA, $poolB], $telemetry)->onFlush(new stdClass());
 
         static::assertTrue($poolA->hasItem('a'));
         static::assertTrue($poolB->hasItem('b'));
@@ -49,7 +49,7 @@ final class CacheDeferredFlushSubscriberTest extends TestCase
         $processor = new MemorySpanProcessor(new MemoryExporter());
         $telemetry = TelemetryMother::withSpanProcessor($processor);
 
-        (new CacheDeferredFlushSubscriber([new ArrayCacheAdapter()], $telemetry))->onFlush(new stdClass());
+        new CacheDeferredFlushSubscriber([new ArrayCacheAdapter()], $telemetry)->onFlush(new stdClass());
 
         $spans = $processor->endedSpans();
         static::assertCount(1, $spans);
@@ -66,7 +66,7 @@ final class CacheDeferredFlushSubscriberTest extends TestCase
         $item->set('value');
         $pool->saveDeferred($item);
 
-        (new CacheDeferredFlushSubscriber([$pool], $telemetry))->onFlush(new stdClass());
+        new CacheDeferredFlushSubscriber([$pool], $telemetry)->onFlush(new stdClass());
 
         $byName = [];
 

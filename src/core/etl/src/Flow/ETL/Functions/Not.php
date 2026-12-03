@@ -58,7 +58,7 @@ final class Not implements ScalarFunction
      */
     public function returns(): Type
     {
-        return (new Nullability())->any(type_boolean(), $this->value->returns());
+        return new Nullability()->any(type_boolean(), $this->value->returns());
     }
 
     public function eval(Rows $rows, Backend $backend): Column
@@ -66,11 +66,11 @@ final class Not implements ScalarFunction
         $results = [];
 
         // @mago-ignore analysis:mixed-assignment
-        foreach ((new Parameter($this->value))->values($rows, $backend) as $value) {
+        foreach (new Parameter($this->value)->values($rows, $backend) as $value) {
             // SQL NOT NULL is NULL - the row must drop, not flip to true.
             $results[] = $value === null ? null : !$value;
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

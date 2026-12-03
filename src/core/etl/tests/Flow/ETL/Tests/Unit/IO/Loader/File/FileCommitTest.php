@@ -175,7 +175,7 @@ final class FileCommitTest extends FlowTestCase
     public function test_location_is_the_directory_the_files_land_in(string $destination, string $location): void
     {
         static::assertSame([$location, $location], [
-            (new FileCommit($this->memory, path($destination), overwrite(), 'r1'))->location(),
+            new FileCommit($this->memory, path($destination), overwrite(), 'r1')->location(),
             FileCommit::locationOf(path($destination)),
         ]);
     }
@@ -247,14 +247,14 @@ final class FileCommitTest extends FlowTestCase
     {
         $job = new FileCommit($this->recording, path('memory://out/part-{part}.csv'), overwrite(), 'r1', 2);
         $job->admit(true);
-        (new FileCommit(
+        new FileCommit(
             $this->memory,
             path('memory://out/part-{part}.csv'),
             overwrite(),
             'r1',
             2,
             $job->task(0),
-        ))->open([new Partition('dept', 'a')])->append('a');
+        )->open([new Partition('dept', 'a')])->append('a');
 
         $job->commit([1], new ProgressSpy(StageName::commit, advancedLog: $this->log));
 
@@ -285,7 +285,7 @@ final class FileCommitTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('contains partition placeholders but rows are not partitioned');
 
-        (new FileCommit(memory_filesystem(), path('memory://out/{name}.csv'), exception_if_exists(), 'r1'))->open();
+        new FileCommit(memory_filesystem(), path('memory://out/{name}.csv'), exception_if_exists(), 'r1')->open();
     }
 
     public function test_the_same_destination_returns_the_same_stream(): void
@@ -321,7 +321,7 @@ final class FileCommitTest extends FlowTestCase
 
         static::assertSame(
             'memory://out/orders-r1.csv',
-            (new FileCommit($filesystem, path('memory://out/orders.csv'), append(), 'r1'))->open()->path()->uri(),
+            new FileCommit($filesystem, path('memory://out/orders.csv'), append(), 'r1')->open()->path()->uri(),
         );
     }
 
@@ -355,7 +355,7 @@ final class FileCommitTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Destination path "memory://out/orders.csv" already exists');
 
-        (new FileCommit($filesystem, path('memory://out/orders.csv'), exception_if_exists(), 'r1'))->admit(false);
+        new FileCommit($filesystem, path('memory://out/orders.csv'), exception_if_exists(), 'r1')->admit(false);
     }
 
     public function test_ignore_does_not_admit_an_existing_plain_file(): void
@@ -363,9 +363,7 @@ final class FileCommitTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $filesystem->writeTo(path('memory://out/orders.csv'))->append('old')->close();
 
-        static::assertFalse((new FileCommit($filesystem, path('memory://out/orders.csv'), ignore(), 'r1'))->admit(
-            false,
-        ));
+        static::assertFalse(new FileCommit($filesystem, path('memory://out/orders.csv'), ignore(), 'r1')->admit(false));
     }
 
     public function test_a_partitioned_plain_destination_is_decided_once_over_every_partition(): void
@@ -373,33 +371,28 @@ final class FileCommitTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $filesystem->writeTo(path('memory://out/dept=b/orders.csv'))->append('old')->close();
 
-        static::assertFalse((new FileCommit($filesystem, path('memory://out/orders.csv'), ignore(), 'r1'))->admit(
-            true,
-        ));
+        static::assertFalse(new FileCommit($filesystem, path('memory://out/orders.csv'), ignore(), 'r1')->admit(true));
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Destination path "memory://out/**/orders.csv" already exists');
 
-        (new FileCommit($filesystem, path('memory://out/orders.csv'), exception_if_exists(), 'r1'))->admit(true);
+        new FileCommit($filesystem, path('memory://out/orders.csv'), exception_if_exists(), 'r1')->admit(true);
     }
 
     public function test_admit_answers_true_for_a_fresh_destination_and_for_overwrite_and_append(): void
     {
         $filesystem = memory_filesystem();
 
-        static::assertTrue((new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1'))->admit(
+        static::assertTrue(new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1')->admit(
             false,
         ));
 
         $filesystem->writeTo(path('memory://out/part-00003.csv'))->append('x')->close();
 
-        static::assertTrue((new FileCommit(
-            $filesystem,
-            path('memory://out/part-{part}.csv'),
-            overwrite(),
-            'r1',
-        ))->admit(false));
-        static::assertTrue((new FileCommit($filesystem, path('memory://out/part-{part}.csv'), append(), 'r1'))->admit(
+        static::assertTrue(new FileCommit($filesystem, path('memory://out/part-{part}.csv'), overwrite(), 'r1')->admit(
+            false,
+        ));
+        static::assertTrue(new FileCommit($filesystem, path('memory://out/part-{part}.csv'), append(), 'r1')->admit(
             false,
         ));
     }
@@ -409,7 +402,7 @@ final class FileCommitTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $filesystem->writeTo(path('memory://out/part-00003.csv'))->append('x')->close();
 
-        static::assertFalse((new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1'))->admit(
+        static::assertFalse(new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1')->admit(
             false,
         ));
     }
@@ -419,10 +412,10 @@ final class FileCommitTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $filesystem->writeTo(path('memory://out/dept=a/part-00000.csv'))->append('x')->close();
 
-        static::assertTrue((new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1'))->admit(
+        static::assertTrue(new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1')->admit(
             false,
         ));
-        static::assertFalse((new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1'))->admit(
+        static::assertFalse(new FileCommit($filesystem, path('memory://out/part-{part}.csv'), ignore(), 'r1')->admit(
             true,
         ));
     }
@@ -437,7 +430,7 @@ final class FileCommitTest extends FlowTestCase
             'Destination path "memory://out/part-*.csv" already exists, please change path to different or set different SaveMode',
         );
 
-        (new FileCommit($filesystem, path('memory://out/part-{part}.csv'), exception_if_exists(), 'r1'))->admit(false);
+        new FileCommit($filesystem, path('memory://out/part-{part}.csv'), exception_if_exists(), 'r1')->admit(false);
     }
 
     public function test_admit_ignores_another_jobs_temporary_output(): void
@@ -445,12 +438,12 @@ final class FileCommitTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $filesystem->writeTo(path('memory://out/.flow-tmp-r0-abcd/00000/part-00000.csv'))->append('x')->close();
 
-        static::assertTrue((new FileCommit(
+        static::assertTrue(new FileCommit(
             $filesystem,
             path('memory://out/part-{part}.csv'),
             exception_if_exists(),
             'r1',
-        ))->admit(true));
+        )->admit(true));
     }
 
     public function test_append_refuses_a_file_at_the_static_root(): void
@@ -461,20 +454,20 @@ final class FileCommitTest extends FlowTestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('is a file');
 
-        (new FileCommit($filesystem, path('memory://out/orders-{part}.csv'), append(), 'r1'))->admit(false);
+        new FileCommit($filesystem, path('memory://out/orders-{part}.csv'), append(), 'r1')->admit(false);
     }
 
     public function test_the_task_names_its_part_with_the_run_under_append(): void
     {
         static::assertSame(
             '00001-r1',
-            (new FileCommit(memory_filesystem(), path('memory://out/{part}.csv'), append(), 'r1', 4))
+            new FileCommit(memory_filesystem(), path('memory://out/{part}.csv'), append(), 'r1', 4)
                 ->task(1)
                 ->name(),
         );
         static::assertSame(
             '00001',
-            (new FileCommit(memory_filesystem(), path('memory://out/{part}.csv'), overwrite(), 'r1', 4))
+            new FileCommit(memory_filesystem(), path('memory://out/{part}.csv'), overwrite(), 'r1', 4)
                 ->task(1)
                 ->name(),
         );
@@ -482,7 +475,7 @@ final class FileCommitTest extends FlowTestCase
 
     public function test_a_serial_commit_is_one_task_and_a_negative_index_is_task_zero(): void
     {
-        $task = (new FileCommit(memory_filesystem(), path('memory://out/{part}.csv'), overwrite(), 'r1'))->task(-1);
+        $task = new FileCommit(memory_filesystem(), path('memory://out/{part}.csv'), overwrite(), 'r1')->task(-1);
 
         static::assertSame(0, $task->index);
         static::assertSame(1, $task->splits);
@@ -538,7 +531,7 @@ final class FileCommitTest extends FlowTestCase
         $job = new FileCommit($filesystem, $destination, overwrite(), 'r1', 3);
 
         foreach (range(0, 2) as $index) {
-            (new FileCommit($filesystem, $destination, overwrite(), 'r1', 3, $job->task($index)))
+            new FileCommit($filesystem, $destination, overwrite(), 'r1', 3, $job->task($index))
                 ->open()
                 ->append('new')
                 ->close();
@@ -563,7 +556,7 @@ final class FileCommitTest extends FlowTestCase
 
         $job = new FileCommit($filesystem, $destination, overwrite(), 'r1', 2);
         $job->admit(true);
-        (new FileCommit($filesystem, $destination, overwrite(), 'r1', 2, $job->task(1)))
+        new FileCommit($filesystem, $destination, overwrite(), 'r1', 2, $job->task(1))
             ->open([new Partition('dept', 'a')])
             ->append('fresh')
             ->close();
@@ -586,7 +579,7 @@ final class FileCommitTest extends FlowTestCase
 
         $job = new FileCommit($filesystem, $destination, overwrite(), 'r1', 2);
         $job->admit(true);
-        (new FileCommit($filesystem, $destination, overwrite(), 'r1', 2, $job->task(1)))
+        new FileCommit($filesystem, $destination, overwrite(), 'r1', 2, $job->task(1))
             ->open([new Partition('dept', 'a')])
             ->append('fresh')
             ->close();
@@ -692,7 +685,7 @@ final class FileCommitTest extends FlowTestCase
         $job = new FileCommit($failing, $destination, overwrite(), 'r1', 2);
 
         foreach (range(0, 1) as $index) {
-            (new FileCommit($failing, $destination, overwrite(), 'r1', 2, $job->task($index)))
+            new FileCommit($failing, $destination, overwrite(), 'r1', 2, $job->task($index))
                 ->open()
                 ->append('new')
                 ->close();
@@ -718,10 +711,7 @@ final class FileCommitTest extends FlowTestCase
         $filesystem = memory_filesystem();
         $filesystem->writeTo(path('memory://out/part-00003.csv'))->append('stale')->close();
 
-        (new FileCommit($filesystem, path('memory://out/part-{part}.csv'), $mode, 'r1'))->commit(
-            [0],
-            new VoidProgress(),
-        );
+        new FileCommit($filesystem, path('memory://out/part-{part}.csv'), $mode, 'r1')->commit([0], new VoidProgress());
 
         static::assertSame(['memory://out/part-00003.csv'], self::written($filesystem, 'memory://out/**/*'));
     }
@@ -760,14 +750,7 @@ final class FileCommitTest extends FlowTestCase
         $job = new FileCommit(native_local_filesystem(), $destination, exception_if_exists(), 'r1', 3);
 
         foreach (range(0, 2) as $index) {
-            (new FileCommit(
-                native_local_filesystem(),
-                $destination,
-                exception_if_exists(),
-                'r1',
-                3,
-                $job->task($index),
-            ))
+            new FileCommit(native_local_filesystem(), $destination, exception_if_exists(), 'r1', 3, $job->task($index))
                 ->open()
                 ->append('x')
                 ->close();
@@ -793,14 +776,14 @@ final class FileCommitTest extends FlowTestCase
             );
 
             foreach (range(0, 1) as $index) {
-                (new FileCommit(
+                new FileCommit(
                     native_local_filesystem(),
                     $this->out->suffix($file),
                     overwrite(),
                     'r1',
                     2,
                     $commits[$file]->task($index),
-                ))
+                )
                     ->open()
                     ->append('x')
                     ->close();
@@ -824,7 +807,7 @@ final class FileCommitTest extends FlowTestCase
     {
         $destination = $this->out->suffix('/part-{part}.csv');
         $job = new FileCommit(native_local_filesystem(), $destination, overwrite(), 'r1', 2);
-        (new FileCommit(native_local_filesystem(), $destination, overwrite(), 'r1', 2, $job->task(0)))
+        new FileCommit(native_local_filesystem(), $destination, overwrite(), 'r1', 2, $job->task(0))
             ->open()
             ->append('x')
             ->close();

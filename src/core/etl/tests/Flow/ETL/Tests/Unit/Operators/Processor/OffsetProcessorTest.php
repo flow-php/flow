@@ -36,7 +36,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_an_offset_equal_to_the_first_batch_skips_that_whole_batch(): void
     {
         $result = iterator_to_array(
-            (new OffsetProcessor(2))->process(
+            new OffsetProcessor(2)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                     yield array_to_rows([['id' => 3]], schema(int_schema('id')));
@@ -52,7 +52,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_a_zero_offset_yields_every_batch_once(): void
     {
         $result = iterator_to_array(
-            (new OffsetProcessor(0))->process(
+            new OffsetProcessor(0)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                 })(),
@@ -67,7 +67,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_a_zero_offset_passes_an_empty_batch_through(): void
     {
         $result = iterator_to_array(
-            (new OffsetProcessor(0))->process(
+            new OffsetProcessor(0)->process(
                 (static function () {
                     yield rows(schema());
                 })(),
@@ -81,8 +81,8 @@ final class OffsetProcessorTest extends FlowTestCase
 
     public function test_offset_processor_forwards_stop_to_its_upstream(): void
     {
-        $upstream = (new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5)))->withBatchSize(1);
-        $processed = (new OffsetProcessor(1))->process(
+        $upstream = new CountingExtractor(schema(int_schema('id')), RowsMother::sequentialIds(5))->withBatchSize(1);
+        $processed = new OffsetProcessor(1)->process(
             FlowTestCase::extracted($upstream, flow_context()->backend(), new Criteria()),
             flow_context()->backend(),
         );
@@ -102,7 +102,7 @@ final class OffsetProcessorTest extends FlowTestCase
             array_to_rows([['id' => 2]], schema(int_schema('id'))),
             array_to_rows([['id' => 3]], schema(int_schema('id'))),
         );
-        $processed = (new OffsetProcessor(1))->process($upstream->rows(), flow_context()->backend());
+        $processed = new OffsetProcessor(1)->process($upstream->rows(), flow_context()->backend());
 
         static::assertTrue($processed->valid());
 
@@ -114,7 +114,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_an_empty_batch_inside_the_offset_is_skipped(): void
     {
         $result = iterator_to_array(
-            (new OffsetProcessor(2))->process(
+            new OffsetProcessor(2)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                     yield rows(schema());
@@ -130,7 +130,7 @@ final class OffsetProcessorTest extends FlowTestCase
 
     public function test_an_offset_equal_to_the_rows_yields_no_batch(): void
     {
-        $result = iterator_to_array((new OffsetProcessor(3))->process(
+        $result = iterator_to_array(new OffsetProcessor(3)->process(
             (static function () {
                 yield array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
             })(),
@@ -143,7 +143,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_an_offset_inside_the_first_batch_keeps_the_later_batches_whole(): void
     {
         $result = iterator_to_array(
-            (new OffsetProcessor(1))->process(
+            new OffsetProcessor(1)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1], ['id' => 2], ['id' => 3]], schema(int_schema('id')));
                     yield array_to_rows([['id' => 4], ['id' => 5]], schema(int_schema('id')));
@@ -165,7 +165,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_an_offset_spanning_batches_cuts_the_batch_it_ends_in(): void
     {
         $result = iterator_to_array(
-            (new OffsetProcessor(3))->process(
+            new OffsetProcessor(3)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                     yield array_to_rows([['id' => 3], ['id' => 4], ['id' => 5]], schema(int_schema('id')));
@@ -188,7 +188,7 @@ final class OffsetProcessorTest extends FlowTestCase
     public function test_an_offset_skips_whole_batches(): void
     {
         $result = iterator_to_array(
-            (new OffsetProcessor(4))->process(
+            new OffsetProcessor(4)->process(
                 (static function () {
                     yield array_to_rows([['id' => 1], ['id' => 2]], schema(int_schema('id')));
                     yield array_to_rows([['id' => 3], ['id' => 4]], schema(int_schema('id')));
@@ -206,7 +206,7 @@ final class OffsetProcessorTest extends FlowTestCase
     {
         $schema = schema(int_schema('id'), bool_schema('active'));
         $result = iterator_to_array(
-            (new OffsetProcessor(1))->process(
+            new OffsetProcessor(1)->process(
                 (static function () use ($schema) {
                     yield array_to_rows([
                         ['id' => 1, 'active' => true],
@@ -227,7 +227,7 @@ final class OffsetProcessorTest extends FlowTestCase
 
     public function test_no_input_batches_yield_no_batch(): void
     {
-        $result = iterator_to_array((new OffsetProcessor(5))->process(
+        $result = iterator_to_array(new OffsetProcessor(5)->process(
             (static function () {
                 yield from [];
             })(),
@@ -241,7 +241,7 @@ final class OffsetProcessorTest extends FlowTestCase
     {
         $input = schema(int_schema('id'));
 
-        static::assertEquals($input, (new OffsetProcessor(1))->bind($input)->output);
+        static::assertEquals($input, new OffsetProcessor(1)->bind($input)->output);
     }
 
     public function test_a_fresh_instance_skips_the_same_offset(): void

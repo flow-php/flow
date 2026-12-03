@@ -76,7 +76,7 @@ final readonly class Filter implements Describable
                 break;
             }
 
-            $truths = array_keys((new Selection($kept))->truths($predicate, $rows, $backend), true, true);
+            $truths = array_keys(new Selection($kept)->truths($predicate, $rows, $backend), true, true);
 
             if (count($kept) === $rows->count()) {
                 $kept = $truths;

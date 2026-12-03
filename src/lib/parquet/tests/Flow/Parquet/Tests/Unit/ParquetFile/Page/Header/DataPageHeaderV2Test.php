@@ -18,7 +18,7 @@ final class DataPageHeaderV2Test extends TestCase
     {
         static::assertSame(
             $expected,
-            (new DataPageHeaderV2(2, 0, 2, Encodings::PLAIN, 0, 0, $flag, null))->isCompressed(),
+            new DataPageHeaderV2(2, 0, 2, Encodings::PLAIN, 0, 0, $flag, null)->isCompressed(),
         );
     }
 }

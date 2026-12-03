@@ -17,7 +17,7 @@ final class PrependTest extends FlowTestCase
 {
     public function test_prepend_empty_string_to_content(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->prepend(''),
             ['str' => 'hello'],
             schema(str_schema('str')),
@@ -26,7 +26,7 @@ final class PrependTest extends FlowTestCase
 
     public function test_prepend_to_empty_string(): void
     {
-        static::assertEquals('hello', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('hello', new FunctionContext(flow_context())->eval(
             ref('str')->prepend('hello'),
             ['str' => ''],
             schema(str_schema('str')),
@@ -35,7 +35,7 @@ final class PrependTest extends FlowTestCase
 
     public function test_prepend_to_non_empty_string(): void
     {
-        static::assertEquals('Hello world', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('Hello world', new FunctionContext(flow_context())->eval(
             ref('str')->prepend('Hello '),
             ['str' => 'world'],
             schema(str_schema('str')),
@@ -44,7 +44,7 @@ final class PrependTest extends FlowTestCase
 
     public function test_prepend_with_null_prefix(): void
     {
-        static::assertEquals('world', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('world', new FunctionContext(flow_context())->eval(
             ref('str')->prepend(ref('prefix')),
             ['str' => 'world', 'prefix' => null],
             schema(str_schema('str'), str_schema('prefix', nullable: true)),
@@ -55,7 +55,7 @@ final class PrependTest extends FlowTestCase
     {
         static::assertSame(
             ['world', 'hello world'],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     ref('str')->prepend(ref('prefix')),
                     [['str' => 'world', 'prefix' => null], ['str' => 'world', 'prefix' => 'hello ']],
@@ -70,7 +70,7 @@ final class PrependTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Prepend function requires non-null value');
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->prepend('Hello '),
             ['str' => null],
             schema(str_schema('str', nullable: true)),
@@ -79,7 +79,7 @@ final class PrependTest extends FlowTestCase
 
     public function test_prepend_with_scalar_function_parameter(): void
     {
-        static::assertEquals('Hello world', (new FunctionContext(flow_context()))->eval(
+        static::assertEquals('Hello world', new FunctionContext(flow_context())->eval(
             ref('str')->prepend(ref('prefix')),
             ['str' => 'world', 'prefix' => 'Hello '],
             schema(str_schema('str'), str_schema('prefix')),

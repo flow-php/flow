@@ -41,7 +41,7 @@ final class FileListingTest extends NativeLocalFilesystemTestCase
         $stream->close();
 
         $statuses = iterator_to_array(
-            (new FileListing($filesystem))->list(path('memory://hive/**/*.csv'), new KeepAll()),
+            new FileListing($filesystem)->list(path('memory://hive/**/*.csv'), new KeepAll()),
             false,
         );
 
@@ -60,7 +60,7 @@ final class FileListingTest extends NativeLocalFilesystemTestCase
         }
 
         $statuses = iterator_to_array(
-            (new FileListing($filesystem))->list(path('memory://listing/*.csv'), new KeepAll()),
+            new FileListing($filesystem)->list(path('memory://listing/*.csv'), new KeepAll()),
             false,
         );
 
@@ -100,7 +100,7 @@ final class FileListingTest extends NativeLocalFilesystemTestCase
         }
 
         $statuses = iterator_to_array(
-            (new FileListing($filesystem))->list(path('memory://orders/{order-name}.csv'), new KeepAll()),
+            new FileListing($filesystem)->list(path('memory://orders/{order-name}.csv'), new KeepAll()),
             false,
         );
 

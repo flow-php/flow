@@ -213,14 +213,14 @@ final readonly class HashJoin implements Describable
 
             // right rows with a null join key can never match, they only surface in right join output
             if ($equalityKeys !== null && $this->type->dropsNullKeys(Side::right)) {
-                $rightRows = (new NullKeyFilter($equalityKeys->right))->rows($rightRows);
+                $rightRows = new NullKeyFilter($equalityKeys->right)->rows($rightRows);
             }
 
             /** @var null|list<Rows> $held the build side, when all of it fits under the memory limit */
             $held = null;
 
             if (!$resident) {
-                [$read, $fits] = (new BoundedRead($budget))->read($rightRows);
+                [$read, $fits] = new BoundedRead($budget)->read($rightRows);
 
                 if ($fits) {
                     $held = $read;
@@ -233,7 +233,7 @@ final readonly class HashJoin implements Describable
 
             // left rows with a null join key can never match, they only surface in left/left_anti output
             if ($equalityKeys !== null && $this->type->dropsNullKeys(Side::left)) {
-                $leftRows = (new NullKeyFilter($equalityKeys->left))->rows($leftRows);
+                $leftRows = new NullKeyFilter($equalityKeys->left)->rows($leftRows);
             }
 
             // the right buckets key in the type both sides compare in, so an undeclared left side shows its first batch

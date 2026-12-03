@@ -28,7 +28,7 @@ final class BlockCachedSourceStreamTest extends TestCase
     {
         $inner = new ReadRecordingSourceStream(new StringSourceStream(path('memory://cache.bin'), 'abcdefgh'));
 
-        static::assertSame('gh', (new BlockCachedSourceStream($inner, 4))->read(2, -2));
+        static::assertSame('gh', new BlockCachedSourceStream($inner, 4)->read(2, -2));
         static::assertSame([[2, -2]], $inner->reads);
     }
 
@@ -65,10 +65,10 @@ final class BlockCachedSourceStreamTest extends TestCase
     #[TestWith([20, 3, ''])]
     public function test_a_read_stops_at_the_end_of_the_stream(int $offset, int $length, string $expected): void
     {
-        static::assertSame($expected, (new BlockCachedSourceStream(
+        static::assertSame($expected, new BlockCachedSourceStream(
             new StringSourceStream(path('memory://cache.bin'), 'abcdefgh'),
             3,
-        ))->read($length, $offset));
+        )->read($length, $offset));
     }
 
     public function test_everything_but_read_is_the_inner_stream(): void

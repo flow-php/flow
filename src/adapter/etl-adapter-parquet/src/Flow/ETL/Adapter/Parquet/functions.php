@@ -24,7 +24,6 @@ use Generator;
 
 use function count;
 use function Flow\Filesystem\DSL\path_real;
-use function Flow\Parquet\empty_generator as parquet_empty_generator;
 use function is_string;
 
 /**
@@ -43,7 +42,7 @@ function from_parquet(
     ?ParquetEngine $engine = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): ParquetExtractor {
-    $loader = (new ParquetExtractor(is_string($path) ? path_real($path) : $path, $filesystem))
+    $loader = new ParquetExtractor(is_string($path) ? path_real($path) : $path, $filesystem)
         ->withOptions($options)
         ->withByteOrder($byte_order)
         ->withEngine($engine);
@@ -71,7 +70,7 @@ function to_parquet(
     ?ParquetEngine $engine = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): ParquetLoader {
-    $loader = (new ParquetLoader(is_string($path) ? path_real($path) : $path, $filesystem))
+    $loader = new ParquetLoader(is_string($path) ? path_real($path) : $path, $filesystem)
         ->withCompressions($compressions)
         ->withEngine($engine);
 
@@ -101,23 +100,14 @@ function array_to_generator(array $data): Generator
     }
 }
 
-/**
- * @deprecated use Flow\Parquet\empty_generator() instead
- */
-#[DocumentationDSL(module: Module::PARQUET, type: DSLType::HELPER)]
-function empty_generator(): Generator
-{
-    return parquet_empty_generator();
-}
-
 #[DocumentationDSL(module: Module::PARQUET, type: DSLType::HELPER)]
 function schema_to_parquet(Schema $schema): ParquetSchema
 {
-    return (new SchemaConverter())->toParquetSchema($schema);
+    return new SchemaConverter()->toParquetSchema($schema);
 }
 
 #[DocumentationDSL(module: Module::PARQUET, type: DSLType::HELPER)]
 function schema_from_parquet(ParquetSchema $schema): Schema
 {
-    return (new SchemaConverter())->toFlowSchema($schema);
+    return new SchemaConverter()->toFlowSchema($schema);
 }

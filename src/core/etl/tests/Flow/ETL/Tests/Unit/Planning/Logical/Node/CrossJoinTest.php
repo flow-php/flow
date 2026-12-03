@@ -64,7 +64,7 @@ final class CrossJoinTest extends FlowTestCase
         $read = NodeMother::read();
         $frame = new Outputs(new Result($read), new Write($read, to_memory(new ArrayMemory())));
 
-        static::assertSame([$input, $frame], (new CrossJoin($input, $frame, 'r_'))->children());
+        static::assertSame([$input, $frame], new CrossJoin($input, $frame, 'r_')->children());
     }
 
     public function test_a_right_side_that_is_not_a_plan_root_is_refused(): void

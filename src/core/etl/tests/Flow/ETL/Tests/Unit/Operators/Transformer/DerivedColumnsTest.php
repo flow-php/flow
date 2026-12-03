@@ -26,7 +26,7 @@ final class DerivedColumnsTest extends FlowTestCase
 
         static::assertSame(
             [1, 2],
-            (new DerivedColumns())
+            new DerivedColumns()
                 ->stored(int_schema('a'), $column, $backend)
                 ->values(),
         );
@@ -37,7 +37,7 @@ final class DerivedColumnsTest extends FlowTestCase
     {
         static::assertSame(
             [5, 6],
-            (new DerivedColumns())
+            new DerivedColumns()
                 ->stored(int_schema('a'), ColumnMother::of(str_schema('a'), ['5', '6']), new PhpBackend())
                 ->values(),
         );
@@ -47,7 +47,7 @@ final class DerivedColumnsTest extends FlowTestCase
     {
         static::assertSame(
             [5, null],
-            (new DerivedColumns())
+            new DerivedColumns()
                 ->stored(int_schema('a', nullable: true), new ValueColumn(['5', null]), new PhpBackend())
                 ->values(),
         );
@@ -57,7 +57,7 @@ final class DerivedColumnsTest extends FlowTestCase
     {
         static::assertSame(
             [null],
-            (new DerivedColumns())
+            new DerivedColumns()
                 ->stored(
                     int_schema('a', nullable: true),
                     ColumnMother::of(int_schema('a', nullable: true), [null]),
@@ -74,7 +74,7 @@ final class DerivedColumnsTest extends FlowTestCase
             'Rows do not match their schema: column "a" (row 3): could not convert null to integer, column is not nullable',
         );
 
-        (new DerivedColumns())->stored(int_schema('a'), ColumnMother::of(int_schema('a', nullable: true), [
+        new DerivedColumns()->stored(int_schema('a'), ColumnMother::of(int_schema('a', nullable: true), [
             1,
             2,
             3,
@@ -88,13 +88,13 @@ final class DerivedColumnsTest extends FlowTestCase
 
         static::assertSame(
             [['a' => 1, 'note' => 'x']],
-            (new DerivedColumns())
+            new DerivedColumns()
                 ->rows(
                     array_to_rows([['a' => 1]], schema(int_schema('a'))),
                     $output,
                     $output,
                     'note',
-                    (new PhpBackend())->constant(str_schema('note', nullable: true), 'x', 1),
+                    new PhpBackend()->constant(str_schema('note', nullable: true), 'x', 1),
                     new PhpBackend(),
                 )
                 ->toArray(),
@@ -107,13 +107,13 @@ final class DerivedColumnsTest extends FlowTestCase
 
         static::assertSame(
             [['a' => 1, 'note' => 'x', 'extra' => null]],
-            (new DerivedColumns())
+            new DerivedColumns()
                 ->rows(
                     array_to_rows([['a' => 1]], schema(int_schema('a'))),
                     $declared,
                     $declared->add(str_schema('extra', nullable: true)),
                     'note',
-                    (new PhpBackend())->constant(str_schema('note', nullable: true), 'x', 1),
+                    new PhpBackend()->constant(str_schema('note', nullable: true), 'x', 1),
                     new PhpBackend(),
                 )
                 ->toArray(),

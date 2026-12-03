@@ -88,10 +88,10 @@ final class Divide implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $lefts = (new Parameter($this->left))->asNumbers($rows, $backend);
-        $rights = (new Parameter($this->right))->asNumbers($rows, $backend);
-        $scales = (new Parameter($this->scale))->asInts($rows, $backend);
-        $roundings = (new Parameter($this->rounding))->asEnums($rows, $backend, Rounding::class);
+        $lefts = new Parameter($this->left)->asNumbers($rows, $backend);
+        $rights = new Parameter($this->right)->asNumbers($rows, $backend);
+        $scales = new Parameter($this->scale)->asInts($rows, $backend);
+        $roundings = new Parameter($this->rounding)->asEnums($rows, $backend, Rounding::class);
         $calculator = new Calculator();
         $results = [];
         $i = 0;
@@ -114,6 +114,6 @@ final class Divide implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

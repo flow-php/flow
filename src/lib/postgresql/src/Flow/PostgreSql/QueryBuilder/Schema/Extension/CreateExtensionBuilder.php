@@ -44,7 +44,7 @@ final readonly class CreateExtensionBuilder implements CreateExtensionOptionsSte
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): CreateExtensionStmt

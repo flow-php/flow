@@ -21,7 +21,7 @@ final class ReturningClauseTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('returningAliases() needs an old or a new alias');
 
-        (new ReturningClause())->aliases(null, null);
+        new ReturningClause()->aliases(null, null);
     }
 
     public function test_aliases_without_expressions_throw_at_to_ast(): void
@@ -31,7 +31,7 @@ final class ReturningClauseTest extends TestCase
             'RETURNING WITH (OLD AS o, NEW AS n) needs a RETURNING list. Call returning() or returningAll() after returningAliases().',
         );
 
-        (new ReturningClause())
+        new ReturningClause()
             ->aliases('o', 'n')
             ->toAst();
     }
@@ -45,7 +45,7 @@ final class ReturningClauseTest extends TestCase
 
     public function test_from_ast_reads_expressions_and_aliases(): void
     {
-        $clause = (new ReturningClause())
+        $clause = new ReturningClause()
             ->aliases('o', 'n')
             ->returning(col('id', 'o'), col('id', 'n'));
 
@@ -59,12 +59,12 @@ final class ReturningClauseTest extends TestCase
             'returning() needs at least one expression. Call returningAll() for RETURNING *.',
         );
 
-        (new ReturningClause())->returning();
+        new ReturningClause()->returning();
     }
 
     public function test_to_ast_maps_expressions_and_aliases(): void
     {
-        $returningClause = (new ReturningClause())
+        $returningClause = new ReturningClause()
             ->aliases('o', 'n')
             ->returning(col('id', 'o'), col('id', 'n'))
             ->toAst()
@@ -91,7 +91,7 @@ final class ReturningClauseTest extends TestCase
 
     public function test_to_ast_without_aliases_has_no_options(): void
     {
-        $returningClause = (new ReturningClause())
+        $returningClause = new ReturningClause()
             ->returning(col('id'))
             ->toAst()
             ->getReturningClause();

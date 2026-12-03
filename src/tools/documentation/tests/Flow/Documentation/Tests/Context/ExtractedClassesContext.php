@@ -31,7 +31,7 @@ final class ExtractedClassesContext
         $betterReflection = new BetterReflection();
         $classes = [];
 
-        foreach ((new ClassesExtractor(
+        foreach (new ClassesExtractor(
             dirname(__DIR__) . '/',
             new DefaultReflector(new AggregateSourceLocator([
                 new AutoloadSourceLocator($betterReflection->astLocator(), $betterReflection->phpParser()),
@@ -41,7 +41,7 @@ final class ExtractedClassesContext
                 ),
             ])),
             $phpExtensions,
-        ))->extract($roots) as $class) {
+        )->extract($roots) as $class) {
             $classes[$class->name] = $class;
         }
 

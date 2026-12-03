@@ -294,13 +294,13 @@ final class JoinerTest extends FlowTestCase
             array_map(
                 static fn(Rows $batch): int => $batch->count(),
                 iterator_to_array(
-                    (new Joiner(
+                    new Joiner(
                         JoinType::right,
                         $expression->schema(JoinType::right),
                         $expression->keys(),
                         $expression,
                         new AdaptiveBackend(),
-                    ))->join(
+                    )->join(
                         JoinSide::of($batches(array_to_rows([['id' => 0]], schema(int_schema('id'))))),
                         JoinSide::of($batches(array_to_rows(
                             array_map(static fn(int $id): array => ['user_id' => $id], range(1, 1001)),

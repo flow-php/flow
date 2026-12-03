@@ -136,7 +136,7 @@ final class ParquetToFlowSchemaTest extends FlowTestCase
 
     public function test_uint64_columns_are_numeric_strings(): void
     {
-        $flowSchema = (new SchemaConverter())->toFlowSchema(Schema::with(
+        $flowSchema = new SchemaConverter()->toFlowSchema(Schema::with(
             new FlatColumn('converted', PhysicalType::INT64, ConvertedType::UINT_64, repetition: Repetition::REQUIRED),
             new FlatColumn('logical', PhysicalType::INT64, logicalType: LogicalType::integer(64, false)),
             new FlatColumn('uint32', PhysicalType::INT32, ConvertedType::UINT_32),
@@ -149,13 +149,13 @@ final class ParquetToFlowSchemaTest extends FlowTestCase
         static::assertTrue(type_equals(type_integer(), $flowSchema->get('uint32')->type()));
         static::assertTrue(type_equals(
             type_optional(type_numeric_string()),
-            (new SchemaConverter())->parquetToFlowType(
+            new SchemaConverter()->parquetToFlowType(
                 new FlatColumn('u', PhysicalType::INT64, logicalType: LogicalType::integer(64, false)),
             ),
         ));
         static::assertTrue(type_equals(
             type_numeric_string(),
-            (new SchemaConverter())->parquetToFlowType(
+            new SchemaConverter()->parquetToFlowType(
                 new FlatColumn('u', PhysicalType::INT64, ConvertedType::UINT_64, repetition: Repetition::REQUIRED),
             ),
         ));

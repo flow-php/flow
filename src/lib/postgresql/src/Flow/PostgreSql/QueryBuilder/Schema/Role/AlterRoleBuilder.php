@@ -116,7 +116,7 @@ final readonly class AlterRoleBuilder implements AlterRoleActionStep, AlterRoleF
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): AlterRoleStmt

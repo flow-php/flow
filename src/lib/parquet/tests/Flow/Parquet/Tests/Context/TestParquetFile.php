@@ -31,7 +31,7 @@ final class TestParquetFile
             . (string) preg_replace(
                 '/[^A-Za-z0-9_-]+/',
                 '_',
-                (new ReflectionClass($test))->getShortName() . '-' . $test->nameWithDataSet(),
+                new ReflectionClass($test)->getShortName() . '-' . $test->nameWithDataSet(),
             )
             . '-'
             . (string) getmypid()

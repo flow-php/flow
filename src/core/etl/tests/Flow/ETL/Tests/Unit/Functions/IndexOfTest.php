@@ -24,7 +24,7 @@ final class IndexOfTest extends FlowTestCase
 
         static::assertSame(
             [0, 1],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->indexOf('a', ignoreCase: true), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),
@@ -33,25 +33,25 @@ final class IndexOfTest extends FlowTestCase
 
     public function test_index_of(): void
     {
-        static::assertSame(5, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(5, new FunctionContext(flow_context())->eval(
             ref('str')->indexOf('x', offset: 5),
             ['str' => 'AbBAsxa'],
             schema(str_schema('str')),
         ));
 
-        static::assertSame(0, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(0, new FunctionContext(flow_context())->eval(
             ref('str')->indexOf('A', ignoreCase: true),
             ['str' => 'abbbbb'],
             schema(str_schema('str')),
         ));
 
-        static::assertSame(5, (new FunctionContext(flow_context()))->eval(
+        static::assertSame(5, new FunctionContext(flow_context())->eval(
             ref('str')->indexOf('x', offset: 5),
             ['str' => 'AbBAsxa'],
             schema(str_schema('str')),
         ));
 
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->indexOf('x', offset: 2),
             ['str' => 'Abba'],
             schema(str_schema('str')),
@@ -60,7 +60,7 @@ final class IndexOfTest extends FlowTestCase
 
     public function test_index_of_with_null_ignore_case_is_case_sensitive(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('str')->indexOf('a', ref('ignore_case')),
             ['str' => 'Abc', 'ignore_case' => null],
             schema(str_schema('str'), bool_schema('ignore_case', nullable: true)),
@@ -69,7 +69,7 @@ final class IndexOfTest extends FlowTestCase
 
     public function test_index_of_is_case_sensitive_by_default(): void
     {
-        static::assertNull((new FunctionContext(flow_context()))->eval(
+        static::assertNull(new FunctionContext(flow_context())->eval(
             ref('s')->indexOf('a'),
             ['s' => 'Abc'],
             schema(str_schema('s')),
@@ -81,7 +81,7 @@ final class IndexOfTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('IndexOf function requires non-null string and needle');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->indexOf(ref('needle')),
             ['str' => 'x', 'needle' => null],
             schema(str_schema('str'), str_schema('needle', nullable: true)),
@@ -93,7 +93,7 @@ final class IndexOfTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('IndexOf function requires non-null string and needle');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('str')->indexOf('x'),
             ['str' => null],
             schema(str_schema('str', nullable: true)),

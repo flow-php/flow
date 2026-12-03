@@ -34,7 +34,7 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
             'fstab' => '',
         ]);
 
-        (new ResolveFilesystemArgumentsPass())->process($container);
+        new ResolveFilesystemArgumentsPass()->process($container);
 
         static::assertEquals(
             new Reference('.flow.filesystem.fs.primary.memory'),
@@ -57,7 +57,7 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
             'fstab' => 'archive',
         ]);
 
-        (new ResolveFilesystemArgumentsPass())->process($container);
+        new ResolveFilesystemArgumentsPass()->process($container);
 
         static::assertEquals(
             new Reference('.flow.filesystem.fs.archive.file'),
@@ -69,7 +69,7 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new ResolveFilesystemArgumentsPass())->process($container);
+        new ResolveFilesystemArgumentsPass()->process($container);
 
         static::assertFalse($container->hasDefinition('app.consumer'));
     }
@@ -91,7 +91,7 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Service "app.consumer" uses #[AsFilesystem(\'memory\')] without an fstab');
 
-        (new ResolveFilesystemArgumentsPass())->process($container);
+        new ResolveFilesystemArgumentsPass()->process($container);
     }
 
     public function test_throws_on_unknown_fstab(): void
@@ -111,7 +111,7 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('references fstab "nope" which is not configured. Available fstabs: [primary]');
 
-        (new ResolveFilesystemArgumentsPass())->process($container);
+        new ResolveFilesystemArgumentsPass()->process($container);
     }
 
     public function test_throws_on_unknown_mount(): void
@@ -133,6 +133,6 @@ final class ResolveFilesystemArgumentsPassTest extends TestCase
             'references mount "warehouse" which is not mounted in fstab "primary". Available mounts: [memory]',
         );
 
-        (new ResolveFilesystemArgumentsPass())->process($container);
+        new ResolveFilesystemArgumentsPass()->process($container);
     }
 }

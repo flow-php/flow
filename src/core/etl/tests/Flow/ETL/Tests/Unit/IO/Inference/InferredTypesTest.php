@@ -65,7 +65,7 @@ final class InferredTypesTest extends FlowTestCase
 
     public function test_a_parameterised_type_admits_its_whole_family(): void
     {
-        static::assertTrue((new InferredTypes(type_enum(BackedStringEnum::class)))->allows(type_enum(
+        static::assertTrue(new InferredTypes(type_enum(BackedStringEnum::class))->allows(type_enum(
             BackedStringEnum::class,
         )));
     }
@@ -94,7 +94,7 @@ final class InferredTypesTest extends FlowTestCase
 
     public function test_string_is_admitted_even_when_it_is_not_listed(): void
     {
-        static::assertTrue((new InferredTypes(type_integer()))->allows(type_string()));
+        static::assertTrue(new InferredTypes(type_integer())->allows(type_string()));
     }
 
     public function test_a_type_outside_the_list_is_not_allowed(): void
@@ -110,7 +110,7 @@ final class InferredTypesTest extends FlowTestCase
     {
         static::assertEqualsCanonicalizing(
             [type_integer(), type_string()],
-            (new InferredTypes(type_integer()))->toArray(),
+            new InferredTypes(type_integer())->toArray(),
         );
     }
 

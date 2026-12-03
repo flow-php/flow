@@ -39,7 +39,7 @@ final class PsrLoggerLoaderTest extends FlowTestCase
     {
         $logger = new TestLogger();
 
-        (new PsrLoggerLoader($logger, 'row log'))->load(array_to_rows([['payload' => Json::fromArray([
+        new PsrLoggerLoader($logger, 'row log')->load(array_to_rows([['payload' => Json::fromArray([
             'a' => 1,
         ])]], schema(json_schema('payload'))), flow_context(config())->backend());
 

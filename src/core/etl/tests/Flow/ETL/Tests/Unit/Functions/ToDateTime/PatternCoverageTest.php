@@ -20,7 +20,7 @@ final class PatternCoverageTest extends FlowTestCase
     #[TestWith(['U'])]
     public function test_a_pattern_parsing_every_field_or_resetting_them_does_not_read_the_clock(string $pattern): void
     {
-        static::assertFalse((new PatternCoverage($pattern))->fillsFromClock());
+        static::assertFalse(new PatternCoverage($pattern)->fillsFromClock());
     }
 
     #[TestWith(['Y-m-d'])]
@@ -31,7 +31,7 @@ final class PatternCoverageTest extends FlowTestCase
     #[TestWith(['\U Y-m-d'])]
     public function test_a_pattern_leaving_a_field_out_reads_the_clock(string $pattern): void
     {
-        static::assertTrue((new PatternCoverage($pattern))->fillsFromClock());
+        static::assertTrue(new PatternCoverage($pattern)->fillsFromClock());
     }
 
     public function test_any_finds_one_of_the_characters(): void

@@ -36,7 +36,7 @@ final readonly class DocumentMethodCalls
 
     public function __construct()
     {
-        $this->parser = (new ParserFactory())->createForVersion(PhpVersion::fromComponents(8, 3));
+        $this->parser = new ParserFactory()->createForVersion(PhpVersion::fromComponents(8, 3));
     }
 
     /**
@@ -136,7 +136,7 @@ final readonly class DocumentMethodCalls
             $statements = $this->parser->parse($code);
 
             // NameResolver throws on a duplicate import, which is itself a defect the fence test reports
-            return $statements === null ? null : (new NodeTraverser(new NameResolver()))->traverse($statements);
+            return $statements === null ? null : new NodeTraverser(new NameResolver())->traverse($statements);
         } catch (Throwable) {
             return null;
         }

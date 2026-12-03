@@ -23,7 +23,7 @@ final class RegexMatchTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(regex_match(lit(1), lit('12 apples and 45 oranges')), [], schema());
+        new FunctionContext(flow_context())->eval(regex_match(lit(1), lit('12 apples and 45 oranges')), [], schema());
     }
 
     public function test_regex_match_expression_on_invalid_subject(): void
@@ -31,12 +31,12 @@ final class RegexMatchTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "string", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(regex_match(lit('/\d+/'), lit(2)), [], schema());
+        new FunctionContext(flow_context())->eval(regex_match(lit('/\d+/'), lit(2)), [], schema());
     }
 
     public function test_regex_match_expression_on_no_match(): void
     {
-        static::assertFalse((new FunctionContext(flow_context()))->eval(
+        static::assertFalse(new FunctionContext(flow_context())->eval(
             regex_match(lit('/\d+/'), lit('apples and oranges')),
             [],
             schema(),
@@ -45,7 +45,7 @@ final class RegexMatchTest extends FlowTestCase
 
     public function test_the_default_offset_starts_at_the_beginning(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             regex_match(lit('/^a/'), lit('ab')),
             [],
             schema(),
@@ -56,7 +56,7 @@ final class RegexMatchTest extends FlowTestCase
     {
         static::assertSame(
             [null, null, null, null, true],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     regex_match(ref('pattern'), ref('subject'), ref('flags'), ref('offset')),
                     [
@@ -79,7 +79,7 @@ final class RegexMatchTest extends FlowTestCase
 
     public function test_regex_match_expression_on_valid_strings(): void
     {
-        static::assertTrue((new FunctionContext(flow_context()))->eval(
+        static::assertTrue(new FunctionContext(flow_context())->eval(
             regex_match(lit('/\d+/'), lit('12 apples and 45 oranges')),
             [],
             schema(),

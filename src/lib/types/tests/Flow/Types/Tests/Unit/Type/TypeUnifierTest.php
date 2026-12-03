@@ -118,7 +118,7 @@ final class TypeUnifierTest extends TestCase
     #[DataProvider('promoting_pairwise_cases')]
     public function test_promoting_pairwise(Type $left, Type $right, ?Type $expected): void
     {
-        $result = (new PromotingUnifier())->unify($left, $right);
+        $result = new PromotingUnifier()->unify($left, $right);
 
         if ($expected === null) {
             static::assertNull($result);
@@ -136,7 +136,7 @@ final class TypeUnifierTest extends TestCase
     #[DataProvider('strict_pairwise_cases')]
     public function test_strict_pairwise(Type $left, Type $right, ?Type $expected): void
     {
-        $result = (new StrictUnifier())->unify($left, $right);
+        $result = new StrictUnifier()->unify($left, $right);
 
         if ($expected === null) {
             static::assertNull($result);
@@ -150,13 +150,13 @@ final class TypeUnifierTest extends TestCase
     {
         static::assertSame(
             'integer',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unify(type_integer(), type_null())
                 ?->toString(),
         );
         static::assertSame(
             'integer',
-            (new StrictUnifier())
+            new StrictUnifier()
                 ->unify(type_null(), type_integer())
                 ?->toString(),
         );
@@ -166,13 +166,13 @@ final class TypeUnifierTest extends TestCase
     {
         static::assertSame(
             'string',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ANY, type_string())
                 ?->toString(),
         );
         static::assertSame(
             'string',
-            (new StrictUnifier())
+            new StrictUnifier()
                 ->unifyAll(NullabilityRule::ANY, type_string())
                 ?->toString(),
         );
@@ -182,19 +182,19 @@ final class TypeUnifierTest extends TestCase
     {
         static::assertSame(
             'list<string>',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unify(type_list(type_integer()), type_list(type_string()))
                 ?->toString(),
         );
 
-        static::assertNull((new StrictUnifier())->unify(type_list(type_integer()), type_list(type_string())));
+        static::assertNull(new StrictUnifier()->unify(type_list(type_integer()), type_list(type_string())));
     }
 
     public function test_a_nullable_element_survives_the_recursion(): void
     {
         static::assertSame(
             'list<?float>',
-            (new StrictUnifier())
+            new StrictUnifier()
                 ->unify(type_list(type_optional(type_integer())), type_list(type_optional(type_float())))
                 ?->toString(),
         );
@@ -209,26 +209,26 @@ final class TypeUnifierTest extends TestCase
 
         static::assertSame(
             'map<float, string>',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unify(...$intToFloatKey)
                 ?->toString(),
         );
         static::assertSame(
             'map<float, string>',
-            (new StrictUnifier())
+            new StrictUnifier()
                 ->unify(...$intToFloatKey)
                 ?->toString(),
         );
 
-        static::assertNull((new PromotingUnifier())->unify(...$intToStringKey));
-        static::assertNull((new StrictUnifier())->unify(...$intToStringKey));
+        static::assertNull(new PromotingUnifier()->unify(...$intToStringKey));
+        static::assertNull(new StrictUnifier()->unify(...$intToStringKey));
     }
 
     public function test_map_key_that_unifies_to_nullable_is_refused(): void
     {
         // Deliberately ill-keyed maps: the test proves the unifier refuses a key that unifies nullable.
         // @mago-expect analysis:template-constraint-violation
-        static::assertNull((new PromotingUnifier())->unify(
+        static::assertNull(new PromotingUnifier()->unify(
             type_map(type_optional(type_integer()), type_string()),
             type_map(type_optional(type_float()), type_string()),
         ));
@@ -236,7 +236,7 @@ final class TypeUnifierTest extends TestCase
 
     public function test_structures_with_differing_key_sets_have_no_common_type(): void
     {
-        static::assertNull((new PromotingUnifier())->unify(
+        static::assertNull(new PromotingUnifier()->unify(
             type_structure(['a' => type_integer()]),
             type_structure(['a' => type_integer(), 'b' => type_string()]),
         ));
@@ -244,7 +244,7 @@ final class TypeUnifierTest extends TestCase
 
     public function test_structures_with_same_fields_in_different_order_have_no_common_type(): void
     {
-        static::assertNull((new PromotingUnifier())->unify(
+        static::assertNull(new PromotingUnifier()->unify(
             type_structure(['a' => type_integer(), 'b' => type_string()]),
             type_structure(['b' => type_string(), 'a' => type_integer()]),
         ));
@@ -252,7 +252,7 @@ final class TypeUnifierTest extends TestCase
 
     public function test_structures_with_same_fields_in_same_order_unify(): void
     {
-        $result = (new PromotingUnifier())->unify(
+        $result = new PromotingUnifier()->unify(
             type_structure(['a' => type_integer(), 'b' => type_string()]),
             type_structure(['a' => type_integer(), 'b' => type_string()]),
         );
@@ -263,7 +263,7 @@ final class TypeUnifierTest extends TestCase
 
     public function test_structure_optionality_is_or_ed(): void
     {
-        $result = (new PromotingUnifier())->unify(
+        $result = new PromotingUnifier()->unify(
             type_structure(['a' => type_integer()]),
             type_structure(['a' => structure_element('a', type_integer(), optional: true)]),
         );
@@ -279,24 +279,24 @@ final class TypeUnifierTest extends TestCase
     {
         static::assertSame(
             'string',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ANY, type_datetime(), type_integer(), type_string())
                 ?->toString(),
         );
         static::assertSame(
             'string',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ANY, type_string(), type_integer(), type_datetime())
                 ?->toString(),
         );
 
-        static::assertNull((new StrictUnifier())->unifyAll(
+        static::assertNull(new StrictUnifier()->unifyAll(
             NullabilityRule::ANY,
             type_datetime(),
             type_integer(),
             type_string(),
         ));
-        static::assertNull((new StrictUnifier())->unifyAll(
+        static::assertNull(new StrictUnifier()->unifyAll(
             NullabilityRule::ANY,
             type_string(),
             type_integer(),
@@ -308,14 +308,14 @@ final class TypeUnifierTest extends TestCase
     {
         static::assertSame(
             'integer',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ALL, type_optional(type_integer()), type_integer())
                 ?->toString(),
         );
 
         static::assertSame(
             '?integer',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ANY, type_optional(type_integer()), type_integer())
                 ?->toString(),
         );
@@ -325,7 +325,7 @@ final class TypeUnifierTest extends TestCase
     {
         static::assertSame(
             'list<?integer>',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(
                     NullabilityRule::ALL,
                     type_optional(type_list(type_optional(type_integer()))),
@@ -341,13 +341,13 @@ final class TypeUnifierTest extends TestCase
         // it from the unstripped operands, so the two spellings of the same information agree
         static::assertSame(
             '?string',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ANY, type_union(type_null(), type_string()), type_integer())
                 ?->toString(),
         );
         static::assertSame(
             '?integer',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ANY, type_null(), type_integer())
                 ?->toString(),
         );
@@ -357,7 +357,7 @@ final class TypeUnifierTest extends TestCase
     {
         static::assertSame(
             '?integer',
-            (new PromotingUnifier())
+            new PromotingUnifier()
                 ->unifyAll(NullabilityRule::ALL, type_optional(type_integer()), type_null())
                 ?->toString(),
         );

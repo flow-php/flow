@@ -53,7 +53,7 @@ final readonly class DomainDiff implements Diff
                 : alter()
                     ->domain($this->target->qualifiedName())
                     ->setDefault(ExpressionFactory::fromAst(
-                        (new ExpressionParser())->parse($this->target->default->applicableSql()),
+                        new ExpressionParser()->parse($this->target->default->applicableSql()),
                     ));
         }
 
@@ -78,7 +78,7 @@ final readonly class DomainDiff implements Diff
 
             $sqls[] = alter()
                 ->domain($this->target->qualifiedName())
-                ->addConstraint($cc->name, ConditionFactory::fromAst((new ExpressionParser())->parse($cc->expression)));
+                ->addConstraint($cc->name, ConditionFactory::fromAst(new ExpressionParser()->parse($cc->expression)));
         }
 
         return $sqls;

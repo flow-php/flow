@@ -13,7 +13,7 @@ final class SeenKeysTest extends FlowTestCase
 {
     public function test_add_answers_the_first_row_of_each_new_key_ascending(): void
     {
-        static::assertSame([0, 1, 3], (new SeenKeys())->add(['a', 'b', 'a', 'c', 'b']));
+        static::assertSame([0, 1, 3], new SeenKeys()->add(['a', 'b', 'a', 'c', 'b']));
     }
 
     public function test_a_key_seen_in_an_earlier_batch_is_not_new(): void

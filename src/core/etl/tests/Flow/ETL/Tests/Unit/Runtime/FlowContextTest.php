@@ -50,7 +50,7 @@ final class FlowContextTest extends FlowTestCase
 
     public function test_config_constructor_takes_no_filesystem_table(): void
     {
-        $constructor = (new ReflectionClass(Config::class))->getConstructor();
+        $constructor = new ReflectionClass(Config::class)->getConstructor();
 
         static::assertNotNull($constructor);
         static::assertCount(18, $constructor->getParameters());
@@ -77,7 +77,7 @@ final class FlowContextTest extends FlowTestCase
             ],
             array_map(
                 static fn(ReflectionMethod $m): string => $m->getName(),
-                (new ReflectionClass(FlowContext::class))->getMethods(ReflectionMethod::IS_PUBLIC),
+                new ReflectionClass(FlowContext::class)->getMethods(ReflectionMethod::IS_PUBLIC),
             ),
         );
     }

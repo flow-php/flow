@@ -107,7 +107,7 @@ final readonly class FloeMerger
             }
 
             if ($merged !== null) {
-                $validation = (new EvolvingValidator())->validate($merged, $schema);
+                $validation = new EvolvingValidator()->validate($merged, $schema);
 
                 if (!$validation->isValid()) {
                     throw new IncompatibleSchemaException(sprintf(
@@ -211,14 +211,14 @@ final readonly class FloeMerger
         $schema = $merged?->normalize() ?? [];
 
         $frameWriter->footer(
-            (new Footer(
+            new Footer(
                 Format::VERSION,
                 FloeStreamWriter::writerVersion(),
                 $schema,
                 $sections,
                 new FooterStatistics($totalRows, $frameWriter->position() - Format::HEADER_LENGTH),
                 $mergedMetadata->merge($metadata),
-            ))->toJson(),
+            )->toJson(),
         );
         $frameWriter->close();
     }
@@ -235,7 +235,7 @@ final readonly class FloeMerger
         $stream = $this->filesystem->readFrom($source);
 
         try {
-            return (new FooterReader())->read($stream, $this->codec);
+            return new FooterReader()->read($stream, $this->codec);
         } finally {
             $stream->close();
         }

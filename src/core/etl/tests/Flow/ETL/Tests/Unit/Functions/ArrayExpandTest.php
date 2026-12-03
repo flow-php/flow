@@ -39,7 +39,7 @@ final class ArrayExpandTest extends FlowTestCase
                 ['b' => 2],
                 ['c' => 3],
             ],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_expand(ref('array'), ArrayExpand::BOTH),
                 ['array' => [
                     'a' => 1,
@@ -55,7 +55,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         static::assertSame(
             ['a', 'b', 'c'],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_expand(ref('array'), ArrayExpand::KEYS),
                 ['array' => [
                     'a' => 1,
@@ -72,7 +72,7 @@ final class ArrayExpandTest extends FlowTestCase
         // an expand hands the step a list: the keys never reached the exploded column
         static::assertSame(
             [1, 2, 3],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_expand(ref('array')),
                 ['array' => [
                     'a' => 1,
@@ -89,7 +89,7 @@ final class ArrayExpandTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             array_expand(ref('integer_entry')),
             ['integer_entry' => 1],
             schema(int_schema('integer_entry')),
@@ -101,7 +101,7 @@ final class ArrayExpandTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "array<mixed>", got "integer".');
 
-        (new FunctionContext(flow_context(config())))->eval(
+        new FunctionContext(flow_context(config()))->eval(
             array_expand(ref('integer_entry')),
             ['integer_entry' => 1],
             schema(int_schema('integer_entry')),
@@ -112,7 +112,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         static::assertSame(
             'integer',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     array_expand(ref('structure')),
                     schema(structure_schema('structure', type_structure([
@@ -134,14 +134,14 @@ final class ArrayExpandTest extends FlowTestCase
 
         static::assertSame(
             'string',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(array_expand(ref('structure'), ArrayExpand::KEYS), $schema)
                 ->returns()
                 ->toString(),
         );
         static::assertSame(
             'integer',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(array_expand(ref('list'), ArrayExpand::KEYS), $schema)
                 ->returns()
                 ->toString(),
@@ -152,7 +152,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         static::assertSame(
             'map<integer, string>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     array_expand(ref('list'), ArrayExpand::BOTH),
                     schema(list_schema('list', type_list(type_string()))),
@@ -168,21 +168,21 @@ final class ArrayExpandTest extends FlowTestCase
 
         static::assertSame(
             'integer',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(array_expand(ref('map')), $schema)
                 ->returns()
                 ->toString(),
         );
         static::assertSame(
             'string',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(array_expand(ref('map'), ArrayExpand::KEYS), $schema)
                 ->returns()
                 ->toString(),
         );
         static::assertSame(
             'map<string, integer>',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(array_expand(ref('map'), ArrayExpand::BOTH), $schema)
                 ->returns()
                 ->toString(),
@@ -193,7 +193,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         static::assertSame(
             'integer',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     array_expand(ref('map'), ArrayExpand::KEYS),
                     schema(map_schema('map', type_map(type_integer(), type_string()))),
@@ -207,7 +207,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         static::assertSame(
             [[], [1, 2]],
-            (new FunctionContext(flow_context()))
+            new FunctionContext(flow_context())
                 ->column(
                     array_expand(ref('list')),
                     [['list' => null], ['list' => [1, 2]]],
@@ -221,7 +221,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         static::assertSame(
             'string',
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(
                     array_expand(ref('structure'), ArrayExpand::KEYS),
                     schema(structure_schema('structure', type_structure([
@@ -238,7 +238,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         $this->expectException(SchemaNotDerivableException::class);
 
-        (new ReferenceResolver())
+        new ReferenceResolver()
             ->resolve(
                 array_expand(ref('structure')),
                 schema(structure_schema('structure', type_structure([
@@ -256,7 +256,7 @@ final class ArrayExpandTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            (new FunctionContext(flow_context()))->eval(
+            new FunctionContext(flow_context())->eval(
                 array_expand(ref('list'), $expand),
                 [
                     'list' => null,

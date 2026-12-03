@@ -16,10 +16,10 @@ final class TypeStrategyTest extends FlowTestCase
 {
     public function test_descending_order_reverses_the_ascending_one(): void
     {
-        $ascending = (new TypeStrategy())->compare(int_schema('a'), str_schema('b'));
+        $ascending = new TypeStrategy()->compare(int_schema('a'), str_schema('b'));
 
         static::assertNotSame(0, $ascending);
-        static::assertSame(-$ascending, (new TypeStrategy(new TypePriorities(), SortOrder::DESC))->compare(
+        static::assertSame(-$ascending, new TypeStrategy(new TypePriorities(), SortOrder::DESC)->compare(
             int_schema('a'),
             str_schema('b'),
         ));

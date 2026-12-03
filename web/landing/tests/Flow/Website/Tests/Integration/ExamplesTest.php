@@ -211,13 +211,13 @@ final class ExamplesTest extends TestCase
     {
         static::assertSame(
             ['CSV'],
-            (new Examples(__DIR__ . '/../Fixtures/Valid'))->examplesNavigation('topic_1')['example_1']['tags'],
+            new Examples(__DIR__ . '/../Fixtures/Valid')->examplesNavigation('topic_1')['example_1']['tags'],
         );
     }
 
     public function test_topics_navigation_carries_the_action_as_label_and_the_count_of_examples(): void
     {
-        $topic = (new Examples(__DIR__ . '/../Fixtures/Valid'))->topicsNavigation()['topic_1'];
+        $topic = new Examples(__DIR__ . '/../Fixtures/Valid')->topicsNavigation()['topic_1'];
 
         static::assertSame('Read', $topic['label']);
         static::assertSame(2, $topic['count']);

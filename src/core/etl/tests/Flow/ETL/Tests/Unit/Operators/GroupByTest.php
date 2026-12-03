@@ -129,14 +129,14 @@ final class GroupByTest extends FlowTestCase
 
     public function test_a_pivot_declares_its_output_schema(): void
     {
-        $schema = iterator_to_array((new PivotProcessor(
+        $schema = iterator_to_array(new PivotProcessor(
             new GroupBy(
                 refs(ref('product')),
                 new Aggregators(sum(ref('amount'))),
                 new Pivot(ref('country'), pivot_values('USA')),
             ),
             config()->grouping,
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows(
                     [['product' => 'Banana', 'country' => 'USA', 'amount' => 1000]],
@@ -176,14 +176,14 @@ final class GroupByTest extends FlowTestCase
     {
         static::assertSame(
             [],
-            iterator_to_array((new PivotProcessor(
+            iterator_to_array(new PivotProcessor(
                 new GroupBy(
                     refs(ref('product')),
                     new Aggregators(sum(ref('amount'))),
                     new Pivot(ref('country'), pivot_values('USA')),
                 ),
                 config()->grouping,
-            ))->process((static fn(): Generator => yield from [])(), flow_context(config())->backend())),
+            )->process((static fn(): Generator => yield from [])(), flow_context(config())->backend())),
         );
     }
 
@@ -197,24 +197,24 @@ final class GroupByTest extends FlowTestCase
 
         static::assertSame(
             [],
-            iterator_to_array((new PivotProcessor(
+            iterator_to_array(new PivotProcessor(
                 $group,
                 config()->grouping,
                 PivotShape::of($group, schema(str_schema('product'), str_schema('country'), int_schema('amount'))),
-            ))->process((static fn(): Generator => yield from [])(), flow_context(config())->backend())),
+            )->process((static fn(): Generator => yield from [])(), flow_context(config())->backend())),
         );
     }
 
     public function test_an_unbound_pivot_resolves_an_argument_typed_aggregate(): void
     {
-        $result = iterator_to_array((new PivotProcessor(
+        $result = iterator_to_array(new PivotProcessor(
             new GroupBy(
                 refs(ref('product')),
                 new Aggregators(min(ref('amount'))),
                 new Pivot(ref('country'), pivot_values('USA')),
             ),
             config()->grouping,
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows(
                     [
@@ -233,24 +233,24 @@ final class GroupByTest extends FlowTestCase
 
     public function test_a_group_by_without_references_is_global(): void
     {
-        static::assertTrue((new GroupBy(refs()))->isGlobal());
+        static::assertTrue(new GroupBy(refs())->isGlobal());
     }
 
     public function test_a_group_by_with_references_is_not_global(): void
     {
-        static::assertFalse((new GroupBy(refs(ref('product'))))->isGlobal());
+        static::assertFalse(new GroupBy(refs(ref('product')))->isGlobal());
     }
 
     public function test_a_falsy_pivot_value_keeps_its_column(): void
     {
-        $result = iterator_to_array((new PivotProcessor(
+        $result = iterator_to_array(new PivotProcessor(
             new GroupBy(
                 refs(ref('product')),
                 new Aggregators(sum(ref('amount'))),
                 new Pivot(ref('country'), pivot_values('0', 'USA')),
             ),
             config()->grouping,
-        ))->process(
+        )->process(
             (static function (): Generator {
                 yield array_to_rows(
                     [
@@ -521,7 +521,7 @@ final class GroupByTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('product'), float_schema('USA', nullable: true)),
-            (new GroupBy(refs('product')))->pivotSchema(
+            new GroupBy(refs('product'))->pivotSchema(
                 schema(str_schema('product'), str_schema('country'), int_schema('amount')),
                 ['USA'],
                 sum(ref('amount')),
@@ -531,7 +531,7 @@ final class GroupByTest extends FlowTestCase
 
     public function test_pivot_schema_types_every_pivot_column_from_the_aggregate_as_nullable(): void
     {
-        $output = (new GroupBy(refs('product')))->pivotSchema(
+        $output = new GroupBy(refs('product'))->pivotSchema(
             schema(str_schema('product'), str_schema('country'), int_schema('amount')),
             ['USA', 'Canada'],
             sum(ref('amount')),
@@ -547,7 +547,7 @@ final class GroupByTest extends FlowTestCase
     {
         static::assertSame(
             ['product', '0', '7'],
-            (new GroupBy(refs('product')))
+            new GroupBy(refs('product'))
                 ->pivotSchema(
                     schema(str_schema('product'), int_schema('year'), int_schema('amount')),
                     [0, 7],
@@ -562,7 +562,7 @@ final class GroupByTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Pivot value "product" collides with the group-by column of the same name');
 
-        (new GroupBy(refs('product')))->pivotSchema(
+        new GroupBy(refs('product'))->pivotSchema(
             schema(str_schema('product'), int_schema('amount')),
             ['product'],
             sum(ref('amount')),
@@ -573,7 +573,7 @@ final class GroupByTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('product')),
-            (new GroupBy(refs('product')))->pivotSchema(
+            new GroupBy(refs('product'))->pivotSchema(
                 schema(str_schema('product'), int_schema('amount')),
                 [],
                 sum(ref('amount')),
@@ -585,7 +585,7 @@ final class GroupByTest extends FlowTestCase
     {
         static::assertSame(
             ['category', 'amount', 'qty'],
-            (new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')), min(ref('qty')))))->readColumns(),
+            new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')), min(ref('qty'))))->readColumns(),
         );
     }
 
@@ -593,17 +593,17 @@ final class GroupByTest extends FlowTestCase
     {
         static::assertSame(
             ['category', 'amount'],
-            (new GroupBy(
+            new GroupBy(
                 refs(ref('category')),
                 new Aggregators(sum(ref('amount')), min(ref('amount')), count(ref('category'))),
-            ))->readColumns(),
+            )->readColumns(),
         );
     }
 
     public function test_read_columns_are_null_when_an_aggregation_names_no_columns(): void
     {
         static::assertNull(
-            (new GroupBy(refs(ref('category')), new Aggregators(new UnenumerableSum(ref('amount')))))->readColumns(),
+            new GroupBy(refs(ref('category')), new Aggregators(new UnenumerableSum(ref('amount'))))->readColumns(),
         );
     }
 }

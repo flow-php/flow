@@ -124,7 +124,7 @@ final readonly class MaterializedViewDependencyOrder implements ExecutionOrderSt
     {
         return array_values(array_unique(array_map(
             static fn(Table $table): string => $table->name(),
-            (new Tables($this->parser->parse($definition)))->all(),
+            new Tables($this->parser->parse($definition))->all(),
         )));
     }
 }

@@ -103,9 +103,9 @@ final class ArrayGetCollection implements ScalarFunction
     public function eval(Rows $rows, Backend $backend): Column
     {
         try {
-            $values = (new Parameter($this->ref))->asArrays($rows, $backend);
-            $indexes = (new Parameter($this->index))->asStrings($rows, $backend);
-            $keysList = (new Parameter($this->keys))->asArrays($rows, $backend);
+            $values = new Parameter($this->ref)->asArrays($rows, $backend);
+            $indexes = new Parameter($this->index)->asStrings($rows, $backend);
+            $keysList = new Parameter($this->keys)->asArrays($rows, $backend);
         } catch (EvaluationException $e) {
             throw new EvaluationException(
                 $e->rowIndex,
@@ -173,6 +173,6 @@ final class ArrayGetCollection implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

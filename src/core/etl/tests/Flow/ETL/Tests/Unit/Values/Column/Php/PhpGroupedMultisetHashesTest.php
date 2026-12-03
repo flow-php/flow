@@ -141,7 +141,7 @@ final class PhpGroupedMultisetHashesTest extends TestCase
 
         static::assertSame(['8e18789eac90baf2a1f6bc7cceafa11a'], $hashes->hashes()->physicals());
         static::assertSame(
-            (new PhpBackend())
+            new PhpBackend()
                 ->rowHashes($rows->columns(), 1)
                 ->physicals(),
             $hashes->hashes()->physicals(),
@@ -185,7 +185,7 @@ final class PhpGroupedMultisetHashesTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Earlier group 3 has no hash');
 
-        (new PhpGroupedMultisetHashes(HashAlgorithm::xxh128))->absorbEarlier(
+        new PhpGroupedMultisetHashes(HashAlgorithm::xxh128)->absorbEarlier(
             new PhpGroupedMultisetHashes(HashAlgorithm::xxh128),
             [3 => 0],
         );

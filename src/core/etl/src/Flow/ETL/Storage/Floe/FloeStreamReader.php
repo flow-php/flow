@@ -51,7 +51,7 @@ final class FloeStreamReader
      */
     public function footer(): Footer
     {
-        return $this->footer ??= (new FooterReader())->read($this->source, $this->codec)->footer;
+        return $this->footer ??= new FooterReader()->read($this->source, $this->codec)->footer;
     }
 
     /**

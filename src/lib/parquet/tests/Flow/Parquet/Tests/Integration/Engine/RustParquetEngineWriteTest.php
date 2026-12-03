@@ -62,7 +62,7 @@ final class RustParquetEngineWriteTest extends TestCase
         $engine->writeRows($stream, $schema, Compressions::SNAPPY, new Options(), $inputData);
 
         $result = iterator_to_array(
-            (new Reader())
+            new Reader()
                 ->read($path)
                 ->values(),
         );
@@ -96,7 +96,7 @@ final class RustParquetEngineWriteTest extends TestCase
         $engine->writeRows($stream, $schema, Compressions::SNAPPY, new Options(), $inputData);
 
         $result = iterator_to_array(
-            (new Reader())
+            new Reader()
                 ->read($path)
                 ->values(),
         );
@@ -118,7 +118,7 @@ final class RustParquetEngineWriteTest extends TestCase
         $engine->writeRows($stream, $schema, Compressions::GZIP, new Options(), $inputData);
 
         $result = iterator_to_array(
-            (new Reader())
+            new Reader()
                 ->read($path)
                 ->values(),
         );
@@ -139,7 +139,7 @@ final class RustParquetEngineWriteTest extends TestCase
         $engine->writeRows($stream, $schema, Compressions::SNAPPY, new Options(), $inputData);
 
         $result = iterator_to_array(
-            (new Reader())
+            new Reader()
                 ->read($path)
                 ->values(),
         );

@@ -1187,7 +1187,7 @@ final class FlatColumnChunkBuilderTest extends TestCase
         PhysicalType $type,
         int $valuesToFill,
     ): void {
-        $options = (new Options())->set(Option::PAGE_SIZE_BYTES, 100)->set(Option::WRITER_VERSION, 2);
+        $options = new Options()->set(Option::PAGE_SIZE_BYTES, 100)->set(Option::WRITER_VERSION, 2);
         $column = new FlatColumn('test_col', $type);
         $builder = new FlatColumnChunkBuilder(
             $column,
@@ -1211,7 +1211,7 @@ final class FlatColumnChunkBuilderTest extends TestCase
     #[DataProvider('compression_types_provider')]
     public function test_delta_binary_packed_storage_writes_with_every_compression(Compressions $compression): void
     {
-        $options = (new Options())->set(Option::WRITER_VERSION, 2);
+        $options = new Options()->set(Option::WRITER_VERSION, 2);
         $column = FlatColumn::int32('test_col');
         $builder = new FlatColumnChunkBuilder(
             $column,
@@ -1235,7 +1235,7 @@ final class FlatColumnChunkBuilderTest extends TestCase
         bool|int|string $value,
         int $writerVersion,
     ): void {
-        $options = (new Options())->set(Option::WRITER_VERSION, $writerVersion);
+        $options = new Options()->set(Option::WRITER_VERSION, $writerVersion);
         $builder = new FlatColumnChunkBuilder(
             $column,
             $options,

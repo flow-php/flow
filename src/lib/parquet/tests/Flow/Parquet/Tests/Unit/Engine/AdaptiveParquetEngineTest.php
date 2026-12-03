@@ -96,7 +96,7 @@ final class AdaptiveParquetEngineTest extends TestCase
     {
         static::assertInstanceOf(
             PhpParquetFileReader::class,
-            (new AdaptiveParquetEngine(ByteOrder::BIG_ENDIAN))->openForRead(
+            new AdaptiveParquetEngine(ByteOrder::BIG_ENDIAN)->openForRead(
                 new MemorySourceStream(MemoryParquetFile::threeRowGroups()),
             ),
         );
@@ -114,10 +114,10 @@ final class AdaptiveParquetEngineTest extends TestCase
     {
         $filesystem = memory_filesystem();
 
-        static::assertInstanceOf(PhpParquetFileWriter::class, (new AdaptiveParquetEngine(extension: new ArrowExtension(
+        static::assertInstanceOf(PhpParquetFileWriter::class, new AdaptiveParquetEngine(extension: new ArrowExtension(
             false,
             null,
-        )))->openForWrite(
+        ))->openForWrite(
             $filesystem->writeTo(path('memory://out.parquet')),
             Schema::with(FlatColumn::int32('id')),
             Compressions::UNCOMPRESSED,

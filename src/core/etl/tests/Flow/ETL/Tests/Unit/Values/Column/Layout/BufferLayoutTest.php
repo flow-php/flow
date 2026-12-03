@@ -54,14 +54,14 @@ final class BufferLayoutTest extends TestCase
     #[DataProvider('counts')]
     public function test_counts_nodes_and_buffers(Type $type, int $nodes, int $buffers): void
     {
-        static::assertSame($nodes, (new BufferLayout())->nodeCount($type));
-        static::assertSame($buffers, (new BufferLayout())->bufferCount($type));
+        static::assertSame($nodes, new BufferLayout()->nodeCount($type));
+        static::assertSame($buffers, new BufferLayout()->bufferCount($type));
     }
 
     public function test_the_first_node_is_given(): void
     {
-        static::assertSame([[3, 3]], (new BufferLayout())->nodes(type_null(), 3, 3, []));
-        static::assertSame([[2, 1]], (new BufferLayout())->nodes(type_integer(), 2, 1, ['', '']));
+        static::assertSame([[3, 3]], new BufferLayout()->nodes(type_null(), 3, 3, []));
+        static::assertSame([[2, 1]], new BufferLayout()->nodes(type_integer(), 2, 1, ['', '']));
     }
 
     public function test_a_list_child_spans_the_last_offset(): void
@@ -72,7 +72,7 @@ final class BufferLayoutTest extends TestCase
             [2, 3, null],
         ]);
 
-        static::assertSame([[3, 1], [5, 2]], (new BufferLayout())->nodes($column->type(), 3, 1, $column->encode()));
+        static::assertSame([[3, 1], [5, 2]], new BufferLayout()->nodes($column->type(), 3, 1, $column->encode()));
     }
 
     public function test_a_map_entries_node_holds_no_nulls(): void
@@ -81,7 +81,7 @@ final class BufferLayoutTest extends TestCase
 
         static::assertSame(
             [[2, 0], [3, 0], [3, 0], [3, 2]],
-            (new BufferLayout())->nodes($type, 2, 0, ColumnMother::of(map_schema('a', $type), [
+            new BufferLayout()->nodes($type, 2, 0, ColumnMother::of(map_schema('a', $type), [
                 ['a' => 1, 'b' => null],
                 ['c' => null],
             ])->encode()),
@@ -101,7 +101,7 @@ final class BufferLayoutTest extends TestCase
 
         static::assertSame(
             [[2, 1], [2, 1], [2, 2]],
-            (new BufferLayout())->nodes($column->type(), 2, 1, $column->encode()),
+            new BufferLayout()->nodes($column->type(), 2, 1, $column->encode()),
         );
     }
 
@@ -110,7 +110,7 @@ final class BufferLayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Column of type integer holds 1 buffers, its layout needs 2');
 
-        (new BufferLayout())->nodes(type_integer(), 1, 0, ['']);
+        new BufferLayout()->nodes(type_integer(), 1, 0, ['']);
     }
 
     public function test_refuses_an_offsets_buffer_of_another_length(): void
@@ -118,7 +118,7 @@ final class BufferLayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('List offsets buffer of 4 bytes, expected 8 for 1 rows');
 
-        (new BufferLayout())->nodes(type_list(type_integer()), 1, 0, ['', pack('V', 0), '', '']);
+        new BufferLayout()->nodes(type_list(type_integer()), 1, 0, ['', pack('V', 0), '', '']);
     }
 
     public function test_refuses_a_map_entries_validity(): void
@@ -126,7 +126,7 @@ final class BufferLayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Map entries validity must be omitted, got 1 bytes');
 
-        (new BufferLayout())->nodes(type_map(type_string(), type_integer()), 1, 0, [
+        new BufferLayout()->nodes(type_map(type_string(), type_integer()), 1, 0, [
             '',
             pack('V2', 0, 0),
             "\x01",
@@ -143,6 +143,6 @@ final class BufferLayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Validity bitmap of 1 bytes is too short for 9 rows');
 
-        (new BufferLayout())->nodes(type_list(type_optional(type_integer())), 1, 0, ['', pack('V2', 0, 9), "\x01", '']);
+        new BufferLayout()->nodes(type_list(type_optional(type_integer())), 1, 0, ['', pack('V2', 0, 9), "\x01", '']);
     }
 }

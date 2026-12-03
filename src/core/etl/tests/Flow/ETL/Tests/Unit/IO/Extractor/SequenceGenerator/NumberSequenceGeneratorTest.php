@@ -60,7 +60,7 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
         array $expected,
     ): void {
         static::assertSame($expected, iterator_to_array(
-            (new NumberSequenceGenerator($start, $end, $step))->generate(),
+            new NumberSequenceGenerator($start, $end, $step)->generate(),
             false,
         ));
         static::assertSame(range($start, $end, $step), $expected);
@@ -68,7 +68,7 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
 
     public function test_an_integer_sequence_is_generated_without_building_it_first(): void
     {
-        $generator = (new NumberSequenceGenerator(0, PHP_INT_MAX))->generate();
+        $generator = new NumberSequenceGenerator(0, PHP_INT_MAX)->generate();
 
         static::assertSame(0, $generator->current());
         $generator->next();
@@ -83,7 +83,7 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
     {
         $this->expectException(ValueError::class);
 
-        (new NumberSequenceGenerator($start, $end, $step))->rows();
+        new NumberSequenceGenerator($start, $end, $step)->rows();
     }
 
     public function test_generate_rejects_a_step_wider_than_the_span(): void
@@ -93,7 +93,7 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
             'range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)',
         );
 
-        iterator_to_array((new NumberSequenceGenerator(2, 3, 4))->generate());
+        iterator_to_array(new NumberSequenceGenerator(2, 3, 4)->generate());
     }
 
     public function test_generate_rejects_a_zero_step_the_way_range_does(): void
@@ -101,6 +101,6 @@ final class NumberSequenceGeneratorTest extends FlowTestCase
         $this->expectException(ValueError::class);
         $this->expectExceptionMessage('range(): Argument #3 ($step) cannot be 0');
 
-        iterator_to_array((new NumberSequenceGenerator(1, 10, 0))->generate());
+        iterator_to_array(new NumberSequenceGenerator(1, 10, 0)->generate());
     }
 }

@@ -149,7 +149,7 @@ final readonly class InsertBuilder implements InsertColumnsStep, InsertDoUpdateS
 
                             public function toSql(): string
                             {
-                                return (new AstDeparser())->deparse($this->toAst());
+                                return new AstDeparser()->deparse($this->toAst());
                             }
 
                             public function toAst(): SelectStmt
@@ -192,7 +192,7 @@ final readonly class InsertBuilder implements InsertColumnsStep, InsertDoUpdateS
             $onConflict,
             $returningClause === null
                 ? null
-                : ReturningClause::fromAst((new Node())->setReturningClause($returningClause)),
+                : ReturningClause::fromAst(new Node()->setReturningClause($returningClause)),
         );
     }
 
@@ -350,7 +350,7 @@ final readonly class InsertBuilder implements InsertColumnsStep, InsertDoUpdateS
 
     public function toSql(): string
     {
-        return (new AstDeparser())->deparse($this->toAst());
+        return new AstDeparser()->deparse($this->toAst());
     }
 
     public function toAst(): InsertStmt

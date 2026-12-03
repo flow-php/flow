@@ -57,10 +57,10 @@ final class DbalQueryExtractorTest extends FlowTestCase
 
     public function test_a_parameter_set_still_describes(): void
     {
-        $extractor = (new DbalQueryExtractor(
+        $extractor = new DbalQueryExtractor(
             InMemorySqlite::withUsers(InMemorySqlite::connection(), 3),
             'SELECT id, name FROM users WHERE id > :min',
-        ))->withParameters(new ParametersSet(['min' => 1], ['min' => 2]));
+        )->withParameters(new ParametersSet(['min' => 1], ['min' => 2]));
 
         static::assertSame(['id', 'name'], $extractor->schema()->names());
 
@@ -77,10 +77,10 @@ final class DbalQueryExtractorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(str_schema('id', true), str_schema('name', true), str_schema('amount', true)),
-            (new DbalQueryExtractor(
+            new DbalQueryExtractor(
                 InMemorySqlite::withUsers(InMemorySqlite::connection(), 1),
                 'SELECT * FROM users',
-            ))->schema(),
+            )->schema(),
         );
     }
 
@@ -88,7 +88,7 @@ final class DbalQueryExtractorTest extends FlowTestCase
     {
         static::assertEquals(
             schema(int_schema('id')),
-            (new DbalQueryExtractor(InMemorySqlite::connection(), 'SELECT * FROM users'))
+            new DbalQueryExtractor(InMemorySqlite::connection(), 'SELECT * FROM users')
                 ->withSchema(schema(int_schema('id')))
                 ->schema(),
         );
@@ -96,10 +96,10 @@ final class DbalQueryExtractorTest extends FlowTestCase
 
     public function test_sqlite_describes_as_all_string(): void
     {
-        $schema = (new DbalQueryExtractor(
+        $schema = new DbalQueryExtractor(
             InMemorySqlite::withUsers(InMemorySqlite::connection(), 1),
             'SELECT id, name AS bb, amount * 2 AS calc FROM users',
-        ))->schema();
+        )->schema();
 
         static::assertSame(['id', 'bb', 'calc'], $schema->names());
 
@@ -124,10 +124,10 @@ final class DbalQueryExtractorTest extends FlowTestCase
     public function test_pushed_limit_stops_querying_further_parameter_sets(int $batchSize, int $extractedRows): void
     {
         $counter = new SelectQueryCounter();
-        $extractor = (new DbalQueryExtractor(
+        $extractor = new DbalQueryExtractor(
             InMemorySqlite::withUsers(InMemorySqlite::connection(new Middleware($counter)), 30),
             'SELECT id, name FROM users WHERE id > :min AND id <= :max',
-        ))
+        )
             ->withParameters(
                 new ParametersSet(['min' => 0, 'max' => 10], ['min' => 10, 'max' => 20], ['min' => 20, 'max' => 30]),
             )
@@ -141,9 +141,7 @@ final class DbalQueryExtractorTest extends FlowTestCase
 
     public function test_is_repeatable(): void
     {
-        static::assertTrue(
-            (new DbalQueryExtractor(InMemorySqlite::connection(), 'SELECT * FROM users'))->isRepeatable(),
-        );
+        static::assertTrue(new DbalQueryExtractor(InMemorySqlite::connection(), 'SELECT * FROM users')->isRepeatable());
     }
 
     public function test_new_parameters_drop_the_statistics(): void
@@ -182,7 +180,7 @@ final class DbalQueryExtractorTest extends FlowTestCase
         try {
             $values = [];
 
-            foreach ((new DbalQueryExtractor(InMemorySqlite::connection(), "SELECT '2026-01-01 14:30:00' AS at"))
+            foreach (new DbalQueryExtractor(InMemorySqlite::connection(), "SELECT '2026-01-01 14:30:00' AS at")
                 ->withSchema(schema(datetime_schema('at')))
                 ->extract(flow_context()->backend(), new Criteria()) as $batch) {
                 foreach ($batch->toArray() as $row) {
@@ -203,10 +201,10 @@ final class DbalQueryExtractorTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): int => $rows->count(),
                 iterator_to_array(
-                    (new DbalQueryExtractor(
+                    new DbalQueryExtractor(
                         InMemorySqlite::withUsers(InMemorySqlite::connection(), 5),
                         'SELECT * FROM users',
-                    ))
+                    )
                         ->withBatchSize(2)
                         ->extract(flow_context()->backend(), new Criteria()),
                     false,
@@ -220,10 +218,10 @@ final class DbalQueryExtractorTest extends FlowTestCase
         $backend = new SpyBackend();
 
         iterator_to_array(
-            (new DbalQueryExtractor(
+            new DbalQueryExtractor(
                 InMemorySqlite::withUsers(InMemorySqlite::connection(), 1),
                 'SELECT * FROM users',
-            ))->extract(flow_context(config_builder()->backend($backend)->build())->backend(), new Criteria()),
+            )->extract(flow_context(config_builder()->backend($backend)->build())->backend(), new Criteria()),
             false,
         );
 

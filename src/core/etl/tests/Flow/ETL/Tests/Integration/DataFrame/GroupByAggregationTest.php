@@ -306,7 +306,7 @@ final class GroupByAggregationTest extends FlowIntegrationTestCase
                 'email' => $order['email'],
                 'discount' => $order['discount'],
             ],
-            iterator_to_array((new FakeRandomOrdersExtractor(1000))->rawData(), false),
+            iterator_to_array(new FakeRandomOrdersExtractor(1000)->rawData(), false),
         );
 
         // one schema per spill file: declare the source schema so a null discount carries a

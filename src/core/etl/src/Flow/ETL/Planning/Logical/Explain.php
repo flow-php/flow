@@ -17,7 +17,7 @@ final readonly class Explain
     public function of(LogicalPlan $plan, Format $format = Format::tree): string
     {
         return $this->render(
-            (new LogicalOutline(declarations: $format === Format::declarations))->of($plan->root),
+            new LogicalOutline(declarations: $format === Format::declarations)->of($plan->root),
             $format,
         );
     }
@@ -27,7 +27,7 @@ final readonly class Explain
      */
     public function physical(PhysicalPlan $plan, Format $format = Format::tree): string
     {
-        return $this->render((new PhysicalOutline())->of($plan), $format);
+        return $this->render(new PhysicalOutline()->of($plan), $format);
     }
 
     public function render(RenderedNode $root, Format $format): string

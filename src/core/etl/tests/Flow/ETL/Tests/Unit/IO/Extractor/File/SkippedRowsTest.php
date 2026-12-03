@@ -12,12 +12,12 @@ final class SkippedRowsTest extends FlowTestCase
 {
     public function test_it_carries_the_rows_skipped(): void
     {
-        static::assertSame(3, (new SkippedRows(3))->count);
+        static::assertSame(3, new SkippedRows(3)->count);
     }
 
     public function test_zero_skipped_rows_are_accepted(): void
     {
-        static::assertSame(0, (new SkippedRows(0))->count);
+        static::assertSame(0, new SkippedRows(0)->count);
     }
 
     public function test_a_negative_count_is_refused(): void

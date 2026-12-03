@@ -80,12 +80,12 @@ final class TemporalStringCoercionTest extends FlowTestCase
     ): void {
         static::assertSame($expected, array_map(static fn(ScalarFunction $operand): string => $operand
             ->returns()
-            ->toString(), type_instance_of(ComparisonFunction::class)->assert((new TemporalStringCoercion())->coerce($predicate))->operands()));
+            ->toString(), type_instance_of(ComparisonFunction::class)->assert(new TemporalStringCoercion()->coerce($predicate))->operands()));
     }
 
     #[DataProvider('untouched')]
     public function test_the_function_is_returned_as_it_is(ScalarFunction $predicate): void
     {
-        static::assertSame($predicate, (new TemporalStringCoercion())->coerce($predicate));
+        static::assertSame($predicate, new TemporalStringCoercion()->coerce($predicate));
     }
 }

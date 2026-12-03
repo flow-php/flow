@@ -91,10 +91,10 @@ final class NumberFormat implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = (new Parameter($this->value))->asNumbers($rows, $backend);
-        $decimalsList = (new Parameter($this->decimals))->asInts($rows, $backend);
-        $decimalSeparators = (new Parameter($this->decimalSeparator))->asStrings($rows, $backend);
-        $thousandsSeparators = (new Parameter($this->thousandsSeparator))->asStrings($rows, $backend);
+        $values = new Parameter($this->value)->asNumbers($rows, $backend);
+        $decimalsList = new Parameter($this->decimals)->asInts($rows, $backend);
+        $decimalSeparators = new Parameter($this->decimalSeparator)->asStrings($rows, $backend);
+        $thousandsSeparators = new Parameter($this->thousandsSeparator)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
 
@@ -119,6 +119,6 @@ final class NumberFormat implements ScalarFunction
             throw EvaluationException::at($i, $e);
         }
 
-        return (new ResultColumn($backend))->of($this, $results);
+        return new ResultColumn($backend)->of($this, $results);
     }
 }

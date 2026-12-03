@@ -260,7 +260,7 @@ final class FileListingExtractorTest extends FlowTestCase
             ->withBatchSize(1)
             ->extract(
                 flow_context()->backend(),
-                (new Criteria())->withSplit(
+                new Criteria()->withSplit(
                     new FileSplit(path(__DIR__ . '/../../../Fixtures/FileListExtractor/*'), 0, null),
                 ),
             );
@@ -282,7 +282,7 @@ final class FileListingExtractorTest extends FlowTestCase
                 'memory://dir/b.txt' => 'bb',
             ]))->extract(
                 flow_context()->backend(),
-                (new Criteria())->withSplit(new FileSplit(path('memory://dir/b.txt'), 0, null)),
+                new Criteria()->withSplit(new FileSplit(path('memory://dir/b.txt'), 0, null)),
             ),
             false,
         );

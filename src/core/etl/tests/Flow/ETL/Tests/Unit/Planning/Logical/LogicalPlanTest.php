@@ -34,13 +34,13 @@ final class LogicalPlanTest extends FlowTestCase
 
         static::assertSame(
             [$first, $second],
-            (new LogicalPlan(new Outputs(new Result($read), $first, $second)))->writes()->all(),
+            new LogicalPlan(new Outputs(new Result($read), $first, $second))->writes()->all(),
         );
     }
 
     public function test_writes_is_empty_for_a_result_root(): void
     {
-        static::assertSame([], (new LogicalPlan(new Result(NodeMother::read())))->writes()->all());
+        static::assertSame([], new LogicalPlan(new Result(NodeMother::read()))->writes()->all());
     }
 
     public function test_consumer_inputs_are_the_nodes_the_result_and_every_write_read(): void
@@ -51,7 +51,7 @@ final class LogicalPlanTest extends FlowTestCase
 
         static::assertSame(
             [$select, $read, $limit, $select],
-            (new LogicalPlan(
+            new LogicalPlan(
                 new Outputs(
                     new Result($select),
                     new Write($read, to_memory(new ArrayMemory())),
@@ -61,7 +61,7 @@ final class LogicalPlanTest extends FlowTestCase
                         new Write($select, to_memory(new ArrayMemory())),
                     ),
                 ),
-            ))->consumerInputs(),
+            )->consumerInputs(),
         );
     }
 
@@ -74,7 +74,7 @@ final class LogicalPlanTest extends FlowTestCase
 
         static::assertSame(
             [$outer, $inner],
-            (new LogicalPlan(new Outputs(new Result($select), $outer)))->writesOnSpine()->all(),
+            new LogicalPlan(new Outputs(new Result($select), $outer))->writesOnSpine()->all(),
         );
     }
 
@@ -129,9 +129,9 @@ final class LogicalPlanTest extends FlowTestCase
     {
         $select = NodeMother::select(NodeMother::read());
 
-        $rewritten = (new LogicalPlan(
+        $rewritten = new LogicalPlan(
             new Outputs(new Result(NodeMother::limit($select, 5)), new Write($select, to_memory(new ArrayMemory()))),
-        ))->transformUp(new RenameSelectRewrite());
+        )->transformUp(new RenameSelectRewrite());
 
         $spineSelect = $rewritten->root->children()[0]->children()[0]->children()[0];
         static::assertInstanceOf(Node\Select::class, $spineSelect);
@@ -235,16 +235,16 @@ final class LogicalPlanTest extends FlowTestCase
         $read = NodeMother::read();
 
         static::assertTrue(
-            (new LogicalPlan(
+            new LogicalPlan(
                 new Outputs(new Result($read), new Write($read, to_memory(new ArrayMemory()))),
-            ))->isRepeatable(),
+            )->isRepeatable(),
         );
     }
 
     public function test_a_plan_is_not_repeatable_when_a_write_reads_a_join_whose_right_side_is_not(): void
     {
         static::assertFalse(
-            (new LogicalPlan(
+            new LogicalPlan(
                 new Outputs(
                     new Result(NodeMother::read()),
                     new Write(
@@ -255,7 +255,7 @@ final class LogicalPlanTest extends FlowTestCase
                         to_memory(new ArrayMemory()),
                     ),
                 ),
-            ))->isRepeatable(),
+            )->isRepeatable(),
         );
     }
 
@@ -305,12 +305,12 @@ final class LogicalPlanTest extends FlowTestCase
     {
         $select = NodeMother::select(NodeMother::read());
 
-        static::assertSame($select, (new LogicalPlan(new Result($select)))->spine());
+        static::assertSame($select, new LogicalPlan(new Result($select))->spine());
         static::assertSame(
             $select,
-            (new LogicalPlan(
+            new LogicalPlan(
                 new Outputs(new Result($select), new Write($select, to_memory(new ArrayMemory()))),
-            ))->spine(),
+            )->spine(),
         );
     }
 
@@ -318,7 +318,7 @@ final class LogicalPlanTest extends FlowTestCase
     {
         $select = NodeMother::select(NodeMother::read());
 
-        static::assertSame($select, (new LogicalPlan(new Write($select, to_memory(new ArrayMemory()))))->spine());
+        static::assertSame($select, new LogicalPlan(new Write($select, to_memory(new ArrayMemory())))->spine());
     }
 
     public function test_spine_throws_when_the_root_carries_no_consumer(): void
@@ -328,7 +328,7 @@ final class LogicalPlanTest extends FlowTestCase
         $this->expectException(InvalidLogicException::class);
         $this->expectExceptionMessage('A logical plan must have a consumer root, ' . $read::class . ' found');
 
-        (new LogicalPlan($read))->spine();
+        new LogicalPlan($read)->spine();
     }
 
     public function test_spine_throws_when_the_first_consumer_is_a_transaction(): void
@@ -336,16 +336,16 @@ final class LogicalPlanTest extends FlowTestCase
         $this->expectException(InvalidLogicException::class);
         $this->expectExceptionMessage('The first consumer of a plan cannot be a Transaction');
 
-        (new LogicalPlan(
+        new LogicalPlan(
             new Transaction(new RecordingTransaction(), new Write(NodeMother::read(), to_memory(new ArrayMemory()))),
-        ))->spine();
+        )->spine();
     }
 
     public function test_writes_of_a_write_root_are_that_write(): void
     {
         $write = new Write(NodeMother::read(), to_memory(new ArrayMemory()));
 
-        static::assertSame([$write], (new LogicalPlan($write))->writes()->all());
+        static::assertSame([$write], new LogicalPlan($write)->writes()->all());
     }
 
     public function test_writes_of_a_transaction_root_are_that_transaction(): void
@@ -355,7 +355,7 @@ final class LogicalPlanTest extends FlowTestCase
             new Write(NodeMother::read(), to_memory(new ArrayMemory())),
         );
 
-        static::assertSame([$transaction], (new LogicalPlan($transaction))->writes()->all());
+        static::assertSame([$transaction], new LogicalPlan($transaction)->writes()->all());
     }
 
     public function test_consumer_inputs_of_a_write_root_are_the_chain_it_reads(): void
@@ -364,7 +364,7 @@ final class LogicalPlanTest extends FlowTestCase
 
         static::assertSame(
             [$select],
-            (new LogicalPlan(new Write($select, to_memory(new ArrayMemory()))))->consumerInputs(),
+            new LogicalPlan(new Write($select, to_memory(new ArrayMemory())))->consumerInputs(),
         );
     }
 
@@ -375,9 +375,9 @@ final class LogicalPlanTest extends FlowTestCase
 
         static::assertSame(
             [$read, $select],
-            (new LogicalPlan(
+            new LogicalPlan(
                 new Outputs(new Result($read), new Write($select, to_memory(new ArrayMemory()))),
-            ))->consumerInputs(),
+            )->consumerInputs(),
         );
     }
 }

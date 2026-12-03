@@ -102,7 +102,7 @@ We could raise `memory_limit`, but for our million orders that means 3663Mb and 
 
 ## The same export with Flow
 
-Flow needs PHP 8.3 or newer.
+Flow needs PHP 8.5 or newer.
 
 ```bash
 composer require flow-php/etl flow-php/etl-adapter-doctrine flow-php/etl-adapter-excel

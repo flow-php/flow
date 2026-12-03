@@ -79,7 +79,7 @@ final class FailingOnValuesFunction implements ScalarFunction
     {
         $this->counters()->evals++;
         $this->counters()->seen[] = $rows;
-        $values = (new Parameter($this->operand))->asInts($rows, $backend);
+        $values = new Parameter($this->operand)->asInts($rows, $backend);
 
         foreach ($values as $i => $value) {
             if (!in_array($value, $this->failing, true)) {
@@ -95,7 +95,7 @@ final class FailingOnValuesFunction implements ScalarFunction
             };
         }
 
-        return (new ResultColumn($backend))->of($this, $values);
+        return new ResultColumn($backend)->of($this, $values);
     }
 
     /**

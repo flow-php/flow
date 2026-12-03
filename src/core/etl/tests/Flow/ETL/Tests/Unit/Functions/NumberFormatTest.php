@@ -23,7 +23,7 @@ final class NumberFormatTest extends FlowTestCase
 {
     public function test_number_format(): void
     {
-        static::assertSame('1,234.57', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1,234.57', new FunctionContext(flow_context())->eval(
             new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),
             [
                 'value' => 1234.5678,
@@ -42,7 +42,7 @@ final class NumberFormatTest extends FlowTestCase
 
     public function test_number_format_dsl(): void
     {
-        static::assertSame('1,234.57', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1,234.57', new FunctionContext(flow_context())->eval(
             number_format(ref('value'), lit(2), lit('.'), lit(',')),
             [
                 'value' => 1234.5678,
@@ -56,7 +56,7 @@ final class NumberFormatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "integer", got "float".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),
             [
                 'value' => 1234.5678,
@@ -86,7 +86,7 @@ final class NumberFormatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('NumberFormat function requires non-null values');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),
             [
                 'value' => $value,
@@ -108,7 +108,7 @@ final class NumberFormatTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected type "numeric", got "string".');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             new NumberFormat(ref('value'), ref('decimals'), ref('decimal_separator'), ref('thousands_separator')),
             [
                 'value' => 'test',

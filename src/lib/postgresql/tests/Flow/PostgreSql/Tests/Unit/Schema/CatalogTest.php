@@ -300,7 +300,7 @@ final class CatalogTest extends TestCase
             schema_table('users', [schema_column_integer('id', nullable: false)]),
         ])]);
 
-        $result = (new Catalog([]))->merge($catalog);
+        $result = new Catalog([])->merge($catalog);
 
         static::assertSame(['public'], $result->names());
         static::assertTrue($result->get('public')->hasTable('users'));
@@ -318,7 +318,7 @@ final class CatalogTest extends TestCase
 
     public function test_merge_two_empty_catalogs(): void
     {
-        $result = (new Catalog([]))->merge(new Catalog([]));
+        $result = new Catalog([])->merge(new Catalog([]));
 
         static::assertSame([], $result->all());
     }

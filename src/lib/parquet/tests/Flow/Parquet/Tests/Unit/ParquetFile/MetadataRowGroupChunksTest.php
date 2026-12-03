@@ -30,6 +30,6 @@ final class MetadataRowGroupChunksTest extends TestCase
         $this->expectException(OutOfBoundsException::class);
         $this->expectExceptionMessage('Row group 3 does not exist');
 
-        (new MetadataRowGroupChunks($metadata))->chunk(3, $metadata->schema()->getFlat('id'));
+        new MetadataRowGroupChunks($metadata)->chunk(3, $metadata->schema()->getFlat('id'));
     }
 }

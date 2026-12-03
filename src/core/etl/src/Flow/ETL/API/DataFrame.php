@@ -769,7 +769,7 @@ final readonly class DataFrame
         return new self(
             match (true) {
                 $reference instanceof WindowFunction => new Node\WindowColumn($this->root, $column, $reference),
-                (new ExpandingFunctions())->in($reference) !== [] => new Node\ExpandColumn(
+                new ExpandingFunctions()->in($reference) !== [] => new Node\ExpandColumn(
                     $this->root,
                     $column,
                     $reference,

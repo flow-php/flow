@@ -21,12 +21,12 @@ final class GridHeaderTest extends FlowTestCase
     {
         static::assertSame(
             ['names' => ['id'], 'source' => 'file:///a.csv'],
-            (new GridHeader(['id'], 'file:///a.csv'))->normalize(),
+            new GridHeader(['id'], 'file:///a.csv')->normalize(),
         );
         static::assertEquals(
             new GridHeader(['id'], 'file:///a.csv'),
-            GridHeader::fromArray((new GridHeader(['id'], 'file:///a.csv'))->normalize()),
+            GridHeader::fromArray(new GridHeader(['id'], 'file:///a.csv')->normalize()),
         );
-        static::assertEquals(new GridHeader([], null), GridHeader::fromArray((new GridHeader([], null))->normalize()));
+        static::assertEquals(new GridHeader([], null), GridHeader::fromArray(new GridHeader([], null)->normalize()));
     }
 }

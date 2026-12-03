@@ -18,7 +18,7 @@ final class Utf8LayoutTest extends TestCase
     {
         static::assertSame(
             ['00000000020000000200000003000000', '616263'],
-            array_map(bin2hex(...), (new Utf8Layout())->encode(['ab', null, 'c'])),
+            array_map(bin2hex(...), new Utf8Layout()->encode(['ab', null, 'c'])),
         );
     }
 
@@ -37,6 +37,6 @@ final class Utf8LayoutTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Utf8 data buffer of 3 bytes, the last offset is 2');
 
-        (new Utf8Layout())->decode(new Buffers(["\0\0\0\0\x02\0\0\0", 'abc']), 1, [true]);
+        new Utf8Layout()->decode(new Buffers(["\0\0\0\0\x02\0\0\0", 'abc']), 1, [true]);
     }
 }

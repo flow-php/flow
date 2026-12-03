@@ -14,7 +14,7 @@ final class CacheConfigTest extends FlowTestCase
 {
     public function test_cache_config_no_longer_carries_a_filesystem_mount(): void
     {
-        $constructor = (new ReflectionClass(CacheConfig::class))->getConstructor();
+        $constructor = new ReflectionClass(CacheConfig::class)->getConstructor();
 
         static::assertNotNull($constructor);
         static::assertSame(

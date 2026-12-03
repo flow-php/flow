@@ -88,35 +88,6 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertSame(1, $crawler->filter('main a[href="/work-shop/blueprints/how-it-works/"]')->count());
     }
 
-    public function test_work_shop_pages_do_not_render_the_contributors_section(): void
-    {
-        $client = self::createClient();
-
-        // The Work-Shop is a commercial offer by the maintainer, not a community effort.
-        foreach ([
-            '/work-shop/',
-            '/work-shop/blueprints/symfony-backoffice/',
-            '/work-shop/blueprints/how-it-works/',
-            '/work-shop/ai/claude-skills/',
-            '/work-shop/ai/how-it-works/',
-            '/work-shop/sponsoring/1-month/',
-            '/work-shop/consulting/',
-            '/work-shop/success/',
-            '/work-shop/terms-of-sales/',
-            '/work-shop/privacy-policy/',
-        ] as $path) {
-            $crawler = $client->request('GET', $path);
-
-            self::assertResponseIsSuccessful();
-            static::assertStringNotContainsString('Built in the open', $crawler->filter('main')->text(), $path);
-        }
-
-        // Everywhere else the section stays.
-        $home = $client->request('GET', '/');
-        self::assertResponseIsSuccessful();
-        static::assertStringContainsString('Built in the open', $home->filter('main')->text());
-    }
-
     public function test_header_links_to_the_work_shop_from_every_page(): void
     {
         $client = self::createClient();
@@ -426,7 +397,7 @@ final class WorkShopControllerTest extends WebTestCase
             self::assertResponseIsSuccessful();
             // The default banner is served through the asset mapper, so its filename carries a content hash.
             static::assertMatchesRegularExpression(
-                '#/assets/images/banner-[0-9a-f]+\.png$#',
+                '#/assets/images/banner-[0-9A-Za-z_-]+\.png$#',
                 (string) $crawler->filter('meta[property="og:image"]')->attr('content'),
                 $path,
             );

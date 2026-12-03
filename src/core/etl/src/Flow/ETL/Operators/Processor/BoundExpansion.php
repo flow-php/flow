@@ -55,7 +55,7 @@ final readonly class BoundExpansion
         $resolver = new ReferenceResolver();
         $resolved = $resolver->resolve($function, $input);
         $resolver->assertResolved($resolved, $input);
-        (new ExpandingFunctions())->refuseNested($resolved);
+        new ExpandingFunctions()->refuseNested($resolved);
 
         $expansion = Expansion::of($resolved, $input) ?? throw InvalidLogicException::because(
             '%s holds no array_expand(), it is not an expansion',
@@ -70,7 +70,7 @@ final readonly class BoundExpansion
         if ($root instanceof UnpackResults) {
             $written = [];
 
-            foreach ((new UnpackedColumns())
+            foreach (new UnpackedColumns()
                 ->declared($root)
                 ->names() as $unpacked) {
                 $written[] = $name . '.' . $unpacked;
@@ -92,7 +92,7 @@ final readonly class BoundExpansion
             }
         }
 
-        $rootReads = array_diff((new ReferencedColumns())->in($root)->names(), $synthesizedNames);
+        $rootReads = array_diff(new ReferencedColumns()->in($root)->names(), $synthesizedNames);
         $gathered = [];
 
         foreach ($input->definitions() as $definition) {

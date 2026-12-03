@@ -21,7 +21,7 @@ final class IsNotNumericTest extends FlowTestCase
 
         static::assertSame(
             [null, true],
-            (new ReferenceResolver())
+            new ReferenceResolver()
                 ->resolve(ref('str')->isNotNumeric(), $rows->schema())
                 ->eval($rows, flow_context()->backend())
                 ->values(),

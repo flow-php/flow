@@ -17,7 +17,7 @@ final class LogEntryMother
     public static function scoped(InstrumentationScope $scope, Resource $resource): LogEntry
     {
         return new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity(Severity::INFO)
                 ->setBody('Hello world'),
             $resource,
@@ -37,7 +37,7 @@ final class LogEntryMother
         ?SpanContext $spanContext = null,
     ): LogEntry {
         return new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity($severity)
                 ->setBody($body)
                 ->setAttributes($attributes),
@@ -58,7 +58,7 @@ final class LogEntryMother
         ?SpanContext $spanContext = null,
     ): LogEntry {
         return new LogEntry(
-            (new LogRecord())
+            new LogRecord()
                 ->setSeverity($severity)
                 ->setBody($body)
                 ->setAttributes($attributes),

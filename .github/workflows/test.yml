@@ -68,7 +68,7 @@ jobs:
         dependencies:
           - "locked"
         php-version:
-          - "8.3"
+          - "8.5"
         operating-system:
           - "ubuntu-24.04"
 
@@ -165,11 +165,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # composer.lock is resolved on PHP 8.3, so only 8.3 installs it; a newer PHP resolves its own set
+        # composer.lock is resolved on PHP 8.5, so only 8.5 installs it; a newer PHP resolves its own set
         include: >-
           ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"php-version":"8.3","dependencies":"locked","coverage":true},{"php-version":"8.4","dependencies":"highest"},{"php-version":"8.5","dependencies":"highest"},{"php-version":"8.6","dependencies":"highest"}]'
-          || '[{"php-version":"8.3","dependencies":"locked","coverage":true},{"php-version":"8.3","dependencies":"lowest"},{"php-version":"8.4","dependencies":"lowest"},{"php-version":"8.5","dependencies":"lowest"},{"php-version":"8.6","dependencies":"lowest"}]') }}
+          && '[{"php-version":"8.5","dependencies":"locked","coverage":true},{"php-version":"8.6","dependencies":"highest"}]'
+          || '[{"php-version":"8.5","dependencies":"locked","coverage":true},{"php-version":"8.5","dependencies":"lowest"},{"php-version":"8.6","dependencies":"lowest"}]') }}
 
     steps:
       - name: "Checkout"
@@ -320,7 +320,7 @@ jobs:
 
       # gRPC-exercising tests, isolated. grpc's EventEngine threads race PHP's extension
       # dlclose at process shutdown on PHP 8.5/amd64 (upstream grpc#38216, no released fix),
-      # so this step is allowed to fail ONLY on 8.5. A real grpc test regression on 8.3/8.4
+      # so this step is allowed to fail ONLY on 8.5. A real grpc test regression on 8.6
       # still fails CI. Remove continue-on-error once grpc ships a fix.
       - name: "Test (grpc)"
         timeout-minutes: 10
@@ -356,10 +356,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: >-
-          ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"php-version":"8.3","dependencies":"locked"},{"php-version":"8.6","dependencies":"highest"}]'
-          || '[{"php-version":"8.3","dependencies":"locked"},{"php-version":"8.4","dependencies":"highest"},{"php-version":"8.5","dependencies":"highest"},{"php-version":"8.6","dependencies":"highest"}]') }}
+        include:
+          - php-version: "8.5"
+            dependencies: "locked"
+          - php-version: "8.6"
+            dependencies: "highest"
 
     steps:
       - name: "Checkout"
@@ -375,7 +376,7 @@ jobs:
         uses: "./.github/actions/setup-php"
         with:
           php-version: "${{ matrix.php-version }}"
-          coverage: ${{ matrix.php-version == '8.3' && 'pcov' || 'none' }}
+          coverage: ${{ matrix.php-version == '8.5' && 'pcov' || 'none' }}
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, brotli, lz4, zstd, snappy-https://github.com/kjdev/php-ext-snappy@0.2.1, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2'
@@ -393,19 +394,19 @@ jobs:
           cache-key-suffix: "-extensions"
 
       - name: "Test Brotli"
-        run: "just test --group brotli-extension ${{ matrix.php-version == '8.3' && '--coverage-clover=./var/phpunit/coverage/clover/brotli.xml' || '' }}"
+        run: "just test --group brotli-extension ${{ matrix.php-version == '8.5' && '--coverage-clover=./var/phpunit/coverage/clover/brotli.xml' || '' }}"
 
       - name: "Test LZ4"
-        run: "just test --group lz4-extension ${{ matrix.php-version == '8.3' && '--coverage-clover=./var/phpunit/coverage/clover/lz4.xml' || '' }}"
+        run: "just test --group lz4-extension ${{ matrix.php-version == '8.5' && '--coverage-clover=./var/phpunit/coverage/clover/lz4.xml' || '' }}"
 
       - name: "Test ZSTD"
-        run: "just test --group zstd-extension ${{ matrix.php-version == '8.3' && '--coverage-clover=./var/phpunit/coverage/clover/zstd.xml' || '' }}"
+        run: "just test --group zstd-extension ${{ matrix.php-version == '8.5' && '--coverage-clover=./var/phpunit/coverage/clover/zstd.xml' || '' }}"
 
       - name: "Test Snappy"
-        run: "just test --group snappy-extension ${{ matrix.php-version == '8.3' && '--coverage-clover=./var/phpunit/coverage/clover/snappy.xml' || '' }}"
+        run: "just test --group snappy-extension ${{ matrix.php-version == '8.5' && '--coverage-clover=./var/phpunit/coverage/clover/snappy.xml' || '' }}"
 
       - name: Upload to Codecov
-        if: ${{ !cancelled() && matrix.php-version == '8.3' }}
+        if: ${{ !cancelled() && matrix.php-version == '8.5' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
@@ -433,10 +434,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: >-
-          ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"phpunit-version":"11","php-version":"8.3","dependencies":"locked"},{"phpunit-version":"13","php-version":"8.5","dependencies":"highest"},{"phpunit-version":"13","php-version":"8.6","dependencies":"highest"}]'
-          || '[{"phpunit-version":"11","php-version":"8.3","dependencies":"locked"},{"phpunit-version":"12","php-version":"8.4","dependencies":"highest"},{"phpunit-version":"13","php-version":"8.5","dependencies":"highest"},{"phpunit-version":"13","php-version":"8.6","dependencies":"highest"}]') }}
+        include:
+          - phpunit-version: "11"
+            php-version: "8.5"
+            dependencies: "locked"
+          - phpunit-version: "13"
+            php-version: "8.6"
+            dependencies: "highest"
 
     steps: &telemetry-test-steps
       - name: "Checkout"
@@ -448,7 +452,7 @@ jobs:
         uses: "./.github/actions/setup-php"
         with:
           php-version: "${{ matrix.php-version }}"
-          coverage: ${{ matrix.php-version == '8.3' && 'pcov' || 'none' }}
+          coverage: ${{ matrix.php-version == '8.5' && 'pcov' || 'none' }}
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, curl, pgsql, grpc, protobuf, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2'
@@ -484,12 +488,12 @@ jobs:
         run: tools/phpunit/vendor/bin/phpunit --version
 
       - name: "Test"
-        run: just test --testsuite bridge-phpunit-postgresql-unit,bridge-phpunit-postgresql-integration,bridge-phpunit-telemetry-unit ${{ matrix.php-version == '8.3' && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
+        run: just test --testsuite bridge-phpunit-postgresql-unit,bridge-phpunit-postgresql-integration,bridge-phpunit-telemetry-unit ${{ matrix.php-version == '8.5' && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
         env:
           PGSQL_DATABASE_URL: pgsql://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres?serverVersion=18&charset=utf8
 
       - name: Upload to Codecov
-        if: ${{ !cancelled() && matrix.php-version == '8.3' && matrix.phpunit-version == '11' }}
+        if: ${{ !cancelled() && matrix.php-version == '8.5' && matrix.phpunit-version == '11' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
@@ -508,20 +512,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # PHPUnit 13 requires PHP >= 8.4.1, so 13 x 8.3 is not in the list
         include:
-          - phpunit-version: "11"
-            php-version: "8.4"
-            dependencies: "highest"
-          - phpunit-version: "11"
-            php-version: "8.5"
-            dependencies: "highest"
           - phpunit-version: "11"
             php-version: "8.6"
             dependencies: "highest"
-          - phpunit-version: "12"
-            php-version: "8.3"
-            dependencies: "locked"
           - phpunit-version: "12"
             php-version: "8.5"
             dependencies: "highest"
@@ -529,7 +523,7 @@ jobs:
             php-version: "8.6"
             dependencies: "highest"
           - phpunit-version: "13"
-            php-version: "8.4"
+            php-version: "8.5"
             dependencies: "highest"
 
     steps: *telemetry-test-steps
@@ -544,7 +538,7 @@ jobs:
         dependencies:
           - "locked"
         php-version:
-          - "8.3"
+          - "8.5"
         operating-system:
           - "blacksmith-8vcpu-ubuntu-2404"
 
@@ -609,7 +603,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - php: '8.3'
+          - php: '8.5'
             ts: nts
             dependencies: locked
           - php: '8.6'
@@ -631,7 +625,7 @@ jobs:
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, zstd, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2, php-config'
-          coverage: ${{ (matrix.php == '8.3' && matrix.ts == 'nts') && 'pcov' || 'none' }}
+          coverage: ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && 'pcov' || 'none' }}
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -716,7 +710,7 @@ jobs:
           path: src/extension/flow-php-ext/ext/modules/flow_php.so
 
       - name: Run ETL Unit Tests with Flow PHP Extension
-        run: just test --testsuite=etl-unit ${{ (matrix.php == '8.3' && matrix.ts == 'nts') && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
+        run: just test --testsuite=etl-unit ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
 
       - name: Run ETL Integration Tests with Flow PHP Extension
         run: just test --testsuite=etl-integration
@@ -746,7 +740,7 @@ jobs:
         run: just test --testsuite=adapter-parquet-integration
 
       - name: Upload to Codecov
-        if: ${{ !cancelled() && matrix.php == '8.3' && matrix.ts == 'nts' }}
+        if: ${{ !cancelled() && matrix.php == '8.5' && matrix.ts == 'nts' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
@@ -763,20 +757,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4', '8.5', '8.6']
+        php: ['8.5', '8.6']
         ts: ['nts', 'zts']
         exclude:
-          - php: '8.3'
+          - php: '8.5'
             ts: nts
           - php: '8.6'
             ts: zts
         include:
-          - php: '8.3'
-            dependencies: locked
-          - php: '8.4'
-            dependencies: highest
           - php: '8.5'
-            dependencies: highest
+            dependencies: locked
           - php: '8.6'
             dependencies: highest
 
@@ -799,7 +789,7 @@ jobs:
       - name: Setup PHP
         uses: ./.github/actions/setup-php
         with:
-          php-version: '8.3'
+          php-version: '8.5'
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2, phpize, php-config'
@@ -807,7 +797,7 @@ jobs:
       - name: Install Composer Dependencies
         uses: ./.github/actions/composer-install
         with:
-          php-version: '8.3'
+          php-version: '8.5'
           dependencies: locked
 
       - name: Setup Rust extension toolchain
@@ -878,7 +868,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - php: '8.3'
+          - php: '8.5'
             ts: nts
             dependencies: locked
           - php: '8.6'
@@ -900,7 +890,7 @@ jobs:
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, zstd, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2, php-config'
-          coverage: ${{ (matrix.php == '8.3' && matrix.ts == 'nts') && 'pcov' || 'none' }}
+          coverage: ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && 'pcov' || 'none' }}
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -973,7 +963,7 @@ jobs:
           path: src/extension/arrow-ext/ext/modules/arrow.so
 
       - name: Run Parquet Integration Tests with Arrow
-        run: just test --testsuite=lib-parquet-integration ${{ (matrix.php == '8.3' && matrix.ts == 'nts') && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
+        run: just test --testsuite=lib-parquet-integration ${{ (matrix.php == '8.5' && matrix.ts == 'nts') && '--coverage-clover=./var/phpunit/coverage/clover/coverage.xml' || '' }}
 
       - name: Run Parquet Adapter Unit Tests with Arrow
         run: just test --testsuite=adapter-parquet-unit
@@ -982,7 +972,7 @@ jobs:
         run: just test --testsuite=adapter-parquet-integration
 
       - name: Upload to Codecov
-        if: ${{ !cancelled() && matrix.php == '8.3' && matrix.ts == 'nts' }}
+        if: ${{ !cancelled() && matrix.php == '8.5' && matrix.ts == 'nts' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
@@ -999,20 +989,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4', '8.5', '8.6']
+        php: ['8.5', '8.6']
         ts: ['nts', 'zts']
         exclude:
-          - php: '8.3'
+          - php: '8.5'
             ts: nts
           - php: '8.6'
             ts: zts
         include:
-          - php: '8.3'
-            dependencies: locked
-          - php: '8.4'
-            dependencies: highest
           - php: '8.5'
-            dependencies: highest
+            dependencies: locked
           - php: '8.6'
             dependencies: highest
 
@@ -1035,7 +1021,7 @@ jobs:
       - name: Setup PHP
         uses: ./.github/actions/setup-php
         with:
-          php-version: '8.3'
+          php-version: '8.5'
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2, phpize, php-config'
@@ -1043,7 +1029,7 @@ jobs:
       - name: Install Composer Dependencies
         uses: ./.github/actions/composer-install
         with:
-          php-version: '8.3'
+          php-version: '8.5'
           dependencies: locked
 
       - name: Setup Rust extension toolchain
@@ -1107,7 +1093,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - php: '8.3'
+          - php: '8.5'
             ts: nts
             dependencies: locked
           - php: '8.6'
@@ -1176,20 +1162,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4', '8.5', '8.6']
+        php: ['8.5', '8.6']
         ts: ['nts', 'zts']
         exclude:
-          - php: '8.3'
+          - php: '8.5'
             ts: nts
           - php: '8.6'
             ts: zts
         include:
-          - php: '8.3'
-            dependencies: locked
-          - php: '8.4'
-            dependencies: highest
           - php: '8.5'
-            dependencies: highest
+            dependencies: locked
           - php: '8.6'
             dependencies: highest
 
@@ -1210,7 +1192,7 @@ jobs:
       - name: Setup PHP
         uses: ./.github/actions/setup-php
         with:
-          php-version: '8.3'
+          php-version: '8.5'
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, :redis'
           ini-values: 'memory_limit=-1'
           tools: 'composer:v2, phpize, php-config'
@@ -1218,7 +1200,7 @@ jobs:
       - name: Install Composer Dependencies
         uses: ./.github/actions/composer-install
         with:
-          php-version: '8.3'
+          php-version: '8.5'
           dependencies: locked
 
       - name: Install build dependencies (Ubuntu)
@@ -1285,7 +1267,7 @@ jobs:
       - name: "Setup PHP"
         uses: "./.github/actions/setup-php"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           coverage: "none"
           extensions: ':psr, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, :redis'
           ini-values: 'memory_limit=-1'
@@ -1299,7 +1281,7 @@ jobs:
       - name: "Install Composer dependencies"
         uses: "./.github/actions/composer-install"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           dependencies: "locked"
           cache-key-suffix: "-locked-phar"
 
@@ -1337,7 +1319,7 @@ jobs:
       - name: "Setup PHP"
         uses: "./.github/actions/setup-php"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           coverage: "none"
           extensions: ':psr, bcmath, curl, dom, hash, json, mbstring, pdo_sqlite, xml, xmlwriter, xmlreader, zip, zlib, :redis'
           ini-values: 'memory_limit=-1'
@@ -1351,14 +1333,14 @@ jobs:
       - name: "Install Composer dependencies"
         uses: "./.github/actions/composer-install"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           dependencies: "locked"
           cache-key-suffix: "-locked"
 
       - name: "Install website Composer dependencies"
         uses: "./.github/actions/composer-install"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           dependencies: "locked"
           working-directory: "web/landing"
           cache-key-suffix: "-website"
@@ -1386,7 +1368,7 @@ jobs:
       fail-fast: false
       matrix:
         php-version:
-          - "8.3"
+          - "8.5"
         operating-system:
           - "ubuntu-24.04"
 
@@ -1514,7 +1496,7 @@ jobs:
       - name: "Setup PHP"
         uses: "./.github/actions/setup-php"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           coverage: "none"
           extensions: ':psr, bcmath, curl, dom, hash, json, mbstring, pdo_sqlite, xml, xmlwriter, xmlreader, zip, zlib, :redis'
           ini-values: 'memory_limit=-1'
@@ -1528,14 +1510,14 @@ jobs:
       - name: "Install Composer dependencies"
         uses: "./.github/actions/composer-install"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           dependencies: "locked"
           cache-key-suffix: "-locked"
 
       - name: "Install website Composer dependencies"
         uses: "./.github/actions/composer-install"
         with:
-          php-version: "8.3"
+          php-version: "8.5"
           dependencies: "locked"
           working-directory: "web/landing"
           cache-key-suffix: "-website"

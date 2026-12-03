@@ -32,11 +32,11 @@ final class WholePartitionFrameTest extends FlowTestCase
 
     public function test_empty_partition_yields_an_empty_frame(): void
     {
-        static::assertSame([0, -1], (new WholePartitionFrame())->bounds(0, rows(schema())));
+        static::assertSame([0, -1], new WholePartitionFrame()->bounds(0, rows(schema())));
     }
 
     public function test_single_row_partition(): void
     {
-        static::assertSame([0, 0], (new WholePartitionFrame())->bounds(0, RowsMother::sequentialIds(1)));
+        static::assertSame([0, 0], new WholePartitionFrame()->bounds(0, RowsMother::sequentialIds(1)));
     }
 }

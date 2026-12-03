@@ -23,7 +23,7 @@ final class IsNullTest extends TestCase
     #[DataProviderExternal(BackendsContext::class, 'backends')]
     public function test_answers_per_row(Backend $backend): void
     {
-        $column = (new FunctionContext(flow_context(config_builder()->backend($backend)->build())))->column(
+        $column = new FunctionContext(flow_context(config_builder()->backend($backend)->build()))->column(
             ref('a')->isNull(),
             [['a' => 1], ['a' => null], ['a' => 3]],
             schema(int_schema('a', nullable: true)),
@@ -37,7 +37,7 @@ final class IsNullTest extends TestCase
     #[DataProviderExternal(BackendsContext::class, 'backends')]
     public function test_a_column_without_nulls_answers(Backend $backend): void
     {
-        $column = (new FunctionContext(flow_context(config_builder()->backend($backend)->build())))->column(
+        $column = new FunctionContext(flow_context(config_builder()->backend($backend)->build()))->column(
             ref('a')->isNull(),
             [['a' => 1], ['a' => 2]],
             schema(int_schema('a', nullable: true)),
@@ -51,7 +51,7 @@ final class IsNullTest extends TestCase
     {
         static::assertSame(
             0,
-            (new FunctionContext(flow_context(config_builder()->backend(new PhpBackend())->build())))
+            new FunctionContext(flow_context(config_builder()->backend(new PhpBackend())->build()))
                 ->column(ref('a')->isNull(), [], schema(int_schema('a', nullable: true)))
                 ->count(),
         );

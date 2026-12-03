@@ -16,7 +16,7 @@ final class ConfiguredFilesystemTest extends FlowTestCase
 {
     public function test_a_configurable_filesystem_round_trips_as_a_secret(): void
     {
-        $description = (new ConfiguredFilesystem(new NativeLocalFilesystem()))->describe();
+        $description = new ConfiguredFilesystem(new NativeLocalFilesystem())->describe();
 
         static::assertNotNull($description);
         static::assertTrue($description->sensitive());
@@ -29,13 +29,13 @@ final class ConfiguredFilesystemTest extends FlowTestCase
         );
         static::assertEquals(
             new NativeLocalFilesystem(),
-            (new Rebuild())->of($description->normalize(), ConfiguredFilesystem::class)->filesystem(),
+            new Rebuild()->of($description->normalize(), ConfiguredFilesystem::class)->filesystem(),
         );
     }
 
     public function test_a_filesystem_with_live_state_does_not_describe(): void
     {
-        static::assertNull((new ConfiguredFilesystem(new MemoryFilesystem()))->describe());
+        static::assertNull(new ConfiguredFilesystem(new MemoryFilesystem())->describe());
     }
 
     public function test_a_class_that_is_not_a_filesystem_is_refused(): void

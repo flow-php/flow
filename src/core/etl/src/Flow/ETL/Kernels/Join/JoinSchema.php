@@ -27,7 +27,7 @@ final readonly class JoinSchema
 
     public function cross(Schema $left, Schema $right): Schema
     {
-        return (new self($this->prefix, $this->dropLeft, $this->dropRight))->output($left, $right);
+        return new self($this->prefix, $this->dropLeft, $this->dropRight)->output($left, $right);
     }
 
     public function merger(Schema $left, Schema $right): RowMerger

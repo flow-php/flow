@@ -35,7 +35,7 @@ final class ExcelReadOptionsTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Sheet name must be a valid Excel sheet name');
 
-        (new ExcelReadOptions())->withSheetName('This is veeeeeery long excel sheet name, longer than 32 characters');
+        new ExcelReadOptions()->withSheetName('This is veeeeeery long excel sheet name, longer than 32 characters');
     }
 
     public function test_each_wither_changes_one_knob_and_keeps_the_rest(): void
@@ -56,7 +56,7 @@ final class ExcelReadOptionsTest extends FlowTestCase
     {
         static::assertEquals(
             new ExcelReadOptions(false, false, 'Sheet2', ExcelReader::XLSX),
-            (new ExcelReadOptions())
+            new ExcelReadOptions()
                 ->withHeader(false)
                 ->withConvertEmptyToNull(false)
                 ->withSheetName('Sheet2')
@@ -66,7 +66,7 @@ final class ExcelReadOptionsTest extends FlowTestCase
 
     public function test_normalize_round_trips_with_and_without_a_format(): void
     {
-        $xlsx = (new ExcelReadOptions(withHeader: false, sheetName: 'Data'))->withFormat(ExcelReader::XLSX);
+        $xlsx = new ExcelReadOptions(withHeader: false, sheetName: 'Data')->withFormat(ExcelReader::XLSX);
 
         static::assertSame(
             [
@@ -79,10 +79,7 @@ final class ExcelReadOptionsTest extends FlowTestCase
             $xlsx->normalize(),
         );
         static::assertEquals($xlsx, ExcelReadOptions::fromArray($xlsx->normalize()));
-        static::assertNull((new ExcelReadOptions())->normalize()['format']);
-        static::assertEquals(
-            new ExcelReadOptions(),
-            ExcelReadOptions::fromArray((new ExcelReadOptions())->normalize()),
-        );
+        static::assertNull(new ExcelReadOptions()->normalize()['format']);
+        static::assertEquals(new ExcelReadOptions(), ExcelReadOptions::fromArray(new ExcelReadOptions()->normalize()));
     }
 }

@@ -81,7 +81,7 @@ final class ColumnChunkTest extends TestCase
 
     public function test_a_location_no_index_can_be_read_from_is_no_location(): void
     {
-        $thrift = (new ColumnChunk(
+        $thrift = new ColumnChunk(
             PhysicalType::INT64,
             Compressions::UNCOMPRESSED,
             2,
@@ -94,7 +94,7 @@ final class ColumnChunkTest extends TestCase
             4,
             null,
             null,
-        ))->toThrift();
+        )->toThrift();
         $thrift->column_index_offset = 100;
         $thrift->column_index_length = 0;
         $thrift->offset_index_offset = -1;

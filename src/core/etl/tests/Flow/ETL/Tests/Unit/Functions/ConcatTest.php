@@ -26,12 +26,12 @@ final class ConcatTest extends FlowTestCase
 {
     public function test_children_of_named_parts_are_a_list(): void
     {
-        static::assertTrue(array_is_list((new Concat(...['p' => 'a', 'q' => lit('b')]))->children()));
+        static::assertTrue(array_is_list(new Concat(...['p' => 'a', 'q' => lit('b')])->children()));
     }
 
     public function test_concat_arrays(): void
     {
-        static::assertSame('["a"]["b","c"]', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('["a"]["b","c"]', new FunctionContext(flow_context())->eval(
             concat(ref('array_1'), ref('array_2')),
             [
                 'array_1' => ['a'],
@@ -43,7 +43,7 @@ final class ConcatTest extends FlowTestCase
 
     public function test_concat_different_types_of_values(): void
     {
-        static::assertSame('1abc["a","b"]', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('1abc["a","b"]', new FunctionContext(flow_context())->eval(
             concat(lit(1), lit('a'), lit('b'), lit('c'), lit(['a', 'b'])),
             [],
             schema(),
@@ -52,7 +52,7 @@ final class ConcatTest extends FlowTestCase
 
     public function test_concat_string_values(): void
     {
-        static::assertSame('abc', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('abc', new FunctionContext(flow_context())->eval(
             concat(lit('a'), lit('b'), lit('c')),
             [],
             schema(),
@@ -61,7 +61,7 @@ final class ConcatTest extends FlowTestCase
 
     public function test_concat_skips_nulls(): void
     {
-        static::assertSame('ac', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('ac', new FunctionContext(flow_context())->eval(
             concat(ref('a'), ref('b'), lit('c')),
             ['a' => 'a', 'b' => null],
             schema(str_schema('a'), str_schema('b', true)),
@@ -70,7 +70,7 @@ final class ConcatTest extends FlowTestCase
 
     public function test_concat_without_arguments_is_an_empty_string(): void
     {
-        static::assertSame('', (new FunctionContext(flow_context()))->eval(concat(), [], schema()));
+        static::assertSame('', new FunctionContext(flow_context())->eval(concat(), [], schema()));
     }
 
     public function test_concat_without_arguments_gives_one_empty_string_per_row(): void
@@ -86,7 +86,7 @@ final class ConcatTest extends FlowTestCase
 
     public function test_string_parts_are_literals(): void
     {
-        static::assertSame('ab', (new FunctionContext(flow_context()))->eval(concat('a', lit('b')), [], schema()));
+        static::assertSame('ab', new FunctionContext(flow_context())->eval(concat('a', lit('b')), [], schema()));
     }
 
     public function test_describe_round_trips(): void

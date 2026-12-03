@@ -172,7 +172,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -381,7 +381,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -643,7 +643,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -872,7 +872,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -989,7 +989,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -1086,7 +1086,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -1180,7 +1180,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -1279,7 +1279,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -1408,7 +1408,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),
@@ -1559,7 +1559,7 @@ final class DremelMapsTest extends TestCase
 
             static::assertEquals(
                 $rows,
-                iterator_to_array((new DremelAssembler(DataConverter::initialize(Options::default())))->assemble(
+                iterator_to_array(new DremelAssembler(DataConverter::initialize(Options::default()))->assemble(
                     $schema->get('m'),
                     new ReadColumnData($schema->get('m'), $readFlatValues),
                 )),

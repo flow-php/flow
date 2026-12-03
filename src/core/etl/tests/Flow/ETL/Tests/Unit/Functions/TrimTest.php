@@ -18,7 +18,7 @@ final class TrimTest extends FlowTestCase
 {
     public function test_trim_both_valid_string(): void
     {
-        static::assertSame('value', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('value', new FunctionContext(flow_context())->eval(
             ref('string')->trim(),
             ['string' => '   value'],
             schema(str_schema('string')),
@@ -27,7 +27,7 @@ final class TrimTest extends FlowTestCase
 
     public function test_trim_left_valid_string(): void
     {
-        static::assertSame('value   ', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('value   ', new FunctionContext(flow_context())->eval(
             ref('string')->trim(Type::LEFT),
             ['string' => '   value   '],
             schema(str_schema('string')),
@@ -36,7 +36,7 @@ final class TrimTest extends FlowTestCase
 
     public function test_trim_right_valid_string(): void
     {
-        static::assertSame('   value', (new FunctionContext(flow_context()))->eval(
+        static::assertSame('   value', new FunctionContext(flow_context())->eval(
             ref('string')->trim(Type::RIGHT),
             ['string' => '   value   '],
             schema(str_schema('string')),
@@ -48,7 +48,7 @@ final class TrimTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Trim function requires non-null value');
 
-        (new FunctionContext(flow_context()))->eval(
+        new FunctionContext(flow_context())->eval(
             ref('string')->trim(),
             ['string' => null],
             schema(str_schema('string', nullable: true)),

@@ -75,7 +75,7 @@ final class StatusLineHeartbeat implements ConsoleHeartbeat
             if ($this->output instanceof ConsoleSectionOutput) {
                 $summary === null ? $this->output->clear() : $this->output->overwrite($summary);
             } else {
-                (new Cursor($this->output))
+                new Cursor($this->output)
                     ->moveToColumn(1)
                     ->clearLine();
 
@@ -149,7 +149,7 @@ final class StatusLineHeartbeat implements ConsoleHeartbeat
                 [implode('', $latest)],
             ],
         );
-        $width = max(1, min(self::MAX_WIDTH, (new Terminal())->getWidth()) - self::INDICATOR_AND_LAST_COLUMN);
+        $width = max(1, min(self::MAX_WIDTH, new Terminal()->getWidth()) - self::INDICATOR_AND_LAST_COLUMN);
 
         foreach ($candidates as $candidate) {
             if ($this->visible($candidate) <= $width) {

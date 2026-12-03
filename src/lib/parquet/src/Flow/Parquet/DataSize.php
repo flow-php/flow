@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\Parquet;
 
+use RoundingMode;
+
 use function round;
 
 final class DataSize
@@ -23,13 +25,13 @@ final class DataSize
     {
         if ($bits instanceof self) {
             $this->bits += $bits->bits;
-            $this->bytes = (int) round($this->bits / 8, 0, PHP_ROUND_HALF_DOWN);
+            $this->bytes = (int) round($this->bits / 8, 0, RoundingMode::HalfTowardsZero);
 
             return;
         }
 
         $this->bits += $bits;
-        $this->bytes = (int) round($this->bits / 8, 0, PHP_ROUND_HALF_DOWN);
+        $this->bytes = (int) round($this->bits / 8, 0, RoundingMode::HalfTowardsZero);
     }
 
     public function addBytes(int $bytes): void
@@ -45,7 +47,7 @@ final class DataSize
     public function bytes(): int
     {
         if ($this->bytes === null) {
-            $this->bytes = (int) round($this->bits / 8, 0, PHP_ROUND_HALF_DOWN);
+            $this->bytes = (int) round($this->bits / 8, 0, RoundingMode::HalfTowardsZero);
         }
 
         return $this->bytes;
@@ -55,13 +57,13 @@ final class DataSize
     {
         if ($bits instanceof self) {
             $this->bits -= $bits->bits;
-            $this->bytes = (int) round($this->bits / 8, 0, PHP_ROUND_HALF_DOWN);
+            $this->bytes = (int) round($this->bits / 8, 0, RoundingMode::HalfTowardsZero);
 
             return;
         }
 
         $this->bits -= $bits;
-        $this->bytes = (int) round($this->bits / 8, 0, PHP_ROUND_HALF_DOWN);
+        $this->bytes = (int) round($this->bits / 8, 0, RoundingMode::HalfTowardsZero);
     }
 
     public function subBytes(int $bytes): void

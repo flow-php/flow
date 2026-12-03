@@ -30,7 +30,7 @@ final class OptimizerTest extends FlowTestCase
         $log = new ArrayObject();
         $plan = NodeMother::plan(NodeMother::read());
 
-        $optimized = (new Optimizer(new RecordingRule('first', $log), new RecordingRule('second', $log)))->optimize(
+        $optimized = new Optimizer(new RecordingRule('first', $log), new RecordingRule('second', $log))->optimize(
             $plan,
             config()->backend(),
         );
@@ -45,7 +45,7 @@ final class OptimizerTest extends FlowTestCase
         $log = new ArrayObject();
         $plan = NodeMother::plan(NodeMother::crossJoin(NodeMother::read(), NodeMother::plan(NodeMother::read())->root));
 
-        (new Optimizer(new RecordingRule('first', $log), new RecordingRule('second', $log)))->optimize(
+        new Optimizer(new RecordingRule('first', $log), new RecordingRule('second', $log))->optimize(
             $plan,
             config()->backend(),
         );
@@ -57,7 +57,7 @@ final class OptimizerTest extends FlowTestCase
     {
         $plan = NodeMother::plan(NodeMother::read());
 
-        static::assertSame($plan, (new Optimizer())->optimize($plan, config()->backend()));
+        static::assertSame($plan, new Optimizer()->optimize($plan, config()->backend()));
     }
 
     public function test_default_registers_combine_limits_combine_sort_and_limit_push_filter_push_offset_push_limit_then_count_from_statistics(): void
@@ -120,7 +120,7 @@ final class OptimizerTest extends FlowTestCase
             [CombineLimits::class, RecordingRule::class],
             array_map(
                 static fn($rule) => $rule::class,
-                (new Optimizer(new CombineLimits()))
+                new Optimizer(new CombineLimits())
                     ->with(new RecordingRule('first', $log))
                     ->rules(),
             ),
@@ -147,6 +147,6 @@ final class OptimizerTest extends FlowTestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(CombineLimits::class . ' is already a registered optimizer rule');
 
-        (new Optimizer())->with(new CombineLimits(), new CombineLimits());
+        new Optimizer()->with(new CombineLimits(), new CombineLimits());
     }
 }

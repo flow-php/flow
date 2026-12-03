@@ -59,7 +59,7 @@ final readonly class KeysetSortClause
                 || $sortBy->getSortbyNulls() !== SortByNulls::SORTBY_NULLS_DEFAULT
                 || $direction !== $key->order
                 || $columnRef === null
-                || (new Column($columnRef))->name() !== QualifiedIdentifier::parse($key->column)->name()
+                || new Column($columnRef)->name() !== QualifiedIdentifier::parse($key->column)->name()
             ) {
                 throw new PaginationException(sprintf(
                     'Keyset pagination requires ORDER BY item #%d to be the key "%s %s" with no NULLS clause, ordinal, expression or USING',

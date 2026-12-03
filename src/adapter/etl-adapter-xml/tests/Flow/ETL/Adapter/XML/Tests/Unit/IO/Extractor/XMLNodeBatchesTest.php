@@ -27,7 +27,7 @@ final class XMLNodeBatchesTest extends FlowTestCase
     public function test_documents_are_rows_of_utf8_node_documents_in_batches(): void
     {
         $batches = iterator_to_array(
-            (new XMLNodeBatches(new XMLNodes('rows/row'), 2, 8192))->documents(
+            new XMLNodeBatches(new XMLNodes('rows/row'), 2, 8192)->documents(
                 new StringSourceStream(path('memory://a.xml'), '<rows><row>ż</row><row>2</row><row>3</row></rows>'),
                 schema(xml_schema('node'), str_schema('other', nullable: true)),
                 new PhpBackend(),
@@ -50,7 +50,7 @@ final class XMLNodeBatchesTest extends FlowTestCase
         static::assertInstanceOf(XMLDefinition::class, $node);
 
         $batches = iterator_to_array(
-            (new XMLNodeBatches(new XMLNodes('rows/row'), 2, 8192))->physicals(
+            new XMLNodeBatches(new XMLNodes('rows/row'), 2, 8192)->physicals(
                 new StringSourceStream(path('memory://a.xml'), '<rows><row a="ż"/><row>2</row><row>3</row></rows>'),
                 $node,
                 schema($node),
@@ -76,7 +76,7 @@ final class XMLNodeBatchesTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->toArray(),
                 iterator_to_array(
-                    (new XMLNodeBatches(new XMLNodes('rows/row'), 2, 8192))->strings(
+                    new XMLNodeBatches(new XMLNodes('rows/row'), 2, 8192)->strings(
                         new StringSourceStream(
                             path('memory://a.xml'),
                             '<rows><row>ż</row><row>2</row><row>3</row></rows>',

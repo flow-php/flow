@@ -28,7 +28,7 @@ final class RenameColumnTransformerTest extends FlowTestCase
 {
     public function test_renaming_keeps_the_column_position_and_its_values(): void
     {
-        $renamed = (new RenameColumnTransformer('a', 'x'))->transform(
+        $renamed = new RenameColumnTransformer('a', 'x')->transform(
             array_to_rows([['a' => 1, 'b' => 2]], schema(integer_schema('a'), integer_schema('b'))),
             flow_context(config())->backend(),
         );
@@ -41,7 +41,7 @@ final class RenameColumnTransformerTest extends FlowTestCase
     {
         static::assertEquals(
             schema(integer_schema('new_int'), string_schema('status')),
-            (new RenameColumnTransformer('old_int', 'new_int'))->bind(schema(
+            new RenameColumnTransformer('old_int', 'new_int')->bind(schema(
                 integer_schema('old_int'),
                 string_schema('status'),
             ))->output,
@@ -52,7 +52,7 @@ final class RenameColumnTransformerTest extends FlowTestCase
     {
         $input = schema(integer_schema('id'));
 
-        static::assertEquals($input, (new RenameColumnTransformer('id', 'id'))->bind($input)->output);
+        static::assertEquals($input, new RenameColumnTransformer('id', 'id')->bind($input)->output);
     }
 
     public function test_renaming_entries(): void
@@ -80,8 +80,8 @@ final class RenameColumnTransformerTest extends FlowTestCase
                     string_schema('nothing', nullable: true),
                 ),
             ),
-            (new RenameColumnTransformer('null', 'nothing'))->transform(
-                (new RenameColumnTransformer('old_int', 'new_int'))->transform(
+            new RenameColumnTransformer('null', 'nothing')->transform(
+                new RenameColumnTransformer('old_int', 'new_int')->transform(
                     array_to_rows(
                         [[
                             'old_int' => 1000,
@@ -113,7 +113,7 @@ final class RenameColumnTransformerTest extends FlowTestCase
     {
         $metadata = schema_metadata(['description' => 'test metadata', 'priority' => 1]);
 
-        $outputRows = (new RenameColumnTransformer('old_name', 'new_name'))->transform(array_to_rows([[
+        $outputRows = new RenameColumnTransformer('old_name', 'new_name')->transform(array_to_rows([[
             'old_name' => 'test value',
         ]], schema(string_schema('old_name', metadata: $metadata))), flow_context(config())->backend());
 
@@ -125,7 +125,7 @@ final class RenameColumnTransformerTest extends FlowTestCase
     {
         $inputRows = array_to_rows([['name' => 'value']], schema(string_schema('name')));
 
-        static::assertSame($inputRows, (new RenameColumnTransformer('name', 'name'))->transform(
+        static::assertSame($inputRows, new RenameColumnTransformer('name', 'name')->transform(
             $inputRows,
             flow_context(config())->backend(),
         ));
@@ -151,6 +151,6 @@ final class RenameColumnTransformerTest extends FlowTestCase
     {
         $schema = schema(int_schema('id'), str_schema('name'));
 
-        static::assertSame($schema, (new RenameColumnTransformer('name', 'name'))->bind($schema)->output);
+        static::assertSame($schema, new RenameColumnTransformer('name', 'name')->bind($schema)->output);
     }
 }

@@ -36,7 +36,7 @@ final class ListingScanTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
-                    (new ListingScan(
+                    new ListingScan(
                         new SourceFiles(MemoryFiles::with([
                             'memory://dir/a' => 'a',
                             'memory://dir/b' => 'b',
@@ -44,7 +44,7 @@ final class ListingScanTest extends FlowTestCase
                         ]), path('memory://dir/*')),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
-                    ))->scan(
+                    )->scan(
                         flow_context()->backend(),
                         new Criteria(),
                         schema(str_schema('path'), map_schema('partitions', type_map(type_string(), type_string()))),
@@ -63,7 +63,7 @@ final class ListingScanTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
-                    (new ListingScan(
+                    new ListingScan(
                         new SourceFiles(MemoryFiles::with([
                             'memory://dir/a' => 'a',
                             'memory://dir/b' => 'b',
@@ -71,7 +71,7 @@ final class ListingScanTest extends FlowTestCase
                         ]), path('memory://dir/*')),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
-                    ))->scan(
+                    )->scan(
                         flow_context()->backend(),
                         new Criteria(conjuncts: [
                             ref('path')->notEquals(lit('memory://dir/a')),
@@ -89,7 +89,7 @@ final class ListingScanTest extends FlowTestCase
     public function test_the_scan_stops_once_the_limit_of_rows_is_handed_out(): void
     {
         static::assertCount(1, iterator_to_array(
-            (new ListingScan(
+            new ListingScan(
                 new SourceFiles(MemoryFiles::with([
                     'memory://dir/a' => 'a',
                     'memory://dir/b' => 'b',
@@ -97,7 +97,7 @@ final class ListingScanTest extends FlowTestCase
                 ]), path('memory://dir/*')),
                 new FileColumns([], new PartitionTypes(), false),
                 new PathPartitionsRow(),
-            ))->scan(
+            )->scan(
                 flow_context()->backend(),
                 new Criteria(limit: 1),
                 schema(str_schema('path'), map_schema('partitions', type_map(type_string(), type_string()))),
@@ -114,7 +114,7 @@ final class ListingScanTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
-                    (new ListingScan(
+                    new ListingScan(
                         new SourceFiles(MemoryFiles::with([
                             'memory://dir/a' => 'a',
                             'memory://dir/b' => 'b',
@@ -123,7 +123,7 @@ final class ListingScanTest extends FlowTestCase
                         ]), path('memory://dir/*')),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
-                    ))->scan(
+                    )->scan(
                         flow_context()->backend(),
                         new Criteria(offset: 1, conjuncts: [ref('path')->notEquals(lit('memory://dir/a'))]),
                         schema(str_schema('path'), map_schema('partitions', type_map(type_string(), type_string()))),
@@ -142,7 +142,7 @@ final class ListingScanTest extends FlowTestCase
             array_map(
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
-                    (new ListingScan(
+                    new ListingScan(
                         new SourceFiles(MemoryFiles::with([
                             'memory://dir/a' => 'a',
                             'memory://dir/b' => 'b',
@@ -150,7 +150,7 @@ final class ListingScanTest extends FlowTestCase
                         ]), path('memory://dir/*')),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
-                    ))->scan(
+                    )->scan(
                         flow_context()->backend(),
                         new Criteria(limit: 2),
                         schema(str_schema('path'), map_schema('partitions', type_map(type_string(), type_string()))),
@@ -164,14 +164,14 @@ final class ListingScanTest extends FlowTestCase
 
     public function test_a_stop_signal_ends_the_scan(): void
     {
-        $criteria = (new ListingScan(
+        $criteria = new ListingScan(
             new SourceFiles(MemoryFiles::with([
                 'memory://dir/a' => 'a',
                 'memory://dir/b' => 'b',
             ]), path('memory://dir/*')),
             new FileColumns([], new PartitionTypes(), false),
             new PathPartitionsRow(),
-        ))->scan(
+        )->scan(
             flow_context()->backend(),
             new Criteria(),
             schema(str_schema('path'), map_schema('partitions', type_map(type_string(), type_string()))),

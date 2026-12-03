@@ -32,7 +32,7 @@ final class ConfiguredS3ClientTest extends TestCase
             'endpoint' => 'http://s3.test',
         ];
 
-        static::assertSame($configuration, (new ConfiguredS3Client($configuration))->normalize());
+        static::assertSame($configuration, new ConfiguredS3Client($configuration)->normalize());
     }
 
     public function test_the_client_is_built_once(): void
@@ -56,14 +56,14 @@ final class ConfiguredS3ClientTest extends TestCase
     {
         $server = stream_socket_server('tcp://127.0.0.1:0');
         static::assertNotFalse($server);
-        $client = (new ConfiguredS3Client([
+        $client = new ConfiguredS3Client([
             'region' => 'eu-west-1',
             'accessKeyId' => 'k',
             'accessKeySecret' => 's',
             'pathStyleEndpoint' => 'true',
             'endpoint' => 'http://' . type_string()->assert(stream_socket_get_name($server, false)),
             'http' => ['timeout' => 0.2, 'max_duration' => 0, 'max_retries' => 0],
-        ]))->client();
+        ])->client();
         $start = microtime(true);
 
         try {
@@ -79,14 +79,14 @@ final class ConfiguredS3ClientTest extends TestCase
     {
         $server = stream_socket_server('tcp://127.0.0.1:0');
         static::assertNotFalse($server);
-        $client = (new ConfiguredS3Client([
+        $client = new ConfiguredS3Client([
             'region' => 'eu-west-1',
             'accessKeyId' => 'k',
             'accessKeySecret' => 's',
             'pathStyleEndpoint' => 'true',
             'endpoint' => 'http://' . type_string()->assert(stream_socket_get_name($server, false)),
             'http' => ['timeout' => 0.2, 'max_duration' => 0.5, 'max_retries' => 3],
-        ]))->client();
+        ])->client();
         $start = microtime(true);
 
         try {
@@ -117,7 +117,7 @@ final class ConfiguredS3ClientTest extends TestCase
             'protocol' => 'aws-s3',
             'bucket' => 'bucket',
             'client' => ['regions' => ['eu-west-1'], 'http' => ['timeout' => 1]],
-            'options' => (new Options())->normalize(),
+            'options' => new Options()->normalize(),
         ])->readFrom(path('aws-s3://a.txt'));
     }
 

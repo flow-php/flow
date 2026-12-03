@@ -19,7 +19,7 @@ final class CombineLimitsTest extends FlowTestCase
         $read = NodeMother::read();
         $plan = NodeMother::plan(NodeMother::limit(NodeMother::limit($read, 10), 3));
 
-        $root = (new CombineLimits())->apply($plan, config()->backend())->root->children()[0];
+        $root = new CombineLimits()->apply($plan, config()->backend())->root->children()[0];
 
         static::assertInstanceOf(Limit::class, $root);
         static::assertSame(3, $root->limit);
@@ -31,7 +31,7 @@ final class CombineLimitsTest extends FlowTestCase
         $read = NodeMother::read();
         $plan = NodeMother::plan(NodeMother::limit(NodeMother::limit(NodeMother::limit($read, 10), 2), 7));
 
-        $root = (new CombineLimits())->apply($plan, config()->backend())->root->children()[0];
+        $root = new CombineLimits()->apply($plan, config()->backend())->root->children()[0];
 
         static::assertInstanceOf(Limit::class, $root);
         static::assertSame(2, $root->limit);
@@ -42,7 +42,7 @@ final class CombineLimitsTest extends FlowTestCase
     {
         $plan = NodeMother::plan(NodeMother::limit(NodeMother::select(NodeMother::limit(NodeMother::read(), 10)), 3));
 
-        $root = (new CombineLimits())->apply($plan, config()->backend())->root->children()[0];
+        $root = new CombineLimits()->apply($plan, config()->backend())->root->children()[0];
 
         static::assertSame($plan->root->children()[0], $root);
         static::assertInstanceOf(Limit::class, $root);

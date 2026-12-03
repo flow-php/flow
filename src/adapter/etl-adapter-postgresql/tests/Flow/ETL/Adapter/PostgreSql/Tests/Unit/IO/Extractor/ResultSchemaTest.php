@@ -100,9 +100,9 @@ final class ResultSchemaTest extends FlowTestCase
     public function test_every_mapped_postgresql_type_becomes_a_nullable_definition(string $type): void
     {
         static::assertTrue(
-            (new ResultSchema())
+            new ResultSchema()
                 ->of(
-                    (new SpyClient())->willDescribe(ColumnMother::of(['value' => $type])),
+                    new SpyClient()->willDescribe(ColumnMother::of(['value' => $type])),
                     ReadQuery::of('SELECT value FROM t', self::class),
                     [],
                     self::class,
@@ -121,8 +121,8 @@ final class ResultSchemaTest extends FlowTestCase
             $type,
         ));
 
-        (new ResultSchema())->of(
-            (new SpyClient())->willDescribe(ColumnMother::of(['value' => $type])),
+        new ResultSchema()->of(
+            new SpyClient()->willDescribe(ColumnMother::of(['value' => $type])),
             ReadQuery::of('SELECT value FROM t', self::class),
             [],
             self::class,
@@ -134,9 +134,9 @@ final class ResultSchemaTest extends FlowTestCase
         // The element type admits null because a pg array may hold SQL NULLs.
         static::assertEquals(
             type_list(type_optional(type_integer())),
-            (new ResultSchema())
+            new ResultSchema()
                 ->of(
-                    (new SpyClient())->willDescribe(ColumnMother::of(['tags' => '_int4'])),
+                    new SpyClient()->willDescribe(ColumnMother::of(['tags' => '_int4'])),
                     ReadQuery::of('SELECT tags FROM t', self::class),
                     [],
                     self::class,
@@ -154,8 +154,8 @@ final class ResultSchemaTest extends FlowTestCase
         );
 
         try {
-            (new ResultSchema())->of(
-                (new SpyClient())->willRefuseDescribe($refused),
+            new ResultSchema()->of(
+                new SpyClient()->willRefuseDescribe($refused),
                 ReadQuery::of('SELECT 1;;', self::class),
                 [],
                 self::class,
@@ -176,15 +176,15 @@ final class ResultSchemaTest extends FlowTestCase
 
     public function test_a_rethrown_database_error_inside_an_open_transaction_rolls_back_to_the_savepoint(): void
     {
-        $client = (new SpyClient(
+        $client = new SpyClient(
             transactionNestingLevel: 1,
-        ))->willRefuseDescribe(QueryException::executionFailed('SELECT id FROM t', PostgreSqlError::fromDiagnostics(
+        )->willRefuseDescribe(QueryException::executionFailed('SELECT id FROM t', PostgreSqlError::fromDiagnostics(
             '42P01',
             'relation "t" does not exist',
         )));
 
         try {
-            (new ResultSchema())->of($client, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
+            new ResultSchema()->of($client, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
         } catch (QueryException) {
         }
 
@@ -197,8 +197,8 @@ final class ResultSchemaTest extends FlowTestCase
         $refused = QueryException::executionFailed('SELECT id FROM t', PostgreSqlError::fromDiagnostics($state, 'x'));
 
         try {
-            (new ResultSchema())->of(
-                (new SpyClient())->willRefuseDescribe($refused),
+            new ResultSchema()->of(
+                new SpyClient()->willRefuseDescribe($refused),
                 ReadQuery::of('SELECT id FROM t', self::class),
                 [],
                 self::class,
@@ -211,13 +211,13 @@ final class ResultSchemaTest extends FlowTestCase
 
     public function test_a_refused_probe_inside_an_open_transaction_rolls_back_to_the_savepoint(): void
     {
-        $client = (new SpyClient(transactionNestingLevel: 1))->willRefuseDescribe(QueryException::executionFailed(
+        $client = new SpyClient(transactionNestingLevel: 1)->willRefuseDescribe(QueryException::executionFailed(
             'SELECT 1;;',
             PostgreSqlError::unknown('syntax error'),
         ));
 
         try {
-            (new ResultSchema())->of($client, ReadQuery::of('SELECT 1;;', self::class), [], self::class);
+            new ResultSchema()->of($client, ReadQuery::of('SELECT 1;;', self::class), [], self::class);
         } catch (SchemaNotDerivableException) {
         }
 
@@ -226,27 +226,27 @@ final class ResultSchemaTest extends FlowTestCase
 
     public function test_a_savepoint_wraps_the_probe_inside_an_open_transaction(): void
     {
-        $nested = (new SpyClient(transactionNestingLevel: 1))->willDescribe(ColumnMother::of(['id' => 'int8']));
-        (new ResultSchema())->of($nested, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
+        $nested = new SpyClient(transactionNestingLevel: 1)->willDescribe(ColumnMother::of(['id' => 'int8']));
+        new ResultSchema()->of($nested, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
 
         // Rolled back, not committed: the probe is a read-only LIMIT 0, so discarding the savepoint
         // is equivalent and closes every failure path with one unconditional finally.
         static::assertSame(['beginTransaction', 'describe', 'rollBack'], $nested->calls);
 
-        $topLevel = (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8']));
-        (new ResultSchema())->of($topLevel, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
+        $topLevel = new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8']));
+        new ResultSchema()->of($topLevel, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
 
         static::assertSame(['describe'], $topLevel->calls);
     }
 
     public function test_a_savepoint_is_released_when_describe_throws_something_other_than_a_query_exception(): void
     {
-        $client = (new SpyClient(transactionNestingLevel: 1))->willThrowFromDescribe(
+        $client = new SpyClient(transactionNestingLevel: 1)->willThrowFromDescribe(
             new RuntimeException('parser blew up'),
         );
 
         try {
-            (new ResultSchema())->of($client, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
+            new ResultSchema()->of($client, ReadQuery::of('SELECT id FROM t', self::class), [], self::class);
             static::fail('the throwable should propagate');
         } catch (RuntimeException $e) {
             static::assertSame('parser blew up', $e->getMessage());
@@ -257,8 +257,8 @@ final class ResultSchemaTest extends FlowTestCase
 
     public function test_duplicate_output_names_collapse_last_wins(): void
     {
-        $schema = (new ResultSchema())->of(
-            (new SpyClient())->willDescribe([ColumnMother::pair('a', 'int8'), ColumnMother::pair('a', 'text')]),
+        $schema = new ResultSchema()->of(
+            new SpyClient()->willDescribe([ColumnMother::pair('a', 'int8'), ColumnMother::pair('a', 'text')]),
             ReadQuery::of('SELECT id AS a, label AS a FROM t', self::class),
             [],
             self::class,
@@ -270,9 +270,9 @@ final class ResultSchemaTest extends FlowTestCase
 
     public function test_the_probe_never_receives_the_callers_values(): void
     {
-        $client = (new SpyClient())->willDescribe(ColumnMother::of(['id' => 'int8']));
+        $client = new SpyClient()->willDescribe(ColumnMother::of(['id' => 'int8']));
 
-        (new ResultSchema())->of(
+        new ResultSchema()->of(
             $client,
             ReadQuery::of('SELECT id FROM t WHERE id > $1', self::class),
             [42],

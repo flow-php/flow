@@ -55,8 +55,8 @@ function write_ods(string $file, array $rows): void
     write(new OdsWriter(), $file, $rows);
 }
 
-$dateStyle = (new Style())->withFormat('yyyy-mm-dd');
-$dateTimeStyle = (new Style())->withFormat('yyyy-mm-dd hh:mm:ss');
+$dateStyle = new Style()->withFormat('yyyy-mm-dd');
+$dateTimeStyle = new Style()->withFormat('yyyy-mm-dd hh:mm:ss');
 
 write_xlsx($dir . '/header_only.xlsx', [['id', 'name']]);
 write_ods($dir . '/header_only.ods', [['id', 'name']]);

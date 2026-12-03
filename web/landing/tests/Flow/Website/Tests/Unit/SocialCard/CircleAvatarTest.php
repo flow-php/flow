@@ -32,7 +32,7 @@ final class CircleAvatarTest extends TestCase
         $canvas = imagecreatetruecolor(width: 100, height: 100);
         static::assertNotFalse($canvas);
 
-        static::assertTrue((new CircleAvatar())->draw($canvas, $workDir . '/avatar.png', x: 10, y: 10, size: 48));
+        static::assertTrue(new CircleAvatar()->draw($canvas, $workDir . '/avatar.png', x: 10, y: 10, size: 48));
         static::assertSame(0xFF_0000, imagecolorat($canvas, x: 34, y: 34));
     }
 
@@ -41,7 +41,7 @@ final class CircleAvatarTest extends TestCase
         $canvas = imagecreatetruecolor(width: 100, height: 100);
         static::assertNotFalse($canvas);
 
-        static::assertFalse((new CircleAvatar())->draw($canvas, '/nonexistent/avatar.png', x: 0, y: 0, size: 48));
+        static::assertFalse(new CircleAvatar()->draw($canvas, '/nonexistent/avatar.png', x: 0, y: 0, size: 48));
     }
 
     public function test_returns_false_for_a_file_that_is_not_an_image(): void
@@ -53,6 +53,6 @@ final class CircleAvatarTest extends TestCase
         $canvas = imagecreatetruecolor(width: 100, height: 100);
         static::assertNotFalse($canvas);
 
-        static::assertFalse((new CircleAvatar())->draw($canvas, $workDir . '/avatar.png', x: 0, y: 0, size: 48));
+        static::assertFalse(new CircleAvatar()->draw($canvas, $workDir . '/avatar.png', x: 0, y: 0, size: 48));
     }
 }

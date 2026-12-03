@@ -43,7 +43,7 @@ final readonly class PromotingUnifier implements TypeUnifier
         $rightIsContainer = $right instanceof ListType || $right instanceof MapType || $right instanceof StructureType;
 
         if ($left instanceof OptionalType || $right instanceof OptionalType || $leftIsContainer && $rightIsContainer) {
-            return $this->containers->unify($left, $right, $this->unify(...), (new StrictUnifier())->unify(...));
+            return $this->containers->unify($left, $right, $this->unify(...), new StrictUnifier()->unify(...));
         }
 
         // TypeCoercion.scala:112 stringPromotion - any non-container atomic except boolean promotes to string.

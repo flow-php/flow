@@ -107,7 +107,7 @@ final class IntegerPreImageTest extends TestCase
 
     public function test_an_infinity_is_beyond_exact_integers(): void
     {
-        static::assertNull((new IntegerPreImage(PHP_INT_MIN, PHP_INT_MAX))->equal(INF));
-        static::assertEquals(new EqualRange(3, 2), (new IntegerPreImage(PHP_INT_MIN, PHP_INT_MAX))->equal(2.5));
+        static::assertNull(new IntegerPreImage(PHP_INT_MIN, PHP_INT_MAX)->equal(INF));
+        static::assertEquals(new EqualRange(3, 2), new IntegerPreImage(PHP_INT_MIN, PHP_INT_MAX)->equal(2.5));
     }
 }
