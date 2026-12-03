@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use arrow_array::ArrayRef;
 use arrow_select::concat::concat;
-use ext_php_rs::convert::{FromZvalMut, IntoZval};
+use ext_php_rs::convert::IntoZval;
 use ext_php_rs::flags::ClassFlags;
 use ext_php_rs::prelude::*;
 use ext_php_rs::types::{ZendHashTable, Zval};
@@ -163,7 +163,7 @@ pub struct RustParquetOpenSource {
 impl RustParquetOpenSource {
     /// `$file`: the `flow_php` engine's `FlowPhpParquetFileReader`, which owns the stream.
     pub fn __construct(file: &Zval) -> PhpResult<Self> {
-        if file.extract::<&EngineFileReader>().is_none() {
+        if file.extract::<ClassRef<EngineFileReader>>().is_none() {
             return Err(ext_exception(
                 "flow_php expected a Flow\\ETL\\Adapter\\Parquet\\IO\\Engine\\FlowPhpParquetFileReader",
             ));
@@ -189,7 +189,7 @@ impl RustParquetOpenSource {
 
         let file = self
             .file
-            .extract::<&EngineFileReader>()
+            .extract::<ClassRef<EngineFileReader>>()
             .ok_or_else(|| ext_exception("flow_php expected its FlowPhpParquetFileReader"))?;
         let batch_size = batch_size(batchSize)?;
         let (stream, meta) = file.read()?;
@@ -255,7 +255,7 @@ pub struct RustParquetFileWriter {
 impl RustParquetFileWriter {
     /// `$writer` owns the stream; `$conformance` and `$backend` come from the run.
     pub fn __construct(writer: &Zval, conformance: &Zval, backend: &Zval) -> PhpResult<Self> {
-        if writer.extract::<&EngineFileWriter>().is_none() {
+        if writer.extract::<ClassRef<EngineFileWriter>>().is_none() {
             return Err(ext_exception(
                 "flow_php expected a Flow\\ETL\\Adapter\\Parquet\\IO\\Engine\\FlowPhpParquetFileWriter",
             ));
@@ -291,7 +291,7 @@ impl RustParquetFileWriter {
 
         ht_for_each(columns, |name, index, column| {
             let name = column_key(name, index);
-            let data = match column.extract::<&RustColumn>() {
+            let data = match column.extract::<ClassRef<RustColumn>>() {
                 Some(native) => Arc::clone(native.data()),
                 None => native_column(&call_method(&schema, "get", &mut [zval_str(&name)])?, column)?.1,
             };
@@ -301,7 +301,8 @@ impl RustParquetFileWriter {
             Ok(())
         })?;
 
-        <&mut EngineFileWriter>::from_zval_mut(&mut self.writer)
+        self.writer
+            .extract::<ClassRefMut<EngineFileWriter>>()
             .ok_or_else(|| ext_exception("flow_php expected its FlowPhpParquetFileWriter"))?
             .write_arrow_columns(count, &arrays)
     }

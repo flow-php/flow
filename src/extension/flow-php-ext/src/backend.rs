@@ -403,7 +403,7 @@ impl RustBackend {
 
     #[php(name = "isNull")]
     pub fn is_null(&self, column: &Zval) -> PhpResult<ColumnValue> {
-        match column.extract::<&RustColumn>() {
+        match column.extract::<ClassRef<RustColumn>>() {
             Some(native) => Ok(ColumnValue(boolean_column(is_null(native.data()))?.into_zval(false)?)),
             None => self.adopt_result(call_method(
                 &instance(PHP_BACKEND)?,
@@ -415,7 +415,7 @@ impl RustBackend {
 
     #[php(name = "isNotNull")]
     pub fn is_not_null(&self, column: &Zval) -> PhpResult<ColumnValue> {
-        match column.extract::<&RustColumn>() {
+        match column.extract::<ClassRef<RustColumn>>() {
             Some(native) => Ok(ColumnValue(
                 boolean_column(is_not_null(native.data()))?.into_zval(false)?,
             )),
@@ -468,7 +468,7 @@ impl RustBackend {
     }
 
     pub fn adopt(&self, definition: &Zval, column: &Zval) -> PhpResult<ColumnValue> {
-        if column.extract::<&RustColumn>().is_some() {
+        if column.extract::<ClassRef<RustColumn>>().is_some() {
             return Ok(ColumnValue(column.shallow_clone()));
         }
 
@@ -668,12 +668,12 @@ pub fn adopt_batch(adoption: &Adoption, held: HeldBatch) -> PhpResult<Zval> {
 /// `$column` as a `RustColumn`'s plan and data: itself, or `RustBackend`'s adoption of it under `$definition`.
 pub fn native_column(definition: &Zval, column: &Zval) -> PhpResult<(Rc<TypePlan>, ArrayRef)> {
     let adopted;
-    let native = match column.extract::<&RustColumn>() {
+    let native = match column.extract::<ClassRef<RustColumn>>() {
         Some(native) => native,
         None => {
             adopted = RustBackend.adopt(definition, column)?.0;
             adopted
-                .extract::<&RustColumn>()
+                .extract::<ClassRef<RustColumn>>()
                 .ok_or_else(|| ext_exception("flow_php expected RustBackend::adopt() to build a RustColumn"))?
         }
     };

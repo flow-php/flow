@@ -5,7 +5,7 @@ use std::sync::Arc;
 use arrow_array::cast::AsArray;
 use arrow_array::types::Int64Type;
 use ext_php_rs::exception::PhpException;
-use ext_php_rs::types::Zval;
+use ext_php_rs::types::{ClassRef, Zval};
 use flow_column_kernels::arithmetic::{floats, ints, modulo, Operator};
 
 use crate::column::RustColumn;
@@ -56,8 +56,11 @@ pub fn native_modulo(left: &Zval, right: &Zval) -> Result<Option<RustColumn>, Ph
 }
 
 // a null operand is PHP's refusal, raised at its row by the PHP lane
-fn null_free<'a>(left: &'a Zval, right: &'a Zval) -> Option<(&'a RustColumn, &'a RustColumn)> {
-    let (left, right) = (left.extract::<&RustColumn>()?, right.extract::<&RustColumn>()?);
+fn null_free<'a>(left: &'a Zval, right: &'a Zval) -> Option<(ClassRef<'a, RustColumn>, ClassRef<'a, RustColumn>)> {
+    let (left, right) = (
+        left.extract::<ClassRef<RustColumn>>()?,
+        right.extract::<ClassRef<RustColumn>>()?,
+    );
 
     (left.data().null_count() == 0 && right.data().null_count() == 0).then_some((left, right))
 }

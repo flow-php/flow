@@ -10,7 +10,7 @@ use arrow_schema::{ArrowError, DataType};
 use arrow_select::take::take;
 use ext_php_rs::convert::IntoZval;
 use ext_php_rs::exception::PhpException;
-use ext_php_rs::types::{ZendHashTable, ZendObject, Zval};
+use ext_php_rs::types::{ClassRef, ZendHashTable, ZendObject, Zval};
 use flow_column_kernels::sort::{php_ordered_floats, stable_indices, SortColumn, SortOptions};
 
 use crate::backend::rows_from_columns;
@@ -42,7 +42,7 @@ pub fn native_sort(rows: &Zval, sort_columns: &Zval) -> Result<Option<Zval>, Php
 
     ht_for_each(columns, |name, index, column| {
         let native = column
-            .extract::<&RustColumn>()
+            .extract::<ClassRef<RustColumn>>()
             .ok_or_else(|| ext_exception("flow_php expected a RustColumn"))?;
         let gathered = take(native.data().as_ref(), &indices, None)
             .map_err(|e| ext_exception(format!("flow_php failed to gather sorted rows: {e}")))?;
@@ -62,7 +62,7 @@ fn every_column_native(columns: &ZendHashTable) -> Result<bool, PhpException> {
     let mut native = true;
 
     ht_for_each(columns, |_, _, column| {
-        native &= column.extract::<&RustColumn>().is_some();
+        native &= column.extract::<ClassRef<RustColumn>>().is_some();
 
         Ok(())
     })?;
@@ -145,10 +145,10 @@ pub fn handed_off_native_bytes(rows: &Zval, sort_columns: &Zval) -> Result<i64, 
         if let Some(native) = name
             .zend_str()
             .and_then(|name| ht_get(columns, name.as_bytes()))
-            .and_then(|column| column.extract::<&RustColumn>())
+            .and_then(|column| column.extract::<ClassRef<RustColumn>>())
         {
             // a PHP copy holds a value twice the native width: a 16 B zval for an 8 B int, a zend_string header
-            keys += 2 * slice_bytes(native)?;
+            keys += 2 * slice_bytes(&native)?;
         }
     }
 
@@ -159,8 +159,8 @@ fn native_bytes(columns: &ZendHashTable) -> Result<i64, PhpException> {
     let mut bytes = 0;
 
     ht_for_each(columns, |_, _, column| {
-        if let Some(native) = column.extract::<&RustColumn>() {
-            bytes += slice_bytes(native)?;
+        if let Some(native) = column.extract::<ClassRef<RustColumn>>() {
+            bytes += slice_bytes(&native)?;
         }
 
         Ok(())
@@ -197,13 +197,13 @@ fn array_slice_bytes(array: &dyn Array) -> Result<usize, ArrowError> {
 fn ordered_column<'a>(
     columns: &'a ZendHashTable,
     sort_column: &ZendObject,
-) -> Result<Option<&'a RustColumn>, PhpException> {
+) -> Result<Option<ClassRef<'a, RustColumn>>, PhpException> {
     let name = read_property(sort_column, "name")?;
 
     Ok(name
         .zend_str()
         .and_then(|name| ht_get(columns, name.as_bytes()))
-        .and_then(|column| column.extract::<&RustColumn>())
+        .and_then(|column| column.extract::<ClassRef<RustColumn>>())
         .filter(|column| ORDERED.contains(&column.plan().type_name.as_str())))
 }
 

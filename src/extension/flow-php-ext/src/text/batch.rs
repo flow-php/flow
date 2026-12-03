@@ -118,7 +118,7 @@ pub fn batch(rows: &Zval, formats: &Formats, json_column_is_text: bool) -> PhpRe
             ))
         })?;
 
-        let native = match column.extract::<&RustColumn>() {
+        let native = match column.extract::<ClassRef<RustColumn>>() {
             Some(native) => renders(&native.plan().values, formats, json_column_is_text)
                 .then(|| (Rc::clone(native.plan()), ArrayRef::clone(native.data()))),
             None => {

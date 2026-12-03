@@ -9,7 +9,7 @@ arrow-names = []
 flow-php-names = []
 
 [dependencies]
-ext-php-rs = "0.16"
+ext-php-rs = "0.17"
 arrow-array = { version = "60", features = ["ffi"] }
 arrow-buffer = "60"
 arrow-schema = { version = "60", features = ["canonical_extension_types"] }

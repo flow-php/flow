@@ -13,7 +13,7 @@ arrow-validate = ["arrow-array/force_validate"]
 zts-embed = ["ext-php-rs/embed"]
 
 [dependencies]
-ext-php-rs = "0.16"
+ext-php-rs = "0.17"
 arrow-array = { version = "60", features = ["ffi"] }
 flow-parquet-engine = { path = "crates/flow-parquet-engine", features = ["arrow-names"] }
 

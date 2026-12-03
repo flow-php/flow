@@ -65,7 +65,7 @@ impl RustGroupedMultisetHashes {
 
     #[php(name = "absorbEarlier")]
     pub fn absorb_earlier(&mut self, earlier: &Zval, into: &ZendHashTable) -> PhpResult<()> {
-        let lanes = match earlier.extract::<&RustGroupedMultisetHashes>() {
+        let lanes = match earlier.extract::<ClassRef<RustGroupedMultisetHashes>>() {
             Some(native) => native.lanes.clone(),
             None => call_method(&call_method(earlier, "hashes", &mut [])?, "physicals", &mut [])?
                 .array()

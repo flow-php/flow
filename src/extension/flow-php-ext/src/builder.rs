@@ -439,9 +439,9 @@ impl RustColumnBuilder {
         Ok(())
     }
 
-    fn same_kind<'a>(&self, column: &'a Zval) -> Option<&'a RustColumn> {
+    fn same_kind<'a>(&self, column: &'a Zval) -> Option<ClassRef<'a, RustColumn>> {
         column
-            .extract::<&RustColumn>()
+            .extract::<ClassRef<RustColumn>>()
             .filter(|native| native.data().data_type() == &flow_batch_frame::kind::data_type(&self.plan.kind))
     }
 

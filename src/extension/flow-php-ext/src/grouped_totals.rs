@@ -35,9 +35,12 @@ pub struct RustGroupedTotals {
 impl RustGroupedTotals {
     pub fn add(&mut self, values: &Zval, ids: &Zval) -> PhpResult<()> {
         let ids = group_ids(ids)?;
-        let native = values.extract::<&RustColumn>();
+        let native = values.extract::<ClassRef<RustColumn>>();
 
-        match native.map(|column| (column.plan().type_name.as_str(), column.data())) {
+        match native
+            .as_ref()
+            .map(|column| (column.plan().type_name.as_str(), column.data()))
+        {
             Some(("integer", data)) => {
                 for (row, value) in data.as_primitive::<Int64Type>().iter().enumerate() {
                     match value {
@@ -70,7 +73,7 @@ impl RustGroupedTotals {
 
     #[php(name = "absorbEarlier")]
     pub fn absorb_earlier(&mut self, earlier: &Zval, into: &ZendHashTable) -> PhpResult<()> {
-        let states = match earlier.extract::<&RustGroupedTotals>() {
+        let states = match earlier.extract::<ClassRef<RustGroupedTotals>>() {
             Some(native) => (0..native.totals.counts.len())
                 .map(|id| {
                     (
@@ -193,7 +196,7 @@ fn partial_states(partials: &Zval) -> PhpResult<Vec<(Sum, f64, i64)>> {
 }
 
 pub fn group_ids(ids: &Zval) -> PhpResult<Vec<usize>> {
-    if let Some(native) = ids.extract::<&RustColumn>() {
+    if let Some(native) = ids.extract::<ClassRef<RustColumn>>() {
         if let Some(ints) = native.data().as_primitive_opt::<Int64Type>() {
             return ints
                 .values()

@@ -49,12 +49,12 @@ pub fn row_columns(columns: &ZendHashTable) -> PhpResult<Vec<RowColumn>> {
 
 pub fn named_column(name: Vec<u8>, column: &Zval) -> PhpResult<RowColumn> {
     let adopted;
-    let native = match column.extract::<&RustColumn>() {
+    let native = match column.extract::<ClassRef<RustColumn>>() {
         Some(native) => native,
         None => {
             adopted = RustBackend.adopt_result(column.shallow_clone())?.0;
             adopted
-                .extract::<&RustColumn>()
+                .extract::<ClassRef<RustColumn>>()
                 .ok_or_else(|| ext_exception("flow_php expected RustBackend::adopt() to return a RustColumn"))?
         }
     };

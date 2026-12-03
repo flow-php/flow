@@ -162,6 +162,43 @@ $appending->writeRow(['id' => 1, 'name' => 'a']);
 echo arrow_outcome(static fn() => $appending->close()), "\n";
 var_dump($inner->closed);
 echo arrow_outcome(static fn() => $writer($filesystem->writeTo(path('memory://lzo.parquet')), Compressions::LZO)), "\n";
+$reentrant = new class($filesystem->writeTo(path('memory://reentrant.parquet'))) implements Flow\Filesystem\DestinationStream {
+    public ?RustParquetFileWriter $writer = null;
+
+    public function __construct(private Flow\Filesystem\DestinationStream $stream) {}
+
+    public function append(string $data): self
+    {
+        $this->writer?->close();
+        $this->stream->append($data);
+
+        return $this;
+    }
+
+    public function close(): void
+    {
+        $this->stream->close();
+    }
+
+    public function fromResource($resource): self
+    {
+        return $this;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->stream->isOpen();
+    }
+
+    public function path(): Flow\Filesystem\Path
+    {
+        return $this->stream->path();
+    }
+};
+$reentrant->writer = $writer($reentrant);
+$reentrant->writer->writeRow(['id' => 1, 'name' => 'a']);
+echo arrow_outcome(static fn() => $reentrant->writer->close()), "\n";
+echo "survived\n";
 ?>
 --EXPECT--
 -- reader
@@ -201,3 +238,5 @@ Flow\Parquet\Exception\RuntimeException: Writer is not open
 Flow\Filesystem\Exception\RuntimeException: Appending to "memory://append.parquet" failed
 bool(true)
 Flow\Parquet\Exception\RuntimeException: LZO compression is not supported by the Arrow engine
+Error: Cannot modify object of class Flow\Parquet\Engine\RustParquetFileWriter while it is in use
+survived
