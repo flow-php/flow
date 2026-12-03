@@ -8,6 +8,7 @@ use ext_php_rs::ffi::{
 };
 use std::ffi::{c_char, CString};
 use std::ptr::null_mut;
+use std::sync::mpsc;
 
 const THREADS: usize = 8;
 const REQUESTS: usize = 5;
@@ -71,23 +72,48 @@ fn request(code: &str) -> Option<i64> {
 }
 
 #[test]
-fn every_request_on_a_thread_that_did_not_load_the_extension_releases_its_native_bytes() {
-    start_php_with_the_extension();
-    let workload = parquet_read_then_release();
+fn request_threads_release_their_native_bytes_and_exit_after_the_unload() {
+    let engine = std::thread::spawn(|| {
+        start_php_with_the_extension();
+        let workload = parquet_read_then_release();
 
-    let threads: Vec<Vec<Option<i64>>> = (0..THREADS)
-        .map(|_| {
-            let workload = workload.clone();
-            std::thread::spawn(move || {
-                let _thread = PhpThreadGuard::new();
-                (0..REQUESTS).map(|_| request(&workload)).collect()
+        let threads: Vec<Vec<Option<i64>>> = (0..THREADS)
+            .map(|_| {
+                let workload = workload.clone();
+                std::thread::spawn(move || {
+                    let _thread = PhpThreadGuard::new();
+                    (0..REQUESTS).map(|_| request(&workload)).collect()
+                })
+                .join()
+                .unwrap()
             })
-            .join()
-            .unwrap()
-        })
-        .collect();
+            .collect();
 
-    shut_php_down();
+        // the late worker exits after the shutdown, where a thread exit destructor of an unloaded library crashes; a panic on either side drops its sender, so the other side does not hang
+        let (workload_ran, workload_result) = mpsc::channel();
+        let (engine_down, wait_for_engine_down) = mpsc::channel::<()>();
+        let late_worker = std::thread::spawn(move || {
+            let thread = PhpThreadGuard::new();
+            let bytes = request(&workload);
+            std::mem::forget(thread);
+            workload_ran.send(bytes).unwrap();
+            wait_for_engine_down.recv().ok();
+        });
+
+        let late_worker_bytes = workload_result.recv();
+        shut_php_down();
+        engine_down.send(()).ok();
+
+        (threads, late_worker, late_worker_bytes)
+    });
+
+    let (threads, late_worker, late_worker_bytes) = engine.join().unwrap();
+    late_worker.join().unwrap();
+
+    assert!(
+        late_worker_bytes.is_ok_and(|bytes| bytes.is_some()),
+        "the late worker's request failed: {late_worker_bytes:?}"
+    );
 
     for (thread, bytes) in threads.iter().enumerate() {
         println!("thread {thread} native bytes after each request: {bytes:?}");

@@ -9,6 +9,7 @@ use ext_php_rs::ffi::{
 use std::ffi::{c_char, CString};
 use std::path::Path;
 use std::ptr::null_mut;
+use std::sync::mpsc;
 
 const THREADS: usize = 8;
 const REQUESTS: usize = 5;
@@ -79,11 +80,13 @@ fn request() -> Option<i64> {
 }
 
 #[test]
-fn every_request_on_a_thread_that_did_not_load_the_extension_releases_its_native_bytes() {
-    assert!(
-        ext_php_rs::PHP_ZTS,
-        "zts_request_threads needs a ZTS PHP, this one is NTS"
-    );
+fn request_threads_release_their_native_bytes_and_exit_after_the_unload() {
+    const {
+        assert!(
+            ext_php_rs::PHP_ZTS,
+            "zts_request_threads needs a ZTS PHP, this one is NTS"
+        )
+    };
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let extension = root.join("ext/modules/flow_php.so");
     let autoload = root.join("../../../vendor/autoload.php");
@@ -99,19 +102,43 @@ fn every_request_on_a_thread_that_did_not_load_the_extension_releases_its_native
     );
     std::env::set_var("FLOW_PHP_AUTOLOAD", &autoload);
 
-    start(&extension);
-    let threads: Vec<Vec<Option<i64>>> = (0..THREADS)
-        .map(|_| {
-            std::thread::spawn(|| {
-                let _thread = PhpThreadGuard::new();
-                (0..REQUESTS).map(|_| request()).collect()
+    let (threads, late_bytes, late_worker) = std::thread::spawn(move || {
+        start(&extension);
+        // a panic on either side drops its sender, so the other side stops waiting instead of hanging
+        let (workload_ran, ran) = mpsc::channel();
+        let (engine_down, down) = mpsc::channel::<()>();
+        let late_worker = std::thread::spawn(move || {
+            let thread = PhpThreadGuard::new();
+            let bytes = request();
+            std::mem::forget(thread);
+            workload_ran.send(bytes).ok();
+            down.recv().ok();
+        });
+        let threads: Vec<Vec<Option<i64>>> = (0..THREADS)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    let _thread = PhpThreadGuard::new();
+                    (0..REQUESTS).map(|_| request()).collect()
+                })
+                .join()
+                .expect("a request thread panicked")
             })
-            .join()
-            .expect("a request thread panicked")
-        })
-        .collect();
-    stop();
+            .collect();
+        let late_bytes = ran.recv();
+        stop();
+        engine_down.send(()).ok();
 
+        (threads, late_bytes, late_worker)
+    })
+    .join()
+    .expect("the engine thread panicked");
+    late_worker.join().expect("the late worker panicked");
+    let late_bytes = late_bytes.expect("the late worker sent no request result");
+
+    assert!(
+        late_bytes.is_some(),
+        "the request of the late worker failed: {late_bytes:?}"
+    );
     for (thread, bytes) in threads.iter().enumerate() {
         assert!(
             bytes.iter().all(Option::is_some),

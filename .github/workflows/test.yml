@@ -674,6 +674,12 @@ jobs:
         env: *extension-flow-php-rust-env
         run: cargo fmt --all --check && cargo clippy --workspace --locked --all-targets -- -D warnings
 
+      - name: Lint the ZTS request thread test
+        if: matrix.php == '8.6' && matrix.ts == 'zts'
+        working-directory: src/extension/flow-php-ext
+        env: *extension-flow-php-rust-env
+        run: cargo clippy --locked --features zts-embed --test zts_request_threads -- -D warnings
+
       - name: Check both extensions lock the same flow-parquet-engine dependencies
         working-directory: src/extension
         run: |
@@ -923,6 +929,12 @@ jobs:
         working-directory: src/extension/arrow-ext
         env: *extension-arrow-rust-env
         run: cargo fmt --all --check && cargo clippy --workspace --locked --all-targets -- -D warnings
+
+      - name: Lint the ZTS request thread test
+        if: matrix.php == '8.6' && matrix.ts == 'zts'
+        working-directory: src/extension/arrow-ext
+        env: *extension-arrow-rust-env
+        run: cargo clippy --locked --features zts-embed --test zts_request_threads -- -D warnings
 
       - name: Install Composer Dependencies
         uses: ./.github/actions/composer-install
