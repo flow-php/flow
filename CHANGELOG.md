@@ -1,6 +1,10 @@
 ## [Unreleased] - 2026-12-03
 
 ### Added
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/pg-query-ext - ZTS test for threads that exit after the extension is unloaded** - [@norberttech](https://github.com/norberttech)
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/flow-php-ext - ZTS test for threads that exit after the extension is unloaded** - [@norberttech](https://github.com/norberttech)
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - ZTS test for threads that exit after the extension is unloaded** - [@norberttech](https://github.com/norberttech)
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - test for a stream that calls back into its own writer** - [@norberttech](https://github.com/norberttech)
 - [#2795](https://github.com/flow-php/flow/pull/2795) - **flow-php/flow - Turbocov nix derivation, code coverage on PHP 8.6** - [@norberttech](https://github.com/norberttech)
 - [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - PHP versions policy page in the documentation** - [@norberttech](https://github.com/norberttech)
 - [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/doctrine-dbal-bulk - TableDefinition::quotedName()** - [@norberttech](https://github.com/norberttech)
@@ -79,6 +83,11 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/flow-php-ext - ext-php-rs upgraded to 0.17** - [@norberttech](https://github.com/norberttech)
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - ext-php-rs upgraded to 0.17** - [@norberttech](https://github.com/norberttech)
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - a stream that calls back into its own writer gets an Error** - [@norberttech](https://github.com/norberttech)
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/flow-php-ext - CI lints the ZTS test with the zts-embed feature** - [@norberttech](https://github.com/norberttech)
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - CI lints the ZTS test with the zts-embed feature** - [@norberttech](https://github.com/norberttech)
 - [#2795](https://github.com/flow-php/flow/pull/2795) - **flow-php/flow - code coverage driver from pcov to Turbocov** - [@norberttech](https://github.com/norberttech)
 - [#2795](https://github.com/flow-php/flow/pull/2795) - **flow-php/flow - test suite runs on PHPUnit 13.3** - [@norberttech](https://github.com/norberttech)
 - [#2795](https://github.com/flow-php/flow/pull/2795) - **flow-php/flow - CI installs Turbocov with PIE** - [@norberttech](https://github.com/norberttech)
@@ -175,6 +184,7 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/pg-query-ext - segfault at thread exit after the extension is unloaded (FrankenPHP, ZTS)** - [@norberttech](https://github.com/norberttech)
 - [#2795](https://github.com/flow-php/flow/pull/2795) - **flow-php/flow - DSL functions and vendor directories excluded from code coverage** - [@norberttech](https://github.com/norberttech)
 - [#2792](https://github.com/flow-php/flow/pull/2792) - **flow-php/etl - static analysis findings reported by mago 1.62** - [@norberttech](https://github.com/norberttech)
 - [#2790](https://github.com/flow-php/flow/pull/2790) - **flow-php/symfony-telemetry-bundle - boots without the OTLP bridge** - [@norberttech](https://github.com/norberttech)
