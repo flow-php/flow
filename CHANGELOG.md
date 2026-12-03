@@ -78,6 +78,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [a39fd5](https://github.com/flow-php/flow/commit/a39fd589c25adbf59f0239ced60822058af92cfc) - **chore: remove redundant jobs from nightly cicd workflows** - [@norberttech](https://github.com/norberttech)
 - [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - all packages require PHP 8.5 or 8.6** - [@norberttech](https://github.com/norberttech)
 - [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - the code uses the PHP 8.5 syntax** - [@norberttech](https://github.com/norberttech)
 - [#2793](https://github.com/flow-php/flow/pull/2793) - **flow-php/flow - the CI matrix runs on PHP 8.5 and 8.6** - [@norberttech](https://github.com/norberttech)
