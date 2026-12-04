@@ -37,12 +37,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     protobuf-c-compiler \
     clang \
     libclang-dev \
- && rm -rf /var/lib/apt/lists/* \
- && docker-php-ext-install bcmath gmp pdo_mysql pdo_pgsql pdo_sqlite pgsql zip \
- && pecl install protobuf \
- && docker-php-ext-enable protobuf \
- && curl -L https://github.com/php/pie/releases/latest/download/pie.phar -o /usr/local/bin/pie \
- && chmod +x /usr/local/bin/pie \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN docker-php-ext-install bcmath gmp pdo_mysql pdo_pgsql pdo_sqlite pgsql zip
+
+RUN pecl install protobuf \
+ && docker-php-ext-enable protobuf
+
+RUN curl -fsSL https://github.com/php/pie/releases/latest/download/pie.phar -o /usr/local/bin/pie \
+ && chmod +x /usr/local/bin/pie
+
+RUN --mount=type=secret,id=github_token \
+    if [ -s /run/secrets/github_token ]; then export COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$(cat /run/secrets/github_token)\"}}"; fi \
  && php /usr/local/bin/pie install kjdev/brotli \
  && php /usr/local/bin/pie install kjdev/lz4 \
  && php /usr/local/bin/pie install kjdev/snappy \
@@ -56,7 +62,9 @@ ARG FLOW_ARROW_EXT=1.x-dev
 ARG FLOW_PG_QUERY_EXT=1.x-dev
 ARG FLOW_PHP_EXT=1.x-dev
 
-RUN php /usr/local/bin/pie install flow-php/arrow-ext:${FLOW_ARROW_EXT} \
+RUN --mount=type=secret,id=github_token \
+    if [ -s /run/secrets/github_token ]; then export COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$(cat /run/secrets/github_token)\"}}"; fi \
+ && php /usr/local/bin/pie install flow-php/arrow-ext:${FLOW_ARROW_EXT} \
  && php /usr/local/bin/pie install flow-php/pg-query-ext:${FLOW_PG_QUERY_EXT} \
  && php /usr/local/bin/pie install flow-php/flow-php-ext:${FLOW_PHP_EXT}
 

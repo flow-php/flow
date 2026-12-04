@@ -680,6 +680,10 @@ jobs:
           platforms: "${{ matrix.platform }}"
           tags: "${{ env.REGISTRY_IMAGE }}"
           no-cache: ${{ github.event_name == 'schedule' }}
+          cache-from: "type=registry,ref=${{ env.REGISTRY_IMAGE }}:buildcache-${{ env.PLATFORM_PAIR }}"
+          cache-to: "type=registry,ref=${{ env.REGISTRY_IMAGE }}:buildcache-${{ env.PLATFORM_PAIR }},mode=max"
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
           build-args: |
             FLOW_ARROW_EXT=${{ steps.extensions.outputs.arrow_ext }}
             FLOW_PG_QUERY_EXT=${{ steps.extensions.outputs.pg_query_ext }}
