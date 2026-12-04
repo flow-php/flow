@@ -1,4 +1,4 @@
-## [Unreleased] - 2026-12-03
+## [Unreleased] - 2026-12-04
 
 ### Added
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/pg-query-ext - ZTS test for threads that exit after the extension is unloaded** - [@norberttech](https://github.com/norberttech)
@@ -83,6 +83,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [a2aac2](https://github.com/flow-php/flow/commit/a2aac2d49bdf6c9d41d48588ea6372d0b7b4bd60) - **fix(flow-php/flow): docker image build fails on unauthenticated PIE downloads** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/flow-php-ext - ext-php-rs upgraded to 0.17** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - ext-php-rs upgraded to 0.17** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - a stream that calls back into its own writer gets an Error** - [@norberttech](https://github.com/norberttech)
