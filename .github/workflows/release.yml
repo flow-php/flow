@@ -572,7 +572,7 @@ jobs:
           GPG_USER_EMAIL: op://ci/gpg-release-signing/email
 
       - name: "Import GPG Key"
-        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb
         with:
           gpg_private_key: ${{ steps.gpg.outputs.GPG_PRIVATE_KEY }}
           passphrase: ${{ steps.gpg.outputs.GPG_PASSPHRASE }}
