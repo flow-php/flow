@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -64,7 +64,7 @@ jobs:
     steps:
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -97,7 +97,7 @@ jobs:
     steps:
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -210,7 +210,7 @@ jobs:
 
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -451,7 +451,7 @@ jobs:
 
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -562,7 +562,7 @@ jobs:
 
       - name: "Load GPG signing material"
         id: gpg
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
