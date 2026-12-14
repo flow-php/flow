@@ -16,6 +16,7 @@ use Flow\Types\Type\Logical\HTMLType;
 use Flow\Types\Type\Logical\JsonType;
 use Flow\Types\Type\Logical\ListType;
 use Flow\Types\Type\Logical\MapType;
+use Flow\Types\Type\Logical\NumericStringType;
 use Flow\Types\Type\Logical\StructureType;
 use Flow\Types\Type\Logical\TimeType;
 use Flow\Types\Type\Logical\TimeZoneType;
@@ -37,6 +38,7 @@ use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_time;
@@ -59,6 +61,7 @@ final readonly class TypesMap
         StringType::class => ValueType::TEXT,
         IntegerType::class => ValueType::INT8,
         FloatType::class => ValueType::FLOAT8,
+        NumericStringType::class => ValueType::NUMERIC,
         BooleanType::class => ValueType::BOOL,
         DateType::class => ValueType::DATE,
         DateTimeType::class => ValueType::TIMESTAMP,
@@ -186,7 +189,8 @@ final readonly class TypesMap
 
         return match ($name) {
             'int2', 'int4', 'int8', 'smallserial', 'serial', 'bigserial', 'oid' => type_integer(),
-            'float4', 'float8', 'numeric' => type_float(),
+            'float4', 'float8' => type_float(),
+            'numeric' => type_numeric_string(),
             'bool' => type_boolean(),
             'text', 'varchar', 'bpchar', 'bytea' => type_string(),
             'date' => type_date(),
@@ -230,6 +234,7 @@ final readonly class TypesMap
             IntegerType::class => ColumnType::bigint(),
             StringType::class => ColumnType::text(),
             FloatType::class => ColumnType::doublePrecision(),
+            NumericStringType::class => ColumnType::numeric(),
             BooleanType::class => ColumnType::boolean(),
             DateType::class => ColumnType::date(),
             TimeType::class => ColumnType::time(),

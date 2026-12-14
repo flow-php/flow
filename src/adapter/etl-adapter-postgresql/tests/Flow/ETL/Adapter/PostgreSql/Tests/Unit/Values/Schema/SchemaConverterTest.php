@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\datetime_schema;
+use function Flow\ETL\DSL\definition_from_type;
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\json_schema;
@@ -41,6 +42,7 @@ use function Flow\PostgreSql\DSL\schema_exclude;
 use function Flow\PostgreSql\DSL\schema_foreign_key;
 use function Flow\PostgreSql\DSL\schema_table_options;
 use function Flow\PostgreSql\DSL\schema_trigger;
+use function Flow\Types\DSL\type_numeric_string;
 
 final class SchemaConverterTest extends TestCase
 {
@@ -263,6 +265,20 @@ final class SchemaConverterTest extends TestCase
         $table = new SchemaConverter()->toPostgreSqlTable(
             schema(float_schema(
                 'amount',
+                metadata: PostgreSqlMetadata::precision(10)->merge(PostgreSqlMetadata::scale(2)),
+            )),
+            'invoices',
+        );
+
+        static::assertTrue($table->column('amount')->type->isEqual(ColumnType::numeric(10, 2)));
+    }
+
+    public function test_a_numeric_string_with_precision_and_scale_produces_numeric(): void
+    {
+        $table = new SchemaConverter()->toPostgreSqlTable(
+            schema(definition_from_type(
+                'amount',
+                type_numeric_string(),
                 metadata: PostgreSqlMetadata::precision(10)->merge(PostgreSqlMetadata::scale(2)),
             )),
             'invoices',

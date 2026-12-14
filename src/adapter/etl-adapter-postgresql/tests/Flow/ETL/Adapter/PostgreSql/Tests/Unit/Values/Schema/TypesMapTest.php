@@ -30,6 +30,7 @@ use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
@@ -53,7 +54,7 @@ final class TypesMapTest extends TestCase
         yield 'oid' => ['oid', type_integer()];
         yield 'float4' => ['float4', type_float()];
         yield 'float8' => ['float8', type_float()];
-        yield 'numeric' => ['numeric', type_float()];
+        yield 'numeric' => ['numeric', type_numeric_string()];
         yield 'bool' => ['bool', type_boolean()];
         yield 'text' => ['text', type_string()];
         yield 'varchar' => ['varchar', type_string()];
@@ -198,6 +199,10 @@ final class TypesMapTest extends TestCase
             type_list(type_optional(type_datetime())),
             $map->toFlowTypeWithTextFloor(column_type_from_string('_timestamptz')),
         );
+        static::assertEquals(
+            type_list(type_optional(type_numeric_string())),
+            $map->toFlowTypeWithTextFloor(column_type_from_string('_numeric')),
+        );
     }
 
     #[DataProvider('provide_catalog_array_types')]
@@ -214,6 +219,7 @@ final class TypesMapTest extends TestCase
         yield 'integer[]' => ['integer[]', type_list(type_optional(type_integer()))];
         yield 'text[]' => ['text[]', type_list(type_optional(type_string()))];
         yield 'timestamptz[]' => ['timestamptz[]', type_list(type_optional(type_datetime()))];
+        yield 'numeric[]' => ['numeric[]', type_list(type_optional(type_numeric_string()))];
     }
 
     public function test_allows_override_for_integer_type_to_int2(): void
@@ -261,6 +267,24 @@ final class TypesMapTest extends TestCase
         static::assertInstanceOf(TypedValue::class, $result);
         static::assertSame(ValueType::TIMESTAMP, $result->targetType);
         static::assertEquals($date, $result->value);
+    }
+
+    public function test_maps_numeric_string_type_to_numeric(): void
+    {
+        $result = new TypesMap()->map('premium', type_numeric_string(), '239.60');
+
+        static::assertInstanceOf(TypedValue::class, $result);
+        static::assertSame(ValueType::NUMERIC, $result->targetType);
+        static::assertSame('239.60', $result->value);
+    }
+
+    public function test_to_column_type_maps_numeric_string_to_numeric(): void
+    {
+        static::assertTrue(
+            new TypesMap()
+                ->toColumnType(type_numeric_string())
+                ->isEqual(ColumnType::numeric()),
+        );
     }
 
     public function test_maps_float_type_to_float8(): void

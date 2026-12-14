@@ -18,6 +18,7 @@ use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\date_schema;
 use function Flow\ETL\DSL\datetime_schema;
+use function Flow\ETL\DSL\definition_from_type;
 use function Flow\ETL\DSL\df;
 use function Flow\ETL\DSL\enum_schema;
 use function Flow\ETL\DSL\float_schema;
@@ -42,6 +43,7 @@ use function Flow\PostgreSql\DSL\column_type_custom;
 use function Flow\PostgreSql\DSL\column_type_date;
 use function Flow\PostgreSql\DSL\column_type_double_precision;
 use function Flow\PostgreSql\DSL\column_type_jsonb;
+use function Flow\PostgreSql\DSL\column_type_numeric;
 use function Flow\PostgreSql\DSL\column_type_serial;
 use function Flow\PostgreSql\DSL\column_type_text;
 use function Flow\PostgreSql\DSL\column_type_time;
@@ -55,6 +57,7 @@ use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function Flow\Types\DSL\type_uuid;
@@ -77,6 +80,7 @@ final class PostgreSqlLoaderAllTypesTest extends IntegrationTestCase
                 ->column(column('col_string', column_type_text()))
                 ->column(column('col_integer', column_type_bigint()))
                 ->column(column('col_float', column_type_double_precision()))
+                ->column(column('col_numeric', column_type_numeric(12, 2)))
                 ->column(column('col_boolean', column_type_boolean()))
                 ->column(column('col_date', column_type_date()))
                 ->column(column('col_datetime', column_type_timestamp()))
@@ -114,6 +118,7 @@ final class PostgreSqlLoaderAllTypesTest extends IntegrationTestCase
                     'col_string' => 'test string',
                     'col_integer' => 42,
                     'col_float' => 3.14159,
+                    'col_numeric' => '239.60',
                     'col_boolean' => true,
                     'col_date' => $date,
                     'col_datetime' => $dateTime,
@@ -133,6 +138,7 @@ final class PostgreSqlLoaderAllTypesTest extends IntegrationTestCase
                     str_schema('col_string'),
                     int_schema('col_integer'),
                     float_schema('col_float'),
+                    definition_from_type('col_numeric', type_numeric_string()),
                     bool_schema('col_boolean'),
                     date_schema('col_date'),
                     datetime_schema('col_datetime'),
@@ -169,6 +175,7 @@ final class PostgreSqlLoaderAllTypesTest extends IntegrationTestCase
         static::assertSame('test string', $row['col_string']);
         static::assertSame(42, $row['col_integer']);
         static::assertEqualsWithDelta(3.14159, $row['col_float'], 0.00001);
+        static::assertSame('239.60', $row['col_numeric']);
         static::assertTrue($row['col_boolean']);
         static::assertSame(
             '2024-01-15',
@@ -229,6 +236,7 @@ final class PostgreSqlLoaderAllTypesTest extends IntegrationTestCase
                     'col_string' => null,
                     'col_integer' => null,
                     'col_float' => null,
+                    'col_numeric' => null,
                     'col_boolean' => null,
                     'col_date' => null,
                     'col_datetime' => null,
@@ -248,6 +256,7 @@ final class PostgreSqlLoaderAllTypesTest extends IntegrationTestCase
                     str_schema('col_string', nullable: true),
                     int_schema('col_integer', nullable: true),
                     float_schema('col_float', nullable: true),
+                    definition_from_type('col_numeric', type_numeric_string(), nullable: true),
                     bool_schema('col_boolean', nullable: true),
                     date_schema('col_date', nullable: true),
                     datetime_schema('col_datetime', nullable: true),
@@ -288,6 +297,7 @@ final class PostgreSqlLoaderAllTypesTest extends IntegrationTestCase
         static::assertNull($row['col_string']);
         static::assertNull($row['col_integer']);
         static::assertNull($row['col_float']);
+        static::assertNull($row['col_numeric']);
         static::assertNull($row['col_boolean']);
         static::assertNull($row['col_date']);
         static::assertNull($row['col_datetime']);
