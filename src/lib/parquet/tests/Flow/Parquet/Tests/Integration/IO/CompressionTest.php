@@ -6,6 +6,8 @@ namespace Flow\Parquet\Tests\Integration\IO;
 
 use Faker\Factory;
 use Flow\Parquet\Consts;
+use Flow\Parquet\Option;
+use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Compressions;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
@@ -254,6 +256,62 @@ class CompressionTest extends ParquetIntegrationTestCase
         static::assertFileExists($path);
     }
 
+    #[Group('lz4-extension')]
+    #[DataProvider('engine_provider')]
+    public function test_writing_and_reading_all_null_column_with_lz4_compression(string $engineClass): void
+    {
+        if (!extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is not available');
+        }
+
+        $engine = ParquetEngineMother::create($engineClass);
+        $path = TestParquetFile::path($this);
+        $rows = array_map(static fn(int $id): array => ['id' => $id, 'all_null_string' => null], range(1, 288));
+
+        new Writer(compression: Compressions::LZ4, engine: $engine)->write(
+            $path,
+            Schema::with(FlatColumn::int64('id'), FlatColumn::string('all_null_string')),
+            $rows,
+        );
+
+        static::assertSame(
+            $rows,
+            iterator_to_array(
+                new Reader(engine: $engine)
+                    ->read($path)
+                    ->values(),
+            ),
+        );
+    }
+
+    #[Group('lz4-extension')]
+    #[DataProvider('engine_provider')]
+    public function test_writing_and_reading_all_null_column_with_lz4_raw_compression(string $engineClass): void
+    {
+        if (!extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is not available');
+        }
+
+        $engine = ParquetEngineMother::create($engineClass);
+        $path = TestParquetFile::path($this);
+        $rows = array_map(static fn(int $id): array => ['id' => $id, 'all_null_string' => null], range(1, 288));
+
+        new Writer(compression: Compressions::LZ4_RAW, engine: $engine)->write(
+            $path,
+            Schema::with(FlatColumn::int64('id'), FlatColumn::string('all_null_string')),
+            $rows,
+        );
+
+        static::assertSame(
+            $rows,
+            iterator_to_array(
+                new Reader(engine: $engine)
+                    ->read($path)
+                    ->values(),
+            ),
+        );
+    }
+
     #[Group('snappy-extension')]
     #[DataProvider('engine_provider')]
     public function test_writing_and_reading_file_with_snappy_compression(string $engineClass): void
@@ -310,6 +368,60 @@ class CompressionTest extends ParquetIntegrationTestCase
             ),
         );
         static::assertFileExists($path);
+    }
+
+    #[DataProvider('engine_provider')]
+    public function test_writing_all_null_column_with_snappy_compression_writes_no_empty_page(string $engineClass): void
+    {
+        $engine = ParquetEngineMother::create($engineClass);
+        $path = TestParquetFile::path($this);
+
+        new Writer(compression: Compressions::SNAPPY, engine: $engine)->write(
+            $path,
+            Schema::with(FlatColumn::int64('id'), FlatColumn::string('all_null_string')),
+            array_map(static fn(int $id): array => ['id' => $id, 'all_null_string' => null], range(1, 288)),
+        );
+
+        foreach (new Reader(engine: $engine)
+            ->read($path)
+            ->pageHeaders() as $header) {
+            static::assertGreaterThan(
+                0,
+                $header->pageHeader->compressedPageSize(),
+                $header->column->name() . ' ' . $header->pageHeader->type()->name . ' page is empty',
+            );
+        }
+    }
+
+    #[DataProvider('engine_provider')]
+    public function test_writing_all_null_plain_column_with_snappy_compression_writes_no_empty_values_section(
+        string $engineClass,
+    ): void {
+        $path = TestParquetFile::path($this);
+
+        new Writer(
+            compression: Compressions::SNAPPY,
+            options: Options::default()->set(Option::WRITER_VERSION, 2)->set(Option::DICTIONARY_ENABLED, false),
+            engine: ParquetEngineMother::create($engineClass),
+        )->write(
+            $path,
+            Schema::with(FlatColumn::double('all_null_double')),
+            array_map(static fn(): array => ['all_null_double' => null], range(1, 288)),
+        );
+
+        foreach (new Reader(engine: ParquetEngineMother::create($engineClass))
+            ->read($path)
+            ->pageHeaders() as $header) {
+            $dataPageHeaderV2 = $header->pageHeader->dataPageHeaderV2();
+
+            static::assertNotNull($dataPageHeaderV2);
+            static::assertGreaterThan(
+                0,
+                $header->pageHeader->compressedPageSize() - $dataPageHeaderV2->definitionsByteLength()
+                - $dataPageHeaderV2->repetitionsByteLength(),
+                'all_null_double DATA_PAGE_V2 values section is empty',
+            );
+        }
     }
 
     #[DataProvider('engine_provider')]

@@ -15,7 +15,7 @@ final class Snappy
     public function compress(string $plainText): string
     {
         if ($plainText === '') {
-            return $plainText;
+            return "\x00";
         }
 
         $byteArray = array_values(unpack('C*', $plainText) ?: []);
