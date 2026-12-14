@@ -85,6 +85,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [c85ec8](https://github.com/flow-php/flow/commit/c85ec8214059f5495ba6814bdda90b65e79bf5b5) - **chore(flow-php/flow): update dependencies** - [@norberttech](https://github.com/norberttech)
 - [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-postgresql - numeric reads as numeric-string instead of float** - [@norberttech](https://github.com/norberttech)
 - [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-doctrine - decimal reads as numeric-string instead of float** - [@norberttech](https://github.com/norberttech)
 - [a2aac2](https://github.com/flow-php/flow/commit/a2aac2d49bdf6c9d41d48588ea6372d0b7b4bd60) - **fix(flow-php/flow): docker image build fails on unauthenticated PIE downloads** - [@norberttech](https://github.com/norberttech)
