@@ -190,6 +190,8 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2825](https://github.com/flow-php/flow/pull/2825) - **flow-php/snappy - polyfill compresses empty input to a valid Snappy stream** - [@norberttech](https://github.com/norberttech)
+- [#2825](https://github.com/flow-php/flow/pull/2825) - **flow-php/parquet - reading pages with zero uncompressed size, which made LZ4 all-null columns unreadable** - [@norberttech](https://github.com/norberttech)
 - [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-postgresql - numeric columns no longer lose precision and scale** - [@norberttech](https://github.com/norberttech)
 - [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-doctrine - decimal columns no longer lose precision and scale** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/pg-query-ext - segfault at thread exit after the extension is unloaded (FrankenPHP, ZTS)** - [@norberttech](https://github.com/norberttech)
