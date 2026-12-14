@@ -1,6 +1,8 @@
-## [Unreleased] - 2026-12-04
+## [Unreleased] - 2026-12-14
 
 ### Added
+- [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-postgresql - numeric-string columns write as numeric** - [@norberttech](https://github.com/norberttech)
+- [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-doctrine - numeric-string columns write as decimal** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/pg-query-ext - ZTS test for threads that exit after the extension is unloaded** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/flow-php-ext - ZTS test for threads that exit after the extension is unloaded** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - ZTS test for threads that exit after the extension is unloaded** - [@norberttech](https://github.com/norberttech)
@@ -83,6 +85,8 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-postgresql - numeric reads as numeric-string instead of float** - [@norberttech](https://github.com/norberttech)
+- [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-doctrine - decimal reads as numeric-string instead of float** - [@norberttech](https://github.com/norberttech)
 - [a2aac2](https://github.com/flow-php/flow/commit/a2aac2d49bdf6c9d41d48588ea6372d0b7b4bd60) - **fix(flow-php/flow): docker image build fails on unauthenticated PIE downloads** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/flow-php-ext - ext-php-rs upgraded to 0.17** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/arrow-ext - ext-php-rs upgraded to 0.17** - [@norberttech](https://github.com/norberttech)
@@ -185,6 +189,8 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-postgresql - numeric columns no longer lose precision and scale** - [@norberttech](https://github.com/norberttech)
+- [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-doctrine - decimal columns no longer lose precision and scale** - [@norberttech](https://github.com/norberttech)
 - [#2797](https://github.com/flow-php/flow/pull/2797) - **flow-php/pg-query-ext - segfault at thread exit after the extension is unloaded (FrankenPHP, ZTS)** - [@norberttech](https://github.com/norberttech)
 - [#2795](https://github.com/flow-php/flow/pull/2795) - **flow-php/flow - DSL functions and vendor directories excluded from code coverage** - [@norberttech](https://github.com/norberttech)
 - [#2792](https://github.com/flow-php/flow/pull/2792) - **flow-php/etl - static analysis findings reported by mago 1.62** - [@norberttech](https://github.com/norberttech)
