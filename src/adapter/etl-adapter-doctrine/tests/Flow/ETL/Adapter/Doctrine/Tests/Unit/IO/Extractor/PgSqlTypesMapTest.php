@@ -17,6 +17,7 @@ use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_time;
 use function Flow\Types\DSL\type_uuid;
@@ -34,7 +35,7 @@ final class PgSqlTypesMapTest extends FlowTestCase
         yield 'int8' => ['int8', type_integer()];
         yield 'float4' => ['float4', type_float()];
         yield 'float8' => ['float8', type_float()];
-        yield 'numeric' => ['numeric', type_float()];
+        yield 'numeric' => ['numeric', type_numeric_string()];
         yield 'bool' => ['bool', type_boolean()];
         yield 'text' => ['text', type_string()];
         yield 'varchar' => ['varchar', type_string()];

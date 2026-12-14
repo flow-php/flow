@@ -15,6 +15,7 @@ use Flow\Types\Type\Logical\HTMLType;
 use Flow\Types\Type\Logical\JsonType;
 use Flow\Types\Type\Logical\ListType;
 use Flow\Types\Type\Logical\MapType;
+use Flow\Types\Type\Logical\NumericStringType;
 use Flow\Types\Type\Logical\StructureType;
 use Flow\Types\Type\Logical\TimeType;
 use Flow\Types\Type\Logical\TimeZoneType;
@@ -58,7 +59,7 @@ final class TypesMap
         Types::GUID => UuidType::class,
         Types::JSON => JsonType::class,
         Types::BLOB => StringType::class,
-        Types::DECIMAL => FloatType::class,
+        Types::DECIMAL => NumericStringType::class,
     ];
 
     /**
@@ -68,6 +69,7 @@ final class TypesMap
         StringType::class => Types::STRING,
         IntegerType::class => Types::INTEGER,
         FloatType::class => Types::FLOAT,
+        NumericStringType::class => Types::DECIMAL,
         BooleanType::class => Types::BOOLEAN,
         DateType::class => Types::DATE_IMMUTABLE,
         TimeType::class => Types::TIME_IMMUTABLE,

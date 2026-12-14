@@ -16,6 +16,7 @@ use function Flow\ETL\Adapter\Doctrine\table_schema_to_flow_schema;
 use function Flow\ETL\Adapter\Doctrine\to_dbal_schema_table;
 use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\date_schema;
+use function Flow\ETL\DSL\definition_from_type;
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\json_schema;
@@ -26,6 +27,7 @@ use function Flow\ETL\DSL\str_schema;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_string;
 
 final class SchemaConverterTest extends FlowTestCase
@@ -86,6 +88,24 @@ final class SchemaConverterTest extends FlowTestCase
             ->create();
 
         static::assertEquals($expectedTable, to_dbal_schema_table($flowSchema, 'test'));
+    }
+
+    public function test_a_numeric_string_with_precision_and_scale_becomes_a_decimal_column(): void
+    {
+        $table = to_dbal_schema_table(
+            schema(definition_from_type(
+                'amount',
+                type_numeric_string(),
+                metadata: DbalMetadata::precision(10)->merge(DbalMetadata::scale(2)),
+            )),
+            'invoices',
+        );
+
+        static::assertEquals(new Column('amount', Types::DECIMAL, [
+            'notnull' => true,
+            'precision' => 10,
+            'scale' => 2,
+        ]), $table->getColumn('amount'));
     }
 
     public function test_converting_flow_to_dbal_schema_without_providing_pk_name(): void

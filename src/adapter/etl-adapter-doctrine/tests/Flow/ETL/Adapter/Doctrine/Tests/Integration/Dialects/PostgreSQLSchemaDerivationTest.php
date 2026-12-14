@@ -25,13 +25,14 @@ use function Flow\ETL\Adapter\Doctrine\from_dbal_limit_offset;
 use function Flow\ETL\Adapter\Doctrine\from_dbal_query;
 use function Flow\ETL\DSL\data_frame;
 use function Flow\ETL\DSL\datetime_schema;
-use function Flow\ETL\DSL\float_schema;
+use function Flow\ETL\DSL\definition_from_type;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\from_all;
 use function Flow\ETL\DSL\from_array;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
+use function Flow\Types\DSL\type_numeric_string;
 
 final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
 {
@@ -114,7 +115,11 @@ final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
     public function test_an_aliased_and_computed_select_list_describes(): void
     {
         static::assertEquals(
-            schema(int_schema('id', true), str_schema('bb', true), float_schema('calc', true)),
+            schema(
+                int_schema('id', true),
+                str_schema('bb', true),
+                definition_from_type('calc', type_numeric_string(), true),
+            ),
             from_dbal_query(
                 $this->pgsqlDatabaseContext->connection(),
                 'SELECT id, name AS bb, amount * 2 AS calc FROM orders',
@@ -158,10 +163,10 @@ final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
         }
     }
 
-    public function test_numeric_arrives_as_float(): void
+    public function test_numeric_arrives_as_an_exact_numeric_string(): void
     {
         static::assertSame(
-            [['calc' => 21.0]],
+            [['calc' => '21.00']],
             data_frame()
                 ->read(from_dbal_query(
                     $this->pgsqlDatabaseContext->connection(),
@@ -184,7 +189,7 @@ final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
                 from_array([[
                     'id' => 99,
                     'name' => 'name_99',
-                    'amount' => 1.5,
+                    'amount' => '1.50',
                     'placed_at' => new DateTimeImmutable('2025-02-01 00:00:00'),
                 ]]),
             ))
@@ -219,7 +224,7 @@ final class PostgreSQLSchemaDerivationTest extends IntegrationTestCase
             schema(
                 int_schema('id', true),
                 str_schema('name', true),
-                float_schema('amount', true),
+                definition_from_type('amount', type_numeric_string(), true),
                 datetime_schema('placed_at', true),
             ),
             from_dbal_limit_offset(

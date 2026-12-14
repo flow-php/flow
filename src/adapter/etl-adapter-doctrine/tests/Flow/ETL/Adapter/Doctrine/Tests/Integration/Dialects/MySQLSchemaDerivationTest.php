@@ -31,13 +31,14 @@ use function Flow\ETL\Adapter\Doctrine\pagination_key_asc;
 use function Flow\ETL\Adapter\Doctrine\pagination_key_set;
 use function Flow\ETL\DSL\data_frame;
 use function Flow\ETL\DSL\datetime_schema;
-use function Flow\ETL\DSL\float_schema;
+use function Flow\ETL\DSL\definition_from_type;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\from_all;
 use function Flow\ETL\DSL\from_array;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
+use function Flow\Types\DSL\type_numeric_string;
 
 final class MySQLSchemaDerivationTest extends IntegrationTestCase
 {
@@ -149,7 +150,11 @@ final class MySQLSchemaDerivationTest extends IntegrationTestCase
     public function test_an_aliased_and_computed_select_list_describes(): void
     {
         static::assertEquals(
-            schema(int_schema('id', true), str_schema('bb', true), float_schema('calc', true)),
+            schema(
+                int_schema('id', true),
+                str_schema('bb', true),
+                definition_from_type('calc', type_numeric_string(), true),
+            ),
             from_dbal_query(
                 $this->mysqlDatabaseContext->connection(),
                 'SELECT id, name AS bb, amount * 2 AS calc FROM orders',
@@ -168,7 +173,7 @@ final class MySQLSchemaDerivationTest extends IntegrationTestCase
                 from_array([[
                     'id' => 99,
                     'name' => 'name_99',
-                    'amount' => 1.5,
+                    'amount' => '1.50',
                     'placed_at' => new DateTimeImmutable('2025-02-01 00:00:00'),
                 ]]),
             ))
@@ -203,7 +208,7 @@ final class MySQLSchemaDerivationTest extends IntegrationTestCase
             schema(
                 int_schema('id', true),
                 str_schema('name', true),
-                float_schema('amount', true),
+                definition_from_type('amount', type_numeric_string(), true),
                 datetime_schema('placed_at', true),
             ),
             from_dbal_query(

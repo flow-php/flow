@@ -12,6 +12,7 @@ use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_time;
 use function Flow\Types\DSL\type_uuid;
@@ -23,7 +24,8 @@ final readonly class PgSqlTypesMap implements NativeTypes
     {
         return match ($native) {
             'int2', 'int4', 'int8' => type_integer(),
-            'float4', 'float8', 'numeric' => type_float(),
+            'float4', 'float8' => type_float(),
+            'numeric' => type_numeric_string(),
             'bool' => type_boolean(),
             'text', 'varchar', 'bpchar', 'name', 'bytea' => type_string(),
             'date' => type_date(),

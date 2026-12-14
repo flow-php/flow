@@ -277,6 +277,25 @@ Applies to these packages:
 |--------------------------------------------------------|------------------------------------|
 | `"brick/math": "^0.12 \|\| ^0.13 \|\| ^0.14 \|\| ..."` | `"brick/math": "^0.14.2 \|\| ..."` |
 
+### 28) `flow-php/etl-adapter-postgresql`, `flow-php/etl-adapter-doctrine` - `numeric` and `decimal` columns read as a numeric string
+
+A `numeric` or `decimal` column keeps the exact value of the database. Flow reads it as `numeric-string`, not as
+`float`.
+
+Before:
+
+```php
+from_pgsql_cursor($client, 'SELECT 239.60::numeric(12,2) AS premium'); // premium: float(239.6)
+```
+
+After:
+
+```php
+from_pgsql_cursor($client, 'SELECT 239.60::numeric(12,2) AS premium'); // premium: '239.60'
+```
+
+If you need a float, cast the column: `->withColumn('premium', ref('premium')->cast(type_float()))`.
+
 ---
 
 ## Upgrading from 0.47.x to 0.48.x

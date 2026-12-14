@@ -38,6 +38,7 @@ use function Flow\PostgreSql\DSL\star;
 use function Flow\PostgreSql\DSL\table;
 use function Flow\PostgreSql\DSL\table_func;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function range;
@@ -329,6 +330,21 @@ final class PostgreSqlCursorExtractorTest extends IntegrationTestCase
 
         static::assertEquals(type_string(), $extractor->schema()->findDefinition('span')?->type());
         static::assertSame('2 years 3 mons', df()->read($extractor)->fetch()->toArray()[0]['span']);
+    }
+
+    public function test_a_numeric_column_reads_as_an_exact_numeric_string(): void
+    {
+        $extractor = from_pgsql_cursor(
+            $this->client,
+            'SELECT 239.60::numeric(12,2) AS premium, 12345678901234567.89::numeric AS large',
+        );
+
+        static::assertEquals(type_numeric_string(), $extractor->schema()->findDefinition('premium')?->type());
+        static::assertEquals(type_numeric_string(), $extractor->schema()->findDefinition('large')?->type());
+        static::assertSame(
+            [['premium' => '239.60', 'large' => '12345678901234567.89']],
+            df()->read($extractor)->fetch()->toArray(),
+        );
     }
 
     public function test_a_trailing_semicolon_query_still_describes(): void

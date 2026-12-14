@@ -11,6 +11,7 @@ use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_time;
 
@@ -56,7 +57,8 @@ final readonly class MysqliTypesMap implements NativeTypes
             MYSQLI_TYPE_LONGLONG,
             MYSQLI_TYPE_YEAR,
                 => type_integer(),
-            MYSQLI_TYPE_FLOAT, MYSQLI_TYPE_DOUBLE, MYSQLI_TYPE_DECIMAL, MYSQLI_TYPE_NEWDECIMAL => type_float(),
+            MYSQLI_TYPE_FLOAT, MYSQLI_TYPE_DOUBLE => type_float(),
+            MYSQLI_TYPE_DECIMAL, MYSQLI_TYPE_NEWDECIMAL => type_numeric_string(),
             MYSQLI_TYPE_STRING,
             MYSQLI_TYPE_VAR_STRING,
             MYSQLI_TYPE_BLOB,

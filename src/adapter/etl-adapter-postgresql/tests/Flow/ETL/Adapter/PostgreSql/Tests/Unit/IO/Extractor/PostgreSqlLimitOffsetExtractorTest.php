@@ -168,7 +168,7 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
             ]])), 'SELECT id, amount FROM t ORDER BY id')->extract(flow_context()->backend(), new Criteria()))[0];
 
         static::assertSame(1, $rows->column('id')->value(0));
-        static::assertSame(10.5, $rows->column('amount')->value(0));
+        static::assertSame('10.5', $rows->column('amount')->value(0));
     }
 
     public function test_extract_derives_the_schema_once_and_reuses_it_across_batches(): void

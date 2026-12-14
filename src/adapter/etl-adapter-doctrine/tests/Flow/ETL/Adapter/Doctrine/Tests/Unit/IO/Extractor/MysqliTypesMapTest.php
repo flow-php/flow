@@ -16,6 +16,7 @@ use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_time;
 
@@ -59,8 +60,8 @@ final class MysqliTypesMapTest extends FlowTestCase
         yield 'YEAR' => [MYSQLI_TYPE_YEAR, type_integer()];
         yield 'FLOAT' => [MYSQLI_TYPE_FLOAT, type_float()];
         yield 'DOUBLE' => [MYSQLI_TYPE_DOUBLE, type_float()];
-        yield 'DECIMAL' => [MYSQLI_TYPE_DECIMAL, type_float()];
-        yield 'NEWDECIMAL' => [MYSQLI_TYPE_NEWDECIMAL, type_float()];
+        yield 'DECIMAL' => [MYSQLI_TYPE_DECIMAL, type_numeric_string()];
+        yield 'NEWDECIMAL' => [MYSQLI_TYPE_NEWDECIMAL, type_numeric_string()];
         yield 'STRING' => [MYSQLI_TYPE_STRING, type_string()];
         yield 'VAR_STRING' => [MYSQLI_TYPE_VAR_STRING, type_string()];
         yield 'BLOB' => [MYSQLI_TYPE_BLOB, type_string()];
