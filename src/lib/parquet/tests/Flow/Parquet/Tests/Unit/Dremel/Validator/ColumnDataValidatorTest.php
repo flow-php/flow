@@ -15,6 +15,7 @@ use Flow\Parquet\Tests\Double\StringableUuid;
 use Flow\Parquet\Tests\Double\ToStringUuid;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 use const PHP_INT_MAX;
@@ -44,11 +45,10 @@ final class ColumnDataValidatorTest extends TestCase
     }
 
     #[DataProvider('integers_in_range')]
+    #[DoesNotPerformAssertions]
     public function test_an_integer_in_the_column_range_is_accepted(FlatColumn $column, int $value): void
     {
         new ColumnDataValidator()->validate($column, $value, 0);
-
-        $this->expectNotToPerformAssertions();
     }
 
     /**
@@ -130,11 +130,10 @@ final class ColumnDataValidatorTest extends TestCase
     }
 
     #[DataProvider('uint64_values')]
+    #[DoesNotPerformAssertions]
     public function test_a_uint64_int_or_digit_string_is_accepted(FlatColumn $column, int|string $value): void
     {
         new ColumnDataValidator()->validate($column, $value, 0);
-
-        $this->expectNotToPerformAssertions();
     }
 
     /**
@@ -179,11 +178,10 @@ final class ColumnDataValidatorTest extends TestCase
     }
 
     #[DataProvider('uuids')]
+    #[DoesNotPerformAssertions]
     public function test_a_uuid_of_32_hex_digits_is_accepted(mixed $value): void
     {
         new ColumnDataValidator()->validate(FlatColumn::uuid('c'), $value, 0);
-
-        $this->expectNotToPerformAssertions();
     }
 
     /**
@@ -209,11 +207,10 @@ final class ColumnDataValidatorTest extends TestCase
         new ColumnDataValidator()->validate(FlatColumn::uuid('c'), $value, 1);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_a_fixed_length_value_of_its_length_is_accepted(): void
     {
         new ColumnDataValidator()->validate(FlatColumn::fixedSizeByteArray('c', 4), "\x00\x01\x02\x03", 0);
-
-        $this->expectNotToPerformAssertions();
     }
 
     public function test_a_fixed_length_value_of_another_length_is_refused(): void
@@ -244,17 +241,15 @@ final class ColumnDataValidatorTest extends TestCase
     }
 
     #[DataProvider('utf8_columns')]
+    #[DoesNotPerformAssertions]
     public function test_valid_utf8_is_accepted(FlatColumn $column): void
     {
         new ColumnDataValidator()->validate($column, 'zażółć', 0);
-
-        $this->expectNotToPerformAssertions();
     }
 
+    #[DoesNotPerformAssertions]
     public function test_invalid_utf8_into_a_plain_byte_array_is_accepted(): void
     {
         new ColumnDataValidator()->validate(new FlatColumn('c', PhysicalType::BYTE_ARRAY), "\xFF\xFE", 0);
-
-        $this->expectNotToPerformAssertions();
     }
 }

@@ -40,8 +40,8 @@ final class Blocks
         private readonly BlockLifecycle $blockLifecycle = new BlockVoidLifecycle(),
     ) {
         /**
-         * @mago-ignore analysis:impossible-condition
-         * @mago-ignore analysis:redundant-comparison
+         * @mago-ignore analysis:redundant-condition-given-docblock-type
+         * @mago-ignore analysis:docblock-type-contradiction
          */
         if ($this->blockSize < 1) {
             throw new InvalidArgumentException('Block size must be greater than 0');

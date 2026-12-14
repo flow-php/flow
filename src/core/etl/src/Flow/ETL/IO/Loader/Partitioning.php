@@ -29,7 +29,7 @@ final readonly class Partitioning
      */
     public static function by(array|string|Reference $columns, bool $writeColumns = false): self
     {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($columns === []) {
             throw new InvalidArgumentException('partitionBy() needs at least one column, an empty list was given');
         }

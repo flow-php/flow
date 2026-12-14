@@ -31,9 +31,9 @@ final readonly class Rebuild
         private ProgressStages $progress = new VoidProgress(),
         public int $memoryShare = 1,
     ) {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($memoryShare < 1) {
-            // @mago-ignore analysis:no-value
+            // @mago-ignore analysis:docblock-type-contradiction
             throw InvalidArgumentException::because('Rebuild memory share must be at least 1, given: %d', $memoryShare);
         }
     }

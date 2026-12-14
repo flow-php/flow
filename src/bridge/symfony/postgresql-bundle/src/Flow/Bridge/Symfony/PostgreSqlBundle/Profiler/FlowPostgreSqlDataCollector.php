@@ -136,7 +136,7 @@ final class FlowPostgreSqlDataCollector extends DataCollector implements LateDat
 
         $words = preg_split('/\s+/', ltrim($query->sql), 2);
 
-        if ($words === false || $words === []) {
+        if ($words === false) {
             return false;
         }
 

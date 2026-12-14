@@ -51,7 +51,7 @@ final class FilesystemRowsStorage implements RowsStorage, Describable
         private readonly Backend $backend,
         private readonly int $batchSize = 2048,
     ) {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($this->batchSize < 1) {
             throw new InvalidArgumentException('Batch size must be at least 1');
         }

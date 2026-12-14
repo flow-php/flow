@@ -10,6 +10,7 @@ use Flow\PostgreSql\AST\Transformers\SortOrder;
 use Flow\PostgreSql\Exception\PaginationException;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 use function extension_loaded;
@@ -102,10 +103,9 @@ final class KeysetSortClauseTest extends TestCase
      * @param list<KeysetColumn> $columns
      */
     #[DataProvider('matchingProvider')]
+    #[DoesNotPerformAssertions]
     public function test_order_by_equal_to_the_keys_is_accepted(string $sql, array $columns): void
     {
-        $this->expectNotToPerformAssertions();
-
         new KeysetSortClause($columns)->assertMatches(
             sql_parse($sql)->statements()->assertReadOnlySelect()->raw()->getSortClause(),
         );

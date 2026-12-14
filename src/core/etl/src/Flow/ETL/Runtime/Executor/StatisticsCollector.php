@@ -46,7 +46,7 @@ final class StatisticsCollector
     ) {
         $this->analyze = match (true) {
             $analyze === true => new Analyze(),
-            // @mago-ignore analysis:impossible-type-comparison
+            // @mago-ignore analysis:docblock-type-contradiction
             $analyze === false || $analyze === null => null,
             default => $analyze,
         };

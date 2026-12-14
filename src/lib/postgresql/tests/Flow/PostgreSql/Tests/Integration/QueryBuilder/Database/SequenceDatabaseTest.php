@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\PostgreSql\DSL\alter;
 use function Flow\PostgreSql\DSL\col;
@@ -163,10 +164,9 @@ final class SequenceDatabaseTest extends PostgreSqlTestCase
         static::assertCount(0, $sequences);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_drop_sequence_if_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $dropQuery = drop()->sequence(self::SEQUENCE_TEST)->ifExists();
 
         $this->pgsqlContext()->client()->execute($dropQuery->toSql());

@@ -23,7 +23,7 @@ final readonly class PostgreSqlExplainedRows
      * The root plan node's "Plan Rows"; EXPLAIN without ANALYZE, so the query never runs.
      *
      * @param array<string, mixed>|list<mixed> $parameters
-     * @param array<int<0, max>|string, ArrayParameterType|ParameterType|string|Type> $types
+     * @param array<int<0, max>, ArrayParameterType|ParameterType|string|Type>|array<string, ArrayParameterType|ParameterType|string|Type> $types
      */
     public function of(Connection $connection, string $sql, array $parameters = [], array $types = []): ?int
     {

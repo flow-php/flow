@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -64,7 +64,7 @@ jobs:
     steps:
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -97,7 +97,7 @@ jobs:
     steps:
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -210,7 +210,7 @@ jobs:
 
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -440,7 +440,7 @@ jobs:
         run: "just docs-api"
 
       - name: "Setup Node.js"
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           # the workflow also starts on a release
@@ -451,7 +451,7 @@ jobs:
 
       - name: "Load GitHub App private key"
         id: app-credentials
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -562,7 +562,7 @@ jobs:
 
       - name: "Load GPG signing material"
         id: gpg
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: "2.42.0"
         env:
@@ -572,7 +572,7 @@ jobs:
           GPG_USER_EMAIL: op://ci/gpg-release-signing/email
 
       - name: "Import GPG Key"
-        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd
+        uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb
         with:
           gpg_private_key: ${{ steps.gpg.outputs.GPG_PRIVATE_KEY }}
           passphrase: ${{ steps.gpg.outputs.GPG_PASSPHRASE }}

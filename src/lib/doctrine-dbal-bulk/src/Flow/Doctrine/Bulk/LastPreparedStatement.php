@@ -32,7 +32,7 @@ final class LastPreparedStatement
 
     /**
      * @param array<string, mixed>|list<mixed> $parameters
-     * @param array<non-negative-int|string, ParameterType|string|Type> $types
+     * @param array<non-negative-int, ParameterType|string|Type>|array<string, ParameterType|string|Type> $types
      *
      * @throws Exception
      */

@@ -90,6 +90,17 @@ final class AllTest extends FlowTestCase
         );
     }
 
+    public function test_failure_of_an_earlier_comparison_holds_when_a_later_one_matches(): void
+    {
+        static::assertSame(
+            [false],
+            new All(new ConstantComparison(false), new ConstantComparison(true))->compare(
+                array_to_rows([['id' => 1]], schema(int_schema('id'))),
+                array_to_rows([['id' => 2]], schema(int_schema('id'))),
+            ),
+        );
+    }
+
     public function test_success(): void
     {
         static::assertSame(

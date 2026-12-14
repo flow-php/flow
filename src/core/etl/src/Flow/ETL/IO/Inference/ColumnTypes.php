@@ -76,7 +76,7 @@ final class ColumnTypes
         TypeNarrower $typer,
         Progress $progress,
     ): self {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison,redundant-logical-operation
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($rowBudget !== null && $rowBudget < 0) {
             throw new InvalidArgumentException('Row budget must be 0 or more. Use null for every row.');
         }

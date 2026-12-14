@@ -32,6 +32,7 @@ final class WithColumnTest extends FlowTestCase
             [['a' => 1, 'c' => 1, 'd' => 2]],
             df()
                 ->read(from_array([['a' => 1]]))
+                // @mago-expect analysis:possibly-invalid-argument
                 ->withColumns(['c' => lit(1), with_column('d', lit(2))])
                 ->fetch()
                 ->toArray(),

@@ -68,7 +68,7 @@ final class DatabaseContext
      */
     public function insert(string $tableName, array $data, array $types = []): void
     {
-        /** @var array<int<0, max>|string, ParameterType|string|Type> $doctrineTypes */
+        /** @var array<string, ParameterType|string|Type> $doctrineTypes */
         $doctrineTypes = $types;
         $this->connection->insert($tableName, $data, $doctrineTypes);
     }

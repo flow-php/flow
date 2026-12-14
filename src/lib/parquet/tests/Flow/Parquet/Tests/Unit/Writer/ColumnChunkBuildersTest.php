@@ -67,7 +67,7 @@ final class ColumnChunkBuildersTest extends TestCase
             $bloomFilters[$container->columnChunk->flatPath()] = $container->bloomFilter;
         }
 
-        static::assertFalse($bloomFilters['id']?->check(new BloomHash()->of($id, 7)));
+        static::assertFalse($bloomFilters['id']->check(new BloomHash()->of($id, 7)));
     }
 
     public function test_a_chunk_without_a_non_null_value_gets_one_empty_block(): void

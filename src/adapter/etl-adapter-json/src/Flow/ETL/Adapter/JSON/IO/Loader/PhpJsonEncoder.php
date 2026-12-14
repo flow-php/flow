@@ -56,6 +56,7 @@ final class PhpJsonEncoder implements JsonEncoder
         } elseif (count($columns) === 1) {
             $values = array_map(static fn(mixed $value): array => [$value], $columns[0]);
         } else {
+            /** @var list<list<mixed>> $values */
             $values = array_map(null, ...$columns);
         }
 

@@ -47,10 +47,6 @@ final readonly class ControllerName
             return new self($class . '::__invoke', $class, '__invoke');
         }
 
-        if (is_string($controller)) {
-            return new self($controller);
-        }
-
-        return null;
+        return new self($controller);
     }
 }

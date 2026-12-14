@@ -107,6 +107,7 @@ final class PhpCSVEncoder implements CSVEncoder
 
         $lines = '';
 
+        /** @var list<?string> $row */
         foreach (array_map(null, ...$columns) as $row) {
             $lines .= implode($this->options->separator, $row) . $eol;
         }

@@ -62,6 +62,7 @@ final readonly class Any implements Condition
             }
         }
 
+        // @mago-expect analysis:invalid-return-statement
         return $result ?? [];
     }
 

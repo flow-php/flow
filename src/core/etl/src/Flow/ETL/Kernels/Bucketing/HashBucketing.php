@@ -29,7 +29,7 @@ final class HashBucketing
         private readonly int $hashOffset = 0,
     ) {
         // @mago-ignore analysis:invalid-operand
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($this->bucketsCount < 1) {
             throw new InvalidArgumentException('Buckets count must be greater than 0, given: ' . $this->bucketsCount);
         }

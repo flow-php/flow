@@ -10,6 +10,7 @@ use Flow\ETL\Functions\ScalarFunction;
 use Flow\ETL\Tests\FlowTestCase;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\ETL\DSL\concat;
 use function Flow\ETL\DSL\lit;
@@ -58,10 +59,9 @@ final class ExpandingFunctionsTest extends FlowTestCase
         new ExpandingFunctions()->refuse(ref('tags')->expand()->equals(lit('x')), 'filter');
     }
 
+    #[DoesNotPerformAssertions]
     public function test_refuse_passes_a_tree_without_an_expand(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new ExpandingFunctions()->refuse(ref('id')->equals(lit('x')), 'filter');
     }
 
@@ -86,10 +86,9 @@ final class ExpandingFunctionsTest extends FlowTestCase
         yield 'inside a structure' => [structure(['v' => ref('lists')->expand()->expand()])];
     }
 
+    #[DoesNotPerformAssertions]
     public function test_refuse_nested_passes_sibling_expands(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new ExpandingFunctions()->refuseNested(structure([
             'n' => ref('nums')->expand(),
             't' => ref('tags')->expand(),

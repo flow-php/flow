@@ -13,6 +13,7 @@ use Flow\Types\Exception\CastingException;
 use Flow\Types\Type;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\Types\DSL\structure_element;
@@ -156,10 +157,9 @@ final class XMLValueNodesTest extends TestCase
         static::assertSame(4, $refused);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_types_without_optional_elements_are_accepted(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new XMLValueNodes(new TextValues())->refuseOptionalElements(type_list(type_structure([
             'a' => type_optional(type_integer()),
             'm' => type_map(type_string(), type_date()),

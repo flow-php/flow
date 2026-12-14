@@ -31,7 +31,7 @@ final readonly class SniffedColumns
         public int $rows,
         private TypeWidener $widener = new TypeWidener(),
     ) {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($rows < 0) {
             throw new InvalidArgumentException('Sniffed rows must not be negative');
         }

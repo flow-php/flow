@@ -34,6 +34,7 @@ use Flow\PostgreSql\Protobuf\AST\WithClause;
 use Flow\PostgreSql\Tests\Mother\RemoveResTargetModifier;
 use Flow\PostgreSql\Tests\Mother\ReplaceColumnRefModifier;
 use Flow\PostgreSql\Tests\Mother\SelectStmtContextSpy;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 use function array_map;
@@ -1170,14 +1171,13 @@ final class TraverserTest extends TestCase
         static::assertCount(2, $collector->getColumnRefs());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_traverser_without_visitors(): void
     {
         $traverser = new Traverser();
         $result = $this->parseQuery('SELECT id FROM users');
 
         $traverser->traverse($result);
-
-        $this->expectNotToPerformAssertions();
     }
 
     private function parseQuery(string $sql): ParseResult

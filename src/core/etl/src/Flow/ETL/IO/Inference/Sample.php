@@ -25,7 +25,7 @@ final readonly class Sample
         public int $bytes,
         public bool $complete,
     ) {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($bytes < 0) {
             throw new InvalidArgumentException('Sampled bytes must not be negative');
         }

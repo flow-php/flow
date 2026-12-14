@@ -111,9 +111,9 @@ final readonly class GitDetector implements ResourceDetector
             return null;
         }
 
-        $stdin = $pipes[0] ?? null;
-        $stdout = $pipes[1] ?? null;
-        $stderr = $pipes[2] ?? null;
+        $stdin = $pipes[0];
+        $stdout = $pipes[1];
+        $stderr = $pipes[2];
 
         if (is_resource($stdin)) {
             fclose($stdin);

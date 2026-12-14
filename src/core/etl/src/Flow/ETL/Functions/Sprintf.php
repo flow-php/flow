@@ -107,10 +107,7 @@ final class Sprintf implements ScalarFunction
                     throw new InvalidArgumentException('Sprintf requires non-null format and values');
                 }
 
-                /** @var array<float|int|string> $nonNullValues */
-                $nonNullValues = $values;
-
-                $results[] = sprintf($format, ...$nonNullValues);
+                $results[] = sprintf($format, ...$values);
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);

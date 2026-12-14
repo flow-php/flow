@@ -6,9 +6,7 @@ namespace Flow\ETL\Functions;
 
 use DOMDocument;
 use DOMElement;
-use DOMNameSpaceNode;
 use DOMNode;
-use DOMNodeList;
 use DOMXPath;
 use Exception;
 use Flow\ETL\Foundation\Describe\Description;
@@ -110,7 +108,6 @@ final class XPath implements ScalarFunction
                     $value = $dom;
                 }
 
-                /** @var DOMNodeList<DOMNameSpaceNode|DOMNode>|false $result */
                 $result = new DOMXPath($value)->query($path);
 
                 if ($result === false || $result->length === 0) {

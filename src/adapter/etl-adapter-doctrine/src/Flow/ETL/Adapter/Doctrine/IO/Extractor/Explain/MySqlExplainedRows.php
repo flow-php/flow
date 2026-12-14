@@ -22,7 +22,7 @@ final readonly class MySqlExplainedRows
      * estimate (a GROUP BY read back from "<temporary>") is unknown: a child's estimate counts other rows.
      *
      * @param array<string, mixed>|list<mixed> $parameters
-     * @param array<int<0, max>|string, ArrayParameterType|ParameterType|string|Type> $types
+     * @param array<int<0, max>, ArrayParameterType|ParameterType|string|Type>|array<string, ArrayParameterType|ParameterType|string|Type> $types
      */
     public function of(Connection $connection, string $sql, array $parameters = [], array $types = []): ?int
     {

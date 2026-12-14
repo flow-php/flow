@@ -14,16 +14,16 @@ use Flow\Telemetry\Resource;
 use Flow\Telemetry\Tests\Mother\ErrorHandlerSpy;
 use Monolog\Level;
 use Monolog\Logger as MonologLogger;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
 
 final class TelemetryHandlerErrorHandlingTest extends TestCase
 {
+    #[DoesNotPerformAssertions]
     public function test_does_not_propagate_exception_to_monolog_caller(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $throwingClock = new class implements ClockInterface {
             public function now(): DateTimeImmutable
             {

@@ -47,7 +47,7 @@ final class DbalQueryExtractor implements BatchableExtractor, Extractor
     private ?Statistics $statistics = null;
 
     /**
-     * @var array<int<0, max>|string, ArrayParameterType|ParameterType|string|Type>
+     * @var array<int<0, max>, ArrayParameterType|ParameterType|string|Type>|array<string, ArrayParameterType|ParameterType|string|Type>
      */
     private array $types = [];
 
@@ -74,7 +74,7 @@ final class DbalQueryExtractor implements BatchableExtractor, Extractor
 
     /**
      * @param array<string, mixed>|list<mixed> $parameters
-     * @param array<int<0, max>|string, ArrayParameterType|ParameterType|string|Type> $types
+     * @param array<int<0, max>, ArrayParameterType|ParameterType|string|Type>|array<string, ArrayParameterType|ParameterType|string|Type> $types
      */
     public static function single(
         Connection $connection,
@@ -210,7 +210,7 @@ final class DbalQueryExtractor implements BatchableExtractor, Extractor
     }
 
     /**
-     * @param array<int<0, max>|string, ArrayParameterType|ParameterType|string|Type> $types
+     * @param array<int<0, max>, ArrayParameterType|ParameterType|string|Type>|array<string, ArrayParameterType|ParameterType|string|Type> $types
      */
     public function withTypes(array $types): self
     {

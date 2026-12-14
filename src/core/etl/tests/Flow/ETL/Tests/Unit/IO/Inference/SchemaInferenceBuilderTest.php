@@ -9,6 +9,7 @@ use Flow\ETL\IO\Inference\SchemaInference;
 use Flow\ETL\Tests\Double\RecordingLauncher;
 use Flow\ETL\Tests\FlowTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\ETL\DSL\infer_schema;
 use function Flow\Types\DSL\type_date;
@@ -76,10 +77,9 @@ final class SchemaInferenceBuilderTest extends FlowTestCase
         static::assertEquals(new SchemaInference(), infer_schema()->build());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_files_to_sniff_accepts_one(): void
     {
-        $this->expectNotToPerformAssertions();
-
         infer_schema()->filesToSniff(1);
     }
 

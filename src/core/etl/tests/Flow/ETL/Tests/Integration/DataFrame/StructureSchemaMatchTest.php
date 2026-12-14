@@ -9,6 +9,7 @@ use Flow\ETL\Tests\FlowIntegrationTestCase;
 use Flow\Types\Type;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\ETL\DSL\data_frame;
 use function Flow\ETL\DSL\from_array;
@@ -126,10 +127,9 @@ final class StructureSchemaMatchTest extends FlowIntegrationTestCase
             ->run();
     }
 
+    #[DoesNotPerformAssertions]
     public function test_declared_array_element_matches_a_heterogeneous_payload(): void
     {
-        $this->expectNotToPerformAssertions();
-
         data_frame()
             ->read(from_array([['user' => ['data' => [1, 'a']]]]))
             ->match(

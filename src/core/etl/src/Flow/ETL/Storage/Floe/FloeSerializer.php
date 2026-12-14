@@ -33,7 +33,7 @@ final class FloeSerializer implements Describable, Serializer
         private readonly Backend $backend,
         private readonly int $batchSize = 1000,
     ) {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($this->batchSize < 1) {
             throw new FloeException('Serializer batch size must be at least 1');
         }

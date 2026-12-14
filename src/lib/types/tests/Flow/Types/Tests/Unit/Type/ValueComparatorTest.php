@@ -10,6 +10,7 @@ use Flow\Types\Type\Comparison\Operator;
 use Flow\Types\Type\ValueComparator;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\Types\DSL\type_boolean;
@@ -67,21 +68,21 @@ final class ValueComparatorTest extends TestCase
         $comparator->assertAllTypesComparable($types, Operator::IDENTICAL);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_assert_all_types_comparable_with_compatible_types(): void
     {
         $comparator = new ValueComparator();
         $types = [type_integer(), type_float(), type_integer()];
 
-        $this->expectNotToPerformAssertions();
         $comparator->assertAllTypesComparable($types, Operator::GREATER_THAN);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_assert_all_types_comparable_with_empty_array(): void
     {
         $comparator = new ValueComparator();
         $types = [];
 
-        $this->expectNotToPerformAssertions();
         $comparator->assertAllTypesComparable($types, Operator::EQUAL);
     }
 
@@ -98,21 +99,21 @@ final class ValueComparatorTest extends TestCase
         $comparator->assertAllTypesComparable($types, Operator::EQUAL);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_assert_all_types_comparable_with_single_type(): void
     {
         $comparator = new ValueComparator();
         $types = [type_integer()];
 
-        $this->expectNotToPerformAssertions();
         $comparator->assertAllTypesComparable($types, Operator::EQUAL);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_assert_all_types_comparable_with_string_operator(): void
     {
         $comparator = new ValueComparator();
         $types = [type_integer(), type_float()];
 
-        $this->expectNotToPerformAssertions();
         $comparator->assertAllTypesComparable($types, '>=');
     }
 
@@ -130,6 +131,7 @@ final class ValueComparatorTest extends TestCase
     }
 
     #[DataProvider('comparable_types_data_provider')]
+    #[DoesNotPerformAssertions]
     public function test_assert_comparable_types_with_compatible_types(
         Type $left,
         Type $right,
@@ -137,7 +139,6 @@ final class ValueComparatorTest extends TestCase
     ): void {
         $comparator = new ValueComparator();
 
-        $this->expectNotToPerformAssertions();
         $comparator->assertComparableTypes($left, $right, $operator);
     }
 
@@ -161,13 +162,13 @@ final class ValueComparatorTest extends TestCase
     }
 
     #[DataProvider('operator_string_data_provider')]
+    #[DoesNotPerformAssertions]
     public function test_assert_comparable_types_with_string_operator(string $operatorString, Operator $operator): void
     {
         $comparator = new ValueComparator();
         $left = type_integer();
         $right = type_integer();
 
-        $this->expectNotToPerformAssertions();
         $comparator->assertComparableTypes($left, $right, $operatorString);
     }
 

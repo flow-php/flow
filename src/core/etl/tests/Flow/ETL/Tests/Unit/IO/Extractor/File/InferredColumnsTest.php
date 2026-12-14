@@ -8,6 +8,7 @@ use Flow\ETL\Foundation\Exception\InferredSchemaException;
 use Flow\ETL\IO\Extractor\File\InferredColumns;
 use Flow\ETL\IO\Inference\SchemaInference;
 use Flow\ETL\Tests\FlowTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
@@ -15,10 +16,9 @@ use function Flow\ETL\DSL\str_schema;
 
 final class InferredColumnsTest extends FlowTestCase
 {
+    #[DoesNotPerformAssertions]
     public function test_a_file_with_the_inferred_columns_in_any_order_passes(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new InferredColumns(
             schema(int_schema('id'), str_schema('name')),
             ['_input_file_uri'],
@@ -27,10 +27,9 @@ final class InferredColumnsTest extends FlowTestCase
         )->refuseDivergence('memory://b.csv', ['name', 'id', 'id', '_input_file_uri']);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_a_file_without_columns_passes(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new InferredColumns(
             schema(int_schema('id'), str_schema('name')),
             ['_input_file_uri'],

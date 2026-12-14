@@ -9,6 +9,7 @@ use Flow\Bridge\Symfony\TelemetryBundle\Logger\ConsoleVerbosityLevels;
 use Flow\Bridge\Symfony\TelemetryBundle\Tests\Mother\LogEntryMother;
 use Flow\Telemetry\Logger\Severity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -79,11 +80,10 @@ final class ConsoleOutputLogProcessorTest extends TestCase
         static::assertSame('', $output->fetch());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_nothing_written_when_no_output_is_set(): void
     {
         $processor = new ConsoleOutputLogProcessor(ConsoleVerbosityLevels::default());
-
-        $this->expectNotToPerformAssertions();
 
         $processor->process(LogEntryMother::with(Severity::ERROR, 'error-message'));
     }

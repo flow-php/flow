@@ -9,6 +9,7 @@ use Flow\ETL\IO\Loader\File\Part;
 use Flow\ETL\IO\Loader\Partitioning;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\Filesystem\Path;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
@@ -118,10 +119,9 @@ final class PartTest extends FlowTestCase
         Part::refuseReserved(path('file:///out/{part}/orders-{part}.csv'), Partitioning::by('part'));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_refuse_reserved_allows_other_columns_and_plain_destinations(): void
     {
-        $this->expectNotToPerformAssertions();
-
         Part::refuseReserved(path('file:///out/orders-{part}.csv'), Partitioning::by('dept'));
         Part::refuseReserved(path('file:///out/orders.csv'), Partitioning::by('part'));
         Part::refuseReserved(path('file:///out/orders-{part}.csv'), Partitioning::none());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\PostgreSql\DSL\alter;
 use function Flow\PostgreSql\DSL\column;
@@ -178,10 +179,9 @@ final class SchemaDatabaseTest extends PostgreSqlTestCase
         static::assertFalse($this->schemaExists(self::SCHEMA_NAME));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_drop_schema_if_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(drop()->schema(self::SCHEMA_NAME)->ifExists()->toSql());
     }
 

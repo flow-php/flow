@@ -10,7 +10,6 @@ use Flow\Filesystem\Path;
 use Psr\Container\ContainerInterface;
 
 use function array_keys;
-use function array_map;
 use function array_pop;
 use function explode;
 use function Flow\Types\DSL\type_instance_of;
@@ -96,8 +95,6 @@ final readonly class FstabResolver
             $normalized[] = $part;
         }
 
-        return (
-            ($isAbsolute ? '/' : '') . implode('/', array_map(static fn(mixed $s): string => (string) $s, $normalized))
-        );
+        return ($isAbsolute ? '/' : '') . implode('/', $normalized);
     }
 }

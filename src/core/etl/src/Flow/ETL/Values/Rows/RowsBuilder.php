@@ -281,7 +281,6 @@ final class RowsBuilder
 
         foreach ($this->definitions as $position => $definition) {
             $name = $this->names[$position];
-            /** @var list<mixed> $values */
             $values = array_column($rows, $name);
             $present = null;
 

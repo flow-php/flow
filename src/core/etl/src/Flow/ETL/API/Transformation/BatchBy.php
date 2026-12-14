@@ -21,7 +21,7 @@ final readonly class BatchBy implements Transformation
         private string|Reference $column,
         private ?int $minSize = null,
     ) {
-        // @mago-ignore analysis:invalid-operand,impossible-condition,redundant-comparison,redundant-logical-operation
+        // @mago-ignore analysis:invalid-operand,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($this->minSize !== null && $this->minSize <= 0) {
             throw new InvalidArgumentException('Minimum batch size must be greater than 0, given: ' . $this->minSize);
         }

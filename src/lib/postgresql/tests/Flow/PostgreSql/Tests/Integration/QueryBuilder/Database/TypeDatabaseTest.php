@@ -7,6 +7,7 @@ namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Schema\Type\TypeAttribute;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function array_column;
 use function Flow\PostgreSql\DSL\alter;
@@ -98,10 +99,9 @@ final class TypeDatabaseTest extends PostgreSqlTestCase
         static::assertSame('last', $values[2]['val']);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_alter_enum_add_value_if_not_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -282,10 +282,9 @@ final class TypeDatabaseTest extends PostgreSqlTestCase
         static::assertFalse($this->typeExists(self::ENUM_TYPE));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_drop_type_if_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(drop()->type(self::ENUM_TYPE)->ifExists()->toSql());
     }
 

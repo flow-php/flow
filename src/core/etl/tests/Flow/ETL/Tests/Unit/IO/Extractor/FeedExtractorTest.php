@@ -112,6 +112,7 @@ final class FeedExtractorTest extends FlowTestCase
         $fiber->start();
 
         static::assertTrue($fiber->isTerminated());
+        static::assertNotNull($batch);
         static::assertSame([['id' => 1]], $batch->toArray());
         static::assertFalse($valid);
     }
@@ -136,6 +137,7 @@ final class FeedExtractorTest extends FlowTestCase
         $fiber->start();
 
         static::assertTrue($fiber->isTerminated());
+        static::assertNotNull($trailing);
         static::assertSame([], $trailing->toArray());
         static::assertFalse($valid);
     }

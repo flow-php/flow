@@ -6,6 +6,7 @@ namespace Flow\Telemetry\Tests\Unit\ErrorHandler;
 
 use Flow\Telemetry\ErrorHandler\StreamHandler;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -95,19 +96,17 @@ final class StreamHandlerTest extends TestCase
         static::assertFileExists($destination);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_supports_php_stream_wrappers(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $handler = new StreamHandler('php://memory');
 
         $handler->handle(new RuntimeException('boom'));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_swallows_failures_when_destination_is_unwritable(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $handler = new StreamHandler('/nonexistent-root-only-dir/errors.log', createDirectories: false);
 
         $handler->handle(new RuntimeException('boom'));

@@ -33,14 +33,14 @@ final readonly class SchemaInference
         public bool $unionByName = false,
         public ?Sniffs $sniffs = null,
     ) {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison,redundant-logical-operation
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($sampleSize !== null && $sampleSize < 1) {
             throw new InvalidArgumentException(
                 'Sample size must be greater than 0. Use everyRow() to infer from every row.',
             );
         }
 
-        // @mago-ignore analysis:impossible-condition,redundant-comparison,redundant-logical-operation
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($filesToSniff !== null && $filesToSniff < 1) {
             throw new InvalidArgumentException(
                 'Files to sniff must be greater than 0. Use everySource() to infer from every source.',

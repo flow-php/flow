@@ -7,6 +7,7 @@ namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Schema\Trigger\TriggerEvent;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\PostgreSql\DSL\alter;
 use function Flow\PostgreSql\DSL\col;
@@ -317,10 +318,9 @@ final class TriggerDatabaseTest extends PostgreSqlTestCase
         static::assertFalse($this->triggerExists(self::TRIGGER_NAME, self::TABLE_NAME));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_drop_trigger_if_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()

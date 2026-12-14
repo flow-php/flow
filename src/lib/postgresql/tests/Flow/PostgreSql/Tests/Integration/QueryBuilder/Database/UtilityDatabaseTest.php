@@ -7,6 +7,7 @@ namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 use Flow\PostgreSql\QueryBuilder\Utility\CommentTarget;
 use Flow\PostgreSql\QueryBuilder\Utility\LockMode;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\PostgreSql\DSL\analyze;
 use function Flow\PostgreSql\DSL\cluster;
@@ -70,34 +71,30 @@ final class UtilityDatabaseTest extends PostgreSqlTestCase
         parent::tearDown();
     }
 
+    #[DoesNotPerformAssertions]
     public function test_analyze_specific_columns(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
             ->execute(analyze()->table(self::TABLE_NAME, 'name', 'value')->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_analyze_table(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(analyze()->tables(self::TABLE_NAME)->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_analyze_verbose(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(analyze()->verbose()->tables(self::TABLE_NAME)->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_cluster_table_on_index(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -106,10 +103,9 @@ final class UtilityDatabaseTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute(cluster()->table(self::TABLE_NAME)->using(self::INDEX_NAME)->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_cluster_verbose(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -120,10 +116,9 @@ final class UtilityDatabaseTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute(cluster()->verbose()->table(self::TABLE_NAME)->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_comment_on_column(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -189,10 +184,9 @@ final class UtilityDatabaseTest extends PostgreSqlTestCase
         static::assertNotEmpty($rows);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_lock_table(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute('BEGIN');
 
         $this->pgsqlContext()->client()->execute(lock_table(self::TABLE_NAME)->toSql());
@@ -200,10 +194,9 @@ final class UtilityDatabaseTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute('COMMIT');
     }
 
+    #[DoesNotPerformAssertions]
     public function test_lock_table_nowait(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute('BEGIN');
 
         $this->pgsqlContext()->client()->execute(lock_table(self::TABLE_NAME)->noWait()->toSql());
@@ -211,10 +204,9 @@ final class UtilityDatabaseTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute('COMMIT');
     }
 
+    #[DoesNotPerformAssertions]
     public function test_lock_table_with_mode(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute('BEGIN');
 
         $this->pgsqlContext()->client()->execute(lock_table(self::TABLE_NAME)->inMode(LockMode::SHARE)->toSql());
@@ -222,24 +214,21 @@ final class UtilityDatabaseTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute('COMMIT');
     }
 
+    #[DoesNotPerformAssertions]
     public function test_vacuum_analyze_table(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(vacuum()->analyze()->tables(self::TABLE_NAME)->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_vacuum_full(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(vacuum()->full()->tables(self::TABLE_NAME)->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_vacuum_table(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(vacuum()->tables(self::TABLE_NAME)->toSql());
     }
 }

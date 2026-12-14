@@ -40,7 +40,7 @@ final readonly class GoogleSheetReader
         foreach (array_values($values->batchGet($this->spreadsheetId, array_merge($this->readOptions->options, [
             'ranges' => $ranges,
         ]))->getValueRanges()) as $page => $valueRange) {
-            // @mago-ignore analysis:redundant-null-coalesce
+            // @mago-ignore analysis:redundant-condition-given-docblock-type
             foreach (array_values($valueRange->getValues() ?? []) as $index => $cells) {
                 // page $page covers the rows from 1 + $page * $rowsPerPage on; the API leaves out a page's trailing empty rows
                 yield 1 + ($page * $rowsPerPage) + $index => array_values($cells);
@@ -83,7 +83,7 @@ final readonly class GoogleSheetReader
         $cells = [];
         $decoded = [];
 
-        // @mago-ignore analysis:redundant-null-coalesce
+        // @mago-ignore analysis:redundant-condition-given-docblock-type
         foreach (array_values(
             $values->get($this->spreadsheetId, $range->toString(), $this->readOptions->options)->getValues() ?? [],
         ) as $index => $row) {

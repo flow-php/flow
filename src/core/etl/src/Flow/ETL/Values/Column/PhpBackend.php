@@ -711,12 +711,12 @@ final readonly class PhpBackend implements Backend, Describable
     public function partition(Rows $rows, array $keys, int $buckets, int $hashOffset): array
     {
         // @mago-ignore analysis:invalid-operand
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($buckets < 1) {
             throw new InvalidArgumentException('Buckets count must be greater than 0, given: ' . $buckets);
         }
 
-        // @mago-ignore analysis:invalid-operand,impossible-condition,impossible-type-comparison,redundant-type-comparison,redundant-comparison,redundant-comparison,redundant-logical-operation
+        // @mago-ignore analysis:invalid-operand,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,docblock-type-contradiction,docblock-type-contradiction
         if ($hashOffset < 0 || $hashOffset > 24) {
             throw new InvalidArgumentException('Hash offset must be between 0 and 24, given: ' . $hashOffset);
         }

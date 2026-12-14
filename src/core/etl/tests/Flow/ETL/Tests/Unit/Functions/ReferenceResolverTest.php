@@ -15,6 +15,7 @@ use Flow\ETL\Functions\ScalarFunction;
 use Flow\ETL\Tests\FlowTestCase;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\ETL\DSL\array_expand;
 use function Flow\ETL\DSL\date_schema;
@@ -186,6 +187,7 @@ final class ReferenceResolverTest extends FlowTestCase
         );
     }
 
+    #[DoesNotPerformAssertions]
     public function test_assert_resolved_passes_for_a_fully_resolved_tree(): void
     {
         $schema = schema(int_schema('score'));
@@ -194,8 +196,6 @@ final class ReferenceResolverTest extends FlowTestCase
             new ReferenceResolver()->resolve(ref('score')->greaterThan(lit(10)), $schema),
             $schema,
         );
-
-        $this->expectNotToPerformAssertions();
     }
 
     public function test_an_aliased_reference_resolves_by_its_source_column(): void

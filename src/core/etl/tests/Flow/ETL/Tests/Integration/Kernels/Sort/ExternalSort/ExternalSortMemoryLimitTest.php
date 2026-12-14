@@ -45,7 +45,6 @@ final class ExternalSortMemoryLimitTest extends FlowIntegrationTestCase
             $pipes,
         );
         static::assertNotFalse($process);
-        /** @var array{1: resource, 2: resource} $pipes */
         $output = (string) stream_get_contents($pipes[1]);
         $errors = (string) stream_get_contents($pipes[2]);
         fclose($pipes[1]);

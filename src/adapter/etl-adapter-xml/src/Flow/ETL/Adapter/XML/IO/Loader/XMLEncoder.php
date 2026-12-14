@@ -130,6 +130,7 @@ final class XMLEncoder
 
         $lines = '';
 
+        /** @var list<string> $row */
         foreach (array_map(null, ...$pieces) as $row) {
             $lines .= implode('', $row);
         }

@@ -76,7 +76,7 @@ final class SchemaInferenceBuilder
      */
     public function filesToSniff(int $filesToSniff): self
     {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($filesToSniff < 1) {
             throw new InvalidArgumentException(
                 'Files to sniff must be greater than 0. Use everySource() to infer from every source.',
@@ -93,7 +93,7 @@ final class SchemaInferenceBuilder
      */
     public function sampleSize(int $sampleSize): self
     {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($sampleSize < 1) {
             throw new InvalidArgumentException(
                 'Sample size must be greater than 0. Use everyRow() to infer from every row.',

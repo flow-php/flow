@@ -33,7 +33,7 @@ final readonly class OffsetProcessor implements Processor, Stateful
         public int $offset,
     ) {
         // @mago-ignore analysis:invalid-operand
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($this->offset < 0) {
             throw new InvalidArgumentException('Offset must be greater than or equal to 0, given: ' . $this->offset);
         }

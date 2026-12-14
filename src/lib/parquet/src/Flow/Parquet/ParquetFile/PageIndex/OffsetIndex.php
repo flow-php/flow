@@ -26,7 +26,7 @@ final readonly class OffsetIndex
     {
         return new self(array_values(array_map(
             static fn(ThriftPageLocation $location): PageLocation => PageLocation::fromThrift($location),
-            // @mago-expect analysis:redundant-null-coalesce
+            // @mago-expect analysis:redundant-condition-given-docblock-type
             $index->page_locations ?? [],
         )));
     }

@@ -51,7 +51,7 @@ final readonly class ExternalSort
         private Progress $progress = new VoidProgress(),
     ) {
         // @mago-ignore analysis:invalid-operand
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($this->mergeFanIn < 1) {
             throw new InvalidArgumentException('Merge fan-in must be greater than 0, given: ' . $this->mergeFanIn);
         }

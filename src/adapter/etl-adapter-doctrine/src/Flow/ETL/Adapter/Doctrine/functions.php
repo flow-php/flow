@@ -118,7 +118,7 @@ function from_dbal_key_set_qb(Connection $connection, QueryBuilder $queryBuilder
 
 /**
  * @param null|ParametersSet $parameters_set - each one parameters array will be evaluated as new query
- * @param array<int<0, max>|string, DbalArrayType|DbalParameterType|DbalType|string> $types
+ * @param array<int<0, max>, DbalArrayType|DbalParameterType|DbalType|string>|array<string, DbalArrayType|DbalParameterType|DbalType|string> $types
  */
 #[DocumentationDSL(module: Module::DOCTRINE, type: DSLType::EXTRACTOR)]
 function from_dbal_queries(
@@ -144,7 +144,7 @@ function from_dbal_queries(
  * @deprecated use from_dbal_queries() instead
  *
  * @param null|ParametersSet $parameters_set - each one parameters array will be evaluated as new query
- * @param array<int<0, max>|string, DbalArrayType|DbalParameterType|DbalType|string> $types
+ * @param array<int<0, max>, DbalArrayType|DbalParameterType|DbalType|string>|array<string, DbalArrayType|DbalParameterType|DbalType|string> $types
  */
 #[DocumentationDSL(module: Module::DOCTRINE, type: DSLType::EXTRACTOR)]
 function dbal_from_queries(
@@ -158,7 +158,7 @@ function dbal_from_queries(
 
 /**
  * @param array<string, mixed>|list<mixed> $parameters - @deprecated use DbalQueryExtractor::withParameters() instead
- * @param array<int<0, max>|string, DbalArrayType|DbalParameterType|DbalType|string> $types - @deprecated use DbalQueryExtractor::withTypes() instead
+ * @param array<int<0, max>, DbalArrayType|DbalParameterType|DbalType|string>|array<string, DbalArrayType|DbalParameterType|DbalType|string> $types - @deprecated use DbalQueryExtractor::withTypes() instead
  */
 #[DocumentationDSL(module: Module::DOCTRINE, type: DSLType::EXTRACTOR)]
 function from_dbal_query(
@@ -174,7 +174,7 @@ function from_dbal_query(
  * @deprecated use from_dbal_query() instead
  *
  * @param array<string, mixed>|list<mixed> $parameters - @deprecated use DbalQueryExtractor::withParameters() instead
- * @param array<int<0, max>|string, DbalArrayType|DbalParameterType|DbalType|string> $types - @deprecated use DbalQueryExtractor::withTypes() instead
+ * @param array<int<0, max>, DbalArrayType|DbalParameterType|DbalType|string>|array<string, DbalArrayType|DbalParameterType|DbalType|string> $types - @deprecated use DbalQueryExtractor::withTypes() instead
  */
 #[DocumentationDSL(module: Module::DOCTRINE, type: DSLType::EXTRACTOR)]
 function dbal_from_query(

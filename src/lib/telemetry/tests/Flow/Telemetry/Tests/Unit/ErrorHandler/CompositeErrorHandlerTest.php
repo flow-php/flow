@@ -7,6 +7,7 @@ namespace Flow\Telemetry\Tests\Unit\ErrorHandler;
 use Flow\Telemetry\ErrorHandler\CompositeErrorHandler;
 use Flow\Telemetry\ErrorHandler\ErrorHandler;
 use Flow\Telemetry\Tests\Mother\ErrorHandlerSpy;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
@@ -52,10 +53,9 @@ final class CompositeErrorHandlerTest extends TestCase
         static::assertSame([$first, $second], $composite->handlers());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_handles_an_empty_handler_list(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new CompositeErrorHandler()->handle(new RuntimeException('boom'));
     }
 }

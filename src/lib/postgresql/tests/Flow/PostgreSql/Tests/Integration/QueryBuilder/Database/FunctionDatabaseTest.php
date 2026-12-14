@@ -6,6 +6,7 @@ namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 
 use Flow\PostgreSql\QueryBuilder\Schema\Function\ParallelSafety;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\PostgreSql\DSL\agg_count;
 use function Flow\PostgreSql\DSL\alter;
@@ -288,10 +289,9 @@ final class FunctionDatabaseTest extends PostgreSqlTestCase
         static::assertFalse($this->functionExists(self::FUNCTION_NAME));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_drop_function_if_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(drop()->function(self::FUNCTION_NAME)->ifExists()->toSql());
     }
 

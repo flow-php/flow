@@ -61,7 +61,7 @@ final class BucketingConfigBuilder implements BucketingAlgorithmBuilder
      */
     public function batchSize(int $batchSize): self
     {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($batchSize < 1) {
             throw new InvalidArgumentException('Batch size must be at least 1');
         }
@@ -91,7 +91,7 @@ final class BucketingConfigBuilder implements BucketingAlgorithmBuilder
      */
     public function bucketsCount(int $bucketsCount): self
     {
-        // @mago-ignore analysis:impossible-condition,redundant-comparison
+        // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($bucketsCount < 1) {
             throw new InvalidArgumentException('Buckets count must be greater than 0');
         }

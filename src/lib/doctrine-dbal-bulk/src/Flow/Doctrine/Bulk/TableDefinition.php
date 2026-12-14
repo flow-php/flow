@@ -58,7 +58,7 @@ final class TableDefinition
      *
      * @throws RuntimeException
      *
-     * @return array<int<0, max>|string, string>
+     * @return array<int<0, max>, string>|array<string, string>
      */
     public function dbalParameterTypes(BulkData $bulkData): array
     {

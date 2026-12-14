@@ -21,7 +21,7 @@ final readonly class ExplainedRows
      * estimate; MariaDB, SQL Server, Oracle and DB2 have no tested reader yet - all of them declare only the maximum.
      *
      * @param array<string, mixed>|list<mixed> $parameters
-     * @param array<int<0, max>|string, ArrayParameterType|ParameterType|string|Type> $types
+     * @param array<int<0, max>, ArrayParameterType|ParameterType|string|Type>|array<string, ArrayParameterType|ParameterType|string|Type> $types
      */
     public function of(
         Connection $connection,

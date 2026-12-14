@@ -7,6 +7,7 @@ namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 use Flow\PostgreSql\QueryBuilder\Condition\OperatorCondition;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\PostgreSql\DSL\alter;
 use function Flow\PostgreSql\DSL\col;
@@ -39,10 +40,9 @@ final class DomainDatabaseTest extends PostgreSqlTestCase
         parent::tearDown();
     }
 
+    #[DoesNotPerformAssertions]
     public function test_alter_domain_add_constraint(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -59,10 +59,9 @@ final class DomainDatabaseTest extends PostgreSqlTestCase
             );
     }
 
+    #[DoesNotPerformAssertions]
     public function test_alter_domain_drop_constraint(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -81,10 +80,9 @@ final class DomainDatabaseTest extends PostgreSqlTestCase
             ->execute(alter()->domain(self::DOMAIN_NAME_2)->dropConstraint('positive_check')->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_alter_domain_drop_default(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -93,10 +91,9 @@ final class DomainDatabaseTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute(alter()->domain(self::DOMAIN_NAME_2)->dropDefault()->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_alter_domain_drop_not_null(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -105,10 +102,9 @@ final class DomainDatabaseTest extends PostgreSqlTestCase
         $this->pgsqlContext()->client()->execute(alter()->domain(self::DOMAIN_NAME_2)->dropNotNull()->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_alter_domain_set_default(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -120,10 +116,9 @@ final class DomainDatabaseTest extends PostgreSqlTestCase
             ->execute(alter()->domain(self::DOMAIN_NAME_2)->setDefault(literal(100))->toSql());
     }
 
+    #[DoesNotPerformAssertions]
     public function test_alter_domain_set_not_null(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this
             ->pgsqlContext()
             ->client()
@@ -256,10 +251,9 @@ final class DomainDatabaseTest extends PostgreSqlTestCase
         static::assertFalse($this->domainExists(self::DOMAIN_NAME));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_drop_domain_if_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->pgsqlContext()->client()->execute(drop()->domain(self::DOMAIN_NAME)->ifExists()->toSql());
     }
 

@@ -16,6 +16,7 @@ use Flow\ETL\Tests\FlowTestCase;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Testing\FilesystemOperation;
 use Generator;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function array_filter;
 use function array_slice;
@@ -148,10 +149,9 @@ final class SpilledRowsTest extends FlowTestCase
         static::assertSame([['id' => 1], ['id' => 2]], iterator_to_array($spill->rows(), false));
     }
 
+    #[DoesNotPerformAssertions]
     public function test_destruct_swallows_a_filesystem_that_throws(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $spill = new SpilledRows(
             [['id' => 1]],
             intercepted_filesystem(memory_filesystem())->onCall(static function (FilesystemOperation $operation): void {

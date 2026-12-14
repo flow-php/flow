@@ -119,15 +119,18 @@ final readonly class Path
 
         // @mago-ignore analysis:mixed-assignment
         foreach ($data['partitions'] as $partition) {
+            // @mago-ignore analysis:mixed-assignment
+            $value = is_array($partition) ? $partition['value'] ?? null : null;
+
             if (
                 !is_array($partition)
                 || !is_string($partition['name'] ?? null)
-                || !(is_string($partition['value'] ?? null) || ($partition['value'] ?? null) === null)
+                || !(is_string($value) || $value === null)
             ) {
                 throw new InvalidArgumentException('Path partitions must be a list of {name: string, value: ?string}');
             }
 
-            $partitions[] = new Partition($partition['name'], $partition['value'] ?? null);
+            $partitions[] = new Partition($partition['name'], $value);
         }
 
         return $path->withPartitions(new Partitions(...$partitions));

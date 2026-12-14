@@ -38,6 +38,7 @@ final class NumericStringType implements Type
     public function cast(mixed $value): string
     {
         if ($this->isValid($value)) {
+            // @mago-expect analysis:invalid-return-statement
             return $value;
         }
 

@@ -13,6 +13,7 @@ use Flow\ETL\Values\Column\Php\ScalarColumn;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Tests\Double\FailingReadSourceStream;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -166,6 +167,7 @@ final class RustParquetOpenSourceTest extends FlowTestCase
         static::assertSame(range(0, 9), $second);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_close_before_batches_is_harmless(): void
     {
         $filesystem = memory_filesystem();
@@ -174,8 +176,6 @@ final class RustParquetOpenSourceTest extends FlowTestCase
         new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path(
             'memory://groups.parquet',
         ))))->close();
-
-        $this->expectNotToPerformAssertions();
     }
 
     public function test_an_exception_the_stream_throws_while_opening_surfaces_as_itself(): void

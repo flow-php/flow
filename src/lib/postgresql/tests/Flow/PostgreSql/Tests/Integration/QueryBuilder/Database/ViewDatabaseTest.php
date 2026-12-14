@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Integration\QueryBuilder\Database;
 
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 
 use function Flow\PostgreSql\DSL\agg_count;
 use function Flow\PostgreSql\DSL\col;
@@ -190,10 +191,9 @@ final class ViewDatabaseTest extends PostgreSqlTestCase
         static::assertCount(0, $views);
     }
 
+    #[DoesNotPerformAssertions]
     public function test_drop_view_if_exists(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $dropQuery = drop()->view(self::VIEW_SIMPLE)->ifExists();
 
         $this->pgsqlContext()->client()->execute($dropQuery->toSql());
