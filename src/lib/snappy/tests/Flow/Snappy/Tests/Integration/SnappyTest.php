@@ -89,4 +89,16 @@ final class SnappyTest extends TestCase
 
         static::assertFalse($snappy->uncompress("\xFF\xFF\xFF\xFF"));
     }
+
+    public function test_compressing_empty_string_returns_zero_length_stream(): void
+    {
+        static::assertSame("\x00", new Snappy()->compress(''));
+    }
+
+    public function test_empty_string_round_trip(): void
+    {
+        $snappy = new Snappy();
+
+        static::assertSame('', $snappy->uncompress($snappy->compress('')));
+    }
 }

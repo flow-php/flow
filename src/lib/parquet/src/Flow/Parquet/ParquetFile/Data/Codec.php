@@ -55,6 +55,10 @@ final readonly class Codec
 
     public function decompress(string $data, Compressions $compression, ?int $uncompressedSize = null): string
     {
+        if ($uncompressedSize === 0) {
+            return '';
+        }
+
         $result = match ($compression) {
             Compressions::UNCOMPRESSED => $data,
             Compressions::SNAPPY => snappy_uncompress($data),
