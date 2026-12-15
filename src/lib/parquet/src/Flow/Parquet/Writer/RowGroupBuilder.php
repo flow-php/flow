@@ -13,9 +13,10 @@ use Flow\Parquet\ParquetFile\Compressions;
 use Flow\Parquet\ParquetFile\RowGroup;
 use Flow\Parquet\ParquetFile\Schema;
 
-use function array_chunk;
 use function array_slice;
+use function array_values;
 use function count;
+use function intdiv;
 use function max;
 use function min;
 use function strlen;
@@ -23,11 +24,6 @@ use function strlen;
 final class RowGroupBuilder
 {
     private readonly ColumnChunkBuilders $columnChunkBuilders;
-
-    /**
-     * @var array<array<array-key, mixed>>
-     */
-    private array $rowBuffer = [];
 
     private int $rowsCount = 0;
 
@@ -84,40 +80,29 @@ final class RowGroupBuilder
     }
 
     /**
-     * @param array<array-key, mixed> $row
-     */
-    public function addRow(array $row): void
-    {
-        $this->rowBuffer[] = $row;
-        $this->rowsCount++;
-
-        $interval = $this->options->getInt(Option::PAGE_SIZE_CHECK_INTERVAL);
-
-        if (($this->rowsCount % $interval) === 0) {
-            $this->flushBuffer();
-        }
-    }
-
-    /**
      * @param array<array<array-key, mixed>> $rows
      */
     public function addRows(array $rows): void
     {
         /** @var int<1, max> $interval */
         $interval = $this->options->getInt(Option::PAGE_SIZE_CHECK_INTERVAL);
+        $rows = array_values($rows);
+        $count = count($rows);
 
-        // rows still buffered by addRow() came first - parquet identifies a row by its position
-        $this->flushBuffer();
-
-        foreach (array_chunk($rows, $interval) as $chunk) {
-            $flatColumnsData = $this->shredder->shred($this->schema, $chunk, $this->flushedRows + $this->rowsCount);
+        for ($offset = 0; $offset < $count; $offset += $length) {
+            $length = min($interval, $this->pageMaximumRows - $this->pageRows, $count - $offset);
+            $flatColumnsData = $this->shredder->shred(
+                $this->schema,
+                array_slice($rows, $offset, $length),
+                $this->flushedRows + $this->rowsCount,
+            );
 
             foreach ($flatColumnsData as $flatPath => $columnValues) {
                 $this->columnChunkBuilders->addColumnByFlatPath($flatPath, $columnValues);
             }
 
-            $this->rowsCount += count($chunk);
-            $this->closeFullPages(count($chunk));
+            $this->rowsCount += $length;
+            $this->closeFullPages($length);
         }
     }
 
@@ -129,11 +114,9 @@ final class RowGroupBuilder
     {
         /** @var int<1, max> $interval */
         $interval = $this->options->getInt(Option::PAGE_SIZE_CHECK_INTERVAL);
-        // rows still buffered by addRow() came first - parquet identifies a row by its position
-        $this->flushBuffer();
 
-        for ($offset = 0; $offset < $count; $offset += $interval) {
-            $length = min($interval, $count - $offset);
+        for ($offset = 0; $offset < $count; $offset += $length) {
+            $length = min($interval, $this->pageMaximumRows - $this->pageRows, $count - $offset);
             $slices = [];
 
             foreach ($columns as $name => $values) {
@@ -161,8 +144,6 @@ final class RowGroupBuilder
      */
     public function flush(int $fileOffset): RowGroupContainer
     {
-        $this->flushBuffer();
-
         $rowsCount = $this->rowsCount();
         $offset = $fileOffset;
         $buffer = '';
@@ -209,6 +190,30 @@ final class RowGroupBuilder
         return $this->rowsLeft() === 0 || $this->columnChunkBuilders->uncompressedSize() >= $this->rowGroupSizeBytes;
     }
 
+    public function rowsToAdd(int $candidate): int
+    {
+        $candidate = min($candidate, Options::WRITE_PASS_ROWS, $this->rowsLeft());
+
+        if ($this->rowsCount === 0) {
+            return $candidate > 1 ? 1 : $candidate;
+        }
+
+        $current = $this->columnChunkBuilders->uncompressedSize();
+
+        if ($current >= $this->rowGroupSizeBytes) {
+            return 0;
+        }
+
+        $average = intdiv($current, $this->rowsCount);
+
+        // arrow-rs checked_div: rows of zero estimated bytes all fit
+        if ($average === 0) {
+            return $candidate;
+        }
+
+        return min($candidate, intdiv($this->rowGroupSizeBytes - $current, $average));
+    }
+
     public function rowsLeft(): int
     {
         return max(0, $this->rowGroupMaximumRows - $this->rowsCount);
@@ -217,26 +222,6 @@ final class RowGroupBuilder
     public function rowsCount(): int
     {
         return $this->rowsCount;
-    }
-
-    private function flushBuffer(): void
-    {
-        if (count($this->rowBuffer) === 0) {
-            return;
-        }
-
-        $flatColumnsData = $this->shredder->shred(
-            $this->schema,
-            $this->rowBuffer,
-            $this->flushedRows + $this->rowsCount - count($this->rowBuffer),
-        );
-
-        foreach ($flatColumnsData as $flatPath => $columnValues) {
-            $this->columnChunkBuilders->addColumnByFlatPath($flatPath, $columnValues);
-        }
-
-        $this->closeFullPages(count($this->rowBuffer));
-        $this->rowBuffer = [];
     }
 
     /**

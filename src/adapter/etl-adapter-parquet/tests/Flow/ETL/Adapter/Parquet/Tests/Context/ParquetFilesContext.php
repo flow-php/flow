@@ -119,13 +119,10 @@ final class ParquetFilesContext
         }
     }
 
-    // the PHP engine, because only it honours a row group size of half a kilobyte (90 rows)
+    // the PHP engine, because the arrow engine measures the same kilobyte by other bytes and cuts other row groups
     public static function writeRowGroups(Filesystem $filesystem, string $uri, int $rows): void
     {
-        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1024)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            10,
-        );
+        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1024);
 
         data_frame()
             ->read(from_sequence_number('id', 1, $rows))
@@ -142,10 +139,7 @@ final class ParquetFilesContext
      */
     public static function rowGroups(Filesystem $filesystem, string $uri, int $rows, int $rowsPerGroup): void
     {
-        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            $rowsPerGroup,
-        );
+        $options = Options::default()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, $rowsPerGroup);
         $writer = new Writer(options: $options, engine: new PhpParquetEngine(options: $options));
         $writer->openForStream(
             $filesystem->writeTo(path($uri)),
@@ -215,10 +209,10 @@ final class ParquetFilesContext
         array $scores,
         StatisticsLevel $statistics = StatisticsLevel::PAGE,
     ): void {
-        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            3,
-        )->set(Option::STATISTICS_LEVEL, $statistics);
+        $options = Options::default()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 3)->set(
+            Option::STATISTICS_LEVEL,
+            $statistics,
+        );
         $writer = new Writer(options: $options, engine: new PhpParquetEngine(options: $options));
         $writer->openForStream(
             $filesystem->writeTo(path($uri)),
@@ -393,10 +387,7 @@ final class ParquetFilesContext
      */
     public static function unsignedInt64(Filesystem $filesystem, string $uri, array $values): void
     {
-        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            1,
-        );
+        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1);
         $writer = new Writer(options: $options, engine: new PhpParquetEngine(options: $options));
         $writer->openForStream(
             $filesystem->writeTo(path($uri)),

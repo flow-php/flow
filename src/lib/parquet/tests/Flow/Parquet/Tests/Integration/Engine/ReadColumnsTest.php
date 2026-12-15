@@ -31,7 +31,10 @@ use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function array_fill;
+use function array_key_exists;
+use function array_key_last;
 use function array_map;
+use function array_reduce;
 use function count;
 use function Flow\Filesystem\DSL\path_real;
 use function Flow\Parquet\DSL\parquet_column;
@@ -78,10 +81,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
         array $expected,
     ): void {
         $path = TestParquetFile::path($this);
-        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            3,
-        );
+        $options = Options::default()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 3);
         $schema = Schema::with(FlatColumn::int32('id', Repetition::REQUIRED));
         new Writer(options: $options, engine: new PhpParquetEngine(options: $options))->write(
             $path,
@@ -89,11 +89,7 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
             array_map(static fn(int $id): array => ['id' => $id], range(1, 9)),
         );
 
-        static::assertSame($expected, array_map(
-            /** @param array<string, list<mixed>>|SkippedMatches $chunk */
-            static fn(array|SkippedMatches $chunk): array => (
-                $chunk instanceof SkippedMatches ? ['skipped' => $chunk->count] : $chunk['id']
-            ),
+        static::assertSame($expected, array_reduce(
             iterator_to_array(
                 ParquetEngineMother::create($engineClass)
                     ->openForRead(NativeLocalSourceStream::open(path_real($path)))
@@ -104,6 +100,28 @@ final class ReadColumnsTest extends ParquetIntegrationTestCase
                     ),
                 false,
             ),
+            /**
+             * @param list<array{skipped: int}|list<mixed>> $read
+             * @param array<string, list<mixed>>|SkippedMatches $chunk
+             *
+             * @return list<array{skipped: int}|list<mixed>>
+             */
+            static function (array $read, array|SkippedMatches $chunk): array {
+                if ($chunk instanceof SkippedMatches) {
+                    return [...$read, ['skipped' => $chunk->count]];
+                }
+
+                $last = array_key_last($read);
+
+                if ($last === null || array_key_exists('skipped', $read[$last])) {
+                    return [...$read, $chunk['id']];
+                }
+
+                $read[$last] = [...$read[$last], ...$chunk['id']];
+
+                return $read;
+            },
+            [],
         ));
     }
 

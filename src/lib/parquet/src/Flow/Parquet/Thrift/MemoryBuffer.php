@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Thrift;
 
-use Thrift\Exception\TTransportException;
+use Flow\Parquet\Exception\RuntimeException;
 
 class MemoryBuffer implements Transport
 {
@@ -43,17 +43,12 @@ class MemoryBuffer implements Transport
 
     public function read(int $len): string
     {
-        $availableBytes = $this->length - $this->position;
-
-        if ($availableBytes === 0) {
-            throw new TTransportException('TMemoryBuffer: Could not read ' . $len . ' bytes from buffer.');
-        }
-
-        if ($availableBytes <= $len) {
-            $ret = substr($this->data, $this->position);
-            $this->position = $this->length;
-
-            return $ret;
+        if ($len > ($this->length - $this->position)) {
+            throw new RuntimeException(\sprintf(
+                'Parquet data ends early: %d bytes requested, %d available, the file is truncated or corrupt',
+                $len,
+                $this->length - $this->position,
+            ));
         }
 
         $ret = substr($this->data, $this->position, $len);

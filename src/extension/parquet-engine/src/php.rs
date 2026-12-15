@@ -294,7 +294,7 @@ pub struct Ctx {
     timezone: Option<TimezoneFns>,
     datetime_immutable: Option<DateTimeFns>,
     timezones: HashMap<Vec<u8>, Zval>,
-    /// The `$_TSPEC`s reachable from a root thrift class, by that class.
+    /// The `$tspec`s reachable from a root thrift class, by that class.
     pub thrift_specs: HashMap<String, Rc<Specs>>,
 }
 

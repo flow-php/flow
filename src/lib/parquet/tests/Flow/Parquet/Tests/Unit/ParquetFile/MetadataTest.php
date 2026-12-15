@@ -11,6 +11,8 @@ use Flow\Parquet\ParquetFile\RowGroups;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\NestedColumn;
+use Flow\Parquet\ThriftModel\FileMetaData;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MetadataTest extends TestCase
@@ -102,5 +104,32 @@ final class MetadataTest extends TestCase
 
         static::assertSame(ColumnOrder::Unknown, $read->columnOrder($schema->getFlat('a')));
         static::assertSame(ColumnOrder::Ieee754TotalOrder, $read->columnOrder($schema->getFlat('b')));
+    }
+
+    /**
+     * @return iterable<string, array{FileMetaData, string}>
+     */
+    public static function footers_without_a_required_field(): iterable
+    {
+        yield 'schema' => [new FileMetaData(['version' => 1, 'num_rows' => 0, 'row_groups' => []]), 'schema'];
+        yield 'row_groups' => [
+            new FileMetaData([
+                'version' => 1,
+                'num_rows' => 0,
+                'schema' => Schema::with(FlatColumn::int64('id'))->toThrift(),
+            ]),
+            'row_groups',
+        ];
+    }
+
+    #[DataProvider('footers_without_a_required_field')]
+    public function test_a_footer_without_a_required_field_is_corrupt(FileMetaData $footer, string $field): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet FileMetaData has no required field "' . $field . '", the file footer is corrupt',
+        );
+
+        Metadata::fromThrift($footer);
     }
 }

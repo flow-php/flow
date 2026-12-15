@@ -74,7 +74,6 @@ foreach (MemoryParquetFile::read(Reader::php(), MemoryParquetFile::written(
 
 foreach ([
     'flag' => [FlatColumn::boolean('flag'), Encodings::RLE_DICTIONARY, true],
-    'fixed' => [FlatColumn::fixedSizeByteArray('fixed', 4), Encodings::RLE_DICTIONARY, 'abcd'],
     'amount' => [FlatColumn::double('amount'), Encodings::DELTA_BINARY_PACKED, 1.5],
 ] as $name => [$column, $encoding, $value]) {
     foreach (['php' => static fn(Options $options): Writer => Writer::php(options: $options), 'arrow' => static fn(Options $options): Writer => new Writer(options: $options, engine: new RustParquetEngine())] as $engine => $writer) {
@@ -107,8 +106,6 @@ arrow PLAIN_DICTIONARY: DICTIONARY_PAGE PLAIN
 arrow PLAIN_DICTIONARY: DATA_PAGE RLE_DICTIONARY
 php flag: Flow\Parquet\Exception\InvalidArgumentException: RLE_DICTIONARY encoding is not supported for BOOLEAN columns. Column 'flag' has type: BOOLEAN
 arrow flag: Flow\Parquet\Exception\InvalidArgumentException: RLE_DICTIONARY encoding is not supported for BOOLEAN columns. Column 'flag' has type: BOOLEAN
-php fixed: Flow\Parquet\Exception\InvalidArgumentException: RLE_DICTIONARY encoding is not supported for FIXED_LEN_BYTE_ARRAY columns under WRITER_VERSION 1. Column 'fixed' has type: FIXED_LEN_BYTE_ARRAY
-arrow fixed: Flow\Parquet\Exception\InvalidArgumentException: RLE_DICTIONARY encoding is not supported for FIXED_LEN_BYTE_ARRAY columns under WRITER_VERSION 1. Column 'fixed' has type: FIXED_LEN_BYTE_ARRAY
 php amount: Flow\Parquet\Exception\InvalidArgumentException: DELTA_BINARY_PACKED encoding is only supported for INT32 and INT64 columns. Column 'amount' has type: DOUBLE
 arrow amount: Flow\Parquet\Exception\InvalidArgumentException: DELTA_BINARY_PACKED encoding is only supported for INT32 and INT64 columns. Column 'amount' has type: DOUBLE
 Flow\Parquet\Exception\InvalidArgumentException: COLUMNS_COMPRESSIONS['id'] must be a string

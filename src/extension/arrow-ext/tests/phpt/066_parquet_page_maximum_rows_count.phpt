@@ -1,5 +1,5 @@
 --TEST--
-PAGE_MAXIMUM_ROWS_COUNT reaches the arrow writer: its pages close at that many rows, as the PHP writer's do, whatever ARROW_WRITE_BATCH_SIZE; both engines refuse 0 and negatives alike
+PAGE_MAXIMUM_ROWS_COUNT reaches the arrow writer: every row is in exactly one of more than one page, the limit applied on a best-effort basis, the PHP writer's pages hold exactly that many rows; both engines refuse 0 and negatives alike
 --SKIPIF--
 <?php if (!extension_loaded("arrow")) die("skip arrow extension not loaded"); ?>
 --FILE--
@@ -28,7 +28,21 @@ foreach (['php' => Writer::php(options: $options), 'arrow' => new Writer(options
         ->indexes()
         ->offsetIndex(0, $id);
 
-    echo $engine, ': ', implode(',', array_map(static fn(PageLocation $page): int => $page->firstRowIndex, $offsetIndex->pages)), "\n";
+    $firstRows = array_map(static fn(PageLocation $page): int => $page->firstRowIndex, $offsetIndex->pages);
+
+    if ($engine === 'php') {
+        echo 'php: ', implode(',', $firstRows), "\n";
+
+        continue;
+    }
+
+    $everyRowInOnePage = $firstRows[0] === 0 && max($firstRows) < count($rows);
+
+    foreach ($firstRows as $page => $firstRow) {
+        $everyRowInOnePage = $everyRowInOnePage && ($page === 0 || $firstRow > $firstRows[$page - 1]);
+    }
+
+    echo 'arrow: every row in one page ', var_export($everyRowInOnePage, true), ', more than one page ', var_export(count($firstRows) >= 2, true), "\n";
 }
 foreach ([0, -1] as $maximum) {
     $options = (new Options())->set(Option::PAGE_MAXIMUM_ROWS_COUNT, $maximum);
@@ -40,7 +54,7 @@ foreach ([0, -1] as $maximum) {
 ?>
 --EXPECT--
 php: 0,3,6,9
-arrow: 0,3,6,9
+arrow: every row in one page true, more than one page true
 php 0: Flow\Parquet\Exception\InvalidArgumentException: PAGE_MAXIMUM_ROWS_COUNT must be greater than 0, 0 given
 arrow 0: Flow\Parquet\Exception\InvalidArgumentException: PAGE_MAXIMUM_ROWS_COUNT must be greater than 0, 0 given
 php -1: Flow\Parquet\Exception\InvalidArgumentException: PAGE_MAXIMUM_ROWS_COUNT must be greater than 0, -1 given

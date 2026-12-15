@@ -67,7 +67,11 @@ final class NestedColumn implements Column
     public static function fromThrift(SchemaElement $schemaElement, array $children): self
     {
         return new self(
-            $schemaElement->name,
+            $schemaElement->name ?? throw InvalidArgumentException::missingThriftField(
+                'SchemaElement',
+                'name',
+                'file footer',
+            ),
             $schemaElement->repetition_type !== null ? Repetition::from($schemaElement->repetition_type) : null,
             $children,
             $schemaElement->converted_type !== null ? ConvertedType::from($schemaElement->converted_type) : null,

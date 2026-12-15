@@ -401,10 +401,9 @@ fn apply_writer_options(
                 .str()
                 .ok_or_else(|| format!("COLUMNS_ENCODINGS['{path}'] must be a string"))?;
             let encoding = parse_encoding(encoding)?;
-            let writer_version = options.get("WRITER_VERSION").and_then(|z| z.long()).unwrap_or(1);
 
             if let Some(column) = leaves.columns().iter().find(|column| column.path().string() == path) {
-                if let Some(requirement) = encoding_requirement(encoding, column.physical_type(), writer_version) {
+                if let Some(requirement) = encoding_requirement(encoding, column.physical_type()) {
                     return Err(format!(
                         "{encoding:?} encoding {requirement}. Column '{path}' has type: {:?}",
                         column.physical_type()
@@ -489,16 +488,11 @@ fn column_key(option: &str, key: Option<&ZendStr>, index: zend_ulong) -> Result<
 }
 
 /// The PHP writer's `ColumnEncodingPolicy` rules: what an encoding requires of the column, when the column lacks it.
-fn encoding_requirement(encoding: Encoding, physical: PhysicalType, writer_version: i64) -> Option<&'static str> {
+fn encoding_requirement(encoding: Encoding, physical: PhysicalType) -> Option<&'static str> {
     match encoding {
         Encoding::RLE if physical != PhysicalType::BOOLEAN => Some("is only supported for BOOLEAN columns"),
         Encoding::RLE_DICTIONARY | Encoding::PLAIN_DICTIONARY if physical == PhysicalType::BOOLEAN => {
             Some("is not supported for BOOLEAN columns")
-        }
-        Encoding::RLE_DICTIONARY | Encoding::PLAIN_DICTIONARY
-            if physical == PhysicalType::FIXED_LEN_BYTE_ARRAY && writer_version != 2 =>
-        {
-            Some("is not supported for FIXED_LEN_BYTE_ARRAY columns under WRITER_VERSION 1")
         }
         Encoding::DELTA_BINARY_PACKED if !matches!(physical, PhysicalType::INT32 | PhysicalType::INT64) => {
             Some("is only supported for INT32 and INT64 columns")

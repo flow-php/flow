@@ -57,11 +57,7 @@ final readonly class ColumnEncodingPolicy
 
     public function supportsDictionary(PhysicalType $type): bool
     {
-        return match ($type) {
-            PhysicalType::BOOLEAN => false,
-            PhysicalType::FIXED_LEN_BYTE_ARRAY => $this->writerVersion === 2,
-            default => true,
-        };
+        return $type !== PhysicalType::BOOLEAN;
     }
 
     private function assertAllowed(FlatColumn $column, Encodings $encoding): void
@@ -80,12 +76,9 @@ final readonly class ColumnEncodingPolicy
 
         $requirement = match ($encoding) {
             Encodings::RLE => $type === PhysicalType::BOOLEAN ? null : 'is only supported for BOOLEAN columns',
-            Encodings::RLE_DICTIONARY => match (true) {
-                $this->supportsDictionary($type) => null,
-                $type === PhysicalType::FIXED_LEN_BYTE_ARRAY
-                    => 'is not supported for FIXED_LEN_BYTE_ARRAY columns under WRITER_VERSION 1',
-                default => "is not supported for {$type->name} columns",
-            },
+            Encodings::RLE_DICTIONARY => $this->supportsDictionary($type)
+                ? null
+                : "is not supported for {$type->name} columns",
             Encodings::DELTA_BINARY_PACKED => in_array($type, [PhysicalType::INT32, PhysicalType::INT64], true)
                 ? null
                 : 'is only supported for INT32 and INT64 columns',

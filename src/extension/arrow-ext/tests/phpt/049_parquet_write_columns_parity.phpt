@@ -7,16 +7,15 @@ RustParquetFileWriter::writeColumns() accepts, refuses and keeps what writeRows(
 require __DIR__ . '/bootstrap.php';
 
 use Flow\Parquet\Engine\RustParquetEngine;
-use Flow\Parquet\Option;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\Tests\Context\ColumnDoor;
 use Flow\Parquet\Tests\Context\WriteAcceptance;
 
-$outcome = static function (Schema $schema, array $rows, string $door, int $batchSize = 1_000): string {
+$outcome = static function (Schema $schema, array $rows, string $door): string {
     $stream = ColumnDoor::stream();
-    $file = ColumnDoor::open(new RustParquetEngine(), $stream, $schema, Options::default()->set(Option::ARROW_WRITE_BATCH_SIZE, $batchSize));
+    $file = ColumnDoor::open(new RustParquetEngine(), $stream, $schema, Options::default());
     $refusal = 'written';
 
     try {
@@ -67,21 +66,22 @@ $rows[7]['a'] = 'seven';
 $rows[4]['c'] = 'four';
 $rows[4]['b'] = 'four';
 
-foreach ([1_000, 3, 2, 1] as $batchSize) {
-    $rowsOutcome = $outcome($schema, $rows, 'rows', $batchSize);
-    echo "batch size {$batchSize}: ", $rowsOutcome === $outcome($schema, $rows, 'columns', $batchSize) ? strtok($rowsOutcome, "\n") : 'DIFFERENT', "\n";
-}
+$rowsOutcome = $outcome($schema, $rows, 'rows');
+echo 'refused cells: ', $rowsOutcome === $outcome($schema, $rows, 'columns') ? strtok($rowsOutcome, "\n") : 'DIFFERENT', "\n";
 
-$columns = ColumnDoor::columns(ColumnDoor::rows(50));
+// the writer flushes every Options::WRITE_PASS_ROWS rows: row 999 holds a list, so the flush at 1000 and 2000 splits list columns
+$rows = ColumnDoor::rows(2500);
+var_dump($rows[999]['tags']);
 $batch = ColumnDoor::stream();
-$file = ColumnDoor::open(new RustParquetEngine(), $batch, ColumnDoor::schema(), Options::default()->set(Option::ARROW_WRITE_BATCH_SIZE, 7));
-$file->writeBatch(ColumnDoor::rows(50));
+$file = ColumnDoor::open(new RustParquetEngine(), $batch, ColumnDoor::schema(), Options::default());
+$file->writeBatch($rows);
 $file->close();
 $door = ColumnDoor::stream();
-$file = ColumnDoor::open(new RustParquetEngine(), $door, ColumnDoor::schema(), Options::default()->set(Option::ARROW_WRITE_BATCH_SIZE, 7));
-$file->writeColumns($columns);
+$file = ColumnDoor::open(new RustParquetEngine(), $door, ColumnDoor::schema(), Options::default());
+$file->writeColumns(ColumnDoor::columns($rows));
 $file->close();
 var_dump($batch->content() === $door->content());
+var_dump(ColumnDoor::read($door) === $rows);
 
 foreach ([['a' => [1, 2], 'b' => [1]], ['a' => 'no list']] as $columns) {
     try {
@@ -93,10 +93,14 @@ foreach ([['a' => [1, 2], 'b' => [1]], ['a' => 'no list']] as $columns) {
 ?>
 --EXPECT--
 624 of 624 cells identical, some refused
-batch size 1000: Flow\Parquet\Exception\ValidationException: Column "b" row 4: expected int, got string array (
-batch size 3: Flow\Parquet\Exception\ValidationException: Column "b" row 1: expected int, got string array (
-batch size 2: Flow\Parquet\Exception\ValidationException: Column "b" row 0: expected int, got string array (
-batch size 1: Flow\Parquet\Exception\ValidationException: Column "b" row 0: expected int, got string array (
+refused cells: Flow\Parquet\Exception\ValidationException: Column "b" row 4: expected int, got string array (
+array(2) {
+  [0]=>
+  string(4) "t999"
+  [1]=>
+  string(4) "u999"
+}
+bool(true)
 bool(true)
 Flow\Parquet\Exception\InvalidArgumentException: writeColumns() takes lists of one length, got "a": 2, "b": 1
 Flow\Parquet\Exception\InvalidArgumentException: arrow Parquet writer columns must be arrays

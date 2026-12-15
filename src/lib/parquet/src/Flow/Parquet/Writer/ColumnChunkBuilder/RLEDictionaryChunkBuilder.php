@@ -28,7 +28,6 @@ use Flow\Parquet\ParquetFile\Schema\PhysicalType;
 use Flow\Parquet\Writer\ColumnChunkBuilder;
 use Flow\Parquet\Writer\ColumnChunkContainer;
 use Flow\Parquet\Writer\PageBuilder\Dictionary;
-use Flow\Parquet\Writer\PageBuilder\DictionaryBuilder;
 use Flow\Parquet\Writer\PageBuilder\RLEBitPackedPacker;
 use Flow\Parquet\Writer\PageContainer;
 use Flow\Parquet\Writer\PageContainers;
@@ -44,6 +43,7 @@ use function count;
 use function implode;
 use function intdiv;
 use function is_string;
+use function max;
 use function strlen;
 
 final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
@@ -68,7 +68,8 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
     private int $dictionaryBytes = 0;
 
     /**
-     * Built once the dictionary overflows, when it can no longer change, so its values are freed before the flush.
+     * Built once the dictionary grows to Option::DICTIONARY_PAGE_SIZE: the rest of the chunk uses the fallback storage's
+     * encoding, as arrow-rs falls back, and the dictionary's values are freed before the flush.
      */
     private ?PageContainer $dictionaryPage = null;
 
@@ -81,9 +82,9 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
     private PageIndexBuilder $pageIndex;
 
     /**
-     * @var array<null|bool|float|int|object|string>
+     * @var list<int>
      */
-    private array $pageValues = [];
+    private array $pageIndices = [];
 
     /**
      * @var array<int>
@@ -91,12 +92,6 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
     private array $repetitionLevels = [];
 
     private int $rowsCount = 0;
-
-    /**
-     * Set once a page would grow the dictionary to Option::DICTIONARY_PAGE_SIZE: that page and the rest of the chunk
-     * use the fallback storage's encoding, as arrow-rs falls back.
-     */
-    private bool $overflowed = false;
 
     /**
      * Set once a page of the chunk is written with dictionary indices, which needs a dictionary page even when empty.
@@ -115,7 +110,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
         $this->chunkStatistics = $this->statistics->counter($this->column);
         $this->pageStatistics = $this->statistics->counter($this->column);
         $this->byteOrder = ByteOrder::LITTLE_ENDIAN;
-        $this->dictionary = new Dictionary([], []);
+        $this->dictionary = new Dictionary($this->column);
     }
 
     public function addColumn(WriteFlatColumnValues $columnValues): void
@@ -136,12 +131,6 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
             }
         }
 
-        if ($this->overflowed) {
-            $this->fallback->addValues($this->column, $columnValues->values());
-        } else {
-            array_push($this->pageValues, ...$columnValues->values());
-        }
-
         $this->pageStatistics->addBatch($columnValues->values());
 
         if ($nullsInBatch > 0) {
@@ -149,6 +138,20 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
         }
 
         $this->rowsCount += $columnValues->rowsCount();
+
+        if ($this->dictionaryPage !== null) {
+            $this->fallback->addValues($this->column, $columnValues->values());
+
+            return;
+        }
+
+        $entriesBefore = $this->dictionary->count();
+        array_push($this->pageIndices, ...$this->dictionary->intern($columnValues->values()));
+        $this->dictionaryBytes += $this->plainSize(array_slice($this->dictionary->values(), $entriesBefore));
+
+        if ($this->dictionaryBytes >= $this->options->getInt(Option::DICTIONARY_PAGE_SIZE)) {
+            $this->fallBackFromDictionary();
+        }
     }
 
     public function closePage(): void
@@ -158,7 +161,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
         }
 
         $codec = new Codec($this->options);
-        $indices = $this->overflowed ? null : $this->dictionaryIndices();
+        $indices = $this->dictionaryPage === null ? $this->pageIndices : null;
 
         if ($indices !== null) {
             $this->indexed = true;
@@ -179,7 +182,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
 
         $this->repetitionLevels = [];
         $this->definitionLevels = [];
-        $this->pageValues = [];
+        $this->pageIndices = [];
         $this->fallback->reset();
         $this->rowsCount = 0;
         $this->nullCount = 0;
@@ -232,12 +235,11 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
         $this->pageStatistics = $this->statistics->counter($this->column);
         $this->definitionLevels = [];
         $this->repetitionLevels = [];
-        $this->pageValues = [];
+        $this->pageIndices = [];
         $this->fallback->reset();
-        $this->dictionary = new Dictionary([], []);
+        $this->dictionary = new Dictionary($this->column);
         $this->dictionaryBytes = 0;
         $this->dictionaryPage = null;
-        $this->overflowed = false;
         $this->indexed = false;
         $this->rowsCount = 0;
         $this->nullCount = 0;
@@ -248,7 +250,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
     public function isEmpty(): bool
     {
         return (
-            count($this->pageValues) === 0
+            count($this->pageIndices) === 0
             && $this->fallback->isEmpty()
             && count($this->definitionLevels) === 0
             && count($this->repetitionLevels) === 0
@@ -262,7 +264,8 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
 
     public function uncompressedSize(): int
     {
-        return $this->pages->uncompressedSize() + $this->currentPageUncompressedSize();
+        // levels count once their page is encoded, as arrow-rs estimates only the buffered values
+        return $this->dictionaryBytes + $this->pages->uncompressedSize() + $this->pageValuesSize();
     }
 
     /**
@@ -370,10 +373,9 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
 
     private function buildDictionaryPage(Codec $codec, Compressions $compression): PageContainer
     {
-        $dictionary = $this->dictionary;
         $pageBuffer = '';
         $pageWriter = new BinaryBufferWriter($pageBuffer);
-        new PlainValuesPacker($pageWriter, $this->byteOrder)->packValues($this->column, $dictionary->dictionary);
+        new PlainValuesPacker($pageWriter, $this->byteOrder)->packValues($this->column, $this->dictionary->values());
 
         $compressedBuffer = $codec->compress($pageBuffer, $compression);
 
@@ -383,48 +385,17 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
             strlen($pageBuffer),
             dataPageHeader: null,
             dataPageHeaderV2: null,
-            dictionaryPageHeader: new DictionaryPageHeader(Encodings::PLAIN, count($dictionary->dictionary)),
+            dictionaryPageHeader: new DictionaryPageHeader(Encodings::PLAIN, $this->dictionary->count()),
         );
 
         return new PageContainer($compressedBuffer, $pageHeader);
     }
 
-    /**
-     * The page's values in the chunk dictionary, extending it; null when that would grow it to
-     * Option::DICTIONARY_PAGE_SIZE, which turns this page and the rest of the chunk to the fallback encoding.
-     *
-     * @return null|array<int, int>
-     */
-    private function dictionaryIndices(): ?array
+    private function fallBackFromDictionary(): void
     {
-        $extended = new DictionaryBuilder()->build(
-            $this->column,
-            new WriteFlatColumnValues(
-                $this->column,
-                $this->repetitionLevels,
-                $this->definitionLevels,
-                $this->pageValues,
-            ),
-            $this->dictionary,
-        );
-        $addedBytes = $this->plainSize(array_slice($extended->dictionary, count($this->dictionary->dictionary)));
-
-        if (($this->dictionaryBytes + $addedBytes) >= $this->options->getInt(Option::DICTIONARY_PAGE_SIZE)) {
-            $this->overflowed = true;
-
-            if ($this->indexed) {
-                $this->dictionaryPage = $this->buildDictionaryPage(new Codec($this->options), $this->compression);
-            }
-
-            $this->dictionary = new Dictionary([], []);
-
-            return null;
-        }
-
-        $this->dictionary = $extended;
-        $this->dictionaryBytes += $addedBytes;
-
-        return $extended->indices;
+        $this->closePage();
+        $this->dictionaryPage = $this->buildDictionaryPage(new Codec($this->options), $this->compression);
+        $this->dictionary = new Dictionary($this->column);
     }
 
     /**
@@ -433,22 +404,22 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
     private function values(RLEBitPackedPacker $packer, ?array $indices): string
     {
         if ($indices === null) {
-            $this->fallback->addValues($this->column, $this->pageValues);
-
             return $this->fallback->getBuffer();
         }
 
         return $packer->packWithBitWidth(BitWidth::fromArray($indices), $indices);
     }
 
-    private function currentPageUncompressedSize(): int
-    {
-        return $this->pageValuesSize() + (count($this->repetitionLevels) * 4) + (count($this->definitionLevels) * 4);
-    }
-
     private function pageValuesSize(): int
     {
-        return $this->overflowed ? $this->fallback->plainSize() : count($this->pageValues) * 4;
+        if ($this->dictionaryPage !== null) {
+            return $this->fallback->plainSize();
+        }
+
+        // arrow-rs RleEncoder::max_buffer_size: every group of 8 indices as its own bit-packed run
+        return (
+            intdiv(count($this->pageIndices) + 7, 8) * (1 + BitWidth::calculate(max(0, $this->dictionary->count() - 1)))
+        );
     }
 
     /**

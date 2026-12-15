@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Tests\Unit\Thrift;
 
+use Closure;
+use ErrorException;
+use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Thrift\CompactProtocol;
 use Flow\Parquet\Thrift\MemoryBuffer;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Thrift\Exception\TProtocolException;
-use Thrift\Exception\TTransportException;
 use Thrift\Type\TType;
 
 final class CompactProtocolTest extends TestCase
@@ -66,6 +68,30 @@ final class CompactProtocolTest extends TestCase
         yield 'negative large' => [-123456789012345];
         yield 'positive 32bit boundary' => [4294967296];
         yield 'negative 32bit boundary' => [-4294967296];
+        yield 'negative with a zero low word' => [-8589934592];
+        yield 'minimum' => [PHP_INT_MIN];
+        yield 'maximum' => [PHP_INT_MAX];
+        yield 'one above the minimum' => [PHP_INT_MIN + 1];
+    }
+
+    public static function integer_limit_writes(): Generator
+    {
+        yield 'i16 minimum' => [
+            static fn(CompactProtocol $protocol): int => $protocol->writeI16(-32768),
+            "\xFF\xFF\x03",
+        ];
+        yield 'i32 minimum' => [
+            static fn(CompactProtocol $protocol): int => $protocol->writeI32(-2147483648),
+            "\xFF\xFF\xFF\xFF\x0F",
+        ];
+        yield 'i64 minimum' => [
+            static fn(CompactProtocol $protocol): int => $protocol->writeI64(PHP_INT_MIN),
+            "\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\x01",
+        ];
+        yield 'i64 maximum' => [
+            static fn(CompactProtocol $protocol): int => $protocol->writeI64(PHP_INT_MAX),
+            "\xFE\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\x01",
+        ];
     }
 
     public static function list_data(): Generator
@@ -164,7 +190,7 @@ final class CompactProtocolTest extends TestCase
         $buffer = new MemoryBuffer();
         $protocol = new CompactProtocol($buffer);
 
-        $protocol->writeStructBegin();
+        $protocol->writeStructBegin('');
 
         $protocol->writeFieldBegin('name', TType::STRING, 1);
         $protocol->writeString('test_name');
@@ -396,7 +422,7 @@ final class CompactProtocolTest extends TestCase
         switch ($type) {
             case TType::BOOL:
                 // Bool must be in a container or field context for skip to work
-                $protocol->writeStructBegin();
+                $protocol->writeStructBegin('');
                 $protocol->writeFieldBegin('boolField', TType::BOOL, 1);
                 $protocol->writeBool(true);
                 $protocol->writeFieldEnd();
@@ -429,7 +455,7 @@ final class CompactProtocolTest extends TestCase
 
                 break;
             case TType::STRUCT:
-                $protocol->writeStructBegin();
+                $protocol->writeStructBegin('');
                 $protocol->writeFieldBegin('field1', TType::STRING, 1);
                 $protocol->writeString('value1');
                 $protocol->writeFieldEnd();
@@ -489,7 +515,7 @@ final class CompactProtocolTest extends TestCase
         $buffer = new MemoryBuffer('');
         $protocol = new CompactProtocol($buffer);
 
-        $this->expectException(TTransportException::class);
+        $this->expectException(RuntimeException::class);
 
         $protocol->readByte($_value);
     }
@@ -518,7 +544,7 @@ final class CompactProtocolTest extends TestCase
         $buffer = new MemoryBuffer();
         $protocol = new CompactProtocol($buffer);
 
-        $protocol->writeStructBegin();
+        $protocol->writeStructBegin('');
         $protocol->writeFieldBegin('boolField', TType::BOOL, 1);
         $writtenBytes = $protocol->writeBool(true);
         $protocol->writeFieldEnd();
@@ -637,7 +663,7 @@ final class CompactProtocolTest extends TestCase
         $fieldType = TType::STRING;
         $fieldId = 1;
 
-        $protocol->writeStructBegin();
+        $protocol->writeStructBegin('');
         $writtenBytes = $protocol->writeFieldBegin($fieldName, $fieldType, $fieldId);
         $writtenBytes += $protocol->writeString('test value');
         $writtenBytes += $protocol->writeFieldEnd();
@@ -680,7 +706,7 @@ final class CompactProtocolTest extends TestCase
         $buffer = new MemoryBuffer();
         $protocol = new CompactProtocol($buffer);
 
-        $protocol->writeStructBegin();
+        $protocol->writeStructBegin('');
 
         $protocol->writeFieldBegin('field1', TType::STRING, 10);
         $protocol->writeString('value1');
@@ -1043,7 +1069,7 @@ final class CompactProtocolTest extends TestCase
         $buffer = new MemoryBuffer();
         $protocol = new CompactProtocol($buffer);
 
-        $writtenBytes = $protocol->writeStructBegin();
+        $writtenBytes = $protocol->writeStructBegin('');
         $writtenBytes += $protocol->writeStructEnd();
 
         static::assertSame(0, $writtenBytes);
@@ -1120,5 +1146,199 @@ final class CompactProtocolTest extends TestCase
         $protocol->writeListEnd();
 
         static::assertSame("\x21\x01\x02", $buffer->data());
+    }
+
+    public function test_a_varint_longer_than_ten_bytes_is_invalid_data(): void
+    {
+        $value = 0;
+        $protocol = new CompactProtocol(new MemoryBuffer(str_repeat("\xFF", 11)));
+
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionCode(TProtocolException::INVALID_DATA);
+        $this->expectExceptionMessageIsOrContains('Varint is longer than 10 bytes');
+
+        $protocol->readVarint($value);
+    }
+
+    public function test_a_ten_byte_varint_reads(): void
+    {
+        $value = 0;
+        $protocol = new CompactProtocol(new MemoryBuffer(str_repeat("\xFF", 9) . "\x01"));
+
+        static::assertSame(10, $protocol->readVarint($value));
+        static::assertSame(-1, $value);
+    }
+
+    public function test_a_string_length_above_the_remaining_bytes_fails_in_the_transport(): void
+    {
+        $value = '';
+        $protocol = new CompactProtocol(new MemoryBuffer("\x05abc"));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet data ends early: 5 bytes requested, 3 available, the file is truncated or corrupt',
+        );
+
+        $protocol->readString($value);
+    }
+
+    public function test_a_string_length_equal_to_the_remaining_bytes_reads(): void
+    {
+        $value = '';
+        $protocol = new CompactProtocol(new MemoryBuffer("\x03abc"));
+
+        static::assertSame(4, $protocol->readString($value));
+        static::assertSame('abc', $value);
+    }
+
+    public function test_a_negative_string_length_is_invalid_data(): void
+    {
+        $value = '';
+        $protocol = new CompactProtocol(new MemoryBuffer(str_repeat("\x80", 9) . "\x01abc"));
+
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionCode(TProtocolException::INVALID_DATA);
+        $this->expectExceptionMessageIsOrContains('String length ' . PHP_INT_MIN . ' is negative');
+
+        $protocol->readString($value);
+    }
+
+    public function test_nesting_deeper_than_64_is_a_depth_limit(): void
+    {
+        $protocol = new CompactProtocol(new MemoryBuffer());
+
+        for ($depth = 0; $depth < 64; $depth++) {
+            $protocol->incrementRecursionDepth();
+        }
+
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionCode(TProtocolException::DEPTH_LIMIT);
+        $this->expectExceptionMessageIsOrContains('Thrift structure is nested deeper than 64 levels');
+
+        $protocol->incrementRecursionDepth();
+    }
+
+    public function test_the_depth_returns_to_zero_after_a_struct(): void
+    {
+        $protocol = new CompactProtocol(new MemoryBuffer());
+
+        for ($struct = 0; $struct < 65; $struct++) {
+            $protocol->incrementRecursionDepth();
+            $protocol->decrementRecursionDepth();
+        }
+
+        for ($depth = 0; $depth < 64; $depth++) {
+            $protocol->incrementRecursionDepth();
+        }
+
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionCode(TProtocolException::DEPTH_LIMIT);
+
+        $protocol->incrementRecursionDepth();
+    }
+
+    public function test_ending_a_collection_that_was_never_read_is_an_error(): void
+    {
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot end collection: container stack is empty');
+
+        new CompactProtocol(new MemoryBuffer())->readCollectionEnd();
+    }
+
+    public function test_ending_a_collection_that_was_never_written_is_an_error(): void
+    {
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot end collection: container stack is empty');
+
+        new CompactProtocol(new MemoryBuffer())->writeCollectionEnd();
+    }
+
+    public function test_ending_a_struct_that_was_never_read_is_an_error(): void
+    {
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot end struct: struct stack is empty');
+
+        new CompactProtocol(new MemoryBuffer())->readStructEnd();
+    }
+
+    public function test_ending_a_struct_that_was_never_written_is_an_error(): void
+    {
+        $this->expectException(TProtocolException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot end struct: struct stack is empty');
+
+        new CompactProtocol(new MemoryBuffer())->writeStructEnd();
+    }
+
+    public function test_a_field_id_more_than_15_after_the_last_is_written_and_read_in_the_long_form(): void
+    {
+        $buffer = new MemoryBuffer();
+        $writer = new CompactProtocol($buffer);
+        $writer->writeStructBegin('');
+        $writer->writeFieldBegin('far', TType::I32, 20);
+        $writer->writeI32(7);
+        $writer->writeFieldEnd();
+
+        static::assertSame("\x05\x28\x0E", $buffer->data());
+
+        $type = 0;
+        $id = 0;
+        $value = 0;
+        $_structName = '';
+        $_fieldName = null;
+        $reader = new CompactProtocol(new MemoryBuffer($buffer->data()));
+        $reader->readStructBegin($_structName);
+
+        static::assertSame(2, $reader->readFieldBegin($_fieldName, $type, $id));
+        static::assertSame([TType::I32, 20], [$type, $id]);
+        $reader->readI32($value);
+        static::assertSame(7, $value);
+    }
+
+    public function test_a_false_bool_field_is_read_as_false(): void
+    {
+        $buffer = new MemoryBuffer();
+        $writer = new CompactProtocol($buffer);
+        $writer->writeStructBegin('');
+        $writer->writeFieldBegin('flag', TType::BOOL, 1);
+        $writer->writeBool(false);
+        $writer->writeFieldEnd();
+
+        $type = 0;
+        $id = 0;
+        $value = true;
+        $_structName = '';
+        $_fieldName = null;
+        $reader = new CompactProtocol(new MemoryBuffer($buffer->data()));
+        $reader->readStructBegin($_structName);
+        $reader->readFieldBegin($_fieldName, $type, $id);
+        $reader->readBool($value);
+
+        static::assertSame([TType::BOOL, 1, false], [$type, $id, $value]);
+    }
+
+    public function test_the_minimum_i64_reads_from_its_ten_byte_zigzag_varint(): void
+    {
+        $value = 0;
+
+        static::assertSame(10, new CompactProtocol(new MemoryBuffer(str_repeat("\xFF", 9) . "\x01"))->readI64($value));
+        static::assertSame(PHP_INT_MIN, $value);
+    }
+
+    #[DataProvider('integer_limit_writes')]
+    /**
+     * @param Closure(CompactProtocol): int $write
+     */
+    public function test_the_integer_limits_are_written_without_a_php_warning(Closure $write, string $bytes): void
+    {
+        $buffer = new MemoryBuffer();
+        set_error_handler(static fn(int $_level, string $message): never => throw new ErrorException($message));
+
+        try {
+            static::assertSame(strlen($bytes), $write(new CompactProtocol($buffer)));
+        } finally {
+            restore_error_handler();
+        }
+
+        static::assertSame($bytes, $buffer->data());
     }
 }

@@ -17,11 +17,12 @@
         "composer-runtime-api": "^2.2",
         "flow-php/snappy": "self.version",
         "flow-php/filesystem": "self.version",
-        "packaged/thrift": "^0.15.0",
         "symfony/polyfill-mbstring": "^1.33"
     },
     "conflict": {
-        "ext-arrow": "<0.45"
+        "apache/thrift": "*",
+        "ext-arrow": "<0.45",
+        "packaged/thrift": "*"
     },
     "suggest": {
         "ext-arrow": "Native Parquet reading and writing (flow-php/arrow-ext)"
@@ -35,6 +36,9 @@
         "psr-4": {
             "Flow\\": [
                 "src/Flow"
+            ],
+            "Thrift\\": [
+                "src/Thrift"
             ]
         },
         "files": [

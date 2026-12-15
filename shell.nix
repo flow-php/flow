@@ -15,6 +15,7 @@
     with-terraform ? false,
     with-wasm ? false,
     with-grpc ? false,
+    with-thrift ? false,
     with-protobuf ? php-version != 8.6,
     with-protoc ? false
 }:
@@ -128,10 +129,10 @@ pkgs.mkShell {
         pkgs.just
         pkgs.oxipng
         pkgs.jpegoptim
-        pkgs.thrift
         pkgs.nodejs_24
     ]
         ++ pkgs.lib.optional with-blackfire fnox-wrappers.blackfire
+        ++ pkgs.lib.optional with-thrift pkgs.thrift
         ++ pkgs.lib.optionals with-wasm [
             # WASM build tools
             pkgs.emscripten

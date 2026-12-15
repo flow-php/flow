@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Tests\Unit\ParquetFile\Index;
 
+use Closure;
 use Flow\Filesystem\Stream\MemorySourceStream;
+use Flow\Parquet\Engine\Arrow\RustRowGroupChunks;
 use Flow\Parquet\ParquetFile\Index\IndexLocation;
 use Flow\Parquet\ParquetFile\Index\StreamIndexes;
 use Flow\Parquet\ParquetFile\PageIndex\BoundaryOrder;
@@ -30,6 +32,7 @@ use Flow\Parquet\ThriftModel\Uncompressed;
 use Flow\Parquet\ThriftModel\XxHash;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Thrift\Exception\TProtocolException;
 
 use function pack;
 use function strlen;
@@ -197,5 +200,40 @@ final class StreamIndexesTest extends TestCase
         static::assertNull(new StreamIndexes(new SpyFooter(Schema::with($id), 2, [new RowGroup([
             ColumnChunkMother::withIndexes($id, null, new IndexLocation(4, strlen($bytes))),
         ], 2)]), new MemorySourceStream('PAR1' . $bytes))->offsetIndex(0, $id));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(StreamIndexes, FlatColumn): mixed}>
+     */
+    public static function index_lookups(): iterable
+    {
+        yield 'column index' => [
+            static fn(StreamIndexes $indexes, FlatColumn $column) => $indexes->columnIndex(0, $column),
+        ];
+        yield 'offset index' => [
+            static fn(StreamIndexes $indexes, FlatColumn $column) => $indexes->offsetIndex(0, $column),
+        ];
+    }
+
+    /**
+     * @param Closure(StreamIndexes, FlatColumn): mixed $lookup
+     */
+    #[DataProvider('index_lookups')]
+    public function test_a_column_chunk_that_fails_to_decode_is_an_error_not_a_missing_index(Closure $lookup): void
+    {
+        $id = FlatColumn::int64('id');
+        $this->expectException(TProtocolException::class);
+
+        $lookup(
+            new StreamIndexes(
+                new SpyFooter(
+                    Schema::with($id),
+                    2,
+                    rowGroupChunks: RustRowGroupChunks::fromThrift([2], ['id' => ["\xFF\xFF\xFF\xFF"]], ['id' => null]),
+                ),
+                new MemorySourceStream('PAR1'),
+            ),
+            $id,
+        );
     }
 }

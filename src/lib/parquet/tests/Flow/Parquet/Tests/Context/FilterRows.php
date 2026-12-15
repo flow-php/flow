@@ -208,16 +208,14 @@ final class FilterRows
         }
 
         $options = match ($written[1]) {
-            'pages' => Options::default()->set(Option::PAGE_SIZE_BYTES, 1)->set(
-                Option::PAGE_SIZE_CHECK_INTERVAL,
+            'pages' => Options::default()->set(Option::PAGE_SIZE_CHECK_INTERVAL, self::ROWS_PER_PAGE)->set(
+                Option::PAGE_MAXIMUM_ROWS_COUNT,
                 self::ROWS_PER_PAGE,
-            )->set(Option::ARROW_WRITE_BATCH_SIZE, self::ROWS_PER_PAGE),
+            ),
             default => Options::default()
-                ->set(Option::ROW_GROUP_SIZE_BYTES, 1)
-                ->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, self::ROWS_PER_GROUP)
-                ->set(Option::PAGE_SIZE_BYTES, 1)
+                ->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, self::ROWS_PER_GROUP)
+                ->set(Option::PAGE_MAXIMUM_ROWS_COUNT, self::ROWS_PER_GROUP)
                 ->set(Option::PAGE_SIZE_CHECK_INTERVAL, self::ROWS_PER_GROUP)
-                ->set(Option::ARROW_WRITE_BATCH_SIZE, self::ROWS_PER_GROUP)
                 ->set(
                     Option::COLUMNS_BLOOM_FILTERS,
                     $written[1] === 'bloom'

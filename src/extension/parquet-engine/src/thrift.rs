@@ -1,4 +1,4 @@
-//! Thrift compact-protocol bytes as the generated PHP classes, driven by each class's `$_TSPEC`.
+//! Thrift compact-protocol bytes as the generated PHP classes, driven by each class's `$tspec`.
 
 use std::collections::HashMap;
 use std::ops::Range;
@@ -28,7 +28,7 @@ const SET: u8 = 10;
 const MAP: u8 = 11;
 const STRUCT: u8 = 12;
 
-/// A `$_TSPEC` field type; a struct is the index of its class in `Specs`.
+/// A `$tspec` field type; a struct is the index of its class in `Specs`.
 enum Value {
     Bool,
     Byte,
@@ -70,7 +70,7 @@ pub struct Specs {
 }
 
 impl Specs {
-    /// The root class and every class its `$_TSPEC` reaches, root at index 0.
+    /// The root class and every class its `$tspec` reaches, root at index 0.
     fn build(root: &str) -> Result<Self, PhpException> {
         let mut specs = Self { classes: Vec::new() };
         specs.class(root, &mut HashMap::new())?;
@@ -91,29 +91,29 @@ impl Specs {
         self.classes.push(Class { ce, fields: Vec::new() });
 
         let spec = ce
-            .get_static_property::<&ZendHashTable>("_TSPEC")
-            .ok_or_else(|| ext_exception(format!("arrow requires {name}::$_TSPEC to be an array")))?;
+            .get_static_property::<&ZendHashTable>("tspec")
+            .ok_or_else(|| ext_exception(format!("arrow requires {name}::$tspec to be an array")))?;
         let mut fields: Vec<Option<(u32, Value)>> = Vec::new();
 
         for (key, entry) in spec.iter() {
             let ArrayKey::Long(id) = key else {
                 return Err(ext_exception(format!(
-                    "arrow requires {name}::$_TSPEC to be keyed by field id"
+                    "arrow requires {name}::$tspec to be keyed by field id"
                 )));
             };
             let entry = entry
                 .array()
-                .ok_or_else(|| ext_exception(format!("arrow requires {name}::$_TSPEC[{id}] to be an array")))?;
+                .ok_or_else(|| ext_exception(format!("arrow requires {name}::$tspec[{id}] to be an array")))?;
             let var = entry
                 .get("var")
                 .and_then(Zval::str)
-                .ok_or_else(|| ext_exception(format!("arrow requires {name}::$_TSPEC[{id}]['var']")))?;
+                .ok_or_else(|| ext_exception(format!("arrow requires {name}::$tspec[{id}]['var']")))?;
             let offset = property_offset(ce, var)?;
             let value = self.value(entry, name, seen)?;
             let id = usize::try_from(id)
                 .ok()
                 .filter(|id| *id <= i16::MAX as usize)
-                .ok_or_else(|| ext_exception(format!("arrow requires {name}::$_TSPEC field ids in 0..=32767")))?;
+                .ok_or_else(|| ext_exception(format!("arrow requires {name}::$tspec field ids in 0..=32767")))?;
 
             if fields.len() <= id {
                 fields.resize_with(id + 1, || None);
@@ -127,14 +127,14 @@ impl Specs {
         Ok(index)
     }
 
-    /// A `$_TSPEC` entry's type (`'type'`, with `'class'` for a struct and `'elem'` for a list's element).
+    /// A `$tspec` entry's type (`'type'`, with `'class'` for a struct and `'elem'` for a list's element).
     fn value(
         &mut self,
         entry: &ZendHashTable,
         class: &str,
         seen: &mut HashMap<String, usize>,
     ) -> Result<Value, PhpException> {
-        let unsupported = |what: String| ext_exception(format!("arrow cannot decode {class}::$_TSPEC {what}"));
+        let unsupported = |what: String| ext_exception(format!("arrow cannot decode {class}::$tspec {what}"));
 
         // Thrift\Type\TType
         Ok(match entry.get("type").and_then(Zval::long) {

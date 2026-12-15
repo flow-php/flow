@@ -19,8 +19,10 @@ use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\Reader;
 use Flow\Parquet\Tests\Context\ColumnDoor;
 use Flow\Parquet\Tests\Mother\ParquetFileWriterMother;
+use Generator;
 use PHPUnit\Framework\TestCase;
 
+use function array_fill;
 use function array_map;
 use function array_slice;
 use function Flow\Filesystem\DSL\memory_filesystem;
@@ -118,10 +120,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file = ParquetFileWriterMother::open(
             new PhpParquetEngine(),
             $memory->writeTo(path('memory://file.parquet')),
-            Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-                Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-                1,
-            )->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1),
+            Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1),
         );
 
         $file->writeBatch([['id' => 1], ['id' => 2], ['id' => 3]]);
@@ -140,10 +139,7 @@ final class PhpParquetFileWriterTest extends TestCase
         $file = ParquetFileWriterMother::open(
             new PhpParquetEngine(),
             $memory->writeTo(path('memory://file.parquet')),
-            Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-                Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-                1,
-            )->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1),
+            Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1),
         );
 
         $file->writeBatch(new ArrayIterator([['id' => 1], ['id' => 2], ['id' => 3]]));
@@ -233,6 +229,67 @@ final class PhpParquetFileWriterTest extends TestCase
         );
     }
 
+    public function test_a_generator_with_a_one_byte_row_group_limit_cuts_every_row_alone(): void
+    {
+        $memory = memory_filesystem();
+        $file = ParquetFileWriterMother::open(
+            new PhpParquetEngine(),
+            $memory->writeTo(path('memory://file.parquet')),
+            Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1),
+        );
+
+        $file->writeBatch(
+            (
+                /** @return Generator<array{id: int}> */
+                static function (): Generator {
+                    foreach (range(1, 250) as $id) {
+                        yield ['id' => $id];
+                    }
+                }
+            )(),
+        );
+        $file->close();
+
+        static::assertSame(
+            array_fill(0, 250, 1),
+            array_map(
+                static fn(RowGroup $group): int => $group->rowsCount(),
+                new Reader(engine: new PhpParquetEngine())
+                    ->readStream($memory->readFrom(path('memory://file.parquet')))
+                    ->metadata()
+                    ->rowGroups()
+                    ->all(),
+            ),
+        );
+    }
+
+    public function test_rows_written_one_at_a_time_with_a_one_byte_row_group_limit_cut_every_row_alone(): void
+    {
+        $memory = memory_filesystem();
+        $file = ParquetFileWriterMother::open(
+            new PhpParquetEngine(),
+            $memory->writeTo(path('memory://file.parquet')),
+            Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1),
+        );
+
+        foreach (range(1, 250) as $id) {
+            $file->writeRow(['id' => $id]);
+        }
+        $file->close();
+
+        $parquet = new Reader(engine: new PhpParquetEngine())->readStream($memory->readFrom(path(
+            'memory://file.parquet',
+        )));
+        static::assertSame(
+            array_fill(0, 250, 1),
+            array_map(static fn(RowGroup $group): int => $group->rowsCount(), $parquet->metadata()->rowGroups()->all()),
+        );
+        static::assertSame(
+            array_map(static fn(int $id): array => ['id' => $id], range(1, 250)),
+            iterator_to_array($parquet->values(), false),
+        );
+    }
+
     public function test_columns_of_different_lengths_are_refused(): void
     {
         $file = ColumnDoor::open(new PhpParquetEngine(), ColumnDoor::stream(), Schema::with(FlatColumn::int32('id')));
@@ -272,11 +329,10 @@ final class PhpParquetFileWriterTest extends TestCase
 
     public function test_columns_write_the_bytes_a_batch_writes(): void
     {
-        $options = Options::default()
-            ->set(Option::ROW_GROUP_SIZE_BYTES, 2 * 1024)
-            ->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 140)
-            ->set(Option::PAGE_SIZE_BYTES, 256)
-            ->set(Option::PAGE_SIZE_CHECK_INTERVAL, 26);
+        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 2 * 1024)->set(
+            Option::PAGE_SIZE_BYTES,
+            256,
+        )->set(Option::PAGE_SIZE_CHECK_INTERVAL, 26);
         $rows = ColumnDoor::rows(600);
         $batch = ColumnDoor::stream();
         $columns = ColumnDoor::stream();

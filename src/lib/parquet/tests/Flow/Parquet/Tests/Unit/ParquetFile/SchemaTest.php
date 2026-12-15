@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Tests\Unit\ParquetFile;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\ListElement;
@@ -142,5 +143,18 @@ final class SchemaTest extends TestCase
         foreach ($schema->columnsFlat() as $column) {
             static::assertInstanceOf(FlatColumn::class, $column);
         }
+    }
+
+    public function test_a_schema_root_without_a_name_is_corrupt(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet SchemaElement has no required field "name", the file footer is corrupt',
+        );
+
+        Schema::fromThrift([
+            new SchemaElement(['num_children' => 1]),
+            new SchemaElement(['name' => 'id', 'type' => 2, 'repetition_type' => 1]),
+        ]);
     }
 }

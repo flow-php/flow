@@ -8,7 +8,6 @@ use Flow\Filesystem\DestinationStream;
 use Flow\Filesystem\SourceStream;
 use Flow\Parquet\Binary\ByteOrder;
 use Flow\Parquet\Exception\InvalidArgumentException;
-use Flow\Parquet\Option;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetEngine;
 use Flow\Parquet\ParquetFile\Compressions;
@@ -69,13 +68,7 @@ final class PhpParquetEngine implements ParquetEngine
         Compressions $compression,
         Options $options,
     ): ParquetFileWriter {
-        return new PhpParquetFileWriter(
-            $stream,
-            $schema,
-            $compression,
-            $options,
-            $options->getInt(Option::ROW_GROUP_SIZE_CHECK_INTERVAL),
-        );
+        return new PhpParquetFileWriter($stream, $schema, $compression, $options);
     }
 
     public function writeRows(
@@ -85,18 +78,8 @@ final class PhpParquetEngine implements ParquetEngine
         Options $options,
         iterable $rows,
     ): void {
-        $file = new PhpParquetFileWriter(
-            $stream,
-            $schema,
-            $compression,
-            $options,
-            $options->getInt(Option::ROW_GROUP_SIZE_CHECK_INTERVAL),
-        );
-
-        foreach ($rows as $row) {
-            $file->writeRow($row);
-        }
-
+        $file = new PhpParquetFileWriter($stream, $schema, $compression, $options);
+        $file->writeBatch($rows);
         $file->close();
     }
 }

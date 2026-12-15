@@ -28,9 +28,14 @@ final class RowGroup
     public static function fromThrift(ThriftRowGroup $thrift): self
     {
         return new self(
-            array_map(static fn(ThriftColumnChunk $columnChunk) => ColumnChunk::fromThrift(
-                $columnChunk,
-            ), $thrift->columns),
+            array_map(
+                static fn(ThriftColumnChunk $columnChunk) => ColumnChunk::fromThrift($columnChunk),
+                $thrift->columns ?? throw InvalidArgumentException::missingThriftField(
+                    'RowGroup',
+                    'columns',
+                    'file footer',
+                ),
+            ),
             (int) $thrift->num_rows,
         );
     }

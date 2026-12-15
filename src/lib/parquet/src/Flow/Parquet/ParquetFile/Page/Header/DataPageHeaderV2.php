@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\ParquetFile\Page\Header;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Encodings;
 use Flow\Parquet\ParquetFile\Statistics;
@@ -28,7 +29,13 @@ final readonly class DataPageHeaderV2
             (int) $thrift->num_values,
             (int) $thrift->num_nulls,
             (int) $thrift->num_rows,
-            Encodings::from($thrift->encoding),
+            Encodings::from(
+                $thrift->encoding ?? throw InvalidArgumentException::missingThriftField(
+                    'DataPageHeaderV2',
+                    'encoding',
+                    'page header',
+                ),
+            ),
             (int) $thrift->definition_levels_byte_length,
             (int) $thrift->repetition_levels_byte_length,
             $thrift->is_compressed,

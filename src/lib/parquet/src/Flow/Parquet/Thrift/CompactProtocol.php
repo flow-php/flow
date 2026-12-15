@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Flow\Parquet\Thrift;
 
 use Thrift\Exception\TProtocolException;
-use Thrift\Exception\TTransportException;
+use Thrift\Protocol\TProtocol;
 use Thrift\Type\TType;
 
-class CompactProtocol
+class CompactProtocol implements TProtocol
 {
     public const COMPACT_BINARY = 0x08;
 
@@ -66,6 +66,10 @@ class CompactProtocol
 
     public const VERSION_MASK = 0x1F;
 
+    private const MAX_RECURSION_DEPTH = 64;
+
+    private const MAX_VARINT_BYTES = 10;
+
     /**
      * @var array<int, int>
      */
@@ -121,9 +125,16 @@ class CompactProtocol
      */
     protected array $structs = [];
 
+    private int $recursionDepth = 0;
+
     public function __construct(
         private readonly Transport $transport,
     ) {}
+
+    public function decrementRecursionDepth(): void
+    {
+        --$this->recursionDepth;
+    }
 
     public function fromZigZag(int $n): int
     {
@@ -156,10 +167,21 @@ class CompactProtocol
                 break;
             }
             $out .= chr(($data & 0xFF) | 0x80);
-            $data >>= 7;
+            // a 64-bit zigzag value sets the sign bit, and >> would copy it forever
+            $data = ($data >> 7) & 0x01FFFFFFFFFFFFFF;
         }
 
         return $out;
+    }
+
+    public function incrementRecursionDepth(): void
+    {
+        if (++$this->recursionDepth > self::MAX_RECURSION_DEPTH) {
+            throw new TProtocolException(
+                'Thrift structure is nested deeper than 64 levels',
+                TProtocolException::DEPTH_LIMIT,
+            );
+        }
     }
 
     /**
@@ -313,8 +335,6 @@ class CompactProtocol
      * Read and write I64 as two 32 bit numbers $hi and $lo
      *
      * @param-out int $i64
-     *
-     * @throws TTransportException
      */
     public function readI64(&$i64): int
     {
@@ -490,6 +510,13 @@ class CompactProtocol
         $len = 0;
         $result = $this->readVarint($len);
 
+        if ($len < 0) {
+            throw new TProtocolException(
+                \sprintf('String length %d is negative', $len),
+                TProtocolException::INVALID_DATA,
+            );
+        }
+
         if ($len) {
             $str = $this->transport->read($len);
         } else {
@@ -549,6 +576,11 @@ class CompactProtocol
             $x = $this->transport->read(1);
             $byte = ord($x[0]);
             $idx++;
+
+            if ($idx > self::MAX_VARINT_BYTES) {
+                throw new TProtocolException('Varint is longer than 10 bytes', TProtocolException::INVALID_DATA);
+            }
+
             $result |= ($byte & 0x7F) << $shift;
 
             if (($byte >> 7) === 0) {
@@ -783,65 +815,6 @@ class CompactProtocol
 
     public function writeI64(int $value): int
     {
-        // If we are in an I32 range, use the easy method below.
-        if ($value > 4294967296 || $value < -4294967296) {
-            // Convert $value to $hi and $lo
-            $neg = $value < 0;
-
-            if ($neg) {
-                $value *= -1;
-            }
-
-            $hi = (int) $value >> 32;
-            $lo = (int) $value & 0xFFFFFFFF;
-
-            if ($neg) {
-                $hi = ~$hi;
-                $lo = ~$lo;
-
-                if (($lo & (int) 0xFFFFFFFF) === (int) 0xFFFFFFFF) {
-                    $lo = 0;
-                    $hi++;
-                } else {
-                    $lo++;
-                }
-            }
-
-            // Now do the zigging and zagging.
-            $xorer = 0;
-
-            if ($neg) {
-                $xorer = (int) 0xFFFFFFFF;
-            }
-            $lowbit = ($lo >> 31) & 1;
-            $hi = ($hi << 1) | $lowbit;
-            $lo <<= 1;
-            $lo = ($lo ^ $xorer) & (int) 0xFFFFFFFF;
-            $hi = ($hi ^ $xorer) & (int) 0xFFFFFFFF;
-
-            // now write out the varint, ensuring we shift both hi and lo
-            $out = '';
-
-            while (true) {
-                if (($lo & ~0x7F) === 0 && $hi === 0) {
-                    $out .= chr($lo);
-
-                    break;
-                }
-                $out .= chr(($lo & 0xFF) | 0x80);
-                $lo >>= 7;
-                $lo |= $hi << 25;
-                $hi >>= 7;
-                // Right shift carries sign, but we don't want it to.
-                $hi &= 127 << 25;
-            }
-
-            $ret = \strlen($out);
-            $this->transport->write($out);
-
-            return $ret;
-        }
-
         return $this->writeVarint($this->toZigZag($value, 64));
     }
 
@@ -914,7 +887,7 @@ class CompactProtocol
         return $result + $len;
     }
 
-    public function writeStructBegin(): int
+    public function writeStructBegin(string $name): int
     {
         $this->structs[] = [$this->state, $this->lastFid];
         $this->state = self::STATE_FIELD_WRITE;

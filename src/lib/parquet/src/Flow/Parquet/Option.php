@@ -7,16 +7,6 @@ namespace Flow\Parquet;
 enum Option
 {
     /**
-     * When using the Arrow engine, controls how many rows are buffered in PHP
-     * before sending them to the extension's writeBatch() in a single call.
-     * Larger values reduce call overhead but increase PHP memory usage.
-     *
-     * Only affects the Arrow engine. Ignored by the PHP engine.
-     *
-     * Default: 1000
-     */
-    case ARROW_WRITE_BATCH_SIZE;
-    /**
      * Compression level for Brotli codec. This option is going to be passed to gzcompress function when Compression is set to Brotli.
      * The higher the quality, the slower the compression.
      *
@@ -82,9 +72,8 @@ enum Option
     case COLUMN_INDEX_TRUNCATE_LENGTH;
 
     /**
-     * Columns without a COLUMNS_ENCODINGS entry are dictionary-encoded (RLE_DICTIONARY), except BOOLEAN and, under
-     * writer version 1, FIXED_LEN_BYTE_ARRAY, as arrow-rs and parquet-java write them. False writes the writer
-     * version's fallback encoding instead. A COLUMNS_ENCODINGS entry always wins.
+     * Columns without a COLUMNS_ENCODINGS entry are dictionary-encoded (RLE_DICTIONARY), except BOOLEAN, as arrow-rs
+     * writes them. False writes the writer version's fallback encoding instead. A COLUMNS_ENCODINGS entry always wins.
      *
      * Default value is true
      */
@@ -183,15 +172,6 @@ enum Option
      * https://parquet.apache.org/docs/file-format/configurations/#row-group-size
      */
     case ROW_GROUP_SIZE_BYTES;
-
-    /**
-     * RowGroupBuilder is going to use this value to determine how often it should check if RowGroup size is not exceeded.
-     * This is a performance optimization, since checking RowGroup size is a costly operation.
-     * If the value is set to 1000, RowGroupBuilder is going to check the size only after adding 1000 rows to the buffer.
-     *
-     * Default value is 1000
-     */
-    case ROW_GROUP_SIZE_CHECK_INTERVAL;
 
     /**
      * A Writer\StatisticsLevel: NONE writes no statistics, CHUNK writes column chunk statistics, PAGE also writes a

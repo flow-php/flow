@@ -92,4 +92,14 @@ final class IntegerTest extends TestCase
             'logicalType' => LogicalType::integer(32, true)->toThrift(),
         ]));
     }
+
+    public function test_an_int_type_without_its_signedness_is_corrupt(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet IntType has no required field "isSigned", the file footer is corrupt',
+        );
+
+        Integer::fromThrift(new IntType(['bitWidth' => 8]));
+    }
 }

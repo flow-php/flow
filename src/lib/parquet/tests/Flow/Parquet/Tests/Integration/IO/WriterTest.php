@@ -100,6 +100,56 @@ class WriterTest extends ParquetIntegrationTestCase
     }
 
     #[RequiresPhpExtension('arrow')]
+    /**
+     * @param class-string<ParquetEngine> $engineClass
+     */
+    #[DataProvider('engine_provider')]
+    public function test_a_fixed_len_byte_array_column_round_trips_through_a_dictionary_under_writer_version_1(
+        string $engineClass,
+    ): void {
+        $rows = [['f' => 'aaaa'], ['f' => null], ['f' => 'bbbb'], ['f' => 'aaaa'], ['f' => null], ['f' => 'bbbb']];
+        $file = MemoryParquetFile::read(
+            new Reader(engine: ParquetEngineMother::create($engineClass)),
+            MemoryParquetFile::written(
+                Writer::php(options: new Options()->set(Option::WRITER_VERSION, 1)),
+                Schema::with(FlatColumn::fixedSizeByteArray('f', 4)),
+                $rows,
+            ),
+        );
+
+        static::assertContains(Encodings::RLE_DICTIONARY, $file->metadata()->columnChunks()[0]->encodings());
+        static::assertSame($rows, iterator_to_array($file->values(), false));
+    }
+
+    #[RequiresPhpExtension('arrow')]
+    /**
+     * @param class-string<ParquetEngine> $engineClass
+     */
+    #[DataProvider('engine_provider')]
+    public function test_decimal_values_1_5_and_1_7_round_trip_through_a_dictionary(string $engineClass): void
+    {
+        $rows = [
+            ['int64' => 1.5, 'fixed' => 1.5],
+            ['int64' => 1.7, 'fixed' => 1.7],
+            ['int64' => 1.5, 'fixed' => 1.5],
+        ];
+        $file = MemoryParquetFile::read(
+            new Reader(engine: ParquetEngineMother::create($engineClass)),
+            MemoryParquetFile::written(
+                Writer::php(options: new Options()->set(Option::DICTIONARY_ENABLED, true)),
+                Schema::with(FlatColumn::decimal('int64', 10, 2), FlatColumn::decimal('fixed', 20, 2)),
+                $rows,
+            ),
+        );
+
+        foreach ($file->metadata()->columnChunks() as $chunk) {
+            static::assertContains(Encodings::RLE_DICTIONARY, $chunk->encodings());
+        }
+
+        static::assertSame($rows, iterator_to_array($file->values(), false));
+    }
+
+    #[RequiresPhpExtension('arrow')]
     #[TestWith([1, true])]
     #[TestWith([2, true])]
     #[TestWith([1, false])]
@@ -626,11 +676,10 @@ class WriterTest extends ParquetIntegrationTestCase
         $path = TestParquetFile::path($this);
 
         new Writer(engine: new PhpParquetEngine())->write($path, Schema::with($column), []);
+        $schema = Reader::php()->read($path)->metadata()->toThrift()->schema;
 
-        static::assertSame(
-            $expected?->value,
-            Reader::php()->read($path)->metadata()->toThrift()->schema[1]->converted_type,
-        );
+        static::assertNotNull($schema);
+        static::assertSame($expected?->value, $schema[1]->converted_type);
     }
 
     #[DataProvider('engine_pair_provider')]
@@ -750,10 +799,7 @@ class WriterTest extends ParquetIntegrationTestCase
 
     public function test_writer_options_apply_on_open_as_on_write(): void
     {
-        $options = new Options()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            1,
-        )->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1);
+        $options = new Options()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1);
         $schema = Schema::with(FlatColumn::int64('id'));
         $rows = array_map(static fn(int $id): array => ['id' => $id], range(1, 4));
         $writer = Writer::php(options: $options);
@@ -1091,7 +1137,7 @@ class WriterTest extends ParquetIntegrationTestCase
     public function test_the_page_index_is_written_and_reads_back_on_both_engines(): void
     {
         $bytes = MemoryParquetFile::written(
-            Writer::php(options: new Options()->set(Option::PAGE_SIZE_BYTES, 8)->set(
+            Writer::php(options: new Options()->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 2)->set(
                 Option::PAGE_SIZE_CHECK_INTERVAL,
                 2,
             )),
@@ -1145,8 +1191,7 @@ class WriterTest extends ParquetIntegrationTestCase
     public function test_bloom_filters_are_written_after_each_row_group_for_the_columns_asked(): void
     {
         $bytes = MemoryParquetFile::written(Writer::php(options: new Options()
-            ->set(Option::ROW_GROUP_SIZE_BYTES, 1)
-            ->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 3)
+            ->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 3)
             ->set(Option::PAGE_SIZE_BYTES, 1)
             ->set(Option::PAGE_SIZE_CHECK_INTERVAL, 3)
             ->set(Option::COLUMNS_BLOOM_FILTERS, [

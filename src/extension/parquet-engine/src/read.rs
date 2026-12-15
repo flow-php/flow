@@ -535,7 +535,7 @@ fn with_offset_index(
         PageIndexBuilder::new(meta.num_row_groups(), meta.file_metadata().schema_descr().num_columns());
 
     for ((group, leaf, _), bytes) in indexed.into_iter().zip(bytes) {
-        page_index.put_offset_index(decode_offset_index(&bytes)?, group, leaf);
+        page_index.try_put_offset_index(decode_offset_index(&bytes)?, group, leaf)?;
     }
 
     Ok(Arc::new(

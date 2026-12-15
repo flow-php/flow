@@ -29,10 +29,7 @@ final class PaginationFixture
 {
     public static function write(string $path): void
     {
-        $writer = new Writer(options: Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1024)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            100,
-        ));
+        $writer = new Writer(options: Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1024));
         $schema = Schema::with(
             FlatColumn::int64('id'),
             FlatColumn::string('name'),

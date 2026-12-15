@@ -328,10 +328,10 @@ final class ParquetTest extends FlowTestCase
             ->write(
                 to_parquet($path)
                     ->saveMode(overwrite())
-                    ->withOptions(Options::default()->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 500)->set(
-                        Option::ROW_GROUP_SIZE_BYTES,
-                        SizeUnits::MiB_SIZE,
-                    )->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 10)),
+                    ->withOptions(Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, SizeUnits::MiB_SIZE)->set(
+                        Option::PAGE_MAXIMUM_ROWS_COUNT,
+                        10,
+                    )),
             )
             ->run();
 
