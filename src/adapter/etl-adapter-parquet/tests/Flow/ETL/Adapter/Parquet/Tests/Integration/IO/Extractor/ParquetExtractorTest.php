@@ -512,7 +512,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
         static::assertStringContainsString(
             <<<'PLAN'
                       Extractor: ParquetExtractor
-                         Statistics: rows exact 1 000 · size exact 327 527 B
+                         Statistics: rows exact 1 000 · size exact 299 954 B
                 PLAN,
             df()
                 ->read(from_parquet(path(__DIR__ . '/../../../Fixtures/orders_1k.parquet')))
@@ -1009,7 +1009,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
         ParquetFilesContext::writeRowGroups($filesystem, 'memory://split/a.parquet', 300);
 
         static::assertSame(
-            [90, 90, 90, 30],
+            [113, 113, 74],
             array_values(array_filter(SplitCoverage::rowCountPerSplit(
                 from_parquet('memory://split/a.parquet', filesystem: $filesystem),
                 flow_context(),
@@ -1073,10 +1073,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
             ->read(from_sequence_number('id', 1, 3000))
             ->write(to_parquet(
                 path('memory://analyze/ids.parquet'),
-                Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-                    Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-                    1000,
-                ),
+                Options::default()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 1000),
                 filesystem: $memory,
             ))
             ->run();

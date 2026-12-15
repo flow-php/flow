@@ -292,25 +292,19 @@ final class ColumnChunkBuilderFactoryTest extends TestCase
         );
     }
 
-    public function test_invalid_rle_dictionary_encoding_for_fixed_len_byte_array_throws_exception(): void
+    public function test_rle_dictionary_encoding_for_fixed_len_byte_array_under_writer_version_1(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains(
-            "RLE_DICTIONARY encoding is not supported for FIXED_LEN_BYTE_ARRAY columns under WRITER_VERSION 1. Column 'fixed_data' has type: FIXED_LEN_BYTE_ARRAY",
-        );
-
         $column = new FlatColumn('fixed_data', PhysicalType::FIXED_LEN_BYTE_ARRAY);
         $options = Options::default()->set(Option::COLUMNS_ENCODINGS, [
             'fixed_data' => Encodings::RLE_DICTIONARY,
         ]);
-        $compressions = Compressions::UNCOMPRESSED;
 
-        ColumnChunkBuilderFactory::createBuilder(
+        static::assertInstanceOf(RLEDictionaryChunkBuilder::class, ColumnChunkBuilderFactory::createBuilder(
             $column,
             $options,
-            $compressions,
+            Compressions::UNCOMPRESSED,
             StatisticsOptions::fromOptions($options),
-        );
+        ));
     }
 
     public function test_non_enum_encoding_value_is_ignored(): void
@@ -410,11 +404,12 @@ final class ColumnChunkBuilderFactoryTest extends TestCase
             StatisticsOptions::fromOptions($options),
         );
         $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], [$value]));
+        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], [$value]));
         $encodings = $builder->flush(0)[0]->columnChunk->encodings();
 
         static::assertInstanceOf(RLEDictionaryChunkBuilder::class, $builder);
         static::assertContains($fallback, $encodings);
-        static::assertNotContains(Encodings::RLE_DICTIONARY, $encodings);
+        static::assertContains(Encodings::RLE_DICTIONARY, $encodings);
     }
 
     #[DataProvider('default_encodings_provider')]

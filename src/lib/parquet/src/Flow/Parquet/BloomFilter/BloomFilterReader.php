@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\Parquet\BloomFilter;
 
 use Flow\Filesystem\SourceStream;
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\ParquetFile\RowGroup\ColumnChunk;
 use Flow\Parquet\Thrift\CompactProtocol;
@@ -80,10 +81,16 @@ final readonly class BloomFilterReader
 
     private static function supported(BloomFilterHeader $header): bool
     {
+        $missing = static fn(string $field): InvalidArgumentException => InvalidArgumentException::missingThriftField(
+            'BloomFilterHeader',
+            $field,
+            'bloom filter header',
+        );
+
         return (
-            $header->algorithm->BLOCK !== null
-            && $header->hash->XXHASH !== null
-            && $header->compression->UNCOMPRESSED !== null
+            ($header->algorithm ?? throw $missing('algorithm'))->BLOCK !== null
+            && ($header->hash ?? throw $missing('hash'))->XXHASH !== null
+            && ($header->compression ?? throw $missing('compression'))->UNCOMPRESSED !== null
         );
     }
 }

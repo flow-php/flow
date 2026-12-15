@@ -324,7 +324,7 @@
             <directory>src/lib/**/src</directory>
         </include>
         <exclude>
-            <directory>src/lib/parquet/src/Flow/Parquet/Thrift</directory>
+            <directory>src/lib/parquet/src/Flow/Parquet/ThriftModel</directory>
             <directory>src/bridge/telemetry/otlp/src/GPBMetadata</directory>
             <directory>src/bridge/telemetry/otlp/src/Opentelemetry</directory>
             <directory>src/lib/postgresql/src/Flow/PostgreSql/Protobuf</directory>

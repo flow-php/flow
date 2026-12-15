@@ -296,6 +296,15 @@ from_pgsql_cursor($client, 'SELECT 239.60::numeric(12,2) AS premium'); // premiu
 
 If you need a float, cast the column: `->withColumn('premium', ref('premium')->cast(type_float()))`.
 
+### 29) `flow-php/parquet` - `Option::ROW_GROUP_SIZE_CHECK_INTERVAL` and `Option::ARROW_WRITE_BATCH_SIZE` are removed
+
+| Before                                                             | After                                                                                    |
+|--------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| `$options->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 500)`        | remove the call. Both writers work in passes of 1000 rows                                |
+| `$options->set(Option::ARROW_WRITE_BATCH_SIZE, 500)`               | remove the call                                                                          |
+| `ROW_GROUP_SIZE_BYTES => 1` with an interval of N for N-row groups | `$options->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, N)`                                 |
+| the PHP writer checked the row group size every N rows             | it checks after every write and splits a write by the average row size, as arrow-rs does |
+
 ---
 
 ## Upgrading from 0.47.x to 0.48.x

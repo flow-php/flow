@@ -1,5 +1,5 @@
 --TEST--
-The options given to Writer apply on open(), as on write(): ARROW_WRITE_BATCH_SIZE closes as many row groups through both
+The options given to Writer apply on open(), as on write(): ROW_GROUP_MAXIMUM_ROWS_COUNT closes as many row groups through both
 --SKIPIF--
 <?php if (!extension_loaded("arrow")) die("skip arrow extension not loaded"); ?>
 --FILE--
@@ -18,7 +18,7 @@ use Flow\Parquet\Writer;
 
 use function Flow\Filesystem\DSL\path;
 
-$options = (new Options())->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(Option::ARROW_WRITE_BATCH_SIZE, 1);
+$options = (new Options())->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 1);
 $schema = Schema::with(FlatColumn::int64('id'));
 $rows = array_map(static fn(int $id): array => ['id' => $id], range(1, 4));
 

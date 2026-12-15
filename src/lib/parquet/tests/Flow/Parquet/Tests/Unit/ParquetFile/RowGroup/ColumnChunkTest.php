@@ -13,6 +13,7 @@ use Flow\Parquet\ParquetFile\Schema\PhysicalType;
 use Flow\Parquet\Tests\Mother\ColumnChunkMother;
 use Flow\Parquet\ThriftModel\ColumnChunk as ThriftColumnChunk;
 use Flow\Parquet\ThriftModel\ColumnMetaData;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ColumnChunkTest extends TestCase
@@ -145,5 +146,42 @@ final class ColumnChunkTest extends TestCase
 
         static::assertNull($chunk->bloomFilterOffset());
         static::assertNull($chunk->bloomFilterLength());
+    }
+
+    /**
+     * @return iterable<string, array{ColumnMetaData, string}>
+     */
+    public static function metadata_without_a_required_field(): iterable
+    {
+        $metadata = [
+            'type' => 2,
+            'encodings' => [0],
+            'path_in_schema' => ['id'],
+            'codec' => 0,
+            'num_values' => 0,
+            'total_uncompressed_size' => 0,
+            'total_compressed_size' => 0,
+            'data_page_offset' => 4,
+        ];
+
+        foreach (['type', 'codec', 'path_in_schema', 'encodings'] as $field) {
+            $values = $metadata;
+            unset($values[$field]);
+
+            yield $field => [new ColumnMetaData($values), $field];
+        }
+    }
+
+    #[DataProvider('metadata_without_a_required_field')]
+    public function test_column_metadata_without_a_required_field_is_corrupt(
+        ColumnMetaData $metadata,
+        string $field,
+    ): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet ColumnMetaData has no required field "' . $field . '", the file footer is corrupt',
+        );
+
+        ColumnChunk::fromThrift(new ThriftColumnChunk(['file_offset' => 4, 'meta_data' => $metadata]));
     }
 }

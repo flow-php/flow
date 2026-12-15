@@ -11,6 +11,7 @@ use Flow\Parquet\Option;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile;
 use Flow\Parquet\ParquetFile\Encodings;
+use Flow\Parquet\ParquetFile\RowGroup;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\ListElement;
@@ -46,13 +47,10 @@ final class MemoryParquetFile
     public static function threeRowGroups(): string
     {
         return self::written(
-            Writer::php(
-                options: new Options()
-                    ->set(Option::ROW_GROUP_SIZE_BYTES, 1)
-                    ->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 2)
-                    ->set(Option::PAGE_SIZE_BYTES, 1)
-                    ->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1),
-            ),
+            Writer::php(options: new Options()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 2)->set(
+                Option::PAGE_SIZE_BYTES,
+                1,
+            )->set(Option::PAGE_SIZE_CHECK_INTERVAL, 1)),
             Schema::with(FlatColumn::int64('id'), NestedColumn::list('tags', ListElement::string())),
             array_map(static fn(int $id): array => ['id' => $id, 'tags' => ['t' . $id]], range(1, 6)),
         );
@@ -80,7 +78,7 @@ final class MemoryParquetFile
     public static function dictionaryColumn(array $values, Options $options): string
     {
         return self::written(
-            Writer::php(options: $options->set(Option::PAGE_SIZE_BYTES, 8)->set(
+            Writer::php(options: $options->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 2)->set(
                 Option::PAGE_SIZE_CHECK_INTERVAL,
                 2,
             )->set(Option::COLUMNS_ENCODINGS, ['s' => Encodings::RLE_DICTIONARY])),
@@ -99,7 +97,7 @@ final class MemoryParquetFile
     {
         return self::written(Writer::php(options: new Options()
             ->set(Option::DICTIONARY_ENABLED, false)
-            ->set(Option::PAGE_SIZE_BYTES, 16)
+            ->set(Option::PAGE_MAXIMUM_ROWS_COUNT, 2)
             ->set(Option::PAGE_SIZE_CHECK_INTERVAL, 2)
             ->set(Option::COLUMNS_ENCODINGS, [
                 'word' => Encodings::RLE_DICTIONARY,
@@ -108,6 +106,15 @@ final class MemoryParquetFile
             'word' => 'w' . ($id % 3),
             'tags' => array_map(static fn(): int => $id, range(0, $id % 3)),
         ], range(0, 11)));
+    }
+
+    public static function footer(string $bytes): FileMetaData
+    {
+        $length = (int) (unpack('V', substr($bytes, -8, 4)) ?: [1 => 0])[1];
+        $metadata = new FileMetaData();
+        $metadata->read(new CompactProtocol(new MemoryBuffer(substr($bytes, -8 - $length, $length))));
+
+        return $metadata;
     }
 
     /**
@@ -120,11 +127,10 @@ final class MemoryParquetFile
     public static function bloomFilterLengthWithoutOffset(string $bytes): string
     {
         $footerLength = unpack('V', substr($bytes, -8, 4))[1];
-        $metadata = new FileMetaData();
-        $metadata->read(new CompactProtocol(new MemoryBuffer(substr($bytes, -8 - $footerLength, $footerLength))));
+        $metadata = self::footer($bytes);
 
-        foreach ($metadata->row_groups as $rowGroup) {
-            foreach ($rowGroup->columns as $column) {
+        foreach ($metadata->row_groups ?? throw new RuntimeException('No row groups') as $rowGroup) {
+            foreach ($rowGroup->columns ?? throw new RuntimeException('No column chunks') as $column) {
                 $chunk = $column->meta_data ?? throw new RuntimeException('No column metadata');
                 $chunk->bloom_filter_offset = null;
                 $chunk->bloom_filter_length = 48;
@@ -144,6 +150,22 @@ final class MemoryParquetFile
     public static function read(Reader $reader, string $bytes): ParquetFile
     {
         return $reader->readStream(new MemorySourceStream($bytes));
+    }
+
+    /**
+     * @param iterable<array<array-key, mixed>> $rows
+     *
+     * @return array<int> the rows of each row group the writer cut
+     */
+    public static function rowGroupRows(Writer $writer, Schema $schema, iterable $rows): array
+    {
+        return array_map(
+            static fn(RowGroup $group): int => $group->rowsCount(),
+            self::read(Reader::php(), self::written($writer, $schema, $rows))
+                ->metadata()
+                ->rowGroups()
+                ->all(),
+        );
     }
 
     /**

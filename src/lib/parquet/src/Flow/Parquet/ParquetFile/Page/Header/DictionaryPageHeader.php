@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\ParquetFile\Page\Header;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\Encodings;
 use Flow\Parquet\ThriftModel\DictionaryPageHeader as ThriftDictionaryPageHeader;
 
@@ -16,7 +17,16 @@ final readonly class DictionaryPageHeader
 
     public static function fromThrift(ThriftDictionaryPageHeader $thrift): self
     {
-        return new self(Encodings::from($thrift->encoding), (int) $thrift->num_values);
+        return new self(
+            Encodings::from(
+                $thrift->encoding ?? throw InvalidArgumentException::missingThriftField(
+                    'DictionaryPageHeader',
+                    'encoding',
+                    'page header',
+                ),
+            ),
+            (int) $thrift->num_values,
+        );
     }
 
     public function encoding(): Encodings

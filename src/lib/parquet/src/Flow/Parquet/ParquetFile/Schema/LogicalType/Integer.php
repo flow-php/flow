@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\ParquetFile\Schema\LogicalType;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\Schema\ConvertedType;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ThriftModel\IntType;
@@ -35,7 +36,14 @@ final readonly class Integer
 
     public static function fromThrift(IntType $thrift): self
     {
-        return new self((int) $thrift->bitWidth, $thrift->isSigned);
+        return new self(
+            (int) $thrift->bitWidth,
+            $thrift->isSigned ?? throw InvalidArgumentException::missingThriftField(
+                'IntType',
+                'isSigned',
+                'file footer',
+            ),
+        );
     }
 
     public function bitWidth(): int

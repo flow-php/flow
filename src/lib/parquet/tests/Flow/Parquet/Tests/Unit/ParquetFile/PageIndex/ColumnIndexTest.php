@@ -7,6 +7,7 @@ namespace Flow\Parquet\Tests\Unit\ParquetFile\PageIndex;
 use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\PageIndex\BoundaryOrder;
 use Flow\Parquet\ParquetFile\PageIndex\ColumnIndex;
+use Flow\Parquet\ThriftModel\ColumnIndex as ThriftColumnIndex;
 use PHPUnit\Framework\TestCase;
 
 final class ColumnIndexTest extends TestCase
@@ -33,5 +34,19 @@ final class ColumnIndexTest extends TestCase
         $this->expectExceptionMessageIsOrContains('Every list of a column index has one entry per page');
 
         new ColumnIndex([false, false], ['a', 'b'], ['c', 'd'], BoundaryOrder::UNORDERED, null, [0]);
+    }
+
+    public function test_an_index_without_a_boundary_order_is_corrupt(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet ColumnIndex has no required field "boundary_order", the column index is corrupt',
+        );
+
+        ColumnIndex::fromThrift(new ThriftColumnIndex([
+            'null_pages' => [false],
+            'min_values' => ['a'],
+            'max_values' => ['b'],
+        ]));
     }
 }

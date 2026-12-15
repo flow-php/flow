@@ -244,4 +244,14 @@ final class FlatColumnTest extends TestCase
 
         FlatColumn::fromThrift(new SchemaElement(['name' => 'c']));
     }
+
+    public function test_a_leaf_without_a_name_is_corrupt(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet SchemaElement has no required field "name", the file footer is corrupt',
+        );
+
+        FlatColumn::fromThrift(new SchemaElement(['type' => 2]));
+    }
 }

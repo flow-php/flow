@@ -209,7 +209,14 @@ final class Schema
 
             return [
                 $schemaRoot
-                    ? NestedColumn::schemaRoot($element->name, $children)
+                    ? NestedColumn::schemaRoot(
+                        $element->name ?? throw InvalidArgumentException::missingThriftField(
+                            'SchemaElement',
+                            'name',
+                            'file footer',
+                        ),
+                        $children,
+                    )
                     : NestedColumn::fromThrift($element, $children),
             ];
         }

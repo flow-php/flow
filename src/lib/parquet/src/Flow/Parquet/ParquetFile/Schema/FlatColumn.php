@@ -157,12 +157,17 @@ final class FlatColumn implements Column
         $precision = $thrift->precision !== null ? (int) $thrift->precision : null;
         $scale = $thrift->scale !== null ? (int) $thrift->scale : null;
         $logicalType = $thrift->logicalType === null ? null : LogicalType::fromThrift($thrift->logicalType);
+        $name = $thrift->name ?? throw InvalidArgumentException::missingThriftField(
+            'SchemaElement',
+            'name',
+            'file footer',
+        );
 
         return new self(
-            $thrift->name,
+            $name,
             PhysicalType::from(
                 $thrift->type ?? throw new InvalidArgumentException(
-                    'Schema element "' . $thrift->name . '" is a leaf without a physical type',
+                    'Schema element "' . $name . '" is a leaf without a physical type',
                 ),
             ),
             $convertedType,

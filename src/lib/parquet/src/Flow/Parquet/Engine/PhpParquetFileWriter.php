@@ -37,7 +37,6 @@ use function array_values;
 use function fclose;
 use function fopen;
 use function is_array;
-use function min;
 use function pack;
 use function stream_get_contents;
 use function strlen;
@@ -71,15 +70,15 @@ final class PhpParquetFileWriter implements ParquetFileWriter
      */
     private array $rowGroups = [];
 
+    /**
+     * @var list<array<array-key, mixed>>
+     */
+    private array $pass = [];
+
     private ?DestinationStream $stream;
 
-    public function __construct(
-        DestinationStream $stream,
-        Schema $schema,
-        Compressions $compression,
-        Options $options,
-        private readonly int $rowGroupSizeCheckInterval,
-    ) {
+    public function __construct(DestinationStream $stream, Schema $schema, Compressions $compression, Options $options)
+    {
         $this->metadata = new Metadata(
             $schema,
             new RowGroups([]),
@@ -107,6 +106,8 @@ final class PhpParquetFileWriter implements ParquetFileWriter
         $stream = $this->stream ?? throw new RuntimeException('Writer is not open');
 
         try {
+            $this->writePass($stream);
+
             if (!$this->rowGroupBuilder->isEmpty()) {
                 $this->flushRowGroup($stream);
             }
@@ -149,11 +150,57 @@ final class PhpParquetFileWriter implements ParquetFileWriter
             return;
         }
 
-        $rows = array_values($rows);
+        $this->writePass($stream);
+        $this->writeRows($stream, array_values($rows));
+    }
+
+    public function writeColumns(array $columns): void
+    {
+        $this->writeSlices($columns, $this->shredder);
+    }
+
+    public function writeRow(array $row): void
+    {
+        $stream = $this->stream ?? throw new RuntimeException('Writer is not open');
+        $this->pass[] = $row;
+
+        if (count($this->pass) === Options::WRITE_PASS_ROWS) {
+            $this->writePass($stream);
+        }
+    }
+
+    public function writeStoredColumns(array $columns): void
+    {
+        $this->writeSlices($columns, $this->storedShredder);
+    }
+
+    private function writePass(DestinationStream $stream): void
+    {
+        if ($this->pass === []) {
+            return;
+        }
+
+        $rows = $this->pass;
+        $this->pass = [];
+        $this->writeRows($stream, $rows);
+    }
+
+    /**
+     * @param list<array<array-key, mixed>> $rows
+     */
+    private function writeRows(DestinationStream $stream, array $rows): void
+    {
         $count = count($rows);
 
         for ($offset = 0; $offset < $count; $offset += $length) {
-            $length = min($this->rowGroupSizeCheckInterval, $this->rowGroupBuilder->rowsLeft(), $count - $offset);
+            $length = $this->rowGroupBuilder->rowsToAdd($count - $offset);
+
+            if ($length === 0) {
+                $this->flushRowGroup($stream);
+
+                continue;
+            }
+
             $this->rowGroupBuilder->addRows(array_slice($rows, $offset, $length));
 
             if ($this->rowGroupBuilder->isFull()) {
@@ -162,26 +209,24 @@ final class PhpParquetFileWriter implements ParquetFileWriter
         }
     }
 
-    public function writeColumns(array $columns): void
-    {
-        $this->writeSlices($columns, $this->shredder);
-    }
-
-    public function writeStoredColumns(array $columns): void
-    {
-        $this->writeSlices($columns, $this->storedShredder);
-    }
-
     /**
      * @param array<string, list<mixed>> $columns
      */
     private function writeSlices(array $columns, DremelShredder $shredder): void
     {
         $stream = $this->stream ?? throw new RuntimeException('Writer is not open');
+        $this->writePass($stream);
         $count = new ColumnLists()->length($columns);
 
         for ($offset = 0; $offset < $count; $offset += $length) {
-            $length = min($this->rowGroupSizeCheckInterval, $this->rowGroupBuilder->rowsLeft(), $count - $offset);
+            $length = $this->rowGroupBuilder->rowsToAdd($count - $offset);
+
+            if ($length === 0) {
+                $this->flushRowGroup($stream);
+
+                continue;
+            }
+
             $slices = [];
 
             foreach ($columns as $name => $values) {
@@ -193,20 +238,6 @@ final class PhpParquetFileWriter implements ParquetFileWriter
             if ($this->rowGroupBuilder->isFull()) {
                 $this->flushRowGroup($stream);
             }
-        }
-    }
-
-    public function writeRow(array $row): void
-    {
-        $stream = $this->stream ?? throw new RuntimeException('Writer is not open');
-        $this->rowGroupBuilder->addRow($row);
-
-        if (
-            $this->rowGroupBuilder->rowsLeft() === 0
-            || ($this->rowGroupBuilder->rowsCount() % $this->rowGroupSizeCheckInterval) === 0
-            && $this->rowGroupBuilder->isFull()
-        ) {
-            $this->flushRowGroup($stream);
         }
     }
 

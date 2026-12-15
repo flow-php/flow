@@ -73,6 +73,122 @@ final class RowGroupBuilderTest extends TestCase
         ];
     }
 
+    public function test_an_empty_group_takes_one_row_of_a_larger_candidate(): void
+    {
+        $options = Options::default()->set(Option::DICTIONARY_ENABLED, false);
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+
+        static::assertSame(1, $builder->rowsToAdd(5));
+    }
+
+    public function test_an_empty_group_takes_a_single_row_candidate(): void
+    {
+        $options = Options::default()->set(Option::DICTIONARY_ENABLED, false);
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+
+        static::assertSame(1, $builder->rowsToAdd(1));
+    }
+
+    public function test_a_full_group_takes_no_rows(): void
+    {
+        $options = Options::default()->set(Option::DICTIONARY_ENABLED, false)->set(Option::ROW_GROUP_SIZE_BYTES, 80);
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+        $builder->addRows(array_map(static fn(int $id): array => ['id' => $id], range(1, 10)));
+
+        static::assertSame(0, $builder->rowsToAdd(5));
+    }
+
+    public function test_rows_are_split_at_the_rows_that_fit_by_average_size(): void
+    {
+        $options = Options::default()->set(Option::DICTIONARY_ENABLED, false)->set(Option::ROW_GROUP_SIZE_BYTES, 400);
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+        $builder->addRows(array_map(static fn(int $id): array => ['id' => $id], range(1, 10)));
+
+        static::assertSame(40, $builder->rowsToAdd(100));
+    }
+
+    public function test_the_candidate_is_capped_by_rows_left(): void
+    {
+        $options = Options::default()->set(Option::DICTIONARY_ENABLED, false)->set(
+            Option::ROW_GROUP_MAXIMUM_ROWS_COUNT,
+            4,
+        );
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+        $builder->addRows(array_map(static fn(int $id): array => ['id' => $id], range(1, 1)));
+
+        static::assertSame(3, $builder->rowsToAdd(100));
+    }
+
+    public function test_rows_added_one_call_at_a_time_count_in_the_average_size(): void
+    {
+        $options = Options::default()->set(Option::DICTIONARY_ENABLED, false)->set(Option::ROW_GROUP_SIZE_BYTES, 400);
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+
+        for ($id = 1; $id <= 10; $id++) {
+            $builder->addRows([['id' => $id]]);
+        }
+
+        static::assertSame(40, $builder->rowsToAdd(100));
+    }
+
+    public function test_a_zero_average_takes_the_whole_candidate(): void
+    {
+        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 100);
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+        $builder->addRows([['id' => null]]);
+
+        static::assertSame(500, $builder->rowsToAdd(500));
+    }
+
+    public function test_the_candidate_is_capped_at_one_write_pass(): void
+    {
+        $options = Options::default()->set(Option::DICTIONARY_ENABLED, false);
+        $builder = new RowGroupBuilder(
+            Schema::with(FlatColumn::int64('id')),
+            Compressions::UNCOMPRESSED,
+            $options,
+            new DremelShredder(new ColumnDataValidator(), DataConverter::initialize($options)),
+        );
+        $builder->addRows(array_map(static fn(int $id): array => ['id' => $id], range(1, 1)));
+
+        static::assertSame(Options::WRITE_PASS_ROWS, $builder->rowsToAdd(5000));
+    }
+
     public function test_add_multiple_rows(): void
     {
         $schema = Schema::with(FlatColumn::int32('id'));
@@ -82,7 +198,7 @@ final class RowGroupBuilderTest extends TestCase
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
         for ($i = 0; $i < 5; $i++) {
-            $builder->addRow(['id' => $i * 10]);
+            $builder->addRows([['id' => $i * 10]]);
         }
 
         static::assertSame(5, $builder->rowsCount());
@@ -99,7 +215,7 @@ final class RowGroupBuilderTest extends TestCase
 
         static::assertSame(0, $builder->rowsCount());
 
-        $builder->addRow(['id' => 42]);
+        $builder->addRows([['id' => 42]]);
 
         static::assertSame(1, $builder->rowsCount());
         static::assertFalse($builder->isEmpty());
@@ -118,12 +234,12 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow([
+        $builder->addRows([[
             'id' => 1,
             'name' => 'test',
             'score' => 95.5,
             'active' => true,
-        ]);
+        ]]);
 
         static::assertSame(1, $builder->rowsCount());
         static::assertFalse($builder->isEmpty());
@@ -143,13 +259,13 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow([
+        $builder->addRows([[
             'id' => 1,
             'nested' => [
                 'value' => 123456789,
                 'label' => 'test_label',
             ],
-        ]);
+        ]]);
 
         static::assertSame(1, $builder->rowsCount());
         static::assertFalse($builder->isEmpty());
@@ -163,7 +279,7 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 1, 'name' => null]);
+        $builder->addRows([['id' => 1, 'name' => null]]);
 
         static::assertSame(1, $builder->rowsCount());
         static::assertFalse($builder->isEmpty());
@@ -177,7 +293,7 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 1]);
+        $builder->addRows([['id' => 1]]);
 
         static::assertSame(1, $builder->rowsCount());
         static::assertFalse($builder->isEmpty());
@@ -220,7 +336,7 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 42]);
+        $builder->addRows([['id' => 42]]);
 
         $container = $builder->flush(0);
 
@@ -239,7 +355,7 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 42]);
+        $builder->addRows([['id' => 42]]);
         static::assertSame(1, $builder->rowsCount());
 
         $builder->flush(0);
@@ -260,7 +376,7 @@ final class RowGroupBuilderTest extends TestCase
 
         foreach ($offsets as $offset) {
             // Add fresh data before each flush
-            $builder->addRow(['id' => $offset + 42]);
+            $builder->addRows([['id' => $offset + 42]]);
             $container = $builder->flush($offset);
 
             static::assertInstanceOf(RowGroupContainer::class, $container);
@@ -291,8 +407,8 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 1, 'name' => 'test']);
-        $builder->addRow(['id' => 2, 'name' => 'another']);
+        $builder->addRows([['id' => 1, 'name' => 'test']]);
+        $builder->addRows([['id' => 2, 'name' => 'another']]);
 
         $container = $builder->flush(0);
 
@@ -321,7 +437,7 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 42]);
+        $builder->addRows([['id' => 42]]);
 
         static::assertFalse($builder->isEmpty());
     }
@@ -334,7 +450,7 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 42]);
+        $builder->addRows([['id' => 42]]);
         static::assertFalse($builder->isEmpty());
 
         $builder->flush(0);
@@ -366,7 +482,7 @@ final class RowGroupBuilderTest extends TestCase
         static::assertFalse($builder->isFull());
 
         for ($i = 0; $i < 10_000; $i++) {
-            $builder->addRow(['id' => $i]);
+            $builder->addRows([['id' => $i]]);
 
             if ($builder->isFull()) {
                 static::assertTrue(true);
@@ -390,7 +506,7 @@ final class RowGroupBuilderTest extends TestCase
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
         for ($i = 0; $i < ($interval * 2); $i++) {
-            $builder->addRow(['id' => $i]);
+            $builder->addRows([['id' => $i]]);
         }
 
         static::assertSame($interval * 2, $builder->rowsCount());
@@ -525,7 +641,7 @@ final class RowGroupBuilderTest extends TestCase
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
         for ($i = 1; $i <= 5; $i++) {
-            $builder->addRow(['id' => $i]);
+            $builder->addRows([['id' => $i]]);
             static::assertSame($i, $builder->rowsCount());
         }
     }
@@ -539,7 +655,7 @@ final class RowGroupBuilderTest extends TestCase
         $mixed = new RowGroupBuilder($schema, $compression, $options, $shredder);
         $batched = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $mixed->addRow(['id' => 1]);
+        $mixed->addRows([['id' => 1]]);
         $mixed->addRows([['id' => 2]]);
         $batched->addRows([['id' => 1], ['id' => 2]]);
 
@@ -565,9 +681,9 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 1, 'name' => 'first']);
-        $builder->addRow(['id' => 2, 'name' => 'second']);
-        $builder->addRow(['id' => 3, 'name' => 'third']);
+        $builder->addRows([['id' => 1, 'name' => 'first']]);
+        $builder->addRows([['id' => 2, 'name' => 'second']]);
+        $builder->addRows([['id' => 3, 'name' => 'third']]);
 
         static::assertSame(3, $builder->rowsCount());
         static::assertFalse($builder->isEmpty());
@@ -590,7 +706,7 @@ final class RowGroupBuilderTest extends TestCase
 
         for ($cycle = 0; $cycle < 3; $cycle++) {
             for ($i = 0; $i < 2; $i++) {
-                $builder->addRow(['id' => ($cycle * 10) + $i]);
+                $builder->addRows([['id' => ($cycle * 10) + $i]]);
             }
 
             $container = $builder->flush($cycle * 1000);
@@ -609,7 +725,7 @@ final class RowGroupBuilderTest extends TestCase
         $shredder = new DremelShredder(new ColumnDataValidator(), DataConverter::initialize(Options::default()));
         $builder = new RowGroupBuilder($schema, $compression, $options, $shredder);
 
-        $builder->addRow(['id' => 42]);
+        $builder->addRows([['id' => 42]]);
 
         $container = $builder->flush(0);
 

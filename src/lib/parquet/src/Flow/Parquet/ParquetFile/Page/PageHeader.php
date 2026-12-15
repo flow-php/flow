@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\ParquetFile\Page;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Encodings;
@@ -56,7 +57,13 @@ final readonly class PageHeader
     public static function fromThrift(ThriftPageHeader $thrift, Options $options): self
     {
         return new self(
-            Type::from($thrift->type),
+            Type::from(
+                $thrift->type ?? throw InvalidArgumentException::missingThriftField(
+                    'PageHeader',
+                    'type',
+                    'page header',
+                ),
+            ),
             (int) $thrift->compressed_page_size,
             (int) $thrift->uncompressed_page_size,
             $thrift->data_page_header !== null ? DataPageHeader::fromThrift($thrift->data_page_header) : null,

@@ -413,9 +413,8 @@ $writer->close();
 - `PAGE_SIZE_BYTES` - default: `128Kb` - maximum size of a data page.
 - `ROW_GROUP_MAXIMUM_ROWS_COUNT` - default: `1048576` - maximum rows for each row group. Both engines close a row group
   at exactly that number, or earlier at `ROW_GROUP_SIZE_BYTES`.
-- `ROW_GROUP_SIZE_BYTES` - default: `32Mb` - maximum size of a row group.
-- `ROW_GROUP_SIZE_CHECK_INTERVAL` default: `1000` - the number of rows that the writer writes between two checks of the
-  row group size limit.
+- `ROW_GROUP_SIZE_BYTES` - default: `32Mb` - maximum size of a row group. With a byte limit, the first row of a row
+  group is written alone. Later writes are split by the average row size, as the arrow writer does.
 - `STATISTICS_LEVEL` - default: `StatisticsLevel::PAGE` - `NONE`, `CHUNK` (column chunk statistics) or `PAGE` (also a
   column index). The offset index is written at each level.
 - `STATISTICS_TRUNCATE_LENGTH` - default: `64` - the number of bytes to which the writer cuts the min/max statistics of
@@ -429,7 +428,6 @@ The three most important options for memory usage are:
 
 - `ROW_GROUP_MAXIMUM_ROWS_COUNT`
 - `ROW_GROUP_SIZE_BYTES`
-- `ROW_GROUP_SIZE_CHECK_INTERVAL`
 
 The row group size sets how much data the writer (and also the reader) keeps in memory
 before it flushes the data to the file.

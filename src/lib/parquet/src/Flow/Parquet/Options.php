@@ -28,6 +28,8 @@ use function is_string;
  */
 final class Options
 {
+    public const int WRITE_PASS_ROWS = 1000;
+
     /**
      * @var array<string, null|array<mixed>|bool|float|int|string|UnitEnum>
      */
@@ -36,14 +38,12 @@ final class Options
     public function __construct()
     {
         $this->options = [
-            Option::ARROW_WRITE_BATCH_SIZE->name => 1000,
             Option::INT_96_AS_DATETIME->name => true,
             Option::PAGE_MAXIMUM_ROWS_COUNT->name => 1000,
             Option::PAGE_SIZE_BYTES->name => SizeUnits::KiB_SIZE * 128,
             Option::PAGE_SIZE_CHECK_INTERVAL->name => 100,
             Option::ROW_GROUP_MAXIMUM_ROWS_COUNT->name => 1_048_576,
             Option::ROW_GROUP_SIZE_BYTES->name => SizeUnits::MiB_SIZE * 32,
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL->name => 1000,
             Option::STATISTICS_LEVEL->name => StatisticsLevel::PAGE,
             Option::STATISTICS_TRUNCATE_LENGTH->name => 64,
             Option::COLUMN_INDEX_TRUNCATE_LENGTH->name => 64,

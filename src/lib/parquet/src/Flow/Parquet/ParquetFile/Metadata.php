@@ -37,7 +37,13 @@ final class Metadata
     // called by name from arrow-ext RustParquetFooter::metadata(), pinned by phpts 047, 052
     public static function fromThrift(FileMetaData $thrift): self
     {
-        $schema = Schema::fromThrift($thrift->schema);
+        $schema = Schema::fromThrift(
+            $thrift->schema ?? throw InvalidArgumentException::missingThriftField(
+                'FileMetaData',
+                'schema',
+                'file footer',
+            ),
+        );
         $columnOrders = array_map(ColumnOrder::fromThrift(...), array_values($thrift->column_orders ?? []));
         $leaves = count($schema->columnsFlat());
 
@@ -51,7 +57,13 @@ final class Metadata
 
         return new self(
             $schema,
-            RowGroups::fromThrift($thrift->row_groups),
+            RowGroups::fromThrift(
+                $thrift->row_groups ?? throw InvalidArgumentException::missingThriftField(
+                    'FileMetaData',
+                    'row_groups',
+                    'file footer',
+                ),
+            ),
             (int) $thrift->num_rows,
             (int) $thrift->version,
             $thrift->created_by,

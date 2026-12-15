@@ -61,17 +61,40 @@ final readonly class ColumnChunk
     {
         $metadata = $thrift->meta_data ?? throw new InvalidArgumentException(
             'Column chunk at offset '
-            . $thrift->file_offset
+            . (int) $thrift->file_offset
             . ' has no metadata (an encrypted column is not supported)',
         );
 
         return new self(
-            PhysicalType::from($metadata->type),
-            Compressions::from($metadata->codec),
+            PhysicalType::from(
+                $metadata->type ?? throw InvalidArgumentException::missingThriftField(
+                    'ColumnMetaData',
+                    'type',
+                    'file footer',
+                ),
+            ),
+            Compressions::from(
+                $metadata->codec ?? throw InvalidArgumentException::missingThriftField(
+                    'ColumnMetaData',
+                    'codec',
+                    'file footer',
+                ),
+            ),
             (int) $metadata->num_values,
             (int) $thrift->file_offset,
-            $metadata->path_in_schema,
-            array_map(static fn($encoding) => Encodings::from($encoding), $metadata->encodings),
+            $metadata->path_in_schema ?? throw InvalidArgumentException::missingThriftField(
+                'ColumnMetaData',
+                'path_in_schema',
+                'file footer',
+            ),
+            array_map(
+                static fn($encoding) => Encodings::from($encoding),
+                $metadata->encodings ?? throw InvalidArgumentException::missingThriftField(
+                    'ColumnMetaData',
+                    'encodings',
+                    'file footer',
+                ),
+            ),
             (int) $metadata->total_compressed_size,
             (int) $metadata->total_uncompressed_size,
             $metadata->dictionary_page_offset !== null ? (int) $metadata->dictionary_page_offset : null,

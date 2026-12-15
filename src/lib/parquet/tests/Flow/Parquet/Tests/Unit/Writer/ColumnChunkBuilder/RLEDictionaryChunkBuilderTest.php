@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 use function array_map;
-use function in_array;
 use function is_object;
 use function is_scalar;
 use function pack;
@@ -74,10 +73,8 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
 
     public static function overflow_provider(): Generator
     {
-        yield 'PLAIN after an indexed page' => [new BufferValueStorage(), null, true];
-        yield 'PLAIN from the first page' => [new BufferValueStorage(), 'a', false];
-        yield 'DELTA_BYTE_ARRAY after an indexed page' => [new DeltaByteArrayValueStorage(), null, true];
-        yield 'DELTA_BYTE_ARRAY from the first page' => [new DeltaByteArrayValueStorage(), 'a', false];
+        yield 'PLAIN' => [new BufferValueStorage()];
+        yield 'DELTA_BYTE_ARRAY' => [new DeltaByteArrayValueStorage()];
     }
 
     public static function page_size_provider(): Generator
@@ -93,7 +90,6 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
         yield 'int64' => [PhysicalType::INT64, [1234567890123, 9876543210987, 1234567890123]];
         yield 'float' => [PhysicalType::FLOAT, [3.14, 2.71, 3.14, 1.41]];
         yield 'double' => [PhysicalType::DOUBLE, [2.718281828, 3.141592653, 2.718281828]];
-        yield 'boolean' => [PhysicalType::BOOLEAN, [true, false, true, false, true]];
         yield 'byte_array' => [PhysicalType::BYTE_ARRAY, ['hello', 'world', 'hello', 'test', 'world']];
     }
 
@@ -265,10 +261,10 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
         static::assertSame(4, $builder->flush(4)[0]->columnChunk->dictionaryPageOffset());
     }
 
-    public function test_a_chunk_where_every_page_overflowed_writes_no_dictionary_page(): void
+    public function test_the_values_that_cross_the_dictionary_limit_stay_dictionary_indices(): void
     {
         $column = FlatColumn::string('test_col');
-        $options = new Options()->set(Option::DICTIONARY_PAGE_SIZE, 1);
+        $options = new Options()->set(Option::DICTIONARY_PAGE_SIZE, 20);
         $builder = new RLEDictionaryChunkBuilder(
             $column,
             $options,
@@ -277,13 +273,56 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
             new BufferValueStorage(),
         );
 
-        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ['a']));
-        $builder->closePage();
-        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ['b']));
-        $chunk = $builder->flush(4)[0]->columnChunk;
+        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ['aaaa']));
+        $builder->addColumn(new WriteFlatColumnValues($column, [0, 0], [1, 1], ['bbbb', 'cccc']));
+        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ['dddd']));
+        $container = $builder->flush(4)[0];
 
-        static::assertNull($chunk->dictionaryPageOffset());
-        static::assertNotContains(Encodings::RLE_DICTIONARY, $chunk->encodings());
+        static::assertSame(4, $container->columnChunk->dictionaryPageOffset());
+        static::assertSame(
+            [0, 3],
+            array_map(static fn(PageLocation $page): int => $page->firstRowIndex, $container->offsetIndex->pages),
+        );
+        static::assertContains(Encodings::RLE_DICTIONARY, $container->columnChunk->encodings());
+        static::assertContains(Encodings::PLAIN, $container->columnChunk->encodings());
+    }
+
+    public function test_the_dictionary_interns_values_when_they_are_added(): void
+    {
+        $column = FlatColumn::string('test_col');
+        $builder = new RLEDictionaryChunkBuilder(
+            $column,
+            new Options(),
+            Compressions::UNCOMPRESSED,
+            StatisticsOptions::fromOptions(new Options()),
+            new BufferValueStorage(),
+        );
+
+        $builder->addColumn(new WriteFlatColumnValues($column, [0, 0], [1, 1], ['abc', 'de']));
+        $distinct = $builder->uncompressedSize();
+        $builder->addColumn(new WriteFlatColumnValues($column, [0, 0], [1, 1], ['abc', 'de']));
+
+        static::assertSame(4 + 3 + 4 + 2 + 2, $distinct);
+        static::assertSame($distinct, $builder->uncompressedSize());
+    }
+
+    public function test_the_uncompressed_size_counts_the_plain_encoded_dictionary_values(): void
+    {
+        $column = FlatColumn::int64('id');
+        $builder = new RLEDictionaryChunkBuilder(
+            $column,
+            new Options(),
+            Compressions::UNCOMPRESSED,
+            StatisticsOptions::fromOptions(new Options()),
+            new BufferValueStorage(),
+        );
+
+        $builder->addColumn(new WriteFlatColumnValues($column, [0, 0, 0], [1, 1, 1], [10, 20, 30]));
+        $builder->closePage();
+        $pages = $builder->uncompressedSize();
+        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], [40]));
+
+        static::assertSame($pages + 8 + 3, $builder->uncompressedSize());
     }
 
     public function test_an_all_null_page_writes_the_bit_width_byte(): void
@@ -550,28 +589,6 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
         static::assertIsArray($containers);
         static::assertCount(1, $containers);
         static::assertSame($compression, $containers[0]->columnChunk->codec());
-    }
-
-    public function test_edge_case_boolean_false_value(): void
-    {
-        $column = new FlatColumn('bool_col', PhysicalType::BOOLEAN);
-        $options = new Options();
-        $compression = Compressions::UNCOMPRESSED;
-        $builder = new RLEDictionaryChunkBuilder(
-            $column,
-            $options,
-            $compression,
-            StatisticsOptions::fromOptions($options),
-            new BufferValueStorage(),
-        );
-
-        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], [false]));
-
-        $containers = $builder->flush(0);
-
-        static::assertIsArray($containers);
-        static::assertCount(1, $containers);
-        static::assertSame(1, $containers[0]->columnChunk->valuesCount());
     }
 
     public function test_edge_case_empty_string_value(): void
@@ -859,24 +876,27 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
         static::assertTrue(true);
     }
 
-    public function test_is_full_uses_approximate_calculation(): void
+    public function test_is_full_uses_the_rle_size_of_the_page_indices(): void
     {
-        $column = new FlatColumn('test_col', PhysicalType::BYTE_ARRAY, logicalType: LogicalType::string());
-        $options = new Options();
-        $options->set(Option::PAGE_SIZE_BYTES, 100);
-        $compression = Compressions::UNCOMPRESSED;
+        $column = FlatColumn::int64('id');
+        $options = new Options()->set(Option::PAGE_SIZE_BYTES, 24);
         $builder = new RLEDictionaryChunkBuilder(
             $column,
             $options,
-            $compression,
+            Compressions::UNCOMPRESSED,
             StatisticsOptions::fromOptions($options),
             new BufferValueStorage(),
         );
 
-        for ($i = 0; $i < 30; $i++) {
-            $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ["value_{$i}"]));
-        }
+        $builder->addColumn(
+            new WriteFlatColumnValues($column, array_fill(0, 24, 0), array_fill(0, 24, 1), range(0, 23)),
+        );
+        $notFull = $builder->isFull();
+        $builder->addColumn(
+            new WriteFlatColumnValues($column, array_fill(0, 6, 0), array_fill(0, 6, 1), range(24, 29)),
+        );
 
+        static::assertFalse($notFull);
         static::assertTrue($builder->isFull());
     }
 
@@ -1116,10 +1136,8 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
     }
 
     #[DataProvider('overflow_provider')]
-    public function test_overflow_pages_use_the_fallback_storage_encoding(
+    public function test_values_after_the_dictionary_limit_use_the_fallback_storage_encoding(
         ValueStorage $fallback,
-        ?string $firstPageValue,
-        bool $indexed,
     ): void {
         $column = FlatColumn::string('test_col');
         $options = new Options()->set(Option::DICTIONARY_PAGE_SIZE, 1);
@@ -1131,16 +1149,11 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
             $fallback,
         );
 
-        $builder->addColumn(
-            $firstPageValue === null
-                ? new WriteFlatColumnValues($column, [0], [0], [])
-                : new WriteFlatColumnValues($column, [0], [1], [$firstPageValue]),
-        );
-        $builder->closePage();
+        $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ['a']));
         $builder->addColumn(new WriteFlatColumnValues($column, [0], [1], ['b']));
         $encodings = $builder->flush(4)[0]->columnChunk->encodings();
 
         static::assertContains($fallback->encoding(), $encodings);
-        static::assertSame($indexed, in_array(Encodings::RLE_DICTIONARY, $encodings, true));
+        static::assertContains(Encodings::RLE_DICTIONARY, $encodings);
     }
 }

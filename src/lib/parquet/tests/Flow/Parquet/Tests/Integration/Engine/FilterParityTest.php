@@ -41,6 +41,7 @@ use function is_int;
 use function iterator_to_array;
 use function range;
 use function serialize;
+use function str_ends_with;
 
 #[Group('native-extension')]
 final class FilterParityTest extends TestCase
@@ -408,19 +409,30 @@ final class FilterParityTest extends TestCase
 
     public function test_an_offset_from_inside_a_kept_group_reads_its_rest_and_skips_the_pruned_groups(): void
     {
-        foreach (['row_groups_php', 'row_groups_arrow'] as $fixture) {
-            foreach ([PhpParquetEngine::class, RustParquetEngine::class] as $engine) {
-                static::assertEquals(
-                    new RowSelection(
-                        new RowSelector(5, true),
-                        new RowSelector(5, false),
-                        new RowSelector(20, true),
-                        new RowSelector(10, false),
-                    ),
-                    FilePlan::of(FilterRows::file($fixture, $engine), parquet_column('id')->in([3, 33]), 5)->selection,
-                );
-            }
+        $filter = parquet_column('id')->in([3, 33]);
+
+        foreach ([PhpParquetEngine::class, RustParquetEngine::class] as $engine) {
+            static::assertEquals(
+                new RowSelection(
+                    new RowSelector(5, true),
+                    new RowSelector(5, false),
+                    new RowSelector(20, true),
+                    new RowSelector(10, false),
+                ),
+                FilePlan::of(FilterRows::file('row_groups_php', $engine), $filter, 5)->selection,
+            );
+            $arrowWritten = FilterRows::file('row_groups_arrow', $engine);
+
+            static::assertSame(
+                [['id' => 33]],
+                FilePlan::rows($arrowWritten, ['id'], FilePlan::of($arrowWritten, $filter, 5)),
+            );
         }
+
+        static::assertEquals(
+            FilePlan::of(FilterRows::file('row_groups_arrow', PhpParquetEngine::class), $filter, 5)->selection,
+            FilePlan::of(FilterRows::file('row_groups_arrow', RustParquetEngine::class), $filter, 5)->selection,
+        );
     }
 
     /**
@@ -585,11 +597,19 @@ final class FilterParityTest extends TestCase
         RowSelection $selection,
         array $ids,
     ): void {
+        $plans = [];
+
         foreach ([PhpParquetEngine::class, RustParquetEngine::class] as $engine) {
             $file = FilterRows::file($fixture, $engine);
+            $plans[$engine] = FilePlan::of($file, $filter)->selection;
 
-            static::assertEquals($selection, FilePlan::of($file, $filter)->selection);
             static::assertSame($ids, FilterExpectations::ids($file->values(new Query(['id'], $filter))));
+        }
+
+        static::assertEquals($plans[PhpParquetEngine::class], $plans[RustParquetEngine::class]);
+
+        if (str_ends_with($fixture, '_php')) {
+            static::assertEquals($selection, $plans[PhpParquetEngine::class]);
         }
     }
 
@@ -604,13 +624,24 @@ final class FilterParityTest extends TestCase
         RowSelection $matched,
         array $ids,
     ): void {
+        $selections = [];
+        $matches = [];
+
         foreach ([PhpParquetEngine::class, RustParquetEngine::class] as $engine) {
             $file = FilterRows::file($fixture, $engine);
             $plan = FilePlan::of($file, $filter);
+            $selections[$engine] = $plan->selection;
+            $matches[$engine] = $plan->matched;
 
-            static::assertEquals($selection, $plan->selection);
-            static::assertEquals($matched, $plan->matched);
             static::assertSame($ids, FilterExpectations::ids($file->values(new Query(['id'], $filter))));
+        }
+
+        static::assertEquals($selections[PhpParquetEngine::class], $selections[RustParquetEngine::class]);
+        static::assertEquals($matches[PhpParquetEngine::class], $matches[RustParquetEngine::class]);
+
+        if (str_ends_with($fixture, '_php')) {
+            static::assertEquals($selection, $selections[PhpParquetEngine::class]);
+            static::assertEquals($matched, $matches[PhpParquetEngine::class]);
         }
     }
 

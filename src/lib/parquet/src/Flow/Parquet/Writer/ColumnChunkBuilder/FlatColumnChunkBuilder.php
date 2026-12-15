@@ -201,7 +201,8 @@ final class FlatColumnChunkBuilder implements ColumnChunkBuilder
 
     public function uncompressedSize(): int
     {
-        return $this->pages->uncompressedSize() + $this->currentPageUncompressedSize();
+        // levels count once their page is encoded, as arrow-rs estimates only the buffered values
+        return $this->pages->uncompressedSize() + $this->valueStorage->plainSize();
     }
 
     private function buildDataPage(Codec $codec, Compressions $compression): PageContainer
@@ -299,14 +300,5 @@ final class FlatColumnChunkBuilder implements ColumnChunkBuilder
         );
 
         return new PageContainer($repetitionsBuffer . $definitionsBuffer . $compressedBuffer, $pageHeader);
-    }
-
-    private function currentPageUncompressedSize(): int
-    {
-        return (
-            $this->valueStorage->plainSize()
-            + (count($this->repetitionLevels) * 4)
-            + (count($this->definitionLevels) * 4)
-        );
     }
 }

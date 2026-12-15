@@ -12,6 +12,7 @@ use Flow\Parquet\ParquetFile\Schema\MapKey;
 use Flow\Parquet\ParquetFile\Schema\MapValue;
 use Flow\Parquet\ParquetFile\Schema\NestedColumn;
 use Flow\Parquet\ParquetFile\Schema\Repetition;
+use Flow\Parquet\ThriftModel\SchemaElement;
 use PHPUnit\Framework\TestCase;
 
 use function array_keys;
@@ -171,5 +172,15 @@ final class NestedColumnTest extends TestCase
             ],
             $schema->get('struct.list.list.element.map.key_value')->repetitions()->toArray(),
         );
+    }
+
+    public function test_a_group_without_a_name_is_corrupt(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet SchemaElement has no required field "name", the file footer is corrupt',
+        );
+
+        NestedColumn::fromThrift(new SchemaElement(['num_children' => 1]), []);
     }
 }

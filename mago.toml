@@ -510,6 +510,11 @@ namespace = "Symfony\\"
 permit = ["@all"]
 reason = "The postgresql-messenger polyfill declares Symfony interfaces for older Messenger versions. No layer applies."
 
+[[guard.perimeter.rules]]
+namespace = "Thrift\\"
+permit = ["@self", "@native"]
+reason = "flow-php/parquet declares the Thrift runtime symbols that the generated models use. They depend only on PHP."
+
 [[guard.structural.rules]]
 on = "Flow\\{ETL,Floe,Serializer}\\**"
 not-on = "Flow\\{ETL\\{Flow,Foundation,Values,Storage,Kernels,Functions,IO,Operators,Planning,Runtime,API,DSL,Adapter},Floe\\DSL,Serializer\\DSL}\\**"

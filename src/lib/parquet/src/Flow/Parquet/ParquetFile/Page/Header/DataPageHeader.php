@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\ParquetFile\Page\Header;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\Encodings;
 use Flow\Parquet\ParquetFile\Statistics;
 use Flow\Parquet\ThriftModel\DataPageHeader as ThriftDataPageHeader;
@@ -21,9 +22,27 @@ final readonly class DataPageHeader
     public static function fromThrift(ThriftDataPageHeader $thrift): self
     {
         return new self(
-            Encodings::from($thrift->encoding),
-            Encodings::from($thrift->repetition_level_encoding),
-            Encodings::from($thrift->definition_level_encoding),
+            Encodings::from(
+                $thrift->encoding ?? throw InvalidArgumentException::missingThriftField(
+                    'DataPageHeader',
+                    'encoding',
+                    'page header',
+                ),
+            ),
+            Encodings::from(
+                $thrift->repetition_level_encoding ?? throw InvalidArgumentException::missingThriftField(
+                    'DataPageHeader',
+                    'repetition_level_encoding',
+                    'page header',
+                ),
+            ),
+            Encodings::from(
+                $thrift->definition_level_encoding ?? throw InvalidArgumentException::missingThriftField(
+                    'DataPageHeader',
+                    'definition_level_encoding',
+                    'page header',
+                ),
+            ),
             (int) $thrift->num_values,
             $thrift->statistics !== null ? Statistics::fromThrift($thrift->statistics) : null,
         );

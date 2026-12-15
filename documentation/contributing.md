@@ -77,6 +77,7 @@ You must follow all of them without exceptions. Only a new ADR can explicitly ov
     - [Nix Shell](/documentation/contributing/nix.md)
 - [Development Guidelines](/documentation/contributing/guidelines.md)
 - [Benchmarks](/documentation/contributing/benchmarks.md)
+- [Parquet: Thrift models](/documentation/contributing/parquet-thrift.md)
 - Extension Development
     - [Rust: arrow-ext & flow-php-ext](/documentation/contributing/rust.md)
     - [C: pg-query Extension](/documentation/contributing/c.md)

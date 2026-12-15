@@ -58,10 +58,7 @@ final class PushdownParityContext
 
     public static function write(Filesystem $filesystem): void
     {
-        $options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(
-            Option::ROW_GROUP_SIZE_CHECK_INTERVAL,
-            10,
-        );
+        $options = Options::default()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 10);
         $columns = [
             FlatColumn::int64('id'),
             FlatColumn::string('name'),

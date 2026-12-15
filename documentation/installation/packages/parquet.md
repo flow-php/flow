@@ -19,7 +19,6 @@ composer require flow-php/parquet:~--FLOW_PHP_VERSION--
 
 ## Core Dependencies
 
-- [packaged/thrift](https://packagist.org/packages/packaged/thrift)
 - [flow-php/snappy](https://packagist.org/packages/flow-php/snappy)
 
 ## Required PHP Extensions

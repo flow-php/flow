@@ -42,10 +42,11 @@ for ($group = 0; $group < 8; $group++) {
 
 $writer->close();
 
-echo 'row groups: ', implode(',', array_map(
+$groupRows = array_map(
     static fn($rowGroup): int => $rowGroup->rowsCount(),
     (new Reader())->readStream($filesystem->readFrom(path('memory://groups.parquet')))->metadata()->rowGroups()->all(),
-)), "\n";
+);
+echo 'row groups: ', count($groupRows), ' of ', implode(',', array_unique($groupRows)), " rows\n";
 
 foreach ([[0, 10], [5399, 3], [20000, 15000], [65000, 100], [65046, 1], [65536, 10], [65530, null]] as [$offset, $limit]) {
     $reader = rust_parquet_batches($filesystem->readFrom(path('memory://groups.parquet')), $schema, 1000, $offset, $limit);
@@ -66,7 +67,7 @@ foreach ([0, -1] as $batchSize) {
 echo outcome(static fn() => (new RustParquetOpenSource(new FlowPhpParquetFileReader($filesystem->readFrom(path('memory://groups.parquet')))))->batches($schema, 10, ReadPlan::window(100, new InMemoryIndexes()), new RustBackend())), "\n";
 ?>
 --EXPECT--
-row groups: 8192,8192,8192,8192,8192,8192,8192,8192
+row groups: 65536 of 1 rows
 0 10: 10 rows, 0..9
 bool(true)
 5399 3: 3 rows, 5399..5401

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\ParquetFile\Schema\LogicalType;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\Schema\TimeUnit;
 use Flow\Parquet\ThriftModel\TimestampType;
 
@@ -16,7 +17,20 @@ final readonly class Timestamp
 
     public static function fromThrift(TimestampType $timestamp): self
     {
-        return new self($timestamp->isAdjustedToUTC, TimeUnit::fromThrift($timestamp->unit));
+        return new self(
+            $timestamp->isAdjustedToUTC ?? throw InvalidArgumentException::missingThriftField(
+                'TimestampType',
+                'isAdjustedToUTC',
+                'file footer',
+            ),
+            TimeUnit::fromThrift(
+                $timestamp->unit ?? throw InvalidArgumentException::missingThriftField(
+                    'TimestampType',
+                    'unit',
+                    'file footer',
+                ),
+            ),
+        );
     }
 
     public function isAdjustedToUTC(): bool

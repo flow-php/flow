@@ -33,6 +33,7 @@ final class SpyFooter implements Footer
         private readonly int $rows = 0,
         private readonly array $rowGroups = [],
         private readonly array $columnOrders = [],
+        private readonly ?RowGroupChunks $rowGroupChunks = null,
     ) {}
 
     public function metadata(): Metadata
@@ -44,7 +45,7 @@ final class SpyFooter implements Footer
     {
         $this->rowGroupChunkReads[] = $columns;
 
-        return new MetadataRowGroupChunks($this->metadata());
+        return $this->rowGroupChunks ?? new MetadataRowGroupChunks($this->metadata());
     }
 
     public function rowsNumber(): int

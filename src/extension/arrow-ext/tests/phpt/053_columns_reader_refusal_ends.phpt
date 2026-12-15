@@ -20,7 +20,7 @@ use function Flow\Filesystem\DSL\{memory_filesystem, path};
 
 // two row groups of two rows; the second's data pages overwritten, its footer entry intact
 $filesystem = memory_filesystem();
-$options = Options::default()->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 2);
+$options = Options::default()->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 2);
 $writer = new Writer(options: $options, engine: new PhpParquetEngine(options: $options));
 $writer->openForStream($filesystem->writeTo(path('memory://groups.parquet')), Schema::with(FlatColumn::int64('id')));
 $writer->writeBatch([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]]);

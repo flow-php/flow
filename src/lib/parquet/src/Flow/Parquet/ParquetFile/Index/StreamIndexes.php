@@ -18,7 +18,7 @@ use Flow\Parquet\Thrift\CompactProtocol;
 use Flow\Parquet\Thrift\MemoryBuffer;
 use Flow\Parquet\ThriftModel\ColumnIndex as ThriftColumnIndex;
 use Flow\Parquet\ThriftModel\OffsetIndex as ThriftOffsetIndex;
-use Thrift\Exception\TException;
+use Thrift\Exception\TProtocolException;
 
 use function array_key_exists;
 
@@ -66,7 +66,7 @@ final class StreamIndexes implements Indexes
                     $rowGroup,
                     $column,
                 ));
-            } catch (InvalidArgumentException|RuntimeException|TException) {
+            } catch (InvalidArgumentException|RuntimeException|TProtocolException) {
                 $this->bloomFilters[$path][$rowGroup] = null;
             }
         }
@@ -79,16 +79,14 @@ final class StreamIndexes implements Indexes
         $path = $column->flatPath();
 
         if (!array_key_exists($rowGroup, $this->columnIndexes[$path] ?? [])) {
+            $chunk = $this->chunks($column)->chunk($rowGroup, $column);
             $thrift = new ThriftColumnIndex();
 
             try {
-                $this->columnIndexes[$path][$rowGroup] = $this->read(
-                    $thrift,
-                    $this->chunks($column)->chunk($rowGroup, $column)->columnIndex(),
-                )
+                $this->columnIndexes[$path][$rowGroup] = $this->read($thrift, $chunk->columnIndex())
                     ? ColumnIndex::fromThrift($thrift)
                     : null;
-            } catch (InvalidArgumentException|TException) {
+            } catch (InvalidArgumentException|RuntimeException|TProtocolException) {
                 $this->columnIndexes[$path][$rowGroup] = null;
             }
         }
@@ -107,7 +105,7 @@ final class StreamIndexes implements Indexes
 
             try {
                 $offsetIndex = $this->read($thrift, $chunk->offsetIndex()) ? OffsetIndex::fromThrift($thrift) : null;
-            } catch (TException) {
+            } catch (RuntimeException|TProtocolException) {
                 $offsetIndex = null;
             }
 

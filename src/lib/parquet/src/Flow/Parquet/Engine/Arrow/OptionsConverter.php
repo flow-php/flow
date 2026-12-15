@@ -57,7 +57,7 @@ final class OptionsConverter
             }
         }
 
-        $result['ARROW_WRITE_BATCH_SIZE'] = $options->getInt(Option::ARROW_WRITE_BATCH_SIZE);
+        $result['ARROW_WRITE_BATCH_SIZE'] = Options::WRITE_PASS_ROWS;
         $result['CREATED_BY'] = ParquetFile::createdBy();
         $result['STATISTICS_LEVEL'] = $options->getEnum(Option::STATISTICS_LEVEL, StatisticsLevel::class)->name;
 

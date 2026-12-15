@@ -17,7 +17,7 @@ use Flow\Parquet\Tests\Context\MemoryParquetFile;
 use function Flow\Parquet\DSL\parquet_column;
 
 $bytes = MemoryParquetFile::written(
-    Writer::php(options: (new Options())->set(Option::ROW_GROUP_SIZE_BYTES, 1)->set(Option::ROW_GROUP_SIZE_CHECK_INTERVAL, 50)),
+    Writer::php(options: (new Options())->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, 50)),
     Schema::with(FlatColumn::int64('id'), FlatColumn::string('v')),
     array_map(static fn(int $id): array => ['id' => $id, 'v' => intdiv($id, 100) === 1 && $id % 7 === 0 ? '' : 'v' . $id], range(0, 299)),
 );
@@ -85,7 +85,7 @@ foreach ($plans as $label => $plan) {
 }
 ?>
 --EXPECT--
-row groups: [100,100,100]
+row groups: [50,50,50,50,50,50]
 statistics prove: [[100,false],[100,true],[100,false]]
 statistics limit null offset 0: skipped [], 286 rows 0..299
 statistics limit null offset 30: skipped [30], 256 rows 30..299

@@ -33,14 +33,7 @@ final class OptionsConverterTest extends TestCase
     public function test_arrow_write_batch_size_is_a_write_option(): void
     {
         static::assertSame(
-            7,
-            OptionsConverter::toExtension(new Options()->set(
-                Option::ARROW_WRITE_BATCH_SIZE,
-                7,
-            ))['ARROW_WRITE_BATCH_SIZE'],
-        );
-        static::assertSame(
-            new Options()->getInt(Option::ARROW_WRITE_BATCH_SIZE),
+            Options::WRITE_PASS_ROWS,
             OptionsConverter::toExtension(new Options())['ARROW_WRITE_BATCH_SIZE'],
         );
     }

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Tests\Unit\Thrift;
 
+use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Thrift\MemoryBuffer;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Thrift\Exception\TTransportException;
 
 use function str_repeat;
 use function strlen;
@@ -19,7 +19,6 @@ final class MemoryBufferTest extends TestCase
     {
         yield 'read less than available' => [10, 5, 5];
         yield 'read exact amount available' => [10, 10, 10];
-        yield 'read more than available' => [10, 15, 10];
         yield 'read single byte' => [10, 1, 1];
         yield 'read zero bytes' => [10, 0, 0];
     }
@@ -191,8 +190,10 @@ final class MemoryBufferTest extends TestCase
     {
         $buffer = new MemoryBuffer();
 
-        $this->expectException(TTransportException::class);
-        $this->expectExceptionMessageIsOrContains('TMemoryBuffer: Could not read 5 bytes from buffer.');
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet data ends early: 5 bytes requested, 0 available, the file is truncated or corrupt',
+        );
 
         $buffer->read(5);
     }
@@ -202,8 +203,10 @@ final class MemoryBufferTest extends TestCase
         $buffer = new MemoryBuffer('test');
         $buffer->read(4); // Exhaust the buffer
 
-        $this->expectException(TTransportException::class);
-        $this->expectExceptionMessageIsOrContains('TMemoryBuffer: Could not read 3 bytes from buffer.');
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet data ends early: 3 bytes requested, 0 available, the file is truncated or corrupt',
+        );
 
         $buffer->read(3);
     }
@@ -218,14 +221,21 @@ final class MemoryBufferTest extends TestCase
         static::assertSame(0, $buffer->available());
     }
 
-    public function test_read_more_than_available(): void
+    public function test_read_more_than_available_throws_and_keeps_the_position(): void
     {
         $buffer = new MemoryBuffer('hello');
 
-        $result = $buffer->read(10);
+        try {
+            $buffer->read(10);
+            static::fail('A short read must throw');
+        } catch (RuntimeException $exception) {
+            static::assertSame(
+                'Parquet data ends early: 10 bytes requested, 5 available, the file is truncated or corrupt',
+                $exception->getMessage(),
+            );
+        }
 
-        static::assertSame('hello', $result);
-        static::assertSame(0, $buffer->available());
+        static::assertSame(5, $buffer->available());
     }
 
     public function test_read_negative_length_behavior(): void

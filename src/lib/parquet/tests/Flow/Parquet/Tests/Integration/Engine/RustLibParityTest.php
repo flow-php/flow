@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Tests\Integration\Engine;
 
+use Flow\Filesystem\Stream\NativeLocalSourceStream;
 use Flow\Parquet\Engine\RustParquetEngine;
+use Flow\Parquet\Engine\RustParquetFileReader;
 use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Reader;
@@ -20,6 +22,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function basename;
+use function file_get_contents;
+use function Flow\Filesystem\DSL\path_real;
 use function glob;
 use function in_array;
 use function str_starts_with;
@@ -74,6 +78,19 @@ final class RustLibParityTest extends TestCase
                     $limit,
                     $offset,
                 ),
+                true,
+            ),
+        );
+    }
+
+    public function test_the_footer_decodes_to_identical_typed_values_on_both_engines(): void
+    {
+        $path = __DIR__ . '/../IO/Fixtures/pagination_row_group_1kb_5k_rows.snappy.parquet';
+
+        static::assertSame(
+            var_export(MemoryParquetFile::footer((string) file_get_contents($path)), true),
+            var_export(
+                new RustParquetFileReader(NativeLocalSourceStream::open(path_real($path)))->footer()->thrift(),
                 true,
             ),
         );

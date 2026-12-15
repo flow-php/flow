@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Tests\Unit\ParquetFile\Page;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Page\PageHeader;
 use Flow\Parquet\Tests\Context\ThriftBytes;
@@ -48,5 +49,18 @@ final class PageHeaderTest extends TestCase
 
         static::assertNull(PageHeader::read($stream, new Options()));
         static::assertSame(0, ftell($stream));
+    }
+
+    public function test_a_header_without_a_type_is_corrupt(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Parquet PageHeader has no required field "type", the page header is corrupt',
+        );
+
+        PageHeader::fromThrift(new ThriftPageHeader([
+            'compressed_page_size' => 1,
+            'uncompressed_page_size' => 1,
+        ]), new Options());
     }
 }

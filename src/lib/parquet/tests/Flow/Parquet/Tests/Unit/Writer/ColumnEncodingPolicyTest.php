@@ -28,7 +28,7 @@ final class ColumnEncodingPolicyTest extends TestCase
             'v2 double without dictionary' => [FlatColumn::double('c'), 2, false, Encodings::PLAIN],
             'v2 string' => [FlatColumn::string('c'), 2, true, Encodings::RLE_DICTIONARY],
             'v2 string without dictionary' => [FlatColumn::string('c'), 2, false, Encodings::DELTA_BYTE_ARRAY],
-            'v1 fixedSizeByteArray' => [FlatColumn::fixedSizeByteArray('c', 4), 1, true, Encodings::PLAIN],
+            'v1 fixedSizeByteArray' => [FlatColumn::fixedSizeByteArray('c', 4), 1, true, Encodings::RLE_DICTIONARY],
             'v2 fixedSizeByteArray' => [FlatColumn::fixedSizeByteArray('c', 4), 2, true, Encodings::RLE_DICTIONARY],
             'v2 fixedSizeByteArray without dictionary' => [
                 FlatColumn::fixedSizeByteArray('c', 4),
@@ -56,13 +56,6 @@ final class ColumnEncodingPolicyTest extends TestCase
                 2,
                 Encodings::RLE_DICTIONARY,
                 "RLE_DICTIONARY encoding is not supported for BOOLEAN columns. Column 'c' has type: BOOLEAN",
-            ],
-            'RLE_DICTIONARY on fixedSizeByteArray under v1' => [
-                FlatColumn::fixedSizeByteArray('c', 4),
-                1,
-                Encodings::RLE_DICTIONARY,
-                'RLE_DICTIONARY encoding is not supported for FIXED_LEN_BYTE_ARRAY columns under WRITER_VERSION 1. '
-                    . "Column 'c' has type: FIXED_LEN_BYTE_ARRAY",
             ],
             'DELTA_BINARY_PACKED on double' => [
                 FlatColumn::double('c'),
@@ -111,6 +104,14 @@ final class ColumnEncodingPolicyTest extends TestCase
     {
         static::assertSame(Encodings::RLE_DICTIONARY, new ColumnEncodingPolicy(1, false)->encodingFor(
             FlatColumn::string('c'),
+            Encodings::RLE_DICTIONARY,
+        ));
+    }
+
+    public function test_a_requested_dictionary_on_a_fixed_len_byte_array_column_is_kept_under_writer_version_1(): void
+    {
+        static::assertSame(Encodings::RLE_DICTIONARY, new ColumnEncodingPolicy(1)->encodingFor(
+            FlatColumn::fixedSizeByteArray('c', 4),
             Encodings::RLE_DICTIONARY,
         ));
     }

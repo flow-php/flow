@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\ParquetFile\Schema\LogicalType;
 
+use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\Schema\TimeUnit;
 use Flow\Parquet\ThriftModel\TimeType;
 
@@ -16,7 +17,16 @@ final readonly class Time
 
     public static function fromThrift(TimeType $time): self
     {
-        return new self($time->isAdjustedToUTC, TimeUnit::fromThrift($time->unit));
+        return new self(
+            $time->isAdjustedToUTC ?? throw InvalidArgumentException::missingThriftField(
+                'TimeType',
+                'isAdjustedToUTC',
+                'file footer',
+            ),
+            TimeUnit::fromThrift(
+                $time->unit ?? throw InvalidArgumentException::missingThriftField('TimeType', 'unit', 'file footer'),
+            ),
+        );
     }
 
     public function isAdjustedToUTC(): bool

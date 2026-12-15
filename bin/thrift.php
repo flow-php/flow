@@ -42,7 +42,23 @@ $application->addCommand(new class extends Command {
             : type_string()->assert($input->getOption('thrift'));
 
         if (!is_string($thrift) || !is_executable($thrift)) {
-            $output->writeln('<error>Thrift compiler not found, pass an executable with --thrift</error>');
+            $output->writeln(
+                '<error>Thrift compiler not found: run nix-shell --arg with-thrift true, or pass an executable with --thrift</error>',
+            );
+
+            return Command::FAILURE;
+        }
+
+        $version = trim(new Process([$thrift, '--version'])->mustRun()->getOutput());
+
+        if ($version !== 'Thrift version 0.25.0') {
+            $output->writeln(
+                '<error>The models are generated with Thrift version 0.25.0, '
+                . $thrift
+                . ' is "'
+                . $version
+                . '": run nix-shell --arg with-thrift true</error>',
+            );
 
             return Command::FAILURE;
         }
@@ -60,38 +76,6 @@ $application->addCommand(new class extends Command {
         new Process([$thrift, '--gen', 'php', '--out', $source, $idl])->mustRun(
             static fn(string $type, string $buffer) => $output->write($buffer),
         );
-
-        // the Thrift compiler types every field non-null; a field the IDL does not require is null when a file leaves it out
-        foreach (glob($models . '/*.php') ?: [] as $file) {
-            $class = 'Flow\\Parquet\\ThriftModel\\' . basename($file, '.php');
-
-            if (!class_exists($class) || !property_exists($class, '_TSPEC')) {
-                continue;
-            }
-
-            /** @var array<int, array{var: string, isRequired: bool}> $spec */
-            $spec = new ReflectionProperty($class, '_TSPEC')->getValue();
-            $model = (string) file_get_contents($file);
-            $rewritten = $model;
-
-            foreach ($spec as $field) {
-                if ($field['isRequired']) {
-                    continue;
-                }
-
-                $rewritten = (string) preg_replace(
-                    '/(\* @var )(?!null\|)([^\n]+)(\n\s*\*\/\n\s*public \$'
-                    . preg_quote($field['var'], '/')
-                    . ' = null;)/',
-                    '$1null|$2$3',
-                    $rewritten,
-                );
-            }
-
-            if ($rewritten !== $model) {
-                file_put_contents($file, $rewritten);
-            }
-        }
 
         return Command::SUCCESS;
     }
