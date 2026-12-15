@@ -7461,16 +7461,16 @@
         },
         {
             "name": "symfony/security-core",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-core.git",
-                "reference": "517fde33773050b9f272077b974935c22a5eba37"
+                "reference": "d12a5847b8b6e53e2fe9067e18ae4fb370fad783"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-core/zipball/517fde33773050b9f272077b974935c22a5eba37",
-                "reference": "517fde33773050b9f272077b974935c22a5eba37",
+                "url": "https://api.github.com/repos/symfony/security-core/zipball/d12a5847b8b6e53e2fe9067e18ae4fb370fad783",
+                "reference": "d12a5847b8b6e53e2fe9067e18ae4fb370fad783",
                 "shasum": ""
             },
             "require": {
@@ -7522,7 +7522,7 @@
             "description": "Symfony Security Component - Core Library",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-core/tree/v8.2.0"
+                "source": "https://github.com/symfony/security-core/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -7542,7 +7542,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:10:27+00:00"
+            "time": "2026-12-07T18:36:22+00:00"
         },
         {
             "name": "symfony/security-csrf",
