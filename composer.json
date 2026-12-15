@@ -68,7 +68,7 @@
         "ramsey/uuid": "^4.5",
         "roave/better-reflection": "^6.69",
         "symfony/cache": "^7.4 || ^8.0",
-        "symfony/clock": "^7.4 || ^8.0",
+        "symfony/clock": "^8.0",
         "symfony/dotenv": "^7.4 || ^8.0",
         "symfony/filesystem": "^7.4 || ^8.0",
         "symfony/finder": "^7.4 || ^8.0",
