@@ -15,7 +15,7 @@
         "symfony/cache": "^7.4 || ^8.0"
     },
     "require-dev": {
-        "symfony/clock": "^7.4 || ^8.0"
+        "symfony/clock": "^8.0"
     },
     "config": {
         "optimize-autoloader": true,
