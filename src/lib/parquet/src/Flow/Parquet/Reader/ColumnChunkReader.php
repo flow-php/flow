@@ -9,6 +9,7 @@ use Flow\Parquet\Dremel\ColumnData\ReadFlatColumnValues;
 use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Page\Dictionary;
+use Flow\Parquet\ParquetFile\Page\Header\Type;
 use Flow\Parquet\ParquetFile\Page\PageHeader;
 use Flow\Parquet\ParquetFile\PageIndex\OffsetIndex;
 use Flow\Parquet\ParquetFile\PageIndex\PageLocation;
@@ -18,9 +19,11 @@ use Generator;
 
 use function array_key_last;
 use function array_map;
+use function count;
 use function fclose;
 use function fopen;
 use function fseek;
+use function ftell;
 use function fwrite;
 use function rewind;
 
@@ -136,43 +139,45 @@ final readonly class ColumnChunkReader
     private function readChunk(ColumnChunk $columnChunk, FlatColumn $column, SourceStream $stream): Generator
     {
         $pageStream = $this->buffer->of($columnChunk, $stream);
-        $header = PageHeader::read($pageStream, $this->options);
-
-        if ($header === null) {
-            throw new RuntimeException('Cannot read first page header');
-        }
-
-        $dictionary = $header->type()->isDictionaryPage()
-            ? $this->pageReader->readDictionary($column, $header, $columnChunk->codec(), $pageStream)
-            : null;
-
-        $rowsToRead = $columnChunk->valuesCount();
-
+        $dictionary = null;
+        $valuesToRead = $columnChunk->valuesCount();
+        $readValues = 0;
         $yieldedRows = 0;
 
-        while (true) {
-            $dataHeader = $dictionary ? PageHeader::read($pageStream, $this->options) : $header;
+        while ($readValues < $valuesToRead) {
+            $header = PageHeader::read($pageStream, $this->options);
 
-            if ($dataHeader === null || $dataHeader->type()->isDataPage() === false) {
+            if ($header === null) {
                 break;
             }
 
-            if ($yieldedRows >= $rowsToRead) {
-                break;
+            if ($header->type() === Type::INDEX_PAGE) {
+                fseek($pageStream, (int) ftell($pageStream) + $header->compressedPageSize());
+
+                continue;
             }
 
-            $data = $this->pageReader->readData($column, $dataHeader, $columnChunk->codec(), $dictionary, $pageStream);
+            if ($header->type()->isDictionaryPage()) {
+                $dictionary = $this->pageReader->readDictionary($column, $header, $columnChunk->codec(), $pageStream);
+
+                continue;
+            }
+
+            $data = $this->pageReader->readData($column, $header, $columnChunk->codec(), $dictionary, $pageStream);
 
             yield $yieldedRows => $data;
 
             $yieldedRows += $data->rowsCount();
-
-            if ($dictionary === null) {
-                $header = PageHeader::read($pageStream, $this->options);
-            }
+            $readValues += count($data->definitionLevels());
         }
 
         fclose($pageStream);
+
+        if ($readValues < $valuesToRead) {
+            throw new RuntimeException(
+                "Column {$column->flatPath()}: column chunk ends after {$readValues} of {$valuesToRead} values",
+            );
+        }
 
         return $dictionary;
     }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Flow\Parquet\ParquetFile\RowGroup;
 
 use Flow\Parquet\Exception\InvalidArgumentException;
-use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\ParquetFile\Compressions;
 use Flow\Parquet\ParquetFile\Encodings;
 use Flow\Parquet\ParquetFile\Index\IndexLocation;
@@ -14,10 +13,8 @@ use Flow\Parquet\ParquetFile\Statistics;
 use Flow\Parquet\ThriftModel\ColumnChunk as ThriftColumnChunk;
 use Flow\Parquet\ThriftModel\ColumnMetaData;
 
-use function array_filter;
 use function array_map;
 use function implode;
-use function min;
 
 final readonly class ColumnChunk
 {
@@ -88,7 +85,7 @@ final readonly class ColumnChunk
                 'file footer',
             ),
             array_map(
-                static fn($encoding) => Encodings::from($encoding),
+                static fn($encoding) => Encodings::fromThrift($encoding),
                 $metadata->encodings ?? throw InvalidArgumentException::missingThriftField(
                     'ColumnMetaData',
                     'encodings',
@@ -171,20 +168,9 @@ final readonly class ColumnChunk
 
     public function pageOffset(): int
     {
-        $offsets = array_filter(
-            [
-                $this->dictionaryPageOffset,
-                $this->dataPageOffset,
-                $this->indexPageOffset,
-            ],
-            static fn(?int $offset): bool => $offset !== null,
-        );
-
-        if ($offsets === []) {
-            throw new RuntimeException('ColumnChunk has no page offsets');
-        }
-
-        return min($offsets);
+        return $this->dictionaryPageOffset !== null && $this->dictionaryPageOffset > 0
+            ? $this->dictionaryPageOffset
+            : $this->dataPageOffset;
     }
 
     public function statistics(): ?Statistics

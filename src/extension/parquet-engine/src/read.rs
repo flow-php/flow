@@ -17,7 +17,7 @@ use parquet::arrow::push_decoder::{ParquetPushDecoder, ParquetPushDecoderBuilder
 use parquet::arrow::ProjectionMask;
 use parquet::basic::{Compression, ConvertedType, LogicalType, Type};
 use parquet::file::metadata::page_index::PageIndexBuilder;
-use parquet::file::metadata::ParquetMetaData;
+use parquet::file::metadata::{FileMetaData, ParquetMetaData, ParquetMetaDataBuilder};
 use parquet::file::page_index::index_reader::decode_offset_index;
 use parquet::schema::types::{ColumnDescriptor, SchemaDescriptor};
 use parquet::DecodeResult;
@@ -231,6 +231,8 @@ pub struct ParquetReader {
     /// `matched` when the current filtered run started, so its skipped matches can be counted when it ends.
     matched_before_run: Option<usize>,
     matched: Arc<AtomicUsize>,
+    /// The rows an unfiltered, unlimited read must return, checked when the reader ends.
+    declared: Option<usize>,
     source: Arc<dyn ReadAt + Send + Sync>,
     /// Each column's field as the file stores it, named as it was asked for.
     fields: Vec<FieldRef>,
@@ -288,11 +290,19 @@ impl ParquetReader {
         let fetched = (0..descr.num_columns())
             .filter(|leaf| leaves.contains(leaf) || predicated.contains(leaf))
             .collect::<Vec<_>>();
-        let meta = ArrowReaderMetadata::try_new(with_offset_index(source.as_ref(), meta, &plan, &fetched)?, options)?;
+        let meta = ArrowReaderMetadata::try_new(
+            with_offset_index(source.as_ref(), &with_row_group_total(meta), &plan, &fetched)?,
+            options,
+        )?;
+        let declared = selected_rows(meta.metadata(), &plan.selections);
         let mask = ProjectionMask::leaves(meta.metadata().file_metadata().schema_descr(), leaves);
         let positions = positions(&schema, &projected)?;
 
         Ok(Self {
+            declared: match (&plan.filter, plan.offset, plan.limit) {
+                (None, 0, None) => Some(declared),
+                _ => None,
+            },
             runs: runs(plan.selections, plan.proven),
             decoder: None,
             group: None,
@@ -326,6 +336,17 @@ impl ParquetReader {
 
     pub fn fields(&self) -> &[FieldRef] {
         &self.fields
+    }
+
+    fn short_read(&mut self) -> Option<Error> {
+        let declared = self.declared.take()?;
+
+        (self.returned < declared).then(|| {
+            Error::NotParquet(format!(
+                "Parquet column chunks yielded {} rows, the row groups declare {declared}",
+                self.returned
+            ))
+        })
     }
 
     fn start_run(&mut self) -> Result<bool, Error> {
@@ -403,7 +424,7 @@ impl Iterator for ParquetReader {
             let Some(decoder) = self.decoder.as_mut() else {
                 match self.start_run() {
                     Ok(true) => continue,
-                    Ok(false) => return None,
+                    Ok(false) => return self.short_read().map(Err),
                     Err(error) => return Some(Err(error)),
                 }
             };
@@ -544,6 +565,32 @@ fn with_offset_index(
             .set_page_index(Some(Arc::new(page_index.build())))
             .build(),
     ))
+}
+
+// arrow-rs clamps the batch size to the footer's num_rows (arrow_reader/mod.rs:312), which a writer can leave at 0
+fn with_row_group_total(meta: &Arc<ParquetMetaData>) -> Arc<ParquetMetaData> {
+    let total = meta.row_groups().iter().map(|group| group.num_rows()).sum::<i64>();
+    let file = meta.file_metadata();
+
+    if file.num_rows() == total {
+        return Arc::clone(meta);
+    }
+
+    let mut source = (**meta).clone().into_builder();
+
+    Arc::new(
+        ParquetMetaDataBuilder::new(FileMetaData::new(
+            file.version(),
+            total,
+            file.created_by().map(str::to_string),
+            file.key_value_metadata().cloned(),
+            file.schema_descr_ptr(),
+            file.column_orders().cloned(),
+        ))
+        .set_row_groups(source.take_row_groups())
+        .set_page_index(source.take_page_index())
+        .build(),
+    )
 }
 
 /// The parquet leaves a projected column reads, in the file's order.
@@ -770,8 +817,8 @@ mod tests {
     use parquet::schema::types::SchemaDescriptor;
 
     use super::{
-        canonical_hint, coalesced, groups_with_unmatched_rows, runs, unsupported_codec, ParquetReader, Projected,
-        ReadPlan,
+        canonical_hint, coalesced, groups_with_unmatched_rows, runs, unsupported_codec, with_row_group_total,
+        ParquetReader, Projected, ReadPlan,
     };
     use crate::error::Error;
     use crate::filter::Raw;
@@ -974,6 +1021,30 @@ mod tests {
                 ));
             }
         }
+    }
+
+    #[test]
+    fn the_file_row_count_is_the_row_groups_sum_whatever_the_footer_claims() {
+        assert_eq!(
+            with_row_group_total(&Arc::new(claiming(0))).file_metadata().num_rows(),
+            300
+        );
+
+        let exact = Arc::new(claiming(300));
+
+        assert!(Arc::ptr_eq(&with_row_group_total(&exact), &exact));
+    }
+
+    #[test]
+    fn a_read_that_yields_fewer_rows_than_the_row_groups_declare_is_refused() {
+        let (mut reader, _) = open(struct_file(), &["structure.name"], None).unwrap();
+        reader.declared = Some(usize::MAX);
+        let results = std::iter::from_fn(|| reader.next()).collect::<Vec<_>>();
+
+        assert!(matches!(
+            results.last(),
+            Some(Err(Error::NotParquet(message))) if message.contains("the row groups declare")
+        ));
     }
 
     fn with_lzo_names() -> ParquetMetaData {

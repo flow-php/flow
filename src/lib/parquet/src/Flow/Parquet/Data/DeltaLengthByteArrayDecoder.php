@@ -7,8 +7,6 @@ namespace Flow\Parquet\Data;
 use Flow\Parquet\BinaryReader\BinaryBufferReader;
 use Flow\Parquet\Exception\RuntimeException;
 
-use function strlen;
-
 final readonly class DeltaLengthByteArrayDecoder
 {
     public function __construct(
@@ -27,13 +25,11 @@ final readonly class DeltaLengthByteArrayDecoder
                 throw new RuntimeException("Invalid DELTA_LENGTH_BYTE_ARRAY length {$length} of value {$index}");
             }
 
-            $value = $reader->readBytes($length);
-
-            if (strlen($value) !== $length) {
+            if ($length > $reader->remainingLength()->bytes()) {
                 throw new RuntimeException("DELTA_LENGTH_BYTE_ARRAY data ends before value {$index}");
             }
 
-            $values[] = $value;
+            $values[] = $reader->readBytes($length);
         }
 
         return $values;

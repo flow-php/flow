@@ -7,6 +7,7 @@ namespace Flow\Parquet\ParquetFile\Data;
 use Flow\Parquet\Exception\DataConversionException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Data\Converter\DecimalConverter;
+use Flow\Parquet\ParquetFile\Data\Converter\Float16Converter;
 use Flow\Parquet\ParquetFile\Data\Converter\Int32DateConverter;
 use Flow\Parquet\ParquetFile\Data\Converter\Int64DateTimeConverter;
 use Flow\Parquet\ParquetFile\Data\Converter\Int96DateTimeConverter;
@@ -47,6 +48,7 @@ final class DataConverter
             Int96DateTimeConverter::class,
             DecimalConverter::class,
             UuidConverter::class,
+            Float16Converter::class,
             JsonConverter::class,
             UnsignedInt32Converter::class,
             UnsignedInt64Converter::class,
@@ -58,6 +60,7 @@ final class DataConverter
         return new self([
             StoredTemporalConverter::class,
             DecimalConverter::class,
+            Float16Converter::class,
             JsonConverter::class,
             UnsignedInt32Converter::class,
             UnsignedInt64Converter::class,

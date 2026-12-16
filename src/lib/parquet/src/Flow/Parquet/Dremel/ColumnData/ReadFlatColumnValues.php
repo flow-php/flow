@@ -45,6 +45,22 @@ final readonly class ReadFlatColumnValues
         }
 
         $this->rowsCount = $rowsCount;
+
+        $maxDefinitionLevel = $column->repetitions()->maxDefinitionLevel();
+        $definedCount = 0;
+
+        foreach ($definitionLevels as $definitionLevel) {
+            $definedCount += $definitionLevel === $maxDefinitionLevel ? 1 : 0;
+        }
+
+        if ($definedCount !== count($this->values)) {
+            throw new InvalidArgumentException(sprintf(
+                'Column %s: page has %d values, its definition levels need %d',
+                $column->flatPath(),
+                count($this->values),
+                $definedCount,
+            ));
+        }
     }
 
     /**
@@ -59,7 +75,7 @@ final readonly class ReadFlatColumnValues
             if ($definitionLevel === $maxDefinitionLevel) {
                 // decoded parquet column values: any scalar/object the converter accepts
                 // @mago-ignore analysis:mixed-assignment
-                $value = $this->values[$next++] ?? null;
+                $value = $this->values[$next++];
 
                 yield $dataConverter->fromParquetType($this->column, $value);
             } else {
@@ -97,7 +113,7 @@ final readonly class ReadFlatColumnValues
         foreach ($this->definitionLevels as $index => $definitionLevel) {
             if ($definitionLevel === $maxDefinitionLevel) {
                 /** @var null|scalar $value */
-                $value = $this->values[$next++] ?? null;
+                $value = $this->values[$next++];
             } else {
                 $value = null;
             }
@@ -157,7 +173,7 @@ final readonly class ReadFlatColumnValues
 
             if ($this->definitionLevels[$index] === $maxDefinitionLevel) {
                 if (!$skip) {
-                    $keptValues[] = $this->values[$next] ?? null;
+                    $keptValues[] = $this->values[$next];
                 }
 
                 $next++;

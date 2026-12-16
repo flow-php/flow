@@ -7,6 +7,7 @@ namespace Flow\Parquet\Reader;
 use Flow\Filesystem\SourceStream;
 use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Options;
+use Flow\Parquet\ParquetFile\Page\Header\Type;
 use Flow\Parquet\ParquetFile\Page\PageHeader;
 use Flow\Parquet\ParquetFile\RowGroup\ColumnChunk;
 use Generator;
@@ -33,12 +34,12 @@ final readonly class ColumnChunkViewer
     public function view(ColumnChunk $columnChunk, SourceStream $stream): Generator
     {
         $pageStream = $this->buffer->of($columnChunk, $stream);
+        $viewedValues = 0;
 
-        while (true) {
+        while ($viewedValues < $columnChunk->valuesCount()) {
             $header = PageHeader::read($pageStream, $this->options);
 
-            /** There are no more pages in given column chunk */
-            if ($header === null || !$header->type()->isDataPage() && !$header->type()->isDictionaryPage()) {
+            if ($header === null) {
                 break;
             }
 
@@ -50,9 +51,21 @@ final readonly class ColumnChunkViewer
 
             fseek($pageStream, $currentPosition + $header->compressedPageSize());
 
+            if ($header->type() === Type::INDEX_PAGE) {
+                continue;
+            }
+
+            $viewedValues += $header->dataValuesCount() ?? 0;
+
             yield $header;
         }
 
         fclose($pageStream);
+
+        if ($viewedValues < $columnChunk->valuesCount()) {
+            throw new RuntimeException(
+                "Column {$columnChunk->flatPath()}: column chunk ends after {$viewedValues} of {$columnChunk->valuesCount()} values",
+            );
+        }
     }
 }

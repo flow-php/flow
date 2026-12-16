@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\Parquet\Tests\Unit\ParquetFile\Page;
 
 use Flow\Parquet\Exception\InvalidArgumentException;
+use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Page\PageHeader;
 use Flow\Parquet\Tests\Context\ThriftBytes;
@@ -41,14 +42,25 @@ final class PageHeaderTest extends TestCase
         static::assertSame(strlen($bytes), ftell($stream));
     }
 
-    public function test_no_header_is_null_and_keeps_the_position(): void
+    public function test_bytes_that_are_no_header_are_refused_with_their_offset(): void
     {
         $stream = fopen('php://memory', 'rb+') ?: static::fail('No memory stream');
         fwrite($stream, "\xFF\xFF\xFF\xFF");
         rewind($stream);
 
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot read page header at offset 0');
+
+        PageHeader::read($stream, new Options());
+    }
+
+    public function test_no_header_at_the_end_of_the_stream_is_null_and_keeps_the_position(): void
+    {
+        $stream = fopen('php://memory', 'rb+') ?: static::fail('No memory stream');
+        fwrite($stream, "\xFF");
+
         static::assertNull(PageHeader::read($stream, new Options()));
-        static::assertSame(0, ftell($stream));
+        static::assertSame(1, ftell($stream));
     }
 
     public function test_a_header_without_a_type_is_corrupt(): void

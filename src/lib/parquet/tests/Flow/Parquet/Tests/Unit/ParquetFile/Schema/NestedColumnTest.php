@@ -6,6 +6,7 @@ namespace Flow\Parquet\Tests\Unit\ParquetFile\Schema;
 
 use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\Schema;
+use Flow\Parquet\ParquetFile\Schema\ConvertedType;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\ListElement;
 use Flow\Parquet\ParquetFile\Schema\MapKey;
@@ -101,6 +102,40 @@ final class NestedColumnTest extends TestCase
 
         static::assertInstanceOf(FlatColumn::class, $element);
         static::assertSame('element', $element->name());
+    }
+
+    public function test_get_list_element_of_a_list_annotated_repeated_child_is_that_childs_child(): void
+    {
+        $list = Schema::with(
+            new NestedColumn(
+                'a',
+                Repetition::REQUIRED,
+                [
+                    new NestedColumn(
+                        'array',
+                        Repetition::REPEATED,
+                        [FlatColumn::int32('x', Repetition::REQUIRED)],
+                        ConvertedType::LIST,
+                    ),
+                ],
+                ConvertedType::LIST,
+            ),
+        )->get('a');
+
+        static::assertInstanceOf(NestedColumn::class, $list);
+        static::assertSame('a.array.x', $list->getListElement()->flatPath());
+        static::assertFalse($list->getListElement()->isList());
+    }
+
+    public function test_repeated_group_without_annotation_is_a_list_of_itself(): void
+    {
+        $phone = Schema::with(NestedColumn::struct('phoneNumbers', [
+            new NestedColumn('phone', Repetition::REPEATED, [FlatColumn::int64('number', Repetition::REQUIRED)]),
+        ]))->get('phoneNumbers.phone');
+
+        static::assertInstanceOf(NestedColumn::class, $phone);
+        static::assertTrue($phone->isList());
+        static::assertSame($phone, $phone->getListElement());
     }
 
     public function test_get_list_element_throws_on_non_list(): void

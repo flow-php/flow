@@ -22,21 +22,21 @@ final readonly class DataPageHeader
     public static function fromThrift(ThriftDataPageHeader $thrift): self
     {
         return new self(
-            Encodings::from(
+            Encodings::fromThrift(
                 $thrift->encoding ?? throw InvalidArgumentException::missingThriftField(
                     'DataPageHeader',
                     'encoding',
                     'page header',
                 ),
             ),
-            Encodings::from(
+            Encodings::fromThrift(
                 $thrift->repetition_level_encoding ?? throw InvalidArgumentException::missingThriftField(
                     'DataPageHeader',
                     'repetition_level_encoding',
                     'page header',
                 ),
             ),
-            Encodings::from(
+            Encodings::fromThrift(
                 $thrift->definition_level_encoding ?? throw InvalidArgumentException::missingThriftField(
                     'DataPageHeader',
                     'definition_level_encoding',

@@ -22,6 +22,7 @@ use Flow\Parquet\Writer\ValueStorage\RLEBooleanValueStorage;
 use PHPUnit\Framework\TestCase;
 
 use function iterator_to_array;
+use function str_repeat;
 
 final class PageValuesDecoderTest extends TestCase
 {
@@ -94,10 +95,10 @@ final class PageValuesDecoderTest extends TestCase
         );
     }
 
-    public function test_decodes_dictionary_indices_to_values_and_unknown_indices_to_null(): void
+    public function test_decodes_dictionary_indices_to_values(): void
     {
         static::assertSame(
-            ['b', 'a', null],
+            ['b', 'a', 'c'],
             iterator_to_array(
                 new PageValuesDecoder()->decode(
                     new BinaryBufferReader(new RLEBitPackedPacker(new RLEBitPackedHybrid())->packWithBitWidth(2, [
@@ -108,7 +109,7 @@ final class PageValuesDecoderTest extends TestCase
                     FlatColumn::string('s', Repetition::REQUIRED),
                     Encodings::RLE_DICTIONARY,
                     3,
-                    new Dictionary(['a', 'b']),
+                    new Dictionary(['a', 'b', 'c']),
                 ),
                 false,
             ),
@@ -224,5 +225,113 @@ final class PageValuesDecoderTest extends TestCase
             Encodings::RLE,
             0,
         ));
+    }
+
+    public function test_byte_stream_split_of_two_byte_values(): void
+    {
+        static::assertSame(
+            ['ab', 'cd'],
+            iterator_to_array(
+                new PageValuesDecoder()->decode(
+                    new BinaryBufferReader('acbd'),
+                    new FlatColumn(
+                        'f',
+                        PhysicalType::FIXED_LEN_BYTE_ARRAY,
+                        repetition: Repetition::REQUIRED,
+                        typeLength: 2,
+                    ),
+                    Encodings::BYTE_STREAM_SPLIT,
+                    2,
+                ),
+                false,
+            ),
+        );
+    }
+
+    public function test_byte_stream_split_of_four_byte_values(): void
+    {
+        static::assertSame(
+            [1, 256],
+            iterator_to_array(
+                new PageValuesDecoder()->decode(
+                    new BinaryBufferReader("\x01\x00\x00\x01\x00\x00\x00\x00"),
+                    FlatColumn::int32('i', Repetition::REQUIRED),
+                    Encodings::BYTE_STREAM_SPLIT,
+                    2,
+                ),
+                false,
+            ),
+        );
+    }
+
+    public function test_byte_stream_split_of_eight_byte_values(): void
+    {
+        static::assertSame(
+            [1, 2],
+            iterator_to_array(
+                new PageValuesDecoder()->decode(
+                    new BinaryBufferReader("\x01\x02" . str_repeat("\x00", 14)),
+                    FlatColumn::int64('i', Repetition::REQUIRED),
+                    Encodings::BYTE_STREAM_SPLIT,
+                    2,
+                ),
+                false,
+            ),
+        );
+    }
+
+    public function test_byte_stream_split_of_twelve_byte_values(): void
+    {
+        static::assertSame(
+            ['abcdefghijkl', 'ABCDEFGHIJKL'],
+            iterator_to_array(
+                new PageValuesDecoder()->decode(
+                    new BinaryBufferReader('aAbBcCdDeEfFgGhHiIjJkKlL'),
+                    new FlatColumn(
+                        'f',
+                        PhysicalType::FIXED_LEN_BYTE_ARRAY,
+                        repetition: Repetition::REQUIRED,
+                        typeLength: 12,
+                    ),
+                    Encodings::BYTE_STREAM_SPLIT,
+                    2,
+                ),
+                false,
+            ),
+        );
+    }
+
+    public function test_an_alp_failure_names_the_column(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Column i: Invalid ALP page: ALP does not support INT32');
+
+        iterator_to_array(
+            new PageValuesDecoder()->decode(
+                new BinaryBufferReader("\x00\x00\x03\x01\x00\x00\x00"),
+                FlatColumn::int32('i', Repetition::REQUIRED),
+                Encodings::ALP,
+                1,
+            ),
+            false,
+        );
+    }
+
+    public function test_byte_stream_split_of_a_fixed_len_byte_array_without_a_length_is_refused(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Column f: BYTE_STREAM_SPLIT needs a FIXED_LEN_BYTE_ARRAY length above 0',
+        );
+
+        iterator_to_array(
+            new PageValuesDecoder()->decode(
+                new BinaryBufferReader('ab'),
+                new FlatColumn('f', PhysicalType::FIXED_LEN_BYTE_ARRAY, repetition: Repetition::REQUIRED),
+                Encodings::BYTE_STREAM_SPLIT,
+                2,
+            ),
+            false,
+        );
     }
 }

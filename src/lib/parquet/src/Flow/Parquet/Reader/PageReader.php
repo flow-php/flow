@@ -65,14 +65,22 @@ final readonly class PageReader
 
                 $levelsLength = $dataPageHeaderV2->repetitionsByteLength() + $dataPageHeaderV2->definitionsByteLength();
 
-                $levels = $levelsLength > 0 ? $this->readBytes($stream, $levelsLength) : '';
+                $repetitionBytes = $this->readBytes($stream, $dataPageHeaderV2->repetitionsByteLength());
+                $definitionBytes = $this->readBytes($stream, $dataPageHeaderV2->definitionsByteLength());
 
                 $values = $this->readBytes($stream, $pageHeader->compressedPageSize() - $levelsLength);
                 $data = $dataPageHeaderV2->isCompressed()
                     ? $this->codec->decompress($values, $codec, $pageHeader->uncompressedPageSize() - $levelsLength)
                     : $values;
 
-                return $this->decoder->decodeDataV2($levels . $data, $column, $dataPageHeaderV2, $dictionary);
+                return $this->decoder->decodeDataV2(
+                    $repetitionBytes,
+                    $definitionBytes,
+                    $data,
+                    $column,
+                    $dataPageHeaderV2,
+                    $dictionary,
+                );
 
             default:
                 throw new RuntimeException("Unknown page header type '{$pageHeader->type()->name}'");

@@ -309,4 +309,15 @@ final class DefinitionConverterTest extends TestCase
             ));
         }
     }
+
+    #[TestWith([0, null, []])]
+    #[TestWith([1, 5, [5]])]
+    public function test_repeated(int $level, mixed $value, array $result): void
+    {
+        static::assertSame($result, new DefinitionConverter()->toValue(
+            new Repetitions(Repetition::REPEATED),
+            definitionLevel: $level,
+            value: $value,
+        ));
+    }
 }

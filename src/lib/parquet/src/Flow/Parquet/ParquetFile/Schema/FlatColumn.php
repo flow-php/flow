@@ -49,6 +49,28 @@ final class FlatColumn implements Column
                 $logicalType->name(),
             ));
         }
+
+        // The pairings arrow-rs 60.2 accepts, schema/types.rs:388-404.
+        $annotates = match ($logicalType?->name()) {
+            LogicalType::DATE => $type === PhysicalType::INT32,
+            LogicalType::TIMESTAMP => $type === PhysicalType::INT64,
+            LogicalType::TIME => $type
+                === (
+                    $logicalType->timeData()?->unit() === TimeUnit::MILLISECONDS
+                        ? PhysicalType::INT32
+                        : PhysicalType::INT64
+                ),
+            default => true,
+        };
+
+        if (!$annotates) {
+            throw new InvalidArgumentException(sprintf(
+                'Column "%s": cannot annotate %s from %s',
+                $name,
+                (string) $logicalType?->name(),
+                $type->name,
+            ));
+        }
     }
 
     public static function boolean(string $name, Repetition $repetition = Repetition::OPTIONAL): self
@@ -303,7 +325,11 @@ final class FlatColumn implements Column
 
     public function isList(): bool
     {
-        return false;
+        return (
+            $this->repetition === Repetition::REPEATED
+            && $this->parent?->isList() !== true
+            && $this->parent?->isMap() !== true
+        );
     }
 
     public function isMap(): bool
@@ -369,7 +395,6 @@ final class FlatColumn implements Column
         }
 
         $level = $this->repetition === Repetition::REQUIRED ? 0 : 1;
-        $level += $this->repetition === Repetition::REPEATED ? 1 : 0;
 
         return $this->maxDefinitionsLevel = $this->parent ? $level + $this->parent->maxDefinitionsLevel() : $level;
     }

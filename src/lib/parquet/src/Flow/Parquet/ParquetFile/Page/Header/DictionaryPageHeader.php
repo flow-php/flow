@@ -18,7 +18,7 @@ final readonly class DictionaryPageHeader
     public static function fromThrift(ThriftDictionaryPageHeader $thrift): self
     {
         return new self(
-            Encodings::from(
+            Encodings::fromThrift(
                 $thrift->encoding ?? throw InvalidArgumentException::missingThriftField(
                     'DictionaryPageHeader',
                     'encoding',

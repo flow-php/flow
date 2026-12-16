@@ -10,6 +10,7 @@ use Flow\Parquet\Data\BitWidth;
 use Flow\Parquet\Data\PlainValueUnpacker;
 use Flow\Parquet\Data\RLEBitPackedHybrid;
 use Flow\Parquet\Dremel\ColumnData\ReadFlatColumnValues;
+use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\ParquetFile\Page\Dictionary;
 use Flow\Parquet\ParquetFile\Page\Header\DataPageHeader;
 use Flow\Parquet\ParquetFile\Page\Header\DataPageHeaderV2;
@@ -18,6 +19,7 @@ use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 
 use function array_fill;
 use function iterator_to_array;
+use function max;
 
 final readonly class ColumnDataDecoder
 {
@@ -63,6 +65,9 @@ final readonly class ColumnDataDecoder
             $definitionLevels = array_fill(0, max(0, $pageHeader->valuesCount()), $column->maxDefinitionsLevel());
         }
 
+        $this->assertLevelsWithinMax($column, 'repetition', $repetitionLevels, $column->maxRepetitionsLevel());
+        $this->assertLevelsWithinMax($column, 'definition', $definitionLevels, $column->maxDefinitionsLevel());
+
         return new ReadFlatColumnValues(
             $column,
             $this->pageValues->decode(
@@ -78,41 +83,40 @@ final readonly class ColumnDataDecoder
     }
 
     public function decodeDataV2(
-        string $buffer,
+        string $repetitionBytes,
+        string $definitionBytes,
+        string $values,
         FlatColumn $column,
         DataPageHeaderV2 $pageHeader,
         ?Dictionary $dictionary = null,
     ): ReadFlatColumnValues {
-        $reader = new BinaryBufferReader($buffer);
-
         $RLEBitPackedHybrid = new RLEBitPackedHybrid();
 
-        if ($column->maxRepetitionsLevel()) {
-            $repetitionLevels = $this->readRLEBitPackedHybrid(
-                $reader,
+        $repetitionLevels = $column->maxRepetitionsLevel()
+            ? $this->readRLEBitPackedHybrid(
+                new BinaryBufferReader($repetitionBytes),
                 $RLEBitPackedHybrid,
                 BitWidth::calculate($column->maxRepetitionsLevel()),
                 $pageHeader->valuesCount(),
-            );
-        } else {
-            $repetitionLevels = array_fill(0, max(0, $pageHeader->valuesCount()), 0);
-        }
+            )
+            : array_fill(0, max(0, $pageHeader->valuesCount()), 0);
 
-        if ($column->maxDefinitionsLevel()) {
-            $definitionLevels = $this->readRLEBitPackedHybrid(
-                $reader,
+        $definitionLevels = $column->maxDefinitionsLevel()
+            ? $this->readRLEBitPackedHybrid(
+                new BinaryBufferReader($definitionBytes),
                 $RLEBitPackedHybrid,
                 BitWidth::calculate($column->maxDefinitionsLevel()),
                 $pageHeader->valuesCount(),
-            );
-        } else {
-            $definitionLevels = array_fill(0, max(0, $pageHeader->valuesCount()), $column->maxDefinitionsLevel());
-        }
+            )
+            : array_fill(0, max(0, $pageHeader->valuesCount()), $column->maxDefinitionsLevel());
+
+        $this->assertLevelsWithinMax($column, 'repetition', $repetitionLevels, $column->maxRepetitionsLevel());
+        $this->assertLevelsWithinMax($column, 'definition', $definitionLevels, $column->maxDefinitionsLevel());
 
         return new ReadFlatColumnValues(
             $column,
             $this->pageValues->decode(
-                $reader,
+                new BinaryBufferReader($values),
                 $column,
                 $pageHeader->encoding(),
                 $this->countValues($definitionLevels, $column),
@@ -131,6 +135,18 @@ final readonly class ColumnDataDecoder
             $column,
             $pageHeader->valuesCount(),
         )));
+    }
+
+    /**
+     * @param array<int> $levels
+     */
+    private function assertLevelsWithinMax(FlatColumn $column, string $kind, array $levels, int $maxLevel): void
+    {
+        if ($levels !== [] && max($levels) > $maxLevel) {
+            throw new RuntimeException(
+                "Column {$column->flatPath()}: {$kind} level " . max($levels) . " is above the max {$maxLevel}",
+            );
+        }
     }
 
     /**

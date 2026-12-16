@@ -6,10 +6,10 @@ use std::sync::Arc;
 use arrow_array::builder::LargeBinaryBuilder;
 use arrow_array::cast::AsArray;
 use arrow_array::types::{
-    Date32Type, Date64Type, Decimal128Type, Decimal256Type, DecimalType, DurationMicrosecondType, Float32Type,
-    Float64Type, GenericBinaryType, Int16Type, Int32Type, Int64Type, Int8Type, Time32MillisecondType, Time32SecondType,
-    Time64NanosecondType, TimestampMicrosecondType, TimestampMillisecondType, TimestampNanosecondType,
-    TimestampSecondType, UInt16Type, UInt32Type, UInt64Type, UInt8Type,
+    Date32Type, Date64Type, Decimal128Type, Decimal256Type, DecimalType, DurationMicrosecondType, Float16Type,
+    Float32Type, Float64Type, GenericBinaryType, Int16Type, Int32Type, Int64Type, Int8Type, Time32MillisecondType,
+    Time32SecondType, Time64NanosecondType, TimestampMicrosecondType, TimestampMillisecondType,
+    TimestampNanosecondType, TimestampSecondType, UInt16Type, UInt32Type, UInt64Type, UInt8Type,
 };
 use arrow_array::{
     make_array, Array, ArrayRef, ArrowPrimitiveType, BinaryArray, FixedSizeBinaryArray, Float64Array, GenericByteArray,
@@ -65,7 +65,9 @@ fn canonical_data_type(data_type: &DataType) -> Result<DataType, Error> {
         DataType::Int8 | DataType::Int16 | DataType::Int32 | DataType::UInt8 | DataType::UInt16 | DataType::UInt32 => {
             DataType::Int64
         }
-        DataType::Float32 | DataType::Decimal128(_, _) | DataType::Decimal256(_, _) => DataType::Float64,
+        DataType::Float16 | DataType::Float32 | DataType::Decimal128(_, _) | DataType::Decimal256(_, _) => {
+            DataType::Float64
+        }
         DataType::Utf8
         | DataType::Binary
         | DataType::LargeUtf8
@@ -277,6 +279,11 @@ fn cast(array: &ArrayRef) -> Result<ArrayRef, Error> {
         DataType::UInt16 => widened::<UInt16Type>(array),
         DataType::UInt32 => widened::<UInt32Type>(array),
         DataType::UInt64 => decimal_text(array),
+        DataType::Float16 => Arc::new(
+            array
+                .as_primitive::<Float16Type>()
+                .unary::<_, Float64Type>(|v| v.to_f64()),
+        ),
         DataType::Float32 => Arc::new(array.as_primitive::<Float32Type>().unary::<_, Float64Type>(f64::from)),
         DataType::LargeUtf8 | DataType::LargeBinary => retagged(array, DataType::LargeBinary),
         DataType::FixedSizeBinary(_) => fixed_binary(array),
@@ -623,15 +630,15 @@ mod tests {
     use arrow_array::builder::{Int32Builder, LargeStringBuilder, ListBuilder, MapBuilder};
     use arrow_array::cast::AsArray;
     use arrow_array::types::{
-        Date32Type, Decimal128Type, DurationMicrosecondType, Float32Type, Float64Type, Int64Type, Int8Type,
-        Time32MillisecondType, Time64MicrosecondType, Time64NanosecondType, TimestampMicrosecondType,
+        Date32Type, Decimal128Type, DurationMicrosecondType, Float16Type, Float32Type, Float64Type, Int64Type,
+        Int8Type, Time32MillisecondType, Time64MicrosecondType, Time64NanosecondType, TimestampMicrosecondType,
         TimestampMillisecondType, TimestampNanosecondType, UInt64Type,
     };
     use arrow_array::{
-        Array, ArrayRef, BinaryArray, BooleanArray, Date32Array, Date64Array, Decimal128Array, Decimal256Array,
-        DurationMicrosecondArray, FixedSizeBinaryArray, Float32Array, Float64Array, Int16Array, Int32Array, Int64Array,
-        Int8Array, LargeBinaryArray, LargeListArray, LargeStringArray, ListArray, StringArray, StructArray,
-        Time32MillisecondArray, Time32SecondArray, Time64MicrosecondArray, Time64NanosecondArray,
+        Array, ArrayRef, ArrowPrimitiveType, BinaryArray, BooleanArray, Date32Array, Date64Array, Decimal128Array,
+        Decimal256Array, DurationMicrosecondArray, FixedSizeBinaryArray, Float32Array, Float64Array, Int16Array,
+        Int32Array, Int64Array, Int8Array, LargeBinaryArray, LargeListArray, LargeStringArray, ListArray, StringArray,
+        StructArray, Time32MillisecondArray, Time32SecondArray, Time64MicrosecondArray, Time64NanosecondArray,
         TimestampMicrosecondArray, TimestampMillisecondArray, TimestampNanosecondArray, TimestampSecondArray,
         UInt16Array, UInt32Array, UInt64Array, UInt8Array,
     };
@@ -755,6 +762,28 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec![Some(1_000), None]
         );
+    }
+
+    #[test]
+    fn float16_widens_to_float64_keeping_nan_signed_zero_and_infinity() {
+        let halves = Float32Array::from(vec![
+            Some(1.0),
+            Some(-2.0),
+            Some(f32::NAN),
+            Some(-0.0),
+            Some(f32::INFINITY),
+            None,
+        ])
+        .unary::<_, Float16Type>(<Float16Type as ArrowPrimitiveType>::Native::from_f32);
+        let canonical = read(Arc::new(halves));
+        let values = canonical.as_primitive::<Float64Type>().iter().collect::<Vec<_>>();
+
+        assert_eq!(values[0], Some(1.0));
+        assert_eq!(values[1], Some(-2.0));
+        assert!(values[2].unwrap().is_nan());
+        assert!(values[3].unwrap() == 0.0 && values[3].unwrap().is_sign_negative());
+        assert_eq!(values[4], Some(f64::INFINITY));
+        assert_eq!(values[5], None);
     }
 
     #[test]

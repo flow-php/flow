@@ -6,7 +6,6 @@ namespace Flow\Parquet\Writer\PageBuilder;
 
 use Flow\Parquet\Binary\ByteOrder;
 use Flow\Parquet\BinaryWriter\BinaryBufferWriter;
-use Flow\Parquet\Data\BitWidth;
 use Flow\Parquet\Data\RLEBitPackedHybrid;
 
 use function Flow\Parquet\Binary\encode_i32;
@@ -39,7 +38,7 @@ final readonly class RLEBitPackedPacker
         $this->bitPackedHybrid->encodeHybrid(new BinaryBufferWriter($dataBuffer), $bitWidth, $values);
         $outputBuffer = '';
         $outputWriter = new BinaryBufferWriter($outputBuffer);
-        $outputWriter->writeVarInts([BitWidth::fromArray($values)]);
+        $outputWriter->writeVarInts([$bitWidth]);
         $outputWriter->append($dataBuffer);
 
         return $outputBuffer;

@@ -74,6 +74,10 @@ final class BinaryBufferReader implements BinaryReader
 
     public function readBytes(int $total): string
     {
+        if ($total > $this->remainingBytes) {
+            throw new OutOfBoundsException("Cannot read {$total} bytes, the buffer has {$this->remainingBytes} left");
+        }
+
         $raw = substr($this->buffer, $this->positionBytes, $total);
 
         $this->positionBits += 8 * $total;

@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
+use function hex2bin;
 use function pack;
 
 final class StoredTemporalConverterTest extends TestCase
@@ -158,5 +159,12 @@ final class StoredTemporalConverterTest extends TestCase
         $this->expectExceptionMessageIsOrContains('INT96 timestamps are read only');
 
         StoredTemporalConverter::int96()->toParquetType(1);
+    }
+
+    #[TestWith(['00e02992d20900002cfe5100', 253_402_225_200_000_000])]
+    #[TestWith(['0060b9c76ee2ffffa8abb0f9', 9_089_380_393_200_000_000])]
+    public function test_int96_days_are_signed_and_the_micros_wrap_like_arrow_rs(string $hex, int $micros): void
+    {
+        static::assertSame($micros, StoredTemporalConverter::int96()->fromParquetType((string) hex2bin($hex)));
     }
 }

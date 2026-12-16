@@ -7,18 +7,26 @@ namespace Flow\Parquet\Tests\Unit\Reader;
 use Flow\Filesystem\Stream\MemorySourceStream;
 use Flow\Parquet\Binary\ByteOrder;
 use Flow\Parquet\Dremel\ColumnData\ReadFlatColumnValues;
+use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Options;
+use Flow\Parquet\ParquetFile\Schema\FlatColumn;
+use Flow\Parquet\ParquetFile\Schema\Repetition;
 use Flow\Parquet\Reader;
 use Flow\Parquet\Reader\ColumnChunkReader;
 use Flow\Parquet\Reader\PageReader;
 use Flow\Parquet\Tests\Context\MemoryParquetFile;
+use Flow\Parquet\Tests\Context\ThriftBytes;
 use Flow\Parquet\Tests\Double\ReadCountingSourceStream;
 use Flow\Parquet\Tests\Mother\ColumnChunkMother;
+use Flow\Parquet\ThriftModel\DataPageHeader as ThriftDataPageHeader;
+use Flow\Parquet\ThriftModel\PageHeader as ThriftPageHeader;
 use PHPUnit\Framework\TestCase;
 
 use function array_keys;
 use function array_map;
 use function iterator_to_array;
+use function pack;
+use function strlen;
 
 final class ColumnChunkReaderTest extends TestCase
 {
@@ -179,5 +187,86 @@ final class ColumnChunkReaderTest extends TestCase
         static::assertSame([0, 2, 4, 6, 8, 10], array_keys($pages));
         static::assertSame(1, $stream->reads);
         static::assertSame($chunk->totalCompressedSize(), $stream->bytes);
+    }
+
+    public function test_a_padded_parquet_816_chunk_is_read_up_to_its_values_count(): void
+    {
+        $bytes = MemoryParquetFile::pagedColumns();
+        $file = MemoryParquetFile::read(Reader::php(), $bytes);
+        $word = $file->schema()->getFlat('word');
+        $chunk = $file->metadata()->rowGroups()->all()[0]->getColumnChunk($word);
+        $reader = new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options());
+
+        static::assertSame(
+            array_keys(iterator_to_array($reader->read($chunk, $word, new MemorySourceStream($bytes)))),
+            array_keys(iterator_to_array($reader->read(
+                ColumnChunkMother::parquet816($chunk),
+                $word,
+                new MemorySourceStream($bytes),
+            ))),
+        );
+    }
+
+    public function test_a_chunk_that_ends_before_its_values_count_is_refused(): void
+    {
+        $bytes = MemoryParquetFile::pagedColumns();
+        $file = MemoryParquetFile::read(Reader::php(), $bytes);
+        $word = $file->schema()->getFlat('word');
+        $chunk = $file->metadata()->rowGroups()->all()[0]->getColumnChunk($word);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            "Column word: column chunk ends after {$chunk->valuesCount()} of "
+            . ($chunk->valuesCount() + 5)
+            . ' values',
+        );
+
+        iterator_to_array(new ColumnChunkReader(
+            new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()),
+            new Options(),
+        )->read(
+            ColumnChunkMother::claimingValues($chunk, $chunk->valuesCount() + 5),
+            $word,
+            new MemorySourceStream($bytes),
+        ));
+    }
+
+    public function test_an_index_page_is_skipped(): void
+    {
+        $column = FlatColumn::int32('i', Repetition::REQUIRED);
+        $bytes =
+            ThriftBytes::of(new ThriftPageHeader([
+                'type' => 1,
+                'uncompressed_page_size' => 3,
+                'compressed_page_size' => 3,
+            ]))
+            . 'xyz'
+            . ThriftBytes::of(new ThriftPageHeader([
+                'type' => 0,
+                'uncompressed_page_size' => 8,
+                'compressed_page_size' => 8,
+                'data_page_header' => new ThriftDataPageHeader([
+                    'num_values' => 2,
+                    'encoding' => 0,
+                    'definition_level_encoding' => 3,
+                    'repetition_level_encoding' => 3,
+                ]),
+            ]))
+            . pack('VV', 1, 2);
+
+        static::assertSame(
+            [2],
+            array_map(
+                static fn(ReadFlatColumnValues $page): int => $page->rowsCount(),
+                iterator_to_array(
+                    new ColumnChunkReader(new PageReader(ByteOrder::LITTLE_ENDIAN, new Options()), new Options())->read(
+                        ColumnChunkMother::spanning($column, 0, strlen($bytes)),
+                        $column,
+                        new MemorySourceStream($bytes),
+                    ),
+                    false,
+                ),
+            ),
+        );
     }
 }

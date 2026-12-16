@@ -14,6 +14,7 @@ use Flow\Parquet\Tests\Mother\ColumnChunkMother;
 use Flow\Parquet\ThriftModel\ColumnChunk as ThriftColumnChunk;
 use Flow\Parquet\ThriftModel\ColumnMetaData;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class ColumnChunkTest extends TestCase
@@ -183,5 +184,34 @@ final class ColumnChunkTest extends TestCase
         );
 
         ColumnChunk::fromThrift(new ThriftColumnChunk(['file_offset' => 4, 'meta_data' => $metadata]));
+    }
+
+    #[TestWith([4, 36, 0, 4])]
+    #[TestWith([0, 4, null, 4])]
+    #[TestWith([null, 4, null, 4])]
+    #[TestWith([null, 4, 0, 4])]
+    public function test_the_chunk_starts_at_a_set_dictionary_page_or_else_at_the_data_page(
+        ?int $dictionaryPageOffset,
+        int $dataPageOffset,
+        ?int $indexPageOffset,
+        int $pageOffset,
+    ): void {
+        static::assertSame(
+            $pageOffset,
+            new ColumnChunk(
+                PhysicalType::DOUBLE,
+                Compressions::UNCOMPRESSED,
+                2,
+                $dataPageOffset,
+                ['x'],
+                [],
+                32,
+                32,
+                $dictionaryPageOffset,
+                $dataPageOffset,
+                $indexPageOffset,
+                null,
+            )->pageOffset(),
+        );
     }
 }

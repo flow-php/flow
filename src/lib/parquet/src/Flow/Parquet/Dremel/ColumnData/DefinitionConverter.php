@@ -126,7 +126,7 @@ final class DefinitionConverter
             'templates' => [],
             'max_definition_level' => $maxDefinitionLevel,
             'repeated_count' => $repetitions->repeatedCount(),
-            'is_flat' => $repetitions->count() === 1,
+            'is_flat' => $repetitions->count() === 1 && !$repetitions->first()->isRepeated(),
             'is_first_required' => $repetitions->first()->isRequired(),
         ];
 

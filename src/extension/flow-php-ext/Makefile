@@ -28,6 +28,7 @@ build:
 	@echo "Building flow_php extension (Rust)..."
 	cargo build --release $(CARGO_FEATURES)
 	@mkdir -p $(MODULE_DIR)
+	@rm -f $(EXTENSION_SO)
 	@cp $(CARGO_OUTPUT) $(EXTENSION_SO)
 	@echo "Extension built: $(EXTENSION_SO)"
 

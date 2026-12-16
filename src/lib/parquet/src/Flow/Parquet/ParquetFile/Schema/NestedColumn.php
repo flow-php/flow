@@ -244,15 +244,23 @@ final class NestedColumn implements Column
             return $this->cachedListElement;
         }
 
-        $wrapper = $this->children[0] ?? null;
+        if (!$this->isListAnnotated()) {
+            return $this->cachedListElement = $this;
+        }
 
-        if (!$wrapper instanceof self) {
+        $repeated = $this->children[0] ?? null;
+
+        if ($repeated === null) {
             throw new InvalidArgumentException(
-                'Malformed list column ' . $this->flatPath() . ': missing nested list wrapper',
+                'Malformed list column ' . $this->flatPath() . ': missing repeated child',
             );
         }
 
-        $element = $wrapper->children[0] ?? null;
+        if (!$repeated instanceof self || $this->isTwoLevelListElement($repeated)) {
+            return $this->cachedListElement = $repeated;
+        }
+
+        $element = $repeated->children[0] ?? null;
 
         if ($element === null) {
             throw new InvalidArgumentException(
@@ -315,8 +323,17 @@ final class NestedColumn implements Column
 
     public function isList(): bool
     {
-        return $this->cachedIsList ??=
-            $this->logicalType()?->name() === 'LIST' || $this->convertedType() === ConvertedType::LIST;
+        if ($this->cachedIsList !== null) {
+            return $this->cachedIsList;
+        }
+
+        if ($this->parent?->isList() === true) {
+            return $this->cachedIsList = false;
+        }
+
+        return $this->cachedIsList =
+            $this->isListAnnotated()
+            || ($this->repetition === Repetition::REPEATED && !$this->isMap() && $this->parent?->isMap() !== true);
     }
 
     public function isMap(): bool
@@ -496,5 +513,23 @@ final class NestedColumn implements Column
     public function typeLength(): ?int
     {
         return null;
+    }
+
+    private function isListAnnotated(): bool
+    {
+        return $this->logicalType()?->name() === 'LIST' || $this->convertedType() === ConvertedType::LIST;
+    }
+
+    private function isTwoLevelListElement(self $repeated): bool
+    {
+        if (count($repeated->children) !== 1) {
+            return true;
+        }
+
+        return (
+            !$repeated->isListAnnotated()
+            && $repeated->children[0]->repetition() !== Repetition::REPEATED
+            && ($repeated->name === 'array' || $repeated->name === $this->name . '_tuple')
+        );
     }
 }

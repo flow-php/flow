@@ -12,6 +12,8 @@ use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\ParquetFile\Compressions;
 use Flow\Parquet\ParquetFile\Schema;
+use Flow\Parquet\ParquetFile\Schema\Column;
+use Flow\Parquet\ParquetFile\Schema\NestedColumn;
 use Throwable;
 
 use function file_exists;
@@ -80,6 +82,7 @@ final class Writer
             throw new InvalidArgumentException("File {$path} already exists");
         }
 
+        $this->assertWritable($schema->columns());
         $stream = NativeLocalDestinationStream::openBlank(path($path));
 
         try {
@@ -94,6 +97,7 @@ final class Writer
 
     public function openForStream(DestinationStream $stream, Schema $schema): void
     {
+        $this->assertWritable($schema->columns());
         $this->file = $this->engine->openForWrite($stream, $schema, $this->compression, $this->options);
     }
 
@@ -106,6 +110,7 @@ final class Writer
             throw new InvalidArgumentException("File {$path} already exists");
         }
 
+        $this->assertWritable($schema->columns());
         $stream = NativeLocalDestinationStream::openBlank(path($path));
 
         try {
@@ -148,6 +153,27 @@ final class Writer
      */
     public function writeStream(DestinationStream $stream, Schema $schema, iterable $rows): void
     {
+        $this->assertWritable($schema->columns());
         $this->engine->writeRows($stream, $schema, $this->compression, $this->options, $rows);
+    }
+
+    /**
+     * @param array<Column> $columns
+     */
+    private function assertWritable(array $columns): void
+    {
+        foreach ($columns as $column) {
+            if (!$column instanceof NestedColumn) {
+                continue;
+            }
+
+            if ($column->isList() && $column->getListElement() === $column) {
+                throw new InvalidArgumentException(
+                    "Column {$column->flatPath()}: a REPEATED group without a LIST annotation cannot be written, declare it with NestedColumn::list()",
+                );
+            }
+
+            $this->assertWritable($column->children());
+        }
     }
 }

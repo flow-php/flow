@@ -90,4 +90,12 @@ final class ReadFlatColumnValuesTest extends TestCase
             definitionLevels: [1, 1, 1],
         )->select(RowSelection::all(2));
     }
+
+    public function test_a_page_with_fewer_values_than_its_definition_levels_need_is_refused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Column int32: page has 1 values, its definition levels need 2');
+
+        new ReadFlatColumnValues(FlatColumn::int32('int32'), [2], repetitionLevels: [0, 0], definitionLevels: [1, 1]);
+    }
 }

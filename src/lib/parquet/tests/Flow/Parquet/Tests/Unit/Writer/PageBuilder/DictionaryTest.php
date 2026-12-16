@@ -24,25 +24,6 @@ use const NAN;
 
 final class DictionaryTest extends TestCase
 {
-    public static function byte_array_date_time_logical_types_provider(): Generator
-    {
-        yield 'BYTE_ARRAY with DATE logical type' => [PhysicalType::BYTE_ARRAY, LogicalType::date()];
-        yield 'BYTE_ARRAY with TIME logical type' => [PhysicalType::BYTE_ARRAY, LogicalType::time()];
-        yield 'BYTE_ARRAY with TIMESTAMP logical type' => [PhysicalType::BYTE_ARRAY, LogicalType::timestamp()];
-        yield 'FIXED_LEN_BYTE_ARRAY with DATE logical type' => [
-            PhysicalType::FIXED_LEN_BYTE_ARRAY,
-            LogicalType::date(),
-        ];
-        yield 'FIXED_LEN_BYTE_ARRAY with TIME logical type' => [
-            PhysicalType::FIXED_LEN_BYTE_ARRAY,
-            LogicalType::time(),
-        ];
-        yield 'FIXED_LEN_BYTE_ARRAY with TIMESTAMP logical type' => [
-            PhysicalType::FIXED_LEN_BYTE_ARRAY,
-            LogicalType::timestamp(),
-        ];
-    }
-
     public static function byte_array_string_logical_types_provider(): Generator
     {
         yield 'BYTE_ARRAY with STRING logical type' => [PhysicalType::BYTE_ARRAY, LogicalType::string()];
@@ -80,13 +61,10 @@ final class DictionaryTest extends TestCase
 
     public static function int64_int32_physical_types_provider(): Generator
     {
-        yield 'INT64 with DATE logical type' => [PhysicalType::INT64, LogicalType::date()];
         yield 'INT64 with TIME logical type' => [PhysicalType::INT64, LogicalType::time()];
         yield 'INT64 with TIMESTAMP logical type' => [PhysicalType::INT64, LogicalType::timestamp()];
         yield 'INT64 with null logical type' => [PhysicalType::INT64, null];
         yield 'INT32 with DATE logical type' => [PhysicalType::INT32, LogicalType::date()];
-        yield 'INT32 with TIME logical type' => [PhysicalType::INT32, LogicalType::time()];
-        yield 'INT32 with TIMESTAMP logical type' => [PhysicalType::INT32, LogicalType::timestamp()];
         yield 'INT32 with null logical type' => [PhysicalType::INT32, null];
     }
 
@@ -97,36 +75,6 @@ final class DictionaryTest extends TestCase
         $indices = $dictionary->intern([null, null, null]);
         static::assertSame([], $dictionary->values());
         static::assertSame([], $indices);
-    }
-
-    #[DataProvider('byte_array_date_time_logical_types_provider')]
-    public function test_byte_array_fixed_len_byte_array_with_date_time_logical_types(
-        PhysicalType $physicalType,
-        LogicalType $logicalType,
-    ): void {
-        $date1 = new DateTimeImmutable('2023-01-01');
-        $date2 = new DateTimeImmutable('2023-01-02');
-        $date3 = new DateTimeImmutable('2023-01-03');
-        $date4 = new DateTimeImmutable('2023-01-04');
-
-        $column = new FlatColumn('test_column', $physicalType, logicalType: $logicalType);
-        $dictionary = new Dictionary($column);
-        $indices = $dictionary->intern([
-            $date1,
-            $date2,
-            $date3,
-            $date2,
-            $date1,
-            $date4,
-            null,
-            $date3,
-        ]);
-        static::assertCount(4, $dictionary->values());
-        static::assertSame([0, 1, 2, 1, 0, 3, 2], $indices);
-        static::assertEquals($date1, $dictionary->values()[0]);
-        static::assertEquals($date2, $dictionary->values()[1]);
-        static::assertEquals($date3, $dictionary->values()[2]);
-        static::assertEquals($date4, $dictionary->values()[3]);
     }
 
     #[DataProvider('byte_array_string_logical_types_provider')]

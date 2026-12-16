@@ -11,8 +11,8 @@ use Flow\Parquet\ParquetFile\Schema\PhysicalType;
 
 use function array_map;
 use function array_merge;
+use function Flow\Parquet\Binary\unpack_bits;
 use function ord;
-use function strlen;
 
 final readonly class DeltaBinaryPackedDecoder
 {
@@ -107,9 +107,17 @@ final readonly class DeltaBinaryPackedDecoder
             if ($bitWidth === 0) {
                 $miniblockDeltas = array_fill(0, max(0, $valuesToRead), 0);
             } else {
-                $packedSize = (int) ceil(($miniblockSize * $bitWidth) / 8);
-                $packedRaw = $reader->readBytes($packedSize);
-                $miniblockDeltas = $this->unpackMiniblockFromString($packedRaw, $bitWidth, $valuesToRead);
+                $neededSize = (int) ceil(($valuesToRead * $bitWidth) / 8);
+                $remainingSize = $reader->remainingLength()->bytes();
+
+                if ($remainingSize < $neededSize) {
+                    throw new RuntimeException(
+                        "DELTA_BINARY_PACKED miniblock {$miniblockIndex} needs {$neededSize} bytes, {$remainingSize} are left",
+                    );
+                }
+
+                $packedRaw = $reader->readBytes(min((int) ceil(($miniblockSize * $bitWidth) / 8), $remainingSize));
+                $miniblockDeltas = unpack_bits($packedRaw, $bitWidth, $valuesToRead);
             }
 
             $actualDeltas = $this->deltaCalculator->calculateAbsoluteDeltas($miniblockDeltas, $minDelta);
@@ -173,70 +181,5 @@ final readonly class DeltaBinaryPackedDecoder
     private function reconstructValues(int $firstValue, array $deltas): array
     {
         return $this->deltaCalculator->reconstructValues($firstValue, $deltas);
-    }
-
-    /**
-     * @return array<int>
-     */
-    private function unpackMiniblockFromString(string $packedData, int $bitWidth, int $valuesToRead): array
-    {
-        if ($bitWidth > BitWidth::MAX_PACKED_IN_ACCUMULATOR) {
-            return $this->unpackMiniblockFromStringSafe($packedData, $bitWidth, $valuesToRead);
-        }
-
-        $values = [];
-        $mask = (1 << $bitWidth) - 1;
-        $accumulator = 0;
-        $accumulatedBits = 0;
-        $byteIndex = 0;
-        $dataLen = strlen($packedData);
-
-        for ($valueIndex = 0; $valueIndex < $valuesToRead; $valueIndex++) {
-            while ($accumulatedBits < $bitWidth) {
-                $accumulator |= ($byteIndex < $dataLen ? ord($packedData[$byteIndex]) : 0) << $accumulatedBits;
-                $byteIndex++;
-                $accumulatedBits += 8;
-            }
-
-            $values[] = $accumulator & $mask;
-            $accumulator >>= $bitWidth;
-            $accumulatedBits -= $bitWidth;
-        }
-
-        return $values;
-    }
-
-    /**
-     * @return array<int>
-     */
-    private function unpackMiniblockFromStringSafe(string $packedData, int $bitWidth, int $valuesToRead): array
-    {
-        $values = [];
-        $dataLen = strlen($packedData);
-        $globalBitOffset = 0;
-
-        for ($valueIndex = 0; $valueIndex < $valuesToRead; $valueIndex++) {
-            $value = 0;
-
-            for ($bit = 0; $bit < $bitWidth; $bit++) {
-                $byteIndex = intdiv($globalBitOffset, 8);
-                $bitIndex = $globalBitOffset % 8;
-
-                if ($byteIndex < $dataLen) {
-                    $byte = ord($packedData[$byteIndex]);
-                    $bitValue = ($byte >> $bitIndex) & 1;
-
-                    if ($bitValue) {
-                        $value |= 1 << $bit;
-                    }
-                }
-
-                $globalBitOffset++;
-            }
-
-            $values[] = $value;
-        }
-
-        return $values;
     }
 }
