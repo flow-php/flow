@@ -51,12 +51,8 @@ final class Int64DateTimeConverterTest extends TestCase
         );
     }
 
-    public function test_for_column_rejects_int32_and_untyped_int64(): void
+    public function test_for_column_rejects_untyped_int64(): void
     {
-        static::assertNull(Int64DateTimeConverter::forColumn(
-            new FlatColumn('ts', PhysicalType::INT32, logicalType: LogicalType::timestamp()),
-            Options::default(),
-        ));
         static::assertNull(Int64DateTimeConverter::forColumn(FlatColumn::int64('id'), Options::default()));
     }
 

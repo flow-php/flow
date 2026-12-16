@@ -17,7 +17,9 @@ use Flow\Parquet\Thrift\PhpFileStream;
 use Flow\Parquet\ThriftModel\PageHeader as ThriftPageHeader;
 use Throwable;
 
-use function fseek;
+use function array_key_exists;
+use function feof;
+use function fstat;
 use function ftell;
 
 final readonly class PageHeader
@@ -32,7 +34,7 @@ final readonly class PageHeader
     ) {}
 
     /**
-     * The header at the stream's position, which is left after it; null, the position kept, when none is there.
+     * The header at the stream's position, which is left after it; null at the end of the stream.
      *
      * @param resource $stream
      */
@@ -40,17 +42,26 @@ final readonly class PageHeader
     {
         $currentOffset = ftell($stream);
 
+        if ($currentOffset === false) {
+            throw new RuntimeException('Cannot determine the page stream position of a page header');
+        }
+
+        $stat = fstat($stream);
+
+        if (feof($stream) || ($stat !== false && array_key_exists('size', $stat) && $currentOffset === $stat['size'])) {
+            return null;
+        }
+
         try {
             $thriftHeader = new ThriftPageHeader();
             @$thriftHeader->read(new CompactProtocol(new PhpFileStream($stream)));
 
             return self::fromThrift($thriftHeader, $options);
-        } catch (Throwable) {
-            if ($currentOffset !== false) {
-                fseek($stream, $currentOffset);
-            }
-
-            return null;
+        } catch (Throwable $previous) {
+            throw new RuntimeException(
+                "Cannot read page header at offset {$currentOffset}: {$previous->getMessage()}",
+                previous: $previous,
+            );
         }
     }
 

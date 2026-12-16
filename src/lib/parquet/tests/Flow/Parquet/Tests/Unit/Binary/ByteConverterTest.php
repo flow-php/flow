@@ -32,7 +32,9 @@ use function Flow\Parquet\Binary\encode_u16;
 use function Flow\Parquet\Binary\encode_u32;
 use function Flow\Parquet\Binary\encode_u64;
 use function Flow\Parquet\Binary\encode_u8;
+use function Flow\Parquet\Binary\unpack_bits;
 use function pack;
+use function str_repeat;
 use function strlen;
 use function unpack;
 
@@ -339,5 +341,12 @@ final class ByteConverterTest extends TestCase
     public function test_encode_returns_correct_byte_length_for_u8(): void
     {
         static::assertSame(1, strlen(encode_u8([1])));
+    }
+
+    public function test_unpack_bits_reads_values_lsb_first_at_any_width(): void
+    {
+        static::assertSame([0, 1, 3], unpack_bits("\x34", 2, 3));
+        static::assertSame([0, 0], unpack_bits('', 0, 2));
+        static::assertSame([-1, 1], unpack_bits(str_repeat("\xFF", 8) . "\x01" . str_repeat("\x00", 7), 64, 2));
     }
 }

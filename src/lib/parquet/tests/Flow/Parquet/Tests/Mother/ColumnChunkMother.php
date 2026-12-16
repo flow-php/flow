@@ -27,6 +27,15 @@ final class ColumnChunkMother
         return ColumnChunk::fromThrift($thrift);
     }
 
+    public static function claimingValues(ColumnChunk $chunk, int $valuesCount): ColumnChunk
+    {
+        $thrift = $chunk->toThrift();
+        $metadata = $thrift->meta_data ?? throw new InvalidArgumentException('No column metadata');
+        $metadata->num_values = $valuesCount;
+
+        return ColumnChunk::fromThrift($thrift);
+    }
+
     public static function withBloomFilter(FlatColumn $column, int $offset, ?int $length): ColumnChunk
     {
         return new ColumnChunk(

@@ -218,18 +218,27 @@ final class SchemaConverter
         }
 
         if ($column->isMap()) {
+            $mapValueColumn = $column->getMapValueColumn();
+
+            if ($mapValueColumn === null) {
+                return new ListDefinition(
+                    $column->name(),
+                    type_list($this->parquetToFlowType($column->getMapKeyColumn())),
+                    $nullable,
+                );
+            }
+
             $keyType = $this->parquetToFlowType($column->getMapKeyColumn());
 
             if (!$keyType instanceof IntegerType && !$keyType instanceof StringType) {
                 throw new RuntimeException('Flow expects map key type to be string or integer type.');
             }
 
-            $mapValueColumn = $column->getMapValueColumn();
-            $valueType = $mapValueColumn !== null
-                ? $this->parquetToFlowType($mapValueColumn)
-                : type_optional(type_string());
-
-            return new MapDefinition($column->name(), type_map($keyType, $valueType), $nullable);
+            return new MapDefinition(
+                $column->name(),
+                type_map($keyType, $this->parquetToFlowType($mapValueColumn)),
+                $nullable,
+            );
         }
 
         $elements = [];
@@ -297,18 +306,23 @@ final class SchemaConverter
         }
 
         if ($column->isMap()) {
+            $mapValueColumn = $column->getMapValueColumn();
+
+            if ($mapValueColumn === null) {
+                return $nullable
+                    ? type_optional(type_list($this->parquetToFlowType($column->getMapKeyColumn())))
+                    : type_list($this->parquetToFlowType($column->getMapKeyColumn()));
+            }
+
             $keyType = $this->parquetToFlowType($column->getMapKeyColumn());
 
             if (!$keyType instanceof IntegerType && !$keyType instanceof StringType) {
                 throw new RuntimeException('Flow expects map key type to be string or integer type.');
             }
 
-            $mapValueColumn = $column->getMapValueColumn();
-            $valueType = $mapValueColumn !== null
-                ? $this->parquetToFlowType($mapValueColumn)
-                : type_optional(type_string());
-
-            return $nullable ? type_optional(type_map($keyType, $valueType)) : type_map($keyType, $valueType);
+            return $nullable
+                ? type_optional(type_map($keyType, $this->parquetToFlowType($mapValueColumn)))
+                : type_map($keyType, $this->parquetToFlowType($mapValueColumn));
         }
 
         $elements = [];

@@ -29,7 +29,7 @@ final readonly class DataPageHeaderV2
             (int) $thrift->num_values,
             (int) $thrift->num_nulls,
             (int) $thrift->num_rows,
-            Encodings::from(
+            Encodings::fromThrift(
                 $thrift->encoding ?? throw InvalidArgumentException::missingThriftField(
                     'DataPageHeaderV2',
                     'encoding',

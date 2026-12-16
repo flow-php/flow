@@ -15,6 +15,7 @@ use Flow\Parquet\ParquetFile\Schema\LogicalType;
 use Flow\Parquet\ParquetFile\Schema\PhysicalType;
 use Flow\Parquet\ParquetFile\Schema\TimeUnit;
 
+use function abs;
 use function bin2hex;
 use function Flow\Parquet\floor_div;
 use function get_debug_type;
@@ -24,6 +25,9 @@ use function is_string;
 use function sprintf;
 use function strlen;
 use function unpack;
+
+use const PHP_INT_MAX;
+use const PHP_INT_MIN;
 
 final readonly class StoredTemporalConverter implements Converter
 {
@@ -126,6 +130,41 @@ final readonly class StoredTemporalConverter implements Converter
             throw new RuntimeException('Failed to unpack INT96 bytes: ' . bin2hex($bytes));
         }
 
-        return (($parts['days'] - 2_440_588) * 86_400_000_000) + floor_div($parts['nanos'], 1_000);
+        $days = ($parts['days'] >= 0x8000_0000 ? $parts['days'] - 0x1_0000_0000 : $parts['days']) - 2_440_588;
+        return $this->wrappingAdd(
+            abs($days) <= intdiv(PHP_INT_MAX, 86_400_000_000) ? $days * 86_400_000_000 : $this->wrappingMicros($days),
+            intdiv($parts['nanos'], 1_000),
+        );
+    }
+
+    private function wrappingMicros(int $days): int
+    {
+        $micros = 0;
+
+        // 16-bit limbs keep every partial product inside int64; arrow-rs wraps the same product.
+        for ($daysLimb = 0; $daysLimb < 4; $daysLimb++) {
+            for ($factorLimb = 0; ($daysLimb + $factorLimb) < 4; $factorLimb++) {
+                $micros = $this->wrappingAdd(
+                    $micros,
+                    ((($days >> (16 * $daysLimb)) & 0xFFFF) * ((86_400_000_000 >> (16 * $factorLimb)) & 0xFFFF))
+                    << (16 * ($daysLimb + $factorLimb)),
+                );
+            }
+        }
+
+        return $micros;
+    }
+
+    private function wrappingAdd(int $left, int $right): int
+    {
+        if ($right > 0 && $left > (PHP_INT_MAX - $right)) {
+            return $left + PHP_INT_MIN + $right + PHP_INT_MIN;
+        }
+
+        if ($right < 0 && $left < (PHP_INT_MIN - $right)) {
+            return $left - PHP_INT_MIN + $right - PHP_INT_MIN;
+        }
+
+        return $left + $right;
     }
 }

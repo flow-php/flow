@@ -64,6 +64,15 @@ final class FlatColumnTest extends TestCase
         FlatColumn::decimal('x', $precision, 2);
     }
 
+    public function test_a_repeated_leaf_adds_one_definition_level_and_is_a_list_of_itself(): void
+    {
+        $column = Schema::with(FlatColumn::int32('ints', Repetition::REPEATED))->getFlat('ints');
+
+        static::assertSame(1, $column->maxDefinitionsLevel());
+        static::assertSame($column->repetitions()->maxDefinitionLevel(), $column->maxDefinitionsLevel());
+        static::assertTrue($column->isList());
+    }
+
     public function test_from_thrift_derives_logical_type_from_converted_type(): void
     {
         $timestamp = FlatColumn::fromThrift(new SchemaElement([
@@ -135,7 +144,7 @@ final class FlatColumnTest extends TestCase
     }
 
     /**
-     * @return Generator<string, array{LogicalType, ConvertedType}>
+     * @return Generator<string, array{0: LogicalType, 1: ConvertedType, 2?: PhysicalType}>
      */
     public static function agreeing_annotations(): Generator
     {
@@ -144,17 +153,19 @@ final class FlatColumnTest extends TestCase
         yield 'json' => [LogicalType::json(), ConvertedType::JSON];
         yield 'bson' => [LogicalType::bson(), ConvertedType::BSON];
         yield 'decimal' => [LogicalType::decimal(2, 10), ConvertedType::DECIMAL];
-        yield 'date' => [LogicalType::date(), ConvertedType::DATE];
+        yield 'date' => [LogicalType::date(), ConvertedType::DATE, PhysicalType::INT32];
         yield 'time millis' => [
             new LogicalType(LogicalType::TIME, time: new Time(true, TimeUnit::MILLISECONDS)),
             ConvertedType::TIME_MILLIS,
+            PhysicalType::INT32,
         ];
-        yield 'time micros' => [LogicalType::time(), ConvertedType::TIME_MICROS];
+        yield 'time micros' => [LogicalType::time(), ConvertedType::TIME_MICROS, PhysicalType::INT64];
         yield 'timestamp millis' => [
             new LogicalType(LogicalType::TIMESTAMP, timestamp: new Timestamp(true, TimeUnit::MILLISECONDS)),
             ConvertedType::TIMESTAMP_MILLIS,
+            PhysicalType::INT64,
         ];
-        yield 'timestamp micros' => [LogicalType::timestamp(), ConvertedType::TIMESTAMP_MICROS];
+        yield 'timestamp micros' => [LogicalType::timestamp(), ConvertedType::TIMESTAMP_MICROS, PhysicalType::INT64];
         yield 'int8' => [LogicalType::integer(8, true), ConvertedType::INT_8];
         yield 'int16' => [LogicalType::integer(16, true), ConvertedType::INT_16];
         yield 'int32' => [LogicalType::integer(32, true), ConvertedType::INT_32];
@@ -166,42 +177,47 @@ final class FlatColumnTest extends TestCase
     }
 
     /**
-     * @return Generator<string, array{LogicalType}>
+     * @return Generator<string, array{0: LogicalType, 1?: PhysicalType}>
      */
     public static function logical_types_without_a_converted_type(): Generator
     {
         yield 'uuid' => [LogicalType::uuid()];
         yield 'float16' => [new LogicalType(LogicalType::FLOAT16)];
-        yield 'time nanos' => [new LogicalType(LogicalType::TIME, time: new Time(true, TimeUnit::NANOSECONDS))];
+        yield 'time nanos' => [
+            new LogicalType(LogicalType::TIME, time: new Time(true, TimeUnit::NANOSECONDS)),
+            PhysicalType::INT64,
+        ];
         yield 'timestamp nanos' => [
             new LogicalType(LogicalType::TIMESTAMP, timestamp: new Timestamp(true, TimeUnit::NANOSECONDS)),
+            PhysicalType::INT64,
         ];
         yield 'unknown' => [LogicalType::unknown()];
     }
 
     #[DataProvider('agreeing_annotations')]
-    public function test_a_logical_type_writes_its_converted_type(LogicalType $logical, ConvertedType $converted): void
-    {
+    public function test_a_logical_type_writes_its_converted_type(
+        LogicalType $logical,
+        ConvertedType $converted,
+        PhysicalType $physical = PhysicalType::BYTE_ARRAY,
+    ): void {
         static::assertSame($converted, $logical->convertedType());
         static::assertSame(
             $converted->value,
-            new FlatColumn('c', PhysicalType::BYTE_ARRAY, logicalType: $logical)->toThrift()->converted_type,
+            new FlatColumn('c', $physical, logicalType: $logical)->toThrift()->converted_type,
         );
         static::assertSame(
             $converted->value,
-            new FlatColumn('c', PhysicalType::BYTE_ARRAY, $converted, $logical)->toThrift()->converted_type,
+            new FlatColumn('c', $physical, $converted, $logical)->toThrift()->converted_type,
         );
     }
 
     #[DataProvider('logical_types_without_a_converted_type')]
-    public function test_a_logical_type_without_a_converted_equivalent_writes_none(LogicalType $logical): void
-    {
+    public function test_a_logical_type_without_a_converted_equivalent_writes_none(
+        LogicalType $logical,
+        PhysicalType $physical = PhysicalType::BYTE_ARRAY,
+    ): void {
         static::assertNull($logical->convertedType());
-        static::assertNull(new FlatColumn(
-            'c',
-            PhysicalType::BYTE_ARRAY,
-            logicalType: $logical,
-        )->toThrift()->converted_type);
+        static::assertNull(new FlatColumn('c', $physical, logicalType: $logical)->toThrift()->converted_type);
     }
 
     public function test_a_converted_type_alone_is_written_as_given(): void
@@ -253,5 +269,57 @@ final class FlatColumnTest extends TestCase
         );
 
         FlatColumn::fromThrift(new SchemaElement(['type' => 2]));
+    }
+
+    /**
+     * @return Generator<string, array{PhysicalType, LogicalType, string}>
+     */
+    public static function refused_temporal_annotations(): Generator
+    {
+        yield 'TIMESTAMP on FIXED_LEN_BYTE_ARRAY' => [
+            PhysicalType::FIXED_LEN_BYTE_ARRAY,
+            LogicalType::timestamp(),
+            'cannot annotate TIMESTAMP from FIXED_LEN_BYTE_ARRAY',
+        ];
+        yield 'TIMESTAMP on INT32' => [
+            PhysicalType::INT32,
+            LogicalType::timestamp(),
+            'cannot annotate TIMESTAMP from INT32',
+        ];
+        yield 'DATE on INT64' => [PhysicalType::INT64, LogicalType::date(), 'cannot annotate DATE from INT64'];
+        yield 'TIME MILLIS on INT64' => [
+            PhysicalType::INT64,
+            new LogicalType(LogicalType::TIME, time: new Time(false, TimeUnit::MILLISECONDS)),
+            'cannot annotate TIME from INT64',
+        ];
+        yield 'TIME MICROS on INT32' => [PhysicalType::INT32, LogicalType::time(), 'cannot annotate TIME from INT32'];
+    }
+
+    #[DataProvider('refused_temporal_annotations')]
+    public function test_a_temporal_logical_type_on_a_physical_type_arrow_rs_refuses_is_refused(
+        PhysicalType $physicalType,
+        LogicalType $logicalType,
+        string $message,
+    ): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Column "t": ' . $message);
+
+        new FlatColumn('t', $physicalType, logicalType: $logicalType, typeLength: 12);
+    }
+
+    public function test_temporal_logical_types_on_the_physical_types_arrow_rs_allows_are_built(): void
+    {
+        static::assertSame(['TIMESTAMP', 'DATE', 'TIME', 'TIME'], [
+            new FlatColumn('t', PhysicalType::INT64, logicalType: LogicalType::timestamp())->logicalType()?->name(),
+            new FlatColumn('t', PhysicalType::INT32, logicalType: LogicalType::date())->logicalType()?->name(),
+            new FlatColumn('t', PhysicalType::INT64, logicalType: LogicalType::time())->logicalType()?->name(),
+            new FlatColumn(
+                't',
+                PhysicalType::INT32,
+                logicalType: new LogicalType(LogicalType::TIME, time: new Time(false, TimeUnit::MILLISECONDS)),
+            )
+                ->logicalType()
+                ?->name(),
+        ]);
     }
 }

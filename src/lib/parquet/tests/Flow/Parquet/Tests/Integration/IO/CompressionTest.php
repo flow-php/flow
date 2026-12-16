@@ -6,6 +6,8 @@ namespace Flow\Parquet\Tests\Integration\IO;
 
 use Faker\Factory;
 use Flow\Parquet\Consts;
+use Flow\Parquet\Engine\PhpParquetEngine;
+use Flow\Parquet\Engine\RustParquetEngine;
 use Flow\Parquet\Option;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Compressions;
@@ -278,6 +280,32 @@ class CompressionTest extends ParquetIntegrationTestCase
             $rows,
             iterator_to_array(
                 new Reader(engine: $engine)
+                    ->read($path)
+                    ->values(),
+            ),
+        );
+    }
+
+    #[Group('lz4-extension')]
+    public function test_lz4_written_by_the_php_engine_is_read_by_the_rust_engine(): void
+    {
+        if (!extension_loaded('lz4') || !extension_loaded('arrow')) {
+            static::markTestSkipped('The lz4 and arrow extensions are not available');
+        }
+
+        $path = TestParquetFile::path($this);
+        $rows = array_map(static fn(int $id): array => ['id' => $id, 'name' => "name {$id}"], range(1, 288));
+
+        new Writer(compression: Compressions::LZ4, engine: new PhpParquetEngine())->write(
+            $path,
+            Schema::with(FlatColumn::int64('id'), FlatColumn::string('name')),
+            $rows,
+        );
+
+        static::assertSame(
+            $rows,
+            iterator_to_array(
+                new Reader(engine: new RustParquetEngine())
                     ->read($path)
                     ->values(),
             ),

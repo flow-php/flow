@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Parquet\Binary;
 
+use Flow\Parquet\Data\BitWidth;
 use Flow\Parquet\Exception\InvalidArgumentException;
 use OverflowException;
 
@@ -428,4 +429,54 @@ function decode_decimal(string $bytes, int $scale): float
         $negative ? bcsub($unscaled, bcpow('2', (string) (8 * $byteLength))) : $unscaled,
         $scale,
     );
+}
+
+/**
+ * @return list<int>
+ */
+function unpack_bits(string $packed, int $bitWidth, int $count): array
+{
+    $values = [];
+    $length = strlen($packed);
+
+    if ($bitWidth > BitWidth::MAX_PACKED_IN_ACCUMULATOR) {
+        $bitOffset = 0;
+
+        for ($index = 0; $index < $count; $index++) {
+            $value = 0;
+
+            for ($bit = 0; $bit < $bitWidth; $bit++) {
+                $byteIndex = $bitOffset >> 3;
+
+                if ($byteIndex < $length && ((ord($packed[$byteIndex]) >> ($bitOffset & 7)) & 1) === 1) {
+                    $value |= 1 << $bit;
+                }
+
+                $bitOffset++;
+            }
+
+            $values[] = $value;
+        }
+
+        return $values;
+    }
+
+    $mask = (1 << $bitWidth) - 1;
+    $accumulator = 0;
+    $accumulatedBits = 0;
+    $byteIndex = 0;
+
+    for ($index = 0; $index < $count; $index++) {
+        while ($accumulatedBits < $bitWidth) {
+            $accumulator |= ($byteIndex < $length ? ord($packed[$byteIndex]) : 0) << $accumulatedBits;
+            $byteIndex++;
+            $accumulatedBits += 8;
+        }
+
+        $values[] = $accumulator & $mask;
+        $accumulator >>= $bitWidth;
+        $accumulatedBits -= $bitWidth;
+    }
+
+    return $values;
 }

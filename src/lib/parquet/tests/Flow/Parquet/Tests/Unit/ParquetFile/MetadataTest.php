@@ -7,6 +7,7 @@ namespace Flow\Parquet\Tests\Unit\ParquetFile;
 use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\ParquetFile\ColumnOrder;
 use Flow\Parquet\ParquetFile\Metadata;
+use Flow\Parquet\ParquetFile\RowGroup;
 use Flow\Parquet\ParquetFile\RowGroups;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
@@ -131,5 +132,19 @@ final class MetadataTest extends TestCase
         );
 
         Metadata::fromThrift($footer);
+    }
+
+    public function test_rows_number_is_the_sum_of_the_row_groups_not_the_footer_value(): void
+    {
+        $thrift = new Metadata(
+            Schema::with(FlatColumn::string('name')),
+            new RowGroups([new RowGroup([], 2), new RowGroup([], 4)]),
+            0,
+            1,
+            null,
+        )->toThrift();
+        $thrift->num_rows = 0;
+
+        static::assertSame(6, Metadata::fromThrift($thrift)->rowsNumber());
     }
 }

@@ -7,7 +7,6 @@ namespace Flow\Parquet\Tests\Unit\Writer\PageBuilder;
 use Flow\Parquet\Binary\ByteOrder;
 use Flow\Parquet\BinaryReader\BinaryBufferReader;
 use Flow\Parquet\BinaryWriter\BinaryBufferWriter;
-use Flow\Parquet\Data\BitWidth;
 use Flow\Parquet\Data\RLEBitPackedHybrid;
 use Flow\Parquet\Writer\PageBuilder\RLEBitPackedPacker;
 use Generator;
@@ -175,9 +174,7 @@ final class RLEBitPackedPackerTest extends TestCase
         static::assertGreaterThan(0, strlen($result));
 
         $reader = new BinaryBufferReader($result);
-        $decodedBitWidth = $reader->readVarInt();
-        $expectedBitWidth = BitWidth::fromArray($values);
-        static::assertEquals($expectedBitWidth, $decodedBitWidth, 'Bit width should be prepended');
+        static::assertSame($bitWidth, $reader->readVarInt(), 'The given bit width should be prepended');
 
         $decoded = $this->hybrid->decodeHybrid($reader, $bitWidth, count($values));
         static::assertEquals($values, $decoded, $description);
@@ -191,8 +188,7 @@ final class RLEBitPackedPackerTest extends TestCase
         static::assertGreaterThan(0, strlen($result));
 
         $reader = new BinaryBufferReader($result);
-        $decodedBitWidth = $reader->readVarInt();
-        static::assertEquals(0, $decodedBitWidth);
+        static::assertSame(1, $reader->readVarInt());
 
         $decoded = $this->hybrid->decodeHybrid($reader, 1, 0);
         static::assertEquals([], $decoded);
@@ -207,8 +203,7 @@ final class RLEBitPackedPackerTest extends TestCase
         static::assertGreaterThan(0, strlen($result));
 
         $reader = new BinaryBufferReader($result);
-        $decodedBitWidth = $reader->readVarInt();
-        static::assertEquals(BitWidth::fromArray($values), $decodedBitWidth);
+        static::assertSame(8, $reader->readVarInt());
 
         $decoded = $this->hybrid->decodeHybrid($reader, 8, count($values));
         static::assertEquals($values, $decoded);
@@ -225,8 +220,7 @@ final class RLEBitPackedPackerTest extends TestCase
         static::assertGreaterThan(0, strlen($result));
 
         $reader = new BinaryBufferReader($result);
-        $decodedBitWidth = $reader->readVarInt();
-        static::assertEquals(BitWidth::fromArray($values), $decodedBitWidth);
+        static::assertSame($bitWidth, $reader->readVarInt());
 
         $decoded = $this->hybrid->decodeHybrid($reader, $bitWidth, count($values));
         static::assertEquals($values, $decoded);
@@ -241,8 +235,7 @@ final class RLEBitPackedPackerTest extends TestCase
         static::assertGreaterThan(0, strlen($result));
 
         $reader = new BinaryBufferReader($result);
-        $decodedBitWidth = $reader->readVarInt();
-        static::assertEquals(BitWidth::fromArray($values), $decodedBitWidth);
+        static::assertSame(4, $reader->readVarInt());
 
         $decoded = $this->hybrid->decodeHybrid($reader, 4, count($values));
         static::assertEquals($values, $decoded);
@@ -257,8 +250,7 @@ final class RLEBitPackedPackerTest extends TestCase
         static::assertGreaterThan(0, strlen($result));
 
         $reader = new BinaryBufferReader($result);
-        $decodedBitWidth = $reader->readVarInt();
-        static::assertEquals(BitWidth::fromArray($values), $decodedBitWidth);
+        static::assertSame(8, $reader->readVarInt());
 
         $decoded = $this->hybrid->decodeHybrid($reader, 8, count($values));
         static::assertEquals($values, $decoded);
@@ -410,5 +402,12 @@ final class RLEBitPackedPackerTest extends TestCase
         $reader = new BinaryBufferReader($result);
         $decoded = $this->hybrid->decodeHybrid($reader, 0, count($values));
         static::assertEquals($values, $decoded);
+    }
+
+    public function test_pack_with_bit_width_declares_the_given_bit_width(): void
+    {
+        $reader = new BinaryBufferReader($this->packer->packWithBitWidth(2, [1, 0, 1]));
+
+        static::assertSame([1, 0, 1], $this->hybrid->decodeHybrid($reader, $reader->readVarInt(), 3));
     }
 }

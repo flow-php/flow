@@ -55,16 +55,18 @@ final class Metadata
             ));
         }
 
+        $rowGroups = RowGroups::fromThrift(
+            $thrift->row_groups ?? throw InvalidArgumentException::missingThriftField(
+                'FileMetaData',
+                'row_groups',
+                'file footer',
+            ),
+        );
+
         return new self(
             $schema,
-            RowGroups::fromThrift(
-                $thrift->row_groups ?? throw InvalidArgumentException::missingThriftField(
-                    'FileMetaData',
-                    'row_groups',
-                    'file footer',
-                ),
-            ),
-            (int) $thrift->num_rows,
+            $rowGroups,
+            $rowGroups->rowsCount(),
             (int) $thrift->version,
             $thrift->created_by,
             $columnOrders,

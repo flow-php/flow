@@ -15,6 +15,7 @@ use Flow\Parquet\ParquetFile\Schema\NestedColumn;
 use Generator;
 use MultipleIterator;
 
+use function array_values;
 use function Flow\Parquet\array_iterate_at_level;
 use function Flow\Parquet\array_merge_recursive;
 use function Flow\Parquet\dremel_array_combine_recursive;
@@ -120,6 +121,15 @@ final readonly class DremelAssembler
 
         $listElementColumn = $column->getListElement();
 
+        if ($listElementColumn === $column) {
+            // @mago-ignore analysis:mixed-assignment
+            foreach ($this->assemblyStructure($column, $flatData, $depth, repeated: true) as $row) {
+                yield $row;
+            }
+
+            return;
+        }
+
         if ($listElementColumn instanceof FlatColumn) {
             // @mago-ignore analysis:mixed-assignment
             foreach ($this->assemblyFlat($listElementColumn, $flatData) as $row) {
@@ -174,20 +184,7 @@ final readonly class DremelAssembler
                     continue;
                 }
 
-                if (is_array($key)) {
-                    $result = [];
-
-                    // @mago-ignore analysis:mixed-assignment
-                    foreach ($key as $k) {
-                        /** @var int|string $k */
-                        $result[$k] = null;
-                    }
-
-                    yield $result;
-                } else {
-                    /** @var int|string $key */
-                    yield [$key => null];
-                }
+                yield is_array($key) ? array_values($key) : [$key];
             }
 
             return;
@@ -406,7 +403,7 @@ final readonly class DremelAssembler
                     static function (mixed &$value) use ($propertyName, $column): void {
                         if (
                             $value instanceof NullLevel
-                            && ($value->level + 1) === $column->repetitions()->maxDefinitionLevel()
+                            && $value->level < $column->repetitions()->maxDefinitionLevel()
                         ) {
                             return;
                         }

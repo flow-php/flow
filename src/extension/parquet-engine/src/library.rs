@@ -568,7 +568,12 @@ impl RustParquetFooter {
 
     #[php(name = "rowsNumber")]
     pub fn rows_number(&self) -> i64 {
-        self.footer.meta().file_metadata().num_rows()
+        self.footer
+            .meta()
+            .row_groups()
+            .iter()
+            .map(|group| group.num_rows())
+            .sum()
     }
 
     /// The file schema, without building the row-group metadata.
