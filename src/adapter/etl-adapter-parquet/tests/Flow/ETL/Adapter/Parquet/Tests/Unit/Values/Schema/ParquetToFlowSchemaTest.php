@@ -144,6 +144,45 @@ final class ParquetToFlowSchemaTest extends FlowTestCase
         );
     }
 
+    public function test_converting_required_maps_inside_a_struct(): void
+    {
+        static::assertEquals(
+            schema(structure_schema(
+                'struct',
+                type_structure([
+                    'keys' => type_list(type_integer()),
+                    'map' => type_map(type_integer(), type_string()),
+                ]),
+                true,
+            )),
+            new SchemaConverter()->toFlowSchema(Schema::with(NestedColumn::struct('struct', [
+                new NestedColumn(
+                    'keys',
+                    Repetition::REQUIRED,
+                    [
+                        new NestedColumn('key_value', Repetition::REPEATED, [
+                            FlatColumn::int32('key', Repetition::REQUIRED),
+                        ]),
+                    ],
+                    ConvertedType::MAP,
+                    LogicalType::map(),
+                ),
+                new NestedColumn(
+                    'map',
+                    Repetition::REQUIRED,
+                    [
+                        new NestedColumn('key_value', Repetition::REPEATED, [
+                            FlatColumn::int32('key', Repetition::REQUIRED),
+                            FlatColumn::string('value', Repetition::REQUIRED),
+                        ]),
+                    ],
+                    ConvertedType::MAP,
+                    LogicalType::map(),
+                ),
+            ]))),
+        );
+    }
+
     public function test_converting_struct_to_flow_schema(): void
     {
         $converted = new SchemaConverter();

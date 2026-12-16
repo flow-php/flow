@@ -210,10 +210,6 @@ final readonly class AlpDecoder
 
     private function offset(string $body, int $index): int
     {
-        if ((($index * 4) + 4) > strlen($body)) {
-            throw new RuntimeException("Invalid ALP page: offset index {$index} out of bounds");
-        }
-
         /** @var array{1: int} $offset */
         $offset = unpack('V', substr($body, $index * 4, 4));
 

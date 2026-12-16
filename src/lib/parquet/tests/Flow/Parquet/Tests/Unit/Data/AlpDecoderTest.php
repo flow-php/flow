@@ -85,6 +85,12 @@ final class AlpDecoderTest extends TestCase
             1,
             'vector offset 8 at index 0 does not match expected 4',
         ];
+        yield 'vector end offset beyond the page' => [
+            $page(3, 9, pack('VV', 8, 200) . $doubleVector(0, 0, 0, 0, '')),
+            PhysicalType::DOUBLE,
+            9,
+            'vector offset 200 out of bounds at index 0',
+        ];
         yield 'vector metadata too short' => [
             $page(3, 1, pack('V', 4) . 'abc'),
             PhysicalType::DOUBLE,
