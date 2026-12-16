@@ -12,6 +12,7 @@ use Flow\Parquet\ParquetFile\Data\Codec;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException as MissingExtensionException;
 
 use function extension_loaded;
 use function lz4_compress;
@@ -127,6 +128,16 @@ final class CodecTest extends TestCase
         ));
     }
 
+    public function test_gzip_member_followed_by_garbage_is_refused(): void
+    {
+        $codec = new Codec(new Options());
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Failed to decompress data');
+
+        $codec->decompress($codec->compress('first', Compressions::GZIP) . 'not gzip', Compressions::GZIP, 5);
+    }
+
     public function test_gzip(): void
     {
         $data = 'this is some test data to be compressed';
@@ -201,6 +212,18 @@ final class CodecTest extends TestCase
             $codec->compress($data, Compressions::SNAPPY),
             Compressions::SNAPPY,
         ));
+    }
+
+    public function test_lz4_without_the_extension_is_refused(): void
+    {
+        if (extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is available');
+        }
+
+        $this->expectException(MissingExtensionException::class);
+        $this->expectExceptionMessageIsOrContains('The lz4 extension is not available');
+
+        new Codec(new Options())->decompress('lz4 raw block', Compressions::LZ4_RAW, 13);
     }
 
     public function test_snappy_polyfill(): void
@@ -331,6 +354,21 @@ final class CodecTest extends TestCase
             Compressions::LZ4,
             39,
         ));
+    }
+
+    #[Group('lz4-extension')]
+    public function test_lz4_hadoop_header_with_a_corrupt_block_is_refused(): void
+    {
+        if (!extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is not available');
+        }
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'LZ4 page is neither Hadoop-framed, an LZ4 frame, a raw LZ4 block nor a php-lz4 size-prefixed block',
+        );
+
+        new Codec(new Options())->decompress(pack('NN', 4, 3) . "\xFF\xFF\xFF", Compressions::LZ4, 4);
     }
 
     #[Group('lz4-extension')]

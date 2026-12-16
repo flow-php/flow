@@ -317,6 +317,22 @@ final class PageValuesDecoderTest extends TestCase
         );
     }
 
+    public function test_byte_stream_split_of_a_byte_array_is_refused(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Column b: BYTE_STREAM_SPLIT does not support BYTE_ARRAY');
+
+        iterator_to_array(
+            new PageValuesDecoder()->decode(
+                new BinaryBufferReader('ab'),
+                new FlatColumn('b', PhysicalType::BYTE_ARRAY, repetition: Repetition::REQUIRED),
+                Encodings::BYTE_STREAM_SPLIT,
+                2,
+            ),
+            false,
+        );
+    }
+
     public function test_byte_stream_split_of_a_fixed_len_byte_array_without_a_length_is_refused(): void
     {
         $this->expectException(RuntimeException::class);

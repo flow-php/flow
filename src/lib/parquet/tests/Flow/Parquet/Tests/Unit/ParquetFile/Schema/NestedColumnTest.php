@@ -127,6 +127,53 @@ final class NestedColumnTest extends TestCase
         static::assertFalse($list->getListElement()->isList());
     }
 
+    public function test_get_list_element_of_a_list_without_children_throws(): void
+    {
+        $list = Schema::with(new NestedColumn('a', Repetition::REQUIRED, [], ConvertedType::LIST))->get('a');
+
+        static::assertInstanceOf(NestedColumn::class, $list);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Malformed list column a: missing repeated child');
+
+        $list->getListElement();
+    }
+
+    public function test_get_list_element_of_a_repeated_primitive_is_that_primitive(): void
+    {
+        $list = Schema::with(
+            new NestedColumn(
+                'a',
+                Repetition::REQUIRED,
+                [FlatColumn::int32('element', Repetition::REPEATED)],
+                ConvertedType::LIST,
+            ),
+        )->get('a');
+
+        static::assertInstanceOf(NestedColumn::class, $list);
+        static::assertSame('a.element', $list->getListElement()->flatPath());
+    }
+
+    public function test_get_list_element_of_a_repeated_group_with_many_children_is_that_group(): void
+    {
+        $list = Schema::with(
+            new NestedColumn(
+                'a',
+                Repetition::REQUIRED,
+                [
+                    new NestedColumn('element', Repetition::REPEATED, [
+                        FlatColumn::int32('x', Repetition::REQUIRED),
+                        FlatColumn::int32('y', Repetition::REQUIRED),
+                    ]),
+                ],
+                ConvertedType::LIST,
+            ),
+        )->get('a');
+
+        static::assertInstanceOf(NestedColumn::class, $list);
+        static::assertSame('a.element', $list->getListElement()->flatPath());
+    }
+
     public function test_repeated_group_without_annotation_is_a_list_of_itself(): void
     {
         $phone = Schema::with(NestedColumn::struct('phoneNumbers', [
