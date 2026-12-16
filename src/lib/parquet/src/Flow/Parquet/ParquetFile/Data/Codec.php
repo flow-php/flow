@@ -41,11 +41,7 @@ final readonly class Codec
             Compressions::BROTLI => brotli_compress($data, $this->options->getInt(Option::BROTLI_COMPRESSION_LEVEL)),
             Compressions::GZIP => gzencode($data, $this->options->getInt(Option::GZIP_COMPRESSION_LEVEL)),
             Compressions::LZ4 => $this->compressLz4Hadoop($data),
-            // @mago-ignore analysis:redundant-cast
-            Compressions::LZ4_RAW => substr(
-                (string) lz4_compress($data, $this->options->getInt(Option::LZ4_COMPRESSION_LEVEL)),
-                4,
-            ),
+            Compressions::LZ4_RAW => $this->compressLz4Raw($data),
             Compressions::ZSTD => zstd_compress($data, $this->options->getInt(Option::ZSTD_COMPRESSION_LEVEL)),
             default => throw new RuntimeException('Compression ' . $compression->name . ' is not supported yet'),
         };
@@ -101,6 +97,13 @@ final readonly class Codec
         return $compressed === false
             ? false
             : pack('NN', strlen($data), strlen($compressed) - 4) . substr($compressed, 4);
+    }
+
+    private function compressLz4Raw(string $data): string|false
+    {
+        $compressed = lz4_compress($data, $this->options->getInt(Option::LZ4_COMPRESSION_LEVEL));
+
+        return $compressed === false ? false : substr($compressed, 4);
     }
 
     private function decompressLz4(string $data, int $uncompressedSize): string

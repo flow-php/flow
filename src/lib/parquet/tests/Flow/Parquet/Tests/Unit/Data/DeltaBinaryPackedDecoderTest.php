@@ -283,7 +283,7 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
         static::assertSame(
             [0, 1, 3, 4, 6, 7],
             new DeltaBinaryPackedDecoder()->decode(
-                new BinaryBufferReader("\x80\x01\x04\x06\x00" . "\x02\x01\x00\x00\x00" . "\x0A"),
+                new BinaryBufferReader("\x80\x01\x04\x06\x00\x02\x01\x00\x00\x00\x0A"),
                 6,
             ),
         );
@@ -294,9 +294,6 @@ final class DeltaBinaryPackedDecoderTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIsOrContains('DELTA_BINARY_PACKED miniblock 0 needs 1 bytes, 0 are left');
 
-        new DeltaBinaryPackedDecoder()->decode(
-            new BinaryBufferReader("\x80\x01\x04\x06\x00" . "\x02\x01\x00\x00\x00"),
-            6,
-        );
+        new DeltaBinaryPackedDecoder()->decode(new BinaryBufferReader("\x80\x01\x04\x06\x00\x02\x01\x00\x00\x00"), 6);
     }
 }

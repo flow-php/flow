@@ -55,10 +55,6 @@ final class CodecTest extends TestCase
     #[TestWith([Compressions::UNCOMPRESSED])]
     #[TestWith([Compressions::SNAPPY])]
     #[TestWith([Compressions::GZIP])]
-    #[TestWith([Compressions::LZ4])]
-    #[TestWith([Compressions::LZ4_RAW])]
-    #[TestWith([Compressions::BROTLI])]
-    #[TestWith([Compressions::ZSTD])]
     public function test_decompressed_size_other_than_the_declared_size_throws(Compressions $compression): void
     {
         $codec = new Codec(new Options());
@@ -69,6 +65,55 @@ final class CodecTest extends TestCase
         );
 
         $codec->decompress($codec->compress('data', $compression), $compression, 5);
+    }
+
+    #[Group('brotli-extension')]
+    public function test_brotli_decompressed_size_other_than_the_declared_size_throws(): void
+    {
+        if (!extension_loaded('brotli')) {
+            static::markTestSkipped('The Brotli extension is not available');
+        }
+
+        $codec = new Codec(new Options());
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Decompressed BROTLI page is 4 bytes, the page header declares 5');
+
+        $codec->decompress($codec->compress('data', Compressions::BROTLI), Compressions::BROTLI, 5);
+    }
+
+    #[Group('lz4-extension')]
+    #[TestWith([Compressions::LZ4])]
+    #[TestWith([Compressions::LZ4_RAW])]
+    public function test_lz4_decompressed_size_other_than_the_declared_size_throws(Compressions $compression): void
+    {
+        if (!extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is not available');
+        }
+
+        $codec = new Codec(new Options());
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            "Decompressed {$compression->name} page is 4 bytes, the page header declares 5",
+        );
+
+        $codec->decompress($codec->compress('data', $compression), $compression, 5);
+    }
+
+    #[Group('zstd-extension')]
+    public function test_zstd_decompressed_size_other_than_the_declared_size_throws(): void
+    {
+        if (!extension_loaded('zstd')) {
+            static::markTestSkipped('The Zstd extension is not available');
+        }
+
+        $codec = new Codec(new Options());
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Decompressed ZSTD page is 4 bytes, the page header declares 5');
+
+        $codec->decompress($codec->compress('data', Compressions::ZSTD), Compressions::ZSTD, 5);
     }
 
     public function test_gzip_with_two_members_decompresses_both(): void

@@ -11,6 +11,7 @@ use Flow\Parquet\Exception\InvalidArgumentException;
 use Flow\Parquet\Exception\RuntimeException;
 use Flow\Parquet\Reader;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 use function array_column;
@@ -258,8 +259,13 @@ final class ParquetTestingFilesTest extends TestCase
      * @param Closure(): Reader $reader
      */
     #[DataProvider('engines')]
+    #[Group('zstd-extension')]
     public function test_byte_stream_split_float_and_double(Closure $reader): void
     {
+        if ($this->dataName() === 'php' && !extension_loaded('zstd')) {
+            static::markTestSkipped('The Zstd extension is not available');
+        }
+
         // Expected values: DuckDB and the Rust engine agree.
         $rows = iterator_to_array(
             $reader()->read(__DIR__ . '/Fixtures/parquet-testing/byte_stream_split.zstd.parquet')->values(),
@@ -295,8 +301,13 @@ final class ParquetTestingFilesTest extends TestCase
      * @param Closure(): Reader $reader
      */
     #[DataProvider('engines')]
+    #[Group('zstd-extension')]
     public function test_alp_extended(Closure $reader): void
     {
+        if ($this->dataName() === 'php' && !extension_loaded('zstd')) {
+            static::markTestSkipped('The Zstd extension is not available');
+        }
+
         // Expected values: every ALP column equals its PLAIN twin, as arrow-rs test_alp_extended asserts.
         $rows = iterator_to_array(
             $reader()->read(__DIR__ . '/Fixtures/parquet-testing/alp_extended.zstd.parquet')->values(),
@@ -323,8 +334,13 @@ final class ParquetTestingFilesTest extends TestCase
      * @param Closure(): Reader $reader
      */
     #[DataProvider('engines')]
+    #[Group('lz4-extension')]
     public function test_hadoop_lz4(Closure $reader): void
     {
+        if ($this->dataName() === 'php' && !extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is not available');
+        }
+
         // Expected values: DuckDB and the Rust engine agree.
         static::assertSame(
             [
@@ -344,8 +360,13 @@ final class ParquetTestingFilesTest extends TestCase
      * @param Closure(): Reader $reader
      */
     #[DataProvider('engines')]
+    #[Group('lz4-extension')]
     public function test_hadoop_lz4_larger(Closure $reader): void
     {
+        if ($this->dataName() === 'php' && !extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is not available');
+        }
+
         // Expected values: DuckDB and the Rust engine agree.
         $rows = iterator_to_array(
             $reader()->read(__DIR__ . '/Fixtures/parquet-testing/hadoop_lz4_compressed_larger.parquet')->values(),
@@ -361,8 +382,13 @@ final class ParquetTestingFilesTest extends TestCase
      * @param Closure(): Reader $reader
      */
     #[DataProvider('engines')]
+    #[Group('lz4-extension')]
     public function test_non_hadoop_lz4(Closure $reader): void
     {
+        if ($this->dataName() === 'php' && !extension_loaded('lz4')) {
+            static::markTestSkipped('The lz4 extension is not available');
+        }
+
         // Expected values: DuckDB and the Rust engine agree.
         static::assertSame(
             [
