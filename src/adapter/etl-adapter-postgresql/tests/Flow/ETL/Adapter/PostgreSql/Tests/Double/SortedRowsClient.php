@@ -17,6 +17,7 @@ use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Explain\Plan\Plan;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Sql;
+use Generator;
 use RuntimeException;
 
 use function array_fill_keys;
@@ -215,6 +216,14 @@ final class SortedRowsClient implements Client
     public function setAutoCommit(bool $autoCommit): void
     {
         throw new RuntimeException('SortedRowsClient does not implement ' . __FUNCTION__);
+    }
+
+    /**
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator
+    {
+        yield from $this->rows;
     }
 
     public function transaction(callable $callback): mixed

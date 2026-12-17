@@ -4,8 +4,8 @@
 
 [TOC]
 
-Cursors provide memory-efficient iteration over large result sets. Instead of loading all rows into memory, cursors
-fetch rows one at a time using PostgreSQL's server-side cursor mechanism.
+A cursor holds the full result of a query in client memory and converts each row when you read it. For large results,
+use [stream()](/documentation/components/libs/postgresql/client-fetching.md#stream---large-results).
 
 ## Creating a Cursor
 
@@ -22,7 +22,7 @@ $cursor = $client->cursor('SELECT * FROM large_table WHERE active = $1', [true])
 
 ## Iterating with iterate()
 
-The `iterate()` method returns a generator that yields rows one at a time:
+The `iterate()` method returns a generator that yields the rows of the cursor:
 
 ```php
 <?php
@@ -114,7 +114,7 @@ $cursor = $client->cursor('SELECT * FROM users');
 while (($row = $cursor->next()) !== null) {
     echo $row['name'] . "\n";
 
-    // Can break early without fetching remaining rows
+    // the full result is already in client memory: free() releases it
     if ($row['id'] > 1000) {
         break;
     }
@@ -137,31 +137,32 @@ foreach ($cursor->iterate() as $row) {
 }
 ```
 
-## Memory Efficiency
-
-Cursors are essential for processing large datasets:
+## Memory
 
 ```php
 <?php
 
 function processAuditEntry(array $row): void { /* your code */ }
 
-// BAD: Loads all 1 million rows into memory
-$rows = $client->fetchAll('SELECT * FROM audit_log');
-foreach ($rows as $row) {
+// all rows in client memory, all converted at once
+foreach ($client->fetchAll('SELECT * FROM audit_log') as $row) {
     processAuditEntry($row);
 }
 
-// GOOD: Processes one row at a time
-$cursor = $client->cursor('SELECT * FROM audit_log');
-foreach ($cursor->iterate() as $row) {
+// all rows in client memory, each row converted when you read it
+foreach ($client->cursor('SELECT * FROM audit_log') as $row) {
+    processAuditEntry($row);
+}
+
+// one chunk of 1,000 rows in client memory
+foreach ($client->stream('SELECT * FROM audit_log') as $row) {
     processAuditEntry($row);
 }
 ```
 
 ## Resource Cleanup
 
-Cursors automatically clean up their server-side resources when:
+A cursor frees its result when:
 
 1. Iteration completes (all rows consumed)
 2. The cursor object is garbage collected
@@ -178,7 +179,7 @@ function foundWhat(array $row): bool { /* your code */ return true; }
 
 foreach ($cursor->iterate() as $row) {
     if (foundWhat($row)) {
-        $cursor->free();  // Release server resources now
+        $cursor->free();  // release the result now
         break;
     }
 }
@@ -213,16 +214,10 @@ if (count($batch) > 0) {
 }
 ```
 
-## Cursor vs fetchAll
+## Cursor vs fetchAll vs stream
 
-| Method       | Memory Usage      | Best For                       |
-|--------------|-------------------|--------------------------------|
-| `fetchAll()` | Loads all rows    | Small result sets (< 10k rows) |
-| `cursor()`   | One row at a time | Large result sets, streaming   |
-
-Use cursors when:
-
-- Processing millions of rows
-- Result set size is unpredictable
-- Memory constraints are tight
-- You can process rows independently
+| Method       | Client memory                      | Best for                                      |
+|--------------|------------------------------------|-----------------------------------------------|
+| `fetchAll()` | All rows, converted at once        | Small results                                 |
+| `cursor()`   | All rows, each converted when read | Small results, `count()`, `map()`             |
+| `stream()`   | One chunk of 1,000 rows            | Large results, and any result of unknown size |

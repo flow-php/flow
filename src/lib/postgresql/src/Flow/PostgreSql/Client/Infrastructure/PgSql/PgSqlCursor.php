@@ -12,7 +12,6 @@ use Generator;
 use PgSql\Result;
 use Traversable;
 
-use function array_filter;
 use function max;
 use function pg_fetch_assoc;
 use function pg_free_result;
@@ -20,17 +19,7 @@ use function pg_num_rows;
 
 final class PgSqlCursor implements Cursor
 {
-    /**
-     * @var null|list<array{name: string, type: string}>
-     */
-    private ?array $columnMetaCache = null;
-
-    /**
-     * By name, last wins, as pg_fetch_assoc() collapses duplicate output names.
-     *
-     * @var null|array<string, string>
-     */
-    private ?array $convertingColumnsCache = null;
+    private ?ConvertingColumns $columns = null;
 
     private int $position = 0;
 
@@ -101,53 +90,6 @@ final class PgSqlCursor implements Cursor
 
         $this->position++;
 
-        return $this->convertRow($row);
-    }
-
-    /**
-     * @return list<array{name: string, type: string}>
-     */
-    private function columnMeta(): array
-    {
-        if ($this->columnMetaCache !== null) {
-            return $this->columnMetaCache;
-        }
-
-        if ($this->result === null) {
-            return [];
-        }
-
-        return $this->columnMetaCache = new ResultColumns()->of($this->result);
-    }
-
-    /**
-     * @param array<int|string, null|string> $row
-     *
-     * @return array<string, mixed>
-     */
-    private function convertRow(array $row): array
-    {
-        if ($this->convertingColumnsCache === null) {
-            $types = [];
-
-            foreach ($this->columnMeta() as $column) {
-                $types[$column['name']] = $column['type'];
-            }
-
-            $this->convertingColumnsCache = array_filter($types, $this->resultCaster->converts(...));
-        }
-
-        /** @var array<string, mixed> $converted */
-        $converted = $row;
-
-        foreach ($this->convertingColumnsCache as $column => $type) {
-            $value = $row[$column] ?? null;
-
-            if ($value !== null) {
-                $converted[$column] = $this->resultCaster->cast($value, $type);
-            }
-        }
-
-        return $converted;
+        return ($this->columns ??= ConvertingColumns::of($this->result, $this->resultCaster))->convert($row);
     }
 }

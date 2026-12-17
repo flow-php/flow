@@ -23,6 +23,13 @@ final class QueryController
         return new JsonResponse(['count' => count($rows)]);
     }
 
+    public function runStream(): Response
+    {
+        return new JsonResponse(['count' => count([
+            ...$this->client->stream('SELECT n FROM (VALUES (1), (2), (3)) AS t(n) WHERE n >= $1', [2]),
+        ])]);
+    }
+
     public function runFailing(): Response
     {
         $this->client->execute('SELECT * FROM table_that_does_not_exist');

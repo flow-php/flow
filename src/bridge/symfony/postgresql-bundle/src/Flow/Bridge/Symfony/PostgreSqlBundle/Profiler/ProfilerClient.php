@@ -15,6 +15,7 @@ use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Explain\Plan\Plan;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Sql;
+use Generator;
 use Throwable;
 
 use function count;
@@ -279,6 +280,52 @@ final class ProfilerClient implements Client
     public function setAutoCommit(bool $autoCommit): void
     {
         $this->client->setAutoCommit($autoCommit);
+    }
+
+    /**
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator
+    {
+        $statement = $sql instanceof Sql ? $sql->toSql() : $sql;
+        $caller = $this->callerLocation();
+        $stream = $this->client->stream($sql, $parameters);
+        $elapsed = 0.0;
+        $rows = 0;
+        $failure = null;
+        $start = hrtime(true);
+
+        try {
+            foreach ($stream as $row) {
+                $elapsed += $this->elapsedMs($start);
+                $rows++;
+
+                yield $row;
+
+                // database time only: the consumer's time between rows is left out
+                $start = hrtime(true);
+            }
+
+            $elapsed += $this->elapsedMs($start);
+        } catch (Throwable $e) {
+            $elapsed += $this->elapsedMs($start);
+            $failure = $e;
+
+            throw $e;
+        } finally {
+            $this->recorder->add(
+                new RecordedQuery(
+                    $statement,
+                    $parameters,
+                    $elapsed,
+                    $failure === null ? $rows : null,
+                    $failure !== null,
+                    $failure?->getMessage(),
+                    $this->connection,
+                    $caller,
+                ),
+            );
+        }
     }
 
     public function transaction(callable $callback): mixed

@@ -19,6 +19,7 @@ use Flow\PostgreSql\Explain\Plan\PlanNode;
 use Flow\PostgreSql\Explain\Plan\PlanNodeType;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Sql;
+use Generator;
 use RuntimeException;
 
 use function Flow\PostgreSql\DSL\pgsql_connection_params;
@@ -40,6 +41,9 @@ final class FakeClient implements Client
     public array $fetchAllReturn = [];
 
     public int $fetchScalarIntReturn = 0;
+
+    /** @var null|list<array<string, mixed>> */
+    public ?array $streamRows = null;
 
     private ?QueryException $failure = null;
 
@@ -242,6 +246,20 @@ final class FakeClient implements Client
     public function setAutoCommit(bool $autoCommit): void
     {
         $this->delegated[] = 'setAutoCommit';
+    }
+
+    /**
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator
+    {
+        $this->guard();
+
+        if ($this->streamRows === null) {
+            throw new RuntimeException('no stream configured');
+        }
+
+        yield from $this->streamRows;
     }
 
     public function transaction(callable $callback): mixed

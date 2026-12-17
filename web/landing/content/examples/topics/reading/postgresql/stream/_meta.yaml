@@ -1,0 +1,6 @@
+priority: 4
+hidden: false
+run:
+  skip: "needs a PostgreSQL server"
+title: Stream a large PostgreSQL query in PHP
+summary: 'Stream a plain query with from_pgsql_stream(): the query keeps its plain, parallel plan and the rows arrive in chunks of 1,000.'

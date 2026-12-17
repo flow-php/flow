@@ -254,6 +254,34 @@ final class TraceableClientTest extends PostgreSqlTestCase
         static::assertSame('John', $insertSpan->attributes()[SemConvAttributes::DB_QUERY_PARAMETER_PREFIX . '1']);
     }
 
+    public function test_stream_iteration_creates_span(): void
+    {
+        $spanProcessor = memory_span_processor(void_exporter());
+        $config = $this->createConfig($spanProcessor, options: postgresql_telemetry_options(traceQueries: true));
+        $client = traceable_postgresql_client($this->pgsqlContext()->client(), $config);
+
+        $client->execute(
+            create()
+                ->temporaryTable('test_stream')
+                ->column(column('id', column_type_serial()))
+                ->column(column('name', column_type_text()))
+                ->constraint(primary_key('id')),
+        );
+        $client->execute(
+            insert()->into('test_stream')->columns('name')->values(param(1))->values(param(2)),
+            ['John', 'Jane'],
+        );
+
+        static::assertCount(2, [...$client->stream(select(star())->from(table('test_stream')))]);
+
+        $streamSpans = array_values(array_filter(
+            $spanProcessor->endedSpans(),
+            static fn($span) => $span->name() === 'SELECT test_stream (stream)',
+        ));
+        static::assertCount(1, $streamSpans);
+        static::assertSame(2, $streamSpans[0]->attributes()[SemConvAttributes::DB_RESPONSE_RETURNED_ROWS]);
+    }
+
     public function test_transaction_creates_span(): void
     {
         $spanProcessor = memory_span_processor(void_exporter());

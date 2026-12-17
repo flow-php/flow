@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Integration;
 
 use Flow\PostgreSql\Client\Client;
+use Flow\PostgreSql\QueryBuilder\Sql;
 use PgSql\Connection;
+use PgSql\Result;
 use RuntimeException;
 
 use function Flow\PostgreSql\DSL\and_;
@@ -24,6 +26,7 @@ use function pg_close;
 use function pg_connect;
 use function pg_get_result;
 use function pg_last_error;
+use function pg_query;
 use function pg_result_error;
 use function pg_send_query;
 use function sprintf;
@@ -179,6 +182,24 @@ final class PostgreSqlContext
         $this->secondaryClients[] = $client;
 
         return $client;
+    }
+
+    public function result(Sql $query): Result
+    {
+        $connection = pg_connect(pgsql_connection_dsn($this->dsn)->toString(), PGSQL_CONNECT_FORCE_NEW);
+
+        if ($connection === false) {
+            throw new RuntimeException('Failed to open a connection for a raw result');
+        }
+
+        $this->backgroundConnections[] = $connection;
+        $result = pg_query($connection, $query->toSql());
+
+        if ($result === false) {
+            throw new RuntimeException(sprintf('Failed to run the query: %s', pg_last_error($connection)));
+        }
+
+        return $result;
     }
 
     public function scheduleNotify(string $channel, string $payload, int $delayMs): void

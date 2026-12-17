@@ -156,6 +156,20 @@ foreach ($cursor->iterate() as $row) {
 // Span completed with row count
 ```
 
+### Stream Iteration
+
+```php
+<?php
+
+function processRow(array $row): void { /* your code */ }
+
+foreach ($client->stream('SELECT * FROM large_table') as $row) {
+    // Span: SELECT large_table (stream), opened on the first row
+    processRow($row);
+}
+// Span completed with row count, also on an early stop or an error
+```
+
 ## Collected Attributes
 
 Spans include attributes following [OpenTelemetry database semantic conventions](https://opentelemetry.io/docs/specs/semconv/database/):

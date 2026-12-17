@@ -14,6 +14,7 @@ use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Explain\Plan\Plan;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Sql;
+use Generator;
 
 interface Client
 {
@@ -44,9 +45,8 @@ interface Client
     public function converters(): ValueConverters;
 
     /**
-     * Get a cursor for lazy iteration over large result sets.
-     * Memory efficient - rows are fetched one at a time.
-     * Use cursor->map() to map rows to objects.
+     * Get a cursor over the rows of a query. Use cursor->map() to map rows to objects.
+     * Holds the full result in client memory. For large results, use stream().
      *
      * @param Sql|string $sql SQL query or query builder with $1, $2, ... placeholders
      * @param list<mixed> $parameters Values bound by position to $1, $2, ... placeholders; wrap with {@see \Flow\PostgreSql\DSL\typed()} to force a specific PostgreSQL type
@@ -329,6 +329,23 @@ interface Client
      * @throws TransactionException
      */
     public function setAutoCommit(bool $autoCommit): void;
+
+    /**
+     * Yields rows while PostgreSQL still executes the query; client memory holds one chunk of rows.
+     * The stream holds the connection: run no other query on this client until the loop ends, or stop the loop and
+     * release the variable that holds the stream. A rollBack() cancels an open stream.
+     * If the query fails mid-stream, the rows yielded before the error are already delivered.
+     * An early stop sends a cancel request, which libpq does not encrypt, also with sslmode=require.
+     *
+     * @param Sql|string $sql SQL query or query builder with $1, $2, ... placeholders
+     * @param list<mixed> $parameters Values bound by position to $1, $2, ... placeholders; wrap with {@see \Flow\PostgreSql\DSL\typed()} to force a specific PostgreSQL type
+     *
+     * @throws QueryException
+     * @throws ConnectionException
+     *
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator;
 
     /**
      * Execute a callback within a transaction.
