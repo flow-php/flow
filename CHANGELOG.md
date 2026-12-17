@@ -1,6 +1,8 @@
-## [Unreleased] - 2026-12-15
+## [Unreleased] - 2026-12-16
 
 ### Added
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - read FLOAT16, BYTE_STREAM_SPLIT and ALP encoded columns** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - apache/parquet-testing fixtures checked against arrow-rs values** - [@norberttech](https://github.com/norberttech)
 - [#2827](https://github.com/flow-php/flow/pull/2827) - **flow-php/parquet - own Thrift runtime, conflicts with apache/thrift and packaged/thrift** - [@norberttech](https://github.com/norberttech)
 - [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-postgresql - numeric-string columns write as numeric** - [@norberttech](https://github.com/norberttech)
 - [#2816](https://github.com/flow-php/flow/pull/2816) - **flow-php/etl-adapter-doctrine - numeric-string columns write as decimal** - [@norberttech](https://github.com/norberttech)
@@ -86,6 +88,9 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - LZ4 writes use Hadoop framing** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - columns reject logical types that do not match their physical type** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - the writer rejects a REPEATED group without a LIST annotation** - [@norberttech](https://github.com/norberttech)
 - [#2827](https://github.com/flow-php/flow/pull/2827) - **flow-php/parquet - Thrift models regenerated with Thrift 0.25** - [@norberttech](https://github.com/norberttech)
 - [#2827](https://github.com/flow-php/flow/pull/2827) - **flow-php/parquet - row groups close by the arrow-rs rule on both engines** - [@norberttech](https://github.com/norberttech)
 - [#2827](https://github.com/flow-php/flow/pull/2827) - **flow-php/arrow-ext - arrow-rs parquet upgraded to 60.2** - [@norberttech](https://github.com/norberttech)
@@ -195,6 +200,14 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - multi-member gzip pages no longer lose values** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - DataPage V2 levels and legacy LIST layouts read like arrow-rs** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - row count comes from the row groups, not the footer** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - truncated or corrupted pages throw instead of returning missing values** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - LZ4 Hadoop framing, signed INT96 and dictionary page offsets** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/arrow-ext - row count from the row groups and a throw on short column chunks** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/flow-php-ext - row count from the row groups and a throw on short column chunks** - [@norberttech](https://github.com/norberttech)
+- [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/etl-adapter-parquet - a MAP without values reads as a list of keys** - [@norberttech](https://github.com/norberttech)
 - [#2827](https://github.com/flow-php/flow/pull/2827) - **flow-php/parquet - row groups no longer exceed the byte limit when dictionary encoded** - [@norberttech](https://github.com/norberttech)
 - [#2827](https://github.com/flow-php/flow/pull/2827) - **flow-php/parquet - truncated files fail with a clear error** - [@norberttech](https://github.com/norberttech)
 - [#2825](https://github.com/flow-php/flow/pull/2825) - **flow-php/snappy - polyfill compresses empty input to a valid Snappy stream** - [@norberttech](https://github.com/norberttech)
