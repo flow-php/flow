@@ -9,6 +9,7 @@ use Flow\PostgreSql\Client\Exception\QueryException;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnDefinition;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use PHPUnit\Framework\Attributes\RequiresFunction;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
@@ -27,6 +28,7 @@ use function Flow\PostgreSql\DSL\select;
 use function Flow\PostgreSql\DSL\table;
 use function iterator_to_array;
 
+#[RequiresFunction('pg_set_chunked_rows_size')]
 final class PgSqlClientStreamTest extends PostgreSqlTestCase
 {
     private const string MID_STREAM_ERROR = 'SELECT 1 / (g - 1500) AS v FROM generate_series(1, 3000) AS g';

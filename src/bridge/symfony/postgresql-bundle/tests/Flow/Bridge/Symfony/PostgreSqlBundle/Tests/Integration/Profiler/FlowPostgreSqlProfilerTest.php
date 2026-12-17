@@ -13,6 +13,7 @@ use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Integration\KernelTestCase;
 use LogicException;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RequiresFunction;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Bundle\WebProfilerBundle\WebProfilerBundle;
@@ -74,6 +75,7 @@ final class FlowPostgreSqlProfilerTest extends KernelTestCase
         static::assertNotNull($query['caller']);
     }
 
+    #[RequiresFunction('pg_set_chunked_rows_size')]
     public function test_stream_is_recorded_during_http_request(): void
     {
         [$kernel, $token] = $this->runQueryRequest('/stream-query', 'runStream');
