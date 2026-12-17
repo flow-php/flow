@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Tests\Integration\Client;
 
+use Flow\PostgreSql\Client\Exception\ConnectionException;
 use Flow\PostgreSql\Client\Exception\NoResultException;
 use Flow\PostgreSql\Client\Exception\QueryException;
 use Flow\PostgreSql\Client\Exception\TooManyRowsException;
@@ -458,6 +459,21 @@ final class PgSqlClientTest extends PostgreSqlTestCase
         );
 
         $this->pgsqlContext()->client()->lastInsertId('test_unused_seq');
+    }
+
+    public function test_stream_without_chunked_mode_throws_streaming_unavailable(): void
+    {
+        if (function_exists('pg_set_chunked_rows_size')) {
+            static::markTestSkipped('Runs only where ext-pgsql is built against libpq older than 17.');
+        }
+
+        $this->expectExceptionObject(ConnectionException::streamingUnavailable());
+
+        $this
+            ->pgsqlContext()
+            ->client()
+            ->stream(select(literal(1)))
+            ->current();
     }
 
     public function test_typed_value_forces_type(): void

@@ -17,6 +17,7 @@ use Flow\Telemetry\Provider\Memory\MemoryLogProcessor;
 use Flow\Telemetry\Provider\Memory\MemoryMetricProcessor;
 use Flow\Telemetry\Provider\Memory\MemorySpanProcessor;
 use Flow\Telemetry\SemConvAttributes;
+use PHPUnit\Framework\Attributes\RequiresFunction;
 use Throwable;
 
 use function array_filter;
@@ -254,6 +255,7 @@ final class TraceableClientTest extends PostgreSqlTestCase
         static::assertSame('John', $insertSpan->attributes()[SemConvAttributes::DB_QUERY_PARAMETER_PREFIX . '1']);
     }
 
+    #[RequiresFunction('pg_set_chunked_rows_size')]
     public function test_stream_iteration_creates_span(): void
     {
         $spanProcessor = memory_span_processor(void_exporter());

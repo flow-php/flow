@@ -11,6 +11,7 @@ use Flow\ETL\Adapter\PostgreSql\IO\Extractor\PostgreSqlStreamExtractor;
 use Flow\ETL\Adapter\PostgreSql\Tests\Context\IdsTableContext;
 use Flow\ETL\Adapter\PostgreSql\Tests\IntegrationTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
+use PHPUnit\Framework\Attributes\RequiresFunction;
 
 use function Flow\ETL\Adapter\PostgreSql\from_pgsql_cursor;
 use function Flow\ETL\Adapter\PostgreSql\from_pgsql_key_set;
@@ -109,6 +110,7 @@ final class PostgreSqlExtractorBatchContractTest extends IntegrationTestCase
         );
     }
 
+    #[RequiresFunction('pg_set_chunked_rows_size')]
     public function test_stream_extractor_honours_its_maximum(): void
     {
         $table = IdsTableContext::create($this->client, 'flow_postgresql_batch_contract_test', 5);
@@ -122,6 +124,7 @@ final class PostgreSqlExtractorBatchContractTest extends IntegrationTestCase
         );
     }
 
+    #[RequiresFunction('pg_set_chunked_rows_size')]
     public function test_stream_extractor_honours_the_batch_contract(): void
     {
         $table = IdsTableContext::create($this->client, 'flow_postgresql_batch_contract_test', 5);

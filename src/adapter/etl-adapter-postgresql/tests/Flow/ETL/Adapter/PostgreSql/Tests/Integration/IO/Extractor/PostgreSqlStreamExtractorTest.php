@@ -8,6 +8,7 @@ use Flow\ETL\Adapter\PostgreSql\Tests\IntegrationTestCase;
 use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\Signal;
 use Flow\PostgreSql\Client\Exception\ConnectionException;
+use PHPUnit\Framework\Attributes\RequiresFunction;
 
 use function array_column;
 use function Flow\ETL\Adapter\PostgreSql\from_pgsql_stream;
@@ -28,6 +29,7 @@ use function Flow\PostgreSql\DSL\table;
 use function range;
 use function sprintf;
 
+#[RequiresFunction('pg_set_chunked_rows_size')]
 final class PostgreSqlStreamExtractorTest extends IntegrationTestCase
 {
     private string $tableName = 'flow_postgresql_stream_test';
