@@ -1,6 +1,14 @@
 ## [Unreleased] - 2026-12-17
 
 ### Added
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - from_floe(), files() and from_path_partitions() accept a list of paths** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - a list of paths gets the optimizer pushdown and the splits of a glob** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl-adapter-parquet - from_parquet() accepts a list of paths** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl-adapter-csv - from_csv() accepts a list of paths** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl-adapter-json - from_json() and from_json_lines() accept a list of paths** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl-adapter-text - from_text() accepts a list of paths** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl-adapter-excel - from_excel() accepts a list of paths** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl-adapter-xml - from_xml() accepts a list of paths** - [@norberttech](https://github.com/norberttech)
 - [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/postgresql - Client::stream() reads results in libpq chunked mode and keeps the plain query plan** - [@norberttech](https://github.com/norberttech)
 - [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/etl-adapter-postgresql - from_pgsql_stream() extractor** - [@norberttech](https://github.com/norberttech)
 - [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/symfony-postgresql-bundle - profiler records streamed queries** - [@norberttech](https://github.com/norberttech)
@@ -91,6 +99,9 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - FileExtractor::source() into FileExtractor::sources()** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - SourceFiles holds a list of paths** - [@norberttech](https://github.com/norberttech)
+- [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - explain and progress name every source of a read** - [@norberttech](https://github.com/norberttech)
 - [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/postgresql - Client::cursor() docs no longer claim server-side streaming** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - LZ4 writes use Hadoop framing** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - columns reject logical types that do not match their physical type** - [@norberttech](https://github.com/norberttech)
