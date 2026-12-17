@@ -14,7 +14,6 @@ use Flow\PostgreSql\Client\Cursor;
 use Flow\PostgreSql\Client\DescribeQuery;
 use Flow\PostgreSql\Client\Exception\ConnectionException;
 use Flow\PostgreSql\Client\Exception\NoResultException;
-use Flow\PostgreSql\Client\Exception\PostgreSqlError;
 use Flow\PostgreSql\Client\Exception\QueryException;
 use Flow\PostgreSql\Client\Exception\ResultException;
 use Flow\PostgreSql\Client\Exception\TooManyRowsException;
@@ -34,6 +33,7 @@ use Flow\PostgreSql\Explain\Plan\Plan;
 use Flow\PostgreSql\Parser;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Sql;
+use Generator;
 use InvalidArgumentException;
 use PgSql\Connection;
 use PgSql\Result;
@@ -44,17 +44,25 @@ use function array_filter;
 use function array_key_exists;
 use function array_map;
 use function array_values;
+use function bin2hex;
 use function count;
 use function error_clear_last;
 use function error_get_last;
 use function extension_loaded;
 use function Flow\PostgreSql\DSL\begin;
+use function Flow\PostgreSql\DSL\col;
 use function Flow\PostgreSql\DSL\column_type_from_string;
 use function Flow\PostgreSql\DSL\commit;
+use function Flow\PostgreSql\DSL\eq;
 use function Flow\PostgreSql\DSL\listen;
+use function Flow\PostgreSql\DSL\literal;
+use function Flow\PostgreSql\DSL\lt;
+use function Flow\PostgreSql\DSL\or_;
 use function Flow\PostgreSql\DSL\release_savepoint;
 use function Flow\PostgreSql\DSL\rollback;
 use function Flow\PostgreSql\DSL\savepoint;
+use function Flow\PostgreSql\DSL\select;
+use function Flow\PostgreSql\DSL\table;
 use function Flow\PostgreSql\DSL\unlisten;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_boolean;
@@ -62,6 +70,7 @@ use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_union;
+use function function_exists;
 use function hrtime;
 use function intdiv;
 use function is_array;
@@ -82,11 +91,11 @@ use function pg_get_result;
 use function pg_last_error;
 use function pg_num_rows;
 use function pg_query;
-use function pg_result_error;
-use function pg_result_error_field;
 use function pg_result_status;
 use function pg_send_query_params;
 use function pg_socket;
+use function pg_transaction_status;
+use function random_bytes;
 use function sprintf;
 use function str_contains;
 use function stream_select;
@@ -94,17 +103,11 @@ use function stream_select;
 use const PGSQL_ASSOC;
 use const PGSQL_CONNECT_FORCE_NEW;
 use const PGSQL_CONNECTION_OK;
-use const PGSQL_DIAG_COLUMN_NAME;
-use const PGSQL_DIAG_CONSTRAINT_NAME;
-use const PGSQL_DIAG_MESSAGE_DETAIL;
-use const PGSQL_DIAG_MESSAGE_HINT;
-use const PGSQL_DIAG_MESSAGE_PRIMARY;
-use const PGSQL_DIAG_SCHEMA_NAME;
-use const PGSQL_DIAG_SQLSTATE;
-use const PGSQL_DIAG_STATEMENT_POSITION;
-use const PGSQL_DIAG_TABLE_NAME;
+use const PGSQL_COPY_IN;
+use const PGSQL_COPY_OUT;
 use const PGSQL_FATAL_ERROR;
 use const PGSQL_NONFATAL_ERROR;
+use const PGSQL_TRANSACTION_IDLE;
 
 final class PgSqlClient implements Client
 {
@@ -112,6 +115,8 @@ final class PgSqlClient implements Client
 
     /** @var array<string, true> */
     private array $listeningChannels = [];
+
+    private ?PgSqlStream $openStream = null;
 
     private readonly ResultCaster $resultCaster;
 
@@ -159,6 +164,7 @@ final class PgSqlClient implements Client
     public function beginTransaction(): void
     {
         $this->assertConnected();
+        $this->assertNoOpenStream();
 
         $savepointName = $this->transactionContext->begin();
 
@@ -181,6 +187,8 @@ final class PgSqlClient implements Client
 
     public function close(): void
     {
+        $this->cancelOpenStream();
+
         if ($this->connection !== null) {
             @pg_close($this->connection);
             $this->connection = null;
@@ -190,6 +198,7 @@ final class PgSqlClient implements Client
     public function commit(): void
     {
         $this->assertConnected();
+        $this->assertNoOpenStream();
 
         $savepointName = $this->transactionContext->commit();
 
@@ -290,7 +299,7 @@ final class PgSqlClient implements Client
             return null;
         }
 
-        $converted = $this->convertRow($row, $this->convertingColumns($result));
+        $converted = ConvertingColumns::of($result, $this->resultCaster)->convert($row);
         pg_free_result($result);
 
         return $converted;
@@ -300,11 +309,11 @@ final class PgSqlClient implements Client
     {
         $result = $this->query($sql, $parameters);
         $rows = pg_fetch_all($result) ?: [];
-        $columns = $this->convertingColumns($result);
+        $columns = ConvertingColumns::of($result, $this->resultCaster);
         $converted = [];
 
         foreach ($rows as $row) {
-            $converted[] = $this->convertRow($row, $columns);
+            $converted[] = $columns->convert($row);
         }
 
         $rows = $converted;
@@ -363,7 +372,7 @@ final class PgSqlClient implements Client
             return null;
         }
 
-        $converted = $this->convertRow($row, $this->convertingColumns($result));
+        $converted = ConvertingColumns::of($result, $this->resultCaster)->convert($row);
         pg_free_result($result);
 
         return $converted;
@@ -493,6 +502,7 @@ final class PgSqlClient implements Client
     public function rollBack(): void
     {
         $this->assertConnected();
+        $this->cancelOpenStream();
 
         $savepointName = $this->transactionContext->rollBack();
 
@@ -508,6 +518,8 @@ final class PgSqlClient implements Client
 
     public function setAutoCommit(bool $autoCommit): void
     {
+        $this->assertNoOpenStream();
+
         if ($this->autoCommit === $autoCommit) {
             return;
         }
@@ -520,6 +532,75 @@ final class PgSqlClient implements Client
 
         if ($autoCommit && $this->transactionContext->getNestingLevel() === 1) {
             $this->commit();
+        }
+    }
+
+    /**
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator
+    {
+        $this->assertConnected();
+        $this->assertNoOpenStream();
+
+        if (!function_exists('pg_set_chunked_rows_size')) {
+            throw ConnectionException::streamingUnavailable();
+        }
+
+        $typeNames = $this->streamedTypeNames();
+
+        /** @var Connection $connection */
+        $connection = $this->connection;
+        $savepoint = pg_transaction_status($connection) === PGSQL_TRANSACTION_IDLE
+            ? null
+            : 'flow_stream_' . bin2hex(random_bytes(8));
+
+        if ($savepoint !== null) {
+            $this->executeTransactionCommand(
+                savepoint($savepoint),
+                static fn(string $error) => TransactionException::savepointFailed($savepoint, $error),
+            );
+        }
+
+        $stream = new PgSqlStream(
+            $connection,
+            $sql instanceof Sql ? $sql->toSql() : $sql,
+            $this->convertParameters($parameters),
+            $typeNames,
+            $this->resultCaster,
+        );
+        $this->openStream = $stream;
+
+        try {
+            yield from $stream->rows();
+        } finally {
+            // rollBack() and close() take the stream over: they cancel it, and the rollback removed the savepoint
+            if ($this->openStream === $stream) {
+                $stream->cancel();
+                $this->openStream = null;
+
+                if ($savepoint !== null) {
+                    if (!$stream->completed()) {
+                        $this->executeTransactionCommand(
+                            rollback()->toSavepoint($savepoint),
+                            static fn(string $error) => TransactionException::rollbackToSavepointFailed(
+                                $savepoint,
+                                $error,
+                            ),
+                        );
+                    }
+
+                    $this->executeTransactionCommand(
+                        release_savepoint($savepoint),
+                        static fn(string $error) => TransactionException::releaseSavepointFailed($savepoint, $error),
+                    );
+                }
+            }
+        }
+
+        // close() during the stream: rows() returned at its next chunk
+        if ($this->connection === null) {
+            throw ConnectionException::notConnected();
         }
     }
 
@@ -556,6 +637,7 @@ final class PgSqlClient implements Client
         }
 
         $this->assertConnected();
+        $this->assertNoOpenStream();
 
         /** @var Connection $connection */
         $connection = $this->connection;
@@ -629,12 +711,25 @@ final class PgSqlClient implements Client
         }
     }
 
+    private function assertNoOpenStream(): void
+    {
+        if ($this->openStream !== null) {
+            throw ConnectionException::streamOpen($this->openStream->query);
+        }
+    }
+
     /**
      * @param list<mixed> $parameters
      */
     private function buildContext(Sql|string $sql, array $parameters): Context
     {
         return new Context(query: new Query($sql, $parameters), client: $this, clientContext: $this->clientContext);
+    }
+
+    private function cancelOpenStream(): void
+    {
+        $this->openStream?->cancel();
+        $this->openStream = null;
     }
 
     /**
@@ -670,42 +765,18 @@ final class PgSqlClient implements Client
      *
      * @return array<string, mixed>
      */
-    private function convertRow(array $row, array $columns): array
-    {
-        foreach ($columns as $column => $type) {
-            // @mago-ignore analysis:mixed-assignment
-            $value = $row[$column] ?? null;
-
-            if (is_string($value)) {
-                $row[$column] = $this->resultCaster->cast($value, $type);
-            }
-        }
-
-        /** @var array<string, mixed> $row */
-        return $row;
-    }
-
     /**
      * By name, last wins, as pg_fetch_all() collapses duplicate output names.
      *
      * @return array<string, string>
      */
-    private function convertingColumns(Result $result): array
-    {
-        $types = [];
-
-        foreach (new ResultColumns()->of($result) as $column) {
-            $types[$column['name']] = $column['type'];
-        }
-
-        return array_filter($types, $this->resultCaster->converts(...));
-    }
-
     /**
      * @param callable(string): TransactionException $exceptionFactory
      */
     private function executeTransactionCommand(Sql $query, callable $exceptionFactory): void
     {
+        $this->assertNoOpenStream();
+
         /** @var Connection $connection */
         $connection = $this->connection;
 
@@ -732,39 +803,6 @@ final class PgSqlClient implements Client
         }
     }
 
-    private function extractError(Connection $connection, ?Result $result): PostgreSqlError
-    {
-        if ($result !== null) {
-            $sqlState = pg_result_error_field($result, PGSQL_DIAG_SQLSTATE);
-            $message = pg_result_error_field($result, PGSQL_DIAG_MESSAGE_PRIMARY);
-            $detail = pg_result_error_field($result, PGSQL_DIAG_MESSAGE_DETAIL);
-            $hint = pg_result_error_field($result, PGSQL_DIAG_MESSAGE_HINT);
-            $schema = pg_result_error_field($result, PGSQL_DIAG_SCHEMA_NAME);
-            $table = pg_result_error_field($result, PGSQL_DIAG_TABLE_NAME);
-            $column = pg_result_error_field($result, PGSQL_DIAG_COLUMN_NAME);
-            $constraint = pg_result_error_field($result, PGSQL_DIAG_CONSTRAINT_NAME);
-            $position = pg_result_error_field($result, PGSQL_DIAG_STATEMENT_POSITION);
-
-            if ($sqlState !== false && $sqlState !== null) {
-                return PostgreSqlError::fromDiagnostics(
-                    $sqlState,
-                    $message !== false && $message !== null ? $message : (pg_result_error($result) ?: 'Unknown error'),
-                    $detail !== false && $detail !== null ? $detail : null,
-                    $hint !== false && $hint !== null ? $hint : null,
-                    $schema !== false && $schema !== null ? $schema : null,
-                    $table !== false && $table !== null ? $table : null,
-                    $column !== false && $column !== null ? $column : null,
-                    $constraint !== false && $constraint !== null ? $constraint : null,
-                    $position !== false && $position !== null ? (int) $position : null,
-                );
-            }
-        }
-
-        $errorMessage = pg_last_error($connection);
-
-        return PostgreSqlError::unknown($errorMessage !== '' ? $errorMessage : 'Unknown error');
-    }
-
     /**
      * @param list<mixed> $parameters
      */
@@ -780,34 +818,66 @@ final class PgSqlClient implements Client
      */
     private function send(string $query, array $convertedParams): Result
     {
+        $this->assertNoOpenStream();
+
         /** @var Connection $connection */
         $connection = $this->connection;
 
+        $results = new PgSqlResults($connection);
         $success = @pg_send_query_params($connection, $query, $convertedParams);
 
         if ($success === false) {
-            throw QueryException::executionFailed($query, $this->extractError($connection, null));
+            throw QueryException::executionFailed($query, $results->error(null));
         }
 
         $result = pg_get_result($connection);
 
         if ($result === false) {
-            throw QueryException::executionFailed($query, $this->extractError($connection, null));
-        }
-
-        while (pg_get_result($connection) !== false) {
+            throw QueryException::executionFailed($query, $results->error(null));
         }
 
         $status = pg_result_status($result);
 
+        if ($status === PGSQL_COPY_OUT || $status === PGSQL_COPY_IN) {
+            pg_free_result($result);
+            $results->endCopy($status);
+
+            throw QueryException::copyNotSupported($query);
+        }
+
+        $results->drain();
+
         if ($status === PGSQL_FATAL_ERROR || $status === PGSQL_NONFATAL_ERROR) {
-            $error = $this->extractError($connection, $result);
+            $error = $results->error($result);
             pg_free_result($result);
 
             throw QueryException::executionFailed($query, $error);
         }
 
         return $result;
+    }
+
+    /**
+     * @param array<int, string> $types oid => type name, from streamedTypeNames()
+     *
+     * @return array<string, string> by name, last wins, like convertingColumns()
+     */
+    /**
+     * @return array<int, string> oid => type name, only the types ResultCaster converts
+     */
+    private function streamedTypeNames(): array
+    {
+        $types = [];
+
+        foreach ($this->fetchAll(
+            select(col('oid'), col('typname'))
+                ->from(table('pg_type', 'pg_catalog'))
+                ->where(or_(eq(col('typcategory'), literal('A')), lt(col('oid'), literal(16384)))),
+        ) as $type) {
+            $types[(int) $type['oid']] = (string) $type['typname'];
+        }
+
+        return array_filter($types, $this->resultCaster->converts(...));
     }
 
     /**

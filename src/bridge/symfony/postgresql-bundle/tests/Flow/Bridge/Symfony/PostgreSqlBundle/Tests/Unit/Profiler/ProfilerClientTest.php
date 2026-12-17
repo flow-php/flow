@@ -16,6 +16,8 @@ use Flow\PostgreSql\QueryBuilder\Sql;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+use function iterator_to_array;
+
 #[CoversClass(ProfilerClient::class)]
 final class ProfilerClientTest extends TestCase
 {
@@ -237,6 +239,65 @@ final class ProfilerClientTest extends TestCase
         static::assertCount(1, $recorder->queries());
         static::assertSame('SELECT * FROM big_table', $recorder->queries()[0]->sql);
         static::assertNull($recorder->queries()[0]->rowCount);
+    }
+
+    public function test_failed_stream_records_failure_and_rethrows(): void
+    {
+        $recorder = new QueryRecorder();
+        $inner = new FakeClient();
+        $inner->streamRows = [['id' => 1]];
+        $inner->failNextQuery(QueryException::executionFailed('SELECT bad', PostgreSqlError::unknown('boom')));
+        $thrown = null;
+
+        try {
+            iterator_to_array(new ProfilerClient($inner, $recorder)->stream('SELECT bad'));
+
+            static::fail('Expected QueryException to be re-thrown');
+        } catch (QueryException $e) {
+            $thrown = $e;
+        }
+
+        static::assertCount(1, $recorder->queries());
+        $query = $recorder->queries()[0];
+        static::assertTrue($query->failed);
+        static::assertSame('SELECT bad', $query->sql);
+        static::assertSame($thrown->getMessage(), $query->error);
+        static::assertNull($query->rowCount);
+    }
+
+    public function test_stream_early_stop_records_rows_read_so_far(): void
+    {
+        $recorder = new QueryRecorder();
+        $inner = new FakeClient();
+        $inner->streamRows = [['id' => 1], ['id' => 2], ['id' => 3]];
+
+        new ProfilerClient($inner, $recorder)
+            ->stream('SELECT id FROM big_table')
+            ->current();
+
+        static::assertCount(1, $recorder->queries());
+        static::assertSame(1, $recorder->queries()[0]->rowCount);
+        static::assertFalse($recorder->queries()[0]->failed);
+    }
+
+    public function test_stream_records_one_query_with_row_count_after_the_loop(): void
+    {
+        $recorder = new QueryRecorder();
+        $inner = new FakeClient();
+        $inner->streamRows = [['id' => 1], ['id' => 2]];
+
+        $stream = new ProfilerClient($inner, $recorder)->stream('SELECT id FROM big_table WHERE id > $1', [0]);
+
+        static::assertCount(0, $recorder->queries());
+        static::assertSame([['id' => 1], ['id' => 2]], [...$stream]);
+        static::assertCount(1, $recorder->queries());
+        $query = $recorder->queries()[0];
+        static::assertSame('SELECT id FROM big_table WHERE id > $1', $query->sql);
+        static::assertSame([0], $query->parameters);
+        static::assertSame(2, $query->rowCount);
+        static::assertFalse($query->failed);
+        static::assertGreaterThanOrEqual(0.0, $query->durationMs);
+        static::assertSame('default', $query->connection);
     }
 
     public function test_transaction_control_and_connection_methods_delegate_without_recording(): void

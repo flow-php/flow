@@ -15,6 +15,7 @@ use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\Telemetry\Provider\Clock\SystemClock;
 use Flow\Telemetry\Provider\Memory\MemorySpanProcessor;
 use Flow\Telemetry\SemConvAttributes;
+use Generator;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,6 +37,7 @@ use function Flow\Telemetry\DSL\resource;
 use function Flow\Telemetry\DSL\telemetry;
 use function Flow\Telemetry\DSL\tracer_provider;
 use function Flow\Telemetry\DSL\void_exporter;
+use function iterator_to_array;
 use function str_repeat;
 use function strlen;
 
@@ -552,6 +554,127 @@ final class TraceableClientTest extends TestCase
 
         $client = traceable_postgresql_client($mockClient, $config);
         $client->setAutoCommit(false);
+    }
+
+    public function test_stream_completes_span_with_row_count_at_the_end(): void
+    {
+        $spanProcessor = memory_span_processor(void_exporter());
+        $mockClient = $this->createMockClient();
+        $mockClient
+            ->method('stream')
+            ->willReturn(
+                (static function (): Generator {
+                    yield ['id' => 1];
+                    yield ['id' => 2];
+                    yield ['id' => 3];
+                })(),
+            );
+
+        $rows = iterator_to_array(traceable_postgresql_client($mockClient, $this->createConfig($spanProcessor))->stream(
+            'SELECT * FROM users',
+        ));
+
+        static::assertSame([['id' => 1], ['id' => 2], ['id' => 3]], $rows);
+        $spans = $spanProcessor->endedSpans();
+        static::assertCount(1, $spans);
+        static::assertSame('SELECT users (stream)', $spans[0]->name());
+        static::assertSame(3, $spans[0]->attributes()[SemConvAttributes::DB_RESPONSE_RETURNED_ROWS]);
+        static::assertNull($spans[0]->status());
+    }
+
+    public function test_stream_early_stop_completes_span_with_rows_read(): void
+    {
+        $spanProcessor = memory_span_processor(void_exporter());
+        $mockClient = $this->createMockClient();
+        $mockClient
+            ->method('stream')
+            ->willReturn(
+                (static function (): Generator {
+                    yield ['id' => 1];
+                    yield ['id' => 2];
+                })(),
+            );
+
+        traceable_postgresql_client($mockClient, $this->createConfig($spanProcessor))
+            ->stream('SELECT * FROM users')
+            ->current();
+
+        $spans = $spanProcessor->endedSpans();
+        static::assertCount(1, $spans);
+        static::assertSame(1, $spans[0]->attributes()[SemConvAttributes::DB_RESPONSE_RETURNED_ROWS]);
+    }
+
+    public function test_stream_exception_records_error_and_completes_span(): void
+    {
+        $spanProcessor = memory_span_processor(void_exporter());
+        $mockClient = $this->createMockClient();
+        $mockClient
+            ->method('stream')
+            ->willReturn(
+                (static function (): Generator {
+                    yield ['id' => 1];
+
+                    throw new RuntimeException('Stream failed');
+                })(),
+            );
+        $rows = [];
+
+        try {
+            foreach (traceable_postgresql_client($mockClient, $this->createConfig($spanProcessor))->stream(
+                'SELECT * FROM users',
+            ) as $row) {
+                $rows[] = $row;
+            }
+
+            static::fail('the stream failure must reach the caller');
+        } catch (RuntimeException $e) {
+            static::assertSame('Stream failed', $e->getMessage());
+        }
+
+        static::assertSame([['id' => 1]], $rows);
+        $spans = $spanProcessor->endedSpans();
+        static::assertCount(1, $spans);
+        static::assertSame(1, $spans[0]->attributes()[SemConvAttributes::DB_RESPONSE_RETURNED_ROWS]);
+        static::assertTrue($spans[0]->status()?->isError());
+    }
+
+    public function test_stream_calls_inner_client_on_first_iteration(): void
+    {
+        $mockClient = $this->createMockClient();
+        $mockClient
+            ->method('stream')
+            ->willReturnCallback(static fn(): Generator => throw new RuntimeException('inner stream() called'));
+
+        $stream = traceable_postgresql_client(
+            $mockClient,
+            $this->createConfig(memory_span_processor(void_exporter())),
+        )->stream('SELECT * FROM users');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('inner stream() called');
+
+        $stream->current();
+    }
+
+    public function test_stream_with_telemetry_disabled_yields_rows_without_span(): void
+    {
+        $spanProcessor = memory_span_processor(void_exporter());
+        $mockClient = $this->createMockClient();
+        $mockClient
+            ->method('stream')
+            ->willReturn(
+                (static function (): Generator {
+                    yield ['id' => 1];
+                })(),
+            );
+
+        $rows = iterator_to_array(traceable_postgresql_client($mockClient, $this->createConfig($spanProcessor, postgresql_telemetry_options(
+            traceQueries: false,
+            collectMetrics: false,
+        )))->stream('SELECT * FROM users'));
+
+        static::assertSame([['id' => 1]], $rows);
+        static::assertCount(0, $spanProcessor->endedSpans());
     }
 
     private function createConfig(

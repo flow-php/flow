@@ -27,9 +27,10 @@ This adapter has:
 
 ### Extractors
 
-Three extraction strategies for different use cases:
+Four extraction strategies for different use cases:
 
-- Server-Side Cursor: true streaming extraction with PostgreSQL DECLARE CURSOR, for the lowest memory usage
+- Stream: the plain query with the plan of a plain `SELECT` (parallel included), received in chunks of 1,000 rows
+- Server-Side Cursor: streaming extraction with PostgreSQL DECLARE CURSOR
 - LIMIT/OFFSET Pagination: simple pagination for smaller datasets
 - Keyset (Cursor) Pagination: efficient pagination for large datasets, with the same performance on each page
 
@@ -56,12 +57,15 @@ A loader that supports:
 ## Extractor - Server-Side Cursor
 
 The `from_pgsql_cursor` extractor uses the native server-side cursors of PostgreSQL through `DECLARE CURSOR` + `FETCH`.
-This is the only way to get true low-memory streaming with the ext-pgsql of PHP, because the extension
-has no unbuffered query mode.
+To read with the plan of the plain query, use [from_pgsql_stream](#extractor---stream).
 
 > Note: This extractor manages transactions automatically. Cursors need a transaction context. Without an open
 > transaction, the extractor starts one. A failed read rolls back the transaction that the extractor started.
 > Inside a transaction that you opened, the rollback is your task.
+
+> Note: PostgreSQL never uses a parallel plan for a cursor. A query that is fast as a plain `SELECT` can get a much
+> slower serial plan through `from_pgsql_cursor`, especially when the planner underestimates the number of rows. Run
+> `EXPLAIN DECLARE c CURSOR FOR <your query>` inside a transaction to see the plan that the cursor gets.
 
 ### Basic Usage
 
@@ -114,9 +118,35 @@ data_frame()
 
 | Extractor                 | Best For                            | Memory                 | ORDER BY Required |
 |---------------------------|-------------------------------------|------------------------|-------------------|
-| `from_pgsql_cursor`       | Very large datasets, true streaming | Lowest (server-side)   | No                |
+| `from_pgsql_stream`       | Very large datasets, the plain plan | One chunk (1,000 rows) | No                |
+| `from_pgsql_cursor`       | Very large datasets, any libpq      | One FETCH (batch size) | No                |
 | `from_pgsql_key_set`      | Large datasets with indexed keys    | Medium (page buffered) | Equal to the keys |
 | `from_pgsql_limit_offset` | Small-medium datasets               | Medium (page buffered) | Yes               |
+
+## Extractor - Stream
+
+The `from_pgsql_stream` extractor sends the plain query and receives the rows in chunks of 1,000. The query gets the
+same plan as a plain `SELECT`, parallel included. It needs ext-pgsql built against libpq 17 or later.
+
+```php
+<?php 
+
+use function Flow\ETL\Adapter\PostgreSql\{from_pgsql_stream, to_pgsql_table};
+use function Flow\PostgreSql\DSL\{pgsql_client, pgsql_connection_dsn};
+
+$source = pgsql_client(pgsql_connection_dsn('pgsql://user:pass@localhost:5432/database'));
+$target = pgsql_client(pgsql_connection_dsn('pgsql://user:pass@localhost:5432/database'));
+
+data_frame()
+    ->read(from_pgsql_stream($source, 'SELECT * FROM orders WHERE status = $1', ['pending']))
+    ->write(to_pgsql_table($target, 'orders_archive'))
+    ->run();
+```
+
+> Note: The stream holds its client; give loaders a second client. A loader on the same client throws
+> `ConnectionException`.
+
+> Note: If the query fails mid-stream, the rows yielded before the error are already delivered.
 
 ## Extractor - LIMIT/OFFSET Pagination
 
@@ -272,6 +302,7 @@ data_frame()
 
 | Function                                                    | Description                           |
 |-------------------------------------------------------------|---------------------------------------|
+| `from_pgsql_stream($client, $query, $parameters)`           | Extract by streaming the plain query  |
 | `from_pgsql_cursor($client, $query, $parameters)`           | Extract using server-side cursor      |
 | `from_pgsql_limit_offset($client, $query, $parameters)`     | Extract using LIMIT/OFFSET pagination |
 | `from_pgsql_key_set($client, $query, $keySet, $parameters)` | Extract using keyset pagination       |

@@ -24,6 +24,7 @@ use Flow\Telemetry\Provider\Memory\MemorySpanProcessor;
 use Flow\Telemetry\SemConvAttributes;
 use Flow\Telemetry\Tracer\Sampler\AlwaysOnSampler;
 use Flow\Telemetry\Tracer\Sampler\SuppressingSampler;
+use Generator;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -44,6 +45,7 @@ use function Flow\Telemetry\DSL\resource;
 use function Flow\Telemetry\DSL\telemetry;
 use function Flow\Telemetry\DSL\tracer_provider;
 use function Flow\Telemetry\DSL\void_exporter;
+use function iterator_to_array;
 
 final class TraceableClientTelemetryTest extends TestCase
 {
@@ -728,6 +730,36 @@ final class TraceableClientTelemetryTest extends TestCase
         $spanNames = array_map(static fn($s) => $s->name(), $spans);
         static::assertContains('BEGIN TRANSACTION', $spanNames);
         static::assertContains('INSERT users', $spanNames);
+    }
+
+    public function test_stream_records_duration_and_returned_rows_metrics(): void
+    {
+        $metricProcessor = memory_metric_processor(void_exporter());
+        $config = $this->createConfig(metricProcessor: $metricProcessor, options: postgresql_telemetry_options(
+            traceQueries: true,
+            collectMetrics: true,
+        ));
+        $mockClient = $this->createMockClient();
+        $mockClient
+            ->method('stream')
+            ->willReturn(
+                (static function (): Generator {
+                    yield ['id' => 1];
+                    yield ['id' => 2];
+                })(),
+            );
+
+        static::assertCount(
+            2,
+            iterator_to_array(traceable_postgresql_client($mockClient, $config)->stream('SELECT * FROM users')),
+        );
+
+        $this->collectMetrics($config);
+
+        static::assertCount(1, $metricProcessor->metricsWithName('db.client.operation.duration'));
+        $returnedRows = $metricProcessor->metricsWithName('db.client.response.returned_rows');
+        static::assertCount(1, $returnedRows);
+        static::assertSame('SELECT', $returnedRows[0]->attributes->get('db.operation.name'));
     }
 
     private function collectMetrics(PostgreSqlTelemetryConfig $config): void

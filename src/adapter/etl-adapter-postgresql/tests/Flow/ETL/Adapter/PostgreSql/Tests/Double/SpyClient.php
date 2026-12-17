@@ -19,6 +19,7 @@ use Flow\PostgreSql\Explain\Plan\PlanNode;
 use Flow\PostgreSql\Explain\Plan\PlanNodeType;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Sql;
+use Generator;
 use RuntimeException;
 use Throwable;
 
@@ -47,6 +48,12 @@ final class SpyClient implements Client
 
     /** @var list<Cursor> */
     private array $cursors = [];
+
+    /** @var list<array{sql: string, parameters: list<mixed>}> */
+    public array $streamQueries = [];
+
+    /** @var list<list<array<string, mixed>>> */
+    private array $streamedRows = [];
 
     /** @var list<list<mixed>> */
     public array $describeParameters = [];
@@ -139,6 +146,16 @@ final class SpyClient implements Client
     public function willFindNullKey(): self
     {
         $this->nullKeyRow = ['?column?' => 1];
+
+        return $this;
+    }
+
+    /**
+     * @param list<array<string, mixed>> ...$rows one row list per stream() call
+     */
+    public function willStreamRows(array ...$rows): self
+    {
+        $this->streamedRows = array_values($rows);
 
         return $this;
     }
@@ -337,6 +354,21 @@ final class SpyClient implements Client
     public function setAutoCommit(bool $autoCommit): void
     {
         throw new RuntimeException('SpyClient does not implement ' . __FUNCTION__);
+    }
+
+    /**
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator
+    {
+        $this->calls[] = 'stream';
+        $this->streamQueries[] = ['sql' => $sql instanceof Sql ? $sql->toSql() : $sql, 'parameters' => $parameters];
+
+        if ($this->streamedRows === []) {
+            throw new RuntimeException('SpyClient has no streamed rows left to hand out');
+        }
+
+        yield from array_shift($this->streamedRows);
     }
 
     public function transaction(callable $callback): mixed

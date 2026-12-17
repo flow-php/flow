@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Flow\PostgreSql\Tests\Unit\Client\Exception;
+
+use Flow\PostgreSql\Client\Exception\PostgreSqlErrorCategory;
+use Flow\PostgreSql\Client\Exception\QueryException;
+use PHPUnit\Framework\TestCase;
+
+use function str_repeat;
+
+final class QueryExceptionTest extends TestCase
+{
+    public function test_copy_not_supported_message_shows_the_first_100_characters(): void
+    {
+        static::assertSame(
+            'COPY ... TO STDOUT and COPY ... FROM STDIN are not supported by this client: "'
+            . str_repeat('c', 100)
+            . '...". Use pg_copy_to() or pg_copy_from() instead.',
+            QueryException::copyNotSupported(str_repeat('c', 150))->getMessage(),
+        );
+    }
+
+    public function test_copy_not_supported_reports_an_unknown_error(): void
+    {
+        $exception = QueryException::copyNotSupported('COPY orders TO STDOUT');
+
+        static::assertSame(PostgreSqlErrorCategory::UNKNOWN, $exception->error()->category);
+        static::assertSame($exception->getMessage(), $exception->error()->message);
+        static::assertSame('COPY orders TO STDOUT', $exception->sql());
+    }
+
+    public function test_stream_without_rows_keeps_the_full_sql(): void
+    {
+        static::assertSame(str_repeat('b', 150), QueryException::streamWithoutRows(str_repeat('b', 150))->sql());
+    }
+
+    public function test_stream_without_rows_message_shows_the_first_100_characters(): void
+    {
+        static::assertSame(
+            'Client::stream() needs a statement that returns rows, and "'
+            . str_repeat('b', 100)
+            . '..." returned no rows. Use execute() for it.',
+            QueryException::streamWithoutRows(str_repeat('b', 150))->getMessage(),
+        );
+    }
+
+    public function test_stream_without_rows_message_shows_a_short_query_whole(): void
+    {
+        static::assertSame(
+            'Client::stream() needs a statement that returns rows, and "'
+            . str_repeat('ż', 100)
+            . '" returned no rows. Use execute() for it.',
+            QueryException::streamWithoutRows(str_repeat('ż', 100))->getMessage(),
+        );
+    }
+
+    public function test_stream_without_rows_reports_an_unknown_error(): void
+    {
+        $exception = QueryException::streamWithoutRows('UPDATE orders SET total = 0');
+
+        static::assertSame(PostgreSqlErrorCategory::UNKNOWN, $exception->error()->category);
+        static::assertSame($exception->getMessage(), $exception->error()->message);
+    }
+}

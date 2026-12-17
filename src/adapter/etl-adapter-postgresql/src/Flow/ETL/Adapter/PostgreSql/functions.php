@@ -13,6 +13,7 @@ use Flow\ETL\Adapter\PostgreSql\IO\Extractor\Pagination\Order;
 use Flow\ETL\Adapter\PostgreSql\IO\Extractor\PostgreSqlCursorExtractor;
 use Flow\ETL\Adapter\PostgreSql\IO\Extractor\PostgreSqlKeySetExtractor;
 use Flow\ETL\Adapter\PostgreSql\IO\Extractor\PostgreSqlLimitOffsetExtractor;
+use Flow\ETL\Adapter\PostgreSql\IO\Extractor\PostgreSqlStreamExtractor;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\DeleteOptions;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\InsertOptions;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\UpdateOptions;
@@ -34,9 +35,10 @@ use Flow\PostgreSql\Schema\TableOptions;
  * Create a PostgreSQL cursor extractor using server-side cursors for memory-efficient extraction.
  *
  * Uses DECLARE CURSOR + FETCH to stream data without loading entire result set into memory.
- * This is the only way to achieve true low memory extraction with PHP's ext-pgsql.
+ * To read with the plan of the plain query, use from_pgsql_stream().
  *
  * Note: Requires a transaction context (auto-started if not in one).
+ * PostgreSQL never plans a cursor in parallel: run EXPLAIN DECLARE c CURSOR FOR <query> to see the plan the cursor gets.
  *
  * @param Client $client PostgreSQL client
  * @param Sql|string $query SQL query to execute (wrapped in DECLARE CURSOR)
@@ -46,6 +48,22 @@ use Flow\PostgreSql\Schema\TableOptions;
 function from_pgsql_cursor(Client $client, string|Sql $query, array $parameters = []): PostgreSqlCursorExtractor
 {
     return new PostgreSqlCursorExtractor($client, $query, $parameters);
+}
+
+/**
+ * Create a PostgreSQL extractor that streams the plain query in chunks.
+ *
+ * The query gets the same plan as a plain SELECT, parallel included. The stream holds its client: give loaders
+ * a second client. Rows yielded before a mid-stream error are already delivered.
+ *
+ * @param Client $client PostgreSQL client
+ * @param Sql|string $query SQL query to execute
+ * @param list<mixed> $parameters Values bound by position to $1, $2, ... placeholders; wrap with {@see \Flow\PostgreSql\DSL\typed()} to force a specific PostgreSQL type
+ */
+#[DocumentationDSL(module: Module::POSTGRESQL, type: DSLType::EXTRACTOR)]
+function from_pgsql_stream(Client $client, string|Sql $query, array $parameters = []): PostgreSqlStreamExtractor
+{
+    return new PostgreSqlStreamExtractor($client, $query, $parameters);
 }
 
 /**

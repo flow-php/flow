@@ -27,6 +27,7 @@ use Flow\Telemetry\Tracer\Span;
 use Flow\Telemetry\Tracer\SpanKind;
 use Flow\Telemetry\Tracer\SpanStatus;
 use Flow\Telemetry\Tracer\Tracer;
+use Generator;
 use Throwable;
 
 use function array_keys;
@@ -515,6 +516,57 @@ final class TraceableClient implements Client
     public function setAutoCommit(bool $autoCommit): void
     {
         $this->client->setAutoCommit($autoCommit);
+    }
+
+    /**
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator
+    {
+        if (!$this->telemetryConfig->options->traceQueries && !$this->telemetryConfig->options->collectMetrics) {
+            yield from $this->client->stream($sql, $parameters);
+
+            return;
+        }
+
+        $query = $sql instanceof Sql ? $sql->toSql() : $sql;
+        $this->logQuery($query, $parameters);
+        $startTime = hrtime(true);
+        $queryAttrs = $this->queryAttributesExtractor->extract($query);
+        $metricAttributes = $this->buildQueryMetricAttributes($queryAttrs);
+        $span = $this->telemetryConfig->options->traceQueries && $this->tracer !== null
+            ? $this->tracer->span(
+                $this->buildSpanName($queryAttrs) . ' (stream)',
+                SpanKind::CLIENT,
+                $this->buildQueryAttributes($query, $parameters, $queryAttrs),
+            )
+            : null;
+        $rows = 0;
+
+        try {
+            foreach ($this->client->stream($sql, $parameters) as $row) {
+                $rows++;
+
+                yield $row;
+            }
+        } catch (Throwable $e) {
+            if ($span !== null) {
+                $this->recordFailure($span, $e);
+            }
+
+            throw $e;
+        } finally {
+            if ($span !== null) {
+                $span->setAttribute(SemConvAttributes::DB_RESPONSE_RETURNED_ROWS, $rows);
+                $this->recordRowCount($rows, $queryAttrs);
+            }
+
+            $this->recordDuration($startTime, $metricAttributes);
+
+            if ($span !== null && $this->tracer !== null) {
+                $this->tracer->complete($span);
+            }
+        }
     }
 
     public function transaction(callable $callback): mixed

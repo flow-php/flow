@@ -7,6 +7,7 @@ namespace Flow\Benchmarks\Service\Postgresql;
 use Flow\Benchmarks\Datasets\Datasets;
 
 use function Flow\ETL\Adapter\PostgreSql\from_pgsql_key_set;
+use function Flow\ETL\Adapter\PostgreSql\from_pgsql_stream;
 use function Flow\ETL\Adapter\PostgreSql\pgsql_pagination_key_asc;
 use function Flow\ETL\Adapter\PostgreSql\pgsql_pagination_key_set;
 use function Flow\ETL\Adapter\PostgreSql\to_pgsql_table;
@@ -54,6 +55,21 @@ final readonly class PostgresqlReadScenario
                 $client,
                 select(star())->from(table($this->table()))->orderBy(asc(col('order_id'))),
                 pgsql_pagination_key_set(pgsql_pagination_key_asc('order_id')),
+            )->withBatchSize(1000))
+            ->limit($this->limit)
+            ->run();
+
+        $client->close();
+    }
+
+    public function runStream(): void
+    {
+        $client = PostgresqlConnection::open();
+
+        data_frame()
+            ->read(from_pgsql_stream(
+                $client,
+                select(star())->from(table($this->table()))->orderBy(asc(col('order_id'))),
             )->withBatchSize(1000))
             ->limit($this->limit)
             ->run();

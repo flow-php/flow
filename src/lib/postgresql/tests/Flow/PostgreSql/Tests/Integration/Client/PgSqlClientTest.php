@@ -21,6 +21,7 @@ use function Flow\PostgreSql\DSL\column_type_double_precision;
 use function Flow\PostgreSql\DSL\column_type_integer;
 use function Flow\PostgreSql\DSL\constructor_mapper;
 use function Flow\PostgreSql\DSL\converted_parameters;
+use function Flow\PostgreSql\DSL\copy;
 use function Flow\PostgreSql\DSL\create;
 use function Flow\PostgreSql\DSL\delete;
 use function Flow\PostgreSql\DSL\func;
@@ -117,6 +118,27 @@ final class PgSqlClientTest extends PostgreSqlTestCase
         static::assertSame('Alice', $users[0]->name);
         static::assertInstanceOf(TestUser::class, $users[1]);
         static::assertSame('Bob', $users[1]->name);
+    }
+
+    public function test_fetch_all_of_copy_to_stdout_throws_copy_not_supported(): void
+    {
+        $client = $this->pgsqlContext()->client();
+        $client->execute(
+            create()->temporaryTable('copy_source')->column(ColumnDefinition::create('id', ColumnType::integer())),
+        );
+
+        try {
+            $client->fetchAll(copy()->to('copy_source')->stdout());
+
+            static::fail('a COPY statement must fail fetchAll()');
+        } catch (QueryException $e) {
+            static::assertSame(
+                'COPY ... TO STDOUT and COPY ... FROM STDIN are not supported by this client: "COPY copy_source TO STDOUT". Use pg_copy_to() or pg_copy_from() instead.',
+                $e->getMessage(),
+            );
+        }
+
+        static::assertSame(7, $client->fetchScalarInt(select(literal(7))));
     }
 
     public function test_fetch_all_returns_all_rows(): void

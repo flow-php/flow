@@ -15,6 +15,7 @@ use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Explain\Plan\Plan;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\QueryBuilder\Sql;
+use Generator;
 use RuntimeException;
 
 final class StubClient implements Client
@@ -163,6 +164,14 @@ final class StubClient implements Client
     }
 
     public function setAutoCommit(bool $autoCommit): void
+    {
+        throw new RuntimeException('StubClient is inert');
+    }
+
+    /**
+     * @return Generator<int, array<string, mixed>, mixed, void>
+     */
+    public function stream(Sql|string $sql, array $parameters = []): Generator
     {
         throw new RuntimeException('StubClient is inert');
     }

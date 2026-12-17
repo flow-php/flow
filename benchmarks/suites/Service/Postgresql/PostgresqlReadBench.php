@@ -29,6 +29,13 @@ final class PostgresqlReadBench
         new PostgresqlReadScenario((int) $params['rows'])->run();
     }
 
+    #[Bench\ParamProviders('rows')]
+    #[Bench\Groups(['service', 'service-postgresql'])]
+    public function bench_postgresql_stream_read(array $params): void
+    {
+        new PostgresqlReadScenario((int) $params['rows'])->runStream();
+    }
+
     #[Bench\ParamProviders(['rows', 'limits'])]
     #[Bench\Groups(['service', 'service-postgresql'])]
     public function bench_limit_pushdown(array $params): void

@@ -77,8 +77,31 @@ $recentUsers = $client->fetchAll(
 );
 ```
 
-> Note: For large result sets, use [cursors](/documentation/components/libs/postgresql/client-cursor.md)
-> instead, so that not all rows load into memory.
+> Note: For large result sets, use [stream()](#stream---large-results), so that client memory holds one chunk of
+> rows.
+
+## stream() - Large Results
+
+Yields the rows while PostgreSQL still runs the query. Rows are converted like `fetchAll()` rows:
+
+```php
+<?php
+
+function processEvent(array $row): void { /* your code */ }
+
+foreach ($client->stream('SELECT * FROM events WHERE created_at > $1', [$since]) as $row) {
+    processEvent($row);
+}
+```
+
+- Client memory holds one chunk of 1,000 rows.
+- The stream holds the connection. Any other query on this client throws `ConnectionException` until the loop ends,
+  or until you stop the loop and release the variable that holds the stream. Use a second client for other queries.
+- `rollBack()` cancels an open stream.
+- If the query fails mid-stream, `stream()` throws `QueryException`. The rows yielded before the error are already
+  delivered.
+- An early stop sends a cancel request. libpq does not encrypt it, also with `sslmode=require`.
+- `stream()` needs ext-pgsql built against libpq 17 or later. Without it, `stream()` throws `ConnectionException`.
 
 ## fetchScalar() - Single Value
 
