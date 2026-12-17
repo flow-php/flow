@@ -2167,12 +2167,31 @@ final class ExecutorTest extends FlowTestCase
         $recording = new RecordingHeartbeat();
 
         df(config_builder()->clock(new FakeClock())->heartbeat($recording, everySeconds: 60))
-            ->read(new RecordingFileExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2))->withSource(path(
+            ->read(new RecordingFileExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2))->withSources(path(
                 'sftp://user:secret@host:22/in/orders.csv?X-Amz-Signature=abc&token=t#frag',
             )))->run();
 
         static::assertSame(
             ['sftp://host/in/orders.csv'],
+            array_map(
+                static fn(StageProgress $read): ?string => $read->subject,
+                HeartbeatContext::entries($recording, StageName::read)[0],
+            ),
+        );
+    }
+
+    public function test_a_read_of_several_files_names_the_first_location_and_counts_the_rest(): void
+    {
+        $recording = new RecordingHeartbeat();
+
+        df(config_builder()->clock(new FakeClock())->heartbeat($recording, everySeconds: 60))
+            ->read(new RecordingFileExtractor(schema(int_schema('id')), RowsMother::sequentialIds(2))->withSources(
+                path('memory://in/a.csv'),
+                path('memory://in/b.csv'),
+            ))->run();
+
+        static::assertSame(
+            ['memory://in/a.csv (+1)'],
             array_map(
                 static fn(StageProgress $read): ?string => $read->subject,
                 HeartbeatContext::entries($recording, StageName::read)[0],

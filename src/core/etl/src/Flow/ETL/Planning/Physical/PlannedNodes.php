@@ -21,6 +21,8 @@ use Flow\ETL\Operators\Transformer;
 use Flow\ETL\Planning\Logical\Node;
 use SplObjectStorage;
 
+use function count;
+
 /**
  * What one plan - a frame's, or a join's right side - has planned so far: every node by identity, and the first
  * schema refusal.
@@ -157,7 +159,10 @@ final class PlannedNodes
         $this->reads->offsetSet($read, $this->stages->stage(
             StageName::read,
             ProgressUnit::rows,
-            subject: $extractor instanceof FileExtractor && $listened ? $extractor->source()->location() : null,
+            subject: $extractor instanceof FileExtractor && $listened
+                ? $extractor->sources()[0]->location()
+                . (count($extractor->sources()) > 1 ? ' (+' . (count($extractor->sources()) - 1) . ')' : '')
+                : null,
             total: $listened && !$read->criteria()->narrows() ? $extractor->statistics()->rows->exactly() : null,
         ));
     }

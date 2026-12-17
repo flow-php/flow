@@ -44,8 +44,6 @@ use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\Path;
 use Generator;
 
-use function sprintf;
-
 final class JsonExtractor implements
     BatchableExtractor,
     Extractor,
@@ -91,23 +89,25 @@ final class JsonExtractor implements
 
     private readonly Filesystem $filesystem;
 
+    /**
+     * @param list<Path>|Path $path
+     *
+     * @throws InvalidArgumentException when the list is empty, mixes protocols, or $filesystem does not serve it
+     */
     public function __construct(
-        private readonly Path $path,
+        Path|array $path,
         Filesystem $filesystem = new NativeLocalFilesystem(),
         private readonly JsonFraming $format = JsonFraming::Array,
     ) {
-        $filesystem->supports($path)
-            || throw InvalidArgumentException::unsupportedPath(
-                $filesystem,
-                $path,
-                $format === JsonFraming::Lines ? 'from_json_lines' : 'from_json',
-            );
-
         $this->filesystem = $filesystem;
         $this->inference = new SchemaInference();
         $this->inferenceProgress = new VoidProgress();
         $this->derived = new DerivedFromFiles();
-        $this->files = new SourceFiles($filesystem, $this->path);
+        $this->files = SourceFiles::at(
+            $filesystem,
+            $path,
+            $format === JsonFraming::Lines ? 'from_json_lines' : 'from_json',
+        );
         $this->fileColumns = new FileColumnsSource($this->files);
         $this->batchSize = new BatchSize();
     }
@@ -172,9 +172,9 @@ final class JsonExtractor implements
         $fileColumns = $this->fileColumns->columns();
 
         if ($this->schema === null && $fileColumns->withoutTail($schema)->count() === 0) {
-            throw InferredSchemaException::nothingToInferFrom(
+            throw InferredSchemaException::noFileCarriesAColumn(
                 $this->format === JsonFraming::Lines ? 'from_json_lines()' : 'from_json()',
-                sprintf('no file matching "%s" carries a column', $this->path->uri()),
+                $this->files->paths(),
             );
         }
 
@@ -244,9 +244,9 @@ final class JsonExtractor implements
         $this->statistics = null;
     }
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return $this->files->paths();
     }
 
     /**

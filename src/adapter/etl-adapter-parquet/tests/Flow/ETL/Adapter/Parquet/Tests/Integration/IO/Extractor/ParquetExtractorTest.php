@@ -78,6 +78,77 @@ use function iterator_to_array;
 
 final class ParquetExtractorTest extends FlowIntegrationTestCase
 {
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        $memory = memory_filesystem();
+        df()
+            ->read(from_array([['id' => 1]]))
+            ->write(to_parquet('memory://list/a.parquet', filesystem: $memory))
+            ->run();
+        df()
+            ->read(from_array([['id' => 2]]))
+            ->write(to_parquet('memory://list/b.parquet', filesystem: $memory))
+            ->run();
+
+        static::assertSame(
+            [['id' => 2], ['id' => 1]],
+            ExtractedRows::of(from_parquet(
+                ['memory://list/b.parquet', 'memory://list/a.parquet'],
+                filesystem: $memory,
+            ))->toArray(),
+        );
+    }
+
+    /**
+     * @param list<string>|string $source
+     */
+    #[TestWith([['memory://pushed/a.parquet', 'memory://pushed/b.parquet']])]
+    #[TestWith(['memory://pushed/*.parquet'])]
+    public function test_a_list_gets_the_pushdown_of_a_glob(string|array $source): void
+    {
+        $memory = memory_filesystem();
+        df()
+            ->read(from_array([['id' => 1, 'name' => 'a', 'score' => 1.5]]))
+            ->write(to_parquet('memory://pushed/a.parquet', filesystem: $memory))
+            ->run();
+        df()
+            ->read(from_array([['id' => 2501, 'name' => 'b', 'score' => 2.5]]))
+            ->write(to_parquet('memory://pushed/b.parquet', filesystem: $memory))
+            ->run();
+        $plan = df()
+            ->read(from_parquet($source, filesystem: $memory))
+            ->select('id', 'name')
+            ->filter(ref('id')->greaterThan(lit(2500)))
+            ->limit(10)
+            ->explain();
+        $criteria = $plan->planner->optimize($plan->logical)->source()->criteria();
+
+        static::assertSame(['id', 'name'], $criteria->columns);
+        static::assertEquals([ref('id')->greaterThan(lit(2500))], $criteria->conjuncts);
+        static::assertSame(10, $criteria->limit);
+    }
+
+    /**
+     * @param list<string>|string $source
+     */
+    #[TestWith([['memory://pushed/a.parquet', 'memory://pushed/b.parquet']])]
+    #[TestWith(['memory://pushed/*.parquet'])]
+    public function test_a_list_gets_the_offset_pushdown_of_a_glob(string|array $source): void
+    {
+        $memory = memory_filesystem();
+        df()
+            ->read(from_array([['id' => 1]]))
+            ->write(to_parquet('memory://pushed/a.parquet', filesystem: $memory))
+            ->run();
+        df()
+            ->read(from_array([['id' => 2]]))
+            ->write(to_parquet('memory://pushed/b.parquet', filesystem: $memory))
+            ->run();
+        $plan = df()->read(from_parquet($source, filesystem: $memory))->offset(5)->explain();
+
+        static::assertSame(5, $plan->planner->optimize($plan->logical)->source()->criteria()->offset);
+    }
+
     /**
      * @return Generator<string, array{?ParquetEngine}>
      */
@@ -211,6 +282,19 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
 
         static::assertCount(1, $filesystem->openedStreams);
         static::assertSame(1, $filesystem->closedStreams());
+    }
+
+    public function test_a_list_without_files_names_both_paths(): void
+    {
+        $this->expectExceptionObject(InferredSchemaException::nothingToInferFrom(
+            'from_parquet()',
+            'no file matching "memory://none/*.parquet", "memory://empty/*.parquet" carries a column',
+        ));
+
+        from_parquet(
+            ['memory://none/*.parquet', 'memory://empty/*.parquet'],
+            filesystem: memory_filesystem(),
+        )->schema();
     }
 
     public function test_a_glob_without_files_refuses_to_infer(): void
@@ -1061,7 +1145,7 @@ final class ParquetExtractorTest extends FlowIntegrationTestCase
         $extractor = from_parquet('memory://split/*.parquet', filesystem: $filesystem);
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }

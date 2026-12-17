@@ -56,6 +56,17 @@ The file is streamed. Each node at `withXMLNodePath()` is one row with one `xml`
 `xpath()` (returns a `list<xml_element>`), `domElementValue()`, `domElementAttributeValue()` and the other
 `domElement*()` functions.
 
+```php
+<?php
+
+$rows = data_frame()
+    ->read(from_xml([__DIR__ . '/2024/items.xml', __DIR__ . '/2025/items.xml'])->withXMLNodePath('root/items/item'))
+    ->fetch();
+```
+
+A list reads its files as one source, like a glob, so the optimizer pushdown and the parallel splits work as for one
+path. To combine different formats or filesystems, use `from_all()`.
+
 ## Loader
 
 ```php

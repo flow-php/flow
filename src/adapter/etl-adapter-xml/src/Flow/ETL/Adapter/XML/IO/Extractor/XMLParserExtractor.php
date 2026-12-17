@@ -69,15 +69,13 @@ final class XMLParserExtractor implements
      * XML Node Path does not support attributes and it's not xpath, it is just a sequence
      * of node names separated with slash.
      *
-     * @param Path $path
+     * @param list<Path>|Path $path
+     *
+     * @throws InvalidArgumentException when the list is empty, mixes protocols, or $filesystem does not serve it
      */
-    public function __construct(
-        private readonly Path $path,
-        Filesystem $filesystem = new NativeLocalFilesystem(),
-    ) {
-        $filesystem->supports($path) || throw InvalidArgumentException::unsupportedPath($filesystem, $path, 'from_xml');
-
-        $this->files = new SourceFiles($filesystem, $this->path);
+    public function __construct(Path|array $path, Filesystem $filesystem = new NativeLocalFilesystem())
+    {
+        $this->files = SourceFiles::at($filesystem, $path, 'from_xml');
         $this->fileColumns = new FileColumnsSource($this->files);
         $this->batchSize = new BatchSize();
     }
@@ -148,9 +146,9 @@ final class XMLParserExtractor implements
         $this->files->refresh();
     }
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return $this->files->paths();
     }
 
     public function statistics(): Statistics

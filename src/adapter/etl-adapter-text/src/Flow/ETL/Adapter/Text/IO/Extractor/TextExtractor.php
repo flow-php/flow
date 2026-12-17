@@ -49,14 +49,14 @@ final class TextExtractor implements
 
     private readonly SourceFiles $files;
 
-    public function __construct(
-        private readonly Path $path,
-        Filesystem $filesystem = new NativeLocalFilesystem(),
-    ) {
-        $filesystem->supports($path)
-            || throw InvalidArgumentException::unsupportedPath($filesystem, $path, 'from_text');
-
-        $this->files = new SourceFiles($filesystem, $this->path);
+    /**
+     * @param list<Path>|Path $path
+     *
+     * @throws InvalidArgumentException when the list is empty, mixes protocols, or $filesystem does not serve it
+     */
+    public function __construct(Path|array $path, Filesystem $filesystem = new NativeLocalFilesystem())
+    {
+        $this->files = SourceFiles::at($filesystem, $path, 'from_text');
         $this->fileColumns = new FileColumnsSource($this->files);
         $this->batchSize = new BatchSize();
     }
@@ -127,9 +127,9 @@ final class TextExtractor implements
         $this->files->refresh();
     }
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return $this->files->paths();
     }
 
     public function statistics(): Statistics

@@ -23,6 +23,7 @@ use Flow\ETL\IO\Filesystem\ScalarFunctionFilter;
 use Flow\ETL\Planning\Logical\Stage;
 use Flow\ETL\Runtime\Heartbeat\Pulse;
 use Flow\ETL\Tests\Context\ExtractedRows;
+use Flow\ETL\Tests\Context\MemoryFiles;
 use Flow\ETL\Tests\Context\SplitCoverage;
 use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\Double\RecordingFilesystem;
@@ -90,6 +91,17 @@ use function str_repeat;
 
 final class CSVExtractorTest extends FlowTestCase
 {
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        static::assertSame(
+            [['id' => 2], ['id' => 1]],
+            ExtractedRows::of(from_csv(['memory://list/b.csv', 'memory://list/a.csv'], filesystem: MemoryFiles::with([
+                'memory://list/a.csv' => "id\n1\n",
+                'memory://list/b.csv' => "id\n2\n",
+            ])))->toArray(),
+        );
+    }
+
     #[TestWith(["a,b,c\n1,2,3\n4,5,6,7,8\n", '4,5,6,7,8', ['4', '5', '6', '7', '8'], '5 fields, the header has 3'])]
     #[TestWith(["a,b,c\n1,2,3\n4,5\n", '4,5', ['4', '5'], '2 fields, the header has 3'])]
     /**
@@ -169,6 +181,16 @@ final class CSVExtractorTest extends FlowTestCase
             'memory://source.csv',
             filesystem: CSVFixtureContext::memory("a,b,c\n1,2,3\n"),
         )->withSchema(schema(int_schema('a'), int_schema('b'), int_schema('x', true))));
+    }
+
+    public function test_a_list_without_files_names_both_paths(): void
+    {
+        $this->expectExceptionObject(InferredSchemaException::nothingToInferFrom(
+            'from_csv()',
+            'no file matching "memory://none/*.csv", "memory://empty/*.csv" carries a column',
+        ));
+
+        from_csv(['memory://none/*.csv', 'memory://empty/*.csv'], filesystem: memory_filesystem())->schema();
     }
 
     public function test_an_empty_glob_refuses_to_infer_a_schema(): void
@@ -297,7 +319,7 @@ final class CSVExtractorTest extends FlowTestCase
     {
         static::assertSame(
             path_real(CSVFixtureContext::path('two_rows.csv'))->uri(),
-            from_csv(CSVFixtureContext::path('two_rows.csv'))->source()->uri(),
+            from_csv(CSVFixtureContext::path('two_rows.csv'))->sources()[0]->uri(),
         );
     }
 
@@ -1824,7 +1846,7 @@ final class CSVExtractorTest extends FlowTestCase
         $extractor = from_csv(CSVFixtureContext::path('partitioned/group=*/*.csv'));
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }
@@ -1874,7 +1896,7 @@ final class CSVExtractorTest extends FlowTestCase
         static::assertStringEndsWith(
             "└─ #2 Filter\n   │  Condition: value IS NOT NULL\n   └─ #1 Read\n         Extractor: CSVExtractor\n"
                 . '         Source: '
-                . $extractor->source()->uri(),
+                . $extractor->sources()[0]->uri(),
             df()->read($extractor)->filter(ref('value')->isNotNull())->explain()->toString(),
         );
     }

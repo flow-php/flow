@@ -24,6 +24,17 @@ $rows = data_frame()
     ->fetch();
 ```
 
+```php
+<?php
+
+$rows = data_frame()
+    ->read(from_csv([__DIR__ . '/2024/orders.csv', __DIR__ . '/2025/orders.csv']))
+    ->fetch();
+```
+
+A list reads its files as one source, like a glob, so the optimizer pushdown and the parallel splits work as for one
+path. To combine different formats or filesystems, use `from_all()`.
+
 ### Header and missing cells
 
 ```

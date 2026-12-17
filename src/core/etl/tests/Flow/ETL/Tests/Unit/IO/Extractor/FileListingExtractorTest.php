@@ -17,6 +17,7 @@ use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Cardinality;
 use Flow\ETL\Values\Schema;
 
+use function array_column;
 use function Flow\ETL\DSL\files;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
@@ -35,6 +36,35 @@ final class FileListingExtractorTest extends FlowTestCase
         $this->expectExceptionMessageIsOrContains('paths, given: "memory://dir"');
 
         files('memory://dir');
+    }
+
+    public function test_a_list_lists_its_paths_in_list_order(): void
+    {
+        static::assertSame(
+            ['/b/1.txt', '/a/1.txt', '/a/2.txt'],
+            array_column(ExtractedRows::of(files(['memory://b/*', path('memory://a/*')], MemoryFiles::with([
+                'memory://a/1.txt' => 'a',
+                'memory://a/2.txt' => 'a',
+                'memory://b/1.txt' => 'b',
+            ])))->toArray(), 'path'),
+        );
+    }
+
+    public function test_a_list_of_more_than_one_protocol_is_refused(): void
+    {
+        $this->expectExceptionObject(InvalidArgumentException::mixedProtocols('files', [
+            path('memory://a/*'),
+            path('/data/*'),
+        ]));
+
+        files(['memory://a/*', '/data/*'], MemoryFiles::with([]));
+    }
+
+    public function test_an_empty_list_is_refused(): void
+    {
+        $this->expectExceptionObject(InvalidArgumentException::emptyPathList('files'));
+
+        files([]);
     }
 
     public function test_it_declares_one_row_per_listed_file_and_their_bytes_exactly(): void

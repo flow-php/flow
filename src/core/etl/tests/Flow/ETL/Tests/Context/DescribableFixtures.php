@@ -218,12 +218,9 @@ final class DescribableFixtures
 
     public static function fileRead(): FileRead
     {
-        return new FileRead(
-            new SourceFiles(new NativeLocalFilesystem(), path('/data/orders/*.csv')),
-            new FileColumns(['country' => true], new PartitionTypes(['country' => type_string()]), true),
-            schema(int_schema('id'), str_schema('country')),
-            7,
-        );
+        return new FileRead(new SourceFiles(new NativeLocalFilesystem(), [path(
+            '/data/orders/*.csv',
+        )]), new FileColumns(['country' => true], new PartitionTypes(['country' => type_string()]), true), schema(int_schema('id'), str_schema('country')), 7);
     }
 
     public static function window(): Window

@@ -21,23 +21,32 @@ use Flow\Filesystem\Path;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 
+use function array_map;
+use function array_values;
 use function Flow\Filesystem\DSL\path_real;
+use function is_array;
 use function is_string;
 
 /**
- * @param Path|string $path - string is internally turned into stream
+ * @param list<Path|string>|Path|string $path - string is internally turned into stream
  * @param ?string $pointer - if you want to iterate only results of a subtree, use a pointer, read more at https://github.com/halaxa/json-machine#parsing-a-subtree - @deprecate use withPointer method instead
  * @param null|Schema $schema - enforce schema on the extracted data - @deprecate use withSchema method instead
  */
 #[DocumentationDSL(module: Module::JSON, type: Type::EXTRACTOR)]
 #[DocumentationExample(topic: 'reading', example: 'json')]
 function from_json(
-    string|Path $path,
+    string|Path|array $path,
     ?string $pointer = null,
     ?Schema $schema = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): JsonExtractor {
-    $loader = new JsonExtractor(is_string($path) ? path_real($path) : $path, $filesystem);
+    $loader = new JsonExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path_real($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        $filesystem,
+    );
 
     if ($pointer !== null) {
         $loader->withPointer($pointer);
@@ -53,13 +62,20 @@ function from_json(
 /**
  * Used to read from a JSON lines https://jsonlines.org/ formatted file.
  *
- * @param Path|string $path - string is internally turned into stream
+ * @param list<Path|string>|Path|string $path - string is internally turned into stream
  */
 #[DocumentationDSL(module: Module::JSON, type: Type::EXTRACTOR)]
 #[DocumentationExample(topic: 'reading', example: 'jsonl')]
-function from_json_lines(string|Path $path, Filesystem $filesystem = new NativeLocalFilesystem()): JsonExtractor
+function from_json_lines(string|Path|array $path, Filesystem $filesystem = new NativeLocalFilesystem()): JsonExtractor
 {
-    return new JsonExtractor(is_string($path) ? path_real($path) : $path, $filesystem, JsonFraming::Lines);
+    return new JsonExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path_real($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        $filesystem,
+        JsonFraming::Lines,
+    );
 }
 
 /**

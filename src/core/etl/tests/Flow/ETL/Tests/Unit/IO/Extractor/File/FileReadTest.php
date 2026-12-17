@@ -28,12 +28,10 @@ final class FileReadTest extends FlowTestCase
 {
     public function test_it_normalizes_and_rebuilds_equal(): void
     {
-        $read = new FileRead(
-            new SourceFiles(new NativeLocalFilesystem(), path(__DIR__ . '/*.csv')),
-            FileColumnsContext::discovering(['year' => true]),
-            schema(int_schema('id')),
-            7,
-        );
+        $read = new FileRead(new SourceFiles(new NativeLocalFilesystem(), [
+            path(__DIR__ . '/*.csv'),
+            path(__DIR__ . '/*.txt'),
+        ]), FileColumnsContext::discovering(['year' => true]), schema(int_schema('id')), 7);
         $description = Description::compose(Described::class, $read->normalize());
 
         static::assertNotNull($description);
@@ -43,14 +41,21 @@ final class FileReadTest extends FlowTestCase
         ));
     }
 
+    public function test_the_description_carries_every_path_in_list_order(): void
+    {
+        static::assertSame(
+            [path('/data/returns/*.csv')->normalize(), path('/data/orders/*.csv')->normalize()],
+            new FileRead(new SourceFiles(new NativeLocalFilesystem(), [
+                path('/data/returns/*.csv'),
+                path('/data/orders/*.csv'),
+            ]), FileColumnsContext::discovering([]), schema(int_schema('id')), 7)->normalize()['sources'],
+        );
+    }
+
     public function test_a_rebuilt_batch_size_is_at_least_one_and_keeps_one(): void
     {
-        $read = new FileRead(
-            new SourceFiles(new NativeLocalFilesystem(), path(__DIR__ . '/*.csv')),
-            FileColumnsContext::discovering(['year' => true]),
-            schema(int_schema('id')),
-            1,
-        );
+        $read = new FileRead(new SourceFiles(new NativeLocalFilesystem(), [path(__DIR__
+        . '/*.csv')]), FileColumnsContext::discovering(['year' => true]), schema(int_schema('id')), 1);
         $description = Description::compose(Described::class, $read->normalize());
 
         static::assertNotNull($description);
@@ -61,12 +66,9 @@ final class FileReadTest extends FlowTestCase
 
     public function test_a_read_skips_the_offset_of_its_criteria(): void
     {
-        $rows = new FileRead(
-            new SourceFiles(MemoryFiles::with(['memory://a.csv' => 'abcd']), path('memory://a.csv')),
-            FileColumnsContext::discovering([]),
-            schema(int_schema('id')),
-            10,
-        )
+        $rows = new FileRead(new SourceFiles(MemoryFiles::with(['memory://a.csv' => 'abcd']), [path(
+            'memory://a.csv',
+        )]), FileColumnsContext::discovering([]), schema(int_schema('id')), 10)
             ->scan(
                 flow_context()->backend(),
                 new Criteria(offset: 2),

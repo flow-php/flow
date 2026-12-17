@@ -15,8 +15,11 @@ use Flow\ETL\Values\Schema;
 use Flow\Filesystem\Path;
 use Generator;
 
+use function array_map;
+use function array_values;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_list;
 use function max;
 
 final readonly class FileRead
@@ -37,9 +40,12 @@ final readonly class FileRead
     public static function fromArray(array $data, Rebuild $rebuild): self
     {
         return new self(
-            new SourceFiles(
+            SourceFiles::at(
                 $rebuild->of($data['filesystem'] ?? null, ConfiguredFilesystem::class)->filesystem(),
-                Path::fromArray(type_array()->assert($data['source'] ?? null)),
+                array_values(array_map(static fn(array $path): Path => Path::fromArray(
+                    $path,
+                ), type_list(type_array())->assert($data['sources'] ?? null))),
+                'FileRead::fromArray',
             ),
             FileColumns::fromArray(type_array()->assert($data['file_columns'] ?? null)),
             Schema::fromArray(type_array()->assert($data['schema'] ?? null)),
@@ -48,13 +54,13 @@ final readonly class FileRead
     }
 
     /**
-     * @return array{filesystem: ConfiguredFilesystem, source: array<string, mixed>, file_columns: array<string, mixed>, schema: array<array-key, mixed>, batch_size: int<1, max>}
+     * @return array{filesystem: ConfiguredFilesystem, sources: list<array<string, mixed>>, file_columns: array<string, mixed>, schema: array<array-key, mixed>, batch_size: int<1, max>}
      */
     public function normalize(): array
     {
         return [
             'filesystem' => new ConfiguredFilesystem($this->files->filesystem),
-            'source' => $this->files->path->normalize(),
+            'sources' => array_map(static fn(Path $path): array => $path->normalize(), $this->files->paths()),
             'file_columns' => $this->fileColumns->normalize(),
             'schema' => $this->schema->normalize(),
             'batch_size' => $this->batchSize,

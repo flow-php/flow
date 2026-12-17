@@ -64,8 +64,8 @@ final class ExcelExtractorTest extends FlowTestCase
     public function test_source_is_the_path_it_was_given(): void
     {
         static::assertEquals(
-            ExcelFixtureContext::path('fixture.xlsx'),
-            from_excel(ExcelFixtureContext::file('fixture.xlsx'))->source(),
+            [ExcelFixtureContext::path('fixture.xlsx')],
+            from_excel(ExcelFixtureContext::file('fixture.xlsx'))->sources(),
         );
     }
 

@@ -72,6 +72,19 @@ data_frame()
     ->read(from_csv(__DIR__ . '/reports/*.csv'));
 ```  
 
+When no glob matches the files you need, give a list. Each item is a path or a glob.
+
+```php
+data_frame()
+    ->read(from_csv([__DIR__ . '/reports/january.csv', __DIR__ . '/archive/2024/*.csv']));
+```
+
+The files of a list are one source, the same as the files of a glob. Flow reads them in list order. The optimizer
+pushes work into that source as it does for one path, and a parallel read splits it by file. A file that two items
+match is read twice. An empty list throws `InvalidArgumentException`. All items use one protocol
+and the one filesystem of the extractor. To combine different formats or filesystems, use `from_all()`, which reads
+its extractors one after the other without these optimizations.
+
 [Extractors Examples](/reading/#example)
 
 ## Transformation

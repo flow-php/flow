@@ -51,6 +51,33 @@ final class FloeExtractorTest extends FlowTestCase
         new FloeExtractor(path('memory://data.floe'));
     }
 
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        $memory = memory_filesystem();
+        FloeFilesContext::writeFiles($memory, [
+            'memory://list/a.floe' => array_to_rows([['id' => 1]], schema(int_schema('id'))),
+            'memory://list/b.floe' => array_to_rows([['id' => 2]], schema(int_schema('id'))),
+        ]);
+
+        static::assertSame(
+            [['id' => 2], ['id' => 1]],
+            ExtractedRows::of(from_floe([
+                'memory://list/b.floe',
+                path('memory://list/a.floe'),
+            ], filesystem: $memory))->toArray(),
+        );
+    }
+
+    public function test_a_list_without_files_names_both_paths(): void
+    {
+        $this->expectExceptionObject(InferredSchemaException::nothingToInferFrom(
+            'from_floe()',
+            'no file matching "memory://none/*.floe", "memory://empty/*.floe" carries a column',
+        ));
+
+        from_floe(['memory://none/*.floe', 'memory://empty/*.floe'], filesystem: memory_filesystem())->schema();
+    }
+
     public function test_a_later_file_with_other_columns_throws_naming_both_files(): void
     {
         $memory = memory_filesystem();
@@ -560,7 +587,7 @@ final class FloeExtractorTest extends FlowTestCase
     {
         static::assertSame(
             'memory://x.floe',
-            from_floe(path('memory://x.floe'), filesystem: memory_filesystem())->source()->uri(),
+            from_floe(path('memory://x.floe'), filesystem: memory_filesystem())->sources()[0]->uri(),
         );
     }
 
@@ -740,7 +767,7 @@ final class FloeExtractorTest extends FlowTestCase
         $extractor = from_floe(path('memory://split/*.floe'), filesystem: $memory);
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }

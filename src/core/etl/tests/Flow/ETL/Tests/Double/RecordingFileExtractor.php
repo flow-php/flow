@@ -35,7 +35,10 @@ final class RecordingFileExtractor implements FileExtractor
 
     private bool $prunes = false;
 
-    private Path $source;
+    /**
+     * @var non-empty-list<Path>
+     */
+    private array $sources;
 
     public function __construct(
         private readonly Schema $schema,
@@ -43,7 +46,7 @@ final class RecordingFileExtractor implements FileExtractor
     ) {
         $this->batches = array_values($batches);
         $this->partitions = new Schema();
-        $this->source = path('/dev/null');
+        $this->sources = [path('/dev/null')];
     }
 
     public function extract(Backend $backend, Criteria $criteria): Generator
@@ -79,9 +82,9 @@ final class RecordingFileExtractor implements FileExtractor
 
     public function refresh(): void {}
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->source;
+        return $this->sources;
     }
 
     public function withPartitionSchema(Schema $partitions): self
@@ -89,7 +92,7 @@ final class RecordingFileExtractor implements FileExtractor
         $self = new self($this->schema, ...$this->batches);
         $self->partitions = $partitions;
         $self->prunes = $this->prunes;
-        $self->source = $this->source;
+        $self->sources = $this->sources;
 
         return $self;
     }
@@ -99,17 +102,17 @@ final class RecordingFileExtractor implements FileExtractor
         $self = new self($this->schema, ...$this->batches);
         $self->partitions = $this->partitions;
         $self->prunes = true;
-        $self->source = $this->source;
+        $self->sources = $this->sources;
 
         return $self;
     }
 
-    public function withSource(Path $source): self
+    public function withSources(Path $source, Path ...$sources): self
     {
         $self = new self($this->schema, ...$this->batches);
         $self->partitions = $this->partitions;
         $self->prunes = $this->prunes;
-        $self->source = $source;
+        $self->sources = [$source, ...array_values($sources)];
 
         return $self;
     }

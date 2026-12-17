@@ -20,21 +20,31 @@ use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\Path;
 
 use function array_map;
+use function array_values;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Filesystem\DSL\path_real;
+use function is_array;
 use function is_string;
 
 /**
- * @param Path|string $path
+ * @param list<Path|string>|Path|string $path
  */
 #[DocumentationDSL(module: Module::FLOE, type: DSLType::EXTRACTOR)]
 function from_floe(
-    string|Path $path,
+    string|Path|array $path,
     Codec $codec = new NoopCodec(),
     int $chunk_size = 65536,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): FloeExtractor {
-    return new FloeExtractor(is_string($path) ? path_real($path) : $path, $codec, $chunk_size, $filesystem);
+    return new FloeExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path_real($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        $codec,
+        $chunk_size,
+        $filesystem,
+    );
 }
 
 /**

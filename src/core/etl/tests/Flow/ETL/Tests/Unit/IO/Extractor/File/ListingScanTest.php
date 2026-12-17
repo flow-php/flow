@@ -37,11 +37,14 @@ final class ListingScanTest extends FlowTestCase
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
                     new ListingScan(
-                        new SourceFiles(MemoryFiles::with([
-                            'memory://dir/a' => 'a',
-                            'memory://dir/b' => 'b',
-                            'memory://dir/c' => 'c',
-                        ]), path('memory://dir/*')),
+                        new SourceFiles(
+                            MemoryFiles::with([
+                                'memory://dir/a' => 'a',
+                                'memory://dir/b' => 'b',
+                                'memory://dir/c' => 'c',
+                            ]),
+                            [path('memory://dir/*')],
+                        ),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
                     )->scan(
@@ -64,11 +67,14 @@ final class ListingScanTest extends FlowTestCase
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
                     new ListingScan(
-                        new SourceFiles(MemoryFiles::with([
-                            'memory://dir/a' => 'a',
-                            'memory://dir/b' => 'b',
-                            'memory://dir/c' => 'c',
-                        ]), path('memory://dir/*')),
+                        new SourceFiles(
+                            MemoryFiles::with([
+                                'memory://dir/a' => 'a',
+                                'memory://dir/b' => 'b',
+                                'memory://dir/c' => 'c',
+                            ]),
+                            [path('memory://dir/*')],
+                        ),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
                     )->scan(
@@ -90,11 +96,14 @@ final class ListingScanTest extends FlowTestCase
     {
         static::assertCount(1, iterator_to_array(
             new ListingScan(
-                new SourceFiles(MemoryFiles::with([
-                    'memory://dir/a' => 'a',
-                    'memory://dir/b' => 'b',
-                    'memory://dir/c' => 'c',
-                ]), path('memory://dir/*')),
+                new SourceFiles(
+                    MemoryFiles::with([
+                        'memory://dir/a' => 'a',
+                        'memory://dir/b' => 'b',
+                        'memory://dir/c' => 'c',
+                    ]),
+                    [path('memory://dir/*')],
+                ),
                 new FileColumns([], new PartitionTypes(), false),
                 new PathPartitionsRow(),
             )->scan(
@@ -115,12 +124,15 @@ final class ListingScanTest extends FlowTestCase
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
                     new ListingScan(
-                        new SourceFiles(MemoryFiles::with([
-                            'memory://dir/a' => 'a',
-                            'memory://dir/b' => 'b',
-                            'memory://dir/c' => 'c',
-                            'memory://dir/d' => 'd',
-                        ]), path('memory://dir/*')),
+                        new SourceFiles(
+                            MemoryFiles::with([
+                                'memory://dir/a' => 'a',
+                                'memory://dir/b' => 'b',
+                                'memory://dir/c' => 'c',
+                                'memory://dir/d' => 'd',
+                            ]),
+                            [path('memory://dir/*')],
+                        ),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
                     )->scan(
@@ -143,11 +155,14 @@ final class ListingScanTest extends FlowTestCase
                 static fn(Rows $rows): array => $rows->reduceToArray('path'),
                 iterator_to_array(
                     new ListingScan(
-                        new SourceFiles(MemoryFiles::with([
-                            'memory://dir/a' => 'a',
-                            'memory://dir/b' => 'b',
-                            'memory://dir/c' => 'c',
-                        ]), path('memory://dir/*')),
+                        new SourceFiles(
+                            MemoryFiles::with([
+                                'memory://dir/a' => 'a',
+                                'memory://dir/b' => 'b',
+                                'memory://dir/c' => 'c',
+                            ]),
+                            [path('memory://dir/*')],
+                        ),
                         new FileColumns([], new PartitionTypes(), false),
                         new PathPartitionsRow(),
                     )->scan(
@@ -165,10 +180,13 @@ final class ListingScanTest extends FlowTestCase
     public function test_a_stop_signal_ends_the_scan(): void
     {
         $criteria = new ListingScan(
-            new SourceFiles(MemoryFiles::with([
-                'memory://dir/a' => 'a',
-                'memory://dir/b' => 'b',
-            ]), path('memory://dir/*')),
+            new SourceFiles(
+                MemoryFiles::with([
+                    'memory://dir/a' => 'a',
+                    'memory://dir/b' => 'b',
+                ]),
+                [path('memory://dir/*')],
+            ),
             new FileColumns([], new PartitionTypes(), false),
             new PathPartitionsRow(),
         )->scan(

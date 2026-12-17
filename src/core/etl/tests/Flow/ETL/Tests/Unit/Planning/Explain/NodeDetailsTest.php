@@ -35,6 +35,7 @@ use Flow\Filesystem\Path\Filter\KeepAll;
 use Flow\Filesystem\Path\Filter\OnlyFiles;
 
 use function Flow\ETL\DSL\config;
+use function Flow\ETL\DSL\files;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\hash_join;
 use function Flow\ETL\DSL\int_schema;
@@ -44,6 +45,7 @@ use function Flow\ETL\DSL\refs;
 use function Flow\ETL\DSL\rename_replace;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\to_memory;
+use function Flow\Filesystem\DSL\memory_filesystem;
 
 final class NodeDetailsTest extends FlowTestCase
 {
@@ -80,6 +82,14 @@ final class NodeDetailsTest extends FlowTestCase
                     ->withPathFilter(new KeepAll())
                     ->withFilter(ref('year')->greaterThan(lit(1))->and(ref('month')->isNotNull())),
             ),
+        );
+    }
+
+    public function test_a_read_of_several_paths_lists_one_source_each_in_list_order(): void
+    {
+        static::assertSame(
+            ['Extractor: FileListingExtractor', 'Source: memory://b/*.csv', 'Source: memory://a/*.csv'],
+            new NodeDetails()->lines(new Read(files(['memory://b/*.csv', 'memory://a/*.csv'], memory_filesystem()))),
         );
     }
 

@@ -63,9 +63,9 @@ final class AvroExtractor implements Extractor, FileExtractor
 
     public function refresh(): void {}
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return [$this->path];
     }
 
     public function withSchema(Schema $schema): static

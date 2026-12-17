@@ -29,6 +29,7 @@ use function array_map;
 use function array_reverse;
 use function array_sum;
 use function array_values;
+use function count;
 use function max;
 use function memory_get_peak_usage;
 use function min;
@@ -261,7 +262,10 @@ final class HeartbeatThrottle implements ProgressStages
             ? $planned
             : $this->stage(
                 StageName::read,
-                subject: $source instanceof FileExtractor ? $source->source()->location() : null,
+                subject: $source instanceof FileExtractor
+                    ? $source->sources()[0]->location()
+                    . (count($source->sources()) > 1 ? ' (+' . (count($source->sources()) - 1) . ')' : '')
+                    : null,
                 total: $total,
             );
     }

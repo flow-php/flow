@@ -22,7 +22,7 @@ final class FloeDSLTest extends TestCase
         $extractor = from_floe(path('memory://a.floe'), filesystem: memory_filesystem());
 
         static::assertInstanceOf(FloeExtractor::class, $extractor);
-        static::assertSame('memory://a.floe', $extractor->source()->uri());
+        static::assertSame('memory://a.floe', $extractor->sources()[0]->uri());
     }
 
     public function test_from_floe_resolves_string_path(): void
@@ -30,7 +30,7 @@ final class FloeDSLTest extends TestCase
         $extractor = from_floe(__DIR__ . '/example.floe');
 
         static::assertInstanceOf(FloeExtractor::class, $extractor);
-        static::assertStringEndsWith('example.floe', $extractor->source()->path());
+        static::assertStringEndsWith('example.floe', $extractor->sources()[0]->path());
     }
 
     public function test_to_floe_builds_loader_from_path(): void

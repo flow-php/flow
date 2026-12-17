@@ -28,7 +28,7 @@ final class FileReadMother
         ?Path $path = null,
     ): FileRead {
         return new FileRead(
-            new SourceFiles($filesystem ?? memory_filesystem(), $path ?? path('memory://')),
+            new SourceFiles($filesystem ?? memory_filesystem(), [$path ?? path('memory://')]),
             $fileColumns ?? FileColumnsContext::discovering(names: []),
             $schema,
             $batchSize,

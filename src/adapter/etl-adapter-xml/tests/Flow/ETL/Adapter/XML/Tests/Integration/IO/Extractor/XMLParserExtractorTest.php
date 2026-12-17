@@ -47,6 +47,22 @@ use function iterator_to_array;
 
 final class XMLParserExtractorTest extends FlowIntegrationTestCase
 {
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        static::assertSame(
+            [['id' => '2'], ['id' => '1']],
+            df()
+                ->read(from_xml(['memory://list/b.xml', 'memory://list/a.xml'], 'root/item', MemoryFiles::with([
+                    'memory://list/a.xml' => '<root><item><id>1</id></item></root>',
+                    'memory://list/b.xml' => '<root><item><id>2</id></item></root>',
+                ])))
+                ->withColumn('id', ref('node')->xpath('/item/id')->domElementValue())
+                ->select('id')
+                ->fetch()
+                ->toArray(),
+        );
+    }
+
     public function test_extract_does_not_mutate_user_provided_schema(): void
     {
         $schema = schema(xml_schema('node'));
@@ -618,7 +634,7 @@ final class XMLParserExtractorTest extends FlowIntegrationTestCase
         $extractor = from_xml(__DIR__ . '/../../../Fixtures/cross_stream/*/file.xml', 'root/item');
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }
