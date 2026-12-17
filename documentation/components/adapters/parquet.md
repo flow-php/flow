@@ -103,6 +103,22 @@ data_frame()
 - Columns match by name. A file column that is not declared is not read. A declared nullable column that a file does
   not have is `null`. A declared non-nullable column that a file does not have fails.
 
+## A list of files
+
+```php
+<?php
+
+use function Flow\ETL\Adapter\Parquet\from_parquet;
+use function Flow\ETL\DSL\df;
+
+df()
+    ->read(from_parquet([__DIR__ . '/2024/orders.parquet', __DIR__ . '/2025/orders.parquet']))
+    ->fetch();
+```
+
+A list reads its files as one source, like a glob, so the optimizer pushdown and the parallel splits work as for one
+path. To combine different formats or filesystems, use `from_all()`.
+
 ## Filter pushdown
 
 A `filter()` directly after `from_parquet()` moves into the reader, which returns only matching rows. The reader

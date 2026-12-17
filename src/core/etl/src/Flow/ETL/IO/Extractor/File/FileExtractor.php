@@ -12,7 +12,10 @@ use Flow\Filesystem\Path;
 
 interface FileExtractor extends Extractor, Refreshable
 {
-    public function source(): Path;
+    /**
+     * @return non-empty-list<Path>
+     */
+    public function sources(): array;
 
     public function partitionSchema(): Schema;
 

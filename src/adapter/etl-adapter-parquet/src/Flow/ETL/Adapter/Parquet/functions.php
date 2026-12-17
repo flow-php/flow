@@ -22,12 +22,15 @@ use Flow\Parquet\ParquetFile\Compressions;
 use Flow\Parquet\ParquetFile\Schema as ParquetSchema;
 use Generator;
 
+use function array_map;
+use function array_values;
 use function count;
 use function Flow\Filesystem\DSL\path_real;
+use function is_array;
 use function is_string;
 
 /**
- * @param Path|string $path
+ * @param list<Path|string>|Path|string $path
  * @param array<string> $columns - list of columns to read from parquet file - @deprecated use `withColumns` method instead
  * @param Options $options - @deprecated use `withOptions` method instead
  * @param ByteOrder $byte_order - @deprecated use `withByteOrder` method instead
@@ -35,14 +38,20 @@ use function is_string;
 #[DocumentationDSL(module: Module::PARQUET, type: DSLType::EXTRACTOR)]
 #[DocumentationExample(topic: 'reading', example: 'parquet')]
 function from_parquet(
-    string|Path $path,
+    string|Path|array $path,
     array $columns = [],
     Options $options = new Options(),
     ByteOrder $byte_order = ByteOrder::LITTLE_ENDIAN,
     ?ParquetEngine $engine = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): ParquetExtractor {
-    $loader = new ParquetExtractor(is_string($path) ? path_real($path) : $path, $filesystem)
+    $loader = new ParquetExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path_real($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        $filesystem,
+    )
         ->withOptions($options)
         ->withByteOrder($byte_order)
         ->withEngine($engine);

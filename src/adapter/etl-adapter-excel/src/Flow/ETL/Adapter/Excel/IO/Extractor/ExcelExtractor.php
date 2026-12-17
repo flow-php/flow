@@ -46,7 +46,6 @@ use Generator;
 use Throwable;
 
 use function count;
-use function sprintf;
 
 final class ExcelExtractor implements
     BatchableExtractor,
@@ -89,16 +88,17 @@ final class ExcelExtractor implements
 
     private readonly Filesystem $filesystem;
 
-    public function __construct(
-        private readonly Path $path,
-        Filesystem $filesystem = new NativeLocalFilesystem(),
-    ) {
-        $filesystem->supports($path)
-            || throw InvalidArgumentException::unsupportedPath($filesystem, $path, 'from_excel');
-
+    /**
+     * @param list<Path>|Path $path
+     *
+     * @throws InvalidArgumentException when the list is empty, mixes protocols, or $filesystem does not serve it, or the paths are not local
+     */
+    public function __construct(Path|array $path, Filesystem $filesystem = new NativeLocalFilesystem())
+    {
         $this->filesystem = $filesystem;
+        $this->files = SourceFiles::at($filesystem, $path, 'from_excel');
 
-        if (!$this->path->isLocal()) {
+        if (!$this->files->paths()[0]->isLocal()) {
             throw new InvalidArgumentException(
                 'ExcelExtractor reads local files only: OpenSpout opens them with ZipArchive, which needs a local path. '
                 . 'Copy the file to a local path first.',
@@ -109,7 +109,6 @@ final class ExcelExtractor implements
         $this->inferenceProgress = new VoidProgress();
         $this->readOptions = new ExcelReadOptions();
         $this->derived = new DerivedFromFiles();
-        $this->files = new SourceFiles($filesystem, $this->path);
         $this->fileColumns = new FileColumnsSource($this->files);
         $this->batchSize = new BatchSize();
     }
@@ -215,10 +214,7 @@ final class ExcelExtractor implements
         $fileColumns = $this->fileColumns->columns();
 
         if ($this->schema === null && $fileColumns->withoutTail($schema)->count() === 0) {
-            throw InferredSchemaException::nothingToInferFrom('from_excel()', sprintf(
-                'no file matching "%s" carries a column',
-                $this->path->uri(),
-            ));
+            throw InferredSchemaException::noFileCarriesAColumn('from_excel()', $this->files->paths());
         }
 
         return $schema;
@@ -293,9 +289,9 @@ final class ExcelExtractor implements
         $this->forgetInference();
     }
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return $this->files->paths();
     }
 
     /**

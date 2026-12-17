@@ -45,7 +45,6 @@ use Generator;
 
 use function array_intersect;
 use function array_values;
-use function sprintf;
 
 final class ParquetExtractor implements
     BatchableExtractor,
@@ -91,20 +90,17 @@ final class ParquetExtractor implements
     private readonly Filesystem $filesystem;
 
     /**
-     * @param Path $path
+     * @param list<Path>|Path $path
+     *
+     * @throws InvalidArgumentException when the list is empty, mixes protocols, or $filesystem does not serve it
      */
-    public function __construct(
-        private readonly Path $path,
-        Filesystem $filesystem = new NativeLocalFilesystem(),
-    ) {
-        $filesystem->supports($path)
-            || throw InvalidArgumentException::unsupportedPath($filesystem, $path, 'from_parquet');
-
+    public function __construct(Path|array $path, Filesystem $filesystem = new NativeLocalFilesystem())
+    {
         $this->filesystem = $filesystem;
         $this->schemaConverter = new SchemaConverter();
         $this->options = Options::default();
         $this->derived = new DerivedFromFiles();
-        $this->files = new SourceFiles($filesystem, $this->path);
+        $this->files = SourceFiles::at($filesystem, $path, 'from_parquet');
         $this->fileColumns = new FileColumnsSource($this->files);
         $this->batchSize = new BatchSize();
     }
@@ -205,10 +201,7 @@ final class ParquetExtractor implements
         $derived = $this->derived->fold($this->schemaFiles(), $this->unionByName);
 
         if ($fileColumns->withoutTail($derived)->count() === 0) {
-            throw InferredSchemaException::nothingToInferFrom('from_parquet()', sprintf(
-                'no file matching "%s" carries a column',
-                $this->path->uri(),
-            ));
+            throw InferredSchemaException::noFileCarriesAColumn('from_parquet()', $this->files->paths());
         }
 
         return $fileColumns->declare($derived);
@@ -270,9 +263,9 @@ final class ParquetExtractor implements
         $this->statistics = null;
     }
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return $this->files->paths();
     }
 
     public function withBatchSize(int $batchSize): static

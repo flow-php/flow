@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Foundation\Exception;
 
+use Flow\Filesystem\Path;
+
 use function array_diff;
+use function array_map;
+use function array_slice;
+use function count;
 use function implode;
 use function sprintf;
 
@@ -46,6 +51,19 @@ final class InferredSchemaException extends InvalidArgumentException
             $source,
             $readFrom,
             $mismatches,
+        ));
+    }
+
+    /**
+     * @param string $source the DSL call that built the source, e.g. 'from_parquet()'
+     * @param non-empty-list<Path> $paths
+     */
+    public static function noFileCarriesAColumn(string $source, array $paths): self
+    {
+        return self::nothingToInferFrom($source, sprintf(
+            'no file matching "%s"%s carries a column',
+            implode('", "', array_map(static fn(Path $path): string => $path->uri(), array_slice($paths, 0, 3))),
+            count($paths) > 3 ? ' and ' . (count($paths) - 3) . ' more' : '',
         ));
     }
 

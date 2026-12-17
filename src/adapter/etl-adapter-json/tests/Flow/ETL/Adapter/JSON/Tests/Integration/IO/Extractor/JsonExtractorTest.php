@@ -59,6 +59,20 @@ use function max;
 
 final class JsonExtractorTest extends FlowTestCase
 {
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        static::assertSame(
+            [['id' => 2], ['id' => 1]],
+            ExtractedRows::of(from_json(
+                ['memory://list/b.json', 'memory://list/a.json'],
+                filesystem: MemoryFiles::with([
+                    'memory://list/a.json' => '[{"id":1}]',
+                    'memory://list/b.json' => '[{"id":2}]',
+                ]),
+            ))->toArray(),
+        );
+    }
+
     public function test_a_key_first_seen_after_the_inference_sample_is_a_schema_error(): void
     {
         $this->expectException(InferredSchemaException::class);
@@ -107,6 +121,16 @@ final class JsonExtractorTest extends FlowTestCase
                 false,
             ),
         );
+    }
+
+    public function test_a_list_without_files_names_both_paths(): void
+    {
+        $this->expectExceptionObject(InferredSchemaException::nothingToInferFrom(
+            'from_json()',
+            'no file matching "memory://none/*.json", "memory://empty/*.json" carries a column',
+        ));
+
+        from_json(['memory://none/*.json', 'memory://empty/*.json'], filesystem: memory_filesystem())->schema();
     }
 
     public function test_an_empty_glob_refuses_to_infer_a_schema(): void
@@ -723,7 +747,7 @@ final class JsonExtractorTest extends FlowTestCase
     {
         static::assertSame(
             path_real(JsonFixtureContext::path('five_rows.json'))->uri(),
-            from_json(JsonFixtureContext::path('five_rows.json'))->source()->uri(),
+            from_json(JsonFixtureContext::path('five_rows.json'))->sources()[0]->uri(),
         );
     }
 
@@ -973,7 +997,7 @@ final class JsonExtractorTest extends FlowTestCase
         $extractor = from_json(__DIR__ . '/../../../Fixtures/cross_stream/*/data.json');
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }

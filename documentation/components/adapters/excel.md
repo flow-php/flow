@@ -58,6 +58,17 @@ $rows = data_frame()
 `offset()` counts data rows. Here, a sheet read without a header therefore starts at row 5. With a header,
 `->offset(3)` starts at row 5.
 
+```php
+<?php
+
+$rows = data_frame()
+    ->read(from_excel(['path/to/your/2024.xlsx', 'path/to/your/2025.xlsx']))
+    ->fetch();
+```
+
+A list reads its files as one source, like a glob, so the optimizer pushdown and the parallel splits work as for one
+path. To combine different formats or filesystems, use `from_all()`.
+
 ### Header and missing cells
 
 ```

@@ -305,6 +305,43 @@ If you need a float, cast the column: `->withColumn('premium', ref('premium')->c
 | `ROW_GROUP_SIZE_BYTES => 1` with an interval of N for N-row groups | `$options->set(Option::ROW_GROUP_MAXIMUM_ROWS_COUNT, N)`                                 |
 | the PHP writer checked the row group size every N rows             | it checks after every write and splits a write by the average row size, as arrow-rs does |
 
+### 30) `flow-php/etl` - `FileExtractor::source(): Path` is replaced by `sources(): array`, and `SourceFiles` holds a list of paths
+
+| Before                                                      | After                                                                               |
+|-------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| `FileExtractor::source(): Path`                             | `FileExtractor::sources(): array`, a `non-empty-list<Path>` with one entry per path |
+| `$extractor->source()->uri()`                               | `$extractor->sources()[0]->uri()` for one path, or a loop over `sources()`          |
+| a custom `FileExtractor` returns one `Path`                 | it returns every path that it reads, in the order that it reads them                |
+| `new SourceFiles($filesystem, $path)` in a custom extractor | `SourceFiles::at($filesystem, $path, 'from_x')`, which takes a `Path` or a list     |
+| `$files->path`                                              | `$files->paths()`, a `non-empty-list<Path>`                                         |
+
+Before:
+
+```php
+final class MyExtractor implements FileExtractor
+{
+    public function source(): Path
+    {
+        return $this->path;
+    }
+}
+```
+
+After:
+
+```php
+final class MyExtractor implements FileExtractor
+{
+    /**
+     * @return non-empty-list<Path>
+     */
+    public function sources(): array
+    {
+        return [$this->path];
+    }
+}
+```
+
 ---
 
 ## Upgrading from 0.47.x to 0.48.x

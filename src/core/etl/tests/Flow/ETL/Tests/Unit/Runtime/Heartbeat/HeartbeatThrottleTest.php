@@ -1875,7 +1875,7 @@ final class HeartbeatThrottleTest extends FlowTestCase
         $throttle
             ->readStage(
                 new VoidProgress(),
-                new RecordingFileExtractor(schema(int_schema('id')))->withSource(path('memory://in/orders.csv')),
+                new RecordingFileExtractor(schema(int_schema('id')))->withSources(path('memory://in/orders.csv')),
                 null,
             )
             ->read(1);
@@ -1884,6 +1884,30 @@ final class HeartbeatThrottleTest extends FlowTestCase
 
         $read = $recording->pulses()[0]->stages[0];
         static::assertSame(['read', 'memory://in/orders.csv'], [$read->name->value, $read->subject]);
+    }
+
+    public function test_a_read_of_several_files_names_the_first_and_counts_the_rest(): void
+    {
+        $context = new HeartbeatContext();
+        $recording = new RecordingHeartbeat();
+        $throttle = $context->throttle(new ScheduledHeartbeat($recording, 120));
+        $throttle->started();
+
+        $throttle
+            ->readStage(
+                new VoidProgress(),
+                new RecordingFileExtractor(schema(int_schema('id')))->withSources(
+                    path('memory://in/a.csv'),
+                    path('memory://in/b.csv'),
+                    path('memory://in/c.csv'),
+                ),
+                null,
+            )
+            ->read(1);
+        $context->seconds(120);
+        $throttle->beatWhenDue();
+
+        static::assertSame('memory://in/a.csv (+2)', $recording->pulses()[0]->stages[0]->subject);
     }
 
     public function test_a_read_abandoned_midway_ends_its_stage(): void

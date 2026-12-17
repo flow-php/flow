@@ -20,11 +20,14 @@ use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\Path;
 use Flow\Filesystem\SourceStream;
 
+use function array_map;
+use function array_values;
 use function Flow\Filesystem\DSL\path_real;
+use function is_array;
 use function is_string;
 
 /**
- * @param Path|string $path
+ * @param list<Path|string>|Path|string $path
  * @param bool $empty_to_null - @deprecated use $loader->withEmptyToNull() instead
  * @param bool $with_header - @deprecated use $loader->withHeader() instead
  * @param null|string $separator - @deprecated use $loader->withSeparator() instead
@@ -36,7 +39,7 @@ use function is_string;
 #[DocumentationDSL(module: Module::CSV, type: DSLType::EXTRACTOR)]
 #[DocumentationExample(topic: 'reading', example: 'csv')]
 function from_csv(
-    string|Path $path,
+    string|Path|array $path,
     bool $with_header = true,
     bool $empty_to_null = true,
     ?string $separator = null,
@@ -46,7 +49,13 @@ function from_csv(
     ?Schema $schema = null,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): CSVExtractor {
-    $loader = new CSVExtractor(is_string($path) ? path_real($path) : $path, $filesystem)
+    $loader = new CSVExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path_real($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        $filesystem,
+    )
         ->withHeader($with_header)
         ->withEmptyToNull($empty_to_null)
         ->withCharactersReadInLine($characters_read_in_line);

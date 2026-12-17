@@ -61,6 +61,21 @@ use function max;
 
 final class ExcelExtractorTest extends FlowTestCase
 {
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        static::assertSame(
+            [['id' => '2'], ['id' => '1']],
+            ExtractedRows::of(from_excel([
+                CraftedWorkbook::with(CraftedWorkbook::sheet(
+                    '<row r="1"><c r="A1" t="inlineStr"><is><t>id</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>2</t></is></c></row>',
+                )),
+                CraftedWorkbook::with(CraftedWorkbook::sheet(
+                    '<row r="1"><c r="A1" t="inlineStr"><is><t>id</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>1</t></is></c></row>',
+                )),
+            ]))->toArray(),
+        );
+    }
+
     /**
      * @return iterable<string, array<string>>
      */
@@ -125,6 +140,20 @@ final class ExcelExtractorTest extends FlowTestCase
             )))
                 ->withSchema(schema(str_schema('a'), str_schema('b'), str_schema('x', true))),
         );
+    }
+
+    public function test_a_list_without_files_names_both_paths(): void
+    {
+        $this->expectExceptionObject(InferredSchemaException::nothingToInferFrom(
+            'from_excel()',
+            'no file matching "'
+            . path_real(ExcelFixtureContext::file('*.no-match'))->uri()
+            . '", "'
+            . path_real(ExcelFixtureContext::file('*.none'))->uri()
+            . '" carries a column',
+        ));
+
+        from_excel([ExcelFixtureContext::file('*.no-match'), ExcelFixtureContext::file('*.none')])->schema();
     }
 
     public function test_an_empty_glob_refuses_to_infer_a_schema(): void
@@ -1172,7 +1201,7 @@ final class ExcelExtractorTest extends FlowTestCase
         $extractor = from_excel(__DIR__ . '/../../../Fixtures/partitioned/group=*/*.xlsx');
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\IO\Extractor\File;
 
+use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Filesystem\VisibleFiles;
 use Flow\ETL\Values\Cardinality;
@@ -32,10 +33,42 @@ final class SourceFiles
      */
     private ?array $partitionNames = null;
 
+    /**
+     * @param non-empty-list<Path> $paths
+     */
     public function __construct(
         public readonly Filesystem $filesystem,
-        public readonly Path $path,
+        private readonly array $paths,
     ) {}
+
+    /**
+     * @param list<Path>|Path $paths
+     * @param non-empty-string $dsl the function or method the caller passes the paths to
+     *
+     * @throws InvalidArgumentException when $paths is empty, mixes protocols, or $filesystem does not serve them
+     */
+    public static function at(Filesystem $filesystem, Path|array $paths, string $dsl): self
+    {
+        $paths = $paths instanceof Path ? [$paths] : $paths;
+        $paths !== [] || throw InvalidArgumentException::emptyPathList($dsl);
+
+        foreach ($paths as $path) {
+            $path->protocol() === $paths[0]->protocol() || throw InvalidArgumentException::mixedProtocols($dsl, $paths);
+        }
+
+        $filesystem->supports($paths[0])
+            || throw InvalidArgumentException::unsupportedPath($filesystem, $paths[0], $dsl);
+
+        return new self($filesystem, $paths);
+    }
+
+    /**
+     * @return non-empty-list<Path>
+     */
+    public function paths(): array
+    {
+        return $this->paths;
+    }
 
     /**
      * @return list<FileStatus>
@@ -52,10 +85,18 @@ final class SourceFiles
             );
         }
 
-        $this->statuses ??= iterator_to_array(
-            new FileListing($this->filesystem)->list($this->path, new VisibleFiles($this->path->staticPart())),
-            false,
-        );
+        if ($this->statuses === null) {
+            $listing = new FileListing($this->filesystem);
+            $statuses = [];
+
+            foreach ($this->paths() as $path) {
+                foreach ($listing->list($path, new VisibleFiles($path->staticPart())) as $status) {
+                    $statuses[] = $status;
+                }
+            }
+
+            $this->statuses = $statuses;
+        }
 
         if ($criteria->pathFilter instanceof OnlyFiles) {
             return $this->statuses;
@@ -159,7 +200,7 @@ final class SourceFiles
             $splits[] = new FileSplit($status->path, 0, null, $status->size);
         }
 
-        return $splits === [] ? [new FileSplit($this->path, 0, null)] : $splits;
+        return $splits === [] ? [new FileSplit($this->paths()[0], 0, null)] : $splits;
     }
 
     /**
@@ -175,7 +216,7 @@ final class SourceFiles
             $splits[] = FileSplit::windows(new SourceFile($status->path, $status->size), $targetSplitBytes);
         }
 
-        return $splits === [] ? [new FileSplit($this->path, 0, null)] : array_merge(...$splits);
+        return $splits === [] ? [new FileSplit($this->paths()[0], 0, null)] : array_merge(...$splits);
     }
 
     public function refresh(): void

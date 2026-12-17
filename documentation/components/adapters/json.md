@@ -49,6 +49,21 @@ A value that does not cast to the type that `->withSchema()` declares throws `Co
 [Corrupted Records](/documentation/components/core/corrupted-records.md). Under an inferred schema, a key that first
 shows after the inference sample throws `InferredSchemaException`.
 
+```php
+<?php
+
+use function Flow\ETL\Adapter\JSON\from_json_lines;
+use function Flow\ETL\DSL\{data_frame, to_output};
+
+data_frame()
+    ->read(from_json_lines([__DIR__ . '/2024/events.jsonl', __DIR__ . '/2025/events.jsonl']))
+    ->write(to_output())
+    ->run();
+```
+
+A list reads its files as one source, like a glob, so the optimizer pushdown and the parallel splits work as for one
+path. To combine different formats or filesystems, use `from_all()`.
+
 ## Loader
 
 ```php

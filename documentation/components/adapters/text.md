@@ -29,6 +29,17 @@ $rows = data_frame()
 
 Each line is one row with one `string` column `text`.
 
+```php
+<?php
+
+$rows = data_frame()
+    ->read(from_text([__DIR__ . '/2024/access.log', __DIR__ . '/2025/access.log']))
+    ->fetch();
+```
+
+A list reads its files as one source, like a glob, so the optimizer pushdown and the parallel splits work as for one
+path. To combine different formats or filesystems, use `from_all()`.
+
 ## Loader
 
 The batch must have one column or no column.

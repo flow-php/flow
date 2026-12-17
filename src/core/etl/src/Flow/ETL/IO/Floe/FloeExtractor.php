@@ -36,8 +36,6 @@ use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\Path;
 use Generator;
 
-use function sprintf;
-
 final class FloeExtractor implements
     BatchableExtractor,
     Extractor,
@@ -61,18 +59,20 @@ final class FloeExtractor implements
 
     private readonly Filesystem $filesystem;
 
+    /**
+     * @param list<Path>|Path $path
+     *
+     * @throws InvalidArgumentException when the list is empty, mixes protocols, or $filesystem does not serve it
+     */
     public function __construct(
-        private readonly Path $path,
+        Path|array $path,
         private readonly Codec $codec = new NoopCodec(),
         private readonly int $chunkSize = 65536,
         Filesystem $filesystem = new NativeLocalFilesystem(),
     ) {
-        $filesystem->supports($path)
-            || throw InvalidArgumentException::unsupportedPath($filesystem, $path, 'from_floe');
-
         $this->filesystem = $filesystem;
         $this->derived = new DerivedFromFiles();
-        $this->files = new SourceFiles($filesystem, $this->path);
+        $this->files = SourceFiles::at($filesystem, $path, 'from_floe');
         $this->fileColumns = new FileColumnsSource($this->files);
         $this->batchSize = new BatchSize();
     }
@@ -126,10 +126,7 @@ final class FloeExtractor implements
         $derived = $this->derived->fold($this->files(), $this->unionByName);
 
         if ($fileColumns->withoutTail($derived)->count() === 0) {
-            throw InferredSchemaException::nothingToInferFrom('from_floe()', sprintf(
-                'no file matching "%s" carries a column',
-                $this->path->uri(),
-            ));
+            throw InferredSchemaException::noFileCarriesAColumn('from_floe()', $this->files->paths());
         }
 
         return $fileColumns->declare($derived);
@@ -186,9 +183,9 @@ final class FloeExtractor implements
         $this->statistics = null;
     }
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return $this->files->paths();
     }
 
     public function withBatchSize(int $batchSize): static

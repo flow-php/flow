@@ -279,6 +279,7 @@ use Flow\Types\Type\Logical\StructureType;
 use Psr\Clock\ClockInterface;
 
 use function array_is_list;
+use function array_map;
 use function array_values;
 use function class_exists;
 use function enum_exists;
@@ -329,13 +330,23 @@ function from_rows(Rows ...$rows): RowsExtractor
     return new RowsExtractor(...$rows);
 }
 
+/**
+ * @param list<Path|string>|Path|string $path
+ */
 #[DocumentationDSL(module: Module::CORE, type: DSLType::EXTRACTOR)]
 #[DocumentationExample(topic: 'partitioning', example: 'path_partitions')]
 function from_path_partitions(
-    Path|string $path,
+    Path|string|array $path,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): FileListingExtractor {
-    return new FileListingExtractor(is_string($path) ? path($path) : $path, new PathPartitionsRow(), $filesystem);
+    return new FileListingExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        new PathPartitionsRow(),
+        $filesystem,
+    );
 }
 
 /**
@@ -398,11 +409,17 @@ function from_memory(Memory $memory): ArrayExtractor
     return new ArrayExtractor($memory);
 }
 
+/**
+ * @param list<Path|string>|Path|string $directory
+ */
 #[DocumentationDSL(module: Module::CORE, type: DSLType::EXTRACTOR)]
-function files(string|Path $directory, Filesystem $filesystem = new NativeLocalFilesystem()): FileListingExtractor
+function files(string|Path|array $directory, Filesystem $filesystem = new NativeLocalFilesystem()): FileListingExtractor
 {
     return new FileListingExtractor(
-        is_string($directory) ? path($directory) : $directory,
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path($item) : $item,
+            is_array($directory) ? $directory : [$directory],
+        )),
         new FileMetadataRow(),
         $filesystem,
     );

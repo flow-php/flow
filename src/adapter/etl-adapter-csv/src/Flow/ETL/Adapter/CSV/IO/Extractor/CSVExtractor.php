@@ -44,8 +44,6 @@ use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\Path;
 use Generator;
 
-use function sprintf;
-
 final class CSVExtractor implements
     BatchableExtractor,
     Extractor,
@@ -88,19 +86,20 @@ final class CSVExtractor implements
 
     private CSVDialects $dialects;
 
-    public function __construct(
-        private readonly Path $path,
-        Filesystem $filesystem = new NativeLocalFilesystem(),
-    ) {
-        $filesystem->supports($path) || throw InvalidArgumentException::unsupportedPath($filesystem, $path, 'from_csv');
-
+    /**
+     * @param list<Path>|Path $path
+     *
+     * @throws InvalidArgumentException when the list is empty, mixes protocols, or $filesystem does not serve it
+     */
+    public function __construct(Path|array $path, Filesystem $filesystem = new NativeLocalFilesystem())
+    {
         $this->filesystem = $filesystem;
         $this->inference = new SchemaInference();
         $this->inferenceProgress = new VoidProgress();
         $this->readOptions = new CSVReadOptions();
         $this->dialects = new CSVDialects();
         $this->derived = new DerivedFromFiles();
-        $this->files = new SourceFiles($filesystem, $this->path);
+        $this->files = SourceFiles::at($filesystem, $path, 'from_csv');
         $this->fileColumns = new FileColumnsSource($this->files);
         $this->batchSize = new BatchSize();
     }
@@ -175,10 +174,7 @@ final class CSVExtractor implements
         $fileColumns = $this->fileColumns->columns();
 
         if ($this->schema === null && $fileColumns->withoutTail($schema)->count() === 0) {
-            throw InferredSchemaException::nothingToInferFrom('from_csv()', sprintf(
-                'no file matching "%s" carries a column',
-                $this->path->uri(),
-            ));
+            throw InferredSchemaException::noFileCarriesAColumn('from_csv()', $this->files->paths());
         }
 
         return $schema;
@@ -246,9 +242,9 @@ final class CSVExtractor implements
         $this->dialects = new CSVDialects();
     }
 
-    public function source(): Path
+    public function sources(): array
     {
-        return $this->path;
+        return $this->files->paths();
     }
 
     /**

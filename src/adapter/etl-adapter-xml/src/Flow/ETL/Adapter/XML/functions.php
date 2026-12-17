@@ -16,7 +16,10 @@ use Flow\Filesystem\Filesystem;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\Path;
 
+use function array_map;
+use function array_values;
 use function Flow\Filesystem\DSL\path_real;
+use function is_array;
 use function is_string;
 
 /**
@@ -32,19 +35,23 @@ use function is_string;
  *  XML Node Path does not support attributes and it's not xpath, it is just a sequence
  *  of node names separated with slash.
  *
- * @param Path|string $path
+ * @param list<Path|string>|Path|string $path
  * @param string $xml_node_path - @deprecated use `from_xml($file)->withXMLNodePath($xmlNodePath)` method instead
  */
 #[DocumentationDSL(module: Module::XML, type: DSLType::EXTRACTOR)]
 #[DocumentationExample(topic: 'reading', example: 'xml')]
 function from_xml(
-    Path|string $path,
+    string|Path|array $path,
     string $xml_node_path = '',
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): XMLParserExtractor {
-    return new XMLParserExtractor(is_string($path) ? path_real($path) : $path, $filesystem)->withXMLNodePath(
-        $xml_node_path,
-    );
+    return new XMLParserExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path_real($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        $filesystem,
+    )->withXMLNodePath($xml_node_path);
 }
 
 /**

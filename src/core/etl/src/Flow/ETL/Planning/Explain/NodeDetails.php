@@ -207,7 +207,9 @@ final readonly class NodeDetails
 
         // the path is metadata the source already holds; asking for its schema would read it, which a logical stage never does
         if ($extractor instanceof FileExtractor) {
-            $lines[] = 'Source: ' . $extractor->source()->uri();
+            foreach ($extractor->sources() as $path) {
+                $lines[] = 'Source: ' . $path->uri();
+            }
         }
 
         return [...$lines, ...$this->criteria($read->criteria())];

@@ -44,6 +44,17 @@ use function iterator_to_array;
 
 final class TextExtractorTest extends FlowTestCase
 {
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        static::assertSame(
+            [['text' => 'b'], ['text' => 'a']],
+            ExtractedRows::of(from_text(['memory://list/b.txt', 'memory://list/a.txt'], MemoryFiles::with([
+                'memory://list/a.txt' => 'a',
+                'memory://list/b.txt' => 'b',
+            ])))->toArray(),
+        );
+    }
+
     public function test_extracting_text_file(): void
     {
         $rows = data_frame()
@@ -344,7 +355,7 @@ final class TextExtractorTest extends FlowTestCase
         $extractor = from_text(__DIR__ . '/../../../Fixtures/cross_stream/*/data.txt');
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }

@@ -13,16 +13,25 @@ use Flow\Filesystem\Filesystem;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\Path;
 
+use function array_map;
+use function array_values;
 use function Flow\Filesystem\DSL\path_real;
+use function is_array;
 use function is_string;
 
 /**
- * @param Path|string $path
+ * @param list<Path|string>|Path|string $path
  */
 #[DocumentationDSL(module: Module::TEXT, type: Type::EXTRACTOR)]
-function from_text(string|Path $path, Filesystem $filesystem = new NativeLocalFilesystem()): TextExtractor
+function from_text(string|Path|array $path, Filesystem $filesystem = new NativeLocalFilesystem()): TextExtractor
 {
-    return new TextExtractor(is_string($path) ? path_real($path) : $path, $filesystem);
+    return new TextExtractor(
+        array_values(array_map(
+            static fn(string|Path $item): Path => is_string($item) ? path_real($item) : $item,
+            is_array($path) ? $path : [$path],
+        )),
+        $filesystem,
+    );
 }
 
 /**

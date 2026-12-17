@@ -58,6 +58,17 @@ use function str_repeat;
 
 final class JsonLinesExtractorTest extends FlowTestCase
 {
+    public function test_a_list_reads_its_files_in_list_order(): void
+    {
+        static::assertSame(
+            [['id' => 2], ['id' => 1]],
+            ExtractedRows::of(from_json_lines(['memory://list/b.jsonl', 'memory://list/a.jsonl'], MemoryFiles::with([
+                'memory://list/a.jsonl' => "{\"id\":1}\n",
+                'memory://list/b.jsonl' => "{\"id\":2}\n",
+            ])))->toArray(),
+        );
+    }
+
     public function test_a_key_first_seen_after_the_inference_sample_is_a_schema_error(): void
     {
         $this->expectException(InferredSchemaException::class);
@@ -651,7 +662,7 @@ final class JsonLinesExtractorTest extends FlowTestCase
     {
         static::assertSame(
             path_real(JsonFixtureContext::path('five_rows.jsonl'))->uri(),
-            from_json_lines(JsonFixtureContext::path('five_rows.jsonl'))->source()->uri(),
+            from_json_lines(JsonFixtureContext::path('five_rows.jsonl'))->sources()[0]->uri(),
         );
     }
 
@@ -904,7 +915,7 @@ final class JsonLinesExtractorTest extends FlowTestCase
         $extractor = from_json_lines(__DIR__ . '/../../../Fixtures/cross_stream/*/data.jsonl');
 
         static::assertEquals(
-            [new FileSplit($extractor->source(), 0, null)],
+            [new FileSplit($extractor->sources()[0], 0, null)],
             $extractor->splits(new Criteria()->withPathFilter(new RejectingFilter()), 1),
         );
     }

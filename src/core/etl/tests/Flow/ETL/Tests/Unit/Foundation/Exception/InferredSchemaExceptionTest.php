@@ -10,6 +10,8 @@ use Flow\ETL\Foundation\Exception\SchemaMismatchException;
 use Flow\ETL\Tests\FlowTestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
+use function Flow\Filesystem\DSL\path;
+
 final class InferredSchemaExceptionTest extends FlowTestCase
 {
     public function test_nothing_to_infer_from_names_the_source_the_reason_and_the_fix(): void
@@ -18,6 +20,43 @@ final class InferredSchemaExceptionTest extends FlowTestCase
             'from_array() has nothing to infer a schema from: no row carries a column. Declare the schema with '
             . '->withSchema(...).',
             InferredSchemaException::nothingToInferFrom('from_array()', 'no row carries a column')->getMessage(),
+        );
+    }
+
+    public function test_no_file_carries_a_column_names_the_one_path(): void
+    {
+        static::assertSame(
+            'from_csv() has nothing to infer a schema from: no file matching "memory://empty/*.csv" carries a column. '
+            . 'Declare the schema with ->withSchema(...).',
+            InferredSchemaException::noFileCarriesAColumn('from_csv()', [path('memory://empty/*.csv')])->getMessage(),
+        );
+    }
+
+    public function test_no_file_carries_a_column_names_three_paths(): void
+    {
+        static::assertSame(
+            'from_csv() has nothing to infer a schema from: no file matching "memory://a.csv", "memory://b.csv", '
+            . '"memory://c.csv" carries a column. Declare the schema with ->withSchema(...).',
+            InferredSchemaException::noFileCarriesAColumn('from_csv()', [
+                path('memory://a.csv'),
+                path('memory://b.csv'),
+                path('memory://c.csv'),
+            ])->getMessage(),
+        );
+    }
+
+    public function test_no_file_carries_a_column_names_three_paths_and_counts_the_rest(): void
+    {
+        static::assertSame(
+            'from_csv() has nothing to infer a schema from: no file matching "memory://a.csv", "memory://b.csv", '
+            . '"memory://c.csv" and 2 more carries a column. Declare the schema with ->withSchema(...).',
+            InferredSchemaException::noFileCarriesAColumn('from_csv()', [
+                path('memory://a.csv'),
+                path('memory://b.csv'),
+                path('memory://c.csv'),
+                path('memory://d.csv'),
+                path('memory://e.csv'),
+            ])->getMessage(),
         );
     }
 
