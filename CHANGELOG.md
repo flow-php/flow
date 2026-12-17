@@ -1,6 +1,9 @@
-## [Unreleased] - 2026-12-16
+## [Unreleased] - 2026-12-17
 
 ### Added
+- [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/postgresql - Client::stream() reads results in libpq chunked mode and keeps the plain query plan** - [@norberttech](https://github.com/norberttech)
+- [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/etl-adapter-postgresql - from_pgsql_stream() extractor** - [@norberttech](https://github.com/norberttech)
+- [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/symfony-postgresql-bundle - profiler records streamed queries** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - read FLOAT16, BYTE_STREAM_SPLIT and ALP encoded columns** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - apache/parquet-testing fixtures checked against arrow-rs values** - [@norberttech](https://github.com/norberttech)
 - [#2827](https://github.com/flow-php/flow/pull/2827) - **flow-php/parquet - own Thrift runtime, conflicts with apache/thrift and packaged/thrift** - [@norberttech](https://github.com/norberttech)
@@ -88,6 +91,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/postgresql - Client::cursor() docs no longer claim server-side streaming** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - LZ4 writes use Hadoop framing** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - columns reject logical types that do not match their physical type** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - the writer rejects a REPEATED group without a LIST annotation** - [@norberttech](https://github.com/norberttech)
@@ -200,6 +204,7 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/postgresql - COPY statements throw instead of hanging fetchAll()** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - multi-member gzip pages no longer lose values** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - DataPage V2 levels and legacy LIST layouts read like arrow-rs** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - row count comes from the row groups, not the footer** - [@norberttech](https://github.com/norberttech)
