@@ -1,3 +1,8 @@
+## [Unreleased] - 2026-12-18
+
+### Changed
+- [cbd88a](https://github.com/flow-php/flow/commit/cbd88ae68e89afd64499b39bad8102e2065619dc) - **fix(flow-php/flow): release workflow** - [@norberttech](https://github.com/norberttech)
+
 ## [0.49.0] - 2026-12-18
 
 ### Added
