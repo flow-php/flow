@@ -1,6 +1,7 @@
-## [Unreleased] - 2026-12-17
+## [Unreleased] - 2026-12-18
 
 ### Added
+- [67183c](https://github.com/flow-php/flow/commit/67183cf31334c1bdf3753d1e12df42f39e5a1592) - **track outbound link clicks on the website and allow AI crawlers** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - from_floe(), files() and from_path_partitions() accept a list of paths** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - a list of paths gets the optimizer pushdown and the splits of a glob** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl-adapter-parquet - from_parquet() accepts a list of paths** - [@norberttech](https://github.com/norberttech)
