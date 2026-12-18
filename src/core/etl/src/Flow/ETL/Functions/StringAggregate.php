@@ -18,7 +18,6 @@ use SensitiveParameter;
 use function count;
 use function Flow\Types\DSL\type_enum;
 use function Flow\Types\DSL\type_list;
-use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function implode;
@@ -157,7 +156,7 @@ final class StringAggregate implements AggregatingFunction
      */
     public function returns(): Type
     {
-        return type_optional(type_string());
+        return type_string();
     }
 
     public function value(): string

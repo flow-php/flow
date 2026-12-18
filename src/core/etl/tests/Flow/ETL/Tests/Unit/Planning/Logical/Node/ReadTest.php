@@ -11,6 +11,7 @@ use Flow\ETL\Planning\Logical\Redefined;
 use Flow\ETL\Planning\Logical\RowCount;
 use Flow\ETL\Planning\Logical\Transparency;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Tests\Mother\NullableColumnsMother;
 use Flow\ETL\Tests\Mother\PartitionedSourceMother;
 use Flow\Filesystem\Path\Filter\OnlyFiles;
 use Flow\Filesystem\Tests\Double\RejectingFilter;
@@ -149,5 +150,16 @@ final class ReadTest extends FlowTestCase
         static::assertSame(RowCount::source, $read->rowCount());
         static::assertSame(Transparency::transparent, $read->transparency());
         static::assertEquals(Redefined::none(), $read->redefines());
+    }
+
+    public function test_schema_narrows_the_columns_the_pushed_conjuncts_prove_not_null(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new Read(from_array([[
+                'a' => 1,
+                'b' => null,
+            ]], NullableColumnsMother::bothNullable()), new Criteria()->withFilter(ref('a')->isNotNull()))->schema(),
+        );
     }
 }

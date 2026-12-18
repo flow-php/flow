@@ -17,6 +17,7 @@ use Flow\ETL\Tests\Double\ProgressSpy;
 use Flow\ETL\Tests\Double\SpyBackend;
 use Flow\ETL\Tests\Double\SpyColumn;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Tests\Mother\NullableColumnsMother;
 use Flow\ETL\Values\Rows;
 
 use function array_combine;
@@ -26,6 +27,7 @@ use function array_map;
 use function array_values;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\average;
+use function Flow\ETL\DSL\collect;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\count;
 use function Flow\ETL\DSL\float_schema;
@@ -136,7 +138,7 @@ final class AggregatedGroupsTest extends FlowTestCase
         $batches = iterator_to_array($groups->flush(1000, flow_context(config())->backend()));
 
         static::assertEquals($shape->output, $batches[0]->schema());
-        static::assertEquals(schema(str_schema('country'), float_schema('amount_sum', nullable: true)), $shape->output);
+        static::assertEquals(schema(str_schema('country'), float_schema('amount_sum')), $shape->output);
     }
 
     public function test_counts_every_flushed_group_in_groups_and_leaves_the_rows_to_its_processor(): void
@@ -509,5 +511,66 @@ final class AggregatedGroupsTest extends FlowTestCase
             iterator_to_array($sequential->flush(1000, flow_context(config())->backend()), false)[0]->toArray(),
             iterator_to_array($later->flush(1000, flow_context(config())->backend()), false)[0]->toArray(),
         );
+    }
+
+    public function test_rows_schema_equals_the_bound_output_schema(): void
+    {
+        $groupBy = new GroupBy(refs('g'), new Aggregators(sum(ref('v'))));
+        $shape = GroupByShape::of($groupBy, NullableColumnsMother::groupedValues());
+        $groups = new AggregatedGroups($groupBy, $shape, flow_context(config())->backend());
+
+        $groups->accumulate(array_to_rows([[
+            'g' => 'a',
+            'v' => 1,
+            'n' => null,
+            's' => 'x',
+            't' => null,
+        ]], NullableColumnsMother::groupedValues()), flow_context(config())->backend());
+
+        /** @var list<Rows> $batches */
+        $batches = iterator_to_array($groups->flush(1000, flow_context(config())->backend()));
+
+        static::assertFalse($shape->output->get('v_sum')->isNullable());
+        static::assertEquals($shape->output, $batches[0]->schema());
+    }
+
+    public function test_no_input_row_of_collect_and_string_agg_is_not_null(): void
+    {
+        $groupBy = new GroupBy(refs(), new Aggregators(collect(ref('v')), string_agg(ref('s'))));
+
+        $row = new AggregatedGroups(
+            $groupBy,
+            GroupByShape::of($groupBy, NullableColumnsMother::groupedValues()),
+            flow_context(config())->backend(),
+        )->noInputRow(flow_context(config())->backend());
+
+        static::assertSame([['v_collection' => [], 's_str_agg' => '']], $row->toArray());
+        static::assertSame([false, false], [
+            $row->schema()->get('v_collection')->isNullable(),
+            $row->schema()->get('s_str_agg')->isNullable(),
+        ]);
+    }
+
+    public function test_average_column_of_a_non_null_column_is_not_null(): void
+    {
+        $groupBy = new GroupBy(refs('g'), new Aggregators(average(ref('v'))));
+        $groups = new AggregatedGroups(
+            $groupBy,
+            GroupByShape::of($groupBy, NullableColumnsMother::groupedValues()),
+            flow_context(config())->backend(),
+        );
+
+        $groups->accumulate(array_to_rows([[
+            'g' => 'a',
+            'v' => 1,
+            'n' => null,
+            's' => 'x',
+            't' => null,
+        ]], NullableColumnsMother::groupedValues()), flow_context(config())->backend());
+
+        /** @var list<Rows> $batches */
+        $batches = iterator_to_array($groups->flush(1000, flow_context(config())->backend()));
+
+        static::assertFalse($batches[0]->schema()->get('v_avg')->isNullable());
     }
 }

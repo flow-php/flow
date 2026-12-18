@@ -6,17 +6,22 @@ namespace Flow\ETL\Tests\Unit\Operators\Transformer;
 
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\SchemaDefinitionNotFoundException;
+use Flow\ETL\Functions\ScalarFunction;
 use Flow\ETL\Operators\Transformer\ScalarFunctionFilterTransformer;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
 use Flow\ETL\Tests\Context\StepRoundTrip;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\ListColumnsMother;
+use Flow\ETL\Tests\Mother\NullableColumnsMother;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\lit;
+use function Flow\ETL\DSL\not;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\rows;
 use function Flow\ETL\DSL\schema;
@@ -24,6 +29,19 @@ use function Flow\ETL\DSL\str_schema;
 
 final class ScalarFunctionFilterTransformerTest extends FlowTestCase
 {
+    /**
+     * @return Generator<string, array{ScalarFunction}>
+     */
+    public static function comparisons(): Generator
+    {
+        yield '==' => [ref('a')->equals(ref('b'))];
+        yield '!=' => [ref('a')->notEquals(ref('b'))];
+        yield '>' => [ref('a')->greaterThan(ref('b'))];
+        yield '>=' => [ref('a')->greaterThanEqual(ref('b'))];
+        yield '<' => [ref('a')->lessThan(ref('b'))];
+        yield '<=' => [ref('a')->lessThanEqual(ref('b'))];
+    }
+
     public function test_bind_refuses_a_non_boolean_predicate(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -45,6 +63,182 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
         static::assertEquals(
             $input,
             new ScalarFunctionFilterTransformer(ref('a')->equals(ref('b')))->bind($input)->output,
+        );
+    }
+
+    public function test_bind_narrows_is_not_null_reference(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->isNotNull())->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_narrows_not_is_null_reference(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(not(ref('a')->isNull()))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    #[DataProvider('comparisons')]
+    public function test_bind_narrows_both_sides_of_a_comparison(ScalarFunction $predicate): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::noneNullable(),
+            new ScalarFunctionFilterTransformer($predicate)->bind(NullableColumnsMother::bothNullable())->output,
+        );
+    }
+
+    public function test_bind_narrows_the_needle_of_is_in(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->isIn([1, 2]))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_narrows_not_same_against_a_null_literal(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->notSame(lit(null)))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_narrows_same_against_a_non_null_literal(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->same(lit(5)))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_narrows_every_conjunct_of_all(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::noneNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->isNotNull()->and(ref('b')->isNotNull()))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_narrows_the_value_of_between(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->between(lit(1), lit(5)))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_keeps_nullable_for_any(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::bothNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->isNotNull()->or(ref('b')->isNotNull()))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_keeps_nullable_for_a_wrapped_reference(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::bothNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->plus(lit(1))->isNotNull())->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_keeps_nullable_for_same_against_null_literal(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::bothNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->same(lit(null)))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_keeps_nullable_for_not_same_against_non_null_literal(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::bothNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->notSame(lit(5)))->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_bind_keeps_nullable_for_is_null(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::bothNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->isNull())->bind(
+                NullableColumnsMother::bothNullable(),
+            )->output,
+        );
+    }
+
+    public function test_transform_returns_rows_with_the_bound_output_schema(): void
+    {
+        $bound = new ScalarFunctionFilterTransformer(ref('a')->isNotNull())->bind(
+            NullableColumnsMother::bothNullable(),
+        );
+
+        static::assertEquals(NullableColumnsMother::onlyBNullable(), $bound->output);
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            $bound
+                ->step
+                ->transform(array_to_rows([
+                    ['a' => 1, 'b' => 1],
+                    ['a' => null, 'b' => 2],
+                    ['a' => 3, 'b' => null],
+                ], NullableColumnsMother::bothNullable()), flow_context(config())->backend())
+                ->schema(),
+        );
+    }
+
+    public function test_transform_narrows_a_batch_where_every_row_is_kept(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->isNotNull())
+                ->bind(NullableColumnsMother::bothNullable())
+                ->step
+                ->transform(array_to_rows([
+                    ['a' => 1, 'b' => 1],
+                    ['a' => 2, 'b' => null],
+                ], NullableColumnsMother::bothNullable()), flow_context(config())->backend())
+                ->schema(),
+        );
+    }
+
+    public function test_transform_narrows_an_empty_batch(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            new ScalarFunctionFilterTransformer(ref('a')->isNotNull())
+                ->bind(NullableColumnsMother::bothNullable())
+                ->step
+                ->transform(rows(NullableColumnsMother::bothNullable()), flow_context(config())->backend())
+                ->schema(),
         );
     }
 
@@ -297,6 +491,21 @@ final class ScalarFunctionFilterTransformerTest extends FlowTestCase
         static::assertSame(
             StepRoundTrip::transformed($transformer, $schema, $rows, flow_context()),
             StepRoundTrip::transformed($rebuilt, $schema, $rows, flow_context()),
+        );
+    }
+
+    public function test_describe_round_trips_the_narrowed_output(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            DescribeRoundTrip::rebuilt(new ScalarFunctionFilterTransformer(ref('a')->isNotNull())->bind(
+                NullableColumnsMother::bothNullable(),
+            )->step)
+                ->transform(array_to_rows([[
+                    'a' => 1,
+                    'b' => null,
+                ]], NullableColumnsMother::bothNullable()), flow_context(config())->backend())
+                ->schema(),
         );
     }
 }

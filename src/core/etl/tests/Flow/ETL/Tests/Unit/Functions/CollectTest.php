@@ -88,7 +88,7 @@ final class CollectTest extends FlowTestCase
     public function test_a_nullable_source_column_yields_a_nullable_element_type(): void
     {
         static::assertSame(
-            '?list<?integer>',
+            'list<?integer>',
             new ReferenceResolver()
                 ->resolve(collect(ref('v')), schema(int_schema('v', true)))
                 ->returns()
