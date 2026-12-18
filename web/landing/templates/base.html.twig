@@ -92,7 +92,8 @@
         {{ importmap() }}
     {% endblock %}
 </head>
-<body class="scroll-smooth bg-[#e8eef7] text-slate-900 dark:bg-black dark:text-white" data-environment="{{ app.environment }}">
+<body class="scroll-smooth bg-[#e8eef7] text-slate-900 dark:bg-black dark:text-white" data-environment="{{ app.environment }}"
+      data-controller="outbound-link" data-action="click->outbound-link#report auxclick->outbound-link#report">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-orange-100 focus:px-3 focus:py-2 focus:text-white">
         Skip to content
     </a>
