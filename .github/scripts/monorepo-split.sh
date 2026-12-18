@@ -9,16 +9,36 @@ helper="!f() { echo username=x-access-token; echo \"password=\${SPLIT_TOKEN}\"; 
 git_auth() { git -c credential.helper= -c credential.helper="$helper" "$@"; }
 git_author() { git -c user.name="$BOT_NAME" -c user.email="$BOT_EMAIL" "$@"; }
 
-message="$(git show -s --format=%B "$GITHUB_SHA")"
+retry() {
+  local attempt=1
+
+  until "$@"; do
+    if [ "$attempt" -eq 3 ]; then
+      return 1
+    fi
+
+    echo "flow-php/${split_repository}: '$*' failed, attempt $((attempt + 1)) of 3." >&2
+    sleep $((attempt * 10))
+    attempt=$((attempt + 1))
+  done
+}
+
+clone_split() {
+  rm -rf "$build"
+  mkdir "$build"
+  git_auth clone --quiet --depth 1 --branch 1.x "$remote" "$build"
+}
+
+message="$(git show -s --format=%B HEAD)"
 message="${message%%$'\n'*}"
 attempt=1
 
 while true; do
   build="$(mktemp -d)"
-  heads="$(git_auth ls-remote --heads "$remote" 1.x)"
+  heads="$(retry git_auth ls-remote --heads "$remote" 1.x)"
 
   if [ -n "$heads" ]; then
-    git_auth clone --quiet --depth 1 --branch 1.x "$remote" "$build"
+    retry clone_split
   else
     echo "flow-php/${split_repository} has no 1.x branch, starting it as an orphan."
     git -C "$build" init --quiet
@@ -46,18 +66,25 @@ while true; do
 
   echo "$push_status"
 
-  if [ "$attempt" -eq 3 ] || ! grep -qF '[rejected]' <<< "$push_status"; then
+  if [ "$attempt" -eq 3 ]; then
     exit "$push_exit"
   fi
 
-  echo "flow-php/${split_repository} 1.x moved during the split, attempt $((attempt + 1)) of 3."
+  echo "flow-php/${split_repository} 1.x push failed, attempt $((attempt + 1)) of 3."
   rm -rf "$build"
+  sleep $((attempt * 10))
   attempt=$((attempt + 1))
 done
 
-if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-  git_author -C "$build" tag -a "$GITHUB_REF_NAME" -m "Publishing $GITHUB_REF_NAME"
-  git_auth -C "$build" push --quiet origin "$GITHUB_REF_NAME"
+if [ "$SPLIT_REF_TYPE" = "tag" ]; then
+  existing_tag="$(retry git_auth ls-remote --tags "$remote" "refs/tags/${SPLIT_REF_NAME}")"
+
+  if [ -n "$existing_tag" ]; then
+    echo "flow-php/${split_repository} already has tag ${SPLIT_REF_NAME}."
+  else
+    git_author -C "$build" tag -a "$SPLIT_REF_NAME" -m "Publishing $SPLIT_REF_NAME"
+    retry git_auth -C "$build" push --quiet origin "$SPLIT_REF_NAME"
+  fi
 fi
 
 rm -rf "$build"

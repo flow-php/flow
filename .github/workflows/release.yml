@@ -9,7 +9,12 @@ on:
         options:
           - publish
           - changelog
+          - split
         default: publish
+      tag:
+        description: "The existing tag to split, for run: split (empty splits the selected ref)"
+        type: string
+        required: false
   push:
     branches: [ 1.x ]
     tags: [ '*' ]
@@ -124,7 +129,7 @@ jobs:
           args: "changelog:generate ${{ github.repository }} --tag=${{ github.event.release.tag_name }} --github-release-update --skip-from=\"dependabot[bot]\" --skip-from=\"aeon-automation\""
 
   monorepo-split:
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run == 'split') }}
     concurrency:
       group: ${{ github.workflow }}-monorepo-split-${{ github.ref }}
       cancel-in-progress: false
@@ -196,6 +201,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag || github.ref }}
           persist-credentials: false
 
       - name: "List split repositories"
@@ -246,6 +252,8 @@ jobs:
           SPLIT_TOKEN: ${{ steps.app-token.outputs.token }}
           BOT_NAME: ${{ steps.bot.outputs.name }}
           BOT_EMAIL: ${{ steps.bot.outputs.email }}
+          SPLIT_REF_TYPE: ${{ inputs.tag != '' && 'tag' || github.ref_type }}
+          SPLIT_REF_NAME: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
           failed=()
@@ -707,6 +715,7 @@ jobs:
           retention-days: 1
 
   docker-image-merge:
+    if: ${{ !cancelled() && needs.docker-image-build.result == 'success' }}
     env:
       REGISTRY_IMAGE: ghcr.io/flow-php/flow
     runs-on: ubuntu-24.04

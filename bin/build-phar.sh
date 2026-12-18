@@ -31,6 +31,7 @@ composer config repositories.local-parquet '{"type": "path", "url": "../lib/parq
 composer config repositories.local-snappy '{"type": "path", "url": "../lib/snappy", "options": {"symlink": false}}' --working-dir="$CLI_DIR"
 composer config repositories.local-doctrine-dbal-bulk '{"type": "path", "url": "../lib/doctrine-dbal-bulk", "options": {"symlink": false}}' --working-dir="$CLI_DIR"
 composer config repositories.local-dremel '{"type": "path", "url": "../lib/dremel", "options": {"symlink": false}}' --working-dir="$CLI_DIR"
+composer config repositories.local-symfony-console-bridge '{"type": "path", "url": "../bridge/symfony/console", "options": {"symlink": false}}' --working-dir="$CLI_DIR"
 
 rm -rf "$CLI_DIR/vendor"
 
