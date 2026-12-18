@@ -100,6 +100,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2843](https://github.com/flow-php/flow/pull/2843) - **flow-php/etl - collect, collect_unique and string_agg are never nullable** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - FileExtractor::source() into FileExtractor::sources()** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - SourceFiles holds a list of paths** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - explain and progress name every source of a read** - [@norberttech](https://github.com/norberttech)
@@ -216,6 +217,8 @@
 - [bfd25e](https://github.com/flow-php/flow/commit/bfd25e3ee88004638529d03dfc30f86e931c76f2) - **docs(flow-php/web): blog posts for releases 0.47.0 and 0.48.0** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2843](https://github.com/flow-php/flow/pull/2843) - **flow-php/etl - null-rejecting filters make the filtered columns non-nullable in the schema and the rows** - [@norberttech](https://github.com/norberttech)
+- [#2843](https://github.com/flow-php/flow/pull/2843) - **flow-php/etl - grouped sum, average, min, max, first and last of a non-null column are non-nullable** - [@norberttech](https://github.com/norberttech)
 - [#2838](https://github.com/flow-php/flow/pull/2838) - **flow-php/postgresql - COPY statements throw instead of hanging fetchAll()** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - multi-member gzip pages no longer lose values** - [@norberttech](https://github.com/norberttech)
 - [#2835](https://github.com/flow-php/flow/pull/2835) - **flow-php/parquet - DataPage V2 levels and legacy LIST layouts read like arrow-rs** - [@norberttech](https://github.com/norberttech)
