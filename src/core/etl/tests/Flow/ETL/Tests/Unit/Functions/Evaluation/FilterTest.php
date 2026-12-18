@@ -9,12 +9,14 @@ use Flow\ETL\Foundation\Exception\SchemaDefinitionNotFoundException;
 use Flow\ETL\Functions\Evaluation\Filter;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\ListColumnsMother;
+use Flow\ETL\Tests\Mother\NullableColumnsMother;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\lit;
+use function Flow\ETL\DSL\not;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 
@@ -179,5 +181,65 @@ final class FilterTest extends FlowTestCase
         $this->expectExceptionMessageIsOrContains('filter() requires a predicate returning boolean');
 
         Filter::bind(schema(int_schema('a')), ref('a'));
+    }
+
+    public function test_narrow_skips_a_column_the_input_lacks(): void
+    {
+        static::assertEquals(
+            schema(int_schema('b', nullable: true)),
+            Filter::bind(NullableColumnsMother::bothNullable(), ref('a')->isNotNull())->narrow(schema(int_schema(
+                'b',
+                nullable: true,
+            ))),
+        );
+    }
+
+    public function test_narrow_returns_the_input_when_no_column_narrows(): void
+    {
+        $input = NullableColumnsMother::noneNullable();
+
+        static::assertSame($input, Filter::bind($input, ref('a')->isNotNull())->narrow($input));
+    }
+
+    public function test_narrow_takes_a_literal_on_the_left_of_same_and_not_same(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::noneNullable(),
+            Filter::bind(
+                NullableColumnsMother::bothNullable(),
+                lit(5)->same(ref('a'))->and(lit(null)->notSame(ref('b'))),
+            )->narrow(NullableColumnsMother::bothNullable()),
+        );
+    }
+
+    public function test_narrow_keeps_nullable_for_same_and_not_same_between_references(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::bothNullable(),
+            Filter::bind(
+                NullableColumnsMother::bothNullable(),
+                ref('a')->same(ref('b'))->and(ref('a')->notSame(ref('b'))),
+            )->narrow(NullableColumnsMother::bothNullable()),
+        );
+    }
+
+    public function test_narrow_keeps_nullable_for_a_not_over_another_predicate(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::bothNullable(),
+            Filter::bind(NullableColumnsMother::bothNullable(), not(ref('a')->isNotNull()))->narrow(
+                NullableColumnsMother::bothNullable(),
+            ),
+        );
+    }
+
+    public function test_narrow_takes_a_reference_after_a_literal_operand(): void
+    {
+        static::assertEquals(
+            NullableColumnsMother::onlyBNullable(),
+            Filter::bind(NullableColumnsMother::bothNullable(), lit(1)->lessThan(ref('a')))->narrow(
+                NullableColumnsMother::bothNullable(),
+            ),
+        );
     }
 }

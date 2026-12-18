@@ -38,7 +38,7 @@ final readonly class Criteria
      *                                        only rows matching every one, and $limit and $offset count those rows
      * @param null|FileSplit $split the piece of the source this read covers; only a SplittableExtractor, which cut it,
      *                              ever receives one, and a read with a split lists nothing
-     * @param null|list<string> $columns the columns the yielded rows carry; a source adds the columns its conjuncts read; null for every one
+     * @param null|list<string> $columns the columns the yielded rows carry; a source adds the columns its conjuncts read, but may omit the columns of a conjunct it proves for the whole file; null for every one
      *
      * @throws InvalidArgumentException when $limit is not greater than 0, when $offset is below 0, or with both an
      *                                  offset and a split

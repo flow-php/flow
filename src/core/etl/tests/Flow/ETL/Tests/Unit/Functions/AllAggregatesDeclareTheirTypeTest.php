@@ -61,14 +61,11 @@ final class AllAggregatesDeclareTheirTypeTest extends FlowTestCase
      */
     public const array NULLABLE = [
         Average::class => true,
-        Collect::class => true,
-        CollectUnique::class => true,
         First::class => true,
         Last::class => true,
         Max::class => true,
         MergedAggregate::class => true,
         Min::class => true,
-        StringAggregate::class => true,
         Sum::class => true,
     ];
 
@@ -99,8 +96,8 @@ final class AllAggregatesDeclareTheirTypeTest extends FlowTestCase
             }
         }
 
-        static::assertSame(10, $nullable);
-        static::assertSame(6, $bare);
+        static::assertSame(7, $nullable);
+        static::assertSame(9, $bare);
     }
 
     public function test_with_children_round_trips_in_both_directions(): void

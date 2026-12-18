@@ -6,22 +6,27 @@ namespace Flow\ETL\Tests\Unit\Runtime\Executor;
 
 use ArrayObject;
 use Flow\ETL\Foundation\Exception\CorruptedRecordException;
+use Flow\ETL\IO\Extractor\Criteria;
 use Flow\ETL\IO\Extractor\Signal;
 use Flow\ETL\Runtime\Executor\AdoptedBatches;
 use Flow\ETL\Runtime\Executor\StepRunner;
 use Flow\ETL\Tests\Context\VmStackContext;
 use Flow\ETL\Tests\Double\SpyBackend;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Tests\Mother\NullableColumnsMother;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Rows;
+use Flow\ETL\Values\Schema;
 use Generator;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
+use function array_map;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function ini_set;
@@ -46,7 +51,7 @@ final class AdoptedBatchesTest extends FlowTestCase
             }
         })();
         $context = flow_context();
-        $adopted = new AdoptedBatches($context->backend())->of($source);
+        $adopted = new AdoptedBatches($context->backend(), new Criteria())->of($source);
         $adopted->current();
         $runner = new StepRunner();
         $failure = new RuntimeException('failed');
@@ -68,7 +73,7 @@ final class AdoptedBatchesTest extends FlowTestCase
             yield array_to_rows([['id' => 2, 'name' => 'b']], $schema, new PhpBackend());
         })();
 
-        static::assertCount(2, iterator_to_array(new AdoptedBatches($backend)->of($source), false));
+        static::assertCount(2, iterator_to_array(new AdoptedBatches($backend, new Criteria())->of($source), false));
         static::assertSame(4, $backend->adopts());
     }
 
@@ -81,7 +86,7 @@ final class AdoptedBatchesTest extends FlowTestCase
             yield $batch;
         })();
 
-        static::assertSame($batch, new AdoptedBatches(new PhpBackend())->of($source)->current());
+        static::assertSame($batch, new AdoptedBatches(new PhpBackend(), new Criteria())->of($source)->current());
     }
 
     public function test_a_stop_ends_the_source_without_sending_it_on(): void
@@ -97,7 +102,7 @@ final class AdoptedBatchesTest extends FlowTestCase
                 $ended[] = 'finally';
             }
         })();
-        $adopted = new AdoptedBatches(new PhpBackend())->of($source);
+        $adopted = new AdoptedBatches(new PhpBackend(), new Criteria())->of($source);
         unset($source);
         $adopted->current();
 
@@ -118,8 +123,141 @@ final class AdoptedBatchesTest extends FlowTestCase
             yield $rows;
         })();
 
-        $adopted = iterator_to_array(new AdoptedBatches(new PhpBackend())->of($source), false);
+        $adopted = iterator_to_array(new AdoptedBatches(new PhpBackend(), new Criteria())->of($source), false);
 
         static::assertSame([$corrupted, $rows], $adopted);
+    }
+
+    public function test_a_pushed_conjunct_narrows_every_batch(): void
+    {
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () {
+            yield array_to_rows([['a' => 1, 'b' => null]], NullableColumnsMother::bothNullable());
+            yield array_to_rows([['a' => 2, 'b' => 2]], NullableColumnsMother::bothNullable());
+        })();
+
+        static::assertEquals(
+            [NullableColumnsMother::onlyBNullable(), NullableColumnsMother::onlyBNullable()],
+            array_map(
+                static fn(Rows $rows): Schema => $rows->schema(),
+                iterator_to_array(
+                    new AdoptedBatches(new PhpBackend(), new Criteria()->withFilter(ref('a')->isNotNull()))->of(
+                        $source,
+                    ),
+                    false,
+                ),
+            ),
+        );
+    }
+
+    public function test_a_batch_of_another_schema_is_narrowed_by_its_own_schema(): void
+    {
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () {
+            yield array_to_rows([['a' => 1, 'b' => null]], NullableColumnsMother::bothNullable());
+            yield array_to_rows([['a' => 2]], schema(int_schema('a', nullable: true)));
+        })();
+
+        static::assertEquals(
+            [NullableColumnsMother::onlyBNullable(), schema(int_schema('a'))],
+            array_map(
+                static fn(Rows $rows): Schema => $rows->schema(),
+                iterator_to_array(
+                    new AdoptedBatches(new PhpBackend(), new Criteria()->withFilter(ref('a')->isNotNull()))->of(
+                        $source,
+                    ),
+                    false,
+                ),
+            ),
+        );
+    }
+
+    public function test_a_batch_no_pushed_conjunct_narrows_passes_as_the_same_instance(): void
+    {
+        $batch = array_to_rows([['a' => 1, 'b' => 1]], NullableColumnsMother::noneNullable(), new PhpBackend());
+
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () use ($batch) {
+            yield $batch;
+        })();
+
+        static::assertSame(
+            $batch,
+            new AdoptedBatches(new PhpBackend(), new Criteria()->withFilter(ref('a')->isNotNull()))->of(
+                $source,
+            )->current(),
+        );
+    }
+
+    public function test_a_batch_lacking_one_column_of_a_pushed_conjunct_passes_unchanged(): void
+    {
+        $batch = array_to_rows([['a' => 1]], schema(int_schema('a', nullable: true)), new PhpBackend());
+
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () use ($batch) {
+            yield $batch;
+        })();
+
+        static::assertSame(
+            $batch,
+            new AdoptedBatches(new PhpBackend(), new Criteria()->withFilter(ref('a')->lessThan(ref('b'))))->of(
+                $source,
+            )->current(),
+        );
+    }
+
+    public function test_a_batch_lacking_the_only_pushed_conjunct_column_passes_unchanged(): void
+    {
+        $batch = array_to_rows([['a' => 1]], schema(int_schema('a', nullable: true)), new PhpBackend());
+
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () use ($batch) {
+            yield $batch;
+        })();
+
+        static::assertSame(
+            $batch,
+            new AdoptedBatches(new PhpBackend(), new Criteria()->withFilter(ref('missing')->isNotNull()))->of(
+                $source,
+            )->current(),
+        );
+    }
+
+    public function test_a_held_conjunct_narrows_its_column_beside_a_conjunct_of_a_column_the_batch_lacks(): void
+    {
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () {
+            yield array_to_rows([['a' => 1]], schema(int_schema('a', nullable: true)));
+        })();
+
+        static::assertEquals(
+            schema(int_schema('a')),
+            new AdoptedBatches(
+                new PhpBackend(),
+                new Criteria()->withFilter(ref('missing')->isNotNull()->and(ref('a')->isNotNull())),
+            )
+                ->of($source)
+                ->current()
+                ->schema(),
+        );
+    }
+
+    public function test_every_held_pushed_conjunct_narrows_its_column(): void
+    {
+        /** @var Generator<int, Rows, null|Signal, void> $source */
+        $source = (static function () {
+            yield array_to_rows([['a' => 1, 'b' => 2]], NullableColumnsMother::bothNullable());
+        })();
+
+        static::assertEquals(
+            NullableColumnsMother::noneNullable(),
+            new AdoptedBatches(
+                new PhpBackend(),
+                new Criteria()->withFilter(ref('a')->isNotNull()->and(ref('b')->isNotNull())),
+            )
+                ->of($source)
+                ->current()
+                ->schema(),
+        );
     }
 }

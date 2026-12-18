@@ -6,6 +6,7 @@ namespace Flow\ETL\Planning\Logical\Node;
 
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
+use Flow\ETL\Functions\Evaluation\Filter as FilterEvaluation;
 use Flow\ETL\Functions\ScalarFunction;
 use Flow\ETL\IO\Extractor;
 use Flow\ETL\IO\Extractor\Criteria;
@@ -103,7 +104,9 @@ final readonly class Read implements Node
      */
     public function schema(): Schema
     {
-        return $this->extractor->schema();
+        $schema = $this->extractor->schema();
+
+        return FilterEvaluation::bind($schema, ...$this->criteria->conjuncts)->narrow($schema);
     }
 
     public function rowCount(): RowCount

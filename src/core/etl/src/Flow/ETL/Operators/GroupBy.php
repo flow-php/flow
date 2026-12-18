@@ -11,8 +11,14 @@ use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Foundation\Exception\SchemaDefinitionNotFoundException;
 use Flow\ETL\Functions\AggregatingFunction;
+use Flow\ETL\Functions\Average;
+use Flow\ETL\Functions\First;
+use Flow\ETL\Functions\Last;
+use Flow\ETL\Functions\Max;
+use Flow\ETL\Functions\Min;
 use Flow\ETL\Functions\Reference\Reference;
 use Flow\ETL\Functions\Reference\References;
+use Flow\ETL\Functions\Sum;
 use Flow\ETL\Operators\GroupBy\Aggregators;
 use Flow\ETL\Operators\GroupBy\DeclaredPivotValues;
 use Flow\ETL\Operators\GroupBy\Pivot;
@@ -162,7 +168,12 @@ final readonly class GroupBy implements Describable
         }
 
         foreach ($bound as $aggregator) {
-            $definitions[] = Definitions::of($aggregator->outputName(), $aggregator->returns());
+            $definition = Definitions::of($aggregator->outputName(), $aggregator->returns());
+            $definitions[] = $this->nullOnlyForAnEmptyGroup($aggregator)
+            && !$this->isGlobal()
+            && $this->readsOnlyNonNull($aggregator, $input)
+                ? $definition->makeNullable(false)
+                : $definition;
         }
 
         return new Schema(...$definitions);
@@ -229,5 +240,30 @@ final readonly class GroupBy implements Describable
     public function pivotedBy(): ?Pivot
     {
         return $this->pivot;
+    }
+
+    private function nullOnlyForAnEmptyGroup(AggregatingFunction $aggregator): bool
+    {
+        return match (true) {
+            $aggregator instanceof Sum,
+            $aggregator instanceof Average,
+            $aggregator instanceof Min,
+            $aggregator instanceof Max,
+            $aggregator instanceof First,
+            $aggregator instanceof Last,
+                => true,
+            default => false,
+        };
+    }
+
+    private function readsOnlyNonNull(AggregatingFunction $aggregator, Schema $input): bool
+    {
+        foreach ($aggregator->references() ?? [] as $reference) {
+            if ($input->findDefinition($reference->name())?->isNullable() ?? true) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

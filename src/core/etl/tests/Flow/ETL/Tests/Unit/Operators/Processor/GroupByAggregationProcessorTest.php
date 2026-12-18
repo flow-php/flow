@@ -436,7 +436,7 @@ final class GroupByAggregationProcessorTest extends FlowTestCase
     public function test_bind_derives_the_group_by_columns_followed_by_the_aggregations(): void
     {
         static::assertEquals(
-            schema(str_schema('category'), float_schema('amount_sum', nullable: true)),
+            schema(str_schema('category'), float_schema('amount_sum')),
             GroupByAggregationProcessorMother::inMemory(
                 new GroupBy(refs(ref('category')), new Aggregators(sum(ref('amount')))),
             )->bind(schema(str_schema('category'), int_schema('amount'), str_schema('dropped')))->output,

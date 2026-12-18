@@ -41,7 +41,10 @@ final readonly class StubLauncher implements Launcher
         FlowContext $context,
         ?RunCounts $counts = null,
     ): Launch {
-        $batches = new AdoptedBatches($context->backend())->of($source->extract($context->backend(), $criteria));
+        $batches = new AdoptedBatches($context->backend(), $criteria)->of($source->extract(
+            $context->backend(),
+            $criteria,
+        ));
 
         foreach ($this->workers as $pid => $peakBytes) {
             $counts?->worker($pid, $peakBytes);

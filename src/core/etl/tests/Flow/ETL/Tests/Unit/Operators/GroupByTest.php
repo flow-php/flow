@@ -112,7 +112,7 @@ final class GroupByTest extends FlowTestCase
             ],
             $result->toArray(),
         );
-        static::assertEquals(schema(str_schema('type'), float_schema('id_sum', true)), $result->schema());
+        static::assertEquals(schema(str_schema('type'), float_schema('id_sum')), $result->schema());
     }
 
     public function test_output_schema_declares_one_definition_per_aggregate(): void
@@ -122,7 +122,7 @@ final class GroupByTest extends FlowTestCase
         $input = schema(str_schema('country'), int_schema('age'));
 
         static::assertEquals(
-            schema(str_schema('country'), float_schema('age_sum', true), int_schema('age_count')),
+            schema(str_schema('country'), float_schema('age_sum'), int_schema('age_count')),
             $groupBy->outputSchema($input, $groupBy->aggregations()->resolved($input)),
         );
     }
@@ -606,6 +606,19 @@ final class GroupByTest extends FlowTestCase
     {
         static::assertNull(
             new GroupBy(refs(ref('category')), new Aggregators(new UnenumerableSum(ref('amount'))))->readColumns(),
+        );
+    }
+
+    public function test_output_schema_narrows_a_grouped_aggregate_of_a_non_null_column(): void
+    {
+        $groupBy = new GroupBy(refs('g'), new Aggregators(sum(ref('v'))));
+
+        static::assertEquals(
+            schema(str_schema('g'), float_schema('v_sum')),
+            $groupBy->outputSchema(
+                schema(str_schema('g'), int_schema('v')),
+                $groupBy->aggregations()->resolved(schema(str_schema('g'), int_schema('v'))),
+            ),
         );
     }
 }

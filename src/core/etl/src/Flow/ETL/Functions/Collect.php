@@ -15,7 +15,6 @@ use SensitiveParameter;
 
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_list;
-use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_structure;
 
 final class Collect implements AggregatingFunction
@@ -134,7 +133,7 @@ final class Collect implements AggregatingFunction
      */
     public function returns(): Type
     {
-        return type_optional(type_list($this->ref->returns()));
+        return type_list($this->ref->returns());
     }
 
     /**
