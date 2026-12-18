@@ -100,6 +100,7 @@
 - [#2746](https://github.com/flow-php/flow/pull/2746) - **flow-php/web - Packagist links in the hero and the footer** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [891f60](https://github.com/flow-php/flow/commit/891f60a84c0ee657db58b93b98f7fcfd5d7cf8ec) - **chore(flow-php/flow): update dependencies** - [@norberttech](https://github.com/norberttech)
 - [#2843](https://github.com/flow-php/flow/pull/2843) - **flow-php/etl - collect, collect_unique and string_agg are never nullable** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - FileExtractor::source() into FileExtractor::sources()** - [@norberttech](https://github.com/norberttech)
 - [#2840](https://github.com/flow-php/flow/pull/2840) - **flow-php/etl - SourceFiles holds a list of paths** - [@norberttech](https://github.com/norberttech)
