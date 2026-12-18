@@ -295,11 +295,10 @@ final class AsyncCurlTransport implements Transport
 
             $errno = $info['result'];
             $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $effectiveUrl = (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
+            $effectiveUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
             $urlForMessage = $effectiveUrl !== '' ? $effectiveUrl : 'unknown url';
-            // @mago-expect analysis:invalid-type-cast(2) -- curl_getinfo stubs return mixed but specific options return float
-            $totalTimeMs = (int) round((float) curl_getinfo($ch, CURLINFO_TOTAL_TIME) * 1000);
-            $connectTimeMs = (int) round((float) curl_getinfo($ch, CURLINFO_CONNECT_TIME) * 1000);
+            $totalTimeMs = (int) round(curl_getinfo($ch, CURLINFO_TOTAL_TIME) * 1000);
+            $connectTimeMs = (int) round(curl_getinfo($ch, CURLINFO_CONNECT_TIME) * 1000);
 
             $primaryError = null;
 

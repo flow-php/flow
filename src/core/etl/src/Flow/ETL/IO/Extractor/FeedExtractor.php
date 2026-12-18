@@ -49,9 +49,6 @@ final class FeedExtractor implements Extractor
                 return;
             }
 
-            // @mago-ignore analysis:redundant-comparison,redundant-logical-operation
-            // Mago does not model the generator suspension above: feed() and finish() run while the enclosing Fiber
-            // is parked, so both operands can change between the yield and this check.
             if ($this->batch === null && !$this->finished) {
                 // a downstream projection still sees the columns it was built against
                 $signal = yield Rows::empty($this->schema, $backend);

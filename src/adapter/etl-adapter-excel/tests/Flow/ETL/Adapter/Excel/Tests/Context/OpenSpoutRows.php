@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\Excel\Tests\Context;
 
 use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Reader\RowIteratorInterface;
 use OpenSpout\Reader\SheetInterface;
 
 use function array_map;
@@ -15,7 +16,9 @@ use function array_map;
 final class OpenSpoutRows
 {
     /**
-     * @param SheetInterface<\OpenSpout\Reader\RowIteratorInterface> $sheet
+     * @template T of RowIteratorInterface
+     *
+     * @param SheetInterface<T> $sheet
      *
      * @return list<array<int, mixed>>
      */

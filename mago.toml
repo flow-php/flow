@@ -67,6 +67,7 @@ excludes = [
 
 [linter.rules]
 cyclomatic-complexity = { enabled = false }
+excessive-method-length = { enabled = false }
 excessive-nesting = { enabled = false }
 excessive-parameter-list = { enabled = false }
 halstead = { enabled = false }

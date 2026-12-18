@@ -51,7 +51,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     shared?: bool,
  *     lazy?: bool|string,
  *     public?: bool,
- *     factory?: CallbackType,
  *     properties?: array<string, mixed>,
  *     configurator?: CallbackType,
  *     calls?: list<CallType>,
@@ -80,8 +79,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     resource_tags?: TagsType,
  *     decorates?: string,
  *     decorates_tag?: string,
- *     decoration_within?: string|list<string>,
- *     decoration_around?: string|list<string>,
  *     decoration_inner_name?: string,
  *     decoration_priority?: int,
  *     decoration_on_invalid?: 'exception'|'ignore'|null,
@@ -124,8 +121,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     deprecated?: DeprecationType,
  *     decorates?: string,
  *     decorates_tag?: string,
- *     decoration_within?: string|list<string>,
- *     decoration_around?: string|list<string>,
  *     decoration_inner_name?: string,
  *     decoration_priority?: int,
  *     decoration_on_invalid?: 'exception'|'ignore'|null,
@@ -135,7 +130,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     _instanceof?: array<class-string, InstanceofType>,
  *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>
  * }
- * @psalm-type ExtensionType = array<mixed>|scalar|\UnitEnum|Param|null
+ * @psalm-type ExtensionType = array<string, mixed>
  * @psalm-type FrameworkConfig = array{
  *     secret?: scalar|Param|null,
  *     http_method_override?: bool|Param, // Set true to enable support for the '_method' request parameter to determine the intended HTTP method on POST requests. // Default: false
@@ -164,7 +159,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             enabled?: scalar|Param|null, // Default: null
  *             token_id?: scalar|Param|null, // Default: null
  *             field_name?: scalar|Param|null, // Default: "_token"
- *             field_attr?: array<string, scalar|Param|null>,
+ *             field_attr?: array<scalar|Param|null>,
  *         },
  *     },
  *     http_cache?: bool|array{ // HTTP cache configuration
@@ -203,7 +198,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     workflows?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         workflows?: array<string, array{ // Default: []
+ *         workflows?: array<array{ // Default: []
  *             audit_trail?: bool|array{
  *                 enabled?: bool|Param, // Resolved at compile time // Default: false
  *             },
@@ -220,7 +215,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             events_to_dispatch?: null|list<string|Param>,
  *             places?: Param|string|list<array{ // Default: []
  *                 name?: scalar|Param|null,
- *                 metadata?: array<string, mixed>,
+ *                 metadata?: array<mixed>,
  *             }>,
  *             transitions?: list<array{ // Default: []
  *                 name?: string|Param,
@@ -234,9 +229,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                     weight?: int|Param, // Default: 1
  *                 }>,
  *                 weight?: int|Param, // Default: 1
- *                 metadata?: array<string, mixed>,
+ *                 metadata?: array<mixed>,
  *             }>,
- *             metadata?: array<string, mixed>,
+ *             metadata?: array<mixed>,
  *         }>,
  *     },
  *     router?: bool|array{ // Router configuration
@@ -269,7 +264,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     request?: bool|array{ // Request configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         formats?: array<string, Param|string|list<scalar|Param|null>>,
+ *         formats?: array<Param|string|list<scalar|Param|null>>,
  *     },
  *     assets?: bool|array{ // Assets configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
@@ -280,7 +275,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         json_manifest_path?: scalar|Param|null, // Default: null
  *         base_path?: scalar|Param|null, // Default: ""
  *         base_urls?: Param|string|list<scalar|Param|null>,
- *         packages?: array<string, array{ // Default: []
+ *         packages?: array<array{ // Default: []
  *             strict_mode?: bool|Param, // Throw an exception if an entry is missing from the manifest.json. // Default: false
  *             version_strategy?: scalar|Param|null, // Default: null
  *             version?: scalar|Param|null,
@@ -292,16 +287,16 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     asset_mapper?: bool|array{ // Asset Mapper configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         paths?: Param|string|array<string, scalar|Param|null>,
+ *         paths?: Param|string|array<scalar|Param|null>,
  *         excluded_patterns?: list<scalar|Param|null>,
  *         exclude_dotfiles?: bool|Param, // If true, any files starting with "." will be excluded from the asset mapper. // Default: true
  *         server?: bool|Param, // If true, a "dev server" will return the assets from the public directory (true in "debug" mode only by default). // Default: true
  *         public_prefix?: scalar|Param|null, // The public path where the assets will be written to (and served from when "server" is true). // Default: "/assets/"
  *         missing_import_mode?: "strict"|"warn"|"ignore"|Param, // Behavior if an asset cannot be found when imported from JavaScript or CSS files - e.g. "import './non-existent.js'". "strict" means an exception is thrown, "warn" means a warning is logged, "ignore" means the import is left as-is. // Default: "warn"
- *         extensions?: array<string, scalar|Param|null>,
+ *         extensions?: array<scalar|Param|null>,
  *         importmap_path?: scalar|Param|null, // The path of the importmap.php file. // Default: "%kernel.project_dir%/importmap.php"
  *         importmap_polyfill?: scalar|Param|null, // The importmap name that will be used to load the polyfill. Set to false to disable. // Default: "es-module-shims"
- *         importmap_script_attributes?: array<string, scalar|Param|null>,
+ *         importmap_script_attributes?: array<scalar|Param|null>,
  *         vendor_dir?: scalar|Param|null, // The directory to store JavaScript vendors. // Default: "%kernel.project_dir%/assets/vendor"
  *         precompress?: bool|array{ // Precompress assets with Brotli, Zstandard and gzip.
  *             enabled?: bool|Param, // Resolved at compile time // Default: false
@@ -325,16 +320,17 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             parse_html?: bool|Param, // Default: false
  *             localizable_html_attributes?: list<scalar|Param|null>,
  *         },
- *         providers?: array<string, array{ // Default: []
+ *         providers?: array<array{ // Default: []
  *             dsn?: scalar|Param|null,
  *             domains?: list<scalar|Param|null>,
  *             locales?: list<scalar|Param|null>,
  *         }>,
- *         globals?: array<string, Param|string|array{ // Default: []
+ *         globals?: array<Param|int|string|array{ // Default: []
  *             value?: mixed,
  *             message?: string|Param,
- *             parameters?: array<string, scalar|Param|null>,
+ *             parameters?: array<scalar|Param|null>,
  *             domain?: string|Param,
+ *             ...<string, mixed>
  *         }>,
  *     },
  *     validation?: bool|array{ // Validation configuration
@@ -352,7 +348,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *         disable_translation?: bool|Param, // Default: false
  *         property_metadata_existence_check?: bool|Param, // When enabled, validateProperty() and validatePropertyValue() throw an exception if no metadata is found for the given property. // Default: false
- *         auto_mapping?: array<string, array{ // Default: []
+ *         auto_mapping?: array<array{ // Default: []
  *             services?: list<scalar|Param|null>,
  *         }>,
  *     },
@@ -365,10 +361,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mapping?: array{
  *             paths?: list<scalar|Param|null>,
  *         },
- *         default_context?: array<string, mixed>,
- *         named_serializers?: array<string, array{ // Default: []
+ *         default_context?: array<mixed>,
+ *         named_serializers?: array<array{ // Default: []
  *             name_converter?: scalar|Param|null,
- *             default_context?: array<string, mixed>,
+ *             default_context?: array<mixed>,
  *             include_built_in_normalizers?: bool|Param, // Whether to include the built-in normalizers // Default: true
  *             include_built_in_encoders?: bool|Param, // Whether to include the built-in encoders // Default: true
  *         }>,
@@ -383,7 +379,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     type_info?: bool|array{ // Type info configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         aliases?: array<string, scalar|Param|null>,
+ *         aliases?: array<scalar|Param|null>,
  *     },
  *     property_info?: bool|array{ // Property info configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
@@ -400,7 +396,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         default_memcached_provider?: scalar|Param|null, // Default: "memcached://localhost"
  *         default_doctrine_dbal_provider?: scalar|Param|null, // Default: "database_connection"
  *         default_pdo_provider?: scalar|Param|null, // Default: null
- *         pools?: array<string, array{ // Default: []
+ *         pools?: array<array{ // Default: []
  *             adapters?: Param|string|list<scalar|Param|null>,
  *             tags?: scalar|Param|null, // Default: null
  *             public?: bool|Param, // Default: false
@@ -415,7 +411,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         log?: mixed, // Use the application logger instead of the PHP logger for logging PHP errors. // Default: true
  *         throw?: bool|Param, // Throw PHP errors as \ErrorException instances. // Default: true
  *     },
- *     exceptions?: array<string, array{ // Default: []
+ *     exceptions?: array<array{ // Default: []
  *         log_level?: scalar|Param|null, // The level of log message. Null to let Symfony decide. // Default: null
  *         status_code?: scalar|Param|null, // The status code of the response. Null or 0 to let Symfony decide. // Default: null
  *         log_channel?: scalar|Param|null, // The channel of log message. Null to let Symfony decide. // Default: null
@@ -425,26 +421,26 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     lock?: Param|bool|string|array{ // Lock configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         resources?: Param|string|array<string, Param|string|list<scalar|Param|null>>,
+ *         resources?: Param|string|array<Param|string|list<scalar|Param|null>>,
  *     },
  *     semaphore?: Param|bool|string|array{ // Semaphore configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         resources?: Param|string|array<string, scalar|Param|null>,
+ *         resources?: Param|string|array<scalar|Param|null>,
  *     },
  *     messenger?: bool|array{ // Messenger configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         routing?: array<string, Param|string|list<scalar|Param|null>>,
+ *         routing?: array<Param|string|list<scalar|Param|null>>,
  *         serializer?: array{
  *             default_serializer?: scalar|Param|null, // Service id to use as the default serializer for the transports. // Default: "messenger.transport.native_php_serializer"
  *             symfony_serializer?: array{
  *                 format?: scalar|Param|null, // Serialization format for the messenger.transport.symfony_serializer service (which is not the serializer used by default). // Default: "json"
- *                 context?: array<string, mixed>,
+ *                 context?: array<mixed>,
  *             },
  *         },
- *         transports?: array<string, Param|string|array{ // Default: []
+ *         transports?: array<Param|string|array{ // Default: []
  *             dsn?: scalar|Param|null,
  *             serializer?: scalar|Param|null, // Service id of a custom serializer to use. // Default: null
- *             options?: array<string, mixed>,
+ *             options?: array<mixed>,
  *             failure_transport?: scalar|Param|null, // Transport name to send failed messages to (after all retries have failed). // Default: null
  *             retry_strategy?: Param|string|array{
  *                 service?: scalar|Param|null, // Service id to override the retry strategy entirely. // Default: null
@@ -459,7 +455,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         failure_transport?: scalar|Param|null, // Transport name to send failed messages to (after all retries have failed). // Default: null
  *         stop_worker_on_signals?: Param|int|string|list<scalar|Param|null>,
  *         default_bus?: scalar|Param|null, // Default: null
- *         buses?: array<string, array{ // Default: {"messenger.bus.default":{"default_middleware":{"enabled":true,"allow_no_handlers":false,"allow_no_senders":true},"middleware":[]}}
+ *         buses?: array<array{ // Default: {"messenger.bus.default":{"default_middleware":{"enabled":true,"allow_no_handlers":false,"allow_no_senders":true},"middleware":[]}}
  *             default_middleware?: Param|bool|string|array{
  *                 enabled?: bool|Param, // Resolved at compile time // Default: true
  *                 allow_no_handlers?: bool|Param, // Default: false
@@ -479,11 +475,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *         max_host_connections?: int|Param, // The maximum number of connections to a single host.
  *         default_options?: array{
- *             headers?: array<string, mixed>,
- *             vars?: array<string, mixed>,
+ *             headers?: array<mixed>,
+ *             vars?: array<mixed>,
  *             max_redirects?: int|Param, // The maximum number of redirects to follow.
  *             http_version?: scalar|Param|null, // The default HTTP version, typically 1.1 or 2.0, leave to null for the best version.
- *             resolve?: array<string, scalar|Param|null>,
+ *             resolve?: array<scalar|Param|null>,
  *             proxy?: scalar|Param|null, // The URL of the proxy to pass requests through or null for automatic detection.
  *             no_proxy?: scalar|Param|null, // A comma separated list of hosts that do not require a proxy to be reached.
  *             timeout?: float|Param, // The idle timeout, defaults to the "default_socket_timeout" ini parameter.
@@ -503,7 +499,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 md5?: mixed,
  *             },
  *             crypto_method?: scalar|Param|null, // The minimum version of TLS to accept; must be one of STREAM_CRYPTO_METHOD_TLSv*_CLIENT constants.
- *             extra?: array<string, mixed>,
+ *             extra?: array<mixed>,
  *             rate_limiter?: scalar|Param|null, // Rate limiter name to use for throttling requests. // Default: null
  *             caching?: bool|array{ // Caching configuration.
  *                 enabled?: bool|Param, // Resolved at compile time // Default: false
@@ -514,7 +510,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             retry_failed?: bool|array{
  *                 enabled?: bool|Param, // Resolved at compile time // Default: false
  *                 retry_strategy?: scalar|Param|null, // service id to override the retry strategy. // Default: null
- *                 http_codes?: Param|int|string|array<string, array{ // Default: []
+ *                 http_codes?: Param|int|string|array<array{ // Default: []
  *                     code?: int|Param,
  *                     methods?: Param|string|list<string|Param>,
  *                 }>,
@@ -526,17 +522,17 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             },
  *         },
  *         mock_response_factory?: scalar|Param|null, // `true` to always return empty 200 responses, or the id of the service to use to generate mock responses - which should be either an invokable or an iterable.
- *         scoped_clients?: array<string, Param|string|array{ // Default: []
+ *         scoped_clients?: array<Param|string|array{ // Default: []
  *             scope?: scalar|Param|null, // The regular expression that the request URL must match before adding the other options. When none is provided, the base URI is used instead. The regular expression should end with a "/", for example "https://api\.github\.com/", so that it doesn't match other hosts.
  *             base_uri?: scalar|Param|null, // The URI to resolve relative URLs, following rules in RFC 3985, section 2.
  *             auth_basic?: scalar|Param|null, // An HTTP Basic authentication "username:password".
  *             auth_bearer?: scalar|Param|null, // A token enabling HTTP Bearer authorization.
  *             auth_ntlm?: scalar|Param|null, // A "username:password" pair to use Microsoft NTLM authentication (requires the cURL extension).
- *             query?: array<string, scalar|Param|null>,
- *             headers?: array<string, mixed>,
+ *             query?: array<scalar|Param|null>,
+ *             headers?: array<mixed>,
  *             max_redirects?: int|Param, // The maximum number of redirects to follow.
  *             http_version?: scalar|Param|null, // The default HTTP version, typically 1.1 or 2.0, leave to null for the best version.
- *             resolve?: array<string, scalar|Param|null>,
+ *             resolve?: array<scalar|Param|null>,
  *             proxy?: scalar|Param|null, // The URL of the proxy to pass requests through or null for automatic detection.
  *             no_proxy?: scalar|Param|null, // A comma separated list of hosts that do not require a proxy to be reached.
  *             timeout?: float|Param, // The idle timeout, defaults to the "default_socket_timeout" ini parameter.
@@ -557,7 +553,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             },
  *             crypto_method?: scalar|Param|null, // The minimum version of TLS to accept; must be one of STREAM_CRYPTO_METHOD_TLSv*_CLIENT constants.
  *             mock_response_factory?: scalar|Param|null, // `true` to always return empty 200 responses, `false` to disable mocking, or the id of the service to use to generate mock responses (invokable or iterable).
- *             extra?: array<string, mixed>,
+ *             extra?: array<mixed>,
  *             rate_limiter?: scalar|Param|null, // Rate limiter name to use for throttling requests. // Default: null
  *             caching?: bool|array{ // Caching configuration.
  *                 enabled?: bool|Param, // Resolved at compile time // Default: false
@@ -568,7 +564,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             retry_failed?: bool|array{
  *                 enabled?: bool|Param, // Resolved at compile time // Default: false
  *                 retry_strategy?: scalar|Param|null, // service id to override the retry strategy. // Default: null
- *                 http_codes?: Param|int|string|array<string, array{ // Default: []
+ *                 http_codes?: Param|int|string|array<array{ // Default: []
  *                     code?: int|Param,
  *                     methods?: Param|string|list<string|Param>,
  *                 }>,
@@ -584,13 +580,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *         message_bus?: scalar|Param|null, // The message bus to use. Defaults to the default bus if the Messenger component is installed. // Default: null
  *         dsn?: scalar|Param|null, // Default: null
- *         transports?: array<string, scalar|Param|null>,
+ *         transports?: array<scalar|Param|null>,
  *         envelope?: array{ // Mailer Envelope configuration
  *             sender?: scalar|Param|null,
  *             recipients?: Param|string|list<scalar|Param|null>,
  *             allowed_recipients?: Param|string|list<scalar|Param|null>,
  *         },
- *         headers?: array<string, Param|string|array{ // Default: []
+ *         headers?: array<Param|string|array{ // Default: []
  *             value?: mixed,
  *         }>,
  *         dkim_signer?: bool|array{ // DKIM signer configuration
@@ -599,7 +595,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             domain?: scalar|Param|null, // Default: ""
  *             select?: scalar|Param|null, // Default: ""
  *             passphrase?: scalar|Param|null, // The private key passphrase // Default: ""
- *             options?: array<string, mixed>,
+ *             options?: array<mixed>,
  *         },
  *         smime_signer?: bool|array{ // S/MIME signer configuration
  *             enabled?: bool|Param, // Resolved at compile time // Default: false
@@ -607,12 +603,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             certificate?: scalar|Param|null, // Path to certificate (in PEM format without the `file://` prefix) // Default: ""
  *             passphrase?: scalar|Param|null, // The private key passphrase // Default: null
  *             extra_certificates?: scalar|Param|null, // Default: null
- *             sign_options?: int|Param, // Default: null
+ *             sign_options?: int|Param|null, // Default: null
  *         },
  *         smime_encrypter?: bool|array{ // S/MIME encrypter configuration
  *             enabled?: bool|Param, // Resolved at compile time // Default: false
  *             repository?: scalar|Param|null, // S/MIME certificate repository service. This service shall implement the `Symfony\Component\Mailer\EventListener\SmimeCertificateRepositoryInterface`. // Default: ""
- *             cipher?: int|Param, // A set of algorithms used to encrypt the message // Default: null
+ *             cipher?: int|Param|null, // A set of algorithms used to encrypt the message // Default: null
  *         },
  *     },
  *     secrets?: bool|array{
@@ -624,10 +620,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     notifier?: bool|array{ // Notifier configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *         message_bus?: scalar|Param|null, // The message bus to use. Defaults to the default bus if the Messenger component is installed. // Default: null
- *         chatter_transports?: array<string, scalar|Param|null>,
- *         texter_transports?: array<string, scalar|Param|null>,
+ *         chatter_transports?: array<scalar|Param|null>,
+ *         texter_transports?: array<scalar|Param|null>,
  *         notification_on_failed_messages?: bool|Param, // Default: false
- *         channel_policy?: array<string, Param|string|list<scalar|Param|null>>,
+ *         channel_policy?: array<Param|string|list<scalar|Param|null>>,
  *         admin_recipients?: list<array{ // Default: []
  *             email?: scalar|Param|null,
  *             phone?: scalar|Param|null, // Default: ""
@@ -635,7 +631,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     rate_limiter?: bool|array{ // Rate limiter configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         limiters?: array<string, array{ // Default: []
+ *         limiters?: array<array{ // Default: []
  *             lock_factory?: scalar|Param|null, // The service ID of the lock factory used by this limiter (or null to disable locking). // Default: "auto"
  *             cache_pool?: scalar|Param|null, // The cache pool to use for storing the current limiter state. // Default: "cache.rate_limiter"
  *             storage_service?: scalar|Param|null, // The service ID of a custom storage implementation, this precedes any configured "cache_pool". // Default: null
@@ -661,16 +657,16 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     html_sanitizer?: bool|array{ // HtmlSanitizer configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         sanitizers?: array<string, array{ // Default: []
+ *         sanitizers?: array<array{ // Default: []
  *             default_action?: "drop"|"block"|"allow"|Param, // Defines how the sanitizer must behave by default.
  *             allow_safe_elements?: bool|Param, // Allows "safe" elements and attributes. // Default: false
  *             allow_static_elements?: bool|Param, // Allows all static elements and attributes from the W3C Sanitizer API standard. // Default: false
- *             allow_elements?: array<string, mixed>,
+ *             allow_elements?: array<mixed>,
  *             block_elements?: Param|string|list<string|Param>,
  *             drop_elements?: Param|string|list<string|Param>,
- *             allow_attributes?: array<string, mixed>,
- *             drop_attributes?: array<string, mixed>,
- *             force_attributes?: array<string, array<string, string|Param>>,
+ *             allow_attributes?: array<mixed>,
+ *             drop_attributes?: array<mixed>,
+ *             force_attributes?: array<array<string|Param>>,
  *             force_https_urls?: bool|Param, // Transforms URLs using the HTTP scheme to use the HTTPS scheme instead. // Default: false
  *             allowed_link_schemes?: Param|string|list<string|Param>,
  *             allowed_link_hosts?: Param|null|string|list<string|Param>,
@@ -690,7 +686,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         id_header_name?: scalar|Param|null, // Default: "Webhook-Id"
  *         signature_header_name?: scalar|Param|null, // Default: "Webhook-Signature"
  *         signing_algorithm?: scalar|Param|null, // Default: "sha256"
- *         routing?: array<string, array{ // Default: []
+ *         routing?: array<array{ // Default: []
  *             service?: scalar|Param|null,
  *             secret?: scalar|Param|null, // The secret used to verify incoming request signatures. It must be set in production: with an empty value, depending on the parser, requests from any sender are accepted or every request is rejected. // Default: ""
  *         }>,
@@ -708,7 +704,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type TwigConfig = array{
  *     form_themes?: list<scalar|Param|null>,
- *     globals?: array<string, array{ // Default: []
+ *     globals?: array<array{ // Default: []
  *         id?: scalar|Param|null,
  *         type?: scalar|Param|null,
  *         value?: mixed,
@@ -724,7 +720,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     optimizations?: int|Param,
  *     default_path?: scalar|Param|null, // The default path used to load templates. // Default: "%kernel.project_dir%/templates"
  *     file_name_pattern?: Param|string|list<scalar|Param|null>,
- *     paths?: array<string, mixed>,
+ *     paths?: array<mixed>,
  *     date?: array{ // The default format options used by the date filter.
  *         format?: scalar|Param|null, // Default: "F j, Y H:i"
  *         interval_format?: scalar|Param|null, // Default: "%d days"
@@ -744,7 +740,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *         ajax_replace?: bool|Param, // Replace toolbar on AJAX requests // Default: false
  *     },
- *     intercept_redirects?: bool|Param, // Resolved at compile time // Default: false
+ *     intercept_redirects?: bool|Param, // Default: false
  *     excluded_ajax_paths?: scalar|Param|null, // Default: "^/((index|app(_[\\w]+)?)\\.php/)?_wdt"
  * }
  * @psalm-type SymfonycastsTailwindConfig = array{
@@ -766,9 +762,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type MonologConfig = array{
  *     use_microseconds?: scalar|Param|null, // Default: true
- *     timezone?: string|Param, // The timezone used for the timestamp of every log record (e.g. "UTC" or "Europe/Paris"). Defaults to the PHP default timezone. // Default: null
+ *     timezone?: string|Param|null, // The timezone used for the timestamp of every log record (e.g. "UTC" or "Europe/Paris"). Defaults to the PHP default timezone. // Default: null
  *     channels?: list<scalar|Param|null>,
- *     handlers?: array<string, array{ // Default: []
+ *     handlers?: array<array{ // Default: []
  *         type?: scalar|Param|null,
  *         id?: scalar|Param|null,
  *         enabled?: bool|Param, // Default: true
@@ -844,7 +840,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         disable_notification?: bool|Param|null, // Default: null
  *         split_long_messages?: bool|Param, // Default: false
  *         delay_between_messages?: bool|Param, // Default: false
- *         topic?: int|Param, // Default: null
+ *         topic?: int|Param|null, // Default: null
  *         factor?: int|Param, // Default: 1
  *         tags?: Param|string|list<scalar|Param|null>,
  *         console_formatter_options?: mixed, // Default: []
@@ -1018,7 +1014,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 },
  *             },
  *         },
- *         custom?: array<string, mixed>,
+ *         custom?: array<mixed>,
  *     },
  *     clock_service_id?: scalar|Param|null, // Custom PSR-20 clock service ID. If not provided, uses built-in SystemClock. // Default: null
  *     framework_logger?: scalar|Param|null, // Name of the logger (matching a key under "loggers", or "default") whose PSR-3 wrapper will be aliased to Symfony's "logger" service. Leave null to auto-replace only when Symfony's default HttpKernel Logger is currently bound. // Default: null
@@ -1032,7 +1028,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         type?: "w3c"|"tracecontext"|"baggage"|"service"|Param, // Propagator type: 'w3c' (W3C TraceContext + Baggage), 'tracecontext' (W3C TraceContext only), 'baggage' (W3C Baggage only), 'service' (custom) // Default: "w3c"
  *         service_id?: scalar|Param|null, // Custom propagator service ID (only for type: service) // Default: null
  *     },
- *     error_handlers?: array<string, array{ // Default: []
+ *     error_handlers?: array<array{ // Default: []
  *         type?: "error_log"|"stream"|"syslog"|"udp_syslog"|"composite"|"noop"|"service"|Param, // Default: "error_log"
  *         message_type?: "operating_system"|"email"|"file"|"sapi"|Param, // error_log message type (only for type: error_log) // Default: "operating_system"
  *         expand_newlines?: bool|Param, // Emit one error_log() call per line (only for type: error_log) // Default: false
@@ -1049,7 +1045,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         handlers?: list<scalar|Param|null>,
  *         service_id?: scalar|Param|null, // Custom error handler service ID (only for type: service) // Default: null
  *     }>,
- *     exporters?: array<string, array{ // Default: []
+ *     exporters?: array<array{ // Default: []
  *         enabled?: bool|Param, // When false, this exporter is replaced by a no-op (void) exporter: nothing is exported to its backend, while profiler capture and every other exporter keep working. Set it per environment to keep telemetry in the profiler without shipping it to a collector. Defaults to true. // Default: true
  *         otlp?: array{ // OTLP exporter — embeds its transport configuration inline
  *             error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the OTLP exporter // Default: "default"
@@ -1059,7 +1055,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 file_permissions?: int|Param, // Permissions applied when creating new files (stream only; ignored for php:// destinations) // Default: 420
  *                 create_directories?: bool|Param, // Create parent directories of the destination path if they do not exist (stream only; ignored for php:// destinations) // Default: true
  *                 timeout_ms?: int|Param, // Per-request deadline in milliseconds (curl: total request, default 10000ms; async_curl: default 5000ms; grpc: default 250ms).
- *                 headers?: array<string, scalar|Param|null>,
+ *                 headers?: array<scalar|Param|null>,
  *                 connect_timeout_ms?: int|Param, // Connection-establishment deadline in milliseconds (curl/async_curl only; curl default 250ms, async_curl default 1500ms).
  *                 pump_timeout_ms?: int|Param, // Per-tick() bounded pump budget in milliseconds (async_curl only). 0 = single non-blocking exec round. Default 100ms.
  *                 shutdown_timeout_ms?: int|Param, // Wall-clock budget in milliseconds for draining pending requests at shutdown (curl/grpc). Default 5000ms.
@@ -1081,7 +1077,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                     file_permissions?: int|Param, // Permissions applied when creating new files (stream only; ignored for php:// destinations) // Default: 420
  *                     create_directories?: bool|Param, // Create parent directories of the destination path if they do not exist (stream only; ignored for php:// destinations) // Default: true
  *                     timeout_ms?: int|Param, // Per-request deadline in milliseconds (curl: total request, default 10000ms; async_curl: default 5000ms; grpc: default 250ms).
- *                     headers?: array<string, scalar|Param|null>,
+ *                     headers?: array<scalar|Param|null>,
  *                     connect_timeout_ms?: int|Param, // Connection-establishment deadline in milliseconds (curl/async_curl only; curl default 250ms, async_curl default 1500ms).
  *                     pump_timeout_ms?: int|Param, // Per-tick() bounded pump budget in milliseconds (async_curl only). 0 = single non-blocking exec round. Default 100ms.
  *                     shutdown_timeout_ms?: int|Param, // Wall-clock budget in milliseconds for draining pending requests at shutdown (curl/grpc). Default 5000ms.
@@ -1132,7 +1128,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         processor?: array{ // Span processor configuration
  *             type?: "composite"|"memory"|"batching"|"passthrough"|"void"|"service"|"attribute_filtering"|Param, // Default: "void"
  *             batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *             max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *             max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *             exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *             service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *             minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // Minimum severity level for severity_filtering processor (only for log processors) // Default: "info"
@@ -1145,7 +1141,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             processors?: list<array{ // Default: []
  *                 type?: "memory"|"batching"|"passthrough"|"void"|"service"|"attribute_filtering"|Param,
  *                 batch_size?: int|Param, // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Default: null
  *                 service_id?: scalar|Param|null, // Default: null
  *                 minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // Default: "info"
@@ -1158,7 +1154,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 inner_processor?: array{ // Inner (wrapped) processor for severity_filtering / attribute_filtering
  *                     type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                     batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *                     max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                     max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                     exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *                     service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *                     error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the inner processor // Default: "default"
@@ -1167,14 +1163,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             inner_processor?: array{ // Inner (wrapped) processor for severity_filtering / attribute_filtering
  *                 type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                 batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *                 service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *                 error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the inner processor // Default: "default"
  *             },
  *             middleware?: list<array{ // Default: []
  *                 type?: "enriching"|"attribute_filtering"|"severity_filtering"|Param,
- *                 attributes?: array<string, mixed>,
+ *                 attributes?: array<mixed>,
  *                 minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // severity_filtering: minimum severity level // Default: "info"
  *                 exclude?: bool|Param, // attribute_filtering: when true (default) a match drops the entry; when false only matching entries are kept // Default: true
  *                 sources?: list<"signal"|"resource"|"scope"|Param>,
@@ -1185,14 +1181,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             sink?: array{ // Terminal processor for the pipeline (only for type: pipeline)
  *                 type?: "composite"|"memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                 batch_size?: int|Param, // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Default: null
  *                 service_id?: scalar|Param|null, // Default: null
  *                 error_handler?: scalar|Param|null, // Default: "default"
  *                 processors?: list<array{ // Default: []
  *                     type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                     batch_size?: int|Param, // Default: 512
- *                     max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                     max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                     exporter?: scalar|Param|null, // Default: null
  *                     service_id?: scalar|Param|null, // Default: null
  *                     error_handler?: scalar|Param|null, // Default: "default"
@@ -1206,7 +1202,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         processor?: array{ // Metric processor configuration
  *             type?: "composite"|"memory"|"batching"|"passthrough"|"void"|"service"|"attribute_filtering"|Param, // Default: "void"
  *             batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *             max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *             max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *             exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *             service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *             minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // Minimum severity level for severity_filtering processor (only for log processors) // Default: "info"
@@ -1219,7 +1215,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             processors?: list<array{ // Default: []
  *                 type?: "memory"|"batching"|"passthrough"|"void"|"service"|"attribute_filtering"|Param,
  *                 batch_size?: int|Param, // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Default: null
  *                 service_id?: scalar|Param|null, // Default: null
  *                 minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // Default: "info"
@@ -1232,7 +1228,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 inner_processor?: array{ // Inner (wrapped) processor for severity_filtering / attribute_filtering
  *                     type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                     batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *                     max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                     max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                     exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *                     service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *                     error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the inner processor // Default: "default"
@@ -1241,14 +1237,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             inner_processor?: array{ // Inner (wrapped) processor for severity_filtering / attribute_filtering
  *                 type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                 batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *                 service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *                 error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the inner processor // Default: "default"
  *             },
  *             middleware?: list<array{ // Default: []
  *                 type?: "enriching"|"attribute_filtering"|"severity_filtering"|Param,
- *                 attributes?: array<string, mixed>,
+ *                 attributes?: array<mixed>,
  *                 minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // severity_filtering: minimum severity level // Default: "info"
  *                 exclude?: bool|Param, // attribute_filtering: when true (default) a match drops the entry; when false only matching entries are kept // Default: true
  *                 sources?: list<"signal"|"resource"|"scope"|Param>,
@@ -1259,14 +1255,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             sink?: array{ // Terminal processor for the pipeline (only for type: pipeline)
  *                 type?: "composite"|"memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                 batch_size?: int|Param, // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Default: null
  *                 service_id?: scalar|Param|null, // Default: null
  *                 error_handler?: scalar|Param|null, // Default: "default"
  *                 processors?: list<array{ // Default: []
  *                     type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                     batch_size?: int|Param, // Default: 512
- *                     max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                     max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                     exporter?: scalar|Param|null, // Default: null
  *                     service_id?: scalar|Param|null, // Default: null
  *                     error_handler?: scalar|Param|null, // Default: "default"
@@ -1278,12 +1274,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the LoggerProvider // Default: "default"
  *         console_output?: bool|array{ // Tee emitted log records to the running console command output, filtered by CLI verbosity (-v/-vv/-vvv). The Flow equivalent of Symfony's Monolog ConsoleHandler; display only, exporters are unaffected. Off by default.
  *             enabled?: bool|Param, // Resolved at compile time // Default: false
- *             verbosity_levels?: array<string, "TRACE"|"DEBUG"|"INFO"|"WARN"|"ERROR"|"FATAL"|Param>,
+ *             verbosity_levels?: array<"TRACE"|"DEBUG"|"INFO"|"WARN"|"ERROR"|"FATAL"|Param>,
  *         },
  *         processor?: array{ // Log processor configuration
  *             type?: "composite"|"memory"|"batching"|"passthrough"|"void"|"service"|"pipeline"|Param, // Default: "void"
  *             batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *             max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *             max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *             exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *             service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *             minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // Minimum severity level for severity_filtering processor (only for log processors) // Default: "info"
@@ -1296,7 +1292,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             processors?: list<array{ // Default: []
  *                 type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                 batch_size?: int|Param, // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Default: null
  *                 service_id?: scalar|Param|null, // Default: null
  *                 minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // Default: "info"
@@ -1309,7 +1305,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 inner_processor?: array{ // Inner (wrapped) processor for severity_filtering / attribute_filtering
  *                     type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                     batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *                     max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                     max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                     exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *                     service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *                     error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the inner processor // Default: "default"
@@ -1318,14 +1314,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             inner_processor?: array{ // Inner (wrapped) processor for severity_filtering / attribute_filtering
  *                 type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                 batch_size?: int|Param, // Batch size for batching processor // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Name of a top-level exporter referenced by this processor // Default: null
  *                 service_id?: scalar|Param|null, // Custom processor service ID (only for type: service) // Default: null
  *                 error_handler?: scalar|Param|null, // Name of an error_handler entry forwarded to the inner processor // Default: "default"
  *             },
  *             middleware?: list<array{ // Default: []
  *                 type?: "enriching"|"attribute_filtering"|"severity_filtering"|Param,
- *                 attributes?: array<string, mixed>,
+ *                 attributes?: array<mixed>,
  *                 minimum_severity?: "trace"|"debug"|"info"|"warn"|"error"|"fatal"|Param, // severity_filtering: minimum severity level // Default: "info"
  *                 exclude?: bool|Param, // attribute_filtering: when true (default) a match drops the entry; when false only matching entries are kept // Default: true
  *                 sources?: list<"signal"|"resource"|"scope"|Param>,
@@ -1336,14 +1332,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             sink?: array{ // Terminal processor for the pipeline (only for type: pipeline)
  *                 type?: "composite"|"memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                 batch_size?: int|Param, // Default: 512
- *                 max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                 max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                 exporter?: scalar|Param|null, // Default: null
  *                 service_id?: scalar|Param|null, // Default: null
  *                 error_handler?: scalar|Param|null, // Default: "default"
  *                 processors?: list<array{ // Default: []
  *                     type?: "memory"|"batching"|"passthrough"|"void"|"service"|Param,
  *                     batch_size?: int|Param, // Default: 512
- *                     max_batch_age?: float|Param, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
+ *                     max_batch_age?: float|Param|null, // Max batch age in seconds for batching processor; export at least this often in long-running processes (null = disabled) // Default: null
  *                     exporter?: scalar|Param|null, // Default: null
  *                     service_id?: scalar|Param|null, // Default: null
  *                     error_handler?: scalar|Param|null, // Default: "default"
@@ -1437,28 +1433,28 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: mixed, // null (default) = auto-enable iff WebProfilerBundle is present; true/false to force on/off // Default: null
  *         capture_logs?: bool|Param, // Also tee logs into the profiler store (Symfony already has a Logs panel; off by default) // Default: false
  *     },
- *     tracers?: array<string, array{ // Default: []
+ *     tracers?: array<array{ // Default: []
  *         version?: scalar|Param|null, // Instrumentation scope version // Default: "unknown"
  *         schema_url?: scalar|Param|null, // Schema URL for semantic conventions // Default: null
  *         attributes?: array{ // Scope and signal attribute defaults for this instrumentation scope
- *             scope?: array<string, mixed>,
- *             signal?: array<string, mixed>,
+ *             scope?: array<mixed>,
+ *             signal?: array<mixed>,
  *         },
  *     }>,
- *     meters?: array<string, array{ // Default: []
+ *     meters?: array<array{ // Default: []
  *         version?: scalar|Param|null, // Instrumentation scope version // Default: "unknown"
  *         schema_url?: scalar|Param|null, // Schema URL for semantic conventions // Default: null
  *         attributes?: array{ // Scope and signal attribute defaults for this instrumentation scope
- *             scope?: array<string, mixed>,
- *             signal?: array<string, mixed>,
+ *             scope?: array<mixed>,
+ *             signal?: array<mixed>,
  *         },
  *     }>,
- *     loggers?: array<string, array{ // Default: []
+ *     loggers?: array<array{ // Default: []
  *         version?: scalar|Param|null, // Instrumentation scope version // Default: "unknown"
  *         schema_url?: scalar|Param|null, // Schema URL for semantic conventions // Default: null
  *         attributes?: array{ // Scope and signal attribute defaults for this instrumentation scope
- *             scope?: array<string, mixed>,
- *             signal?: array<string, mixed>,
+ *             scope?: array<mixed>,
+ *             signal?: array<mixed>,
  *         },
  *     }>,
  * }
@@ -1470,13 +1466,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     default_browser?: scalar|Param|null, // Name of the default Playwright browser to autowire // Default: "default"
  *     base_url?: scalar|Param|null, // Base URL used when Playwright builds absolute URLs during tests (defaults to the PLAYWRIGHT_BASE_URL env var when defined, http://localhost otherwise) // Default: "%env(default::PLAYWRIGHT_BASE_URL)%"
  *     debug_logging?: bool|Param, // Enable verbose Playwright logging without requiring environment variables // Default: false
- *     browsers?: array<string, array{ // Default: {"default":{"type":"chromium","headless":true,"timeout_ms":30000,"slowmo_ms":0,"args":[],"env":[]}}
+ *     browsers?: array<array{ // Default: {"default":{"type":"chromium","headless":true,"timeout_ms":30000,"slowmo_ms":0,"args":[],"env":[]}}
  *         type?: "chromium"|"firefox"|"webkit"|Param, // Browser engine type // Default: "chromium"
  *         headless?: bool|Param, // Default: true
  *         timeout_ms?: int|Param, // Timeout in milliseconds for Playwright operations // Default: 30000
  *         slowmo_ms?: int|Param, // Slow down every operation by the given milliseconds // Default: 0
  *         args?: list<scalar|Param|null>,
- *         env?: array<string, scalar|Param|null>,
+ *         env?: array<scalar|Param|null>,
  *         node_path?: scalar|Param|null, // Override global node_path for this browser // Default: null
  *         min_node_version?: scalar|Param|null, // Minimum Node.js version required to launch the server // Default: "20.0.0"
  *         channel?: scalar|Param|null, // Browser distribution channel, e.g. chrome-beta or msedge // Default: null
@@ -1605,9 +1601,6 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  * @psalm-type RouteConfig = array{
  *     path: string|array<string,string>,
  *     controller?: string,
- *     template?: string,
- *     redirect_to_route?: string,
- *     redirect_to?: string,
  *     methods?: string|list<string>,
  *     requirements?: array<string,string>,
  *     defaults?: array<string,mixed>,
@@ -1615,12 +1608,10 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  *     host?: string|array<string,string>,
  *     schemes?: string|list<string>,
  *     condition?: string,
- *     add_condition?: string,
  *     locale?: string,
  *     format?: string,
  *     utf8?: bool,
  *     stateless?: bool,
- *     firewall?: string,
  * }
  * @psalm-type ImportConfig = array{
  *     resource: string,
@@ -1637,12 +1628,10 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  *     host?: string|array<string,string>,
  *     schemes?: string|list<string>,
  *     condition?: string,
- *     add_condition?: string,
  *     locale?: string,
  *     format?: string,
  *     utf8?: bool,
  *     stateless?: bool,
- *     firewall?: string,
  * }
  * @psalm-type AliasConfig = array{
  *     alias: string,
