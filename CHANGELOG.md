@@ -1,4 +1,4 @@
-## [Unreleased] - 2026-12-18
+## [0.49.0] - 2026-12-18
 
 ### Added
 - [67183c](https://github.com/flow-php/flow/commit/67183cf31334c1bdf3753d1e12df42f39e5a1592) - **track outbound link clicks on the website and allow AI crawlers** - [@norberttech](https://github.com/norberttech)
