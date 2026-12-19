@@ -5,6 +5,189 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --code-font-family: monospace;
+    --code-font-size: 16px;
+    --code-line-height: 1.4;
+    --code-padding-y: 4px;
+    --code-padding-x: 6px;
+}
+
+.code-sample-box {
+    @apply my-5 overflow-hidden rounded-xl border border-slate-200 bg-white text-[#1f2937] dark:border-white/10 dark:bg-white/[.03] dark:text-[#f8f8f2] dark:[color-scheme:dark];
+    --code-padding-y: 12px;
+    --code-padding-x: 16px;
+    --code-gutter-width: 24px;
+}
+
+.card .code-sample-box {
+    @apply my-0 rounded-none border-0;
+}
+
+.code-sample-header {
+    @apply flex h-9 items-center gap-2 border-b border-slate-200 bg-slate-50 pl-3.5 pr-1.5 dark:border-white/[.08] dark:bg-white/[.04];
+}
+
+.code-sample-heading {
+    @apply flex min-w-0 flex-1 items-center gap-2;
+}
+
+.code-sample-actions {
+    @apply flex flex-none items-center gap-2;
+}
+
+.code-sample-title {
+    @apply flex min-w-0 items-center gap-3 overflow-hidden;
+}
+
+.code-sample-title > :first-child,
+.code-sample-heading > .code-sample-language {
+    @apply min-w-0 truncate;
+}
+
+.code-sample-title > :not(:first-child),
+.code-sample-actions > * {
+    @apply flex-none;
+}
+
+.code-sample-language,
+.code-sample-lines {
+    @apply bg-transparent text-[13px] leading-none;
+    font-family: "Cabin Variable", system-ui, sans-serif;
+}
+
+.code-sample-language {
+    @apply font-semibold uppercase tracking-[.04em] text-slate-600 dark:text-white/80;
+}
+
+.code-sample-lines {
+    @apply flex-none whitespace-nowrap text-slate-500 dark:text-white/60;
+}
+
+.code-sample-copied {
+    @apply invisible text-xs text-slate-500 dark:text-white/55;
+}
+
+.code-sample-header:has(.copied) .code-sample-copied {
+    @apply visible;
+}
+
+.code-sample-copy {
+    @apply inline-flex h-7 w-7 flex-none items-center justify-center rounded-md text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500 dark:text-white dark:hover:bg-white/[.08];
+}
+
+.code-sample-check-icon,
+.code-sample-copy.copied .code-sample-copy-icon {
+    display: none;
+}
+
+.code-sample-copy.copied .code-sample-check-icon {
+    display: block;
+}
+
+pre.code-sample,
+.code-sample-box .cm-scroller {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+}
+
+pre.code-sample {
+    @apply !m-0 flex !rounded-none !border-0 overflow-x-auto !bg-transparent;
+    font-family: var(--code-font-family);
+    font-size: var(--code-font-size);
+    line-height: var(--code-line-height);
+    padding: var(--code-padding-y) 0 !important;
+    white-space: pre;
+}
+
+pre.code-sample[hidden] {
+    display: none;
+}
+
+.code-sample-numbers {
+    @apply flex-none select-none text-right text-[#94a3b8] dark:text-[#8b949e];
+    min-width: calc(2ch + var(--code-padding-x));
+    padding-left: var(--code-padding-x);
+}
+
+.code-sample-fold {
+    @apply flex-none select-none text-center;
+    width: var(--code-gutter-width);
+}
+
+.code-sample-code {
+    padding: 0 2px 0 var(--code-padding-x);
+}
+
+pre.code-sample:has(details[open]) :is(.code-sample-numbers, .code-sample-fold) {
+    @apply invisible;
+}
+
+.fold-chevron {
+    @apply inline-block h-5 w-5 align-top;
+}
+
+.code-sample-fold .fold-chevron {
+    margin-top: calc((var(--code-font-size) * var(--code-line-height) - 20px) / 2);
+}
+
+.cm-useImportsMarker,
+.cm-foldChevron,
+.code-sample-fold {
+    @apply text-slate-500 dark:text-white/65;
+}
+
+.cm-useImportsMarker:is(:hover, :focus-visible),
+.cm-foldChevron:hover {
+    @apply text-slate-700 dark:text-white;
+}
+
+.cm-foldChevron {
+    @apply flex h-full cursor-pointer items-center justify-center;
+}
+
+.code-sample-box .cm-gutters {
+    @apply !border-0 !bg-transparent;
+    font-size: var(--code-font-size);
+    line-height: var(--code-line-height);
+}
+
+.code-sample-box .cm-lineNumbers .cm-gutterElement {
+    @apply text-[#94a3b8] dark:text-[#8b949e];
+    min-width: calc(2ch + var(--code-padding-x)) !important;
+    padding: 0 0 0 var(--code-padding-x) !important;
+}
+
+.code-sample-box .cm-useImportsGutter {
+    width: var(--code-gutter-width);
+}
+
+.cm-useImportsMarker {
+    @apply relative flex h-full w-full cursor-pointer items-center justify-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500;
+}
+
+.cm-useImportsMarker::before {
+    @apply absolute -inset-y-px inset-x-0 content-[''];
+}
+
+pre.code-sample .code-imports > summary {
+    @apply block cursor-pointer list-none text-[#708090] dark:text-[#8292a2] [&::-webkit-details-marker]:hidden;
+}
+
+.code-sample-box .cm-editor {
+    @apply !bg-transparent outline-none;
+}
+
+@media print {
+    .code-sample-box pre.code-sample[hidden] {
+        display: flex !important;
+    }
+
+    .code-sample-box .cm-editor {
+        display: none !important;
+    }
+}
+
 body {
     font-family: "Cabin Variable", system-ui;
     font-feature-settings: "ss01", "cv11";

@@ -1,12 +1,16 @@
+/* stimulusFetch: 'lazy' */
 import { Controller } from "@hotwired/stimulus"
-import { EditorView, basicSetup } from "codemirror"
+import { EditorView } from "codemirror"
+import { editorSetup } from "../codemirror/editor_setup.js"
 import { EditorState, StateField, StateEffect, Compartment, Prec, Transaction } from "@codemirror/state"
 import { Decoration } from "@codemirror/view"
 import { keymap } from "@codemirror/view"
 import { php } from "@codemirror/lang-php"
 import { autocompletion, snippetKeymap, acceptCompletion } from "@codemirror/autocomplete"
 import { indentWithTab } from "@codemirror/commands"
+import { foldEffect } from "@codemirror/language"
 import { flowThemeExtension, flowLightThemeExtension } from "../codemirror/themes/theme-flow.js"
+import { useImportsFold, useImportsRange } from "../codemirror/use_imports_fold.js"
 import { flowCompletion } from "../codemirror/flow_completion.js"
 import { flowTooltips } from "../codemirror/flow_tooltips.js"
 import Violation from "../models/Violation.js"
@@ -60,8 +64,9 @@ export default class extends Controller {
         const state = EditorState.create({
             doc: initialValue,
             extensions: [
-                basicSetup,
+                editorSetup,
                 php(),
+                useImportsFold,
                 this.#themeCompartment.of(this.#currentThemeExtension()),
                 errorField,
                 Prec.highest(keymap.of([{ key: "Tab", run: acceptCompletion }])),
@@ -90,6 +95,7 @@ export default class extends Controller {
             state,
             parent: editorDiv
         })
+        this.#foldUseBlock()
 
         this.#editorReady = true
         this.#log('Code editor initialized')
@@ -168,6 +174,15 @@ export default class extends Controller {
                     insert: code
                 }
             })
+            this.#foldUseBlock()
+        }
+    }
+
+    #foldUseBlock() {
+        const range = useImportsRange(this.#editor.state)
+
+        if (range) {
+            this.#editor.dispatch({ effects: foldEffect.of({ from: range.from, to: range.to }) })
         }
     }
 

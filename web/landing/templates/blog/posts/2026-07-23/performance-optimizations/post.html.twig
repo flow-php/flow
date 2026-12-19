@@ -33,7 +33,7 @@
             <a href="https://github.com/flow-php/flow/blob/32bbeab728f8e5c925e04111f9c54057c04b9000/src/core/etl/src/Flow/ETL/Rows.php" target="_blank">Rows</a>
             representation, just like in the snippet below.
         </aside>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/benchmark.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/benchmark.php'), language: 'php', copy_kind: 'blog'} %}
         <h3>DataFrame Operations</h3>
         <table>
             <thead>
@@ -437,14 +437,14 @@
             So with our new architecture, each data format provides its own dedicated Encoder/Decoder, which internally decides
             how to handle data just after reading it from the source and just before we write it to the destination.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/encoder.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/encoder.php'), language: 'php', copy_kind: 'blog'} %}
 
         <p>
             Once our data is encoded into its plain PHP representation, we pass it to the Hydrator, whose only goal is to create the Rows instances
             based on the passed <a href="https://github.com/flow-php/flow/blob/b0ea50111cb8ff4663e1100e9b33a104d68b203f/src/core/etl/src/Flow/ETL/Row/RawRowValues.php" target="_blank">RawRowValues</a>.
         </p>
 
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/hydrator.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/hydrator.php'), language: 'php', copy_kind: 'blog'} %}
 
         <p>
             This separation also allowed us to create two instances of the Hydrator: one based on PHP that internally uses EntryFactory, and a
@@ -472,7 +472,7 @@
             But we had to slightly change the Serializer contract, which previously attempted to serialize/unserialize any object.
             Now it focuses only on Rows, which can really represent any data structure.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/serializer.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/serializer.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             The new serialization contract also expects source/destination streams to read from and write to.
         </p>

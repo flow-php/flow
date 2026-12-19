@@ -268,14 +268,16 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false);",
         );
 
-        $tooltip = new CodeCompletionContext($page)->hoverTooltipOver('to_output', 1);
+        $tooltip = new CodeCompletionContext($page)->hoverTooltipOver('to_output');
 
         static::assertStringContainsString('to_output(', $tooltip);
         static::assertStringContainsString('$truncate', $tooltip);
         static::assertStringContainsString('Documentation', $tooltip);
-        static::assertSame(
-            'to_output',
-            $page->evaluate('() => document.querySelector(".cm-tooltip-hover .token.function")?.textContent'),
+        static::assertContains(
+            $page->evaluate(
+                '() => { const token = [...document.querySelectorAll(".cm-tooltip-hover span[class]")].find(span => span.textContent === "to_output"); return token ? getComputedStyle(token).color : null; }',
+            ),
+            ['rgb(210, 168, 255)', 'rgb(221, 74, 104)'],
         );
     }
 
@@ -371,9 +373,10 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
             "<?php\n\nuse function Flow\\ETL\\DSL\\to_output;\n\nto_output(truncate: false);",
         );
 
-        static::assertSame('/documentation/dsl/core/to-output/#dsl-function', new CodeCompletionContext(
-            $page,
-        )->documentationOpenedByModifierClickOn('to_output', 1));
+        static::assertSame(
+            '/documentation/dsl/core/to-output/#dsl-function',
+            new CodeCompletionContext($page)->documentationOpenedByModifierClickOn('to_output'),
+        );
     }
 
     public function test_accepting_a_php_function_adds_no_import(): void

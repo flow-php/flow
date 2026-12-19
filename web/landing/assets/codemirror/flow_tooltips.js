@@ -1,7 +1,6 @@
-import Prism from "prismjs"
-import "prismjs/components/prism-markup-templating.min.js"
-import "prismjs/components/prism-php.min.js"
-import "../prismjs/themes/prism-flow.css"
+import { highlightCode } from "@lezer/highlight"
+import { php } from "@codemirror/lang-php"
+import { flowHighlightStyle, flowLightHighlightStyle } from "./themes/theme-flow.js"
 import { EditorView, hoverTooltip, showTooltip } from "@codemirror/view"
 import { StateField } from "@codemirror/state"
 import {
@@ -22,9 +21,24 @@ function parameterText(parameter) {
     return `${type}${variadic}$${parameter.name}${value}`
 }
 
+const signatureParser = php({ plain: true }).language.parser
+
 function highlighted(code) {
     const span = document.createElement("span")
-    span.innerHTML = Prism.highlight(code, Prism.languages.php, "php")
+    const style = document.documentElement.getAttribute("data-theme") === "dark" ? flowHighlightStyle : flowLightHighlightStyle
+
+    highlightCode(code, signatureParser.parse(code), style, (text, classes) => {
+        if (classes === "") {
+            span.append(text)
+
+            return
+        }
+
+        const token = document.createElement("span")
+        token.className = classes
+        token.textContent = text
+        span.append(token)
+    }, () => span.append("\n"))
 
     return span
 }

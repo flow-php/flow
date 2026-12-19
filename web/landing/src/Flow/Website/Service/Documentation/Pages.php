@@ -52,18 +52,26 @@ final readonly class Pages
         return $pages;
     }
 
+    public function exists(string $path): bool
+    {
+        return file_exists($this->basePath . '/' . $this->fileOf($path));
+    }
+
     public function get(string $path): Page
+    {
+        $file = $this->fileOf($path);
+
+        if (file_exists($this->basePath . '/' . $file)) {
+            return new Page($file, type_string()->assert(file_get_contents($this->basePath . '/' . $file)));
+        }
+
+        throw new RuntimeException('Page not found: ' . $file);
+    }
+
+    private function fileOf(string $path): string
     {
         $path = rtrim($path, '/');
 
-        if (!str_ends_with($path, '.md')) {
-            $path .= '.md';
-        }
-
-        if (file_exists($this->basePath . '/' . $path)) {
-            return new Page($path, type_string()->assert(file_get_contents($this->basePath . '/' . $path)));
-        }
-
-        throw new RuntimeException('Page not found: ' . $path);
+        return str_ends_with($path, '.md') ? $path : $path . '.md';
     }
 }

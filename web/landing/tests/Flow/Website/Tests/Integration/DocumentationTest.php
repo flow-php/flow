@@ -26,7 +26,7 @@ final class DocumentationTest extends WebTestCase
             type_string()->assert($client->getCrawler()->filter('[data-dsl-source-link]')->attr('href')),
         );
         self::assertSelectorExists('pre');
-        self::assertSelectorExists('code.language-php');
+        self::assertSelectorExists('[data-code-viewer-language-value="php"]');
     }
 
     public function test_documentation_dsl_page(): void

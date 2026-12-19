@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Website\Twig;
 
+use Flow\Website\Service\Code\PhpSample;
 use Override;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
@@ -19,6 +20,7 @@ final class FlowExtension extends AbstractExtension
     {
         return [
             new TwigFilter('strpad', $this->strpad(...), ['is_safe' => ['html']]),
+            new TwigFilter('php_sample', PhpSample::fromSource(...)),
         ];
     }
 

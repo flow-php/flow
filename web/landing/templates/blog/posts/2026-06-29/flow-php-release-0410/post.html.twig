@@ -38,7 +38,7 @@
         <p>
             <code>runtime_mode</code> can also be configured at symfony configuration level.
         </p>
-        <pre><code class="language-yaml" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/runtime_mode.yaml' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/runtime_mode.yaml'), language: 'yaml', copy_kind: 'blog'} %}
 
         <h3>Messenger traces linking</h3>
         <p>
@@ -59,7 +59,7 @@
         <p>
             That behavior is also configurable at Symfony Bundle level.
         </p>
-        <pre><code class="language-yaml" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/messenger_linking.yaml' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/messenger_linking.yaml'), language: 'yaml', copy_kind: 'blog'} %}
         <h3>Disable/Enable Exporters</h3>
         <p>
             Integrating Telemetry into existing systems can be really challenging task. It might be a good idea to start
@@ -69,7 +69,7 @@
         <p>
             Now it can be achieved by a dedicated <code>enabled</code> option added to each export
         </p>
-        <pre><code class="language-yaml" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/exporter_enabling.yaml' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/exporter_enabling.yaml'), language: 'yaml', copy_kind: 'blog'} %}
         <h3>Symfony PostgreSQL Bundle - Profiler Integration</h3>
         <p>
             Similarly to Telemetry, PostgreSQL Bundle supports Symfony Profiler where we can see all queries and current migrations status.
@@ -94,7 +94,7 @@
             This opens a new set of features for Flow, making scalable indexing documents from various sources easier than ever.<br/>
             Please look at the example of indexing a CSV document:
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/seal.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/seal.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             Those are just the most important additions to Flow PHP. For more details, check full at <a href="/changelog/">Changelog</a>
         </p>

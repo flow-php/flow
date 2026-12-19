@@ -170,6 +170,10 @@ final class DocumentationController extends AbstractController
     #[Route('/documentation/{path}/', name: 'documentation_page', requirements: ['path' => '.*'], priority: -100)]
     public function page(string $path): Response
     {
+        if (!$this->pages->exists($path)) {
+            throw $this->createNotFoundException('Documentation page not found: ' . $path);
+        }
+
         $page = $this->pages->get($path);
 
         return $this->render('documentation/page.html.twig', [

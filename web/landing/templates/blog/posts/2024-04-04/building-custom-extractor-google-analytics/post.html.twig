@@ -14,13 +14,11 @@
 
     <h2>Account Summary</h2>
     {% apply spaceless %}
-        <pre><code class="language-json" {{ stimulus_controller('syntax_highlight') }}>{% include template_folder ~ '/accountSummary.json' %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/accountSummary.json'), language: 'json', copy_kind: 'blog'} %}
     {% endapply %}
     <h2>Property Summary</h2>
     {% apply spaceless %}
-        <pre>
-            <code class="language-json" {{ stimulus_controller('syntax_highlight') }}>{% include template_folder ~ '/propertySummary.json' %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/propertySummary.json'), language: 'json', copy_kind: 'blog'} %}
     {% endapply %}
 
     <p>
@@ -29,9 +27,7 @@
     </p>
 
     {% apply spaceless %}
-        <pre>
-            <code class="language-shell" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/schema.txt'  %}{% endapply %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/schema.txt'), language: 'shell', copy_kind: 'blog'} %}
     {% endapply %}
 
     <p>
@@ -55,9 +51,7 @@
     </p>
 
     {% apply spaceless %}
-        <pre>
-            <code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/extractor-01.php'  %}{% endapply %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/extractor-01.php'), language: 'php', copy_kind: 'blog'} %}
     {% endapply %}
 
     <p class="mt-4">
@@ -71,9 +65,7 @@
     </p>
 
     {% apply spaceless %}
-        <pre>
-            <code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/extractor-02.php'  %}{% endapply %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/extractor-02.php'), language: 'php', copy_kind: 'blog'} %}
     {% endapply %}
 
     <p>
@@ -82,9 +74,7 @@
     </p>
 
     {% apply spaceless %}
-        <pre>
-            <code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/ga_account_summary_to_row.php'  %}{% endapply %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/ga_account_summary_to_row.php'), language: 'php', copy_kind: 'blog'} %}
     {% endapply %}
 
     <p>
@@ -93,9 +83,7 @@
     </p>
 
     {% apply spaceless %}
-        <pre>
-            <code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/extractor-03.php'  %}{% endapply %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/extractor-03.php'), language: 'php', copy_kind: 'blog'} %}
     {% endapply %}
 
     <p>
@@ -104,9 +92,7 @@
     </p>
 
     {% apply spaceless %}
-        <pre>
-            <code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/usage.php'  %}{% endapply %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/usage.php'), language: 'php', copy_kind: 'blog'} %}
     {% endapply %}
 
     <p>
@@ -116,9 +102,7 @@
 
 
     {% apply spaceless %}
-        <pre>
-            <code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/usage-dsl.php'  %}{% endapply %}</code>
-        </pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/usage-dsl.php'), language: 'php', copy_kind: 'blog'} %}
     {% endapply %}
 </article>
 {% endblock %}

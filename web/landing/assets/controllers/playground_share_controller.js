@@ -1,3 +1,4 @@
+/* stimulusFetch: 'lazy' */
 import { Controller } from "@hotwired/stimulus"
 import { createFingerprint } from "../services/snippet-fingerprint.js"
 
