@@ -1,3 +1,19 @@
+## [Unreleased] - 2026-12-19
+
+### Added
+- [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Foldable use imports in website code samples and the playground** - [@norberttech](https://github.com/norberttech)
+- [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
+
+### Changed
+- [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Prism replaced by a read-only CodeMirror viewer** - [@norberttech](https://github.com/norberttech)
+- [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
+
+### Fixed
+- [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Missing documentation pages return 404 instead of 500** - [@norberttech](https://github.com/norberttech)
+
+### Removed
+- [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Links from code samples to DSL functions** - [@norberttech](https://github.com/norberttech)
+
 ## [0.49.1] - 2026-12-18
 
 ### Changed
