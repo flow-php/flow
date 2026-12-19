@@ -1,5 +1,7 @@
+/* stimulusFetch: 'lazy' */
 import { Controller } from "@hotwired/stimulus"
-import { EditorView, basicSetup } from "codemirror"
+import { EditorView } from "codemirror"
+import { editorSetup } from "../codemirror/editor_setup.js"
 import { EditorState } from "@codemirror/state"
 import { php } from "@codemirror/lang-php"
 import { json } from "@codemirror/lang-json"
@@ -228,7 +230,7 @@ export default class extends Controller {
 
     #createPreviewEditor(content, languageExtension) {
         const extensions = [
-            basicSetup,
+            editorSetup,
             languageExtension || [],
             flowThemeExtension,
             EditorState.readOnly.of(true),

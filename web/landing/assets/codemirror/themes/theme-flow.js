@@ -3,15 +3,30 @@ import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
 import { tags as t } from "@lezer/highlight"
 
 export const flowTheme = EditorView.theme({
+    "& img": {
+        margin: "0 !important",
+        maxWidth: "none !important",
+        borderRadius: "0 !important"
+    },
+    "& img.cm-widgetBuffer": {
+        height: "1em !important"
+    },
     "&": {
         backgroundColor: "#1b1925",
         color: "#f8f8f2",
         height: "100%"
     },
+    ".cm-scroller": {
+        fontFamily: "var(--code-font-family)"
+    },
     ".cm-content": {
-        fontSize: "16px",
-        lineHeight: "1.4",
+        fontSize: "var(--code-font-size)",
+        lineHeight: "var(--code-line-height)",
+        padding: "var(--code-padding-y) 0",
         caretColor: "#f8f8f2"
+    },
+    ".cm-line": {
+        padding: "0 2px 0 var(--code-padding-x)"
     },
     ".cm-cursor, .cm-dropCursor": {
         borderLeftColor: "#f8f8f2"
@@ -37,6 +52,15 @@ export const flowTheme = EditorView.theme({
         backgroundColor: "#ff7b72",
         border: "none",
         color: "#f8f8f2"
+    },
+    ".cm-foldPlaceholder.cm-useImportsPlaceholder": {
+        backgroundColor: "transparent",
+        border: "none",
+        padding: "0",
+        margin: "0",
+        color: "#8292a2",
+        font: "inherit",
+        cursor: "pointer"
     },
     ".cm-searchMatch": {
         backgroundColor: "rgba(121, 192, 255, 0.4)"
@@ -148,17 +172,31 @@ export const flowThemeExtension = [
     syntaxHighlighting(flowHighlightStyle)
 ]
 
-/* Light variant - stock prism-inspired palette on near-white background. */
 export const flowLightTheme = EditorView.theme({
+    "& img": {
+        margin: "0 !important",
+        maxWidth: "none !important",
+        borderRadius: "0 !important"
+    },
+    "& img.cm-widgetBuffer": {
+        height: "1em !important"
+    },
     "&": {
         backgroundColor: "#ffffff",
         color: "#1f2937",
         height: "100%"
     },
+    ".cm-scroller": {
+        fontFamily: "var(--code-font-family)"
+    },
     ".cm-content": {
-        fontSize: "16px",
-        lineHeight: "1.4",
+        fontSize: "var(--code-font-size)",
+        lineHeight: "var(--code-line-height)",
+        padding: "var(--code-padding-y) 0",
         caretColor: "#0f172a"
+    },
+    ".cm-line": {
+        padding: "0 2px 0 var(--code-padding-x)"
     },
     ".cm-cursor, .cm-dropCursor": {
         borderLeftColor: "#0f172a"
@@ -184,6 +222,15 @@ export const flowLightTheme = EditorView.theme({
         backgroundColor: "#dd4a68",
         border: "none",
         color: "#ffffff"
+    },
+    ".cm-foldPlaceholder.cm-useImportsPlaceholder": {
+        backgroundColor: "transparent",
+        border: "none",
+        padding: "0",
+        margin: "0",
+        color: "#708090",
+        font: "inherit",
+        cursor: "pointer"
     },
     ".cm-searchMatch": {
         backgroundColor: "rgba(7, 119, 170, 0.25)"

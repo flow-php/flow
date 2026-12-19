@@ -79,7 +79,7 @@
         <p>
             The second one is a good example of what it gives. Take a pipeline that needs 10 biggest orders:
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/top_n.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/top_n.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             Without the optimizer, Flow would sort the whole file, for a big one spilling to disk on the way, just to throw
             away everything except 10 rows. With it, the sort and the limit become one top N step that keeps only the 10 best rows.
@@ -98,7 +98,7 @@
         <p>
             To see what Flow is going to do, use <code>explain()</code>. It answers from the plan, without reading a single row.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/explain.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/explain.php'), language: 'php', copy_kind: 'blog'} %}
         <pre><code class="language-text">{% apply escape %}{% include template_folder ~ '/explain.txt' %}{% endapply %}</code></pre>
         <p>
             The plan is a tree read from the bottom up, the source is always <code>#1</code>.
@@ -119,7 +119,7 @@
             Parquet and Floe take exact numbers from file footers, CSV and JSON Lines estimate rows from the sampled row size,
             PostgreSQL and Doctrine adapters ask the database through <code>EXPLAIN</code>.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/count.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/count.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             The first thing that benefits from it is <code>count()</code>. When the statistics are exact, it answers without reading rows.
         </p>

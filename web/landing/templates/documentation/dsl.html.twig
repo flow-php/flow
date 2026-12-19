@@ -95,23 +95,24 @@
                         <div class="space-y-4">
                             {% for definition in definitions.onlyType(type).all %}
                                 <article data-dsl-function class="card !p-0 overflow-hidden">
-                                    <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.02]">
+                                    {% set title %}
                                         <h3 class="m-0 font-mono text-sm font-medium" id="dsl-{{ definition.name }}">
                                             <a href="{{ path('documentation_dsl_function', {module: definition.module.name | lower, function: definition.name | slugify | lower, _fragment: 'dsl-function'}) }}"
-                                               class="inline-flex items-center gap-2 text-slate-900 no-underline hover:text-orange-300 dark:text-white dark:hover:text-orange-100">
-                                                <img src="{{ asset('images/icons/link.svg') }}" alt="" width="14" height="14" class="opacity-60 dark:invert-0 invert">
-                                                {{ definition.name }}
+                                               class="flex min-w-0 items-center gap-2 text-slate-900 no-underline hover:text-orange-300 dark:text-white dark:hover:text-orange-100">
+                                                <img src="{{ asset('images/icons/link.svg') }}" alt="" width="14" height="14" class="flex-none opacity-60 dark:invert-0 invert">
+                                                <span class="truncate">{{ definition.name }}</span>
                                             </a>
                                         </h3>
+                                    {% endset %}
+                                    {% set actions %}
                                         <a class="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 px-2.5 py-1 text-xs text-slate-700 no-underline transition-colors dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:text-white/85"
                                            href="{{ definition.githubUrl }}" target="_blank" rel="noopener" data-dsl-source-link>
                                             View
                                             <img src="{{ asset('images/icons/github.svg') }}" alt="" width="12" height="12" class="opacity-70 dark:invert-0 invert">
                                         </a>
-                                    </div>
+                                    {% endset %}
                                     {% apply spaceless %}
-                                    <pre class="!m-0 !rounded-none !border-0 !bg-transparent overflow-auto language-php text-sm leading-6 px-5 py-4"
-                                         {{ stimulus_controller('syntax_highlight') }} data-prismjs-no-auto-linker><code>{{- definition.toString | escape('html') -}}</code></pre>
+                                    {% include 'partials/code_sample.html.twig' with {code: definition.toString, language: 'php', copy_kind: 'dsl_definition', title: title, actions: actions} %}
                                     {% endapply %}
                                 </article>
                             {% endfor %}

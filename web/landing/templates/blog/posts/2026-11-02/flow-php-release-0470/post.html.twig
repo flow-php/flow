@@ -18,7 +18,7 @@
             Now a filter placed directly after a file source moves into the reader. The same happens with columns,
             Flow reads from the file only those that the pipeline is going to use.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/pushdown.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/pushdown.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             Parquet benefits from it the most. The reader skips whole row groups when their statistics prove that no
             row matches, it can use page index and bloom filters, and a <code>limit()</code> after the filter stops
@@ -80,7 +80,7 @@
             By default the read fails at the first one, but they can also be sent to a dedicated loader, so the pipeline
             keeps going and nothing is lost.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/corrupted.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/corrupted.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             Rejected records can be later counted, reported or repaired with another pipeline.
             More details in <a href="/documentation/components/core/corrupted-records/">documentation</a>.
@@ -92,7 +92,7 @@
             This is the change that might require the most attention. Every DataFrame method now returns a new frame,
             the one it was called on stays untouched.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/immutable.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/immutable.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             It means that one frame can be safely reused for several queries, which was a source of pretty confusing bugs before.
         </p>

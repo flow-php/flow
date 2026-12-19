@@ -31,20 +31,8 @@
             <div class="contents lg:block lg:min-w-0 lg:space-y-6">
                 {% apply spaceless %}
                 <div id="code" class="card order-2 min-w-0 overflow-hidden !p-0">
-                    <div class="flex items-center justify-between border-b border-slate-200 px-4 py-2 dark:border-white/10">
-                        <span class="muted font-mono text-sm" data-code-file>code.php</span>
-                        <button class="relative inline-flex items-center justify-center h-9 w-9 rounded-md bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 [&.copied]:before:content-['Copied!'] before:absolute before:-translate-x-20 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] dark:border-white/10 dark:text-white"
-                                data-clipboard-target="#code-php"
-                                aria-label="Copy code"
-                                {{ stimulus_controller('clipboard', { kind: 'example' }) }}>
-                            <img src="{{ asset('images/icons/copy.svg') }}" alt="" width="18" height="18" class="dark:invert-0 invert">
-                        </button>
-                    </div>
-                    <pre id="code-php" class="!m-0 !rounded-none !border-0 !bg-transparent !p-4 overflow-auto language-php" data-controller="syntax-highlight">
-                        <code>
-                            {{- code | escape('html') -}}
-                        </code>
-                    </pre>
+                    {% set title %}<span class="muted font-mono text-sm" data-code-file>code.php</span>{% endset %}
+                    {% include 'partials/code_sample.html.twig' with {code: code, language: 'php', copy_kind: 'example', code_id: 'code-php', title: title} %}
                 </div>
                 {% endapply %}
             <nav aria-label="More examples" class="order-4 grid gap-3 sm:grid-cols-2" data-ph-capture-attribute-link-location="example_pager">

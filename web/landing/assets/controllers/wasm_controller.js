@@ -1,3 +1,4 @@
+/* stimulusFetch: 'lazy' */
 import { Controller } from "@hotwired/stimulus"
 
 const RECYCLE_THRESHOLD_BYTES = 1536 * 1024 * 1024

@@ -25,7 +25,7 @@
             a few minutes, and a pipeline that runs longer loses it, even though it is perfectly healthy.
             With a heartbeat the pipeline extends the lease on every beat, so as long as it is alive, the lease stays.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/heartbeat.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/heartbeat.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             When the process dies, beats stop, the lease expires and something else can pick up the work.
             That is exactly how we can tell a slow pipeline from a dead one.
@@ -39,7 +39,7 @@
             <a href="https://github.com/flow-php/symfony-console-bridge" target="_blank"><code>flow-php/symfony-console-bridge</code></a>,
             that turns the pulse into a progress output for Symfony Console commands. It comes with four styles.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/console.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/console.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             Flow CLI file commands are already using it.
         </p>
@@ -50,7 +50,7 @@
             PHP 8.5 comes with a pipe operator, and Flow supports it. There is a pipeable DSL step for every
             DataFrame method, so a pipeline can be written without a single <code>-></code>.
         </p>
-        <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/pipe.php' %}{% endapply %}</code></pre>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/pipe.php'), language: 'php', copy_kind: 'blog'} %}
         <p>
             Both forms give the same result, use the one you like more.
             More details in <a href="/documentation/components/core/pipe-operator/">documentation</a>.

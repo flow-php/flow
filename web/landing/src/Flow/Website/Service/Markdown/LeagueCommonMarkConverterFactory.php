@@ -18,6 +18,7 @@ use League\CommonMark\Extension\TableOfContents\Node\TableOfContents;
 use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface;
+use Twig\Environment;
 
 use function Flow\Types\DSL\type_string;
 
@@ -27,6 +28,7 @@ final readonly class LeagueCommonMarkConverterFactory
         private ContainerBagInterface $parameters,
         private Packages $packages,
         private Manifest $manifest,
+        private Environment $twig,
     ) {}
 
     public function __invoke(): CommonMarkConverter
@@ -78,7 +80,7 @@ final readonly class LeagueCommonMarkConverterFactory
             ->addExtension(new MentionExtension())
             ->addExtension(new TableExtension())
             ->addRenderer(FencedCode::class, new MermaidCodeRenderer($this->packages), 100)
-            ->addRenderer(FencedCode::class, new FlowCodeRenderer($this->packages), 0)
+            ->addRenderer(FencedCode::class, new FlowCodeRenderer($this->twig), 0)
             ->addRenderer(Link::class, new FlowLinkRenderer(), 0)
             ->addRenderer(TableOfContents::class, new TableOfContentsRenderer(), 10)
             ->addEventListener(

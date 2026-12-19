@@ -1,0 +1,28 @@
+{%- set sample = language == 'php' ? code|php_sample : null -%}
+{%- set folded = sample is not null and sample.importCount > 0 -%}
+{%- set line_count = (code ends with "\n" ? code|slice(0, -1) : code)|split("\n")|length -%}
+{%- set fold_line = folded ? (sample.prelude|split("\n")|length) : line_count -%}
+{%- set fold_end = folded ? fold_line - 1 + (sample.imports|split("\n")|length - 1) : line_count -%}
+<div class="code-sample-box" data-controller="code-viewer" data-code-viewer-language-value="{{ language }}">
+<div class="code-sample-header">
+<div class="code-sample-heading">
+{% if title is defined %}<div class="code-sample-title">{{ title }}</div>{% elseif language != '' %}<span class="code-sample-language">{{ language|upper }}</span>{% endif %}
+<span class="code-sample-lines">{% if title is defined or language != '' %}&middot; {% endif %}{{ line_count }} {{ line_count == 1 ? 'line' : 'lines' }}</span>
+</div>
+<div class="code-sample-actions">
+{% if actions is defined %}{{ actions }}{% endif %}
+{% if title is defined and language != '' %}<span class="code-sample-language">{{ language|upper }}</span>{% endif %}
+<span class="code-sample-copied" aria-live="polite">Copied</span>
+<button type="button" class="code-sample-copy" aria-label="Copy code" data-controller="clipboard" data-clipboard-kind-value="{{ copy_kind }}" data-clipboard-text="{{ code }}"><img src="{{ asset('images/icons/copy.svg') }}" alt="" width="16" height="16" class="code-sample-copy-icon dark:invert-0 invert"><svg class="code-sample-check-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+</div>
+</div>
+<pre class="code-sample"{% if code_id is defined %} id="{{ code_id }}"{% endif %}>
+<span class="code-sample-numbers" aria-hidden="true">{{ (1..line_count)|filter(n => n <= fold_line or n > fold_end)|join("\n") }}</span>
+<span class="code-sample-fold" aria-hidden="true">{% if folded %}{{ range(1, fold_line)|slice(1)|map(n => "\n")|join }}<svg class="fold-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>{% endif %}</span>
+{%- if folded -%}
+<span class="code-sample-code">{{ sample.prelude }}<details class="code-imports"><summary class="code-imports-placeholder">use &hellip; {{ sample.importCount }} imports</summary>{{ sample.imports }}</details>{{ sample.body }}</span>
+{%- else -%}
+<span class="code-sample-code">{{ code }}</span>
+{%- endif -%}
+</pre>
+</div>

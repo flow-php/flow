@@ -24,7 +24,7 @@
     <p>
         Each scalar function implements a very simple interface.
     </p>
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/scalar-function.php' %}{% endapply %}</code></pre>
+    {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/scalar-function.php'), language: 'php', copy_kind: 'blog'} %}
     <p>
         As you can see, there's not much room for overly complicated operations here. The best and most efficient scalar functions are those that have only one, well-defined responsibility.
         The fewer things a function does, the easier it is to test, understand, and maintain.
@@ -32,7 +32,7 @@
     <p>
         Let's see what an example of scalar functions in Flow looks like:
     </p>
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/power.php' %}{% endapply %}</code></pre>
+    {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/power.php'), language: 'php', copy_kind: 'blog'} %}
     <p>
         Let's start by analyzing the function constructor. We can notice that the arguments passed to the constructor are two other can also be scalar functions.
         This simple trick allows us to refer to values from different cells using the <code>ref</code> function.
@@ -46,7 +46,7 @@
     <p>
         Now that we know the construction of a scalar function, let's look at the implementation of the <code>eval(Row $row) : mixed</code> method.
     </p>
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/power-eval.php' %}{% endapply %}</code></pre>
+    {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/power-eval.php'), language: 'php', copy_kind: 'blog'} %}
     <p>
         We can assume that the <code>eval</code> method consists of 3 parts:
     </p>
@@ -73,19 +73,19 @@
         This construction allows for very easy addition of new scalar functions, and for their very simple testing. Let's look at the tests for the <code>power</code> function:
     </p>
 
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/power-test.php' %}{% endapply %}</code></pre>
+    {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/power-test.php'), language: 'php', copy_kind: 'blog'} %}
 
     <p>
         To improve developer experience, <code>EntryReference</code> inherits from the abstract class <code>ScalarFunctionChain</code>, which aggregates all functions in one place so that they can be referred to directly from <code>ref()</code>. Let's look at some examples:
     </p>
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}ref('integer_value')->power(lit(2));{% endapply %}</code></pre>
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}ref('integer_value')->power(ref('other_column'));{% endapply %}</code></pre>
+    {% include 'partials/code_sample.html.twig' with {code: 'ref(\'integer_value\')->power(lit(2));', language: 'php', copy_kind: 'blog'} %}
+    {% include 'partials/code_sample.html.twig' with {code: 'ref(\'integer_value\')->power(ref(\'other_column\'));', language: 'php', copy_kind: 'blog'} %}
 
     <p>
         The practical use of a scalar function will therefore look like this:
     </p>
 
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}df()->withEntry('power_of_integer_value', ref('integer_value')->power(ref('other_column')));{% endapply %}</code></pre>
+    {% include 'partials/code_sample.html.twig' with {code: 'df()->withEntry(\'power_of_integer_value\', ref(\'integer_value\')->power(ref(\'other_column\')));', language: 'php', copy_kind: 'blog'} %}
 
     <p>
         Some scalar functions are also available in the form of regular functions registered in the DSL. An example of such a function is <code>when</code> which takes 3 arguments:
@@ -98,7 +98,7 @@
     <p>
         If we look at the implementation of this function, we'll notice that all its arguments are mixed (so we can provide literal values or scalar functions). This allows us to build very complicated nested conditions.
     </p>
-    <pre><code class="language-php" {{ stimulus_controller('syntax_highlight') }}>{% apply escape %}{% include template_folder ~ '/when-function.php' %}{% endapply %}</code></pre>
+    {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/when-function.php'), language: 'php', copy_kind: 'blog'} %}
 
     <h2>References</h2>
     <ul>

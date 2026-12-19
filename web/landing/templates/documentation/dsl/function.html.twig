@@ -72,7 +72,7 @@
             <h2 class="text-xl font-semibold tracking-tight mt-2 mb-3">Definition</h2>
             <article data-dsl-function class="card !p-0 overflow-hidden">
                 {% apply spaceless %}
-                <pre class="!m-0 !rounded-none !border-0 !bg-transparent overflow-auto language-php text-sm leading-6 px-5 py-4"><code class="language-php" data-prismjs-no-auto-linker {{ stimulus_controller('syntax_highlight') }}>{{- definition.toString | escape('html') -}}</code></pre>
+                {% include 'partials/code_sample.html.twig' with {code: definition.toString, language: 'php', copy_kind: 'dsl_definition'} %}
                 {% endapply %}
             </article>
 
@@ -81,23 +81,16 @@
             <div class="space-y-5">
                 {% for example in examples %}
                     <article class="card !p-0 overflow-hidden">
-                        <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/[0.02]">
+                        {% set title %}
                             <h3 class="m-0 text-sm font-medium">
                                 <a class="text-slate-900 hover:text-orange-300 no-underline dark:text-white dark:hover:text-orange-100"
                                    href="{{ path('example', { topic: example.topic, example: example.name, '_fragment': 'example' }) }}">
                                     {{ example.topic|humanize }} · {{ example.name|humanize }}
                                 </a>
                             </h3>
-                            <button class="inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 [&.copied]:before:content-['Copied!'] before:absolute before:-translate-x-20 dark:border-white/10 dark:bg-black/40 dark:hover:bg-black/70 dark:text-white"
-                                    title="copy code"
-                                    aria-label="Copy code"
-                                    data-clipboard-target="#example-code-{{ loop.index }}"
-                                    {{ stimulus_controller('clipboard', { kind: 'dsl_function' }) }}>
-                                <img src="{{ asset('images/icons/copy.svg') }}" alt="" width="14" height="14" class="dark:invert-0 invert">
-                            </button>
-                        </div>
+                        {% endset %}
                         {% apply spaceless %}
-                        <pre class="!m-0 !rounded-none !border-0 !bg-transparent overflow-auto language-php text-sm leading-6 px-5 py-4"><code id="example-code-{{ loop.index }}" class="language-php" data-controller="syntax-highlight">{{- example.code | escape('html') -}}</code></pre>
+                        {% include 'partials/code_sample.html.twig' with {code: example.code, language: 'php', copy_kind: 'dsl_function', code_id: 'example-code-' ~ loop.index, title: title} %}
                         {% endapply %}
                     </article>
                 {% endfor %}
