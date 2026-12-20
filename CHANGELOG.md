@@ -1,10 +1,14 @@
-## [Unreleased] - 2026-12-19
+## [Unreleased] - 2026-12-20
 
 ### Added
+- [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Signature tooltips on hover in PHP code samples** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Foldable use imports in website code samples and the playground** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Geist as the text font instead of Cabin** - [@norberttech](https://github.com/norberttech)
+- [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Paper Mono as the code font** - [@norberttech](https://github.com/norberttech)
+- [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Tooltip styles aligned with the site design** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Prism replaced by a read-only CodeMirror viewer** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
