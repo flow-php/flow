@@ -77,7 +77,7 @@ export const flowTheme = EditorView.theme({
         border: "2px solid #79c0ff",
         borderRadius: "8px",
         boxShadow: "0 8px 32px rgba(0, 0, 0, 0.5)",
-        fontFamily: "'Cabin Variable', system-ui",
+        fontFamily: "'Geist Variable', system-ui",
         fontSize: "16px",
         padding: "6px"
     },
@@ -127,25 +127,30 @@ export const flowTheme = EditorView.theme({
     ".cm-completionIcon-type": { color: "#79c0ff" },
     ".cm-completionIcon-namespace": { color: "#d2a8ff" },
     ".cm-tooltip.cm-completionInfo, .cm-tooltip.cm-tooltip-hover, .cm-tooltip.cm-flow-signature": {
-        backgroundColor: "#21212b",
-        border: "2px solid #79c0ff",
-        borderRadius: "8px",
-        boxShadow: "0 8px 32px rgba(0, 0, 0, 0.5)",
+        backgroundColor: "#1b1925",
+        border: "1px solid rgba(255, 255, 255, 0.12)",
+        borderRadius: "12px",
+        boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
         color: "#f8f8f2",
-        fontFamily: "'Cabin Variable', system-ui",
+        fontFamily: "'Geist Variable', system-ui",
         fontSize: "14px",
         maxWidth: "600px",
-        padding: "16px"
+        maxHeight: "60vh",
+        overflowY: "auto",
+        padding: "14px 16px"
     },
     ".cm-completionInfo code, .cm-tooltip-hover code, .cm-flow-signature code": {
-        backgroundColor: "#1b1925",
+        backgroundColor: "rgba(255, 255, 255, 0.06)",
         padding: "2px 6px",
         borderRadius: "4px",
-        fontFamily: "'Fira Code', 'JetBrains Mono', 'Consolas', monospace",
+        fontFamily: "var(--code-font-family)",
         fontSize: "13px"
     },
-    ".cm-flow-active-parameter": { color: "#79c0ff", fontWeight: "bold" },
-    ".cm-flow-documentation-link": { color: "#79c0ff" }
+    ".cm-flow-tooltip-code": { fontFamily: "var(--code-font-family)", fontSize: "13px" },
+    ".cm-flow-tooltip-heading": { color: "rgba(255, 255, 255, 0.5)", fontFamily: "var(--code-font-family)", fontSize: "12px", marginBottom: "6px" },
+    ".cm-flow-tooltip-doc": { color: "rgba(255, 255, 255, 0.7)", fontSize: "13px", fontVariantLigatures: "none", whiteSpace: "pre-line", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid rgba(255, 255, 255, 0.08)" },
+    ".cm-flow-active-parameter": { color: "#a99cff", fontWeight: "bold" },
+    ".cm-flow-documentation-link": { color: "#a99cff", display: "inline-block", marginTop: "10px", fontSize: "13px", fontWeight: "500", textDecoration: "none" }
 }, { dark: true })
 
 export const flowHighlightStyle = HighlightStyle.define([
@@ -247,7 +252,7 @@ export const flowLightTheme = EditorView.theme({
         border: "1px solid #cbd5e1",
         borderRadius: "8px",
         boxShadow: "0 8px 32px rgba(15, 23, 42, 0.12)",
-        fontFamily: "'Cabin Variable', system-ui",
+        fontFamily: "'Geist Variable', system-ui",
         fontSize: "16px",
         padding: "6px"
     },
@@ -297,24 +302,29 @@ export const flowLightTheme = EditorView.theme({
     ".cm-completionIcon-namespace": { color: "#dd4a68" },
     ".cm-tooltip.cm-completionInfo, .cm-tooltip.cm-tooltip-hover, .cm-tooltip.cm-flow-signature": {
         backgroundColor: "#ffffff",
-        border: "1px solid #cbd5e1",
-        borderRadius: "8px",
-        boxShadow: "0 8px 32px rgba(15, 23, 42, 0.12)",
+        border: "1px solid #e2e8f0",
+        borderRadius: "12px",
+        boxShadow: "0 12px 32px rgba(15, 23, 42, 0.12)",
         color: "#1f2937",
-        fontFamily: "'Cabin Variable', system-ui",
+        fontFamily: "'Geist Variable', system-ui",
         fontSize: "14px",
         maxWidth: "600px",
-        padding: "16px"
+        maxHeight: "60vh",
+        overflowY: "auto",
+        padding: "14px 16px"
     },
     ".cm-completionInfo code, .cm-tooltip-hover code, .cm-flow-signature code": {
-        backgroundColor: "#f1f5f9",
+        backgroundColor: "#f5f3ff",
         padding: "2px 6px",
         borderRadius: "4px",
-        fontFamily: "'Fira Code', 'JetBrains Mono', 'Consolas', monospace",
+        fontFamily: "var(--code-font-family)",
         fontSize: "13px"
     },
-    ".cm-flow-active-parameter": { color: "#07a", fontWeight: "bold" },
-    ".cm-flow-documentation-link": { color: "#07a" }
+    ".cm-flow-tooltip-code": { fontFamily: "var(--code-font-family)", fontSize: "13px" },
+    ".cm-flow-tooltip-heading": { color: "#64748b", fontFamily: "var(--code-font-family)", fontSize: "12px", marginBottom: "6px" },
+    ".cm-flow-tooltip-doc": { color: "#475569", fontSize: "13px", fontVariantLigatures: "none", whiteSpace: "pre-line", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid #f1f5f9" },
+    ".cm-flow-active-parameter": { color: "#5945d8", fontWeight: "bold" },
+    ".cm-flow-documentation-link": { color: "#5945d8", display: "inline-block", marginTop: "10px", fontSize: "13px", fontWeight: "500", textDecoration: "none" }
 }, { dark: false })
 
 export const flowLightHighlightStyle = HighlightStyle.define([

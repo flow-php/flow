@@ -45,7 +45,7 @@ function highlighted(code) {
 
 function signatureElement(entry, activeIndex = -1) {
     const code = document.createElement("div")
-    code.style.fontFamily = "'Fira Code', 'JetBrains Mono', monospace"
+    code.className = "cm-flow-tooltip-code"
     code.append(highlighted(`${entry.name}(`))
 
     entry.parameters.forEach((parameter, index) => {
@@ -61,9 +61,9 @@ function signatureElement(entry, activeIndex = -1) {
     return code
 }
 
-function textElement(text, styles = {}) {
+function textElement(text, className) {
     const element = document.createElement("div")
-    Object.assign(element.style, styles)
+    element.className = className
     element.textContent = text
 
     return element
@@ -75,8 +75,6 @@ function documentationLink(url) {
     link.target = "_blank"
     link.className = "cm-flow-documentation-link"
     link.textContent = "Documentation (Cmd/Ctrl + click)"
-    link.style.display = "inline-block"
-    link.style.marginTop = "8px"
 
     return link
 }
@@ -84,13 +82,11 @@ function documentationLink(url) {
 export function infoElement(entry, heading = null, url = entry.documentation) {
     const root = document.createElement("div")
 
-    if (heading) root.append(textElement(heading, { color: "#8b949e", fontSize: "12px", marginBottom: "4px" }))
+    if (heading) root.append(textElement(heading, "cm-flow-tooltip-heading"))
 
-    const signature = signatureElement(entry)
-    signature.style.marginBottom = "8px"
-    root.append(signature)
+    root.append(signatureElement(entry))
 
-    if (entry.doc) root.append(textElement(entry.doc, { color: "#8b949e", fontSize: "13px", whiteSpace: "pre-line" }))
+    if (entry.doc) root.append(textElement(entry.doc, "cm-flow-tooltip-doc"))
 
     if (url) root.append(documentationLink(url))
 
@@ -112,12 +108,12 @@ function symbolElement(symbol) {
         case "method":
             return infoElement(symbol.entry, symbol.owner, url)
         case "constant":
-            return withDocumentationLink(textElement(`${symbol.owner}::${symbol.name}`, { fontFamily: "'Fira Code', 'JetBrains Mono', monospace" }), url)
+            return withDocumentationLink(textElement(`${symbol.owner}::${symbol.name}`, "cm-flow-tooltip-code"), url)
         case "class":
-            return withDocumentationLink(textElement(symbol.fqn, { fontFamily: "'Fira Code', 'JetBrains Mono', monospace" }), url)
+            return withDocumentationLink(textElement(symbol.fqn, "cm-flow-tooltip-code"), url)
         case "variable":
             return symbol.types.length > 0
-                ? textElement(`${symbol.name}: ${symbol.types.join("|")}`, { fontFamily: "'Fira Code', 'JetBrains Mono', monospace" })
+                ? textElement(`${symbol.name}: ${symbol.types.join("|")}`, "cm-flow-tooltip-code")
                 : null
     }
 

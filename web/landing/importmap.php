@@ -69,4 +69,6 @@ return [
     '@codemirror/legacy-modes/mode/toml' => ['version' => '6.5.5'],
     '@codemirror/legacy-modes/mode/properties' => ['version' => '6.5.5'],
     '@codemirror/legacy-modes/mode/sql' => ['version' => '6.5.5'],
+    '@fontsource-variable/geist/index.min.css' => ['version' => '5.3.1', 'type' => 'css'],
+    '@fontsource-variable/paper-mono/index.min.css' => ['version' => '5.2.1', 'type' => 'css'],
 ];

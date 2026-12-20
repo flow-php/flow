@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
-import { EditorView, gutter, gutters, lineNumbers } from '@codemirror/view'
+import { EditorView, gutter, gutters, lineNumbers, tooltips } from '@codemirror/view'
 import { EditorState, Compartment } from '@codemirror/state'
 import { foldEffect } from '@codemirror/language'
 import { flowThemeExtension, flowLightThemeExtension } from '../codemirror/themes/theme-flow.js'
@@ -10,13 +10,29 @@ const currentTheme = () => document.documentElement.getAttribute('data-theme') =
     ? flowThemeExtension
     : flowLightThemeExtension
 
+const tooltipsBelowStickyHeader = tooltips({
+    parent: document.body,
+    tooltipSpace: () => ({
+        top: document.querySelector('header.sticky')?.getBoundingClientRect().bottom ?? 0,
+        left: 0,
+        bottom: window.innerHeight,
+        right: window.innerWidth,
+    }),
+})
+
 export default class extends Controller {
     static values = { language: String }
 
     #observer = null
     #view = null
     #themeCompartment = new Compartment()
+    #tooltipsCompartment = new Compartment()
     #onThemeChanged = () => this.#view?.dispatch({ effects: this.#themeCompartment.reconfigure(currentTheme()) })
+    #enableTooltips = async () => {
+        const { flowHover, flowDocumentationLinks } = await import('../codemirror/flow_tooltips.js')
+
+        this.#view?.dispatch({ effects: this.#tooltipsCompartment.reconfigure([tooltipsBelowStickyHeader, flowHover, flowDocumentationLinks]) })
+    }
 
     connect() {
         this.#observer = new IntersectionObserver((entries) => {
@@ -33,6 +49,7 @@ export default class extends Controller {
     disconnect() {
         this.#observer?.disconnect()
         document.removeEventListener('theme:changed', this.#onThemeChanged)
+        this.element.removeEventListener('pointerenter', this.#enableTooltips)
         this.#view?.destroy()
         this.#view = null
         this.#pre()?.removeAttribute('hidden')
@@ -57,6 +74,7 @@ export default class extends Controller {
                     this.#themeCompartment.of(currentTheme()),
                     language,
                     this.languageValue === 'php' ? useImportsFold : [],
+                    this.#tooltipsCompartment.of([]),
                     gutters({ fixed: false }),
                     lineNumbers(),
                     this.element.querySelector(':scope > pre details.code-imports') ? useImportsGutter : gutter({ class: 'cm-useImportsGutter' }),
@@ -68,6 +86,10 @@ export default class extends Controller {
 
         if (range) {
             this.#view.dispatch({ effects: foldEffect.of({ from: range.from, to: range.to }) })
+        }
+
+        if (this.languageValue === 'php') {
+            this.element.addEventListener('pointerenter', this.#enableTooltips, { once: true })
         }
 
         this.#view.scrollDOM.setAttribute('tabindex', '0')
