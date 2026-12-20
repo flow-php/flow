@@ -10,11 +10,11 @@ import {
     membersOf,
     parseImports,
     resolveClass,
-    shortClassName,
     tokenize,
     typesOfExpression,
     typesOfVariable
 } from "./php_analysis.js"
+import { shortClassName } from "./php_signature.js"
 import { infoElement } from "./flow_tooltips.js"
 
 const NAME_DECLARING_KEYWORDS = new Set([

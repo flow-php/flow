@@ -7,6 +7,7 @@ namespace Flow\Website\Tests\Functional;
 use Flow\Website\Kernel;
 use Flow\Website\Playwright\BinarySafeResponseConverter;
 use Playwright\Dialog\DialogInterface;
+use Playwright\Network\RouteInterface;
 use Playwright\Page\PageInterface;
 use Playwright\Symfony\Client\BrowserRegistry;
 use Playwright\Symfony\Client\BrowserSessionInterface;
@@ -14,11 +15,14 @@ use Playwright\Symfony\Client\Interception\AssetServer;
 use Playwright\Symfony\Client\PlaywrightKernelClient;
 use Playwright\Symfony\Client\RequestConverter;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Zenstruck\Browser\PlaywrightBrowser;
 use Zenstruck\Browser\Test\BrowserExtension;
 
+use function array_filter;
 use function array_key_exists;
 use function array_map;
+use function array_values;
 use function file_put_contents;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_integer;
@@ -28,6 +32,7 @@ use function Flow\Types\DSL\type_mixed;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
+use function in_array;
 use function is_string;
 use function json_encode;
 use function sprintf;
@@ -36,6 +41,23 @@ use function unlink;
 
 abstract class EndToEndTestCase extends KernelTestCase
 {
+    private const string FAKE_PAGEFIND = <<<'JS'
+        const KINDS = ['DSL', 'Docs', 'Guides', 'Examples', 'Blog'];
+        export const options = async () => {};
+        export const init = async () => {};
+        export const filters = async () => ({});
+        export const search = async (term, { filters: { kind } = {} } = {}) => {
+            const all = window.__pagefindResults[term.toLowerCase()] ?? [];
+            const counts = Object.fromEntries(KINDS.map((name) => [name, all.filter((row) => row.kind === name).length]));
+            const results = (kind ? all.filter((row) => row.kind === kind) : all).map((row) => ({
+                id: row.url,
+                data: async () => ({ url: row.url, excerpt: row.excerpt ?? row.title, meta: { title: row.title }, filters: { kind: [row.kind], ...(row.component ? { component: [row.component] } : {}) } }),
+            }));
+
+            return { results, unfilteredResultCount: all.length, filters: { kind: counts }, totalFilters: { kind: counts } };
+        };
+        JS;
+
     /** @var list<string> */
     private array $tempFiles = [];
 
@@ -126,6 +148,18 @@ abstract class EndToEndTestCase extends KernelTestCase
     /**
      * @return list<array{name: string, properties: null|array<string, mixed>}>
      */
+    protected function capturedEventsNamed(PlaywrightBrowser $browser, string ...$names): array
+    {
+        return array_values(array_filter($this->capturedEvents($browser), static fn(array $event): bool => in_array(
+            $event['name'],
+            $names,
+            strict: true,
+        )));
+    }
+
+    /**
+     * @return list<array{name: string, properties: null|array<string, mixed>}>
+     */
     protected function capturedEventsWithoutDurations(PlaywrightBrowser $browser, int $count): array
     {
         $this->pageOf($browser)->waitForFunction(sprintf('() => window.__posthogCalls.length >= %d', $count));
@@ -159,23 +193,42 @@ abstract class EndToEndTestCase extends KernelTestCase
     }
 
     /**
-     * @param list<mixed> $arguments
+     * @param array<string, list<array{kind: string, url: string, title: string, excerpt?: string, component?: string}>> $resultsByTerm
+     * @param list<array{kind: string, name: string, owner?: string, namespace: string, parameters?: list<array{name: string, type: string}>, returns?: list<string>, url: string}> $symbols
      */
-    protected function emitPagefind(PlaywrightBrowser $browser, string $event, array $arguments): void
+    protected function fakePagefind(PlaywrightBrowser $browser, array $resultsByTerm, array $symbols = []): void
+    {
+        $page = $this->pageOf($browser);
+        $page->route('**/codemirror/completions/flow-symbols*.js', static fn(RouteInterface $route) => $route->fulfill([
+            'status' => 200,
+            'contentType' => 'text/javascript',
+            'body' => sprintf('export const symbols = %s;', json_encode($symbols)),
+        ]));
+        $page->evaluate(sprintf('() => { window.__pagefindResults = %s; }', json_encode($resultsByTerm)));
+        // Registered after visit(): the kernel client routes every request, and the newest route wins.
+        $page->route('**/pagefind/pagefind.js', static fn(RouteInterface $route) => $route->fulfill([
+            'status' => 200,
+            'contentType' => 'text/javascript',
+            'body' => self::FAKE_PAGEFIND,
+        ]));
+    }
+
+    protected function failSymbols(PlaywrightBrowser $browser): void
     {
         $this->pageOf(
             $browser,
-        )->evaluate('([event, args]) => (window.__pagefindHandlers[event] ?? []).forEach((callback) => callback(...args))', [
-            $event,
-            $arguments,
-        ]);
+        )->route('**/codemirror/completions/flow-symbols*.js', static fn(RouteInterface $route) => $route->fulfill([
+            'status' => 500,
+            'body' => '',
+        ]));
     }
 
-    protected function fakePagefind(PlaywrightBrowser $browser): void
+    protected function failPagefind(PlaywrightBrowser $browser): void
     {
-        $this->pageOf($browser)->addInitScript(
-            'window.__pagefindHandlers = {}; Object.defineProperty(window, "PagefindComponents", { value: { getInstanceManager: () => ({ getInstance: () => ({ on: (event, callback) => (window.__pagefindHandlers[event] ??= []).push(callback) }) }) }, writable: false, configurable: false });',
-        );
+        $this->pageOf($browser)->route('**/pagefind/pagefind.js', static fn(RouteInterface $route) => $route->fulfill([
+            'status' => 500,
+            'body' => '',
+        ]));
     }
 
     protected function getPlaygroundCode(PageInterface $page): string
@@ -204,6 +257,27 @@ abstract class EndToEndTestCase extends KernelTestCase
     protected function upload(PageInterface $page, string $selector, array $files): void
     {
         $page->setInputFiles($selector, $files);
+    }
+
+    /**
+     * @param list<array{kind: string, name: string, owner?: string, namespace: string}> $symbols
+     *
+     * @return list<string>
+     */
+    protected function rankSymbols(PlaywrightBrowser $browser, string $query, array $symbols, int $limit): array
+    {
+        return type_list(type_string())
+            ->assert($this->pageOf($browser)->evaluate(
+                'async ([module, query, symbols, limit]) => (await import(module)).rankSymbols(query, symbols, limit).map((symbol) => `${symbol.owner ? `${symbol.owner}::` : ""}${symbol.name} ${symbol.namespace}`)',
+                [
+                    type_instance_of(AssetMapperInterface::class)
+                        ->assert(static::getContainer()->get(AssetMapperInterface::class))
+                        ->getPublicPath('search/symbol_scorer.js'),
+                    $query,
+                    $symbols,
+                    $limit,
+                ],
+            ));
     }
 
     protected function pageOf(PlaywrightBrowser $browser): PageInterface

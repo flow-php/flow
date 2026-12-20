@@ -92,6 +92,22 @@ abstract class CompleterCommandTestCase extends KernelTestCase
         return json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
+    protected function exportedSymbols(): array
+    {
+        $matches = [];
+        static::assertSame(1, preg_match(
+            '/^export const symbols = (.+)$/m',
+            type_string()->assert(file_get_contents($this->getOutputPath('flow-symbols.js'))),
+            $matches,
+        ));
+
+        return type_list(type_map(type_string(), type_mixed()))
+            ->assert(json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR));
+    }
+
     protected function getOutputPath(string $filename): string
     {
         return $this->outputDir . '/' . $filename;

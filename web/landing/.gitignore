@@ -14,4 +14,5 @@ resources/api.json
 resources/dsl.json
 resources/php.json
 assets/codemirror/completions/flow-api.js
+assets/codemirror/completions/flow-symbols.js
 assets/wasm/tools/flow.phar

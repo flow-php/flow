@@ -161,7 +161,9 @@ final readonly class FlowPackageNavRenderer
 
         unset($typeFolder); // currently derived but reserved for future link conventions
 
-        return '<nav aria-label="Package links" class="package-nav">' . implode('', $items) . '</nav>';
+        return (
+            '<nav aria-label="Package links" class="package-nav" data-pagefind-ignore>' . implode('', $items) . '</nav>'
+        );
     }
 
     private function item(string $href, string $label, bool $external = false): string

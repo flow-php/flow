@@ -8,8 +8,11 @@ use Symfony\Component\Console\Command\Command;
 
 use function array_column;
 use function array_filter;
+use function array_unique;
 use function array_values;
 use function Flow\Types\DSL\type_string;
+use function sort;
+use function str_starts_with;
 
 final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
 {
@@ -134,5 +137,75 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
 
         static::assertSame(['static', 'false'], $modify[0]['returns']);
         static::assertSame('https://www.php.net/manual/en/datetimeimmutable.modify.php', $modify[0]['documentation']);
+    }
+
+    public function test_symbol_index_holds_flow_functions_classes_and_methods_only(): void
+    {
+        $commandTester = $this->executeCommand('app:generate:code-completion');
+
+        $symbols = $this->exportedSymbols();
+        $kinds = array_unique(array_column($symbols, 'kind'));
+        sort($kinds);
+
+        static::assertSame(['class', 'fn', 'method'], $kinds);
+        static::assertStringContainsString('search symbols', $commandTester->getDisplay());
+        static::assertContains(
+            [
+                'kind' => 'fn',
+                'name' => 'get_as_array',
+                'namespace' => 'Flow\ETL\DSL',
+                'parameters' => [],
+                'returns' => ['Flow\ETL\API\Pipe\GetAsArray'],
+                'url' => '/documentation/dsl/core/get-as-array/#dsl-function',
+            ],
+            $symbols,
+        );
+        static::assertContains(
+            [
+                'kind' => 'class',
+                'name' => 'Loader',
+                'namespace' => 'Flow\ETL\IO',
+                'url' => '/documentation/api/core/classes/Flow-ETL-IO-Loader.html',
+            ],
+            $symbols,
+        );
+    }
+
+    public function test_method_urls_point_to_the_api_reference_anchor(): void
+    {
+        $this->executeCommand('app:generate:code-completion');
+
+        $load = array_values(array_filter(
+            $this->exportedSymbols(),
+            static fn(array $symbol): bool => (
+                $symbol['kind'] === 'method'
+                && $symbol['owner'] === 'Loader'
+                && $symbol['namespace'] === 'Flow\ETL\IO'
+            ),
+        ));
+
+        static::assertCount(1, $load);
+        static::assertSame('load', $load[0]['name']);
+        static::assertSame('/documentation/api/core/classes/Flow-ETL-IO-Loader.html#method_load', $load[0]['url']);
+    }
+
+    public function test_symbol_index_has_no_php_builtins(): void
+    {
+        $this->executeCommand('app:generate:code-completion');
+
+        $symbols = $this->exportedSymbols();
+
+        static::assertSame(
+            [],
+            array_values(array_filter(
+                $symbols,
+                static fn(array $symbol): bool => !str_starts_with(
+                    type_string()->assert($symbol['url']),
+                    '/documentation/',
+                ),
+            )),
+        );
+        static::assertNotContains('array_map', array_column($symbols, 'name'));
+        static::assertNotContains('DateTimeImmutable', array_column($symbols, 'name'));
     }
 }

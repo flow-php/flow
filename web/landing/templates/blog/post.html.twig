@@ -52,7 +52,11 @@
         </div>
     </section>
 
-    {{ block('article') }}
+    <div data-pagefind-body>
+        <span data-pagefind-meta="title:{{ post.title }}" class="hidden" aria-hidden="true"></span>
+        <span data-pagefind-filter="kind:Blog" class="hidden" aria-hidden="true"></span>
+        {{ block('article') }}
+    </div>
 
     <section class="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8 mt-12 mb-16">
         <p class="text-sm text-slate-500 mb-8 dark:text-white/55">

@@ -22,10 +22,10 @@
             {{ render(controller('Flow\\Website\\Controller\\DocumentationController::navigationLeft', {currentPath: currentPath})) }}
         </aside>
 
-        <article id="documentation-page" class="order-1 lg:order-2 min-w-0" data-pagefind-body>
+        <article id="documentation-page" class="order-1 lg:order-2 min-w-0"{% if not (page.path starts with 'installation/packages/') %} data-pagefind-body{% endif %}>
             {% include 'partials/docs_mobile_nav.html.twig' with {currentPath: currentPath} %}
 
-            {% if searchFacets.type|default(null) %}<span data-pagefind-filter="type:{{ searchFacets.type }}" class="hidden" aria-hidden="true"></span>{% endif %}
+            <span data-pagefind-filter="kind:{{ searchFacets.kind }}" class="hidden" aria-hidden="true"></span>
             {% if searchFacets.component|default(null) %}<span data-pagefind-filter="component:{{ searchFacets.component }}" class="hidden" aria-hidden="true"></span>{% endif %}
 
             {{ page.content|markdown_to_html }}

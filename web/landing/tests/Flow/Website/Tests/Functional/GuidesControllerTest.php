@@ -32,7 +32,7 @@ final class GuidesControllerTest extends WebTestCase
         foreach ([
             'nav[aria-label="Breadcrumb"] a[href="/guides/"]',
             'article#documentation-page[data-pagefind-body] h1',
-            '[data-pagefind-filter="type:Guide"]',
+            '[data-pagefind-filter="kind:Guides"]',
             'time[datetime="2026-11-18"]',
             'link[rel="canonical"][href="http://localhost/guides/read-large-csv-file-in-php/"]',
             'meta[property="og:image"][content="http://localhost/images/guides/social/read-large-csv-file-in-php.png"]',

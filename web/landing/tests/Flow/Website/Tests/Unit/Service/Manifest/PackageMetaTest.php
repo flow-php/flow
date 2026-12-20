@@ -34,7 +34,7 @@ final class PackageMetaTest extends TestCase
             ['name' => 'flow-php/etl', 'path' => 'src/core/etl', 'type' => 'core'],
         ]);
 
-        static::assertSame(['type' => 'Core', 'component' => 'Core'], $meta->forPackage('flow-php/etl'));
+        static::assertSame('Core', $meta->forPackage('flow-php/etl'));
     }
 
     #[TestWith(['core', 'Core'])]
@@ -57,32 +57,28 @@ final class PackageMetaTest extends TestCase
         static::assertNull($meta->forDslModule('not-a-module'));
     }
 
-    #[TestWith(['flow-php/etl-adapter-csv', 'adapter', 'Adapter', 'CSV'])]
-    #[TestWith(['flow-php/etl-adapter-json', 'adapter', 'Adapter', 'JSON'])]
-    #[TestWith(['flow-php/etl-adapter-xml', 'adapter', 'Adapter', 'XML'])]
-    #[TestWith(['flow-php/etl-adapter-http', 'adapter', 'Adapter', 'HTTP'])]
-    #[TestWith(['flow-php/etl-adapter-google-sheet', 'adapter', 'Adapter', 'Google Sheet'])]
-    #[TestWith(['flow-php/parquet', 'lib', 'Library', 'Parquet'])]
-    #[TestWith(['flow-php/postgresql', 'lib', 'Library', 'PostgreSQL'])]
-    #[TestWith(['flow-php/azure-sdk', 'lib', 'Library', 'Azure SDK'])]
-    #[TestWith(['flow-php/dremel', 'lib', 'Library', 'Dremel'])]
-    #[TestWith(['flow-php/cli', 'cli', 'CLI', 'CLI'])]
-    #[TestWith(['flow-php/symfony-postgresql-bundle', 'bridge', 'Bridge', 'Symfony PostgreSQL Bundle'])]
-    #[TestWith(['flow-php/psr18-telemetry-bridge', 'bridge', 'Bridge', 'PSR18 Telemetry Bridge'])]
-    #[TestWith(['flow-php/telemetry-otlp-bridge', 'bridge', 'Bridge', 'Telemetry OTLP Bridge'])]
-    #[TestWith(['flow-php/doctrine-dbal-bulk', 'lib', 'Library', 'Doctrine DBAL Bulk'])]
-    #[TestWith(['flow-php/arrow-ext', 'extension', 'Extension', 'Arrow Ext'])]
-    public function test_for_package_returns_expected_label(
-        string $name,
-        string $type,
-        string $expectedType,
-        string $expectedComponent,
-    ): void {
+    #[TestWith(['flow-php/etl-adapter-csv', 'adapter', 'CSV'])]
+    #[TestWith(['flow-php/etl-adapter-json', 'adapter', 'JSON'])]
+    #[TestWith(['flow-php/etl-adapter-xml', 'adapter', 'XML'])]
+    #[TestWith(['flow-php/etl-adapter-http', 'adapter', 'HTTP'])]
+    #[TestWith(['flow-php/etl-adapter-google-sheet', 'adapter', 'Google Sheet'])]
+    #[TestWith(['flow-php/parquet', 'lib', 'Parquet'])]
+    #[TestWith(['flow-php/postgresql', 'lib', 'PostgreSQL'])]
+    #[TestWith(['flow-php/azure-sdk', 'lib', 'Azure SDK'])]
+    #[TestWith(['flow-php/dremel', 'lib', 'Dremel'])]
+    #[TestWith(['flow-php/cli', 'cli', 'CLI'])]
+    #[TestWith(['flow-php/symfony-postgresql-bundle', 'bridge', 'Symfony PostgreSQL Bundle'])]
+    #[TestWith(['flow-php/psr18-telemetry-bridge', 'bridge', 'PSR18 Telemetry Bridge'])]
+    #[TestWith(['flow-php/telemetry-otlp-bridge', 'bridge', 'Telemetry OTLP Bridge'])]
+    #[TestWith(['flow-php/doctrine-dbal-bulk', 'lib', 'Doctrine DBAL Bulk'])]
+    #[TestWith(['flow-php/arrow-ext', 'extension', 'Arrow Ext'])]
+    public function test_for_package_returns_expected_label(string $name, string $type, string $expectedComponent): void
+    {
         $meta = $this->buildMeta([
             ['name' => $name, 'path' => 'src/' . $name, 'type' => $type],
         ]);
 
-        static::assertSame(['type' => $expectedType, 'component' => $expectedComponent], $meta->forPackage($name));
+        static::assertSame($expectedComponent, $meta->forPackage($name));
     }
 
     public function test_for_package_returns_null_for_unknown_package(): void
@@ -90,14 +86,5 @@ final class PackageMetaTest extends TestCase
         $meta = $this->buildMeta([]);
 
         static::assertNull($meta->forPackage('flow-php/missing'));
-    }
-
-    public function test_for_package_returns_null_for_unknown_type(): void
-    {
-        $meta = $this->buildMeta([
-            ['name' => 'flow-php/wat', 'path' => 'src/wat', 'type' => 'something-else'],
-        ]);
-
-        static::assertNull($meta->forPackage('flow-php/wat'));
     }
 }

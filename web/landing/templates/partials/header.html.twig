@@ -5,12 +5,12 @@
             <img src="{{ asset('images/logo.svg') }}" alt="" width="146" height="40" class="h-7 w-auto lg:h-9 dark:invert-0 invert">
         </a>
 
-        <button type="button" popovertarget="search-modal" popovertargetaction="show"
+        <button type="button" popovertarget="search-modal" popovertargetaction="show" data-search-trigger="button"
                 class="hidden lg:inline-flex shrink-0 items-center gap-3 rounded-lg border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 px-3 py-2 text-sm text-slate-500 hover:text-slate-700 transition-colors xl:min-w-[10rem] 2xl:min-w-[18rem] dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:text-white/60 dark:hover:text-white/85"
-                aria-label="Search documentation">
+                aria-label="Search">
             <img src="{{ asset('images/icons/search.svg') }}" alt="" width="16" height="16" class="opacity-70 dark:invert-0 invert">
-            <span class="hidden xl:block flex-1 text-left">Search docs...</span>
-            <kbd class="hidden 2xl:inline-flex h-5 items-center rounded border border-slate-300 bg-white/60 px-1.5 text-[10px] font-mono text-slate-500 dark:border-white/15 dark:bg-black/40 dark:text-white/55">/</kbd>
+            <span class="hidden xl:block flex-1 text-left">Search</span>
+            <kbd data-search-shortcut class="hidden 2xl:inline-flex h-5 items-center rounded border border-slate-300 bg-white/60 px-1.5 text-[10px] font-mono text-slate-500 dark:border-white/15 dark:bg-black/40 dark:text-white/55">Ctrl K</kbd>
         </button>
 
         <nav aria-label="Primary" class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-sm">
@@ -52,11 +52,18 @@
             {% include 'partials/theme_switch.html.twig' %}
         </div>
 
-        <button popovertarget="mobile-nav" popovertargetaction="show"
-                aria-label="Open menu"
-                class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-white/[0.06]">
-            <img src="{{ asset('images/icons/menu.svg') }}" alt="" width="24" height="24" class="dark:invert-0 invert">
-        </button>
+        <div class="lg:hidden flex items-center gap-1">
+            <button type="button" popovertarget="search-modal" popovertargetaction="show" data-search-trigger="mobile_button"
+                    aria-label="Search"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-white/[0.06]">
+                <img src="{{ asset('images/icons/search.svg') }}" alt="" width="20" height="20" class="dark:invert-0 invert">
+            </button>
+            <button popovertarget="mobile-nav" popovertargetaction="show"
+                    aria-label="Open menu"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-white/[0.06]">
+                <img src="{{ asset('images/icons/menu.svg') }}" alt="" width="24" height="24" class="dark:invert-0 invert">
+            </button>
+        </div>
 
         <nav popover id="mobile-nav" data-ph-capture-attribute-link-location="header" aria-label="Mobile" class="lg:hidden fixed inset-0 m-0 w-screen h-[100dvh] max-h-none max-w-none overflow-y-auto overscroll-contain bg-[#e8eef7] text-slate-900 dark:bg-black dark:text-white">
             <div class="flex h-16 items-center justify-between px-4 sm:px-6 border-b border-slate-200 dark:border-white/10">
@@ -68,12 +75,6 @@
                 </button>
             </div>
             <div class="px-4 sm:px-6 py-6 space-y-6">
-                <button type="button" popovertarget="search-modal" popovertargetaction="show"
-                        class="flex items-center gap-3 w-full rounded-lg border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 px-3 py-3 text-left text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:text-white/75 dark:hover:text-white transition-colors">
-                    <img src="{{ asset('images/icons/search.svg') }}" alt="" width="20" height="20" class="opacity-75 dark:invert-0 invert">
-                    <span class="flex-1">Search docs...</span>
-                </button>
-
                 <ul class="space-y-1 text-base">
                     {% set mobileNav = [
                         {label: 'Docs',       href: path('documentation'),    icon: 'checklist'},
@@ -126,30 +127,97 @@
 </header>
 
 <div popover id="search-modal"
-     class="fixed inset-0 m-0 w-screen h-[100dvh] max-h-none max-w-none overflow-y-auto overscroll-contain bg-slate-900/40 backdrop-blur-md dark:bg-black/80"
+     class="search-overlay"
      {{ stimulus_controller('site_search') }}
-     data-site-search-bundle-path-value="/pagefind/">
-    <div class="mx-auto mt-20 max-w-4xl px-4">
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden dark:border-white/10 dark:bg-[#1b1925]">
-            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-white/10">
-                <span class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-white/50">Search</span>
-                <button popovertarget="search-modal" popovertargetaction="hide"
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-white/[0.06]"
-                        aria-label="Close search">
-                    <img src="{{ asset('images/icons/close.svg') }}" alt="" width="18" height="18" class="dark:invert-0 invert">
-                </button>
-            </div>
-            <div id="site-search" data-site-search-target="mount" class="p-3">
-                <pagefind-config bundle-path="/pagefind/" excerpt-length="24"></pagefind-config>
-                <pagefind-input placeholder="Search documentation..."></pagefind-input>
-                <div class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-                    <pagefind-filter-pane></pagefind-filter-pane>
-                    <div class="min-w-0">
-                        <pagefind-summary></pagefind-summary>
-                        <pagefind-results max-sub-results="3"></pagefind-results>
-                    </div>
-                </div>
-            </div>
+     data-site-search-bundle-path-value="/pagefind/"
+     data-site-search-issue-url-value="https://github.com/flow-php/flow/issues/new">
+    <div class="search-panel" role="dialog" aria-label="Search">
+        <div class="search-input-row">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" class="search-input" placeholder="Search functions, classes, docs, guides..."
+                   aria-label="Search" aria-controls="search-results" autocomplete="off" spellcheck="false"
+                   data-site-search-target="input"
+                   data-action="input->site-search#search keydown->site-search#navigate">
+            <button type="button" popovertarget="search-modal" popovertargetaction="hide" class="search-esc" aria-label="Close search"><kbd class="search-kbd hidden sm:inline">Esc</kbd><svg class="sm:hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="search-tabs" role="tablist" aria-label="Search scope" data-site-search-target="tabs">
+            <button type="button" role="tab" class="search-tab" aria-selected="true" data-scope="All" data-action="site-search#selectScope">All<span class="search-tab-count" data-count></span></button>
+            <button type="button" role="tab" class="search-tab" aria-selected="false" data-scope="DSL" data-action="site-search#selectScope">DSL<span class="search-tab-count" data-count></span></button>
+            <button type="button" role="tab" class="search-tab" aria-selected="false" data-scope="API" data-action="site-search#selectScope">API<span class="search-tab-count" data-count></span></button>
+            <button type="button" role="tab" class="search-tab" aria-selected="false" data-scope="Docs" data-action="site-search#selectScope">Docs<span class="search-tab-count" data-count></span></button>
+            <button type="button" role="tab" class="search-tab" aria-selected="false" data-scope="Guides" data-action="site-search#selectScope">Guides<span class="search-tab-count" data-count></span></button>
+            <button type="button" role="tab" class="search-tab" aria-selected="false" data-scope="Examples" data-action="site-search#selectScope">Examples<span class="search-tab-count" data-count></span></button>
+            <button type="button" role="tab" class="search-tab" aria-selected="false" data-scope="Blog" data-action="site-search#selectScope">Blog<span class="search-tab-count" data-count></span></button>
+        </div>
+        <div id="search-results" class="search-results" role="listbox" aria-label="Search results"
+             data-site-search-target="results"
+             data-action="click->site-search#open scroll->site-search#loadMore"></div>
+        <div class="search-footer" data-site-search-target="footer">
+            <span><kbd class="search-kbd">&uarr;</kbd><kbd class="search-kbd">&darr;</kbd> move</span>
+            <span><kbd class="search-kbd">Enter</kbd> open</span>
+            <span><kbd class="search-kbd">Tab</kbd> next scope</span>
+            <span class="search-summary" data-site-search-target="summary"></span>
         </div>
     </div>
+
+    <template data-site-search-target="groupTemplate">
+        <div class="search-group" role="presentation">
+            <span data-label></span>
+            <button type="button" class="search-show-all" data-show-all hidden></button>
+        </div>
+    </template>
+    <template data-site-search-target="pageTemplate">
+        <a class="search-row" role="option" aria-selected="false" data-row>
+            <span class="search-row-main">
+                <span class="search-row-title" data-title></span>
+                <span class="search-row-excerpt" data-excerpt></span>
+            </span>
+            <span class="search-row-where" data-where></span>
+            <span class="search-row-enter">Enter</span>
+        </a>
+    </template>
+    <template data-site-search-target="dslTemplate">
+        <a class="search-row" role="option" aria-selected="false" data-row>
+            <span class="search-badge">fn</span>
+            <span class="search-row-main">
+                <span class="search-row-title font-mono" data-title></span>
+                <span class="search-row-sub font-mono sm:hidden" data-sub></span>
+            </span>
+            <span class="search-row-where" data-where></span>
+            <span class="search-row-enter">Enter</span>
+        </a>
+    </template>
+    <template data-site-search-target="symbolTemplate">
+        <a class="search-row" role="option" aria-selected="false" data-row data-result data-kind="symbol">
+            <span class="search-badge" data-badge></span>
+            <span class="search-row-main">
+                <span class="search-row-title search-signature font-mono font-normal" data-title></span>
+                <span class="search-row-sub font-mono" data-namespace></span>
+            </span>
+            <span class="search-row-where" data-where></span>
+            <span class="search-row-enter">Enter</span>
+        </a>
+    </template>
+    <template data-site-search-target="recentTemplate">
+        <button type="button" class="search-row search-recent" role="option" aria-selected="false" data-row data-recent>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span data-term></span>
+        </button>
+    </template>
+    <template data-site-search-target="jumpTemplate">
+        <div class="search-group" role="presentation"><span>Jump to</span></div>
+        <a class="search-row" role="option" aria-selected="false" data-row href="{{ path('documentation_page', {path: 'quick-start'}) }}"><span class="search-row-main"><span class="search-row-title">Quick start</span></span><span class="search-row-where">Docs</span><span class="search-row-enter">Enter</span></a>
+        <a class="search-row" role="option" aria-selected="false" data-row href="{{ path('documentation_dsl_index') }}"><span class="search-row-main"><span class="search-row-title">DSL reference</span></span><span class="search-row-where">API</span><span class="search-row-enter">Enter</span></a>
+        <a class="search-row" role="option" aria-selected="false" data-row href="{{ path('guides') }}"><span class="search-row-main"><span class="search-row-title">All guides</span></span><span class="search-row-where">Guides</span><span class="search-row-enter">Enter</span></a>
+    </template>
+    <template data-site-search-target="zeroTemplate">
+        <div class="search-zero">
+            <h3 class="search-zero-title" data-title></h3>
+            <p>Try fewer words, or a function name such as <span class="font-mono">from_csv</span>.</p>
+            <p>Is a page missing? <a data-issue target="_blank" rel="noopener">Open an issue</a></p>
+        </div>
+    </template>
+    <template data-site-search-target="errorTemplate">
+        <p class="search-error">Search could not load. Reload the page to try again.</p>
+    </template>
 </div>

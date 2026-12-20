@@ -50,7 +50,7 @@
             {% include 'partials/docs_mobile_nav.html.twig' with {currentPath: currentPath} %}
 
             <span data-pagefind-meta="title:{{ definition.name }}" class="hidden" aria-hidden="true"></span>
-            {% if searchFacets.type|default(null) %}<span data-pagefind-filter="type:{{ searchFacets.type }}" class="hidden" aria-hidden="true"></span>{% endif %}
+            <span data-pagefind-filter="kind:{{ searchFacets.kind }}" class="hidden" aria-hidden="true"></span>
             {% if searchFacets.component|default(null) %}<span data-pagefind-filter="component:{{ searchFacets.component }}" class="hidden" aria-hidden="true"></span>{% endif %}
 
             <span class="eyebrow">
@@ -68,6 +68,13 @@
                     <img src="{{ asset('images/icons/github.svg') }}" alt="" width="14" height="14" class="opacity-70 dark:invert-0 invert">
                 </a>
             </div>
+
+            {% if pipeStep is not null %}
+                <p class="dsl-pipe-hint" data-dsl-pipe-hint>
+                    <a class="font-medium text-slate-900 underline hover:text-orange-300 dark:text-white dark:hover:text-orange-100" href="{{ path('documentation_page', {path: 'components/core/pipe-operator'}) }}">Pipe operator</a> step.
+                    Use it with <code>|&gt;</code> to build a pipeline{% if pipeStep.method is defined %}, or call <a class="font-medium text-slate-900 underline hover:text-orange-300 dark:text-white dark:hover:text-orange-100" href="{{ pipeStep.method.url }}"><code>{{ pipeStep.method.call }}</code></a>{% endif %}.
+                </p>
+            {% endif %}
 
             <h2 class="text-xl font-semibold tracking-tight mt-2 mb-3">Definition</h2>
             <article data-dsl-function class="card !p-0 overflow-hidden">
