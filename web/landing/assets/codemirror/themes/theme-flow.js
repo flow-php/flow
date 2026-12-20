@@ -146,9 +146,17 @@ export const flowTheme = EditorView.theme({
         fontFamily: "var(--code-font-family)",
         fontSize: "13px"
     },
-    ".cm-flow-tooltip-code": { fontFamily: "var(--code-font-family)", fontSize: "13px" },
+    ".cm-flow-tooltip-code": { fontFamily: "var(--code-font-family)", fontSize: "13px", whiteSpace: "pre-wrap" },
     ".cm-flow-tooltip-heading": { color: "rgba(255, 255, 255, 0.5)", fontFamily: "var(--code-font-family)", fontSize: "12px", marginBottom: "6px" },
-    ".cm-flow-tooltip-doc": { color: "rgba(255, 255, 255, 0.7)", fontSize: "13px", fontVariantLigatures: "none", whiteSpace: "pre-line", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid rgba(255, 255, 255, 0.08)" },
+    ".cm-flow-tooltip-doc": { color: "rgba(255, 255, 255, 0.7)", fontSize: "13px", fontVariantLigatures: "none", marginTop: "12px", paddingTop: "12px", borderTop: "1px solid rgba(255, 255, 255, 0.08)", display: "flex", flexDirection: "column", gap: "10px" },
+    ".cm-flow-tooltip-description": { whiteSpace: "pre-line", lineHeight: "1.5" },
+    ".cm-flow-tooltip-badges": { display: "flex", gap: "6px", flexWrap: "wrap" },
+    ".cm-flow-tooltip-badge": { display: "inline-block", padding: "1px 8px", marginRight: "6px", borderRadius: "999px", backgroundColor: "rgba(169, 156, 255, 0.15)", color: "#a99cff", fontFamily: "var(--code-font-family)", fontSize: "11px", lineHeight: "18px", verticalAlign: "1px" },
+    ".cm-flow-tooltip-badge-deprecated": { backgroundColor: "rgba(255, 85, 71, 0.15)", color: "#ff8a7f" },
+    ".cm-flow-tooltip-parameters": { display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 14px", margin: "0", lineHeight: "1.5" },
+    ".cm-flow-tooltip-parameters dt": { color: "#f8f8f2", fontFamily: "var(--code-font-family)", fontSize: "12.5px" },
+    ".cm-flow-tooltip-parameters dd": { margin: "0" },
+    ".cm-flow-tooltip-throws": { color: "rgba(255, 255, 255, 0.5)", fontSize: "12px" },
     ".cm-flow-active-parameter": { color: "#a99cff", fontWeight: "bold" },
     ".cm-flow-documentation-link": { color: "#a99cff", display: "inline-block", marginTop: "10px", fontSize: "13px", fontWeight: "500", textDecoration: "none" }
 }, { dark: true })
@@ -320,9 +328,17 @@ export const flowLightTheme = EditorView.theme({
         fontFamily: "var(--code-font-family)",
         fontSize: "13px"
     },
-    ".cm-flow-tooltip-code": { fontFamily: "var(--code-font-family)", fontSize: "13px" },
+    ".cm-flow-tooltip-code": { fontFamily: "var(--code-font-family)", fontSize: "13px", whiteSpace: "pre-wrap" },
     ".cm-flow-tooltip-heading": { color: "#64748b", fontFamily: "var(--code-font-family)", fontSize: "12px", marginBottom: "6px" },
-    ".cm-flow-tooltip-doc": { color: "#475569", fontSize: "13px", fontVariantLigatures: "none", whiteSpace: "pre-line", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid #f1f5f9" },
+    ".cm-flow-tooltip-doc": { color: "#475569", fontSize: "13px", fontVariantLigatures: "none", marginTop: "12px", paddingTop: "12px", borderTop: "1px solid #f1f5f9", display: "flex", flexDirection: "column", gap: "10px" },
+    ".cm-flow-tooltip-description": { whiteSpace: "pre-line", lineHeight: "1.5" },
+    ".cm-flow-tooltip-badges": { display: "flex", gap: "6px", flexWrap: "wrap" },
+    ".cm-flow-tooltip-badge": { display: "inline-block", padding: "1px 8px", marginRight: "6px", borderRadius: "999px", backgroundColor: "#f5f3ff", color: "#5945d8", fontFamily: "var(--code-font-family)", fontSize: "11px", lineHeight: "18px", verticalAlign: "1px" },
+    ".cm-flow-tooltip-badge-deprecated": { backgroundColor: "#fef2f2", color: "#B33D32" },
+    ".cm-flow-tooltip-parameters": { display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 14px", margin: "0", lineHeight: "1.5" },
+    ".cm-flow-tooltip-parameters dt": { color: "#1f2937", fontFamily: "var(--code-font-family)", fontSize: "12.5px" },
+    ".cm-flow-tooltip-parameters dd": { margin: "0" },
+    ".cm-flow-tooltip-throws": { color: "#64748b", fontSize: "12px" },
     ".cm-flow-active-parameter": { color: "#5945d8", fontWeight: "bold" },
     ".cm-flow-documentation-link": { color: "#5945d8", display: "inline-block", marginTop: "10px", fontSize: "13px", fontWeight: "500", textDecoration: "none" }
 }, { dark: false })

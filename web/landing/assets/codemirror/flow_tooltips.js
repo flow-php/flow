@@ -16,7 +16,7 @@ import {
 function parameterText(parameter) {
     const type = parameter.type ? `${parameter.type} ` : ""
     const variadic = parameter.variadic ? "..." : ""
-    const value = parameter.default !== undefined ? ` = ${parameter.default}` : ""
+    const value = parameter.default !== undefined ? ` = ${parameter.default.replace(/^new \\?(?:\w+\\)+/, "new ")}` : ""
 
     return `${type}${variadic}$${parameter.name}${value}`
 }
@@ -43,17 +43,26 @@ function highlighted(code) {
     return span
 }
 
-function signatureElement(entry, activeIndex = -1) {
+const SIGNATURE_LINE_LIMIT = 64
+
+function signatureElement(entry, activeIndex = -1, wrapLongSignature = false) {
     const code = document.createElement("div")
     code.className = "cm-flow-tooltip-code"
     code.append(highlighted(`${entry.name}(`))
 
-    entry.parameters.forEach((parameter, index) => {
-        if (index > 0) code.append(", ")
-        const span = highlighted(parameterText(parameter))
+    const parameters = entry.parameters.map(parameterText)
+    const wrapped = wrapLongSignature && `${entry.name}(${parameters.join(", ")})`.length > SIGNATURE_LINE_LIMIT
+
+    parameters.forEach((text, index) => {
+        if (wrapped) code.append("\n    ")
+        else if (index > 0) code.append(", ")
+        const span = highlighted(text)
         if (index === activeIndex) span.className = "cm-flow-active-parameter"
         code.append(span)
+        if (wrapped) code.append(",")
     })
+
+    if (wrapped) code.append("\n")
 
     const returns = entry.returns.map(shortClassName).join("|")
     code.append(highlighted(`)${returns ? ` : ${returns}` : ""}`))
@@ -79,14 +88,115 @@ function documentationLink(url) {
     return link
 }
 
+function docSections(doc) {
+    const sections = { description: [], badges: [], parameters: [], throws: [] }
+    let continuation = sections.description
+
+    for (const line of doc.split("\n")) {
+        const tag = line.match(/^@([a-z-]+)\s*(.*)$/)
+
+        if (!tag) {
+            continuation?.push(line)
+            continue
+        }
+
+        const [, name, rest] = tag
+        const parameter = name === "param" ? rest.match(/(?:\.\.\.)?\$(\w+)\s*(?:-\s*)?(.*)$/) : null
+        continuation = null
+
+        if (parameter?.[2]) {
+            const lines = [parameter[2]]
+            sections.parameters.push({ name: parameter[1], lines })
+            continuation = lines
+        } else if (name === "throws") {
+            sections.throws.push(shortClassName(rest.split(/\s+/)[0]))
+        } else if (name === "lazy" || name === "deprecated") {
+            sections.badges.push(rest ? `${name}: ${rest}` : name)
+        }
+    }
+
+    return sections
+}
+
+function badgeElement(text) {
+    const badge = document.createElement("span")
+    badge.className = text.startsWith("deprecated") ? "cm-flow-tooltip-badge cm-flow-tooltip-badge-deprecated" : "cm-flow-tooltip-badge"
+    badge.textContent = text
+
+    return badge
+}
+
+function withInlineCode(text) {
+    return text.split(/(\$?\w+(?:->\w+)*\(\)|\$\w+(?:->\w+)*)/).filter(part => part !== "").map(part => {
+        if (!/^\$|\(\)$/.test(part)) return part
+
+        const code = document.createElement("code")
+        code.textContent = part
+
+        return code
+    })
+}
+
+function parameterDescription(text) {
+    const description = document.createElement("dd")
+    const deprecated = text.match(/^@deprecated\s*(.*)$/s)
+
+    if (deprecated) {
+        description.append(badgeElement("deprecated"), ...withInlineCode(deprecated[1]))
+    } else {
+        description.append(...withInlineCode(text))
+    }
+
+    return description
+}
+
+function docElement(doc) {
+    const { description, badges, parameters, throws } = docSections(doc)
+    const root = document.createElement("div")
+    root.className = "cm-flow-tooltip-doc"
+
+    if (badges.length > 0) {
+        const row = document.createElement("div")
+        row.className = "cm-flow-tooltip-badges"
+        row.append(...badges.map(badgeElement))
+        root.append(row)
+    }
+
+    const text = description.join("\n").trim()
+
+    if (text) {
+        const paragraph = textElement("", "cm-flow-tooltip-description")
+        paragraph.append(...withInlineCode(text))
+        root.append(paragraph)
+    }
+
+    if (parameters.length > 0) {
+        const list = document.createElement("dl")
+        list.className = "cm-flow-tooltip-parameters"
+
+        parameters.forEach(({ name, lines }) => {
+            const term = document.createElement("dt")
+            term.textContent = `$${name}`
+            list.append(term, parameterDescription(lines.join(" ")))
+        })
+
+        root.append(list)
+    }
+
+    if (throws.length > 0) root.append(textElement(`Throws ${throws.join(", ")}`, "cm-flow-tooltip-throws"))
+
+    return root.childElementCount > 0 ? root : null
+}
+
 export function infoElement(entry, heading = null, url = entry.documentation) {
     const root = document.createElement("div")
 
     if (heading) root.append(textElement(heading, "cm-flow-tooltip-heading"))
 
-    root.append(signatureElement(entry))
+    root.append(signatureElement(entry, -1, true))
 
-    if (entry.doc) root.append(textElement(entry.doc, "cm-flow-tooltip-doc"))
+    const doc = entry.doc ? docElement(entry.doc) : null
+    if (doc) root.append(doc)
 
     if (url) root.append(documentationLink(url))
 
