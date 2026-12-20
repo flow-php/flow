@@ -1,4 +1,5 @@
 import { classes, functions } from "./completions/flow-api.js"
+import { shortClassName } from "./php_signature.js"
 
 const OPERATORS = [
     "?->", "->", "::", "|>", "=>", "...", "===", "!==", "<=>", "??=", "==", "!=", "<=", ">=",
@@ -204,10 +205,6 @@ function parseUseStatement(tokens, useIndex) {
 
 function trimSlashes(name) {
     return name.replace(/^\\+|\\+$/g, "")
-}
-
-export function shortClassName(fqn) {
-    return fqn.split("\\").pop()
 }
 
 export function resolveFunction(name, imports) {

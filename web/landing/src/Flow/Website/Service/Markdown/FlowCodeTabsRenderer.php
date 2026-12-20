@@ -50,7 +50,7 @@ final class FlowCodeTabsRenderer
                 $block->insertBefore($this->html(
                     '<div class="code-tabs-panel" role="tabpanel" data-code-tabs-target="panel" data-tab="'
                     . $name
-                    . '"><p class="code-tabs-label">'
+                    . '"><p class="code-tabs-label" data-pagefind-ignore>'
                     . $name
                     . '</p>',
                 ));
@@ -60,7 +60,7 @@ final class FlowCodeTabsRenderer
             $blocks[0]
                 ->previous()
                 ?->insertBefore($this->html(
-                    '<div class="code-tabs" data-controller="code-tabs"><div class="code-tabs-list" role="tablist">'
+                    '<div class="code-tabs" data-controller="code-tabs"><div class="code-tabs-list" role="tablist" data-pagefind-ignore>'
                     . $tabs
                     . '</div>',
                 ));

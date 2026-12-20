@@ -38,7 +38,8 @@
         </p>
 
         <article id="documentation-page" class="min-w-0" data-pagefind-body data-reading-progress-target="article">
-            <span data-pagefind-filter="type:Guide" class="hidden" aria-hidden="true"></span>
+            <span data-pagefind-meta="title:{{ guide.title }}" class="hidden" aria-hidden="true"></span>
+            <span data-pagefind-filter="kind:Guides" class="hidden" aria-hidden="true"></span>
 
             {{ guide.content|markdown_to_html }}
         </article>

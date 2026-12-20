@@ -70,7 +70,7 @@
             {% include 'partials/docs_mobile_nav.html.twig' with {currentPath: currentPath} %}
 
             <span data-pagefind-meta="title:DSL · {{ module_name|humanize }}" class="hidden" aria-hidden="true"></span>
-            {% if searchFacets.type|default(null) %}<span data-pagefind-filter="type:{{ searchFacets.type }}" class="hidden" aria-hidden="true"></span>{% endif %}
+            <span data-pagefind-filter="kind:{{ searchFacets.kind }}" class="hidden" aria-hidden="true"></span>
             {% if searchFacets.component|default(null) %}<span data-pagefind-filter="component:{{ searchFacets.component }}" class="hidden" aria-hidden="true"></span>{% endif %}
 
             <h1 class="font-bold text-3xl tracking-tight mb-3">DSL References</h1>
@@ -83,7 +83,7 @@
 
             {% for type in types %}
                 {% if definitions.onlyType(type).count %}
-                    <section class="mb-10">
+                    <section class="mb-10" data-pagefind-ignore>
                         <h2 id="type-{{ type.name|lower }}"
                             class="font-bold text-2xl tracking-tight mb-4 scroll-mt-24"
                             data-dsl-type="{{ type.value }}">

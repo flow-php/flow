@@ -44,15 +44,6 @@ final readonly class PackageMeta
         'flow-php/etl' => 'Core',
     ];
 
-    private const array TYPE_LABEL = [
-        'core' => 'Core',
-        'cli' => 'CLI',
-        'adapter' => 'Adapter',
-        'bridge' => 'Bridge',
-        'lib' => 'Library',
-        'extension' => 'Extension',
-    ];
-
     public function __construct(
         private Manifest $manifest,
     ) {}
@@ -62,27 +53,13 @@ final readonly class PackageMeta
         return self::DSL_MODULE_COMPONENT[strtolower($module)] ?? null;
     }
 
-    /**
-     * @return null|array{type: string, component: string}
-     */
-    public function forPackage(string $packageName): ?array
+    public function forPackage(string $packageName): ?string
     {
-        $package = $this->manifest->byName($packageName);
-
-        if ($package === null) {
+        if ($this->manifest->byName($packageName) === null) {
             return null;
         }
 
-        $type = is_string($package['type'] ?? null) ? $package['type'] : null;
-
-        if ($type === null || !isset(self::TYPE_LABEL[$type])) {
-            return null;
-        }
-
-        return [
-            'type' => type_string()->assert(self::TYPE_LABEL[$type]),
-            'component' => $this->componentLabel($packageName),
-        ];
+        return $this->componentLabel($packageName);
     }
 
     private function componentLabel(string $packageName): string

@@ -29,6 +29,13 @@ final class DocumentationControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function test_removed_documentation_example_route_returns_not_found(): void
+    {
+        self::createClient()->request('GET', '/documentation/example/caching/cache/');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
     #[Override]
     protected static function getKernelClass(): string
     {

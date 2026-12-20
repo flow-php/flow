@@ -44,7 +44,10 @@ final class FlowDocLinkRenderer
             }
 
             $hrefAttr = htmlspecialchars(FlowLinkRenderer::pageHref(trim($m[1])), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            $html = '<a href="' . $hrefAttr . '" class="back-link"><span aria-hidden="true">←</span> Back</a>';
+            $html =
+                '<a href="'
+                . $hrefAttr
+                . '" class="back-link" data-pagefind-ignore><span aria-hidden="true">←</span> Back</a>';
 
             $block = new HtmlBlock(HtmlBlock::TYPE_6_BLOCK_ELEMENT);
             $block->setLiteral($html);

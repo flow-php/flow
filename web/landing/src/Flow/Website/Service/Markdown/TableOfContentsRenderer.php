@@ -48,6 +48,10 @@ final class TableOfContentsRenderer implements NodeRendererInterface
 
         $content = new HtmlElement('div', ['class' => 'toc-content'], $tocList);
 
-        return new HtmlElement('div', ['class' => 'toc-wrapper', 'data-controller' => 'toc'], [$header, $content]);
+        return new HtmlElement(
+            'div',
+            ['class' => 'toc-wrapper', 'data-controller' => 'toc', 'data-pagefind-ignore' => true],
+            [$header, $content],
+        );
     }
 }

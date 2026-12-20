@@ -51,12 +51,12 @@ final readonly class LeagueCommonMarkConverterFactory
                 ],
             ],
             'heading_permalink' => [
-                'html_class' => 'mr-2',
+                'html_class' => 'heading-permalink mr-2',
                 'id_prefix' => '',
                 'fragment_prefix' => '',
                 'insert' => 'before',
                 'title' => 'Permalink',
-                'symbol' => '#',
+                'symbol' => '',
             ],
             'table_of_contents' => [
                 'html_class' => 'table-of-contents',

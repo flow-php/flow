@@ -29,12 +29,12 @@ final class HomeControllerTest extends WebTestCase
             'header nav[aria-label="Primary"] a[href="/guides/"]',
             'nav#mobile-nav a[href="/guides/"]',
             'footer a[href="/guides/"]',
-            'head link[href="/pagefind/pagefind-component-ui.css"]',
-            '#site-search pagefind-config[bundle-path="/pagefind/"]',
-            '#site-search pagefind-input',
-            '#site-search pagefind-filter-pane',
-            '#site-search pagefind-summary',
-            '#site-search pagefind-results',
+            '#search-modal[popover][data-site-search-bundle-path-value="/pagefind/"]',
+            '#search-modal input[type="search"][data-site-search-target="input"]',
+            '#search-modal [role="tablist"][data-site-search-target="tabs"]',
+            '#search-modal [role="listbox"][data-site-search-target="results"]',
+            '#search-modal [data-site-search-target="footer"]',
+            'header button.h-10[popovertarget="search-modal"][aria-label="Search"]',
             'header[data-ph-capture-attribute-link-location="header"]',
             'nav#mobile-nav[data-ph-capture-attribute-link-location="header"]',
             'footer[data-ph-capture-attribute-link-location="footer"]',
@@ -49,7 +49,7 @@ final class HomeControllerTest extends WebTestCase
             static::assertCount(1, $crawler->filter($element), $element);
         }
 
-        static::assertCount(0, $crawler->filter('link[href="/pagefind/pagefind-ui.css"]'));
+        static::assertCount(0, $crawler->filter('link[href^="/pagefind/pagefind-"]'));
     }
 
     public function test_homepage_examples_link_to_topics(): void

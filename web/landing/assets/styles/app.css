@@ -522,7 +522,8 @@ code {
            dark:border-blue-100 dark:text-white/75;
 }
 
-#blog-post .callout-info {
+#blog-post .callout-info,
+.dsl-pipe-hint {
     @apply border-l-2 border-blue-300 bg-blue-300/[0.04] rounded-r-lg px-4 py-3 my-5 text-slate-700
            dark:border-blue-100 dark:bg-blue-100/[0.08] dark:text-white/85;
 }
@@ -727,6 +728,11 @@ li:last-child > .example-guide {
 #documentation-page a {
     @apply inline text-blue-300 underline-offset-2 hover:text-orange-300 transition-colors
            dark:text-blue-100 dark:hover:text-orange-100;
+}
+
+/* The symbol lives in CSS so search titles and copied headings carry no "#". */
+.heading-permalink::before {
+    content: '#';
 }
 
 #documentation-page h1 {
@@ -1338,32 +1344,174 @@ li:last-child > .example-guide {
     display: none;
 }
 
-#site-search {
-    --pf-text: #0f172a;
-    --pf-text-secondary: #475569;
-    --pf-text-muted: #64748b;
-    --pf-background: #fff;
-    --pf-border: #e2e8f0;
-    --pf-border-focus: #94a3b8;
-    --pf-skeleton: #f1f5f9;
-    --pf-skeleton-shine: #f8fafc;
-    --pf-hover: #f1f5f9;
-    --pf-mark: #B33D32;
-    --pf-outline-focus: #B33D32;
-    --pf-border-radius: 0.5rem;
-    --pf-font: 'Geist Variable', system-ui, sans-serif;
+.search-overlay {
+    @apply fixed inset-0 m-0 h-[100dvh] w-screen max-h-none max-w-none overflow-hidden border-0 bg-slate-900/40 p-0 backdrop-blur-md sm:px-4 sm:pt-[72px] dark:bg-black/80;
 }
 
-[data-theme="dark"] #site-search {
-    --pf-text: rgba(255, 255, 255, 0.92);
-    --pf-text-secondary: rgba(255, 255, 255, 0.70);
-    --pf-text-muted: rgba(255, 255, 255, 0.55);
-    --pf-background: rgba(255, 255, 255, 0.04);
-    --pf-border: rgba(255, 255, 255, 0.10);
-    --pf-border-focus: rgba(255, 255, 255, 0.20);
-    --pf-skeleton: rgba(255, 255, 255, 0.06);
-    --pf-skeleton-shine: rgba(255, 255, 255, 0.10);
-    --pf-hover: rgba(255, 255, 255, 0.06);
-    --pf-mark: #ff5547;
-    --pf-outline-focus: #ff5547;
+.search-panel {
+    @apply mx-auto flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-slate-900
+           sm:h-auto sm:max-h-[calc(100dvh-110px)] sm:max-w-[760px] sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-2xl
+           dark:bg-black dark:text-white dark:[color-scheme:dark] sm:dark:border-white/10 sm:dark:bg-[#1b1925];
+}
+
+.search-input-row {
+    @apply flex items-center gap-3 border-b border-slate-200 px-[18px] py-4 text-slate-500 dark:border-white/10 dark:text-white/55;
+}
+
+.search-input {
+    @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-lg text-slate-900 caret-blue-200 outline-none placeholder:text-slate-400 focus:ring-0 dark:text-white dark:caret-blue-50 dark:placeholder:text-white/35;
+}
+
+.search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.search-kbd {
+    @apply rounded-[5px] border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-500 dark:border-white/10 dark:bg-black/40 dark:text-white/55;
+}
+
+.search-esc {
+    @apply -my-2 -mr-2 inline-flex h-10 min-w-10 shrink-0 items-center justify-center sm:my-0 sm:mr-0 sm:h-auto sm:min-w-0;
+}
+
+.search-tabs {
+    @apply flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 px-3.5 py-2.5 dark:border-white/10;
+    scrollbar-width: none;
+}
+
+.search-tab {
+    @apply flex min-h-8 flex-none cursor-pointer items-center gap-[7px] rounded-full px-[11px] py-1.5 text-[13.5px] text-slate-500 hover:text-slate-900 dark:text-white/55 dark:hover:text-white;
+}
+
+.search-tab-count {
+    @apply text-[11px] text-slate-400 dark:text-white/35;
+}
+
+.search-tab[aria-selected="true"] {
+    @apply bg-blue-50/15 font-medium text-blue-200 dark:bg-blue-50/[.14] dark:text-blue-50;
+}
+
+.search-tab[aria-selected="true"] .search-tab-count {
+    @apply text-current opacity-80;
+}
+
+.search-tab.is-empty {
+    @apply opacity-40;
+}
+
+.search-results {
+    @apply min-h-0 flex-1 overflow-y-auto px-2 pb-2.5 pt-1.5;
+    scrollbar-width: thin;
+}
+
+.search-group {
+    @apply flex items-center justify-between px-2.5 pb-1.5 pt-3.5 text-[11px] font-semibold uppercase tracking-[.14em] text-slate-400 dark:text-white/35;
+}
+
+.search-show-all {
+    @apply cursor-pointer text-[12.5px] font-medium normal-case tracking-normal text-blue-200 hover:underline dark:text-blue-50;
+}
+
+.search-row {
+    @apply flex w-full cursor-pointer items-start gap-3 rounded-[10px] border border-transparent px-2.5 py-[9px] text-left text-slate-900 no-underline hover:bg-slate-50 dark:text-white dark:hover:bg-white/5;
+}
+
+.search-row[aria-selected="true"] {
+    @apply border-blue-200/35 bg-blue-50/15 hover:bg-blue-50/15 dark:border-blue-50/35 dark:bg-blue-50/[.14] dark:hover:bg-blue-50/[.14];
+}
+
+.search-row-main {
+    @apply block min-w-0 flex-1;
+}
+
+.search-row-title {
+    @apply block truncate text-[14.5px] font-medium;
+}
+
+.search-row-sub {
+    @apply mt-[3px] block truncate text-[12.5px] text-slate-500 dark:text-white/55;
+}
+
+.search-row-excerpt {
+    @apply mt-[3px] text-[12.5px] leading-normal text-slate-500 dark:text-white/55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.search-row-excerpt mark,
+.search-signature mark {
+    @apply bg-transparent font-semibold text-brown-200 dark:text-brown-100;
+}
+
+.search-row-where {
+    display: none;
+    @apply mt-0.5 flex-none whitespace-nowrap text-xs text-slate-400 sm:block dark:text-white/35;
+}
+
+.search-row-enter {
+    display: none;
+    @apply mt-0.5 flex-none font-mono text-xs text-blue-200 dark:text-blue-50;
+}
+
+.search-row[aria-selected="true"] .search-row-enter {
+    @apply sm:block;
+}
+
+.search-badge {
+    @apply mt-px w-[46px] flex-none rounded-md bg-blue-50/15 text-center font-mono text-[10.5px] leading-5 text-blue-200 dark:bg-blue-50/[.14] dark:text-blue-50;
+}
+
+.search-badge[data-badge="class"] {
+    @apply bg-brown-100/15 text-brown-200 dark:bg-brown-100/[.16] dark:text-brown-100;
+}
+
+.search-badge[data-badge="method"] {
+    @apply bg-orange-100/15 text-orange-300 dark:bg-orange-100/[.16] dark:text-orange-100;
+}
+
+.search-row[aria-selected="true"] .search-badge {
+    @apply bg-white dark:bg-[#1b1925];
+}
+
+.search-recent {
+    @apply items-center text-sm text-slate-500 dark:text-white/55;
+}
+
+.search-recent svg {
+    @apply flex-none text-slate-400 dark:text-white/35;
+}
+
+.search-zero {
+    @apply px-6 pb-9 pt-11 text-center text-sm text-slate-500 dark:text-white/55;
+}
+
+.search-zero p {
+    @apply mb-1.5;
+}
+
+.search-zero a {
+    @apply text-blue-200 dark:text-blue-50;
+}
+
+.search-zero-title {
+    @apply mb-2 text-[17px] font-medium text-slate-900 dark:text-white;
+}
+
+.search-error {
+    @apply px-2.5 py-6 text-center text-sm text-slate-500 dark:text-white/55;
+}
+
+.search-footer {
+    display: none;
+    @apply shrink-0 items-center gap-[18px] border-t border-slate-200 px-4 py-2.5 text-xs text-slate-500 sm:flex dark:border-white/10 dark:text-white/55;
+}
+
+.search-footer > span {
+    @apply flex items-center gap-1.5;
+}
+
+.search-summary {
+    @apply ml-auto text-slate-400 dark:text-white/35;
 }
