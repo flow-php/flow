@@ -62,7 +62,7 @@ final readonly class CodeCompletionContext
      */
     public function coordinatesOf(string $text, int $occurrence = 0): array
     {
-        return type_structure(['x' => type_float(), 'y' => type_float()])->assert($this->page->evaluate(
+        return type_structure(['x' => type_float(), 'y' => type_float()])->cast($this->page->evaluate(
             '([text, occurrence]) => { const walker = document.createTreeWalker(document.querySelector(".cm-content"), NodeFilter.SHOW_TEXT);'
             . ' let seen = 0; for (let node = walker.nextNode(); node; node = walker.nextNode()) { const index = node.textContent.indexOf(text);'
             . ' if (index === -1 || seen++ < occurrence) continue; const range = document.createRange(); range.setStart(node, index + 1); range.setEnd(node, index + 2);'
