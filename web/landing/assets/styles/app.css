@@ -6,7 +6,7 @@
 @tailwind utilities;
 
 :root {
-    --code-font-family: monospace;
+    --code-font-family: "Paper Mono Variable", ui-monospace, monospace;
     --code-font-size: 16px;
     --code-line-height: 1.4;
     --code-padding-y: 4px;
@@ -53,7 +53,7 @@
 .code-sample-language,
 .code-sample-lines {
     @apply bg-transparent text-[13px] leading-none;
-    font-family: "Cabin Variable", system-ui, sans-serif;
+    font-family: "Geist Variable", system-ui, sans-serif;
 }
 
 .code-sample-language {
@@ -188,8 +188,12 @@ pre.code-sample .code-imports > summary {
     }
 }
 
+code, kbd, pre, samp, .font-mono, .cm-editor, .cm-tooltip {
+    font-feature-settings: normal;
+}
+
 body {
-    font-family: "Cabin Variable", system-ui;
+    font-family: "Geist Variable", system-ui;
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -1347,7 +1351,7 @@ li:last-child > .example-guide {
     --pf-mark: #B33D32;
     --pf-outline-focus: #B33D32;
     --pf-border-radius: 0.5rem;
-    --pf-font: 'Cabin Variable', system-ui, sans-serif;
+    --pf-font: 'Geist Variable', system-ui, sans-serif;
 }
 
 [data-theme="dark"] #site-search {

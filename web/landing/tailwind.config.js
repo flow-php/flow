@@ -8,6 +8,9 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        mono: ['"Paper Mono Variable"', 'ui-monospace', 'monospace'],
+      },
       colors: {
         black: "#1b1925",
         gray: "#323232",
