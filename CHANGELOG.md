@@ -1,11 +1,19 @@
-## [Unreleased] - 2026-12-20
+## [Unreleased] - 2026-12-21
 
 ### Added
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - site search with scopes, symbol search and analytics** - [@norberttech](https://github.com/norberttech)
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - API reference hub with type, namespace and package pages** - [@norberttech](https://github.com/norberttech)
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - generics, type aliases and supertypes as links in the API reference** - [@norberttech](https://github.com/norberttech)
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - API reference pages in the sitemap** - [@norberttech](https://github.com/norberttech)
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - redirects from old DSL and phpDocumentor addresses** - [@norberttech](https://github.com/norberttech)
 - [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Signature tooltips on hover in PHP code samples** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Foldable use imports in website code samples and the playground** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - DSL reference merged into the API reference** - [@norberttech](https://github.com/norberttech)
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - lower-case canonical addresses for the API reference** - [@norberttech](https://github.com/norberttech)
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - api dump carries kinds, properties, constants and enum cases** - [@norberttech](https://github.com/norberttech)
 - [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Geist as the text font instead of Cabin** - [@norberttech](https://github.com/norberttech)
 - [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Paper Mono as the code font** - [@norberttech](https://github.com/norberttech)
 - [#2846](https://github.com/flow-php/flow/pull/2846) - **flow-php/web - Tooltip styles aligned with the site design** - [@norberttech](https://github.com/norberttech)
@@ -13,9 +21,11 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - static build of pages whose address ends in a file extension** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Missing documentation pages return 404 instead of 500** - [@norberttech](https://github.com/norberttech)
 
 ### Removed
+- [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - DSL module and function pages** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Links from code samples to DSL functions** - [@norberttech](https://github.com/norberttech)
 
 ## [0.49.1] - 2026-12-18
