@@ -247,7 +247,7 @@ export function membersOf(fqn, kind) {
         visited.add(current)
 
         for (const member of classes[current][kind]) {
-            const key = (typeof member === "string" ? member : member.name).toLowerCase()
+            const key = member.name.toLowerCase()
             if (!members.has(key)) members.set(key, { member, owner: current })
         }
         queue.push(...classes[current].supertypes)
@@ -497,7 +497,7 @@ export function symbolAtIndex(tokens, index, imports) {
     if (before?.value === "::") {
         const fqn = tokens[index - 2]?.type === "name" ? resolveClass(tokens[index - 2].value, imports) : null
         const found = fqn ? membersOf(fqn, "constants").get(token.value.toLowerCase()) : null
-        return found ? { kind: "constant", name: found.member, owner: found.owner, ...range } : null
+        return found ? { kind: "constant", name: found.member.name, entry: found.member, owner: found.owner, ...range } : null
     }
 
     if (calls && before?.value.toLowerCase() !== "new") {
@@ -512,16 +512,12 @@ export function symbolAtIndex(tokens, index, imports) {
 export function documentationUrl(symbol) {
     switch (symbol?.kind) {
         case "function":
-            return symbol.entry.documentation ?? null
         case "method":
-            return symbol.entry.documentation
-                ?? (classes[symbol.owner]?.api ? `${classes[symbol.owner].api}#method_${symbol.entry.name}` : null)
+            return symbol.entry.url ?? null
         case "constant":
-            return classes[symbol.owner]?.api
-                ? `${classes[symbol.owner].api}#constant_${symbol.name}`
-                : classes[symbol.owner]?.documentation ?? null
+            return symbol.entry.url ?? classes[symbol.owner]?.url ?? null
         case "class":
-            return classes[symbol.fqn]?.api ?? classes[symbol.fqn]?.documentation ?? null
+            return classes[symbol.fqn]?.url ?? null
     }
 
     return null

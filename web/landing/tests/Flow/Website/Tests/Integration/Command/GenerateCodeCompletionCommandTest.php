@@ -46,7 +46,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
             static fn(array $function): bool => $function['name'] === 'to_output',
         ));
 
-        static::assertSame('/documentation/dsl/core/to-output/#dsl-function', $toOutput[0]['documentation']);
+        static::assertSame('/documentation/api/namespace/flow.etl.dsl/#function_to_output', $toOutput[0]['url']);
     }
 
     public function test_classes_carry_supertypes_and_own_methods(): void
@@ -70,8 +70,8 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
         $this->executeCommand('app:generate:code-completion');
 
         static::assertSame(
-            '/documentation/api/core/classes/Flow-ETL-API-DataFrame.html',
-            $this->exportedClasses()['Flow\ETL\API\DataFrame']['api'] ?? null,
+            '/documentation/api/type/flow.etl.api.dataframe/',
+            $this->exportedClasses()['Flow\ETL\API\DataFrame']['url'] ?? null,
         );
     }
 
@@ -81,8 +81,11 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
 
         $classes = $this->exportedClasses();
 
-        static::assertContains('Overwrite', $classes['Flow\ETL\IO\Filesystem\SaveMode']['constants']);
-        static::assertContains('tree', $classes['Flow\ETL\Planning\Logical\Format']['constants']);
+        static::assertContains(
+            ['name' => 'Overwrite', 'url' => '/documentation/api/type/flow.etl.io.filesystem.savemode/#case_overwrite'],
+            $classes['Flow\ETL\IO\Filesystem\SaveMode']['constants'],
+        );
+        static::assertContains('tree', array_column($classes['Flow\ETL\Planning\Logical\Format']['constants'], 'name'));
         static::assertContains('fromArray', array_column($classes['Flow\ETL\Values\Schema']['staticMethods'], 'name'));
     }
 
@@ -113,7 +116,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
 
         static::assertCount(1, $arrayMap);
         static::assertSame('', $arrayMap[0]['namespace']);
-        static::assertSame('https://www.php.net/manual/en/function.array-map.php', $arrayMap[0]['documentation']);
+        static::assertSame('https://www.php.net/manual/en/function.array-map.php', $arrayMap[0]['url']);
     }
 
     public function test_php_classes_link_to_the_php_manual(): void
@@ -122,7 +125,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
 
         static::assertSame(
             'https://www.php.net/manual/en/class.datetimeimmutable.php',
-            $this->exportedClasses()['DateTimeImmutable']['documentation'] ?? null,
+            $this->exportedClasses()['DateTimeImmutable']['url'] ?? null,
         );
     }
 
@@ -136,7 +139,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
         ));
 
         static::assertSame(['static', 'false'], $modify[0]['returns']);
-        static::assertSame('https://www.php.net/manual/en/datetimeimmutable.modify.php', $modify[0]['documentation']);
+        static::assertSame('https://www.php.net/manual/en/datetimeimmutable.modify.php', $modify[0]['url']);
     }
 
     public function test_symbol_index_holds_flow_functions_classes_and_methods_only(): void
@@ -156,7 +159,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
                 'namespace' => 'Flow\ETL\DSL',
                 'parameters' => [],
                 'returns' => ['Flow\ETL\API\Pipe\GetAsArray'],
-                'url' => '/documentation/dsl/core/get-as-array/#dsl-function',
+                'url' => '/documentation/api/namespace/flow.etl.dsl/#function_get_as_array',
             ],
             $symbols,
         );
@@ -165,7 +168,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
                 'kind' => 'class',
                 'name' => 'Loader',
                 'namespace' => 'Flow\ETL\IO',
-                'url' => '/documentation/api/core/classes/Flow-ETL-IO-Loader.html',
+                'url' => '/documentation/api/type/flow.etl.io.loader/',
             ],
             $symbols,
         );
@@ -186,7 +189,7 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
 
         static::assertCount(1, $load);
         static::assertSame('load', $load[0]['name']);
-        static::assertSame('/documentation/api/core/classes/Flow-ETL-IO-Loader.html#method_load', $load[0]['url']);
+        static::assertSame('/documentation/api/type/flow.etl.io.loader/#method_load', $load[0]['url']);
     }
 
     public function test_symbol_index_has_no_php_builtins(): void
@@ -207,5 +210,26 @@ final class GenerateCodeCompletionCommandTest extends CompleterCommandTestCase
         );
         static::assertNotContains('array_map', array_column($symbols, 'name'));
         static::assertNotContains('DateTimeImmutable', array_column($symbols, 'name'));
+    }
+
+    public function test_completion_and_symbols_have_no_constructor_or_invoke(): void
+    {
+        $this->executeCommand('app:generate:code-completion');
+
+        $names = [];
+
+        foreach ($this->exportedClasses() as $class) {
+            foreach ([...$class['methods'], ...$class['staticMethods']] as $method) {
+                $names[] = $method['name'];
+            }
+        }
+
+        foreach ($this->exportedSymbols() as $symbol) {
+            $names[] = $symbol['name'];
+        }
+
+        static::assertContains('isNull', $names);
+        static::assertNotContains('__construct', $names);
+        static::assertNotContains('__invoke', $names);
     }
 }

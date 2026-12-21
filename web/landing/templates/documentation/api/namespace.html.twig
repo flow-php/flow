@@ -1,0 +1,124 @@
+{% extends 'documentation/api/_layout.html.twig' %}
+
+{%- block title -%}
+    {{ is_package_page ? package_name : namespace }} - API - Flow PHP
+{%- endblock -%}
+
+{%- block description -%}
+    {{ is_package_page ? package_name : namespace }} - API documentation - Documentation - API
+{%- endblock -%}
+
+
+{% macro function_list(rows) %}
+    <div class="api-members" data-api-member-aside data-dsl-function-list{% if rows|length > 20 %} data-controller="list-filter"{% endif %}>
+        <p class="api-tree-label">Functions</p>
+        {%- if rows|length > 20 -%}
+            <input type="search" class="api-member-filter" placeholder="Filter functions..." aria-label="Filter functions" autocomplete="off" data-list-filter-target="input" data-action="input->list-filter#filter" data-dsl-function-filter>
+        {%- endif -%}
+        <ul>
+            {%- for row in rows -%}
+                <li data-list-filter-target="row" data-function-filter-target="row" data-name="{{ row.name|lower }}" data-group="{{ row.group }}"><a href="{{ row.url }}" class="api-member-row" title="{{ row.name }}"><span class="truncate">{{ row.name }}</span></a></li>
+            {%- endfor -%}
+        </ul>
+    </div>
+{% endmacro %}
+
+{% import 'documentation/api/_doc.html.twig' as doc %}
+
+{% block wrapper_attributes %}{% if function_rows|length %} data-controller="function-filter" data-action="hashchange@window->function-filter#reveal"{% endif %}{% endblock %}
+
+{% block tree_label %}{{ package_name }} namespaces{% endblock %}
+
+{% block article %}
+            <h1 id="api-namespace" class="text-3xl font-bold tracking-tight mb-6 break-words">
+                <span class="font-mono" data-api-namespace-title{% if is_package_page %} data-api-package-name{% endif %}>{{ is_package_page ? package_name : namespace }}</span>
+            </h1>
+
+            {% if is_package_page %}
+                <div class="mb-4" data-api-install>
+                    <div class="group flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 font-mono text-sm dark:border-white/10 dark:bg-white/[0.04]">
+                        <span class="text-slate-400 select-none dark:text-white/40">$</span>
+                        <span id="api-install-command" class="flex-1 min-w-0 truncate text-slate-800 dark:text-white/90">composer require {{ package_name }}</span>
+                        <button type="button"
+                                class="ml-2 [&.copied]:after:content-['Copied!'] after:absolute after:translate-x-2 select-none text-slate-500 hover:text-slate-900 dark:text-white/60 dark:hover:text-white"
+                                title="copy command"
+                                aria-label="Copy install command"
+                                data-clipboard-target="#api-install-command"
+                                {{ stimulus_controller('clipboard', { kind: 'install_command' }) }}>
+                            <img src="{{ asset('images/icons/copy.svg') }}" alt="" width="16" height="16" class="inline dark:invert-0 invert">
+                        </button>
+                    </div>
+                </div>
+                <div class="flex gap-2 mb-8" data-api-package-links>
+                    {% if documentation_url %}
+                        <a class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors no-underline dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:text-white/85" href="{{ documentation_url }}/">Documentation</a>
+                    {% endif %}
+                    {% if github_url %}
+                        <a class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors no-underline dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20 dark:hover:bg-white/[0.08] dark:text-white/85" href="{{ github_url }}" target="_blank" rel="noopener">
+                            View on GitHub
+                            <img src="{{ asset('images/icons/github.svg') }}" alt="" width="14" height="14" class="opacity-70 dark:invert-0 invert">
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if is_package_page %}
+                <ul class="mb-8 grid list-none gap-3 p-0 text-sm sm:grid-cols-2 lg:grid-cols-3" data-api-package-tiles>
+                    {% for module in nav.package.function_namespaces %}
+                        <li><a class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white/60 px-4 py-3 no-underline transition-colors hover:border-slate-400 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25" href="{{ module.url }}" data-api-functions-tile>
+                            <img src="{{ asset('images/icons/code.svg') }}" alt="" width="18" height="18" class="shrink-0 opacity-80 dark:invert-0 invert">
+                            <span class="muted"><strong class="font-semibold text-slate-900 dark:text-white">{{ module.count }}</strong> DSL{% if nav.package.function_namespaces|length > 1 %} &middot; <span class="font-mono">{{ module.namespace }}</span>{% endif %}</span>
+                        </a></li>
+                    {% endfor %}
+                    <li><a class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white/60 px-4 py-3 no-underline transition-colors hover:border-slate-400 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25" href="#types" data-api-types-tile>
+                        <img src="{{ asset('images/icons/package.svg') }}" alt="" width="18" height="18" class="shrink-0 opacity-80 dark:invert-0 invert">
+                        <span class="muted"><strong class="font-semibold text-slate-900 dark:text-white">{{ nav.heading.count }}</strong> API</span>
+                    </a></li>
+                </ul>
+            {% endif %}
+
+            {% if nav.types|length or not function_rows|length %}
+            {% if nav.types|length %}
+                {% set with_description = nav.types|filter(t => t.summary)|length > 0 %}
+                {% set name_width = min(32, max(nav.types|map(t => t.name|length))) %}
+                <table id="types" class="api-table table-fixed scroll-mt-24" data-api-namespace-types>
+                    <thead><tr><th style="width: calc({{ name_width }}ch + 7.5rem)">Type</th>{% if with_description %}<th class="hidden md:table-cell">Description</th>{% endif %}<th class="hidden xl:table-cell w-72" title="Paths under {{ nav.source_root }}">Source <span class="font-mono normal-case tracking-normal font-normal">{{ nav.source_root }}</span></th></tr></thead>
+                    <tbody>
+                        {%- for type in nav.types -%}
+                            <tr>
+                                <td class="api-table-name"><span class="api-type-kind"><span class="search-badge !w-auto px-2"{{ doc.kind_badge(type.kind) }}>{{ type.kind }}</span></span><a href="{{ type.url }}">{{ type.name }}</a>{% if type.summary %}<span class="api-table-summary md:hidden">{{ type.summary }}</span>{% endif %}</td>
+                                {%- if with_description %}<td class="api-table-description hidden md:table-cell"{% if type.summary %} title="{{ type.summary }}"{% endif %} data-api-type-summary>{{ type.summary }}</td>{% endif %}
+                                <td class="api-table-mono hidden xl:table-cell truncate"><a href="{{ type.source_url }}" target="_blank" rel="noopener" title="{{ type.source }}" data-api-type-source>{{ type.source }}</a></td>
+                            </tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-sm text-slate-500 dark:text-white/50" data-api-no-direct-types>No types directly in this namespace. Open one of the namespaces on the left.</p>
+            {% endif %}
+            {% endif %}
+
+            {% if function_rows|length %}
+                <h2 id="functions" class="text-xl font-semibold tracking-tight mt-8 mb-3">Functions</h2>
+                {% for group in function_groups %}
+                    <section class="mb-10" data-function-group="{{ group.slug }}" data-function-filter-target="group">
+                        <h3 id="group_{{ group.slug }}" class="font-bold text-lg tracking-tight mb-4 scroll-mt-24">
+                            <a href="?group={{ group.slug }}#group_{{ group.slug }}" class="text-slate-900 no-underline hover:text-orange-300 dark:text-white dark:hover:text-orange-100" data-hx-boost="false" data-action="function-filter#select" data-function-filter-group-param="{{ group.slug }}">{{ group.label }}</a>
+                        </h3>
+                        <div class="space-y-4">
+                            {% for definition in group.definitions %}
+                                {% include 'documentation/_signature_card.html.twig' with {id: 'function_' ~ definition.name, card_attribute: 'data-dsl-function', name: definition.name, source_url: definition.githubUrl, docs: docs[definition.name], code: definition.toString, links: links[definition.name] ?? {}} %}
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endfor %}
+            {% endif %}
+{% endblock %}
+
+{% block right_aside %}
+        {% if function_rows|length %}
+        <aside class="hidden lg:block order-3">
+            <nav aria-label="Functions">{{ _self.function_list(function_rows) }}</nav>
+        </aside>
+        {% endif %}
+{% endblock %}

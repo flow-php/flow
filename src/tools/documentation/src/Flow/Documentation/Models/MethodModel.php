@@ -8,6 +8,8 @@ use Roave\BetterReflection\Reflection\ReflectionMethod;
 
 use function base64_encode;
 use function Flow\Types\DSL\type_array;
+use function Flow\Types\DSL\type_boolean;
+use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
@@ -18,7 +20,10 @@ final readonly class MethodModel
         public string $name,
         public ParametersModel $parameters,
         public TypesModel $returnType,
-        public ?string $docComment = null,
+        public ?string $docComment,
+        public ?int $line,
+        public bool $abstract,
+        public bool $final,
     ) {}
 
     /**
@@ -31,6 +36,9 @@ final readonly class MethodModel
             'parameters' => type_array(),
             'return_type' => type_array(),
             'doc_comment' => type_optional(type_string()),
+            'line' => type_optional(type_integer()),
+            'abstract' => type_boolean(),
+            'final' => type_boolean(),
         ])->assert($data);
 
         /** @var array<array<string, mixed>> $parameters */
@@ -43,6 +51,9 @@ final readonly class MethodModel
             ParametersModel::fromArray($parameters),
             TypesModel::fromArray($returnType),
             $data['doc_comment'],
+            $data['line'],
+            $data['abstract'],
+            $data['final'],
         );
     }
 
@@ -56,6 +67,9 @@ final readonly class MethodModel
             ParametersModel::fromMethodReflection($reflectionMethod),
             $returnTypeReflection !== null ? TypesModel::fromReflection($returnTypeReflection) : new TypesModel([]),
             $docComment !== null ? base64_encode($docComment) : null,
+            $reflectionMethod->isInternal() ? null : $reflectionMethod->getStartLine(),
+            $reflectionMethod->isAbstract(),
+            $reflectionMethod->isFinal(),
         );
     }
 
@@ -77,6 +91,9 @@ final readonly class MethodModel
             'parameters' => $this->parameters->normalize(),
             'return_type' => $this->returnType->normalize(),
             'doc_comment' => $this->docComment,
+            'line' => $this->line,
+            'abstract' => $this->abstract,
+            'final' => $this->final,
         ];
     }
 }

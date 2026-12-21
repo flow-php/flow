@@ -221,7 +221,7 @@ US 9970.00
 PL 9950.00
 ```
 
-[`parquet_query`](/documentation/dsl/parquet/parquet-query) with `select` reads two columns out of five. The ids, the emails and the dates stay on the disk.
+[`parquet_query`](/documentation/api/namespace/flow.parquet.dsl/#function_parquet_query) with `select` reads two columns out of five. The ids, the emails and the dates stay on the disk.
 `amount` comes back as a float, there is nothing to cast.
 
 ## Find rows in a Parquet file without reading all of it
@@ -363,8 +363,8 @@ data_frame()
 5 rows
 ```
 
-[`from_csv`](/documentation/dsl/csv/from-csv) detects the type of every column, and [`to_parquet`](/documentation/dsl/parquet/to-parquet) builds the Parquet schema from them, so we don't write one. The options are the same object the `Writer` took.
-The second pipeline is the revenue report from the beginning, this time with [`from_parquet`](/documentation/dsl/parquet/from-parquet).
+[`from_csv`](/documentation/api/namespace/flow.etl.adapter.csv/#function_from_csv) detects the type of every column, and [`to_parquet`](/documentation/api/namespace/flow.etl.adapter.parquet/#function_to_parquet) builds the Parquet schema from them, so we don't write one. The options are the same object the `Writer` took.
+The second pipeline is the revenue report from the beginning, this time with [`from_parquet`](/documentation/api/namespace/flow.etl.adapter.parquet/#function_from_parquet).
 
 ## How fast is Parquet in PHP
 

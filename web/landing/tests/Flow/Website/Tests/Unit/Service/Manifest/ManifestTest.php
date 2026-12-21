@@ -31,6 +31,18 @@ final class ManifestTest extends TestCase
         static::assertSame('core', $all['flow-php/etl']['type']);
     }
 
+    public function test_description_is_read_from_the_package_composer_json(): void
+    {
+        $manifest = new Manifest(__DIR__ . '/../../../Fixtures/ApiReference/manifest.json');
+
+        static::assertSame(
+            'PHP ETL - Extract Transform Load - Data processing framework',
+            $manifest->description('flow-php/etl'),
+        );
+        static::assertNull($manifest->description('flow-php/symfony-telemetry-bundle'));
+        static::assertNull($manifest->description('flow-php/nonexistent'));
+    }
+
     public function test_by_name_returns_null_for_unknown_package(): void
     {
         $manifest = new Manifest($this->writeManifest([

@@ -115,7 +115,7 @@ Six orders became six numbers, and a million orders would become the same six.
 The counter answers the first question: three, two and one.
 The histogram answers the second one. For every country it keeps the count, the sum, the smallest and the biggest value, and how many values fell into each range. A slow save of 140ms in the US is visible as `max=140`, and an average would hide it.
 
-`flush` sends what the script collected. [`console_exporter`](/documentation/dsl/telemetry/console-exporter) prints it, and it's the only line that changes when the numbers go to a real tool.
+`flush` sends what the script collected. [`console_exporter`](/documentation/api/namespace/flow.telemetry.dsl/#function_console_exporter) prints it, and it's the only line that changes when the numbers go to a real tool.
 
 ## Why a metric with an id in it explodes
 
@@ -176,7 +176,7 @@ $telemetry->flush();
 Five hundred ids would be five hundred numbers, each of them `1`. That's the log line again, only more expensive: a monitoring tool stores every one of them as its own series.
 
 The number of different attribute sets of one metric is its cardinality.
-[`metric_limits`](/documentation/dsl/telemetry/metric-limits) sets how many one instrument can have. We set three to see it happen, and the default is 2000.
+[`metric_limits`](/documentation/api/namespace/flow.telemetry.dsl/#function_metric_limits) sets how many one instrument can have. We set three to see it happen, and the default is 2000.
 Past the limit nothing is lost: the other 497 orders are counted in one number with `otel.metric.overflow`. The total is still 500.
 
 ## Which attributes to put on a metric

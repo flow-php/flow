@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Website\Service\Markdown;
 
+use Flow\Website\Service\Documentation\ApiReference;
 use Flow\Website\Service\Manifest\Manifest;
 use League\CommonMark\CommonMarkConverter;
 use League\CommonMark\Event\DocumentParsedEvent;
@@ -29,6 +30,7 @@ final readonly class LeagueCommonMarkConverterFactory
         private Packages $packages,
         private Manifest $manifest,
         private Environment $twig,
+        private ApiReference $apiReference,
     ) {}
 
     public function __invoke(): CommonMarkConverter
@@ -88,7 +90,10 @@ final readonly class LeagueCommonMarkConverterFactory
                 new FlowVersionReplacer(type_string()->assert($this->parameters->get('flow_version'))),
             )
             ->addEventListener(DocumentParsedEvent::class, new FlowManifestRenderer($this->manifest))
-            ->addEventListener(DocumentParsedEvent::class, new FlowPackageNavRenderer($this->manifest))
+            ->addEventListener(
+                DocumentParsedEvent::class,
+                new FlowPackageNavRenderer($this->manifest, $this->apiReference),
+            )
             ->addEventListener(DocumentParsedEvent::class, new FlowDocLinkRenderer())
             ->addEventListener(DocumentParsedEvent::class, new FlowCodeTabsRenderer());
 

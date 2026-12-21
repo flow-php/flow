@@ -146,8 +146,8 @@ data_frame()
 5 rows
 ```
 
-[`from_excel`](/documentation/dsl/excel/from-excel) reads the sheet row by row, so the workbook is never in memory as a whole.
-`groupBy` with [`sum`](/documentation/dsl/core/sum) adds up the amounts per country, and `sortBy` puts the biggest one first.
+[`from_excel`](/documentation/api/namespace/flow.etl.adapter.excel.dsl/#function_from_excel) reads the sheet row by row, so the workbook is never in memory as a whole.
+`groupBy` with [`sum`](/documentation/api/namespace/flow.etl.dsl/#function_sum) adds up the amounts per country, and `sortBy` puts the biggest one first.
 
 From here, putting the orders into a database is the same as in [Import a CSV file into MySQL or PostgreSQL](/guides/import-csv-file-into-mysql-or-postgresql-in-php). Only the reader changes, `from_excel` in place of `from_csv`.
 

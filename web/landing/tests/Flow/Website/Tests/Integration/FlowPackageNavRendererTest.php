@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\Website\Tests\Integration;
 
+use Flow\Website\Service\Documentation\ApiReference;
+use Flow\Website\Service\Documentation\DSLDefinitions;
 use Flow\Website\Service\Manifest\Manifest;
 use Flow\Website\Service\Markdown\FlowPackageNavRenderer;
 use League\CommonMark\CommonMarkConverter;
@@ -85,18 +87,15 @@ final class FlowPackageNavRendererTest extends TestCase
                 'type' => 'core',
                 'links' => [
                     'documentation' => '/documentation/components/core/core',
-                    'api' => '/documentation/api/core',
-                    'dsl' => '/documentation/api/core/namespaces/flow-etl-dsl.html',
-                    'files' => '/documentation/api/core/indices/files.html',
+                    'api' => '/documentation/api/package/flow-php/etl/',
                     'architecture' => '/documentation/components/core/architecture',
                 ],
             ],
         ], "---\npackage: flow-php/etl\n---\n\n[PACKAGE_NAV:install]\n");
 
         static::assertStringContainsString('>Architecture</a>', $html);
+        static::assertStringContainsString('href="/documentation/api/package/flow-php/etl/"', $html);
         static::assertStringContainsString('>API Reference</a>', $html);
-        static::assertStringContainsString('>DSL</a>', $html);
-        static::assertStringContainsString('>Files</a>', $html);
     }
 
     public function test_install_variant_renders_documentation_packagist_and_github(): void
@@ -185,7 +184,17 @@ final class FlowPackageNavRendererTest extends TestCase
             $converter
                 ->getEnvironment()
                 ->addExtension(new FrontMatterExtension())
-                ->addEventListener(DocumentParsedEvent::class, new FlowPackageNavRenderer(new Manifest($manifestPath)));
+                ->addEventListener(
+                    DocumentParsedEvent::class,
+                    new FlowPackageNavRenderer(
+                        new Manifest($manifestPath),
+                        ApiReference::fromJson(
+                            __DIR__ . '/../Fixtures/ApiReference/api.json',
+                            new Manifest(__DIR__ . '/../Fixtures/ApiReference/manifest.json'),
+                            DSLDefinitions::fromJson(__DIR__ . '/../Fixtures/ApiReference/dsl.json'),
+                        ),
+                    ),
+                );
 
             return (string) $converter->convert($markdown);
         } finally {

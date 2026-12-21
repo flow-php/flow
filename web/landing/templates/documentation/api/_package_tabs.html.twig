@@ -1,0 +1,9 @@
+{%- if nav.package -%}
+    <a href="{{ nav.package.url }}" class="api-tree-package" data-api-nav-package>{{ nav.package.name|e|replace({'-': '-<wbr>', '/': '/<wbr>'})|raw }}</a>
+    {%- if nav.package.functions_url -%}
+        <div class="api-tree-tabs" data-api-nav-tabs>
+            <a href="{{ nav.package.url }}" class="api-tree-tab"{% if active == 'types' %} aria-current="true"{% endif %} data-api-nav-tab="types">API <small>{{ nav.package.types }}</small></a>
+            <a href="{{ nav.package.functions_url }}" class="api-tree-tab"{% if active == 'functions' %} aria-current="true"{% endif %} data-api-nav-tab="functions">DSL <small>{{ nav.package.functions }}</small></a>
+        </div>
+    {%- endif -%}
+{%- endif -%}

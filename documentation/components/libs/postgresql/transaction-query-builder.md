@@ -317,4 +317,4 @@ The `IsolationLevel` enum provides four standard SQL isolation levels:
 
 ## DSL Functions Reference
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

@@ -1,10 +1,10 @@
 <details class="tag-filter-menu" name="tag-filter" data-tag-filter-target="menu" data-menu-close-target="menu">
     <summary class="tag-filter-trigger">
-        <span class="tag-filter-label">I want to</span>
-        <span class="tag-filter-selected" data-tag-filter-selected data-placeholder="do anything">do anything</span>
+        <span class="tag-filter-label">{{ action_label|default('I want to') }}</span>
+        <span class="tag-filter-selected" data-tag-filter-selected data-placeholder="{{ action_placeholder|default('do anything') }}">{{ action_placeholder|default('do anything') }}</span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tag-filter-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
-    <div class="tag-filter-panel" role="group" aria-label="I want to" data-tag-filter-actions>
+    <div class="tag-filter-panel" role="group" aria-label="{{ action_label|default('I want to') }}" data-tag-filter-actions>
         {% for action, count in actions %}
             <button type="button" class="tag-filter-option" aria-pressed="false" data-tag-filter-target="button" data-tag-filter-tag-param="{{ action }}" data-tag-filter-kind-param="action" data-action="tag-filter#select">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="tag-filter-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>

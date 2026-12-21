@@ -200,7 +200,7 @@ A `write` in the middle doesn't end anything. The same rows go on to the next st
 
 ## Put the failed requests aside
 
-The second `write` is a branch. [`to_branch`](/documentation/dsl/core/to-branch) takes a condition, and only the responses that match it go to its file.
+The second `write` is a branch. [`to_branch`](/documentation/api/namespace/flow.etl.dsl/#function_to_branch) takes a condition, and only the responses that match it go to its file.
 
 With a wrong token the API answers 401. Flow stops asking, and the response is in `failed-2026-11-18.jsonl`:
 

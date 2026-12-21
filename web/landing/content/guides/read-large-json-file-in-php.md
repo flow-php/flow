@@ -138,8 +138,8 @@ data_frame()
 5 rows
 ```
 
-[`from_json`](/documentation/dsl/json/from-json) reads the file one order at a time, so it doesn't matter how big the file is.
-`groupBy` with [`sum`](/documentation/dsl/core/sum) adds up the amounts per country, and `sortBy` puts the biggest one first.
+[`from_json`](/documentation/api/namespace/flow.etl.adapter.json/#function_from_json) reads the file one order at a time, so it doesn't matter how big the file is.
+`groupBy` with [`sum`](/documentation/api/namespace/flow.etl.dsl/#function_sum) adds up the amounts per country, and `sortBy` puts the biggest one first.
 
 ## How much memory does a large JSON file take in PHP
 

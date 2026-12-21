@@ -514,4 +514,4 @@ echo $query->toSql();
 // DROP SEQUENCE IF EXISTS user_id_seq CASCADE
 ```
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

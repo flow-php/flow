@@ -728,4 +728,4 @@ echo $query->toSql();
 
 ## DSL Functions Reference
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

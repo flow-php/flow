@@ -23,23 +23,6 @@ final readonly class PackageMeta
         'postgresql' => 'PostgreSQL',
     ];
 
-    private const array DSL_MODULE_COMPONENT = [
-        'core' => 'Core',
-        'csv' => 'CSV',
-        'json' => 'JSON',
-        'xml' => 'XML',
-        'parquet' => 'Parquet',
-        'avro' => 'Avro',
-        'text' => 'Text',
-        'http' => 'HTTP',
-        'doctrine' => 'Doctrine',
-        'chartjs' => 'ChartJS',
-        'meilisearch' => 'Meilisearch',
-        'google-sheet' => 'Google Sheet',
-        'logger' => 'Logger',
-        'excel' => 'Excel',
-    ];
-
     private const array NAME_OVERRIDE = [
         'flow-php/etl' => 'Core',
     ];
@@ -47,11 +30,6 @@ final readonly class PackageMeta
     public function __construct(
         private Manifest $manifest,
     ) {}
-
-    public function forDslModule(string $module): ?string
-    {
-        return self::DSL_MODULE_COMPONENT[strtolower($module)] ?? null;
-    }
 
     public function forPackage(string $packageName): ?string
     {

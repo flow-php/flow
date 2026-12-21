@@ -1,8 +1,8 @@
 import { highlightCode } from "@lezer/highlight"
 import { php } from "@codemirror/lang-php"
 import { flowHighlightStyle, flowLightHighlightStyle } from "./themes/theme-flow.js"
-import { EditorView, hoverTooltip, showTooltip } from "@codemirror/view"
-import { StateField } from "@codemirror/state"
+import { Decoration, EditorView, hoverTooltip, showTooltip } from "@codemirror/view"
+import { RangeSetBuilder, StateField } from "@codemirror/state"
 import {
     activeParameterIndex,
     documentationUrl,
@@ -180,7 +180,7 @@ function docElement(doc) {
     return root.childElementCount > 0 ? root : null
 }
 
-export function infoElement(entry, heading = null, url = entry.documentation) {
+export function infoElement(entry, heading = null, url = entry.url) {
     const root = document.createElement("div")
 
     if (heading) root.append(textElement(heading, "cm-flow-tooltip-heading"))
@@ -196,9 +196,12 @@ export function infoElement(entry, heading = null, url = entry.documentation) {
 }
 
 function withDocumentationLink(element, url) {
-    if (url) element.append(documentationLink(url))
+    if (!url) return element
 
-    return element
+    const root = document.createElement("div")
+    root.append(element, documentationLink(url))
+
+    return root
 }
 
 function symbolElement(symbol) {
@@ -279,5 +282,39 @@ export const flowDocumentationLinks = EditorView.domEventHandlers({
         return true
     }
 })
+
+export function flowTypeLinks(links) {
+    const decorations = (view) => {
+        const builder = new RangeSetBuilder()
+        const text = view.state.doc.toString()
+
+        for (const match of text.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
+            if (Object.hasOwn(links, match[0]) && text[match.index - 1] !== "$") {
+                builder.add(match.index, match.index + match[0].length, Decoration.mark({ class: "cm-type-link", attributes: { "data-type-link": links[match[0]] } }))
+            }
+        }
+
+        return builder.finish()
+    }
+
+    return [
+        EditorView.decorations.of(decorations),
+        EditorView.domEventHandlers({
+            click(event) {
+                const link = event.target.closest?.("[data-type-link]")
+
+                // A drag that selected text is a copy, not a click on the link.
+                if (!link || window.getSelection()?.toString()) return false
+
+                event.preventDefault()
+
+                if (event.metaKey || event.ctrlKey) window.open(link.dataset.typeLink, "_blank")
+                else window.location.assign(link.dataset.typeLink)
+
+                return true
+            }
+        }),
+    ]
+}
 
 export const flowTooltips = [flowHover, flowSignatureHints, flowDocumentationLinks]

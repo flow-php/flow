@@ -26,13 +26,9 @@ final readonly class DocumentationLinks
 {
     private const SITE = 'https://flow-php.com';
 
-    /**
-     * Paths the site serves from generated data rather than from a file under documentation/:
-     * the phpDocumentor dump, the DSL reference built from dsl.json, and the example corpus.
-     */
+    // Served from generated data, no file under documentation/ backs these paths.
     private const GENERATED = [
         '/documentation/api/',
-        '/documentation/dsl/',
         '/documentation/example/',
         '/documentation/examples',
     ];

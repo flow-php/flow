@@ -318,4 +318,4 @@ echo $query->toSql();
 // INSERT INTO public.users (name) VALUES ('John')
 ```
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

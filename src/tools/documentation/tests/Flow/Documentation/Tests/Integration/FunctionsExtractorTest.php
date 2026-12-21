@@ -28,6 +28,7 @@ final class FunctionsExtractorTest extends TestCase
         static::assertSame([], $functions[1]->returnType->types);
         static::assertEquals(
             [
+                'id' => '\\Flow\\Documentation\\Tests\\Integration\\doSomething()',
                 'name' => 'doSomething',
                 'namespace' => 'Flow\Documentation\Tests\Integration',
                 'parameters' => [

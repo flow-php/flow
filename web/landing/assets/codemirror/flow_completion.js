@@ -170,7 +170,7 @@ function methodOptions(receivers) {
 
 function staticOptions(fqn) {
     const constants = [...membersOf(fqn, "constants").values()].map(({ member, owner }) => ({
-        label: member,
+        label: member.name,
         type: "constant",
         detail: shortClassName(owner)
     }))

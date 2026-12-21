@@ -7,9 +7,7 @@
             "type": "core",
             "links": {
                 "documentation": "/documentation/components/core/core",
-                "api": "/documentation/api/core",
-                "files": "/documentation/api/core/indices/files.html",
-                "dsl": "/documentation/api/core/namespaces/flow-etl-dsl.html"
+                "api": "/documentation/api/package/flow-php/etl/"
             }
         },
         {
@@ -18,8 +16,7 @@
             "type": "cli",
             "links": {
                 "documentation": "/documentation/components/cli/docs",
-                "api": "/documentation/api/cli",
-                "files": "/documentation/api/cli/indices/files.html"
+                "api": "/documentation/api/package/flow-php/cli/"
             }
         },
         {
@@ -36,28 +33,27 @@
             "type": "adapter",
             "links": {
                 "documentation": "/documentation/components/adapters/chartjs",
-                "api": "/documentation/api/adapter/chartjs",
-                "files": "/documentation/api/adapter/chartjs/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-chartjs/"
             }
         },
         {
             "name": "flow-php/etl-adapter-csv",
             "path": "src/adapter/etl-adapter-csv",
             "type": "adapter",
+            "technologies": ["CSV"],
             "links": {
                 "documentation": "/documentation/components/adapters/csv",
-                "api": "/documentation/api/adapter/csv",
-                "files": "/documentation/api/adapter/csv/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-csv/"
             }
         },
         {
             "name": "flow-php/etl-adapter-doctrine",
             "path": "src/adapter/etl-adapter-doctrine",
             "type": "adapter",
+            "technologies": ["Database"],
             "links": {
                 "documentation": "/documentation/components/adapters/doctrine",
-                "api": "/documentation/api/adapter/doctrine",
-                "files": "/documentation/api/adapter/doctrine/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-doctrine/"
             }
         },
         {
@@ -66,28 +62,27 @@
             "type": "adapter",
             "links": {
                 "documentation": "/documentation/components/adapters/google-sheet",
-                "api": "/documentation/api/adapter/google-sheet",
-                "files": "/documentation/api/adapter/google-sheet/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-google-sheet/"
             }
         },
         {
             "name": "flow-php/etl-adapter-http",
             "path": "src/adapter/etl-adapter-http",
             "type": "adapter",
+            "technologies": ["REST API"],
             "links": {
                 "documentation": "/documentation/components/adapters/http",
-                "api": "/documentation/api/adapter/http",
-                "files": "/documentation/api/adapter/http/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-http/"
             }
         },
         {
             "name": "flow-php/etl-adapter-json",
             "path": "src/adapter/etl-adapter-json",
             "type": "adapter",
+            "technologies": ["JSON"],
             "links": {
                 "documentation": "/documentation/components/adapters/json",
-                "api": "/documentation/api/adapter/json",
-                "files": "/documentation/api/adapter/json/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-json/"
             }
         },
         {
@@ -96,118 +91,117 @@
             "type": "adapter",
             "links": {
                 "documentation": "/documentation/components/adapters/logger",
-                "api": "/documentation/api/adapter/logger",
-                "files": "/documentation/api/adapter/logger/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-logger/"
             }
         },
         {
             "name": "flow-php/etl-adapter-parquet",
             "path": "src/adapter/etl-adapter-parquet",
             "type": "adapter",
+            "technologies": ["Parquet"],
             "links": {
                 "documentation": "/documentation/components/adapters/parquet",
-                "api": "/documentation/api/adapter/parquet",
-                "files": "/documentation/api/adapter/parquet/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-parquet/"
             }
         },
         {
             "name": "flow-php/etl-adapter-text",
             "path": "src/adapter/etl-adapter-text",
             "type": "adapter",
+            "technologies": ["Text"],
             "links": {
                 "documentation": "/documentation/components/adapters/text",
-                "api": "/documentation/api/adapter/text",
-                "files": "/documentation/api/adapter/text/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-text/"
             }
         },
         {
             "name": "flow-php/etl-adapter-xml",
             "path": "src/adapter/etl-adapter-xml",
             "type": "adapter",
+            "technologies": ["XML"],
             "links": {
                 "documentation": "/documentation/components/adapters/xml",
-                "api": "/documentation/api/adapter/xml",
-                "files": "/documentation/api/adapter/xml/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-xml/"
             }
         },
         {
             "name": "flow-php/etl-adapter-excel",
             "path": "src/adapter/etl-adapter-excel",
             "type": "adapter",
+            "technologies": ["Excel"],
             "links": {
                 "documentation": "/documentation/components/adapters/excel",
-                "api": "/documentation/api/adapter/excel",
-                "files": "/documentation/api/adapter/excel/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-excel/"
             }
         },
         {
             "name": "flow-php/filesystem-async-aws-bridge",
             "path": "src/bridge/filesystem/async-aws",
             "type": "bridge",
+            "technologies": ["S3"],
             "links": {
                 "documentation": "/documentation/components/bridges/filesystem-async-aws-bridge",
-                "api": "/documentation/api/bridge/filesystem/async-aws",
-                "files": "/documentation/api/bridge/filesystem/async-aws/indices/files.html"
+                "api": "/documentation/api/package/flow-php/filesystem-async-aws-bridge/"
             }
         },
         {
             "name": "flow-php/filesystem-azure-bridge",
             "path": "src/bridge/filesystem/azure",
             "type": "bridge",
+            "technologies": ["Azure"],
             "links": {
                 "documentation": "/documentation/components/bridges/filesystem-azure-bridge",
-                "api": "/documentation/api/bridge/filesystem/azure",
-                "files": "/documentation/api/bridge/filesystem/azure/indices/files.html"
+                "api": "/documentation/api/package/flow-php/filesystem-azure-bridge/"
             }
         },
         {
             "name": "flow-php/filesystem-sftp-bridge",
             "path": "src/bridge/filesystem/sftp",
             "type": "bridge",
+            "technologies": ["SFTP"],
             "links": {
                 "documentation": "/documentation/components/bridges/filesystem-sftp-bridge",
-                "api": "/documentation/api/bridge/filesystem/sftp",
-                "files": "/documentation/api/bridge/filesystem/sftp/indices/files.html"
+                "api": "/documentation/api/package/flow-php/filesystem-sftp-bridge/"
             }
         },
         {
             "name": "flow-php/monolog-http-bridge",
             "path": "src/bridge/monolog/http",
             "type": "bridge",
+            "technologies": ["REST API"],
             "links": {
                 "documentation": "/documentation/components/bridges/monolog-http-bridge",
-                "api": "/documentation/api/bridge/monolog/http",
-                "files": "/documentation/api/bridge/monolog/http/indices/files.html"
+                "api": "/documentation/api/package/flow-php/monolog-http-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-http-foundation-bridge",
             "path": "src/bridge/symfony/http-foundation",
             "type": "bridge",
+            "technologies": ["Symfony"],
             "links": {
                 "documentation": "/documentation/components/bridges/symfony-http-foundation-bridge",
-                "api": "/documentation/api/bridge/symfony/http-foundation",
-                "files": "/documentation/api/bridge/symfony/http-foundation/indices/files.html"
+                "api": "/documentation/api/package/flow-php/symfony-http-foundation-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-console-bridge",
             "path": "src/bridge/symfony/console",
             "type": "bridge",
+            "technologies": ["Symfony"],
             "links": {
                 "documentation": "/documentation/components/bridges/symfony-console-bridge",
-                "api": "/documentation/api/bridge/symfony/console",
-                "files": "/documentation/api/bridge/symfony/console/indices/files.html"
+                "api": "/documentation/api/package/flow-php/symfony-console-bridge/"
             }
         },
         {
             "name": "flow-php/openapi-specification-bridge",
             "path": "src/bridge/openapi/specification",
             "type": "bridge",
+            "technologies": ["REST API"],
             "links": {
                 "documentation": "/documentation/components/bridges/openapi-specification-bridge",
-                "api": "/documentation/api/bridge/openapi/specification",
-                "files": "/documentation/api/bridge/openapi/specification/indices/files.html"
+                "api": "/documentation/api/package/flow-php/openapi-specification-bridge/"
             }
         },
         {
@@ -216,28 +210,27 @@
             "type": "lib",
             "links": {
                 "documentation": "/documentation/components/libs/array-dot",
-                "api": "/documentation/api/lib/array-dot",
-                "files": "/documentation/api/lib/array-dot/indices/files.html"
+                "api": "/documentation/api/package/flow-php/array-dot/"
             }
         },
         {
             "name": "flow-php/azure-sdk",
             "path": "src/lib/azure-sdk",
             "type": "lib",
+            "technologies": ["Azure"],
             "links": {
                 "documentation": "/documentation/components/libs/azure-sdk",
-                "api": "/documentation/api/lib/azure-sdk",
-                "files": "/documentation/api/lib/azure-sdk/indices/files.html"
+                "api": "/documentation/api/package/flow-php/azure-sdk/"
             }
         },
         {
             "name": "flow-php/doctrine-dbal-bulk",
             "path": "src/lib/doctrine-dbal-bulk",
             "type": "lib",
+            "technologies": ["Database"],
             "links": {
                 "documentation": "/documentation/components/libs/doctrine-dbal-bulk",
-                "api": "/documentation/api/lib/doctrine-dbal-bulk",
-                "files": "/documentation/api/lib/doctrine-dbal-bulk/indices/files.html"
+                "api": "/documentation/api/package/flow-php/doctrine-dbal-bulk/"
             }
         },
         {
@@ -252,31 +245,30 @@
             "name": "flow-php/filesystem",
             "path": "src/lib/filesystem",
             "type": "lib",
+            "technologies": ["Local files"],
             "links": {
                 "documentation": "/documentation/components/libs/filesystem",
-                "api": "/documentation/api/lib/filesystem",
-                "files": "/documentation/api/lib/filesystem/indices/files.html",
-                "dsl": "/documentation/api/lib/filesystem/namespaces/flow-filesystem-dsl.html"
+                "api": "/documentation/api/package/flow-php/filesystem/"
             }
         },
         {
             "name": "flow-php/parquet",
             "path": "src/lib/parquet",
             "type": "lib",
+            "technologies": ["Parquet"],
             "links": {
                 "documentation": "/documentation/components/libs/parquet",
-                "api": "/documentation/api/lib/parquet",
-                "files": "/documentation/api/lib/parquet/indices/files.html"
+                "api": "/documentation/api/package/flow-php/parquet/"
             }
         },
         {
             "name": "flow-php/parquet-viewer",
             "path": "src/lib/parquet-viewer",
             "type": "lib",
+            "technologies": ["Parquet"],
             "links": {
                 "documentation": "/documentation/components/libs/parquet-viewer",
-                "api": "/documentation/api/lib/parquet-viewer",
-                "files": "/documentation/api/lib/parquet-viewer/indices/files.html"
+                "api": "/documentation/api/package/flow-php/parquet-viewer/"
             }
         },
         {
@@ -285,8 +277,7 @@
             "type": "lib",
             "links": {
                 "documentation": "/documentation/components/libs/snappy",
-                "api": "/documentation/api/lib/snappy",
-                "files": "/documentation/api/lib/snappy/indices/files.html"
+                "api": "/documentation/api/package/flow-php/snappy/"
             }
         },
         {
@@ -296,47 +287,47 @@
             "links": {
                 "documentation": "/documentation/components/libs/types",
                 "architecture": "/documentation/components/libs/types/architecture",
-                "api": "/documentation/api/lib/types",
-                "dsl": "/documentation/api/lib/types/namespaces/flow-types-dsl.html"
+                "api": "/documentation/api/package/flow-php/types/"
             }
         },
         {
             "name": "flow-php/postgresql",
             "path": "src/lib/postgresql",
             "type": "lib",
+            "technologies": ["PostgreSQL"],
             "links": {
                 "documentation": "/documentation/components/libs/postgresql",
-                "api": "/documentation/api/lib/postgresql",
-                "files": "/documentation/api/lib/postgresql/indices/files.html",
-                "dsl": "/documentation/api/lib/postgresql/namespaces/flow-pgquery-dsl.html"
+                "api": "/documentation/api/package/flow-php/postgresql/"
             }
         },
         {
             "name": "flow-php/phpunit-postgresql-bridge",
             "path": "src/bridge/phpunit/postgresql",
             "type": "bridge",
+            "technologies": ["PostgreSQL"],
             "links": {
                 "documentation": "/documentation/components/bridges/phpunit-postgresql-bridge",
-                "api": "/documentation/api/bridge/phpunit/postgresql"
+                "api": "/documentation/api/package/flow-php/phpunit-postgresql-bridge/"
             }
         },
         {
             "name": "flow-php/phpunit-telemetry-bridge",
             "path": "src/bridge/phpunit/telemetry",
             "type": "bridge",
+            "technologies": ["OpenTelemetry"],
             "links": {
                 "documentation": "/documentation/components/bridges/phpunit-telemetry-bridge",
-                "api": "/documentation/api/bridge/phpunit/telemetry"
+                "api": "/documentation/api/package/flow-php/phpunit-telemetry-bridge/"
             }
         },
         {
             "name": "flow-php/etl-adapter-postgresql",
             "path": "src/adapter/etl-adapter-postgresql",
             "type": "adapter",
+            "technologies": ["PostgreSQL"],
             "links": {
                 "documentation": "/documentation/components/adapters/postgresql",
-                "api": "/documentation/api/adapter/postgresql",
-                "files": "/documentation/api/adapter/postgresql/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-postgresql/"
             }
         },
         {
@@ -345,132 +336,147 @@
             "type": "adapter",
             "links": {
                 "documentation": "/documentation/components/adapters/seal",
-                "api": "/documentation/api/adapter/seal",
-                "files": "/documentation/api/adapter/seal/indices/files.html"
+                "api": "/documentation/api/package/flow-php/etl-adapter-seal/"
             }
         },
         {
             "name": "flow-php/monolog-telemetry-bridge",
             "path": "src/bridge/monolog/telemetry",
             "type": "bridge",
+            "technologies": ["OpenTelemetry"],
             "links": {
                 "documentation": "/documentation/components/bridges/monolog-telemetry-bridge",
-                "api": "/documentation/api/bridge/monolog/telemetry",
-                "dsl": "/documentation/api/bridge/monolog/telemetry/namespaces/flow-bridge-monolog-telemetry-dsl.html"
+                "api": "/documentation/api/package/flow-php/monolog-telemetry-bridge/"
             }
         },
         {
             "name": "flow-php/psr18-telemetry-bridge",
             "path": "src/bridge/psr18/telemetry",
             "type": "bridge",
+            "technologies": ["OpenTelemetry"],
             "links": {
-                "documentation": "/documentation/components/bridges/psr18-telemetry-bridge"
+                "documentation": "/documentation/components/bridges/psr18-telemetry-bridge",
+                "api": "/documentation/api/package/flow-php/psr18-telemetry-bridge/"
             }
         },
         {
             "name": "flow-php/psr3-telemetry-bridge",
             "path": "src/bridge/psr3/telemetry",
             "type": "bridge",
+            "technologies": ["OpenTelemetry"],
             "links": {
                 "documentation": "/documentation/components/bridges/psr3-telemetry-bridge",
-                "api": "/documentation/api/bridge/psr3/telemetry",
-                "dsl": "/documentation/api/bridge/psr3/telemetry/namespaces/flow-bridge-psr3-telemetry-dsl.html"
+                "api": "/documentation/api/package/flow-php/psr3-telemetry-bridge/"
             }
         },
         {
             "name": "flow-php/psr7-telemetry-bridge",
             "path": "src/bridge/psr7/telemetry",
             "type": "bridge",
+            "technologies": ["OpenTelemetry"],
             "links": {
-                "documentation": "/documentation/components/bridges/psr7-telemetry-bridge"
+                "documentation": "/documentation/components/bridges/psr7-telemetry-bridge",
+                "api": "/documentation/api/package/flow-php/psr7-telemetry-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-http-foundation-telemetry-bridge",
             "path": "src/bridge/symfony/http-foundation-telemetry",
             "type": "bridge",
+            "technologies": ["Symfony", "OpenTelemetry"],
             "links": {
-                "documentation": "/documentation/components/bridges/symfony-http-foundation-telemetry-bridge"
+                "documentation": "/documentation/components/bridges/symfony-http-foundation-telemetry-bridge",
+                "api": "/documentation/api/package/flow-php/symfony-http-foundation-telemetry-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-filesystem-bundle",
             "path": "src/bridge/symfony/filesystem-bundle",
             "type": "bridge",
+            "technologies": ["Symfony"],
             "links": {
-                "documentation": "/documentation/components/bridges/symfony-filesystem-bundle"
+                "documentation": "/documentation/components/bridges/symfony-filesystem-bundle",
+                "api": "/documentation/api/package/flow-php/symfony-filesystem-bundle/"
             }
         },
         {
             "name": "flow-php/symfony-filesystem-cache-bridge",
             "path": "src/bridge/symfony/filesystem-cache",
             "type": "bridge",
+            "technologies": ["Symfony"],
             "links": {
                 "documentation": "/documentation/components/bridges/symfony-filesystem-cache-bridge",
-                "api": "/documentation/api/bridge/symfony-filesystem-cache"
+                "api": "/documentation/api/package/flow-php/symfony-filesystem-cache-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-postgresql-bundle",
             "path": "src/bridge/symfony/postgresql-bundle",
             "type": "bridge",
+            "technologies": ["Symfony", "PostgreSQL"],
             "links": {
-                "documentation": "/documentation/components/bridges/symfony-postgresql-bundle"
+                "documentation": "/documentation/components/bridges/symfony-postgresql-bundle",
+                "api": "/documentation/api/package/flow-php/symfony-postgresql-bundle/"
             }
         },
         {
             "name": "flow-php/symfony-postgresql-cache-bridge",
             "path": "src/bridge/symfony/postgresql-cache",
             "type": "bridge",
+            "technologies": ["Symfony", "PostgreSQL"],
             "links": {
                 "documentation": "/documentation/components/bridges/symfony-postgresql-cache-bridge",
-                "api": "/documentation/api/bridge/symfony-postgresql-cache"
+                "api": "/documentation/api/package/flow-php/symfony-postgresql-cache-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-postgresql-messenger-bridge",
             "path": "src/bridge/symfony/postgresql-messenger",
             "type": "bridge",
+            "technologies": ["Symfony", "PostgreSQL"],
             "links": {
                 "documentation": "/documentation/components/bridges/symfony-postgresql-messenger-bridge",
-                "api": "/documentation/api/bridge/symfony-postgresql-messenger"
+                "api": "/documentation/api/package/flow-php/symfony-postgresql-messenger-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-postgresql-session-bridge",
             "path": "src/bridge/symfony/postgresql-session",
             "type": "bridge",
+            "technologies": ["Symfony", "PostgreSQL"],
             "links": {
                 "documentation": "/documentation/components/bridges/symfony-postgresql-session-bridge",
-                "api": "/documentation/api/bridge/symfony-postgresql-session"
+                "api": "/documentation/api/package/flow-php/symfony-postgresql-session-bridge/"
             }
         },
         {
             "name": "flow-php/symfony-telemetry-bundle",
             "path": "src/bridge/symfony/telemetry-bundle",
             "type": "bridge",
+            "technologies": ["Symfony", "OpenTelemetry"],
             "links": {
-                "documentation": "/documentation/components/bridges/symfony-telemetry-bundle"
+                "documentation": "/documentation/components/bridges/symfony-telemetry-bundle",
+                "api": "/documentation/api/package/flow-php/symfony-telemetry-bundle/"
             }
         },
         {
             "name": "flow-php/telemetry-otlp-bridge",
             "path": "src/bridge/telemetry/otlp",
             "type": "bridge",
+            "technologies": ["OpenTelemetry"],
             "links": {
                 "documentation": "/documentation/components/bridges/telemetry-otlp-bridge",
-                "api": "/documentation/api/bridge/telemetry/otlp",
-                "dsl": "/documentation/api/bridge/telemetry/otlp/namespaces/flow-bridge-telemetry-otlp-dsl.html"
+                "api": "/documentation/api/package/flow-php/telemetry-otlp-bridge/"
             }
         },
         {
             "name": "flow-php/telemetry",
             "path": "src/lib/telemetry",
             "type": "lib",
+            "technologies": ["OpenTelemetry"],
             "links": {
                 "documentation": "/documentation/components/libs/telemetry",
-                "api": "/documentation/api/lib/telemetry",
-                "dsl": "/documentation/api/lib/telemetry/namespaces/flow-telemetry-dsl.html"
+                "api": "/documentation/api/package/flow-php/telemetry/"
             }
         },
         {
@@ -501,9 +507,10 @@
             "name": "flow-php/postgresql-valinor-bridge",
             "path": "src/bridge/postgresql/valinor",
             "type": "bridge",
+            "technologies": ["PostgreSQL"],
             "links": {
                 "documentation": "/documentation/components/bridges/postgresql-valinor-bridge",
-                "api": "/documentation/api/bridge/postgresql/valinor"
+                "api": "/documentation/api/package/flow-php/postgresql-valinor-bridge/"
             }
         },
         {
@@ -519,7 +526,8 @@
             "path": "src/bridge/phpstan/types",
             "type": "bridge",
             "links": {
-                "documentation": "/documentation/components/bridges/phpstan-types-bridge"
+                "documentation": "/documentation/components/bridges/phpstan-types-bridge",
+                "api": "/documentation/api/package/flow-php/phpstan-types-bridge/"
             }
         }
     ]

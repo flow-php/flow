@@ -638,4 +638,4 @@ echo $query->toSql();
 // ALTER INDEX IF EXISTS idx_users_email SET TABLESPACE fast_storage
 ```
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

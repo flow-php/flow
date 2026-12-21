@@ -113,7 +113,7 @@ On the PHP side there is nothing clever, and that's the point:
 
 - The address is `localhost`. No TLS, no token, no trip over the internet.
 - The timeouts are 50ms to connect and 200ms for the request. A collector that doesn't answer costs a request at most that.
-- [`always_on_sampler`](/documentation/dsl/telemetry/always-on-sampler) keeps every span. PHP doesn't decide what is interesting.
+- [`always_on_sampler`](/documentation/api/namespace/flow.telemetry.dsl/#function_always_on_sampler) keeps every span. PHP doesn't decide what is interesting.
 - The token of the monitoring service is not in the PHP application anymore. The collector has it.
 
 ## Tail sampling in the OpenTelemetry Collector

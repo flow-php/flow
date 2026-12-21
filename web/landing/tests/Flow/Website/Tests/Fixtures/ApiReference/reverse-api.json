@@ -1,0 +1,151 @@
+[
+    {
+        "id": "\\Flow\\ETL\\IO\\Loader",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\IO\\Loader",
+        "kind": "interface",
+        "abstract": false,
+        "parent": null,
+        "interfaces": [],
+        "methods": [],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\ETL\\IO\\FileLoader",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\IO\\FileLoader",
+        "kind": "interface",
+        "abstract": false,
+        "parent": null,
+        "interfaces": [
+            "Flow\\ETL\\IO\\Loader"
+        ],
+        "methods": [],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\ETL\\IO\\AbstractLoader",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\IO\\AbstractLoader",
+        "kind": "class",
+        "abstract": true,
+        "parent": null,
+        "interfaces": [
+            "Flow\\ETL\\IO\\FileLoader"
+        ],
+        "methods": [],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\ETL\\Adapter\\CSV\\CSVLoader",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\Adapter\\CSV\\CSVLoader",
+        "kind": "class",
+        "abstract": false,
+        "parent": "Flow\\ETL\\IO\\AbstractLoader",
+        "interfaces": [],
+        "methods": [],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\ETL\\IO\\MemoryLoader",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\IO\\MemoryLoader",
+        "kind": "class",
+        "abstract": false,
+        "parent": null,
+        "interfaces": [
+            "Flow\\ETL\\IO\\Loader"
+        ],
+        "methods": [
+            {
+                "id": "\\Flow\\ETL\\IO\\MemoryLoader::create()",
+                "name": "create",
+                "parameters": [],
+                "return_type": [
+                    {
+                        "name": "MemoryLoader",
+                        "namespace": "Flow\\ETL\\IO",
+                        "is_nullable": false,
+                        "is_variadic": false
+                    }
+                ],
+                "doc_comment": null
+            }
+        ],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\ETL\\IO\\LoaderFactory",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\IO\\LoaderFactory",
+        "kind": "class",
+        "abstract": false,
+        "parent": null,
+        "interfaces": [],
+        "methods": [
+            {
+                "id": "\\Flow\\ETL\\IO\\LoaderFactory::memory()",
+                "name": "memory",
+                "parameters": [],
+                "return_type": [
+                    {
+                        "name": "MemoryLoader",
+                        "namespace": "Flow\\ETL\\IO",
+                        "is_nullable": false,
+                        "is_variadic": false
+                    }
+                ],
+                "doc_comment": "LyoqCiAqIEB0aHJvd3MgXEZsb3dcRVRMXEV4Y2VwdGlvblxJbnZhbGlkQXJndW1lbnRFeGNlcHRpb24KICov"
+            },
+            {
+                "id": "\\Flow\\ETL\\IO\\LoaderFactory::csv()",
+                "name": "csv",
+                "parameters": [],
+                "return_type": [
+                    {
+                        "name": "CSVLoader",
+                        "namespace": "Flow\\ETL\\Adapter\\CSV",
+                        "is_nullable": false,
+                        "is_variadic": false
+                    }
+                ],
+                "doc_comment": "LyoqCiAqIEB0aHJvd3MgUnVudGltZUV4Y2VwdGlvbiB3aGVuIHRoZSBmaWxlIGlzIG1pc3NpbmcKICov"
+            }
+        ],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\ETL\\Exception\\InvalidArgumentException",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\Exception\\InvalidArgumentException",
+        "kind": "class",
+        "abstract": false,
+        "parent": "InvalidArgumentException",
+        "interfaces": [],
+        "methods": [],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\ETL\\Exception\\RuntimeException",
+        "package": "flow-php/etl",
+        "name": "Flow\\ETL\\Exception\\RuntimeException",
+        "kind": "class",
+        "abstract": false,
+        "parent": "RuntimeException",
+        "interfaces": [],
+        "methods": [],
+        "static_methods": []
+    },
+    {
+        "id": "\\Flow\\Parquet\\Exception\\RuntimeException",
+        "package": "flow-php/parquet",
+        "name": "Flow\\Parquet\\Exception\\RuntimeException",
+        "kind": "class",
+        "abstract": false,
+        "parent": "RuntimeException",
+        "interfaces": [],
+        "methods": [],
+        "static_methods": []
+    }
+]

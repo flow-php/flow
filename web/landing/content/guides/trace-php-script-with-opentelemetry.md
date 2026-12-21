@@ -168,7 +168,7 @@ Every span has the same trace id, so the four of them belong to one run, and no 
 `download` has a parent, and that parent is the id of `import-orders`. We didn't indent anything, the tracer knows which span is open.
 
 `trace` starts a span, calls our function, and ends the span when the function returns or throws.
-[`console_exporter`](/documentation/dsl/telemetry/console-exporter) prints the spans. It's the place we change later to send them to a real tool, the rest of the script stays.
+[`console_exporter`](/documentation/api/namespace/flow.telemetry.dsl/#function_console_exporter) prints the spans. It's the place we change later to send them to a real tool, the rest of the script stays.
 
 ## Add details and errors to a span
 

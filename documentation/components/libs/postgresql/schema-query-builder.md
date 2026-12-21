@@ -144,4 +144,4 @@ echo $query->toSql();
 | `alter()->schema(string $name)`    | `AlterSchemaActionStep`   | Start building an ALTER SCHEMA statement |
 | `drop()->schema(string ...$names)` | `DropSchemaFinalStep`     | Start building a DROP SCHEMA statement   |
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

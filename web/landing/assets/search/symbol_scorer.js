@@ -9,6 +9,18 @@ const KIND_ORDER = { fn: 0, class: 1, method: 2 }
 // A short query is a subsequence of too many names (read in commit_prepared), so it matches by exact, prefix and boundary only.
 const MIN_SUBSEQUENCE_LENGTH = 5
 
+// Task words that name a Flow verb or storage differently: drop_duplicates, from_json, to_json, to_dbal_table_insert, postgresql_context.
+const QUERY_SYNONYMS = {
+    remove: ["drop"],
+    delete: ["drop"],
+    read: ["from"],
+    write: ["to"],
+    database: ["dbal", "postgresql"],
+}
+
+// Question words carry no name; "to" stays when it opens the query (to json).
+const QUERY_FILLERS = new Set(["how", "do", "i", "a", "an", "the", "to"])
+
 const isPublicContract = (symbol) =>
     symbol.namespace === "Flow\\ETL\\API"
     || symbol.namespace.startsWith("Flow\\ETL\\API\\")
@@ -42,7 +54,7 @@ function isSubsequence(query, key) {
         if (key[index] !== query[position]) continue
         if (position === 0) start = index
         position++
-        if (position === query.length) return index - start + 1 <= query.length * 2
+        if (position === query.length) return index - start + 1 <= query.length * 1.5
     }
 
     return false
@@ -70,12 +82,33 @@ function nameMatch(query, symbol) {
     return best === null ? null : { tier: best, detail: 0 }
 }
 
+function queryWordsOf(parts) {
+    const kept = parts.filter((word, index) => index === 0 || !QUERY_FILLERS.has(word))
+
+    return new Set([...kept, ...kept.flatMap((word) => QUERY_SYNONYMS[word] ?? [])])
+}
+
 function wordsMatch(queryWords, symbol) {
     const nameWords = words(symbol.name)
 
-    if (nameWords.length < 2 || !nameWords.every((word) => queryWords.has(word))) return null
+    if (nameWords.length === 0 || !nameWords.every((word) => queryWords.has(word))) return null
+    if (nameWords.length === 1 && !symbol.owner) return null
 
     return { tier: WORDS, detail: -new Set(nameWords).size }
+}
+
+function qualifiedMatch(ownerQuery, memberQuery, symbol, ownerPrefix = true) {
+    if (!symbol.owner) return null
+
+    const owner = symbol.owner.toLowerCase()
+
+    if (ownerPrefix ? !owner.startsWith(ownerQuery) : owner !== ownerQuery) return null
+
+    const member = memberQuery === "" ? { tier: PREFIX } : nameMatch(memberQuery, { name: symbol.name })
+
+    if (member === null) return null
+
+    return { tier: Math.max(member.tier, owner === ownerQuery ? EXACT : PREFIX), detail: 0 }
 }
 
 function namespaceMatch(querySegments, symbol) {
@@ -107,10 +140,19 @@ function matcherFor(query) {
         return (symbol) => namespaceMatch(segments, symbol)
     }
 
-    if (/\s/.test(lower)) {
-        const queryWords = new Set(lower.split(/\s+/))
+    if (lower.includes("::")) {
+        const [ownerQuery, memberQuery] = lower.split("::", 2).map((part) => part.trim())
 
-        return (symbol) => nameMatch(lower, symbol) ?? wordsMatch(queryWords, symbol)
+        return (symbol) => qualifiedMatch(ownerQuery, memberQuery, symbol)
+    }
+
+    if (/\s/.test(lower)) {
+        const parts = lower.split(/\s+/)
+        const queryWords = queryWordsOf(parts)
+
+        return (symbol) => nameMatch(lower, symbol)
+            ?? (parts.length === 2 ? qualifiedMatch(parts[0], parts[1], symbol, false) : null)
+            ?? wordsMatch(queryWords, symbol)
     }
 
     return (symbol) => nameMatch(lower, symbol)

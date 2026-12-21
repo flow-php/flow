@@ -1,0 +1,243 @@
+{% extends 'documentation/api/_layout.html.twig' %}
+
+{%- block title -%}
+    {{ short_name }} - {{ type.kind }} - API - Flow PHP
+{%- endblock -%}
+
+{%- block description -%}
+    {{ type.name }} - {{ type.kind }} documentation - Documentation - API
+{%- endblock -%}
+
+
+{% macro reference_row(entry) %}
+    {% import 'documentation/api/_doc.html.twig' as doc %}
+    <li class="flex min-w-0 items-baseline gap-2">
+        {%- if entry.kind -%}<span class="search-badge api-tree-kind shrink-0"{{ doc.kind_badge(entry.kind) }} title="{{ entry.kind }}">{{ entry.kind|first|upper }}</span>{%- endif -%}
+        {%- if entry.url -%}<a class="shrink-0 font-mono font-medium text-slate-900 no-underline hover:text-orange-300 dark:text-white dark:hover:text-orange-100" href="{{ entry.url }}">{{ entry.label }}</a>{%- else -%}<span class="shrink-0 font-mono">{{ entry.label }}</span>{%- endif -%}
+        <span class="min-w-0 truncate font-mono text-xs text-slate-500 dark:text-white/50" title="{{ entry.namespace }}">{{ entry.namespace }}</span>
+    </li>
+{% endmacro %}
+
+{% macro reference_list(id, title, entries) %}
+    <h2 id="{{ id }}" class="text-xl font-semibold tracking-tight mt-8 mb-3">{{ title }} <span class="text-sm font-normal text-slate-500 dark:text-white/50">{{ entries|length }}</span></h2>
+    <ul class="space-y-1.5 text-sm" data-api-{{ id }}>
+        {%- for entry in entries|slice(0, 10) -%}{{ _self.reference_row(entry) }}{%- endfor -%}
+    </ul>
+    {%- if entries|length > 10 -%}
+        <details class="mt-1.5" data-api-{{ id }}-more>
+            <summary class="mt-2 inline-flex cursor-pointer list-none items-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/85 dark:hover:border-white/20 dark:hover:bg-white/[0.08] [&::-webkit-details-marker]:hidden">Show {{ entries|length - 10 }} more</summary>
+            <ul class="mt-2 space-y-1.5 text-sm">
+                {%- for entry in entries|slice(10) -%}{{ _self.reference_row(entry) }}{%- endfor -%}
+            </ul>
+        </details>
+    {%- endif -%}
+{% endmacro %}
+
+{% macro member_list(all_methods, type, docs, anchors) %}
+    <div class="api-members" data-api-member-aside>
+        {%- if type.cases|length -%}
+            <p class="api-tree-label">Cases</p>
+            <ul>
+                {%- for case in type.cases -%}
+                    <li><a href="#{{ anchors[case.id] }}" class="api-member-row" title="{{ case.name }}"><span class="truncate">{{ case.name }}</span></a></li>
+                {%- endfor -%}
+            </ul>
+        {%- endif -%}
+        {%- if type.constants|length -%}
+            <p class="api-tree-label">Constants</p>
+            <ul>
+                {%- for constant in type.constants -%}
+                    <li><a href="#{{ anchors[constant.id] }}" class="api-member-row" title="{{ constant.name }}"><span class="truncate">{{ constant.name }}</span></a></li>
+                {%- endfor -%}
+            </ul>
+        {%- endif -%}
+        {%- if type.properties|length -%}
+            <p class="api-tree-label">Properties</p>
+            <ul>
+                {%- for property in type.properties -%}
+                    <li><a href="#{{ anchors[property.id] }}" class="api-member-row" title="${{ property.name }}"><span class="truncate">${{ property.name }}</span>{% if property.static %}<span class="api-member-marker">static</span>{% endif %}</a></li>
+                {%- endfor -%}
+            </ul>
+        {%- endif -%}
+        {%- if all_methods|length -%}
+            <p class="api-tree-label">Methods</p>
+            <ul>
+                {%- for method in all_methods -%}
+                    {%- set deprecated = docs.methods[method.name].tags|filter(t => t.name == 'deprecated')|length > 0 -%}
+                    <li><a href="#{{ anchors[method.id] }}" class="api-member-row{{ deprecated ? ' line-through' }}" title="{{ method.name }}()"><span class="truncate">{{ method.name }}()</span>{% if method.static %}<span class="api-member-marker">static</span>{% endif %}</a></li>
+                {%- endfor -%}
+            </ul>
+        {%- endif -%}
+    </div>
+{% endmacro %}
+
+{% import _self as api %}
+{% import 'documentation/api/_doc.html.twig' as doc %}
+
+{% set instance_methods = type.methods|map(m => m|merge({static: false})) %}
+{% set all_methods = instance_methods|filter(m => m.name == '__construct')|merge(type.static_methods|map(m => m|merge({static: true})))|merge(instance_methods|filter(m => m.name != '__construct')) %}
+
+{% block tree_label %}{{ type.package }} types{% endblock %}
+
+{% block article %}
+            {% set templates = docs.type.aliases|filter(a => a.name in ['template', 'template-covariant']) %}
+            {% set type_aliases = docs.type.aliases|filter(a => a.name not in ['template', 'template-covariant']) %}
+            {% set supertype_clauses = [
+                {label: 'extends', names: type.parent ? [type.parent] : []},
+                {label: type.kind == 'interface' ? 'extends' : 'implements', names: type.interfaces},
+                {label: 'uses', names: type.traits},
+            ]|filter(clause => clause.names|length) %}
+            {% set modifiers = [type.abstract ? 'abstract', type.final and type.kind == 'class' ? 'final', type.readonly ? 'readonly']|filter(modifier => modifier) %}
+            <div class="api-type-head">
+                <h1 id="api-type" class="m-0 font-mono text-3xl font-bold tracking-tight [overflow-wrap:anywhere]">{{ short_name }}</h1>
+                <p class="api-type-links">
+                    <a href="{{ source_url }}" target="_blank" rel="noopener" data-api-source-link>Source on GitHub</a>
+                    {%- if package_documentation_url %}<a href="{{ package_documentation_url }}" data-api-package-documentation>Package docs</a>{% endif -%}
+                </p>
+            </div>
+
+            <div class="api-declaration" data-api-supertypes>
+                <div><span class="api-declaration-modifier" data-api-kind>{% for modifier in modifiers %}{{ modifier }}&#32;{% endfor %}<span class="api-declaration-keyword">{{ type.kind }}</span></span>&#32;<span class="api-declaration-name">{{ short_name }}</span></div>
+                {%- for clause in supertype_clauses -%}
+                    {%- set stacked = clause.names|length > 1 and clause.names|map(n => n|split('\\')|last ~ (supertype_arguments[n|split('\\')|last] is defined ? supertype_arguments[n|split('\\')|last]|map(s => s.text)|join('') : ''))|join(', ')|length > 56 -%}
+                    <div class="api-declaration-clause"><span class="api-supertype-label api-declaration-keyword">{{ clause.label }}</span>
+                        {%- for name in clause.names -%}
+                            {%- if stacked %}<span class="api-declaration-break"></span>{% else %}&#32;{% endif -%}
+                            {{- doc.supertype(name, links, supertype_arguments) -}}{%- if not loop.last %},{% endif -%}
+                        {%- endfor -%}
+                    </div>
+                {%- endfor -%}
+            </div>
+
+            {% if templates|length or creators|length %}
+                <dl class="api-type-meta">
+                    {% if templates|length %}
+                        <dt>Templates</dt>
+                        <dd data-api-templates>
+                            {%- for template in templates -%}
+                                <span id="{{ template.anchor }}" class="api-template">{{ template.variable }}{% if template.type_segments|length %}&#32;<span class="api-declaration-keyword">of</span>&#32;{{ doc.segments(template.type_segments) }}{% endif %}{% if template.name == 'template-covariant' %}&#32;<span class="api-template-variance">covariant</span>{% endif %}</span>{% if not loop.last %}<span class="api-template-variance">,&#32;</span>{% endif %}
+                            {%- endfor -%}
+                        </dd>
+                    {% endif %}
+                    {% if creators|length %}
+                        <dt>Create with</dt>
+                        <dd data-api-dsl-creators>
+                            {%- for creator in creators %}<a class="api-type-link" href="{{ creator.url }}">{{ creator.name }}()</a>{% if not loop.last %}<span class="api-template-variance">,&#32;</span>{% endif %}{% endfor -%}
+                        </dd>
+                    {% endif %}
+                </dl>
+            {% endif %}
+
+            {{ doc.doc(docs.type|merge({aliases: []})) }}
+
+            {% if not (all_methods|length or type.cases|length or type.constants|length or type.properties|length or type.inherited_methods|length) %}
+                <p class="mt-8 text-sm text-slate-500 dark:text-white/50" data-api-no-members>No public members of its own.{% if type.parent %} Inherits from {{ doc.type_ref(type.parent, links) }}.{% endif %}</p>
+            {% endif %}
+
+            {% if type.cases|length %}
+                <h2 id="cases" class="text-xl font-semibold tracking-tight mt-8 mb-3">Cases</h2>
+                <table class="api-table" data-api-cases>
+                    <thead><tr><th>Case</th><th>Value</th></tr></thead>
+                    <tbody>
+                        {%- for case in type.cases -%}
+                            <tr id="{{ anchors[case.id] }}"><td class="api-table-name font-mono">{{ case.name }}</td><td class="api-table-mono">{{ case.value }}</td></tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            {% if type.constants|length %}
+                <h2 id="constants" class="text-xl font-semibold tracking-tight mt-8 mb-3">Constants</h2>
+                <table class="api-table" data-api-constants>
+                    <thead><tr><th>Constant</th><th>Value</th></tr></thead>
+                    <tbody>
+                        {%- for constant in type.constants -%}
+                            <tr id="{{ anchors[constant.id] }}"><td class="api-table-name font-mono">{{ constant.name }}</td><td class="api-table-mono">{{ constant.value }}</td></tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            {% if type.properties|length %}
+                <h2 id="properties" class="text-xl font-semibold tracking-tight mt-8 mb-3">Properties</h2>
+                {% set property_summaries = type.properties|map(p => docs.properties[p.name].description|first|default('')|split("\n")|first) %}
+                {% set with_description = property_summaries|filter(s => s)|length > 0 %}
+                <table class="api-table" data-api-properties>
+                    <thead><tr><th>Property</th><th>Type</th>{% if with_description %}<th class="hidden md:table-cell">Description</th>{% endif %}</tr></thead>
+                    <tbody>
+                        {%- for property in type.properties -%}
+                            {%- set summary = property_summaries[loop.index0] -%}
+                            <tr id="{{ anchors[property.id] }}">
+                                <td class="api-table-name font-mono">${{ property.name }}{% if property.static %} <span class="search-badge !w-auto px-1.5" data-badge="kind">static</span>{% endif %}{% if property.readonly %} <span class="search-badge !w-auto px-1.5" data-badge="kind">readonly</span>{% endif %}{% if summary %}<span class="api-table-summary md:hidden font-sans">{{ summary }}</span>{% endif %}</td>
+                                <td class="api-table-mono max-md:!whitespace-normal max-md:[overflow-wrap:anywhere]">{{ property.type|map(t => t.name)|join('|') }}</td>
+                                {%- if with_description %}<td class="api-table-description hidden md:table-cell"{% if summary %} title="{{ summary }}"{% endif %}>{{ summary }}</td>{% endif %}
+                            </tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            {{ doc.alias_table('type-aliases', 'Type aliases', 'Alias', 'Type', type_aliases) }}
+
+            {% if all_methods|length %}
+                <h2 id="methods" class="text-xl font-semibold tracking-tight mt-8 mb-3{{ type.cases|length or type.constants|length or type.properties|length or type_aliases|length ? '' : ' lg:hidden' }}">Methods</h2>
+                {% set summaries = {} %}
+                {% for method in all_methods %}{% set summaries = summaries|merge({(method.name): docs.methods[method.name].description|first|default('')|split("\n")|first}) %}{% endfor %}
+                {% set with_description = summaries|filter(s => s)|length > 0 %}
+                <table class="api-table mb-6 lg:hidden" data-api-member-index>
+                    <thead><tr><th>Method</th>{% if with_description %}<th class="hidden md:table-cell">Description</th>{% endif %}<th class="hidden md:table-cell text-right">Returns</th></tr></thead>
+                    <tbody>
+                        {%- for method in all_methods -%}
+                            {%- set summary = summaries[method.name] -%}
+                            <tr>
+                                <td class="api-table-name"><a href="#{{ anchors[method.id] }}">{{ method.name }}()</a>
+                                    {%- if method.static %} <span class="search-badge !w-auto px-1.5" data-badge="kind">static</span>{% endif %}
+                                    {%- if docs.methods[method.name].tags|filter(t => t.name == 'deprecated')|length %} <span class="search-badge !w-auto px-1.5" data-badge="method">deprecated</span>{% endif %}
+                                    {%- if summary %}<span class="api-table-summary md:hidden">{{ summary }}</span>{% endif %}</td>
+                                {%- if with_description %}<td class="api-table-description hidden md:table-cell"{% if summary %} title="{{ summary }}"{% endif %}>{{ summary }}</td>{% endif %}
+                                <td class="api-table-mono hidden md:table-cell text-right whitespace-nowrap" data-api-member-returns>{{ (method.return_type|length == 1 and method.return_type[0].is_nullable and method.return_type[0].name not in ['null', 'mixed']) ? '?' }}{{ method.return_type|map(t => t.name)|join('|') }}</td>
+                            </tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+                <div class="space-y-5">
+                    {% for method in all_methods %}
+                        {% include 'documentation/_signature_card.html.twig' with {id: anchors[method.id], card_attribute: 'data-api-method', name: method.name, source_url: source_file_url ~ (method.line is not null ? '#L' ~ method.line : ''), docs: docs.methods[method.name], code: signatures[method.name], links: signature_links[method.name]} %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if type.inherited_methods|length %}
+                <h2 id="inherited-methods" class="text-xl font-semibold tracking-tight mt-8 mb-3">Inherited methods</h2>
+                <ul class="space-y-1 text-sm" data-api-inherited-methods>
+                    {% for inherited in type.inherited_methods %}
+                        <li>
+                            {%- if inherited_urls[loop.index0] -%}
+                                <a class="font-medium text-slate-900 underline hover:text-orange-300 dark:text-white dark:hover:text-orange-100" href="{{ inherited_urls[loop.index0] }}"><code>{{ inherited.name }}()</code></a>
+                            {%- else -%}
+                                <code>{{ inherited.name }}()</code>
+                            {%- endif %}
+                            <span class="text-slate-500 dark:text-white/50">from {{ doc.type_ref(inherited.declaring_class, links) }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if implementers|length and (type.kind == 'interface' or type.abstract) %}
+                {{ api.reference_list('implemented-by', 'Implemented by', implementers|map(i => {label: i.short_name, namespace: i.namespace, kind: i.kind, url: i.url})) }}
+            {% endif %}
+            {% if returned_by|length %}
+                {{ api.reference_list('returned-by', 'Returned by', returned_by|map(r => {label: r.short_type ~ '::' ~ r.method ~ '()', namespace: r.namespace, kind: null, url: r.url})) }}
+            {% endif %}
+            {% if thrown_by|length %}
+                {{ api.reference_list('thrown-by', 'Thrown by', thrown_by|map(t => {label: t.short_type ~ '::' ~ t.method ~ '()', namespace: t.namespace, kind: null, url: t.url})) }}
+            {% endif %}
+{% endblock %}
+
+{% block right_aside %}
+        <aside class="hidden lg:block order-3">
+            {% if all_methods|length or type.cases|length or type.constants|length or type.properties|length %}
+            <nav aria-label="{{ short_name }} members">{{ api.member_list(all_methods, type, docs, anchors) }}</nav>
+            {% endif %}
+        </aside>
+{% endblock %}

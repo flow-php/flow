@@ -150,8 +150,8 @@ data_frame()
 3 rows
 ```
 
-[`from_dbal_key_set_qb`](/documentation/dsl/doctrine/from-dbal-key-set-qb) reads the table page by page, and every page starts where the previous one ended.
-[`to_excel`](/documentation/dsl/excel/to-excel) writes every order to the file right away, so nothing piles up in memory.
+[`from_dbal_key_set_qb`](/documentation/api/namespace/flow.etl.adapter.doctrine/#function_from_dbal_key_set_qb) reads the table page by page, and every page starts where the previous one ended.
+[`to_excel`](/documentation/api/namespace/flow.etl.adapter.excel.dsl/#function_to_excel) writes every order to the file right away, so nothing piles up in memory.
 The second pipeline is there only to show us the first three rows of the file we just created.
 
 `$database` is a Doctrine DBAL connection, so the same script exports a table from MySQL or PostgreSQL. Only the connection parameters change.

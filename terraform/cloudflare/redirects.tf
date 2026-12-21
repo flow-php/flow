@@ -35,3 +35,30 @@ resource "cloudflare_ruleset" "bulk_redirects" {
   ]
   depends_on = [cloudflare_list.example_redirects]
 }
+
+resource "cloudflare_ruleset" "api_reference_redirects" {
+  zone_id     = cloudflare_zone.flow_php.id
+  name        = "API reference redirects"
+  description = "Redirects old phpDocumentor addresses to the API reference hub"
+  kind        = "zone"
+  phase       = "http_request_dynamic_redirect"
+
+  rules = [
+    {
+      ref         = "phpdocumentor_to_api_hub"
+      action      = "redirect"
+      expression  = "(starts_with(http.request.uri.path, \"/documentation/api/adapter\") or starts_with(http.request.uri.path, \"/documentation/api/bridge\") or starts_with(http.request.uri.path, \"/documentation/api/cli\") or starts_with(http.request.uri.path, \"/documentation/api/core\") or starts_with(http.request.uri.path, \"/documentation/api/lib\"))"
+      description = "Old phpDocumentor addresses"
+      action_parameters = {
+        from_value = {
+          status_code           = 301
+          preserve_query_string = false
+          target_url = {
+            value = "https://flow-php.com/documentation/api/"
+          }
+        }
+      }
+      enabled = true
+    }
+  ]
+}

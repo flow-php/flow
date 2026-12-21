@@ -686,4 +686,4 @@ echo $query->toSql();
 | `call(string $procedure)` | Call a procedure |
 | `do_block(string $code)` | Execute an anonymous code block |
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

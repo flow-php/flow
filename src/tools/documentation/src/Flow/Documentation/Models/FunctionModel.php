@@ -103,6 +103,7 @@ final readonly class FunctionModel
     public function normalize(): array
     {
         return [
+            'id' => '\\' . ltrim($this->namespace . '\\' . $this->name, '\\') . '()',
             'repository_path' => $this->repositoryPath,
             'start_line_in_file' => $this->startLineInFile,
             'slug' => $this->slug,

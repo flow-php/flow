@@ -65,7 +65,7 @@ Learn the API
 
 - [Data Frame](/documentation/components/core/core): the core: filter, join,
   group by, window, partition, sort, limit.
-- [DSL Reference](/documentation/dsl/core): every function in the DSL, with
+- [DSL Reference](/documentation/api/namespace/flow.etl.dsl/): every function in the DSL, with
   signatures and examples.
 
 Working with a specific source or destination
