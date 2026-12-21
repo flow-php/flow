@@ -1,0 +1,8 @@
+<nav aria-label="Breadcrumb" class="mb-3" data-api-breadcrumb>
+    <ol class="api-breadcrumb">
+        {%- for crumb in nav.breadcrumb -%}
+            <li>{% if loop.last %}<span aria-current="page">{{ crumb.label }}</span>{% elseif crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% else %}<span>{{ crumb.label }}</span>{% endif %}</li>
+        {%- endfor -%}
+        {%- if nav.full_name is defined %}<li class="api-breadcrumb-copy"><button type="button" class="[&.copied]:after:content-['Copied!'] after:absolute after:translate-x-2 select-none" title="Copy {{ nav.full_name }}" aria-label="Copy {{ nav.full_name }}" data-clipboard-text="{{ nav.full_name }}" data-api-breadcrumb-copy {{ stimulus_controller('clipboard', { kind: 'api_name' }) }}><img src="{{ asset('images/icons/copy.svg') }}" alt="" width="14" height="14" class="inline dark:invert-0 invert opacity-60 hover:opacity-100"></button></li>{% endif %}
+    </ol>
+</nav>

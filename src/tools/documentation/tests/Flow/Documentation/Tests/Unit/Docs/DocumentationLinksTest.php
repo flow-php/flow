@@ -13,6 +13,7 @@ final class DocumentationLinksTest extends TestCase
     #[TestWith(['/documentation/components/core/partitioning.md', true])]
     #[TestWith(['/documentation/components/core/partitioning', true])]
     #[TestWith(['/documentation/components/core/there-is-no-such-page', false])]
+    #[TestWith(['/documentation/dsl/core', false])]
     #[TestWith(['https://flow-php.com/documentation/components/core/partitioning', true])]
     #[TestWith(['https://flow-php.com/documentation/components/core/dataframe/window-functions', false])]
     public function test_a_page_link_resolves_against_the_documentation_tree(string $href, bool $resolves): void
@@ -20,8 +21,7 @@ final class DocumentationLinksTest extends TestCase
         static::assertSame($resolves, new DocumentationLinks()->resolves($href));
     }
 
-    #[TestWith(['/documentation/api/core'])]
-    #[TestWith(['/documentation/dsl/core'])]
+    #[TestWith(['/documentation/api/package/flow-php/etl/'])]
     #[TestWith(['/documentation/examples'])]
     #[TestWith(['/documentation'])]
     public function test_a_generated_route_resolves_without_a_file(string $href): void

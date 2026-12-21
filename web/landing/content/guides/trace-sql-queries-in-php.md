@@ -115,7 +115,7 @@ The script prints six spans. These are the lines that matter, with the rest cut:
 
 The script took 72ms, and 50ms of it is the sum over the `orders` table. That's our query.
 
-The code of the report has no timer. One line changed: [`traceable_postgresql_client`](/documentation/dsl/pg_query/traceable-postgresql-client) wraps the client, and every method of the client is traced, also for queries that somebody adds next month.
+The code of the report has no timer. One line changed: [`traceable_postgresql_client`](/documentation/api/namespace/flow.postgresql.dsl/#function_traceable_postgresql_client) wraps the client, and every method of the client is traced, also for queries that somebody adds next month.
 
 ## What a query span tells us
 
@@ -128,7 +128,7 @@ All spans have the trace id of `nightly-report`, because the client found that s
 
 ## What to set for query tracing
 
-[`postgresql_telemetry_options`](/documentation/dsl/pg_query/postgresql-telemetry-options) is the third argument of the config, and none of it is needed to start:
+[`postgresql_telemetry_options`](/documentation/api/namespace/flow.postgresql.dsl/#function_postgresql_telemetry_options) is the third argument of the config, and none of it is needed to start:
 
 | Option              | Default   | What it does                                                         |
 |---------------------|-----------|----------------------------------------------------------------------|

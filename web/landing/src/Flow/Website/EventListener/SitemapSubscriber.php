@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Flow\Website\EventListener;
 
 use Flow\Website\Blog\Posts;
-use Flow\Website\Service\Documentation\DSLDefinitions;
 use Flow\Website\Service\Documentation\Pages;
 use Flow\Website\Service\Examples;
+use Flow\Website\StaticSourceProvider\ApiReferenceProvider;
 use Presta\SitemapBundle\Event\SitemapPopulateEvent;
 use Presta\SitemapBundle\Sitemap\Url\UrlConcrete;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -15,15 +15,14 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 use function array_map;
-use function mb_strtolower;
 
 final readonly class SitemapSubscriber implements EventSubscriberInterface
 {
     public function __construct(
         private Examples $examples,
         private Posts $posts,
-        private DSLDefinitions $dslDefinitions,
         private Pages $pages,
+        private ApiReferenceProvider $apiReferencePages,
         #[Autowire(service: 'guides.pages')]
         private Pages $guides,
     ) {}
@@ -64,34 +63,18 @@ final readonly class SitemapSubscriber implements EventSubscriberInterface
 
     private function populateDocumentation(SitemapPopulateEvent $event): void
     {
-        $modules = $this->dslDefinitions->modules();
-
-        foreach ($modules as $module) {
+        foreach ($this->apiReferencePages->all() as $page) {
             $event->getUrlContainer()->addUrl(
                 new UrlConcrete(
                     $event->getUrlGenerator()->generate(
-                        'documentation_dsl',
-                        ['module' => mb_strtolower($module->name)],
+                        $page->routerName(),
+                        $page->parameters(),
                         UrlGeneratorInterface::ABSOLUTE_URL,
                     ),
                     changefreq: 'weekly',
                 ),
                 'documentation',
             );
-
-            foreach ($this->dslDefinitions->fromModule($module)->all() as $definition) {
-                $event->getUrlContainer()->addUrl(
-                    new UrlConcrete(
-                        $event->getUrlGenerator()->generate(
-                            'documentation_dsl_function',
-                            ['module' => mb_strtolower($module->name), 'function' => $definition->slug()],
-                            UrlGeneratorInterface::ABSOLUTE_URL,
-                        ),
-                        changefreq: 'weekly',
-                    ),
-                    'documentation',
-                );
-            }
         }
 
         foreach ($this->pages->all() as $page) {

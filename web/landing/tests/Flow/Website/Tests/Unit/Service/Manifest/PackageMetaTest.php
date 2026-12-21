@@ -37,26 +37,6 @@ final class PackageMetaTest extends TestCase
         static::assertSame('Core', $meta->forPackage('flow-php/etl'));
     }
 
-    #[TestWith(['core', 'Core'])]
-    #[TestWith(['csv', 'CSV'])]
-    #[TestWith(['json', 'JSON'])]
-    #[TestWith(['parquet', 'Parquet'])]
-    #[TestWith(['google-sheet', 'Google Sheet'])]
-    #[TestWith(['CSV', 'CSV'])]
-    public function test_for_dsl_module_returns_label(string $module, string $expected): void
-    {
-        $meta = $this->buildMeta([]);
-
-        static::assertSame($expected, $meta->forDslModule($module));
-    }
-
-    public function test_for_dsl_module_returns_null_for_unknown_module(): void
-    {
-        $meta = $this->buildMeta([]);
-
-        static::assertNull($meta->forDslModule('not-a-module'));
-    }
-
     #[TestWith(['flow-php/etl-adapter-csv', 'adapter', 'CSV'])]
     #[TestWith(['flow-php/etl-adapter-json', 'adapter', 'JSON'])]
     #[TestWith(['flow-php/etl-adapter-xml', 'adapter', 'XML'])]

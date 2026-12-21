@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Flow\Website\Service\Documentation;
 
 use Flow\Website\Model\Documentation\DSLDefinition;
-use Flow\Website\Model\Documentation\Module;
 use Flow\Website\Model\Documentation\Type;
 
 use function array_map;
@@ -17,6 +16,8 @@ use function Flow\Types\DSL\type_mixed;
 use function Flow\Types\DSL\type_string;
 use function in_array;
 use function json_decode;
+use function rtrim;
+use function str_starts_with;
 use function strnatcasecmp;
 use function usort;
 
@@ -43,7 +44,7 @@ final readonly class DSLDefinitions
     }
 
     /**
-     * @return array<DSLDefinition>
+     * @return list<DSLDefinition>
      */
     public function all(): array
     {
@@ -59,16 +60,17 @@ final readonly class DSLDefinitions
         return count($this->definitions);
     }
 
-    public function fromModule(Module $module): self
+    public function fromPackagePath(string $packagePath): self
     {
         $definitions = [];
 
         foreach ($this->all() as $definition) {
-            if (!$definition->module()) {
-                continue;
-            }
-
-            if ($definition->module() === $module) {
+            if (
+                str_starts_with(
+                    type_string()->assert($definition->data()['repository_path']),
+                    rtrim($packagePath, '/') . '/',
+                )
+            ) {
                 $definitions[] = $definition->data();
             }
         }
@@ -76,35 +78,17 @@ final readonly class DSLDefinitions
         return new self($definitions);
     }
 
-    public function get(string $slug): ?DSLDefinition
+    public function inNamespace(string $namespace): self
     {
+        $definitions = [];
+
         foreach ($this->all() as $definition) {
-            if ($definition->slug() === $slug) {
-                return $definition;
+            if ($definition->data()['namespace'] === $namespace) {
+                $definitions[] = $definition->data();
             }
         }
 
-        return null;
-    }
-
-    /**
-     * @return array<Module>
-     */
-    public function modules(): array
-    {
-        $modules = [];
-
-        foreach ($this->all() as $definition) {
-            $module = $definition->module();
-
-            if ($module !== null && !in_array($module, $modules, true)) {
-                $modules[] = $module;
-            }
-        }
-
-        uasort($modules, static fn(Module $a, Module $b) => $a->priority() <=> $b->priority());
-
-        return $modules;
+        return new self($definitions);
     }
 
     public function onlyType(?Type $type): self
@@ -120,6 +104,9 @@ final readonly class DSLDefinitions
         return new self($definitions);
     }
 
+    /**
+     * @return list<Type>
+     */
     public function types(): array
     {
         $types = [];
@@ -132,7 +119,7 @@ final readonly class DSLDefinitions
             }
         }
 
-        uasort($types, static fn(Type $a, Type $b) => $a->priority() <=> $b->priority());
+        usort($types, static fn(Type $a, Type $b) => $a->priority() <=> $b->priority());
 
         return $types;
     }

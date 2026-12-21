@@ -1,0 +1,9 @@
+[
+    {"id": "\\Flow\\ETL\\Flow", "package": "flow-php/etl", "name": "Flow\\ETL\\Flow", "kind": "class", "doc_comment": "LyoqCiAqIEB0eXBlIEZsb3dTaGFwZSA9IGFycmF5e25hbWU6IHN0cmluZ30gb25lIGZsb3cKICogQHRlbXBsYXRlIFQgb2Ygb2JqZWN0CiAqLw==", "properties": [{"id": "\\Flow\\ETL\\Flow::$config", "name": "config"}], "constants": [{"id": "\\Flow\\ETL\\Flow::VERSION", "name": "VERSION"}]},
+    {"id": "\\Flow\\ETL\\API\\Pipeline", "package": "flow-php/etl", "name": "Flow\\ETL\\API\\Pipeline", "kind": "interface", "doc_comment": "LyoqCiAqIEBpbXBvcnQtdHlwZSBGbG93U2hhcGUgZnJvbSBcRmxvd1xFVExcRmxvdwogKi8="},
+    {"id": "\\Flow\\ETL\\API\\DataFrame", "package": "flow-php/etl", "name": "Flow\\ETL\\API\\DataFrame", "kind": "class"},
+    {"id": "\\Flow\\ETL\\API\\Pipe\\FilterStep", "package": "flow-php/etl", "name": "Flow\\ETL\\API\\Pipe\\FilterStep", "kind": "class"},
+    {"id": "\\Flow\\ETL\\Join\\Join", "package": "flow-php/etl", "name": "Flow\\ETL\\Join\\Join", "kind": "enum", "cases": [{"id": "\\Flow\\ETL\\Join\\Join::left", "name": "left"}]},
+    {"id": "\\Flow\\Bridge\\Symfony\\TelemetryBundle\\TelemetryBundle", "package": "flow-php/symfony-telemetry-bundle", "name": "Flow\\Bridge\\Symfony\\TelemetryBundle\\TelemetryBundle", "kind": "class"},
+    {"id": "\\Flow\\Dremel\\Shredder", "package": "flow-php/dremel", "name": "Flow\\Dremel\\Shredder", "kind": "class"}
+]

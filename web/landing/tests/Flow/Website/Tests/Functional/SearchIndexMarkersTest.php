@@ -15,7 +15,6 @@ use function sprintf;
 final class SearchIndexMarkersTest extends WebTestCase
 {
     #[TestWith(['/documentation/quick-start/', 'Docs'])]
-    #[TestWith(['/documentation/dsl/core/get-as-array/', 'DSL'])]
     #[TestWith(['/guides/read-large-csv-file-in-php/', 'Guides'])]
     #[TestWith(['/caching/cache/', 'Examples'])]
     public function test_indexed_page_has_one_body_one_kind_and_a_title(string $path, string $kind): void
@@ -71,20 +70,13 @@ final class SearchIndexMarkersTest extends WebTestCase
         static::assertCount(0, $crawler->filter('[data-pagefind-body]'));
     }
 
-    public function test_dsl_module_function_list_is_ignored(): void
+    public function test_function_namespace_page_is_left_out_of_the_index(): void
     {
-        $crawler = self::createClient()->request('GET', '/documentation/dsl/parquet/');
+        $crawler = self::createClient()->request('GET', '/documentation/api/namespace/flow.etl.adapter.parquet/');
 
         self::assertResponseIsSuccessful();
         static::assertGreaterThan(0, $crawler->filter('[data-dsl-function]')->count());
-        static::assertSame(
-            $crawler->filter('[data-dsl-function]')->count(),
-            $crawler->filter('[data-pagefind-body] [data-pagefind-ignore] [data-dsl-function]')->count(),
-        );
-        static::assertCount(
-            0,
-            $crawler->filter('[data-pagefind-body] > h1[data-pagefind-ignore], [data-pagefind-ignore] h1'),
-        );
+        static::assertCount(0, $crawler->filter('[data-pagefind-body]'));
     }
 
     public function test_documentation_page_chrome_is_ignored(): void
@@ -118,7 +110,7 @@ final class SearchIndexMarkersTest extends WebTestCase
 
     public function test_code_sample_header_and_gutter_are_ignored(): void
     {
-        $crawler = self::createClient()->request('GET', '/documentation/dsl/core/get-as-array/');
+        $crawler = self::createClient()->request('GET', '/documentation/quick-start/');
 
         self::assertResponseIsSuccessful();
         $samples = $crawler->filter('[data-pagefind-body] .code-sample-box')->count();

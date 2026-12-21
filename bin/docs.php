@@ -7,8 +7,9 @@ use Composer\Autoload\ClassLoader;
 use Flow\Documentation\Attribute\Module;
 use Flow\Documentation\ClassesExtractor;
 use Flow\Documentation\FunctionsExtractor;
+use Flow\Documentation\Manifest;
+use Flow\Documentation\Manifest\Package;
 use Flow\Documentation\Models\FunctionModel;
-use Flow\ETL\Flow;
 use JetBrains\PHPStormStub\PhpStormStubsMap;
 use Roave\BetterReflection\BetterReflection;
 use Roave\BetterReflection\Reflector\DefaultReflector;
@@ -116,18 +117,29 @@ $playgroundPhpExtensions = [
     'zip',
 ];
 
+// The PHPUnit bridges implement PHPUnit interfaces, and PHPUnit lives only in the tool's own vendor.
+$phpunitClassLoader = new ClassLoader();
+$phpunitClassLoader->addClassMap(type_map(type_string(), type_string())->assert(
+    require __DIR__ . '/../tools/phpunit/vendor/composer/autoload_classmap.php',
+));
+// The PHPStan bridge implements PHPStan interfaces, and PHPStan ships them only inside its phar.
+$phpstanClassLoader = new ClassLoader();
+$phpstanClassLoader->addPsr4('PHPStan\\', 'phar://' . dirname(__DIR__) . '/vendor/phpstan/phpstan/phpstan.phar/src');
 $betterReflection = new BetterReflection();
 $reflector = new DefaultReflector(new MemoizingSourceLocator(new AggregateSourceLocator([
     new ComposerSourceLocator(
         ClassLoader::getRegisteredLoaders()[dirname(__DIR__) . '/vendor'],
         $betterReflection->astLocator(),
     ),
+    new ComposerSourceLocator($phpunitClassLoader, $betterReflection->astLocator()),
+    new ComposerSourceLocator($phpstanClassLoader, $betterReflection->astLocator()),
     new PhpInternalSourceLocator($betterReflection->astLocator(), $betterReflection->sourceStubber()),
 ])));
+$manifest = Manifest::fromJson((string) file_get_contents(__DIR__ . '/../manifest.json'));
 
 $application = new Application('Flow-PHP - Documentation');
 
-$application->addCommand(new class($dslPaths, $reflector, $betterReflection->astLocator()) extends Command {
+$application->addCommand(new class($dslPaths, $reflector, $betterReflection->astLocator(), $manifest) extends Command {
     /**
      * @param list<non-empty-string> $dslPaths
      */
@@ -135,6 +147,7 @@ $application->addCommand(new class($dslPaths, $reflector, $betterReflection->ast
         private readonly array $dslPaths,
         private readonly Reflector $reflector,
         private readonly Locator $astLocator,
+        private readonly Manifest $manifest,
     ) {
         parent::__construct();
     }
@@ -171,7 +184,10 @@ $application->addCommand(new class($dslPaths, $reflector, $betterReflection->ast
                 }
             }
 
-            $normalizedFunctions[] = $function->normalize();
+            $normalizedFunctions[] = [
+                ...$function->normalize(),
+                'package' => $this->manifest->packageOf($function->repositoryPath),
+            ];
         }
 
         file_put_contents(
@@ -183,14 +199,19 @@ $application->addCommand(new class($dslPaths, $reflector, $betterReflection->ast
     }
 });
 
-$application->addCommand(new class($dslPaths, $reflector, $betterReflection->astLocator()) extends Command {
-    /**
-     * @param list<non-empty-string> $dslPaths
-     */
+$application->addCommand(new class($manifest, $reflector) extends Command {
+    private const array EXCLUDED_NAMESPACES = [
+        'Flow\\Parquet\\ThriftModel\\',
+        'Flow\\Parquet\\Thrift\\',
+        'Thrift\\',
+        'Flow\\PostgreSql\\Protobuf\\',
+        'Opentelemetry\\Proto\\',
+        'GPBMetadata\\',
+    ];
+
     public function __construct(
-        private readonly array $dslPaths,
+        private readonly Manifest $manifest,
         private readonly Reflector $reflector,
-        private readonly Locator $astLocator,
     ) {
         parent::__construct();
     }
@@ -199,31 +220,40 @@ $application->addCommand(new class($dslPaths, $reflector, $betterReflection->ast
     {
         $this
             ->setName('api:dump')
-            ->setDescription('Dump public API of Flow and of every class reachable from DSL functions into json file.')
+            ->setDescription(
+                'Dump public API of every type under src of each manifest package with an API reference into json file.',
+            )
             ->addArgument('output', InputArgument::REQUIRED, 'Where to dump classes.');
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
         $repositoryRootPath = dirname(__DIR__) . '/';
-        $roots = [Flow::class];
-
-        foreach (new FunctionsExtractor(
-            $repositoryRootPath,
-            $this->reflector,
-            $this->astLocator,
-        )->extract($this->dslPaths) as $function) {
-            foreach ([...$function->returnType->types, ...$function->parameters->types()] as $type) {
-                if ($type->namespace !== null) {
-                    $roots[] = $type->namespace . '\\' . $type->name;
-                }
-            }
-        }
-
+        $extractor = new ClassesExtractor($repositoryRootPath, $this->reflector, [], self::EXCLUDED_NAMESPACES);
+        $packages = array_values(array_filter(
+            $this->manifest->packages,
+            static fn(Package $package): bool => $package->apiRoot !== null,
+        ));
         $normalizedClasses = [];
 
-        foreach (new ClassesExtractor($repositoryRootPath, $this->reflector)->extract($roots) as $class) {
-            $normalizedClasses[] = $class->normalize();
+        $extraction = $extractor->extract($extractor->typesUnder(array_map(
+            static fn(Package $package): string => $repositoryRootPath . $package->path . '/src',
+            $packages,
+        )));
+
+        foreach ($extraction as $class) {
+            $normalizedClasses[] = [
+                ...$class->normalize(),
+                'package' => $this->manifest->packageOf($class->repositoryPath),
+            ];
+        }
+
+        foreach ($extraction->getReturn() as $className => $missingSupertype) {
+            $output->writeln(sprintf(
+                '<comment>%s: supertype %s not found, only its declared names are dumped</comment>',
+                $className,
+                $missingSupertype,
+            ));
         }
 
         file_put_contents(

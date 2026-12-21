@@ -11,7 +11,7 @@ const queryOf = (term) => {
 };
 
 const SCOPES = ['All', 'DSL', 'API', 'Docs', 'Guides', 'Examples', 'Blog'];
-const PAGE_KINDS = ['DSL', 'Docs', 'Guides', 'Examples', 'Blog'];
+const PAGE_KINDS = ['Docs', 'Guides', 'Examples', 'Blog'];
 const GROUP_CAP = { DSL: 4, API: 4, Docs: 2, Guides: 2, Examples: 2, Blog: 2 };
 const PAGE_SIZE = 20;
 const DEBOUNCE_MS = 150;
@@ -26,8 +26,6 @@ const humanize = (slug) => slug.replace(/[-_]+/g, ' ').replace(/^\w/, (letter) =
 const locationOf = (kind, data) => {
     const segments = data.url.split('#')[0].split('/').filter(Boolean);
 
-    if (kind === 'DSL') return data.filters?.component?.[0] ?? humanize(segments[2] ?? 'DSL');
-
     if (kind === 'Guides') return 'Guide';
 
     if (kind === 'Blog') {
@@ -40,8 +38,6 @@ const locationOf = (kind, data) => {
 
     return segments.slice(1, -1).map(humanize).join(' / ') || 'Docs';
 };
-
-const urlKey = (url) => url.split('#')[0];
 
 const SYMBOL_SCOPE_LIMIT = 50;
 
@@ -56,7 +52,6 @@ export default class extends Controller {
         'summary',
         'groupTemplate',
         'pageTemplate',
-        'dslTemplate',
         'symbolTemplate',
         'recentTemplate',
         'jumpTemplate',
@@ -67,7 +62,6 @@ export default class extends Controller {
 
     #pagefind = null;
     #symbols = null;
-    #symbolUrls = new Set();
     #isMac = /Mac|iPhone|iPad/.test(navigator.platform);
     #scope = 'All';
     #term = '';
@@ -211,6 +205,10 @@ export default class extends Controller {
             result_kind: row.dataset.kind,
             ...(row.dataset.symbolKind ? { symbol_kind: row.dataset.symbolKind } : {}),
         });
+
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
+            this.element.hidePopover();
+        }
     }
 
     async loadMore() {
@@ -226,7 +224,7 @@ export default class extends Controller {
 
         if (sequence !== this.#sequence) return;
 
-        results.append(...batch.filter((data) => !this.#symbolUrls.has(urlKey(data.url))).map((data) => this.#resultRow(this.#scope, data)));
+        results.append(...batch.map((data) => this.#resultRow(this.#scope, data)));
         this.#indexRows();
     }
 
@@ -263,17 +261,17 @@ export default class extends Controller {
 
         const scope = this.#scope;
         const groups = scope === 'All' ? SCOPES.slice(1) : [scope];
-        // DSL is always searched: its totalFilters feed every tab count, and its pages are deduplicated against fn symbols.
-        const pageKinds = [...new Set(['DSL', ...groups.filter((kind) => PAGE_KINDS.includes(kind))])];
+        // Docs is always searched: its totalFilters feed every page tab count.
+        const pageKinds = [...new Set(['Docs', ...groups.filter((kind) => PAGE_KINDS.includes(kind))])];
         const responses = Object.fromEntries(
             await Promise.all(pageKinds.map(async (kind) => [kind, await pagefind.search(term, { filters: { kind } })])),
         );
-        const counts = { ...(responses.DSL.totalFilters?.kind ?? {}) };
+        const counts = { ...(responses.Docs.totalFilters?.kind ?? {}) };
         const pages = Object.fromEntries(
             await Promise.all(
                 pageKinds.map(async (kind) => [
                     kind,
-                    await Promise.all(responses[kind].results.slice(0, scope === 'All' && kind !== 'DSL' ? GROUP_CAP[kind] : PAGE_SIZE).map((result) => result.data())),
+                    await Promise.all(responses[kind].results.slice(0, scope === 'All' ? GROUP_CAP[kind] : PAGE_SIZE).map((result) => result.data())),
                 ]),
             ),
         );
@@ -282,15 +280,12 @@ export default class extends Controller {
         const members = matches.filter((symbol) => symbol.kind !== 'fn');
         const symbolLimit = scope === 'All' ? GROUP_CAP.DSL : SYMBOL_SCOPE_LIMIT;
 
-        this.#symbolUrls = new Set(functions.map((symbol) => urlKey(symbol.url)));
-
-        const dslPages = pages.DSL.filter((data) => !this.#symbolUrls.has(urlKey(data.url)));
-        counts.DSL = (counts.DSL ?? 0) - (pages.DSL.length - dslPages.length) + functions.length;
+        counts.DSL = functions.length;
         counts.API = members.length;
 
         const rows = {
             ...pages,
-            DSL: [...functions.slice(0, symbolLimit).map((symbol) => ({ symbol })), ...dslPages].slice(0, scope === 'All' ? GROUP_CAP.DSL : undefined),
+            DSL: functions.slice(0, symbolLimit).map((symbol) => ({ symbol })),
             API: members.slice(0, scope === 'All' ? GROUP_CAP.API : SYMBOL_SCOPE_LIMIT).map((symbol) => ({ symbol })),
         };
         const total = SCOPES.slice(1).reduce((sum, kind) => sum + (counts[kind] ?? 0), 0);
@@ -311,8 +306,9 @@ export default class extends Controller {
         }
 
         const nodes = [];
+        const symbolsFirst = scope === 'All' && functions.length === 0 && members.length > 0;
 
-        groups.forEach((kind) => {
+        (symbolsFirst ? ['API', ...groups.filter((kind) => kind !== 'API')] : groups).forEach((kind) => {
             if (rows[kind].length === 0) return;
 
             const more = scope === 'All' && (counts[kind] ?? 0) > GROUP_CAP[kind] ? counts[kind] : 0;
@@ -328,7 +324,6 @@ export default class extends Controller {
 
         try {
             const pagefind = await import(this.bundlePathValue + 'pagefind.js');
-            await pagefind.options({ ranking: { pageLength: 0 } });
             await pagefind.init();
             await pagefind.filters();
             this.#pagefind = pagefind;
@@ -407,8 +402,7 @@ export default class extends Controller {
     }
 
     #resultRow(kind, data) {
-        const template = kind === 'DSL' ? this.dslTemplateTarget : this.pageTemplateTarget;
-        const row = template.content.firstElementChild.cloneNode(true);
+        const row = this.pageTemplateTarget.content.firstElementChild.cloneNode(true);
 
         row.href = data.url;
         row.dataset.result = '';
@@ -416,12 +410,6 @@ export default class extends Controller {
         row.querySelector('[data-title]').textContent = data.meta?.title ?? data.url;
 
         row.querySelector('[data-where]').textContent = locationOf(kind, data);
-
-        if (kind === 'DSL') {
-            row.querySelector('[data-sub]').textContent = locationOf(kind, data);
-
-            return row;
-        }
 
         // The excerpt is the only HTML inserted: it comes from our own index and only carries <mark>.
         row.querySelector('[data-excerpt]').innerHTML = data.excerpt;

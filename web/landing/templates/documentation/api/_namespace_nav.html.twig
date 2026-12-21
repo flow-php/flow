@@ -1,0 +1,47 @@
+{% macro chevron_symbol() %}<svg class="hidden" aria-hidden="true"><symbol id="api-tree-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol></svg>{% endmacro %}
+
+{% import 'documentation/api/_doc.html.twig' as doc %}
+{% set is_namespace_page = nav.types|filter(t => t.current)|length == 0 %}
+<div class="api-tree" data-api-tree>
+    {% set functions_tab = function_rows|default([])|length and not nav.types|length %}
+    {% include 'documentation/api/_package_tabs.html.twig' with {active: functions_tab ? 'functions' : 'types'} %}
+    {%- if functions_tab and nav.package.function_namespaces|default([])|length -%}
+        <ul class="space-y-0.5 mb-2" data-api-nav-function-namespaces>
+            {%- for listed in nav.package.function_namespaces -%}
+                <li><a href="{{ listed.url }}" class="api-tree-row"{% if listed.namespace == nav.heading.namespace %} aria-current="page"{% endif %}><span class="truncate font-mono text-xs">{{ listed.namespace }}</span><small>{{ listed.count }}</small></a></li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+    {%- if nav.parent -%}
+        <a href="{{ nav.parent.url }}" class="api-tree-row" data-api-nav-parent><svg class="tag-filter-chevron rotate-180"><use href="#api-tree-chevron"/></svg><span class="truncate font-mono text-xs" title="{{ nav.parent.namespace }}">{{ nav.parent.namespace|split('\\')|last }}</span></a>
+    {%- endif -%}
+    {%- if is_namespace_page -%}
+        <p class="api-tree-title" title="{{ nav.heading.namespace }}" data-api-nav-heading>{{ nav.heading.namespace|split('\\')|last }}</p>
+    {%- else -%}
+        <a href="{{ nav.heading.url }}" class="api-tree-title" title="{{ nav.heading.namespace }}" data-api-nav-heading>{{ nav.heading.namespace|split('\\')|last }}</a>
+    {%- endif -%}
+    {%- if nav.types|length -%}
+        <p class="api-tree-label" data-api-nav-types-label>Types <small>{{ nav.types|length }}</small></p>
+        <ul class="space-y-0.5" data-api-nav-types>
+            {%- for item in nav.types -%}
+                <li><a href="{{ item.url }}" class="api-tree-row"{% if item.current %} aria-current="page"{% endif %}><span class="search-badge api-tree-kind"{{ doc.kind_badge(item.kind) }} title="{{ item.kind }}">{{ item.kind|first|upper }}</span><span class="truncate">{{ item.name }}</span></a></li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+    {%- if function_groups|default([])|length > 1 -%}
+        <p class="api-tree-label">Groups</p>
+        <ul class="space-y-0.5" data-api-nav-function-groups>
+            {%- for group in function_groups -%}
+                <li><a href="?group={{ group.slug }}#group_{{ group.slug }}" class="api-tree-row" data-hx-boost="false" data-action="function-filter#select" data-function-filter-group-param="{{ group.slug }}" data-function-filter-target="link"><span class="truncate">{{ group.label }}</span><small>{{ group.definitions|length }}</small></a></li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+    {%- if nav.children|length -%}
+        <p class="api-tree-label">Namespaces</p>
+        <ul class="space-y-0.5" data-api-nav-children>
+            {%- for child in nav.children -%}
+                <li><a href="{{ child.url }}" class="api-tree-row"><span class="truncate">{{ child.segment }}</span><small>{{ child.count }}</small><svg class="tag-filter-chevron -rotate-90"><use href="#api-tree-chevron"/></svg></a></li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+</div>

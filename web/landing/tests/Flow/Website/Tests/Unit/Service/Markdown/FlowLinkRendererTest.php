@@ -21,8 +21,8 @@ final class FlowLinkRendererTest extends TestCase
     #[TestWith(['/documentation/upgrading-0.16-0.35.md', '/documentation/upgrading-0.16-0.35/'])]
     #[TestWith(['/writing/#example', '/writing/#example'])]
     #[TestWith([
-        '/documentation/api/core/classes/Flow-ETL-DataFrame.html#method_limit',
-        '/documentation/api/core/classes/Flow-ETL-DataFrame.html#method_limit',
+        '/reports/coverage/index.html#summary',
+        '/reports/coverage/index.html#summary',
     ])]
     #[TestWith(['/src/core/etl/src/Flow/ETL/Function', '/src/core/etl/src/Flow/ETL/Function'])]
     #[TestWith(['./join.md', './join'])]

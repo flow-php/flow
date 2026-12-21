@@ -150,7 +150,7 @@ Now both services have the same trace id, and the span of the stock service is a
 
 Two calls do the work:
 
-- [`w3c_trace_context`](/documentation/dsl/telemetry/w3c-trace-context)`()->inject()` writes the header on the side that calls.
+- [`w3c_trace_context`](/documentation/api/namespace/flow.telemetry.dsl/#function_w3c_trace_context)`()->inject()` writes the header on the side that calls.
 - `extract()` reads it on the side that answers, and the new span gets it as its `parent`. Without a header `extract` gives no span context, and the service starts its own trace as before.
 
 ## The same with real HTTP requests
@@ -174,7 +174,7 @@ echo $tracer->trace('POST /checkout', static function () use ($tracer): string {
 }, SpanKind::SERVER);
 ```
 
-The stock service reads the header from the request. [`superglobal_carrier`](/documentation/dsl/telemetry/superglobal-carrier) finds it in `$_SERVER`:
+The stock service reads the header from the request. [`superglobal_carrier`](/documentation/api/namespace/flow.telemetry.dsl/#function_superglobal_carrier) finds it in `$_SERVER`:
 
 ```php ignore
 $caller = w3c_trace_context()->extract(superglobal_carrier())->spanContext;

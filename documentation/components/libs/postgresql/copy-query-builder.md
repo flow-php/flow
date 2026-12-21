@@ -330,4 +330,4 @@ The `CopyOnError` enum (COPY FROM only) provides error handling options:
 | `CopyOnError::STOP`   | Stop on first error (default)      |
 | `CopyOnError::IGNORE` | Skip rows with errors and continue |
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

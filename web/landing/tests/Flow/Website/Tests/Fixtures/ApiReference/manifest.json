@@ -1,0 +1,23 @@
+{
+    "packages": [
+        {
+            "name": "flow-php/etl",
+            "path": "src/core/etl",
+            "type": "core",
+            "links": {"documentation": "/documentation/components/core/core", "api": "/documentation/api/package/flow-php/etl/"}
+        },
+        {
+            "name": "flow-php/symfony-telemetry-bundle",
+            "path": "src/bridge/symfony/telemetry-bundle",
+            "type": "bridge",
+            "technologies": ["Symfony", "OpenTelemetry"],
+            "links": {"documentation": "/documentation/components/bridges/symfony-telemetry-bundle", "api": "/documentation/api/package/flow-php/symfony-telemetry-bundle/"}
+        },
+        {
+            "name": "flow-php/dremel",
+            "path": "src/lib/dremel",
+            "type": "lib",
+            "links": {"documentation": "/documentation/components/libs/dremel"}
+        }
+    ]
+}

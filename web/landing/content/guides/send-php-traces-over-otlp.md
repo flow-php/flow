@@ -80,8 +80,8 @@ The script prints nothing else, and the collector has one trace named `import-or
 
 Three lines do the work:
 
-- [`otlp_curl_transport`](/documentation/dsl/telemetry_otlp/otlp-curl-transport) sends the data as JSON. No protobuf package is needed.
-- [`batching_span_processor`](/documentation/dsl/telemetry/batching-span-processor) keeps the spans and sends them together, 512 at a time. Three spans are one request, not three.
+- [`otlp_curl_transport`](/documentation/api/namespace/flow.bridge.telemetry.otlp.dsl/#function_otlp_curl_transport) sends the data as JSON. No protobuf package is needed.
+- [`batching_span_processor`](/documentation/api/namespace/flow.telemetry.dsl/#function_batching_span_processor) keeps the spans and sends them together, 512 at a time. Three spans are one request, not three.
 - `registerShutdownFunction` sends what is left when the script ends. Without it the last spans stay in memory and are lost.
 
 ## The wrong OTLP port

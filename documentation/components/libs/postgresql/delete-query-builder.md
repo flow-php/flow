@@ -176,4 +176,4 @@ echo $query->toSql();
 // DELETE FROM sessions WHERE active = false AND expires_at < '2024-01-01'
 ```
 
-For a complete list of DSL functions, see the [DSL reference](/documentation/api/lib/postgresql/namespaces/flow-postgresql-dsl.html).
+For a complete list of DSL functions, see the [DSL reference](/documentation/api/namespace/flow.postgresql.dsl/).

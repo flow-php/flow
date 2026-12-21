@@ -176,17 +176,6 @@
             <span class="search-row-enter">Enter</span>
         </a>
     </template>
-    <template data-site-search-target="dslTemplate">
-        <a class="search-row" role="option" aria-selected="false" data-row>
-            <span class="search-badge">fn</span>
-            <span class="search-row-main">
-                <span class="search-row-title font-mono" data-title></span>
-                <span class="search-row-sub font-mono sm:hidden" data-sub></span>
-            </span>
-            <span class="search-row-where" data-where></span>
-            <span class="search-row-enter">Enter</span>
-        </a>
-    </template>
     <template data-site-search-target="symbolTemplate">
         <a class="search-row" role="option" aria-selected="false" data-row data-result data-kind="symbol">
             <span class="search-badge" data-badge></span>
@@ -207,7 +196,7 @@
     <template data-site-search-target="jumpTemplate">
         <div class="search-group" role="presentation"><span>Jump to</span></div>
         <a class="search-row" role="option" aria-selected="false" data-row href="{{ path('documentation_page', {path: 'quick-start'}) }}"><span class="search-row-main"><span class="search-row-title">Quick start</span></span><span class="search-row-where">Docs</span><span class="search-row-enter">Enter</span></a>
-        <a class="search-row" role="option" aria-selected="false" data-row href="{{ path('documentation_dsl_index') }}"><span class="search-row-main"><span class="search-row-title">DSL reference</span></span><span class="search-row-where">API</span><span class="search-row-enter">Enter</span></a>
+        <a class="search-row" role="option" aria-selected="false" data-row href="{{ path('documentation_api_namespace', {slug: 'flow.etl.dsl'}) }}"><span class="search-row-main"><span class="search-row-title">DSL reference</span></span><span class="search-row-where">API</span><span class="search-row-enter">Enter</span></a>
         <a class="search-row" role="option" aria-selected="false" data-row href="{{ path('guides') }}"><span class="search-row-main"><span class="search-row-title">All guides</span></span><span class="search-row-where">Guides</span><span class="search-row-enter">Enter</span></a>
     </template>
     <template data-site-search-target="zeroTemplate">

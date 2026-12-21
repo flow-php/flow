@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\Website\Tests\Functional;
 
+use Playwright\Network\RouteInterface;
+
 use function array_last;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_string;
@@ -13,16 +15,6 @@ final class SiteSearchTest extends EndToEndTestCase
 {
     private const array RESULTS = [
         'parquet' => [
-            [
-                'kind' => 'DSL',
-                'url' => '/documentation/dsl/parquet/from-parquet/',
-                'title' => 'from_parquet',
-                'component' => 'Parquet',
-            ],
-            ['kind' => 'DSL', 'url' => '/documentation/dsl/parquet/to-parquet/', 'title' => 'to_parquet'],
-            ['kind' => 'DSL', 'url' => '/documentation/dsl/parquet/parquet-query/', 'title' => 'parquet_query'],
-            ['kind' => 'DSL', 'url' => '/documentation/dsl/parquet/parquet-column/', 'title' => 'parquet_column'],
-            ['kind' => 'DSL', 'url' => '/documentation/dsl/parquet/parquet-schema/', 'title' => 'parquet_schema'],
             [
                 'kind' => 'Docs',
                 'url' => '/documentation/components/libs/parquet/',
@@ -45,14 +37,14 @@ final class SiteSearchTest extends EndToEndTestCase
         ],
     ];
 
-    private const array SYMBOLS = [
+    private const array FUNCTIONS = [
         [
             'kind' => 'fn',
             'name' => 'from_parquet',
             'namespace' => 'Flow\ETL\Adapter\Parquet',
             'parameters' => [['name' => 'path', 'type' => 'string']],
             'returns' => ['Flow\ETL\Adapter\Parquet\ParquetExtractor'],
-            'url' => '/documentation/dsl/parquet/from-parquet/#dsl-function',
+            'url' => '/documentation/api/namespace/flow.etl.adapter.parquet/#function_from_parquet',
         ],
         [
             'kind' => 'fn',
@@ -60,13 +52,42 @@ final class SiteSearchTest extends EndToEndTestCase
             'namespace' => 'Flow\ETL\Adapter\Parquet',
             'parameters' => [['name' => 'path', 'type' => 'string']],
             'returns' => ['Flow\ETL\Adapter\Parquet\ParquetLoader'],
-            'url' => '/documentation/dsl/parquet/to-parquet/#dsl-function',
+            'url' => '/documentation/api/namespace/flow.etl.adapter.parquet/#function_to_parquet',
         ],
+        [
+            'kind' => 'fn',
+            'name' => 'parquet_query',
+            'namespace' => 'Flow\Parquet\DSL',
+            'parameters' => [],
+            'returns' => ['Flow\Parquet\Query\Query'],
+            'url' => '/documentation/api/namespace/flow.parquet.dsl/#function_parquet_query',
+        ],
+        [
+            'kind' => 'fn',
+            'name' => 'parquet_column',
+            'namespace' => 'Flow\Parquet\DSL',
+            'parameters' => [['name' => 'path', 'type' => 'string']],
+            'returns' => ['Flow\Parquet\Query\ColumnRef'],
+            'url' => '/documentation/api/namespace/flow.parquet.dsl/#function_parquet_column',
+        ],
+        [
+            'kind' => 'fn',
+            'name' => 'parquet_schema',
+            'namespace' => 'Flow\Parquet\DSL',
+            'parameters' => [],
+            'returns' => ['Flow\Parquet\ParquetFile\Schema'],
+            'url' => '/documentation/api/namespace/flow.parquet.dsl/#function_parquet_schema',
+        ],
+    ];
+
+    private const array SYMBOLS = [
+        self::FUNCTIONS[0],
+        self::FUNCTIONS[1],
         [
             'kind' => 'class',
             'name' => 'ParquetLoader',
             'namespace' => 'Flow\ETL\Adapter\Parquet',
-            'url' => '/documentation/api/adapter/parquet/classes/Flow-ETL-Adapter-Parquet-ParquetLoader.html',
+            'url' => '/documentation/api/type/flow.etl.adapter.parquet.parquetloader/',
         ],
         [
             'kind' => 'method',
@@ -75,7 +96,7 @@ final class SiteSearchTest extends EndToEndTestCase
             'namespace' => 'Flow\ETL\API',
             'parameters' => [],
             'returns' => ['void'],
-            'url' => '/documentation/api/core/classes/Flow-ETL-API-DataFrame.html#method_writeParquet',
+            'url' => '/documentation/api/type/flow.etl.api.dataframe/#method_writeparquet',
         ],
     ];
 
@@ -104,7 +125,7 @@ final class SiteSearchTest extends EndToEndTestCase
     public function test_results_are_grouped_by_kind_with_caps_in_all_scope(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
@@ -120,10 +141,10 @@ final class SiteSearchTest extends EndToEndTestCase
         );
         static::assertSame(
             [
-                'from_parquet',
-                'to_parquet',
-                'parquet_query',
-                'parquet_column',
+                'parquet_query() : Query',
+                'parquet_column(string $path) : ColumnRef',
+                'parquet_schema() : Schema',
+                'to_parquet(string $path) : ParquetLoader',
                 'Parquet',
                 'Quick start',
                 'Read and write Parquet files',
@@ -132,7 +153,7 @@ final class SiteSearchTest extends EndToEndTestCase
             $page->evaluate(self::ROWS),
         );
         static::assertSame(
-            ['Parquet', 'Parquet', 'Parquet', 'Parquet', 'Components / Libs', 'Docs', 'Guide', 'Jul 23, 2026'],
+            ['DSL', 'DSL', 'DSL', 'DSL', 'Components / Libs', 'Docs', 'Guide', 'Jul 23, 2026'],
             $page->evaluate(
                 '() => [...document.querySelectorAll("#search-results [data-where]")].map((where) => where.textContent)',
             ),
@@ -152,7 +173,7 @@ final class SiteSearchTest extends EndToEndTestCase
     public function test_show_all_switches_to_the_scope(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
@@ -164,7 +185,13 @@ final class SiteSearchTest extends EndToEndTestCase
 
         static::assertSame('DSL', $page->evaluate(self::ACTIVE_SCOPE));
         static::assertSame(
-            ['from_parquet', 'to_parquet', 'parquet_query', 'parquet_column', 'parquet_schema'],
+            [
+                'parquet_query() : Query',
+                'parquet_column(string $path) : ColumnRef',
+                'parquet_schema() : Schema',
+                'to_parquet(string $path) : ParquetLoader',
+                'from_parquet(string $path) : ParquetExtractor',
+            ],
             $page->evaluate(self::ROWS),
         );
         static::assertSame(
@@ -176,7 +203,7 @@ final class SiteSearchTest extends EndToEndTestCase
     public function test_tab_moves_to_the_next_scope_and_counts_are_shown(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
@@ -217,7 +244,7 @@ final class SiteSearchTest extends EndToEndTestCase
     public function test_first_result_is_selected_and_enter_opens_it(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
@@ -225,16 +252,18 @@ final class SiteSearchTest extends EndToEndTestCase
         $page->keyboard()->type('parquet');
         $page->waitForFunction(self::HAS_RESULTS);
 
-        static::assertSame('from_parquet', $page->evaluate(self::SELECTED));
+        static::assertSame('parquet_query() : Query', $page->evaluate(self::SELECTED));
 
         $page->keyboard()->press('Enter');
-        $page->waitForFunction('() => location.pathname === "/documentation/dsl/parquet/from-parquet/"');
+        $page->waitForFunction(
+            '() => location.pathname + location.hash === "/documentation/api/namespace/flow.parquet.dsl/#function_parquet_query"',
+        );
     }
 
     public function test_arrow_keys_move_the_selection(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
@@ -243,7 +272,7 @@ final class SiteSearchTest extends EndToEndTestCase
         $page->waitForFunction(self::HAS_RESULTS);
 
         $page->keyboard()->press('ArrowDown');
-        static::assertSame('to_parquet', $page->evaluate(self::SELECTED));
+        static::assertSame('parquet_column(string $path) : ColumnRef', $page->evaluate(self::SELECTED));
 
         $page->keyboard()->press('ArrowUp');
         $page->keyboard()->press('ArrowUp');
@@ -354,7 +383,7 @@ final class SiteSearchTest extends EndToEndTestCase
     {
         $this->recordPostHog($browser = $this->playwrightBrowser());
         $browser->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
         $page->evaluate(self::STAY_ON_PAGE);
 
@@ -403,7 +432,8 @@ final class SiteSearchTest extends EndToEndTestCase
                         'search_query' => 'parquet',
                         'result_position' => 2,
                         'search_scope' => 'DSL',
-                        'result_kind' => 'DSL',
+                        'result_kind' => 'symbol',
+                        'symbol_kind' => 'fn',
                     ],
                 ],
             ],
@@ -464,7 +494,7 @@ final class SiteSearchTest extends EndToEndTestCase
     {
         $this->recordPostHog($browser = $this->playwrightBrowser());
         $browser->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
         $page->evaluate(self::STAY_ON_PAGE);
         $queries = '() => window.__posthogCalls.filter((call) => call.name === "search:query").length';
@@ -475,7 +505,6 @@ final class SiteSearchTest extends EndToEndTestCase
         $page->waitForFunction(sprintf('() => (%s)() === 1', $queries));
         $page->keyboard()->press('Tab');
         $page->waitForFunction('() => document.querySelectorAll("#search-results [data-result]").length === 5');
-        $page->keyboard()->press('Enter');
         $page->evaluate(sprintf(self::TYPE_INTO_INPUT, '"nothing"'));
         $page->waitForFunction('() => document.querySelector("#search-results .search-zero") !== null');
         $page->keyboard()->press('Escape');
@@ -522,7 +551,7 @@ final class SiteSearchTest extends EndToEndTestCase
     {
         $this->recordPostHog($browser = $this->playwrightBrowser());
         $browser->visit('/');
-        $this->fakePagefind($browser, self::RESULTS);
+        $this->fakePagefind($browser, self::RESULTS, self::FUNCTIONS);
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
@@ -653,8 +682,6 @@ final class SiteSearchTest extends EndToEndTestCase
             [
                 'to_parquet(string $path) : ParquetLoader',
                 'from_parquet(string $path) : ParquetExtractor',
-                'parquet_query',
-                'parquet_column',
                 'ParquetLoader',
                 'DataFrame::writeParquet() : void',
                 'Parquet',
@@ -665,48 +692,61 @@ final class SiteSearchTest extends EndToEndTestCase
             $page->evaluate(self::ROWS),
         );
         static::assertSame(
-            ['12', '5', '2'],
+            ['9', '2', '2'],
             $page->evaluate(
                 '() => ["All", "DSL", "API"].map((scope) => document.querySelector(`#search-modal [role=tab][data-scope=${scope}] [data-count]`).textContent)',
             ),
         );
         static::assertSame(
-            'Show all 5',
+            0,
             $page->evaluate(
-                '() => document.querySelector("#search-results [data-show-all][data-scope=DSL]").textContent',
+                '() => document.querySelectorAll("#search-results [data-show-all][data-scope=DSL]").length',
             ),
         );
     }
 
-    public function test_dsl_function_shows_once_when_pagefind_has_the_same_url(): void
+    public function test_api_group_comes_first_when_only_api_symbols_match(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
-        $this->fakePagefind($browser, self::RESULTS, self::SYMBOLS);
+        $this->fakePagefind(
+            $browser,
+            [
+                'dataframe writeparquet' => [
+                    ['kind' => 'Docs', 'url' => '/documentation/quick-start/', 'title' => 'Quick start'],
+                ],
+            ],
+            self::SYMBOLS,
+        );
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
         $page->waitForFunction(self::FOCUSED);
-        $page->keyboard()->type('parquet');
-        $page->waitForFunction(self::HAS_RESULTS);
-        $page->keyboard()->press('Tab');
-        $page->waitForFunction('() => document.querySelectorAll("#search-results [data-result]").length === 5');
+        $page->keyboard()->type('DataFrame writeParquet');
+        $page->waitForFunction('() => document.querySelector("#search-results [data-symbol-kind]") !== null');
 
-        static::assertSame(
-            [
-                'to_parquet(string $path) : ParquetLoader',
-                'from_parquet(string $path) : ParquetExtractor',
-                'parquet_query',
-                'parquet_column',
-                'parquet_schema',
-            ],
-            $page->evaluate(self::ROWS),
+        static::assertSame(['DataFrame::writeParquet() : void', 'Quick start'], $page->evaluate(self::ROWS));
+        static::assertSame('DataFrame::writeParquet() : void', $page->evaluate(self::SELECTED));
+    }
+
+    public function test_pagefind_keeps_its_default_ranking(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+        $this->fakePagefind($browser, self::RESULTS);
+        $page = $this->pageOf($browser);
+        $page->route('**/pagefind/pagefind.js', static fn(RouteInterface $route) => $route->fulfill([
+            'status' => 200,
+            'contentType' => 'text/javascript',
+            'body' => 'export const options = async (options) => { window.__pagefindOptions = options; }; export const init = async () => {}; export const filters = async () => ({}); export const search = async () => ({ results: [], totalFilters: {} });',
+        ]));
+
+        $page->keyboard()->press('/');
+        $page->waitForFunction(self::FOCUSED);
+        $page->keyboard()->type('parquet');
+        $page->waitForFunction(
+            '() => document.querySelector("#search-modal [data-site-search-target=summary]")?.textContent !== ""',
         );
-        static::assertSame(
-            '5 results',
-            $page->evaluate(
-                '() => document.querySelector("#search-modal [data-site-search-target=summary]").textContent',
-            ),
-        );
+
+        static::assertNull($page->evaluate('() => window.__pagefindOptions ?? null'));
     }
 
     public function test_symbol_index_loads_once_on_first_open(): void
@@ -762,6 +802,23 @@ final class SiteSearchTest extends EndToEndTestCase
         );
     }
 
+    public function test_result_click_closes_the_modal_when_the_page_does_not_change(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+        $this->fakePagefind($browser, self::RESULTS, self::SYMBOLS);
+        $page = $this->pageOf($browser);
+        $page->evaluate(self::STAY_ON_PAGE);
+
+        $page->keyboard()->press('/');
+        $page->waitForFunction(self::FOCUSED);
+        $page->keyboard()->type('parquet');
+        $page->waitForFunction(self::HAS_RESULTS);
+        $page->keyboard()->press('Enter');
+
+        $page->waitForFunction(self::IS_CLOSED);
+        static::assertTrue($page->evaluate(self::IS_CLOSED));
+    }
+
     public function test_failed_symbol_load_keeps_page_search_working(): void
     {
         $browser = $this->playwrightBrowser();
@@ -783,10 +840,8 @@ final class SiteSearchTest extends EndToEndTestCase
             $page->evaluate('() => document.querySelectorAll("#search-results [data-symbol-kind]").length'),
         );
         static::assertSame(
-            ['from_parquet', 'to_parquet', 'parquet_query', 'parquet_column'],
-            $page->evaluate(
-                '() => [...document.querySelectorAll("#search-results [data-kind=DSL] [data-title]")].map((title) => title.textContent)',
-            ),
+            ['Parquet', 'Quick start', 'Read and write Parquet files', 'Performance optimizations'],
+            $page->evaluate(self::ROWS),
         );
         static::assertContains(
             '[site-search] Symbol index failed to load',
@@ -797,7 +852,7 @@ final class SiteSearchTest extends EndToEndTestCase
     public function test_dsl_and_api_are_separate_scopes(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
-        $this->fakePagefind($browser, self::RESULTS, self::SYMBOLS);
+        $this->fakePagefind($browser, self::RESULTS, [...self::FUNCTIONS, self::SYMBOLS[2], self::SYMBOLS[3]]);
         $page = $this->pageOf($browser);
 
         $page->keyboard()->press('/');
@@ -809,7 +864,7 @@ final class SiteSearchTest extends EndToEndTestCase
 
         static::assertSame('DSL', $page->evaluate(self::ACTIVE_SCOPE));
         static::assertSame(
-            ['fn', 'fn'],
+            ['fn', 'fn', 'fn', 'fn', 'fn'],
             $page->evaluate(
                 '() => [...document.querySelectorAll("#search-results [data-symbol-kind]")].map((row) => row.dataset.symbolKind)',
             ),

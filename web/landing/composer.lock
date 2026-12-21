@@ -6551,16 +6551,16 @@
         },
         {
             "name": "norberttech/static-content-generator-bundle",
-            "version": "0.7.0",
+            "version": "0.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/norberttech/static-content-generator-bundle.git",
-                "reference": "cebe9e57580b516986c6cda58bf01042448d8238"
+                "reference": "9f3cf5eb43f6a4a05e65f52922e6375532521c60"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/norberttech/static-content-generator-bundle/zipball/cebe9e57580b516986c6cda58bf01042448d8238",
-                "reference": "cebe9e57580b516986c6cda58bf01042448d8238",
+                "url": "https://api.github.com/repos/norberttech/static-content-generator-bundle/zipball/9f3cf5eb43f6a4a05e65f52922e6375532521c60",
+                "reference": "9f3cf5eb43f6a4a05e65f52922e6375532521c60",
                 "shasum": ""
             },
             "require": {
@@ -6603,10 +6603,10 @@
             ],
             "support": {
                 "issues": "https://github.com/norberttech/static-content-generator-bundle/issues",
-                "source": "https://github.com/norberttech/static-content-generator-bundle/tree/0.7.0"
+                "source": "https://github.com/norberttech/static-content-generator-bundle/tree/0.7.1"
             },
-            "time": "2026-12-03T03:26:47+00:00",
-            "published-time": "2026-12-03T03:30:15+00:00"
+            "time": "2026-12-21T16:41:51+00:00",
+            "published-time": "2026-12-21T16:42:19+00:00"
         },
         {
             "name": "playwright-php/playwright",

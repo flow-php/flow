@@ -119,8 +119,8 @@ function: now
 
 Four tables, the same four the database reads.
 
-[`sql_parse`](/documentation/dsl/pg_query/sql-parse) builds the tree of the query once, and [`sql_query_tables`](/documentation/dsl/pg_query/sql-query-tables) walks it.
-[`sql_query_functions`](/documentation/dsl/pg_query/sql-query-functions) gives us every function call, so a report that calls `pg_sleep` or `pg_read_file` is easy to refuse.
+[`sql_parse`](/documentation/api/namespace/flow.postgresql.dsl/#function_sql_parse) builds the tree of the query once, and [`sql_query_tables`](/documentation/api/namespace/flow.postgresql.dsl/#function_sql_query_tables) walks it.
+[`sql_query_functions`](/documentation/api/namespace/flow.postgresql.dsl/#function_sql_query_functions) gives us every function call, so a report that calls `pg_sleep` or `pg_read_file` is easy to refuse.
 
 ## Allow only one SELECT statement
 
@@ -160,7 +160,7 @@ refused: SELECT id FROM customers; DROP TABLE customers
 refused: DELETE FROM customers RETURNING id
 ```
 
-[`sql_to_limited_query`](/documentation/dsl/pg_query/sql-to-limited-query) takes exactly one read-only `SELECT`, and everything else ends with an exception.
+[`sql_to_limited_query`](/documentation/api/namespace/flow.postgresql.dsl/#function_sql_to_limited_query) takes exactly one read-only `SELECT`, and everything else ends with an exception.
 The semicolon inside `'a; b'` is a part of a string, so the first report is still one statement.
 
 It also adds the `LIMIT`, so a report never returns more than a thousand rows.
@@ -207,9 +207,9 @@ FROM
     ) _count_subq
 ```
 
-[`sql_to_paginated_query`](/documentation/dsl/pg_query/sql-to-paginated-query) puts the `LIMIT` and the `OFFSET` in the right place, also in a query with `WITH` or `UNION`.
-[`sql_to_count_query`](/documentation/dsl/pg_query/sql-to-count-query) wraps the query and drops the `ORDER BY`, because the order doesn't change the count.
-[`sql_format`](/documentation/dsl/pg_query/sql-format) is there only to make the output readable.
+[`sql_to_paginated_query`](/documentation/api/namespace/flow.postgresql.dsl/#function_sql_to_paginated_query) puts the `LIMIT` and the `OFFSET` in the right place, also in a query with `WITH` or `UNION`.
+[`sql_to_count_query`](/documentation/api/namespace/flow.postgresql.dsl/#function_sql_to_count_query) wraps the query and drops the `ORDER BY`, because the order doesn't change the count.
+[`sql_format`](/documentation/api/namespace/flow.postgresql.dsl/#function_sql_format) is there only to make the output readable.
 
 ## Parse MySQL queries in PHP
 

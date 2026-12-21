@@ -74,6 +74,11 @@ services:
         arguments:
             $definitionsPath: '%dsl_definitions_path%'
 
+    Flow\Website\Service\Documentation\ApiReference:
+        factory: ['Flow\Website\Service\Documentation\ApiReference', 'fromJson']
+        arguments:
+            $apiPath: '%flow_root_dir%/web/landing/resources/api.json'
+
     Flow\Website\Service\Documentation\Pages:
         arguments:
             $basePath: '%documentation_base_path%'
@@ -93,7 +98,6 @@ services:
             $dslPath: '%dsl_definitions_path%'
             $apiPath: '%flow_root_dir%/web/landing/resources/api.json'
             $phpPath: '%flow_root_dir%/web/landing/resources/php.json'
-            $phpdocPath: '%flow_root_dir%/phpdoc'
 
     Flow\Website\Service\Manifest\Manifest:
         arguments:

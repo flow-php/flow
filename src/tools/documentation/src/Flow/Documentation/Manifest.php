@@ -9,8 +9,10 @@ use Flow\Documentation\Manifest\Type;
 
 use function array_map;
 use function Flow\Types\DSL\type_array;
+use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function json_decode;
+use function str_starts_with;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -26,6 +28,17 @@ final readonly class Manifest
         $this->packages = $packages;
     }
 
+    public function packageOf(string $repositoryPath): ?string
+    {
+        foreach ($this->packages as $package) {
+            if ($package->apiRoot !== null && str_starts_with($repositoryPath, $package->path . '/src/')) {
+                return $package->name;
+            }
+        }
+
+        return null;
+    }
+
     public static function fromJson(string $json): self
     {
         $data = type_array()->assert(json_decode($json, true, 512, JSON_THROW_ON_ERROR));
@@ -37,8 +50,14 @@ final readonly class Manifest
             $package['path'] = type_string()->assert($package['path']);
 
             $package['type'] = type_string()->assert($package['type']);
+            $links = type_array()->assert($package['links'] ?? []);
 
-            return new Package($package['name'], $package['path'], Type::from($package['type']));
+            return new Package(
+                $package['name'],
+                $package['path'],
+                Type::from($package['type']),
+                type_optional(type_string())->assert($links['api'] ?? null),
+            );
         }, $data['packages']));
     }
 }

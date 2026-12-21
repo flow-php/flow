@@ -198,7 +198,7 @@ data_frame()
 3 rows
 ```
 
-[`from_csv`](/documentation/dsl/csv/from-csv) reads the file row by row, detects the separator and the type of every column, so `amount` is already a float.
+[`from_csv`](/documentation/api/namespace/flow.etl.adapter.csv/#function_from_csv) reads the file row by row, detects the separator and the type of every column, so `amount` is already a float.
 [`sortBy`](/documentation/components/core/sort) keeps as many rows in memory as the limit allows and moves the rest to disk, so the script never needs more than it has.
 The second pipeline is there only to show us the first three rows of the result.
 

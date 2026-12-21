@@ -163,7 +163,7 @@ id,email,country,amount,created_at
 3,******,FR,0.3,2023-11-14
 ```
 
-[`from_dbal_key_set_qb`](/documentation/dsl/doctrine/from-dbal-key-set-qb) doesn't ask the database for everything at once. It reads the table page by page, and every page starts where the previous one ended.
+[`from_dbal_key_set_qb`](/documentation/api/namespace/flow.etl.adapter.doctrine/#function_from_dbal_key_set_qb) doesn't ask the database for everything at once. It reads the table page by page, and every page starts where the previous one ended.
 The MySQL driver can't tell Flow the type of a column in a query result, so we name the columns and their types with `withSchema`.
 
 ## Mask and format the data on the way out
@@ -178,7 +178,7 @@ $order['amount'] = (float) $order['amount'];
 $order['created_at'] = (new DateTimeImmutable($order['created_at']))->format('Y-m-d');
 ```
 
-With Flow it is written once, and that is what [`transform`](/documentation/components/bridges/symfony-http-foundation-bridge) is for. [`mask_columns`](/documentation/dsl/core/mask-columns) replaces every email with `******`, and `dateFormat` leaves only the date.
+With Flow it is written once, and that is what [`transform`](/documentation/components/bridges/symfony-http-foundation-bridge) is for. [`mask_columns`](/documentation/api/namespace/flow.etl.dsl/#function_mask_columns) replaces every email with `******`, and `dateFormat` leaves only the date.
 We didn't touch the query, and we didn't write a loop.
 
 ## Change the format in one line

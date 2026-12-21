@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Website\Service\Markdown;
 
+use Flow\Website\Service\Documentation\ApiReference;
 use Flow\Website\Service\Manifest\Manifest;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
@@ -39,18 +40,9 @@ final readonly class FlowPackageNavRenderer
         'extension' => ['documentation', 'github'],
     ];
 
-    /** Maps `manifest.json` `type` to its docs folder name. */
-    private const array TYPE_FOLDER = [
-        'core' => 'core',
-        'cli' => 'cli',
-        'adapter' => 'adapters',
-        'lib' => 'libs',
-        'bridge' => 'bridges',
-        'extension' => 'extensions',
-    ];
-
     public function __construct(
         private Manifest $manifest,
+        private ApiReference $apiReference,
     ) {}
 
     public function __invoke(DocumentParsedEvent $event): void
@@ -115,7 +107,6 @@ final readonly class FlowPackageNavRenderer
         $name = (string) $package['name'];
         $type = (string) $package['type'];
         $slug = $this->slug($name);
-        $typeFolder = self::TYPE_FOLDER[$type] ?? $type;
         $links = is_array($package['links'] ?? null) ? $package['links'] : [];
 
         $items = [];
@@ -125,7 +116,7 @@ final readonly class FlowPackageNavRenderer
 
         if (
             in_array('documentation', $autolinks, true)
-            && isset($links['documentation'])
+            && array_key_exists('documentation', $links)
             && is_string($links['documentation'])
         ) {
             $items[] = $this->item($links['documentation'], 'Documentation');
@@ -143,23 +134,15 @@ final readonly class FlowPackageNavRenderer
             $items[] = $this->item(href: '/documentation/installation/packages/' . $slug, label: 'Installation');
         }
 
-        if (isset($links['architecture']) && is_string($links['architecture'])) {
+        if (array_key_exists('architecture', $links) && is_string($links['architecture'])) {
             $items[] = $this->item($links['architecture'], 'Architecture');
         }
 
-        if (isset($links['api']) && is_string($links['api'])) {
-            $items[] = $this->item($links['api'], 'API Reference');
-        }
+        $apiAddress = $this->apiReference->address($name);
 
-        if (isset($links['dsl']) && is_string($links['dsl'])) {
-            $items[] = $this->item($links['dsl'], 'DSL');
+        if ($apiAddress !== null) {
+            $items[] = $this->item($apiAddress, 'API Reference');
         }
-
-        if (isset($links['files']) && is_string($links['files'])) {
-            $items[] = $this->item($links['files'], 'Files');
-        }
-
-        unset($typeFolder); // currently derived but reserved for future link conventions
 
         return (
             '<nav aria-label="Package links" class="package-nav" data-pagefind-ignore>' . implode('', $items) . '</nav>'

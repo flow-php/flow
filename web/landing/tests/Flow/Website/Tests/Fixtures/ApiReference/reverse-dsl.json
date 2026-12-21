@@ -1,0 +1,50 @@
+[
+    {
+        "id": "\\Flow\\ETL\\DSL\\to_memory()",
+        "package": "flow-php/etl",
+        "repository_path": "src/core/etl/src/Flow/ETL/DSL/functions.php",
+        "start_line_in_file": 1,
+        "slug": "to_memory",
+        "name": "to_memory",
+        "namespace": "Flow\\ETL\\DSL",
+        "parameters": [],
+        "return_type": [
+            {
+                "name": "MemoryLoader",
+                "namespace": "Flow\\ETL\\IO",
+                "is_nullable": false,
+                "is_variadic": false
+            }
+        ],
+        "attributes": [
+            {
+                "name": "DocumentationDSL",
+                "namespace": "Flow\\Documentation\\Attribute",
+                "arguments": {
+                    "module": "CORE"
+                }
+            }
+        ],
+        "doc_comment": null
+    },
+    {
+        "id": "\\Flow\\ETL\\DSL\\no_package()",
+        "package": null,
+        "repository_path": "src/core/etl/src/Flow/ETL/DSL/functions.php",
+        "start_line_in_file": 5,
+        "slug": "no_package",
+        "name": "no_package",
+        "namespace": "Flow\\ETL\\DSL",
+        "parameters": [],
+        "return_type": [
+            {
+                "name": "MemoryLoader",
+                "namespace": "Flow\\ETL\\IO",
+                "is_nullable": false,
+                "is_variadic": false
+            }
+        ],
+        "attributes": [],
+        "doc_comment": null
+    }
+]

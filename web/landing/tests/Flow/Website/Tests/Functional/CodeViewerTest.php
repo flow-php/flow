@@ -199,20 +199,38 @@ final class CodeViewerTest extends EndToEndTestCase
         );
     }
 
-    public function test_dsl_headers_fit_a_narrow_screen(): void
+    public function test_signature_card_headers_fit_a_narrow_screen(): void
     {
         $browser = $this->playwrightBrowser();
-        $browser->visit('/documentation/dsl/');
+        $browser->visit('/documentation/api/namespace/flow.etl.dsl/?group=scalar-functions');
         $page = $this->pageOf($browser);
         $page->setViewportSize(390, 844);
 
-        static::assertSame([[], [28]], $page->evaluate(
-            '() => { const headers = [...document.querySelectorAll(".code-sample-header")];'
-            . ' const overflowing = headers.flatMap(header => { const box = header.getBoundingClientRect(); return [...header.querySelectorAll(".code-sample-heading > *, .code-sample-actions > *")].filter(child => { const rect = child.getBoundingClientRect(); return rect.left < box.left - 0.5 || rect.right > box.right + 0.5; }).map(child => header.textContent.trim().slice(0, 40)); });'
-            . ' const widths = [...new Set(headers.map(header => header.querySelector(".code-sample-copy").getBoundingClientRect().width))];'
-            . ' const names = headers.filter(header => header.querySelector("h3 .truncate")).filter(header => { const name = header.querySelector("h3 .truncate").getBoundingClientRect(); const lines = header.querySelector(".code-sample-lines").getBoundingClientRect(); return name.right > lines.left + 0.5; }).map(header => header.textContent.trim().slice(0, 40));'
-            . ' return [overflowing.concat(names), widths]; }',
-        ));
+        static::assertSame(
+            [],
+            $page->evaluate(
+                '() => [...document.querySelectorAll(".code-sample-header")].flatMap(header => { const box = header.getBoundingClientRect(); return [...header.querySelectorAll(".code-sample-heading > *, .code-sample-actions > *")].filter(child => { const rect = child.getBoundingClientRect(); return rect.width > 0 && (rect.left < box.left - 0.5 || rect.right > box.right + 0.5); }).map(() => header.textContent.trim().slice(0, 40)); })',
+            ),
+        );
+    }
+
+    public function test_copy_buttons_share_one_width_on_a_narrow_screen(): void
+    {
+        $browser = $this->playwrightBrowser();
+        $browser->visit('/documentation/quick-start/');
+        $page = $this->pageOf($browser);
+        $page->setViewportSize(390, 844);
+
+        static::assertGreaterThanOrEqual(
+            2,
+            $page->evaluate('() => document.querySelectorAll(".code-sample-copy").length'),
+        );
+        static::assertSame(
+            [28],
+            $page->evaluate(
+                '() => [...new Set([...document.querySelectorAll(".code-sample-copy")].map(button => Math.round(button.getBoundingClientRect().width)))]',
+            ),
+        );
     }
 
     public function test_header_label_reads_at_13px_without_background(): void

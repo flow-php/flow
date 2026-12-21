@@ -32,6 +32,7 @@ final class SymbolScorerTest extends EndToEndTestCase
         ],
         ['kind' => 'class', 'name' => 'Loader', 'namespace' => 'Flow\ETL\IO'],
         ['kind' => 'fn', 'name' => 'commit_prepared', 'namespace' => 'Flow\PostgreSql\DSL'],
+        ['kind' => 'fn', 'name' => 'error_log_handler', 'namespace' => 'Flow\Telemetry\DSL'],
         ['kind' => 'class', 'name' => 'Read', 'namespace' => 'Flow\ETL\Planning\Logical\Node'],
         ['kind' => 'class', 'name' => 'Read', 'namespace' => 'Flow\ETL\API\Pipe'],
         [
@@ -49,6 +50,18 @@ final class SymbolScorerTest extends EndToEndTestCase
         ['kind' => 'fn', 'name' => 'telemetry_handler', 'namespace' => 'Flow\Bridge\Monolog\Telemetry\DSL'],
         ['kind' => 'class', 'name' => 'Telemetry', 'namespace' => 'Flow\Telemetry'],
         ['kind' => 'method', 'name' => 'telemetry', 'owner' => 'FlowContext', 'namespace' => 'Flow\ETL\Runtime'],
+        ['kind' => 'fn', 'name' => 'drop_duplicates', 'namespace' => 'Flow\ETL\DSL'],
+        ['kind' => 'fn', 'name' => 'from_json', 'namespace' => 'Flow\ETL\Adapter\JSON'],
+        ['kind' => 'fn', 'name' => 'to_json', 'namespace' => 'Flow\ETL\Adapter\JSON'],
+        ['kind' => 'fn', 'name' => 'from_dbal_queries', 'namespace' => 'Flow\ETL\Adapter\Doctrine'],
+        ['kind' => 'method', 'name' => 'rename', 'owner' => 'DataFrame', 'namespace' => 'Flow\ETL\API'],
+        [
+            'kind' => 'method',
+            'name' => 'renameColumn',
+            'owner' => 'AlterTableBuilder',
+            'namespace' => 'Flow\PostgreSql\QueryBuilder\Schema\AlterTable',
+        ],
+        ['kind' => 'method', 'name' => 'aggregate', 'owner' => 'DataFrame', 'namespace' => 'Flow\ETL\API'],
     ];
 
     public function test_exact_match_ranks_first(): void
@@ -90,7 +103,10 @@ final class SymbolScorerTest extends EndToEndTestCase
             $this->rankSymbols($browser, 'asArr', self::SYMBOLS, 5),
         );
         static::assertSame(
-            ['ConsoleMetricOptions::withAggregationTemporality Flow\Telemetry\Provider\Console'],
+            [
+                'DataFrame::aggregate Flow\ETL\API',
+                'ConsoleMetricOptions::withAggregationTemporality Flow\Telemetry\Provider\Console',
+            ],
             $this->rankSymbols($browser, 'Agg', self::SYMBOLS, 5),
         );
     }
@@ -164,6 +180,43 @@ final class SymbolScorerTest extends EndToEndTestCase
         );
     }
 
+    public function test_space_between_class_and_method_matches_the_qualified_name(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+
+        static::assertSame(
+            ['DataFrame::getAsArray Flow\ETL\API'],
+            $this->rankSymbols($browser, 'DataFrame getAsArray', self::SYMBOLS, 5),
+        );
+        static::assertSame(
+            ['DataFrame::withColumn Flow\ETL\API'],
+            $this->rankSymbols($browser, 'dataframe with', self::SYMBOLS, 5),
+        );
+    }
+
+    public function test_two_words_match_a_member_only_of_the_exact_owner(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+
+        static::assertSame([], $this->rankSymbols($browser, 'console withAgg', self::SYMBOLS, 5));
+        static::assertSame(
+            ['ConsoleMetricOptions::withAggregationTemporality Flow\Telemetry\Provider\Console'],
+            $this->rankSymbols($browser, 'ConsoleMetricOptions withAgg', self::SYMBOLS, 5),
+        );
+    }
+
+    public function test_letters_spread_over_a_longer_name_do_not_match(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+
+        static::assertNotContains('error_log_handler Flow\Telemetry\DSL', $this->rankSymbols(
+            $browser,
+            'loader',
+            self::SYMBOLS,
+            20,
+        ));
+    }
+
     public function test_backslash_query_matches_moved_namespace(): void
     {
         $browser = $this->playwrightBrowser()->visit('/');
@@ -208,5 +261,64 @@ final class SymbolScorerTest extends EndToEndTestCase
             20,
         ));
         static::assertContains('get_as_array Flow\\ETL\\DSL', $this->rankSymbols($browser, 'asArr', self::SYMBOLS, 20));
+    }
+
+    public function test_query_synonyms_map_task_words_to_flow_names(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+
+        static::assertSame(
+            ['drop_duplicates Flow\ETL\DSL'],
+            $this->rankSymbols($browser, 'remove duplicates', self::SYMBOLS, 5),
+        );
+        static::assertSame(
+            [
+                'from_json Flow\ETL\Adapter\JSON',
+                'Flow::read Flow\ETL',
+                'HeartbeatStage::read Flow\ETL\Runtime\Heartbeat',
+            ],
+            $this->rankSymbols($browser, 'how to read json', self::SYMBOLS, 5),
+        );
+        static::assertSame(
+            ['to_json Flow\ETL\Adapter\JSON'],
+            $this->rankSymbols($browser, 'write json', self::SYMBOLS, 5),
+        );
+        static::assertSame(
+            'from_dbal_queries Flow\ETL\Adapter\Doctrine',
+            $this->rankSymbols($browser, 'read database queries', self::SYMBOLS, 5)[0],
+        );
+    }
+
+    public function test_one_word_member_matches_below_names_that_cover_more_query_words(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+
+        static::assertSame(
+            [
+                'AlterTableBuilder::renameColumn Flow\PostgreSql\QueryBuilder\Schema\AlterTable',
+                'DataFrame::rename Flow\ETL\API',
+            ],
+            $this->rankSymbols($browser, 'rename column', self::SYMBOLS, 5),
+        );
+    }
+
+    public function test_owner_and_member_query_matches_the_member_by_bare_name_rules(): void
+    {
+        $browser = $this->playwrightBrowser()->visit('/');
+
+        static::assertSame(
+            ['DataFrame::getAsArray Flow\ETL\API'],
+            $this->rankSymbols($browser, 'DataFrame::get', self::SYMBOLS, 5),
+        );
+        static::assertSame(
+            ['DataFrame::aggregate Flow\ETL\API'],
+            $this->rankSymbols($browser, 'DataFrame::aggregte', self::SYMBOLS, 5),
+        );
+        static::assertContains('DataFrame::rename Flow\ETL\API', $this->rankSymbols(
+            $browser,
+            'Data::ren',
+            self::SYMBOLS,
+            5,
+        ));
     }
 }

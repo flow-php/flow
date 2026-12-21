@@ -1,7 +1,7 @@
-<nav popover id="docs-mobile-nav" aria-label="Documentation"
+<nav popover id="docs-mobile-nav" aria-label="{{ mobile_nav_title|default('Documentation') }}"
      class="lg:hidden fixed inset-0 m-0 w-screen h-[100dvh] max-h-none max-w-none overflow-y-auto overscroll-contain bg-[#e8eef7] text-slate-900 dark:bg-black dark:text-white">
     <div class="sticky top-0 z-10 flex h-16 items-center justify-between px-4 sm:px-6 border-b border-slate-200 bg-[#e8eef7]/90 backdrop-blur dark:border-white/10 dark:bg-black/90">
-        <span class="font-semibold tracking-wide">Documentation</span>
+        <span class="font-semibold tracking-wide">{{ mobile_nav_title|default('Documentation') }}</span>
         <button type="button" popovertarget="docs-mobile-nav" popovertargetaction="hide"
                 aria-label="Close documentation menu"
                 class="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 dark:text-white dark:hover:bg-white/[0.06]">
@@ -9,7 +9,9 @@
         </button>
     </div>
     <div class="px-4 sm:px-6 py-6 space-y-10">
+{% block navigation %}
         {{ render(controller('Flow\\Website\\Controller\\DocumentationController::navigationLeft', {currentPath: currentPath})) }}
         {{ render(controller('Flow\\Website\\Controller\\DocumentationController::navigationRight', {currentPath: currentPath})) }}
+{% endblock %}
     </div>
 </nav>

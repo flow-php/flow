@@ -1,0 +1,86 @@
+[
+    {
+        "id": "\\Flow\\DSL\\df()",
+        "package": "flow-php/etl",
+        "repository_path": "src/core/etl/src/Flow/ETL/DSL/functions.php",
+        "start_line_in_file": 1,
+        "slug": "df",
+        "name": "df",
+        "namespace": "Flow\\DSL",
+        "parameters": [],
+        "return_type": [],
+        "attributes": [
+            {
+                "name": "DocumentationDSL",
+                "namespace": "Flow\\Documentation\\Attribute",
+                "arguments": {
+                    "module": "CORE"
+                }
+            }
+        ],
+        "doc_comment": "LyoqCiAqIFN0YXJ0cyBhIG5ldyBwaXBlbGluZS4KICogU2Vjb25kIGxpbmUuCiAqLw=="
+    },
+    {
+        "id": "\\Flow\\DSL\\dremel_shred()",
+        "package": null,
+        "repository_path": "src/lib/dremel/src/Flow/Dremel/functions.php",
+        "start_line_in_file": 1,
+        "slug": "dremel-shred",
+        "name": "dremel_shred",
+        "namespace": "Flow\\DSL",
+        "parameters": [],
+        "return_type": [],
+        "attributes": [
+            {
+                "name": "DocumentationDSL",
+                "namespace": "Flow\\Documentation\\Attribute",
+                "arguments": {
+                    "module": "CORE"
+                }
+            }
+        ],
+        "doc_comment": null
+    },
+    {
+        "id": "\\Flow\\DSL\\ref()",
+        "package": "flow-php/etl",
+        "repository_path": "src/core/etl/src/Flow/ETL/DSL/functions.php",
+        "start_line_in_file": 1,
+        "slug": "ref",
+        "name": "ref",
+        "namespace": "Flow\\DSL",
+        "parameters": [],
+        "return_type": [],
+        "attributes": [
+            {
+                "name": "DocumentationDSL",
+                "namespace": "Flow\\Documentation\\Attribute",
+                "arguments": {
+                    "module": "CORE"
+                }
+            }
+        ],
+        "doc_comment": null
+    },
+    {
+        "id": "\\Flow\\DSL\\telemetry_bundle()",
+        "package": "flow-php/symfony-telemetry-bundle",
+        "repository_path": "src/bridge/symfony/telemetry-bundle/src/functions.php",
+        "start_line_in_file": 1,
+        "slug": "telemetry-bundle",
+        "name": "telemetry_bundle",
+        "namespace": "Flow\\DSL",
+        "parameters": [],
+        "return_type": [],
+        "attributes": [
+            {
+                "name": "DocumentationDSL",
+                "namespace": "Flow\\Documentation\\Attribute",
+                "arguments": {
+                    "module": "TELEMETRY"
+                }
+            }
+        ],
+        "doc_comment": null
+    }
+]

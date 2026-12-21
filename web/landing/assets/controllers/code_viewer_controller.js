@@ -21,7 +21,7 @@ const tooltipsBelowStickyHeader = tooltips({
 })
 
 export default class extends Controller {
-    static values = { language: String }
+    static values = { language: String, links: Object }
 
     #observer = null
     #view = null
@@ -58,6 +58,9 @@ export default class extends Controller {
     async #mount() {
         const source = (this.element.querySelector('[data-clipboard-text]')?.getAttribute('data-clipboard-text') ?? '').replace(/\n$/, '')
         const language = await languageExtension(this.languageValue, source)
+        const typeLinks = Object.keys(this.linksValue).length > 0
+            ? (await import('../codemirror/flow_tooltips.js')).flowTypeLinks(this.linksValue)
+            : []
 
         if (!this.element.isConnected) {
             return
@@ -75,6 +78,7 @@ export default class extends Controller {
                     language,
                     this.languageValue === 'php' ? useImportsFold : [],
                     this.#tooltipsCompartment.of([]),
+                    typeLinks,
                     gutters({ fixed: false }),
                     lineNumbers(),
                     this.element.querySelector(':scope > pre details.code-imports') ? useImportsGutter : gutter({ class: 'cm-useImportsGutter' }),

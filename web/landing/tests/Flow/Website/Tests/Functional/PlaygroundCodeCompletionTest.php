@@ -294,7 +294,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         static::assertStringContainsString('Flow\\ETL\\API\\DataFrame', $tooltip);
         static::assertStringContainsString('limit(', $tooltip);
         static::assertSame(
-            '/documentation/api/core/classes/Flow-ETL-API-DataFrame.html#method_limit',
+            '/documentation/api/type/flow.etl.api.dataframe/#method_limit',
             $page->evaluate('() => document.querySelector(".cm-tooltip-hover a").getAttribute("href")'),
         );
     }
@@ -374,7 +374,7 @@ final class PlaygroundCodeCompletionTest extends EndToEndTestCase
         );
 
         static::assertSame(
-            '/documentation/dsl/core/to-output/#dsl-function',
+            '/documentation/api/namespace/flow.etl.dsl/#function_to_output',
             new CodeCompletionContext($page)->documentationOpenedByModifierClickOn('to_output'),
         );
     }

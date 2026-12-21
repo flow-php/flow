@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Website\Command;
 
-use DOMDocument;
-use Flow\Website\Model\Documentation\DSLDefinition;
+use Flow\Website\Service\Documentation\ApiReference;
 use Flow\Website\Service\FlowConfigFactory;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -13,7 +12,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 use function array_filter;
 use function array_key_exists;
@@ -32,20 +30,18 @@ use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function html_entity_decode;
 use function implode;
+use function in_array;
 use function json_decode;
 use function json_encode;
 use function ksort;
 use function ltrim;
 use function preg_match;
 use function preg_replace;
-use function rtrim;
 use function sprintf;
 use function str_replace;
 use function str_starts_with;
 use function strip_tags;
-use function strlen;
 use function strnatcasecmp;
-use function strpos;
 use function strrpos;
 use function strtolower;
 use function substr;
@@ -55,8 +51,9 @@ use function usort;
 /**
  * @type TypeShape = array{name: string, namespace: ?string, is_nullable: bool, is_variadic: bool}
  * @type ParameterShape = array{name: string, type: string, default?: string, variadic?: true}
- * @type CallableShape = array{name: string, parameters: list<ParameterShape>, returns: list<string>, doc?: string}
- * @type PhpCallableShape = array{name: string, parameters: list<ParameterShape>, returns: list<string>, doc?: string, documentation?: string}
+ * @type CallableShape = array{name: string, parameters: list<ParameterShape>, returns: list<string>, doc?: string, url?: string}
+ * @type PhpCallableShape = array{name: string, parameters: list<ParameterShape>, returns: list<string>, doc?: string, url?: string}
+ * @type ConstantShape = array{name: string, url?: string}
  * @type SymbolShape = array{kind: 'fn'|'class'|'method', name: string, owner?: string, namespace: string, parameters?: list<ParameterShape>, returns?: list<string>, url: string}
  */
 #[AsCommand(
@@ -65,18 +62,13 @@ use function usort;
 )]
 final class GenerateCodeCompletionCommand extends Command
 {
-    private const string API_OUTPUT_PREFIX = 'documentation/api/';
-
-    private const string PHPDOC_NAMESPACE = 'https://www.phpdoc.org';
-
     public function __construct(
         private readonly string $projectDir,
         private readonly string $dslPath,
         private readonly string $apiPath,
         private readonly string $phpPath,
         private readonly FlowConfigFactory $configFactory,
-        private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly string $phpdocPath,
+        private readonly ApiReference $apiReference,
     ) {
         parent::__construct();
     }
@@ -99,7 +91,6 @@ final class GenerateCodeCompletionCommand extends Command
         $functions = array_map(fn(array $function): array => [
             'namespace' => type_string()->assert($function['namespace']),
             ...$this->callable($function),
-            ...$this->documentation(new DSLDefinition($function)),
         ], $this->readJson($this->dslPath));
         $php = type_structure([
             'functions' => type_list(type_map(type_string(), type_mixed())),
@@ -118,41 +109,34 @@ final class GenerateCodeCompletionCommand extends Command
         usort($functions, static fn(array $a, array $b): int => strnatcasecmp($a['name'], $b['name']));
 
         $classes = [];
-        $apiPackages = $this->apiPackages();
+        $phpClassNames = $this->classNames($php['classes']);
 
         foreach ($php['classes'] as $class) {
             $name = type_string()->assert($class['name']);
             $classes[$name] = [
-                'documentation' =>
-                    'https://www.php.net/manual/en/class.' . strtolower(str_replace('\\', '-', $name)) . '.php',
+                'url' => 'https://www.php.net/manual/en/class.' . strtolower(str_replace('\\', '-', $name)) . '.php',
                 ...$this->phpDocumentation(type_optional(type_string())->assert($class['doc_comment'])),
-                'supertypes' => type_list(type_string())->assert($class['supertypes']),
-                'methods' => array_map(
-                    $this->phpCallable(...),
-                    type_list(type_map(type_string(), type_mixed()))->assert($class['methods']),
-                ),
+                'supertypes' => $this->supertypes($class, $phpClassNames),
+                'methods' => array_map($this->phpCallable(...), $this->completableMethods($class['methods'])),
                 'staticMethods' => array_map(
                     $this->phpCallable(...),
-                    type_list(type_map(type_string(), type_mixed()))->assert($class['static_methods']),
+                    $this->completableMethods($class['static_methods']),
                 ),
-                'constants' => type_list(type_string())->assert($class['constants']),
+                'constants' => $this->constants($class),
             ];
         }
 
-        foreach ($this->readJson($this->apiPath) as $class) {
+        $apiClasses = $this->readJson($this->apiPath);
+        $apiClassNames = $this->classNames($apiClasses);
+
+        foreach ($apiClasses as $class) {
             $name = type_string()->assert($class['name']);
             $classes[$name] = [
-                ...$this->apiDocumentation($name, type_string()->assert($class['repository_path']), $apiPackages),
-                'supertypes' => type_list(type_string())->assert($class['supertypes']),
-                'methods' => array_map(
-                    $this->callable(...),
-                    type_list(type_map(type_string(), type_mixed()))->assert($class['methods']),
-                ),
-                'staticMethods' => array_map(
-                    $this->callable(...),
-                    type_list(type_map(type_string(), type_mixed()))->assert($class['static_methods']),
-                ),
-                'constants' => type_list(type_string())->assert($class['constants']),
+                ...$this->url($class),
+                'supertypes' => $this->supertypes($class, $apiClassNames),
+                'methods' => array_map($this->callable(...), $this->completableMethods($class['methods'])),
+                'staticMethods' => array_map($this->callable(...), $this->completableMethods($class['static_methods'])),
+                'constants' => $this->constants($class),
             ];
         }
 
@@ -196,8 +180,20 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @param list<array{namespace: string, name: string, parameters: list<ParameterShape>, returns: list<string>, documentation?: string, ...}> $functions
-     * @param array<string, array{api?: string, methods: list<PhpCallableShape>, staticMethods: list<PhpCallableShape>, ...}> $classes
+     * @return list<array<string, mixed>>
+     */
+    private function completableMethods(mixed $methods): array
+    {
+        // Constructors and __invoke have API reference cards but are never typed after "->" or "::".
+        return array_values(array_filter(
+            type_list(type_map(type_string(), type_mixed()))->assert($methods),
+            static fn(array $method): bool => !in_array($method['name'], ['__construct', '__invoke'], true),
+        ));
+    }
+
+    /**
+     * @param list<array{namespace: string, name: string, parameters: list<ParameterShape>, returns: list<string>, url?: string, ...}> $functions
+     * @param array<string, array{url?: string, methods: list<PhpCallableShape>, staticMethods: list<PhpCallableShape>, ...}> $classes
      *
      * @return list<SymbolShape>
      */
@@ -206,7 +202,7 @@ final class GenerateCodeCompletionCommand extends Command
         $symbols = [];
 
         foreach ($functions as $function) {
-            if (!str_starts_with($function['namespace'], 'Flow\\') || !array_key_exists('documentation', $function)) {
+            if (!str_starts_with($function['namespace'], 'Flow\\') || !array_key_exists('url', $function)) {
                 continue;
             }
 
@@ -216,12 +212,12 @@ final class GenerateCodeCompletionCommand extends Command
                 'namespace' => $function['namespace'],
                 'parameters' => $function['parameters'],
                 'returns' => $function['returns'],
-                'url' => $function['documentation'],
+                'url' => $function['url'],
             ];
         }
 
         foreach ($classes as $fqn => $class) {
-            if (!array_key_exists('api', $class)) {
+            if (!str_starts_with($fqn, 'Flow\\') || !array_key_exists('url', $class)) {
                 continue;
             }
 
@@ -229,9 +225,13 @@ final class GenerateCodeCompletionCommand extends Command
             $owner = $separator === false ? $fqn : substr($fqn, $separator + 1);
             $namespace = $separator === false ? '' : substr($fqn, 0, $separator);
 
-            $symbols[] = ['kind' => 'class', 'name' => $owner, 'namespace' => $namespace, 'url' => $class['api']];
+            $symbols[] = ['kind' => 'class', 'name' => $owner, 'namespace' => $namespace, 'url' => $class['url']];
 
             foreach ([...$class['methods'], ...$class['staticMethods']] as $method) {
+                if (!array_key_exists('url', $method)) {
+                    continue;
+                }
+
                 $symbols[] = [
                     'kind' => 'method',
                     'name' => $method['name'],
@@ -239,7 +239,7 @@ final class GenerateCodeCompletionCommand extends Command
                     'namespace' => $namespace,
                     'parameters' => $method['parameters'],
                     'returns' => $method['returns'],
-                    'url' => $class['api'] . '#method_' . $method['name'],
+                    'url' => $method['url'],
                 ];
             }
         }
@@ -282,7 +282,22 @@ final class GenerateCodeCompletionCommand extends Command
                     ? $type['namespace'] . '\\' . $type['name']
                     : $type['name'], $this->types($callable['return_type'])),
             ...($doc !== '' ? ['doc' => $doc] : []),
+            ...$this->url($callable),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $symbol
+     *
+     * @return array{url?: string}
+     */
+    private function url(array $symbol): array
+    {
+        $address = array_key_exists('id', $symbol)
+            ? $this->apiReference->address(type_string()->assert($symbol['id']))
+            : null;
+
+        return $address === null ? [] : ['url' => $address];
     }
 
     /**
@@ -304,7 +319,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @return array{doc?: string, documentation?: string}
+     * @return array{doc?: string, url?: string}
      */
     private function phpDocumentation(?string $docComment): array
     {
@@ -330,7 +345,7 @@ final class GenerateCodeCompletionCommand extends Command
 
         return [
             ...($doc !== '' ? ['doc' => $doc] : []),
-            ...($documentation !== null ? ['documentation' => $documentation] : []),
+            ...($documentation !== null ? ['url' => $documentation] : []),
         ];
     }
 
@@ -377,68 +392,6 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @return array<string, string> source path => API documentation package
-     */
-    private function apiPackages(): array
-    {
-        $packages = [];
-
-        foreach ($this->configFactory->filesystem()->list(path($this->phpdocPath . '/*.xml')) as $config) {
-            $document = new DOMDocument();
-            $document->loadXML(
-                type_string()->assert($this->configFactory->filesystem()->readFrom($config->path)->content()),
-            );
-            $output = $document->getElementsByTagNameNS(self::PHPDOC_NAMESPACE, 'output')->item(0)->textContent ?? '';
-            $package = substr(
-                $output,
-                (int) strpos($output, self::API_OUTPUT_PREFIX) + strlen(self::API_OUTPUT_PREFIX),
-            );
-
-            foreach ($document->getElementsByTagNameNS(self::PHPDOC_NAMESPACE, 'path') as $source) {
-                $packages[rtrim(trim($source->textContent), '/') . '/'] = $package;
-            }
-        }
-
-        return $packages;
-    }
-
-    /**
-     * @param array<string, string> $apiPackages
-     *
-     * @return array{api?: string}
-     */
-    private function apiDocumentation(string $class, string $repositoryPath, array $apiPackages): array
-    {
-        foreach ($apiPackages as $sourcePath => $package) {
-            if (str_starts_with($repositoryPath, $sourcePath)) {
-                return ['api' => $this->urlGenerator->generate('documentation_api', [
-                    'page' => $package . '/classes/' . str_replace('\\', '-', $class) . '.html',
-                ])];
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * @return array{documentation?: string}
-     */
-    private function documentation(DSLDefinition $definition): array
-    {
-        $module = $definition->module();
-
-        if ($module === null) {
-            return [];
-        }
-
-        return ['documentation' => $this->urlGenerator->generate('documentation_dsl_function', [
-            'module' => strtolower($module->name),
-            'function' => $definition->slug(),
-            '_fragment' => 'dsl-function',
-        ])];
-    }
-
-    /**
      * @return list<TypeShape>
      */
     private function types(mixed $types): array
@@ -475,6 +428,59 @@ final class GenerateCodeCompletionCommand extends Command
                 static fn(string $line): bool => trim($line) !== '',
             )),
         ));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $classes
+     *
+     * @return array<string, true>
+     */
+    private function classNames(array $classes): array
+    {
+        $names = [];
+
+        foreach ($classes as $class) {
+            $names[type_string()->assert($class['name'])] = true;
+        }
+
+        return $names;
+    }
+
+    /**
+     * @param array<string, mixed> $class
+     * @param array<string, true> $dumpedClassNames
+     *
+     * @return list<string>
+     */
+    private function supertypes(array $class, array $dumpedClassNames): array
+    {
+        $parent = type_optional(type_string())->assert($class['parent']);
+
+        // The dump lists every declared supertype; completion follows only the ones it has members for.
+        return array_values(array_filter(
+            [
+                ...($parent !== null ? [$parent] : []),
+                ...type_list(type_string())->assert($class['interfaces']),
+                ...type_list(type_string())->assert($class['traits']),
+            ],
+            static fn(string $supertype): bool => array_key_exists($supertype, $dumpedClassNames),
+        ));
+    }
+
+    /**
+     * @param array<string, mixed> $class
+     *
+     * @return list<ConstantShape>
+     */
+    private function constants(array $class): array
+    {
+        return array_map(fn(array $constant): array => [
+            'name' => type_string()->assert($constant['name']),
+            ...$this->url($constant),
+        ], [
+            ...type_list(type_map(type_string(), type_mixed()))->assert($class['cases']),
+            ...type_list(type_map(type_string(), type_mixed()))->assert($class['constants']),
+        ]);
     }
 
     /**

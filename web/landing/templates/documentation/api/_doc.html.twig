@@ -1,0 +1,122 @@
+{% macro tooltip(fqn, beside = false) %} data-type-fqn="{{ fqn }}"{% if beside %} data-type-tooltip-beside{% endif %} data-controller="type-tooltip" data-action="mouseenter->type-tooltip#show mouseleave->type-tooltip#hide"{% endmacro %}
+
+{% macro kind_badge(kind) %} data-badge="{{ kind == 'class' ? 'class' : 'kind' }}"{% endmacro %}
+
+{% macro type_ref(name, links) %}
+    {%- if links[name] is defined -%}
+        <a class="api-type-link" href="{{ links[name] }}"{{ _self.tooltip(name) }}><code>{{ name }}</code></a>
+    {%- else -%}
+        <code>{{ name }}</code>
+    {%- endif -%}
+{% endmacro %}
+
+{% macro segments(list) %}
+    {%- for segment in list -%}
+        {%- set text -%}{%- if segment.code is defined -%}<code>{{ segment.text }}</code>{%- else -%}{{ segment.text }}{%- endif -%}{%- endset -%}
+        {%- if segment.url -%}<a href="{{ segment.url }}" class="api-type-link"{% if segment.fqn %}{{ _self.tooltip(segment.fqn) }}{% endif %}>{{ text }}</a>{%- else -%}{{ text }}{%- endif -%}
+    {%- endfor -%}
+{% endmacro %}
+
+{% macro supertype(name, links, arguments) %}
+    {%- set short_name = name|split('\\')|last -%}
+    <span class="api-supertype{% if links[name] is not defined %} api-supertype-external{% endif %}"{% if links[name] is not defined %} data-type-note="{{ '\\' in name ? 'External package' : 'Built into PHP' }}"{{ _self.tooltip(name, true) }} data-api-external-supertype{% endif %}>
+        {%- if links[name] is defined -%}
+            <a class="api-type-link" href="{{ links[name] }}"{{ _self.tooltip(name, true) }}>{{ short_name }}</a>
+        {%- else -%}
+            {{ short_name }}
+        {%- endif -%}
+        {%- if arguments[short_name] is defined -%}<span data-api-supertype-arguments>{{ _self.segments(arguments[short_name]) }}</span>{%- endif -%}
+    </span>
+{% endmacro %}
+
+{% macro doc(sections) %}
+    {{- _self.doc_intro(sections) -}}
+    {{- _self.doc_tags(sections) -}}
+{% endmacro %}
+
+{% macro doc_intro(sections) %}
+    {% set badges = sections.tags|filter(t => t.name in ['lazy', 'trigger', 'deprecated']) %}
+    {% if badges|length %}
+        <p class="my-3 flex flex-wrap gap-2" data-api-badges>
+            {% for badge in badges %}<span class="search-badge !w-auto px-2" data-badge="method" title="{{ badge.text }}">{{ badge.name }}</span>{% endfor %}
+        </p>
+    {% endif %}
+    {% for tag in badges|filter(t => t.name == 'deprecated') %}
+        <p class="api-deprecated">Deprecated{% if tag.text %}: {{ tag.text }}{% endif %}</p>
+    {% endfor %}
+    {% for block in sections.blocks %}
+        {% if block.kind == 'pre' %}
+            <pre class="api-doc-pre" data-api-doc-pre>{{ block.text }}</pre>
+        {% elseif block.kind == 'list' %}
+            <ul class="api-doc-list" data-api-doc-list>{% for item in block.text|split("\n") %}<li>{{ _self.segments(block.segments[loop.index0]) }}</li>{% endfor %}</ul>
+        {% else %}
+            <p class="my-3 text-slate-700 dark:text-white/80">{{ _self.segments(block.segments) }}</p>
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
+
+{% macro doc_tags(sections) %}
+    {% set params = sections.tags|filter(t => t.name == 'param') %}
+    {% set labeled = sections.tags|filter(t => t.name in ['return', 'throws']) %}
+    {% set other = sections.tags|filter(t => t.name not in ['lazy', 'trigger', 'deprecated', 'param', 'return', 'throws', 'infection-ignore-all']|merge(constant('Flow\\Website\\Service\\Documentation\\ApiReference::SUPERTYPE_TAGS'))) %}
+    {% set templates = sections.aliases|default([])|filter(a => a.name in ['template', 'template-covariant']) %}
+    {% if params|length or labeled|length or other|length or templates|length %}
+        <dl class="api-params"{% if params|length %} data-api-params{% endif %}>
+            {% for template in templates %}
+                <div class="api-param" data-api-template>
+                    <dt class="api-param-signature">
+                        <code class="api-param-name">{{ template.variable }}</code>&#32;
+                        <code class="api-param-type">template{% if template.type_segments|default([])|length %} of {{ _self.segments(template.type_segments) }}{% endif %}</code>
+                    </dt>
+                </div>
+            {% endfor %}
+            {% for tag in params|merge(labeled) %}
+                <div class="api-param"{% if tag.name != 'param' %} data-api-{{ tag.name }}{% endif %}>
+                    <dt class="api-param-signature">
+                        <code class="api-param-name">{{ tag.name == 'param' ? tag.variable : (tag.name == 'return' ? 'Returns' : 'Throws') }}</code>&#32;
+                        <code class="api-param-type">{{ _self.segments(tag.type_segments) }}</code>
+                    </dt>
+                    {%- if tag.text_segments|length -%}
+                        <dd class="api-param-description">{{ _self.segments(tag.text_segments) }}</dd>
+                    {%- endif -%}
+                </div>
+            {% endfor %}
+            {% for tag in other %}
+                <div class="api-param" data-api-tag="{{ tag.name }}">
+                    <dt class="api-param-signature"><code class="api-param-name">{{ tag.name|replace({'-': ' '})|capitalize }}</code></dt>
+                    {%- if tag.text -%}
+                        <dd class="api-param-description [overflow-wrap:anywhere]">
+                            {%- if tag.name == 'see' and tag.text starts with 'http' -%}
+                                <a class="api-type-link" href="{{ tag.text }}" target="_blank" rel="noopener">{{ tag.text }}</a>
+                            {%- else -%}
+                                {{ tag.text }}
+                            {%- endif -%}
+                        </dd>
+                    {%- endif -%}
+                </div>
+            {% endfor %}
+        </dl>
+    {% endif %}
+{% endmacro %}
+
+{% macro alias_table(id, title, name_label, type_label, aliases) %}
+    {%- if aliases|length -%}
+        <h2 id="{{ id }}" class="text-xl font-semibold tracking-tight mt-8 mb-3">{{ title }}</h2>
+        <table class="api-table" data-api-{{ id }}>
+            <thead><tr><th>{{ name_label }}</th><th>{{ type_label }}</th></tr></thead>
+            <tbody>
+                {%- for alias in aliases -%}
+                    <tr id="{{ alias.anchor }}">
+                        <td class="api-table-name api-alias-name font-mono">{{ alias.variable }}</td>
+                        <td class="api-alias-type">
+                            {%- if alias.name == 'import-type' -%}<span class="api-alias-note">imported from </span>{%- endif -%}
+                            <code>{{ _self.segments(alias.type_segments) }}</code>
+                            {%- if alias.text_segments|length -%}<span class="api-table-summary font-sans">{{ _self.segments(alias.text_segments) }}</span>{%- endif -%}
+                        </td>
+                    </tr>
+                {%- endfor -%}
+            </tbody>
+        </table>
+    {%- endif -%}
+{% endmacro %}
+
