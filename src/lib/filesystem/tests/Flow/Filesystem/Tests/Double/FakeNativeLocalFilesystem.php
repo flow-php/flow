@@ -170,6 +170,11 @@ final class FakeNativeLocalFilesystem implements Filesystem
         return NativeLocalSourceStream::open($path);
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        throw new RuntimeException('FakeNativeLocalFilesystem does not replace files conditionally');
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         if (!$this->mount->supports($path)) {

@@ -10,8 +10,10 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 use function array_key_exists;
+use function basename;
 use function count;
 use function explode;
+use function Flow\Types\DSL\type_string;
 use function htmlspecialchars;
 use function implode;
 use function in_array;
@@ -74,6 +76,100 @@ final class S3ClientMother
                     'response_headers' => $answer[1],
                 ]);
             }),
+        );
+    }
+
+    /**
+     * @param array<string, array{int, array<string, string>, 2?: string}> $answers "Operation" answers every such request, "Operation#n" its n-th request only
+     * @param list<string> $calls receives "Operation key condition" per request, e.g. "DeleteObject src if-match="v1"", and the response-content-encoding override
+     */
+    public static function conditional(
+        array $answers,
+        array &$calls,
+        int $sourceSize = 1024,
+        ?string $endpoint = 'https://s3.eu-west-1.amazonaws.com',
+    ): S3Client {
+        /** @var array<string, int> $counts */
+        $counts = [];
+        $configuration = [
+            'region' => 'eu-west-1',
+            'accessKeyId' => 'k',
+            'accessKeySecret' => 's',
+            'pathStyleEndpoint' => 'true',
+        ];
+
+        return new S3Client(
+            $endpoint === null ? $configuration : [...$configuration, 'endpoint' => $endpoint],
+            null,
+            new MockHttpClient(
+                /**
+                 * @param array{normalized_headers: array<string, list<string>>, ...} $options
+                 */
+                static function (string $method, string $url, array $options) use (
+                    $answers,
+                    $sourceSize,
+                    &$calls,
+                    &$counts,
+                ): MockResponse {
+                    $query = [];
+                    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+                    $headers = $options['normalized_headers'];
+                    $copySource = array_key_exists('x-amz-copy-source', $headers);
+                    $condition = '';
+
+                    foreach (['if-match', 'if-none-match', 'x-amz-copy-source-if-match'] as $header) {
+                        if (array_key_exists($header, $headers)) {
+                            $condition .= ' ' . $header . '=' . trim(substr($headers[$header][0], strlen($header) + 1));
+                        }
+                    }
+
+                    if (array_key_exists('response-content-encoding', $query)) {
+                        $condition .=
+                            ' response-content-encoding=' . type_string()->assert($query['response-content-encoding']);
+                    }
+
+                    $name = match (true) {
+                        $method === 'HEAD' => 'HeadObject',
+                        $method === 'PUT' && $copySource && array_key_exists('uploadId', $query) => 'UploadPartCopy',
+                        $method === 'PUT' && $copySource => 'CopyObject',
+                        $method === 'PUT' => 'UploadPart',
+                        $method === 'POST' && array_key_exists('uploads', $query) => 'CreateMultipartUpload',
+                        $method === 'POST' => 'CompleteMultipartUpload',
+                        $method === 'DELETE' && array_key_exists('uploadId', $query) => 'AbortMultipartUpload',
+                        $method === 'DELETE' => 'DeleteObject',
+                        default => 'GetObject',
+                    };
+                    $counts[$name] = ($counts[$name] ?? 0) + 1;
+                    $calls[] = $name . ' ' . basename((string) parse_url($url, PHP_URL_PATH)) . $condition;
+
+                    $answer =
+                        $answers[$name . '#' . $counts[$name]]
+                        ?? $answers[$name]
+                        ?? match ($name) {
+                            'HeadObject' => [200, ['content-length' => (string) $sourceSize, 'etag' => '"v1"']],
+                            'GetObject' => [206, ['etag' => '"v1"'], 'abc'],
+                            'UploadPartCopy' => [200, [], '<CopyPartResult><ETag>"p"</ETag></CopyPartResult>'],
+                            'CopyObject' => [200, [], '<CopyObjectResult><ETag>"copied"</ETag></CopyObjectResult>'],
+                            'UploadPart' => [200, ['etag' => '"u"']],
+                            'CreateMultipartUpload' => [
+                                200,
+                                [],
+                                '<InitiateMultipartUploadResult><UploadId>upload-1</UploadId></InitiateMultipartUploadResult>',
+                            ],
+                            'CompleteMultipartUpload' => [
+                                200,
+                                [],
+                                '<CompleteMultipartUploadResult><ETag>"copied"</ETag></CompleteMultipartUploadResult>',
+                            ],
+                            default => [204, []],
+                        };
+
+                    return new MockResponse($answer[2] ?? '', [
+                        'http_code' => $answer[0],
+                        'response_headers' => $answer[1],
+                    ]);
+                },
+            ),
         );
     }
 
@@ -255,6 +351,14 @@ final class S3ClientMother
             new MockResponse(self::ERROR_XML, ['http_code' => $status]),
             $calls,
         );
+    }
+
+    /**
+     * @return array{int, array<string, string>, string}
+     */
+    public static function refusal(int $status, string $code): array
+    {
+        return [$status, [], '<Error><Code>' . $code . '</Code><Message>' . $code . '</Message></Error>'];
     }
 
     public static function deleteResult(string ...$failedKeyCodes): string

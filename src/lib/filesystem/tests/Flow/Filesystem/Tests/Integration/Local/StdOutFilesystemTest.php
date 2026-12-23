@@ -6,6 +6,7 @@ namespace Flow\Filesystem\Tests\Integration\Local;
 
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Local\StdOutFilesystem;
 use Flow\Filesystem\Local\StreamFilter\Intercept;
 use Flow\Filesystem\Mount;
@@ -220,5 +221,23 @@ final class StdOutFilesystemTest extends TestCase
         );
 
         StdOutFilesystem::fromArray([]);
+    }
+
+    public function test_replace(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot replace files conditionally in stdout');
+
+        new StdOutFilesystem()->replace(path('stdout://a.stdout'), 'version');
+    }
+
+    public function test_stream_has_no_version(): void
+    {
+        $stream = new StdOutFilesystem()->writeTo(path('stdout://a', ['stream' => 'output']));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('has no version, its filesystem does not support replace()');
+
+        $stream->version();
     }
 }

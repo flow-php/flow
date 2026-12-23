@@ -45,4 +45,9 @@ final readonly class FailingAppendDestinationStream implements DestinationStream
     {
         return $this->inner->path();
     }
+
+    public function version(): string
+    {
+        return $this->inner->version();
+    }
 }

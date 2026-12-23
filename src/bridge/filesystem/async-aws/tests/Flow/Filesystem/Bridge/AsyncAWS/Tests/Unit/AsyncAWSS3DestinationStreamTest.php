@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\AsyncAWS\Tests\Unit;
 
+use AsyncAws\Core\Exception\Http\ClientException;
+use AsyncAws\Core\Exception\Http\HttpException;
 use AsyncAws\Core\Exception\Http\ServerException;
 use Flow\Filesystem\Bridge\AsyncAWS\AsyncAWSS3DestinationStream;
 use Flow\Filesystem\Bridge\AsyncAWS\Tests\Mother\S3ClientMother;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\RuntimeException;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 use function end;
 use function Flow\Filesystem\DSL\path;
@@ -305,5 +309,252 @@ final class AsyncAWSS3DestinationStreamTest extends TestCase
         }
 
         static::assertSame(['HeadObject src.bin'], $calls);
+    }
+
+    #[TestWith([412, 'PreconditionFailed'])]
+    #[TestWith([409, 'ConditionalRequestConflict'])]
+    #[TestWith([404, 'NoSuchKey'])]
+    public function test_replacing_stream_aborts_and_refuses_a_changed_key(int $status, string $code): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openReplacing(
+            S3ClientMother::conditional(['CompleteMultipartUpload' => S3ClientMother::refusal($status, $code)], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+            '"v1"',
+        );
+        $stream->append('new');
+
+        try {
+            $stream->close();
+            static::fail('Expected the changed key to be refused');
+        } catch (FileChangedException $e) {
+            static::assertSame('File changed since it was read: aws-s3://f.txt', $e->getMessage());
+        }
+
+        static::assertSame(
+            [
+                'CreateMultipartUpload f.txt',
+                'UploadPart f.txt',
+                'CompleteMultipartUpload f.txt if-match="v1"',
+                'AbortMultipartUpload f.txt',
+            ],
+            $calls,
+        );
+    }
+
+    public function test_replacing_stream_rethrows_a_missing_upload(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openReplacing(
+            S3ClientMother::conditional(['CompleteMultipartUpload' => S3ClientMother::refusal(
+                404,
+                'NoSuchUpload',
+            )], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+            '"v1"',
+        );
+
+        try {
+            $stream->close();
+            static::fail('Expected the missing upload to be rethrown');
+        } catch (ClientException) {
+        }
+
+        static::assertSame('AbortMultipartUpload f.txt', end($calls));
+    }
+
+    public function test_the_version_is_the_etag_of_the_upload(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openReplacing(
+            S3ClientMother::conditional([], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+            '"v1"',
+        );
+        $stream->close();
+
+        static::assertSame('"copied"', $stream->version());
+    }
+
+    public function test_an_open_stream_has_no_version(): void
+    {
+        $calls = [];
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('aws-s3://f.txt has no version before a successful close()');
+
+        AsyncAWSS3DestinationStream::openBlank(
+            S3ClientMother::conditional([], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        )->version();
+    }
+
+    #[TestWith([412, 'PreconditionFailed'])]
+    #[TestWith([404, 'NoSuchKey'])]
+    public function test_append_refuses_a_tail_of_another_version(int $status, string $code): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openAppend(
+            S3ClientMother::conditional(['GetObject' => S3ClientMother::refusal($status, $code)], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        );
+
+        try {
+            $stream->append('tail');
+            static::fail('Expected the tail of another version to be refused');
+        } catch (FileChangedException) {
+        }
+
+        unset($stream);
+
+        static::assertSame(
+            [
+                'HeadObject f.txt',
+                'CreateMultipartUpload f.txt',
+                'GetObject f.txt if-match="v1"',
+                'AbortMultipartUpload f.txt',
+            ],
+            $calls,
+        );
+    }
+
+    public function test_an_abandoned_stream_aborts_its_upload(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openBlank(
+            S3ClientMother::conditional([], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        );
+        $stream->append('partial');
+        unset($stream);
+
+        static::assertSame(['CreateMultipartUpload f.txt', 'AbortMultipartUpload f.txt'], $calls);
+    }
+
+    public function test_a_closed_stream_sends_no_abort(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openBlank(
+            S3ClientMother::conditional([], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        );
+        $stream->close();
+        unset($stream);
+
+        static::assertNotContains('AbortMultipartUpload f.txt', $calls);
+    }
+
+    #[TestWith([204])]
+    #[TestWith([500])]
+    public function test_a_refused_close_sends_one_abort(int $abortStatus): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openBlank(
+            S3ClientMother::conditional([
+                'CompleteMultipartUpload' => S3ClientMother::refusal(403, 'AccessDenied'),
+                'AbortMultipartUpload' => [$abortStatus, []],
+            ], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        );
+
+        try {
+            $stream->close();
+            static::fail('Expected the refused complete to fail the close');
+        } catch (HttpException) {
+        }
+
+        static::assertFalse($stream->isOpen());
+        unset($stream);
+
+        static::assertSame(
+            [
+                'CreateMultipartUpload f.txt',
+                'UploadPart f.txt',
+                'CompleteMultipartUpload f.txt',
+                'AbortMultipartUpload f.txt',
+            ],
+            $calls,
+        );
+    }
+
+    public function test_a_failed_abort_of_an_abandoned_stream_throws_nothing(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openBlank(
+            S3ClientMother::conditional(['AbortMultipartUpload' => [500, []]], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        );
+        unset($stream);
+
+        static::assertSame(['CreateMultipartUpload f.txt', 'AbortMultipartUpload f.txt'], $calls);
+    }
+
+    public function test_an_abandoned_stream_of_another_process_sends_no_abort(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openBlank(
+            S3ClientMother::conditional([], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        );
+        new ReflectionProperty($stream, 'pid')->setValue($stream, 0);
+        unset($stream);
+
+        static::assertSame(['CreateMultipartUpload f.txt'], $calls);
+    }
+
+    public function test_a_refused_close_throws_the_refusal_when_the_abort_fails_too(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openReplacing(
+            S3ClientMother::conditional([
+                'CompleteMultipartUpload' => S3ClientMother::refusal(412, 'PreconditionFailed'),
+                'AbortMultipartUpload' => S3ClientMother::refusal(500, 'InternalError'),
+            ], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+            '"v1"',
+        );
+
+        try {
+            $stream->close();
+            static::fail('Expected the changed key to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('AbortMultipartUpload f.txt', end($calls));
+    }
+
+    public function test_append_reads_the_stored_tail_of_an_object_with_a_gzip_label(): void
+    {
+        $calls = [];
+        $stream = AsyncAWSS3DestinationStream::openAppend(
+            S3ClientMother::conditional([
+                'HeadObject' => [200, ['content-length' => '3', 'etag' => '"v1"', 'content-encoding' => 'gzip']],
+            ], $calls),
+            'bucket',
+            path('aws-s3://f.txt'),
+        );
+        $stream->append('tail')->close();
+
+        static::assertSame(
+            [
+                'HeadObject f.txt',
+                'CreateMultipartUpload f.txt',
+                'GetObject f.txt if-match="v1" response-content-encoding=identity',
+                'UploadPart f.txt',
+                'CompleteMultipartUpload f.txt',
+            ],
+            $calls,
+        );
     }
 }

@@ -255,4 +255,19 @@ final class TraceableDestinationStreamTest extends TestCase
 
         static::assertEmpty($spanProcessor->endedSpans());
     }
+
+    public function test_version_delegates_to_underlying_stream(): void
+    {
+        $inner = $this->createStub(DestinationStream::class);
+        $inner->method('path')->willReturn(Path::realpath('/tmp/test.txt'));
+        $inner->method('version')->willReturn('etag');
+
+        static::assertSame(
+            'etag',
+            new TraceableDestinationStream(
+                $inner,
+                FilesystemTelemetryConfigMother::create(memory_span_processor(void_exporter())),
+            )->version(),
+        );
+    }
 }

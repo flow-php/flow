@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Stream;
 
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
 use Flow\Filesystem\SourceStream;
 use Generator;
@@ -67,5 +68,10 @@ final readonly class StringSourceStream implements SourceStream
     public function size(): int
     {
         return strlen($this->content);
+    }
+
+    public function version(): string
+    {
+        throw new RuntimeException("{$this->path->uri()} has no version, its filesystem does not support replace()");
     }
 }

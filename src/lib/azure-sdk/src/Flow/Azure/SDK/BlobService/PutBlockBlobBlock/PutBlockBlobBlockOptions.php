@@ -17,6 +17,8 @@ final class PutBlockBlobBlockOptions implements EndpointOptions
 
     private ?string $encryptionKeySha256 = null;
 
+    private ?string $sourceIfMatch = null;
+
     private ?string $requestId = null;
 
     private ?int $timeoutSeconds = null;
@@ -50,6 +52,10 @@ final class PutBlockBlobBlockOptions implements EndpointOptions
             $headers['x-ms-encryption-key-sha256'] = $this->encryptionKeySha256;
         }
 
+        if ($this->sourceIfMatch !== null) {
+            $headers['x-ms-source-if-match'] = $this->sourceIfMatch;
+        }
+
         return $headers;
     }
 
@@ -75,6 +81,13 @@ final class PutBlockBlobBlockOptions implements EndpointOptions
         $this->encryptionKey = $encryptionKey;
         $this->encryptionKeySha256 = $encryptionKeySha256;
         $this->encryptionAlgorithm = $encryptionAlgorithm;
+
+        return $this;
+    }
+
+    public function withSourceIfMatch(string $sourceIfMatch): self
+    {
+        $this->sourceIfMatch = $sourceIfMatch;
 
         return $this;
     }

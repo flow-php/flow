@@ -9,12 +9,18 @@ use Flow\Filesystem\Path;
 use Flow\Filesystem\Stream\Block;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionProperty;
 
 use function fclose;
+use function file_get_contents;
 use function Flow\Types\DSL\type_resource;
+use function getmypid;
+use function restore_error_handler;
+use function set_error_handler;
 use function str_repeat;
 use function sys_get_temp_dir;
 use function uniqid;
+use function unlink;
 
 final class BlockTest extends TestCase
 {
@@ -57,5 +63,52 @@ final class BlockTest extends TestCase
 
         static::assertSame(11, $block->size());
         static::assertSame(1013, $block->spaceLeft());
+    }
+
+    public function test_a_destroyed_block_removes_its_file(): void
+    {
+        $filePath = sys_get_temp_dir() . '/flow_block_test_' . uniqid() . '.bin';
+        $block = new Block('test-block', 1024, Path::realpath($filePath));
+        $block->append('hello');
+
+        static::assertSame('hello', file_get_contents($filePath));
+
+        unset($block);
+
+        static::assertFileDoesNotExist($filePath);
+    }
+
+    public function test_a_destroyed_block_without_its_file_gives_no_warning(): void
+    {
+        $filePath = sys_get_temp_dir() . '/flow_block_test_' . uniqid() . '.bin';
+        $block = new Block('test-block', 1024, Path::realpath($filePath));
+        unlink($filePath);
+        $warnings = [];
+        set_error_handler(static function (int $level, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            unset($block);
+        } finally {
+            restore_error_handler();
+        }
+
+        static::assertSame([], $warnings);
+    }
+
+    public function test_a_block_destroyed_in_another_process_keeps_its_file(): void
+    {
+        $filePath = sys_get_temp_dir() . '/flow_block_test_' . uniqid() . '.bin';
+        $block = new Block('test-block', 1024, Path::realpath($filePath));
+        new ReflectionProperty($block, 'pid')->setValue($block, (int) getmypid() + 1);
+
+        unset($block);
+
+        static::assertFileExists($filePath);
+
+        unlink($filePath);
     }
 }

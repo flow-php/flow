@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\Azure;
 
+use Flow\Azure\SDK\BlobService\GetBlob\BlobContent;
 use Flow\Azure\SDK\BlobService\GetBlob\GetBlobOptions;
 use Flow\Azure\SDK\BlobService\GetBlob\Range;
 use Flow\Azure\SDK\BlobService\GetBlobProperties\BlobProperties;
+use Flow\Azure\SDK\BlobService\GetBlobProperties\GetBlobPropertiesOptions;
 use Flow\Azure\SDK\BlobServiceInterface;
+use Flow\Azure\SDK\Exception\AzureException;
+use Flow\Filesystem\Exception\FileChangedException;
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
 use Flow\Filesystem\SourceStream;
 use Generator;
@@ -17,6 +22,7 @@ use function explode;
 use function fclose;
 use function feof;
 use function fread;
+use function in_array;
 use function intdiv;
 use function max;
 use function str_contains;
@@ -31,6 +37,11 @@ final class AzureBlobSourceStream implements SourceStream
 
     private ?BlobProperties $blobProperties = null;
 
+    /**
+     * @var null|non-empty-string
+     */
+    private ?string $etag = null;
+
     public function __construct(
         private readonly Path $path,
         private readonly BlobServiceInterface $blobService,
@@ -43,7 +54,7 @@ final class AzureBlobSourceStream implements SourceStream
 
     public function content(): string
     {
-        return $this->blobService->getBlob($this->path->path())->content();
+        return $this->blob(new GetBlobOptions())->content();
     }
 
     public function isOpen(): bool
@@ -74,9 +85,7 @@ final class AzureBlobSourceStream implements SourceStream
     {
         $offset = $offset < 0 ? ($this->size() ?? 0) + $offset : $offset;
 
-        return $this->blobService
-            ->getBlob($this->path->path(), new GetBlobOptions()->withRange(new Range($offset, $offset + $length - 1)))
-            ->content();
+        return $this->blob(new GetBlobOptions()->withRange(new Range($offset, $offset + $length - 1)))->content();
     }
 
     public function readLines(string $separator = "\n", ?int $length = null): Generator
@@ -105,11 +114,83 @@ final class AzureBlobSourceStream implements SourceStream
 
     public function size(): ?int
     {
-        if ($this->blobProperties === null) {
-            $this->blobProperties = $this->blobService->getBlobProperties($this->path->path());
+        return ($this->blobProperties ??= $this->properties())?->size();
+    }
+
+    public function version(): string
+    {
+        if ($this->etag === null && $this->properties() === null) {
+            throw new RuntimeException("{$this->path->uri()} has no version, it does not exist");
         }
 
-        return $this->blobProperties?->size();
+        return $this->etag ?? throw new RuntimeException("{$this->path->uri()} has no version, Azure sent no ETag");
+    }
+
+    /**
+     * @throws FileChangedException
+     */
+    private function blob(GetBlobOptions $options): BlobContent
+    {
+        if ($this->etag !== null) {
+            $options->withIfMatch($this->etag);
+        }
+
+        try {
+            $blob = $this->blobService->getBlob($this->path->path(), $options);
+        } catch (AzureException $e) {
+            throw $this->refusal($e);
+        }
+
+        $this->pin($blob->etag());
+
+        return $blob;
+    }
+
+    /**
+     * @param null|non-empty-string $etag
+     *
+     * @throws FileChangedException
+     */
+    private function pin(?string $etag): void
+    {
+        if ($this->etag !== null && $etag !== null && $etag !== $this->etag) {
+            throw new FileChangedException('File changed since it was read: ' . $this->path->uri());
+        }
+
+        $this->etag ??= $etag;
+    }
+
+    /**
+     * @throws FileChangedException
+     */
+    private function properties(): ?BlobProperties
+    {
+        $options = new GetBlobPropertiesOptions();
+
+        if ($this->etag !== null) {
+            $options->withIfMatch($this->etag);
+        }
+
+        try {
+            $properties = $this->blobService->getBlobProperties($this->path->path(), $options);
+        } catch (AzureException $e) {
+            throw $this->refusal($e);
+        }
+
+        if ($properties === null && $this->etag !== null) {
+            throw new FileChangedException('File changed since it was read: ' . $this->path->uri());
+        }
+
+        $this->pin($properties?->etag());
+
+        return $properties;
+    }
+
+    private function refusal(AzureException $e): AzureException|FileChangedException
+    {
+        return $this->etag !== null && in_array($e->response->getStatusCode(), [404, 412], true)
+            ? new FileChangedException('File changed since it was read: ' . $this->path->uri(), previous: $e)
+            : $e;
     }
 
     /**
@@ -122,12 +203,10 @@ final class AzureBlobSourceStream implements SourceStream
         $size = $this->size() ?? 0;
 
         for ($offset = 0; $offset < $size; $offset += $rangeLength) {
-            $body = $this->blobService
-                ->getBlob(
-                    $this->path->path(),
-                    new GetBlobOptions()->withRange(new Range($offset, $offset + $rangeLength - 1)),
-                )
-                ->stream();
+            $body = $this->blob(new GetBlobOptions()->withRange(new Range(
+                $offset,
+                $offset + $rangeLength - 1,
+            )))->stream();
             $received = 0;
 
             while (!feof($body)) {

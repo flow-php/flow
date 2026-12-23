@@ -108,7 +108,74 @@ $azure = azure_filesystem(
 `mv()` sends one synchronous Copy Blob up to `copy_part_size` (default 256 MiB, 1 byte to 256 MiB). Above it, `mv()`
 copies ranged blocks with Put Block From URL and commits them with one Put Block List. The commit carries the content
 headers and the metadata of the source. The source is deleted only after the copy succeeded. Blob tags are not
-carried. The source is signed with a SAS, so the service must use Shared Key authorization.
+carried. The source is signed with a SAS, so the service must use Shared Key authorization. If the source changed or
+was removed during the copy, `mv()` throws `FileChangedException`.
+
+### replace()
+
+```php
+<?php
+
+use function Flow\Filesystem\DSL\path;
+
+$path = path('azure-blob://index.txt');
+$source = $azure->readFrom($path);
+
+// FileChangedException when the blob changed or was removed since the read
+$azure->replace($path, $source->version())->append($source->content() . "42\n")->close();
+```
+
+For the retry loop and the limits, read
+[Replace a file only if it did not change](/documentation/components/libs/filesystem).
+
+`replace()`, `create()` and `writeTo()` set no blob properties. Only `appendTo()` keeps them.
+
+### appendTo()
+
+```php
+<?php
+
+use function Flow\Filesystem\DSL\path;
+
+$azure->appendTo(path('azure-blob://log.txt'))->append("started\n")->close(); // creates a missing blob
+$azure->appendTo(path('azure-blob://log.txt'))->append("stopped\n")->close(); // adds to it
+```
+
+`appendTo()` keeps the content type, content encoding, content language, cache control, content disposition and
+metadata of the blob. Blob tags are not kept. If the blob changed or was removed after `appendTo()` read it,
+`FileChangedException` is thrown.
+
+- The first `appendTo()` gives the blob a block list, and the service copies the old content into it. The service must
+  therefore use Shared Key authorization.
+- Each later append adds at least one block. Azure allows 50,000 committed blocks per blob, and this limits the number
+  of appends.
+- An append that is never closed leaves uncommitted blocks. Azure removes them one week after the last block was
+  uploaded, if nothing is written to the blob in that time.
+
+### Objects with `Content-Encoding: gzip`
+
+```php
+<?php
+
+use function Flow\Filesystem\DSL\path;
+
+$csv = gzdecode($azure->readFrom(path('azure-blob://orders.csv.gz'))->content());
+```
+
+Every read returns the stored bytes, the bytes that `size()` counts. Unpack them yourself.
+
+If you build the service with Guzzle, turn off its content decoding:
+
+```php
+<?php
+
+use GuzzleHttp\Client;
+
+$httpClient = new Client(['decode_content' => false]);
+```
+
+Without this option, a read of such a blob throws `Flow\Azure\SDK\Exception\Exception`. A range read can fail earlier,
+with an exception of Guzzle.
 
 ### rm()
 

@@ -11,6 +11,7 @@ use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\FileStatus;
 use Flow\Filesystem\Filesystem;
 use Flow\Filesystem\Local\Memory\Memory;
+use Flow\Filesystem\Local\Memory\MemoryFileSourceStream;
 use Flow\Filesystem\Mount;
 use Flow\Filesystem\Path;
 use Flow\Filesystem\Path\Filter;
@@ -146,7 +147,16 @@ final readonly class MemoryFilesystem implements Filesystem
             throw new RuntimeException('File not found in memory: ' . $path->uri());
         }
 
-        return $this->memory->for($path);
+        return new MemoryFileSourceStream($this->memory->for($path));
+    }
+
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        if (!$this->mount->supports($path)) {
+            throw new InvalidSchemeException($path->protocol(), $this->mount->protocol);
+        }
+
+        return $this->memory->replacing($path, $version);
     }
 
     public function rm(Path $path, bool $recursive = true): bool

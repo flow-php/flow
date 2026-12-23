@@ -4,21 +4,128 @@ declare(strict_types=1);
 
 namespace Flow\Azure\SDK\Tests\Unit;
 
+use Closure;
+use Flow\Azure\SDK\BlobService\BlockBlob\BlockList;
 use Flow\Azure\SDK\BlobService\BlockBlob\BlockState;
+use Flow\Azure\SDK\BlobService\CopyBlob\CopyBlobOptions;
+use Flow\Azure\SDK\BlobService\DeleteBlob\DeleteBlobOptions;
+use Flow\Azure\SDK\BlobService\GetBlob\GetBlobOptions;
+use Flow\Azure\SDK\BlobService\GetBlobProperties\GetBlobPropertiesOptions;
 use Flow\Azure\SDK\BlobService\ListBlobs\Blob;
+use Flow\Azure\SDK\BlobService\PutBlockBlob\PutBlockBlobOptions;
+use Flow\Azure\SDK\BlobService\PutBlockBlobBlock\PutBlockBlobBlockOptions;
+use Flow\Azure\SDK\BlobService\PutBlockBlobBlockList\PutBlockBlobBlockListOptions;
+use Flow\Azure\SDK\BlobServiceInterface;
+use Flow\Azure\SDK\EndpointOptions;
 use Flow\Azure\SDK\Exception\AzureException;
+use Flow\Azure\SDK\Exception\Exception;
 use Flow\Azure\SDK\Exception\InvalidArgumentException;
 use Flow\Azure\SDK\Tests\Context\BlobServiceContext;
 use Flow\Azure\SDK\Tests\Double\FixedResponseClient;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use function array_fill;
+use function array_key_exists;
 use function array_map;
 use function range;
 use function substr_count;
 
 final class BlobServiceTest extends TestCase
 {
+    /**
+     * @return Generator<string, array{EndpointOptions, EndpointOptions, string}>
+     */
+    public static function conditional_options(): Generator
+    {
+        yield 'put blob' => [new PutBlockBlobOptions(), new PutBlockBlobOptions()->withIfMatch('"1"'), 'if-match'];
+        yield 'put block list' => [
+            new PutBlockBlobBlockListOptions(),
+            new PutBlockBlobBlockListOptions()->withIfMatch('"1"'),
+            'if-match',
+        ];
+        yield 'get blob' => [new GetBlobOptions(), new GetBlobOptions()->withIfMatch('"1"'), 'if-match'];
+        yield 'get blob properties' => [
+            new GetBlobPropertiesOptions(),
+            new GetBlobPropertiesOptions()->withIfMatch('"1"'),
+            'if-match',
+        ];
+        yield 'delete blob' => [new DeleteBlobOptions(), new DeleteBlobOptions()->withIfMatch('"1"'), 'if-match'];
+        yield 'copy blob' => [
+            new CopyBlobOptions(),
+            new CopyBlobOptions()->withSourceIfMatch('"1"'),
+            'x-ms-source-if-match',
+        ];
+        yield 'put block' => [
+            new PutBlockBlobBlockOptions(),
+            new PutBlockBlobBlockOptions()->withSourceIfMatch('"1"'),
+            'x-ms-source-if-match',
+        ];
+    }
+
+    /**
+     * @return Generator<string, array{int, Closure(BlobServiceInterface): string}>
+     */
+    public static function committing_writes(): Generator
+    {
+        yield 'put blob' => [201, static fn(BlobServiceInterface $service): string => $service->putBlockBlob('a')];
+        yield 'put block list' => [
+            201,
+            static fn(BlobServiceInterface $service): string => $service->putBlockBlobBlockList('a', new BlockList()),
+        ];
+        yield 'copy blob' => [202, static fn(BlobServiceInterface $service): string => $service->copyBlob('a', 'b')];
+    }
+
+    #[DataProvider('conditional_options')]
+    public function test_a_condition_is_a_header_only_when_set(
+        EndpointOptions $default,
+        EndpointOptions $conditional,
+        string $header,
+    ): void {
+        static::assertFalse(array_key_exists($header, $default->toHeaders()));
+        static::assertSame('"1"', $conditional->toHeaders()[$header] ?? null);
+    }
+
+    /**
+     * @param Closure(BlobServiceInterface): string $write
+     */
+    #[DataProvider('committing_writes')]
+    public function test_a_committing_write_returns_the_etag(int $status, Closure $write): void
+    {
+        static::assertSame(
+            '"1"',
+            $write(BlobServiceContext::service(BlobServiceContext::responseWithHeaders($status, [
+                'x-ms-copy-status' => 'success',
+                'ETag' => '"1"',
+            ]))),
+        );
+    }
+
+    /**
+     * @param Closure(BlobServiceInterface): string $write
+     */
+    #[DataProvider('committing_writes')]
+    public function test_a_committing_write_without_an_etag_throws(int $status, Closure $write): void
+    {
+        $this->expectException(AzureException::class);
+
+        $write(BlobServiceContext::service(BlobServiceContext::responseWithHeaders($status, [
+            'x-ms-copy-status' => 'success',
+        ])));
+    }
+
+    public function test_blob_content_gives_its_etag(): void
+    {
+        $service = BlobServiceContext::service(
+            BlobServiceContext::responseWithHeaders(200, ['ETag' => '"1"']),
+            BlobServiceContext::response(200, ''),
+        );
+
+        static::assertSame('"1"', $service->getBlob('a')->etag());
+        static::assertNull($service->getBlob('a')->etag());
+    }
+
     public function test_delete_blobs_counts_a_missing_blob_as_deleted(): void
     {
         $client = new FixedResponseClient(BlobServiceContext::batchResponse([0 => 202, 1 => 404]));
@@ -126,6 +233,30 @@ final class BlobServiceTest extends TestCase
 
         static::assertSame('DELETE', $client->requests()[0]->getMethod());
         static::assertStringContainsString('restype=container', $client->requests()[0]->getUri()->getQuery());
+    }
+
+    public function test_get_blob_asks_for_the_stored_bytes(): void
+    {
+        $client = new FixedResponseClient(BlobServiceContext::response(200, 'stored'));
+
+        BlobServiceContext::serviceWithClient($client)->getBlob('a.gz');
+
+        static::assertSame('identity', $client->requests()[0]->getHeaderLine('accept-encoding'));
+    }
+
+    public function test_get_blob_refuses_a_body_that_the_http_client_unpacked(): void
+    {
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessageIsOrContains(
+            'The HTTP client unpacked the blob "a.gz" (Content-Encoding: gzip), so its stored bytes are lost. '
+            . 'Turn off content decoding in the HTTP client, for Guzzle: new Client([\'decode_content\' => false]).',
+        );
+
+        BlobServiceContext::service(BlobServiceContext::responseWithHeaders(
+            200,
+            ['x-encoded-content-encoding' => 'gzip', 'x-encoded-content-length' => '23'],
+            'unpacked',
+        ))->getBlob('a.gz');
     }
 
     public function test_get_block_blob_block_list_parses_single_committed_block(): void
@@ -386,6 +517,7 @@ final class BlobServiceTest extends TestCase
     {
         $client = new FixedResponseClient(BlobServiceContext::responseWithHeaders(202, [
             'x-ms-copy-status' => 'success',
+            'ETag' => '"1"',
         ]));
 
         BlobServiceContext::serviceWithClient($client)->copyBlob('a', 'b');

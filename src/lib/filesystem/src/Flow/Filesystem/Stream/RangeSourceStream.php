@@ -130,6 +130,11 @@ final readonly class RangeSourceStream implements SourceStream
         return $this->end - $this->start;
     }
 
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
+
     /**
      * First byte of the window in the inner stream.
      *

@@ -63,6 +63,24 @@ final class SFTPFilesystemTest extends FlowTestCase
         sftp_filesystem(new SFTP('localhost'))->mv(path('file:///var/a.csv'), path('sftp:///b.csv'));
     }
 
+    public function test_replace_is_refused(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('SFTP does not support replacing files conditionally');
+
+        sftp_filesystem(new SFTP('localhost'))->replace(path('sftp:///orders.csv'), 'version');
+    }
+
+    public function test_streams_have_no_version(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'sftp://orders.csv has no version, its filesystem does not support replace()',
+        );
+
+        sftp_filesystem(new SFTP('localhost'))->readFrom(path('sftp:///orders.csv'))->version();
+    }
+
     public function test_read_from_rejects_mismatched_scheme(): void
     {
         $this->expectException(InvalidSchemeException::class);

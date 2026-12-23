@@ -148,4 +148,9 @@ final class SFTPSourceStream implements SourceStream
 
         return $this->size;
     }
+
+    public function version(): string
+    {
+        throw new RuntimeException("{$this->path->uri()} has no version, its filesystem does not support replace()");
+    }
 }

@@ -6,6 +6,7 @@ namespace Flow\Filesystem\Local;
 
 use DateTimeImmutable;
 use Flow\Filesystem\DestinationStream;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
 use Flow\Filesystem\Exception\RuntimeException;
@@ -29,6 +30,7 @@ use function dirname;
 use function error_get_last;
 use function file_exists;
 use function filemtime;
+use function fileperms;
 use function filesize;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Filesystem\DSL\path_real;
@@ -40,6 +42,7 @@ use function is_link;
 use function is_string;
 use function mkdir;
 use function random_bytes;
+use function realpath;
 use function rename;
 use function rmdir;
 use function scandir;
@@ -175,6 +178,37 @@ final readonly class NativeLocalFilesystem implements Filesystem
         }
 
         return NativeLocalSourceStream::open($path);
+    }
+
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        if ($path->isEqual($this->getSystemTmpDir())) {
+            throw new RuntimeException('Cannot write to system tmp directory');
+        }
+
+        if (!$this->mount->supports($path)) {
+            throw new InvalidSchemeException($path->protocol(), $this->mount->protocol);
+        }
+
+        if ($path->isPattern()) {
+            throw new InvalidArgumentException("Pattern paths can't be written: " . $path->uri());
+        }
+
+        if (!is_dir($path->parentDirectory()->path())) {
+            throw new FileChangedException('File changed since it was read: ' . $path->uri());
+        }
+
+        $real = realpath($path->path());
+        $target = $real === false ? $path : path($this->mount->protocol . '://' . $real, $path->options());
+        $temporary = $target->basenamePrefix('.' . bin2hex(random_bytes(8)) . '.');
+        $stream = NativeLocalDestinationStream::openReplacing($target, $temporary, $version);
+        $mode = $this->permissions->file ?? ($real === false ? false : fileperms($real));
+
+        if ($mode !== false) {
+            chmod($temporary->path(), $mode & 0o7777);
+        }
+
+        return $stream;
     }
 
     public function rm(Path $path, bool $recursive = true): bool

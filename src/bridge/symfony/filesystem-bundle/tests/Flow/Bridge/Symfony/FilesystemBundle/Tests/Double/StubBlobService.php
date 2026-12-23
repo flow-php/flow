@@ -29,11 +29,10 @@ use LogicException;
 
 final class StubBlobService implements BlobServiceInterface
 {
-    public function copyBlob(
-        string $fromBlob,
-        string $toBlob,
-        CopyBlobOptions $options = new CopyBlobOptions(),
-    ): void {}
+    public function copyBlob(string $fromBlob, string $toBlob, CopyBlobOptions $options = new CopyBlobOptions()): string
+    {
+        return '"stub"';
+    }
 
     public function deleteBlob(string $blob, DeleteBlobOptions $options = new DeleteBlobOptions()): void {}
 
@@ -76,7 +75,9 @@ final class StubBlobService implements BlobServiceInterface
         $content = null,
         ?int $size = null,
         PutBlockBlobOptions $options = new PutBlockBlobOptions(),
-    ): void {}
+    ): string {
+        return '"stub"';
+    }
 
     public function putBlockBlobBlock(
         string $path,
@@ -100,7 +101,9 @@ final class StubBlobService implements BlobServiceInterface
         BlockList $blockList,
         PutBlockBlobBlockListOptions $options = new PutBlockBlobBlockListOptions(),
         Serializer $serializer = new SimpleXMLSerializer(),
-    ): void {}
+    ): string {
+        return '"stub"';
+    }
 
     public function putContainer(CreateContainerOptions $options = new CreateContainerOptions()): void {}
 }

@@ -1226,6 +1226,11 @@ function chunked_source_stream(string $raw, int $chunk): Flow\Filesystem\SourceS
         {
             return $this->stream->size();
         }
+
+        public function version(): string
+        {
+            return $this->stream->version();
+        }
     };
 }
 

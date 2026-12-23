@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem;
 
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\RuntimeException;
@@ -47,6 +48,17 @@ interface Filesystem
     public function mv(Path $from, Path $to): bool;
 
     public function readFrom(Path $path): SourceStream;
+
+    /**
+     * Bytes become visible whole at close().
+     *
+     * @param non-empty-string $version from SourceStream::version() or DestinationStream::version()
+     *
+     * @throws RuntimeException when this filesystem cannot guarantee the replace
+     * @throws FileChangedException from DestinationStream::close() when the file is no longer this version, or is gone,
+     *                              or from this call when the path cannot hold the file
+     */
+    public function replace(Path $path, string $version): DestinationStream;
 
     /**
      * @throws RuntimeException when $recursive is false and a matched directory is not empty

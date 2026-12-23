@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem;
 
+use Flow\Filesystem\Exception\FileChangedException;
+use Flow\Filesystem\Exception\RuntimeException;
 use Generator;
 
 interface SourceStream extends Stream
@@ -40,4 +42,12 @@ interface SourceStream extends Stream
      * @return null|int The size of the stream in bytes
      */
     public function size(): ?int;
+
+    /**
+     * @return non-empty-string the version that the bytes of this stream come from
+     *
+     * @throws FileChangedException when the file changed since the first read of this stream
+     * @throws RuntimeException when this stream has no version
+     */
+    public function version(): string;
 }

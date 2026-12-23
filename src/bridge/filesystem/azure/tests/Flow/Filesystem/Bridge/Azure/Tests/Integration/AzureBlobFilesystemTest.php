@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\Azure\Tests\Integration;
 
+use Closure;
 use Flow\Azure\SDK\BlobService\BlockBlob\Block;
 use Flow\Azure\SDK\BlobService\BlockBlob\BlockList;
 use Flow\Azure\SDK\BlobService\BlockBlob\BlockState;
+use Flow\Azure\SDK\BlobService\CopyBlob\CopyBlobOptions;
+use Flow\Azure\SDK\BlobService\DeleteBlob\DeleteBlobOptions;
+use Flow\Azure\SDK\BlobService\PutBlockBlobBlock\PutBlockBlobBlockOptions;
 use Flow\Azure\SDK\BlobService\PutBlockBlobBlockList\PutBlockBlobBlockListOptions;
+use Flow\Azure\SDK\BlobServiceInterface;
+use Flow\Azure\SDK\Exception\AzureException;
 use Flow\Filesystem\Bridge\Azure\Options;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\FileStatus;
@@ -35,6 +42,37 @@ use function substr;
 
 final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
 {
+    /**
+     * @return Generator<string, array{Closure(BlobServiceInterface, string): mixed}>
+     */
+    public static function conditional_requests(): Generator
+    {
+        yield 'Copy Blob From URL' => [
+            static fn(BlobServiceInterface $service, string $etag): mixed => $service->copyBlob(
+                'source.txt',
+                'target.txt',
+                new CopyBlobOptions()->withSourceIfMatch($etag),
+            ),
+        ];
+        yield 'Put Block From URL' => [
+            static function (BlobServiceInterface $service, string $etag): void {
+                $service->putBlockBlobBlockFromBlob(
+                    'target.txt',
+                    bin2hex('block-01'),
+                    'source.txt',
+                    0,
+                    4,
+                    new PutBlockBlobBlockOptions()->withSourceIfMatch($etag),
+                );
+            },
+        ];
+        yield 'Delete Blob' => [
+            static function (BlobServiceInterface $service, string $etag): void {
+                $service->deleteBlob('source.txt', new DeleteBlobOptions()->withIfMatch($etag));
+            },
+        ];
+    }
+
     public static function glob_matrix(): Generator
     {
         yield from GlobMatrixContext::patterns();
@@ -532,5 +570,78 @@ final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
         static::assertFalse($status->isDirectory());
 
         $fs->rm(path('azure-blob://block_blob.csv'));
+    }
+
+    /**
+     * @param Closure(BlobServiceInterface, string): mixed $request
+     */
+    #[DataProvider('conditional_requests')]
+    public function test_a_stale_etag_is_refused_with_412(Closure $request): void
+    {
+        $service = $this->blobService('flow-php');
+        $stale = $service->putBlockBlob('source.txt', 'first', 5);
+        $service->putBlockBlob('source.txt', 'other', 5);
+
+        try {
+            $request($service, $stale);
+            static::fail('Expected the stale ETag to be refused');
+        } catch (AzureException $e) {
+            static::assertSame(412, $e->response->getStatusCode(), $e->getMessage());
+        }
+    }
+
+    #[TestWith([1024])]
+    #[TestWith([4])]
+    public function test_chained_replaces(int $blockSize): void
+    {
+        $fs = azure_filesystem($this->blobService('flow-php'), azure_filesystem_options()->withBlockSize($blockSize));
+        $path = path('azure-blob://replace.txt');
+        $fs->writeTo($path)->append('first')->close();
+        $source = $fs->readFrom($path);
+        $second = $fs->replace($path, $source->version())->append($source->content() . ' second');
+        $second->close();
+        $third = $fs->replace($path, $second->version())->append('first second third');
+        $third->close();
+
+        static::assertSame('first second third', $fs->readFrom($path)->content());
+        static::assertSame($third->version(), $fs->readFrom($path)->version());
+    }
+
+    #[TestWith([1024])]
+    #[TestWith([4])]
+    public function test_replace_of_a_stale_version_keeps_the_blob(int $blockSize): void
+    {
+        $fs = azure_filesystem($this->blobService('flow-php'), azure_filesystem_options()->withBlockSize($blockSize));
+        $path = path('azure-blob://stale.txt');
+        $fs->writeTo($path)->append('first')->close();
+        $stream = $fs->replace($path, $fs->readFrom($path)->version())->append('mine too late');
+        $fs->writeTo($path)->append('theirs')->close();
+
+        try {
+            $stream->close();
+            static::fail('Expected the stale version to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('theirs', $fs->readFrom($path)->content());
+    }
+
+    #[TestWith([1024])]
+    #[TestWith([4])]
+    public function test_replace_of_a_removed_blob_does_not_create_it(int $blockSize): void
+    {
+        $fs = azure_filesystem($this->blobService('flow-php'), azure_filesystem_options()->withBlockSize($blockSize));
+        $path = path('azure-blob://removed.txt');
+        $fs->writeTo($path)->append('first')->close();
+        $stream = $fs->replace($path, $fs->readFrom($path)->version())->append('mine too late');
+        $fs->rm($path);
+
+        try {
+            $stream->close();
+            static::fail('Expected the removed blob to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertNull($fs->status($path));
     }
 }

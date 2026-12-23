@@ -177,6 +177,11 @@ final class TraceableSourceStream implements SourceStream
         return $this->stream->size();
     }
 
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
+
     private function recordMetrics(int $bytesRead): void
     {
         if (!$this->telemetryConfig->options->collectMetrics) {

@@ -34,7 +34,7 @@ final readonly class BlobProperties
 
     public function contentEncoding(): ?string
     {
-        return $this->header('Content-Encoding');
+        return $this->header('Content-Encoding') ?? $this->header('x-encoded-content-encoding');
     }
 
     public function contentLanguage(): ?string
@@ -45,6 +45,14 @@ final readonly class BlobProperties
     public function contentType(): ?string
     {
         return $this->header('Content-Type');
+    }
+
+    /**
+     * @return null|non-empty-string
+     */
+    public function etag(): ?string
+    {
+        return $this->header('ETag');
     }
 
     public function lastModifiedAt(): ?DateTimeImmutable
@@ -80,9 +88,12 @@ final readonly class BlobProperties
 
     public function size(): int
     {
-        return (int) $this->response->getHeaderLine('Content-Length');
+        return (int) ($this->header('Content-Length') ?? $this->header('x-encoded-content-length'));
     }
 
+    /**
+     * @return null|non-empty-string
+     */
     private function header(string $name): ?string
     {
         $value = $this->response->getHeaderLine($name);

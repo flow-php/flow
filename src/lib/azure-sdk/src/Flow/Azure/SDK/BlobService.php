@@ -28,11 +28,13 @@ use Flow\Azure\SDK\BlobService\PutBlockBlobBlock\PutBlockBlobBlockOptions;
 use Flow\Azure\SDK\BlobService\PutBlockBlobBlockList\PutBlockBlobBlockListOptions;
 use Flow\Azure\SDK\BlobService\PutBlockBlobBlockList\SimpleXMLSerializer;
 use Flow\Azure\SDK\Exception\AzureException;
+use Flow\Azure\SDK\Exception\Exception;
 use Flow\Azure\SDK\Exception\InvalidArgumentException;
 use Flow\Azure\SDK\Normalizer\SimpleXMLNormalizer;
 use Generator;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 
@@ -58,6 +60,7 @@ use function ltrim;
 use function preg_match;
 use function random_bytes;
 use function rtrim;
+use function sprintf;
 use function strlen;
 
 final readonly class BlobService implements BlobServiceInterface
@@ -77,7 +80,7 @@ final readonly class BlobService implements BlobServiceInterface
      * @throws AzureException
      * @throws ClientExceptionInterface
      */
-    public function copyBlob(string $fromBlob, string $toBlob, CopyBlobOptions $options = new CopyBlobOptions()): void
+    public function copyBlob(string $fromBlob, string $toBlob, CopyBlobOptions $options = new CopyBlobOptions()): string
     {
         $request = $this->httpFactory->put($this->urlFactory->create(
             $this->configuration,
@@ -113,6 +116,8 @@ final readonly class BlobService implements BlobServiceInterface
 
             throw new AzureException(__METHOD__, $request, $response);
         }
+
+        return $this->etag(__METHOD__, $request, $response);
     }
 
     /**
@@ -296,6 +301,7 @@ final readonly class BlobService implements BlobServiceInterface
     /**
      * @throws AzureException
      * @throws ClientExceptionInterface
+     * @throws Exception when the HTTP client unpacked the body
      */
     public function getBlob(string $blob, GetBlobOptions $options = new GetBlobOptions()): BlobContent
     {
@@ -306,6 +312,7 @@ final readonly class BlobService implements BlobServiceInterface
         ));
 
         $request = $request->withHeader('content-type', 'application/x-www-form-urlencoded');
+        $request = $request->withHeader('accept-encoding', 'identity');
         $request = $request->withHeader('date', gmdate('D, d M Y H:i:s T', time()));
 
         foreach ($options->toHeaders() as $header => $value) {
@@ -324,6 +331,16 @@ final readonly class BlobService implements BlobServiceInterface
             $this->logger->critical('Azure - Blob Service - Get Blob', ['response' => $response]);
 
             throw new AzureException(__METHOD__, $request, $response);
+        }
+
+        // Guzzle unpacks a body that has a Content-Encoding, whatever the request accepts
+        if ($response->hasHeader('x-encoded-content-encoding')) {
+            throw new Exception(sprintf(
+                'The HTTP client unpacked the blob "%s" (Content-Encoding: %s), so its stored bytes are lost. '
+                . 'Turn off content decoding in the HTTP client, for Guzzle: new Client([\'decode_content\' => false]).',
+                $blob,
+                $response->getHeaderLine('x-encoded-content-encoding'),
+            ));
         }
 
         return new BlobContent($response);
@@ -562,7 +579,7 @@ final readonly class BlobService implements BlobServiceInterface
         $content = null,
         ?int $size = null,
         PutBlockBlobOptions $options = new PutBlockBlobOptions(),
-    ): void {
+    ): string {
         if ($content !== null) {
             if (!is_resource($content) && !is_string($content)) {
                 throw new InvalidArgumentException('Content must be a resource or a string');
@@ -611,6 +628,8 @@ final readonly class BlobService implements BlobServiceInterface
 
             throw new AzureException(__METHOD__, $request, $response);
         }
+
+        return $this->etag(__METHOD__, $request, $response);
     }
 
     /**
@@ -716,7 +735,7 @@ final readonly class BlobService implements BlobServiceInterface
         BlockList $blockList,
         PutBlockBlobBlockListOptions $options = new PutBlockBlobBlockListOptions(),
         Serializer $serializer = new SimpleXMLSerializer(),
-    ): void {
+    ): string {
         $request = $this->httpFactory->put($this->urlFactory->create(
             $this->configuration,
             $path,
@@ -749,6 +768,8 @@ final readonly class BlobService implements BlobServiceInterface
 
             throw new AzureException(__METHOD__, $request, $response);
         }
+
+        return $this->etag(__METHOD__, $request, $response);
     }
 
     /**
@@ -817,5 +838,17 @@ final readonly class BlobService implements BlobServiceInterface
         }
 
         return $results;
+    }
+
+    /**
+     * @throws AzureException
+     *
+     * @return non-empty-string
+     */
+    private function etag(string $method, RequestInterface $request, ResponseInterface $response): string
+    {
+        $etag = $response->getHeaderLine('ETag');
+
+        return $etag === '' ? throw new AzureException($method, $request, $response) : $etag;
     }
 }

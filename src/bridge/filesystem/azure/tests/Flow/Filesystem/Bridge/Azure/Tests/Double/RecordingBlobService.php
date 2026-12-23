@@ -42,10 +42,11 @@ final class RecordingBlobService implements BlobServiceInterface
         private readonly BlobServiceInterface $delegate,
     ) {}
 
-    public function copyBlob(string $fromBlob, string $toBlob, CopyBlobOptions $options = new CopyBlobOptions()): void
+    public function copyBlob(string $fromBlob, string $toBlob, CopyBlobOptions $options = new CopyBlobOptions()): string
     {
         $this->copyBlobCount++;
-        $this->delegate->copyBlob($fromBlob, $toBlob, $options);
+
+        return $this->delegate->copyBlob($fromBlob, $toBlob, $options);
     }
 
     public function deleteBlob(string $blob, DeleteBlobOptions $options = new DeleteBlobOptions()): void
@@ -104,8 +105,8 @@ final class RecordingBlobService implements BlobServiceInterface
         $content = null,
         ?int $size = null,
         PutBlockBlobOptions $options = new PutBlockBlobOptions(),
-    ): void {
-        $this->delegate->putBlockBlob($path, $content, $size, $options);
+    ): string {
+        return $this->delegate->putBlockBlob($path, $content, $size, $options);
     }
 
     public function putBlockBlobBlock(
@@ -134,8 +135,8 @@ final class RecordingBlobService implements BlobServiceInterface
         BlockList $blockList,
         PutBlockBlobBlockListOptions $options = new PutBlockBlobBlockListOptions(),
         Serializer $serializer = new SimpleXMLSerializer(),
-    ): void {
-        $this->delegate->putBlockBlobBlockList($path, $blockList, $options, $serializer);
+    ): string {
+        return $this->delegate->putBlockBlobBlockList($path, $blockList, $options, $serializer);
     }
 
     public function putContainer(CreateContainerOptions $options = new CreateContainerOptions()): void

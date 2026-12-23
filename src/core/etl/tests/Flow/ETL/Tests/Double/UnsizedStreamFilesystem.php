@@ -69,6 +69,11 @@ final class UnsizedStreamFilesystem implements Filesystem
         return new UnsizedSourceStream($this->filesystem->readFrom($path));
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        return $this->filesystem->replace($path, $version);
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         return $this->filesystem->rm($path, $recursive);

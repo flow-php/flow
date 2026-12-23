@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Tests\Unit\Stream;
 
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Stream\StringSourceStream;
 use Flow\Filesystem\Tests\Context\ReadLinesContext;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
@@ -88,5 +89,13 @@ final class StringSourceStreamTest extends TestCase
             'memory://value.bin',
             new StringSourceStream(path('memory://value.bin'), 'x')->path()->uri(),
         );
+    }
+
+    public function test_version_is_refused(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('has no version, its filesystem does not support replace()');
+
+        new StringSourceStream(path('memory://value.bin'), 'abc')->version();
     }
 }

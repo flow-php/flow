@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\Filesystem\Stream;
 
 use Flow\Filesystem\DestinationStream;
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
 
 use function stream_get_contents;
@@ -46,5 +47,10 @@ final class StringDestinationStream implements DestinationStream
     public function path(): Path
     {
         return $this->path;
+    }
+
+    public function version(): string
+    {
+        throw new RuntimeException("{$this->path->uri()} has no version, its filesystem does not support replace()");
     }
 }

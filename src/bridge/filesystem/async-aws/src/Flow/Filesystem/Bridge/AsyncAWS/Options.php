@@ -19,7 +19,7 @@ use function is_string;
 use function sprintf;
 
 /**
- * @type S3Options = array{block_location: string, block_permissions: null|PermissionsShape, bulk_delete: bool, copy_part_size: int, file_fast_path: bool, part_size: int}
+ * @type S3Options = array{block_location: string, block_permissions: null|PermissionsShape, bulk_delete: bool, conditional_writes: bool, copy_part_size: int, file_fast_path: bool, part_size: int}
  * @import-type PermissionsShape from Permissions
  */
 final class Options
@@ -27,6 +27,8 @@ final class Options
     private BlockFactory $blockFactory;
 
     private bool $bulkDelete = true;
+
+    private bool $conditionalWrites = false;
 
     private int $copyPartSize = 256 * 1024 * 1024;
 
@@ -51,6 +53,11 @@ final class Options
     public function bulkDelete(): bool
     {
         return $this->bulkDelete;
+    }
+
+    public function conditionalWrites(): bool
+    {
+        return $this->conditionalWrites;
     }
 
     public function copyPartSize(): int
@@ -83,12 +90,13 @@ final class Options
             || !array_key_exists('block_permissions', $data)
             || $data['block_permissions'] !== null && !is_array($data['block_permissions'])
             || !is_bool($data['bulk_delete'] ?? null)
+            || !is_bool($data['conditional_writes'] ?? null)
             || !is_int($data['copy_part_size'] ?? null)
             || !is_bool($data['file_fast_path'] ?? null)
             || !is_int($data['part_size'] ?? null)
         ) {
             throw new InvalidArgumentException(
-                'AsyncAWS options must hold block_location (string), block_permissions (null or array), bulk_delete (bool), copy_part_size (int), file_fast_path (bool) and part_size (int)',
+                'AsyncAWS options must hold block_location (string), block_permissions (null or array), bulk_delete (bool), conditional_writes (bool), copy_part_size (int), file_fast_path (bool) and part_size (int)',
             );
         }
 
@@ -100,6 +108,7 @@ final class Options
                 ),
             )
             ->withBulkDelete($data['bulk_delete'])
+            ->withConditionalWrites($data['conditional_writes'])
             ->withCopyPartSize($data['copy_part_size'])
             ->withFileFastPath($data['file_fast_path'])
             ->withBlockSize($data['part_size']);
@@ -118,6 +127,7 @@ final class Options
             'block_location' => $this->blockFactory->blockLocation(),
             'block_permissions' => $this->blockFactory->permissions()?->normalize(),
             'bulk_delete' => $this->bulkDelete,
+            'conditional_writes' => $this->conditionalWrites,
             'copy_part_size' => $this->copyPartSize,
             'file_fast_path' => $this->fileFastPath,
             'part_size' => $this->partSize,
@@ -150,6 +160,13 @@ final class Options
     public function withBulkDelete(bool $enabled = true): self
     {
         $this->bulkDelete = $enabled;
+
+        return $this;
+    }
+
+    public function withConditionalWrites(bool $enabled = true): self
+    {
+        $this->conditionalWrites = $enabled;
 
         return $this;
     }

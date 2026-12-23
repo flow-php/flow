@@ -25,6 +25,16 @@ final readonly class BlobContent
         return $this->response->getBody()->getContents();
     }
 
+    /**
+     * @return null|non-empty-string
+     */
+    public function etag(): ?string
+    {
+        $etag = $this->response->getHeaderLine('ETag');
+
+        return $etag === '' ? null : $etag;
+    }
+
     public function length(): int
     {
         return (int) $this->response->getHeaderLine('Content-Length');

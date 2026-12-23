@@ -56,4 +56,9 @@ final readonly class FailingReadSourceStream implements SourceStream
     {
         return $this->inner->size();
     }
+
+    public function version(): string
+    {
+        return $this->inner->version();
+    }
 }

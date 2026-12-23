@@ -4,17 +4,46 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\Azure\Tests\Integration;
 
+use Closure;
+use Flow\Azure\SDK\BlobService\PutBlockBlob\PutBlockBlobOptions;
+use Flow\Filesystem\SourceStream;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function array_map;
+use function bin2hex;
 use function Flow\Filesystem\Bridge\Azure\DSL\azure_filesystem;
 use function Flow\Filesystem\DSL\path;
+use function gzencode;
 use function implode;
 use function iterator_to_array;
+use function md5;
+use function range;
 use function strlen;
+use function substr;
 
 final class AzureBlobSourceStreamTest extends AzureBlobServiceTestCase
 {
+    /**
+     * @return Generator<string, array{Closure(SourceStream): string, int, null|int}>
+     */
+    public static function reads(): Generator
+    {
+        yield 'content' => [static fn(SourceStream $stream): string => $stream->content(), 0, null];
+        yield 'range at the start' => [static fn(SourceStream $stream): string => $stream->read(100, 0), 0, 100];
+        yield 'range in the middle' => [static fn(SourceStream $stream): string => $stream->read(100, 50), 50, 100];
+        yield 'iterate' => [
+            static fn(SourceStream $stream): string => implode('', iterator_to_array($stream->iterate(100))),
+            0,
+            null,
+        ];
+        yield 'lines' => [
+            static fn(SourceStream $stream): string => implode("\n", iterator_to_array($stream->readLines())),
+            0,
+            null,
+        ];
+    }
+
     public static function line_lengths(): Generator
     {
         yield [1];
@@ -24,6 +53,32 @@ final class AzureBlobSourceStreamTest extends AzureBlobServiceTestCase
         yield [30];
         yield [40];
         yield [1024];
+    }
+
+    /**
+     * @param Closure(SourceStream): string $read
+     */
+    #[DataProvider('reads')]
+    public function test_a_blob_with_a_content_encoding_is_read_as_it_is_stored(
+        Closure $read,
+        int $offset,
+        ?int $length,
+    ): void {
+        $stored = (string) gzencode(implode("\n", array_map(
+            static fn(int $row): string => md5((string) $row),
+            range(1, 100),
+        )));
+        $this->blobService('flow-php')->putBlockBlob(
+            'data.csv.gz',
+            $stored,
+            strlen($stored),
+            new PutBlockBlobOptions()->withContentEncoding('gzip'),
+        );
+
+        $stream = azure_filesystem($this->blobService('flow-php'))->readFrom(path('azure-blob://data.csv.gz'));
+
+        static::assertSame(strlen($stored), $stream->size());
+        static::assertSame(bin2hex(substr($stored, $offset, $length)), bin2hex($read($stream)));
     }
 
     public function test_iterating_through_blob(): void

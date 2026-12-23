@@ -53,4 +53,9 @@ final class UnsizedSourceStream implements SourceStream
     {
         return null;
     }
+
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
 }

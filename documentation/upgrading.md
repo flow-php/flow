@@ -18,6 +18,81 @@ Upgrading from older versions: [0.41.x to 0.44.x](/documentation/upgrading-0.41-
 | the element is added to its owner document       | the owner document does not change, `xpath()` reads a copy of the element |
 | `//c` also finds the nodes of the owner document | `//c` finds only the nodes of the element itself                          |
 
+### 2) `flow-php/filesystem` - the filesystem and stream interfaces get `replace()` and `version()`
+
+| Before              | After                                                          |
+|---------------------|----------------------------------------------------------------|
+| `Filesystem`        | also `replace(Path $path, string $version): DestinationStream` |
+| `SourceStream`      | also `version(): string`                                       |
+| `DestinationStream` | also `version(): string`                                       |
+
+A custom implementation that cannot guarantee `replace()` throws `RuntimeException` in the three methods.
+
+### 3) `flow-php/filesystem` - `MemoryStream` no longer implements `SourceStream`
+
+| Before                                                           | After                            |
+|------------------------------------------------------------------|----------------------------------|
+| `MemoryFilesystem::readFrom()` returns `MemoryStream`            | returns `MemoryFileSourceStream` |
+| a type hint on `MemoryStream` accepts a stream that reads a file | use `SourceStream`               |
+
+### 4) `flow-php/filesystem` - `Block` removes its file when the object is destroyed
+
+| Before                                      | After                                                                                  |
+|---------------------------------------------|----------------------------------------------------------------------------------------|
+| the destruction of a `Block` keeps its file | it removes the file. Keep the `Block`, not only its path, as long as you need the file |
+
+### 5) `flow-php/azure-sdk` - writes and copies return the ETag
+
+| Before                                                         | After                                         |
+|----------------------------------------------------------------|-----------------------------------------------|
+| `BlobServiceInterface::putBlockBlob()` returns `void`          | returns `string`, the ETag of the blob        |
+| `BlobServiceInterface::putBlockBlobBlockList()` returns `void` | returns `string`, the ETag of the blob        |
+| `BlobServiceInterface::copyBlob()` returns `void`              | returns `string`, the ETag of the target blob |
+
+### 6) `flow-php/filesystem-async-aws-bridge` - a file that changes during an operation throws `FileChangedException`
+
+| Before                                                                  | After                                                                                                    |
+|-------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
+| a read of an object that changes can mix two versions                   | throws `FileChangedException`                                                                            |
+| `appendTo()` overwrites the change of another writer                    | throws `FileChangedException`. A custom endpoint needs `Options::withConditionalWrites()`                |
+| `mv()` of a source that changes can lose the change                     | throws `FileChangedException`. On a custom endpoint, the delete needs `Options::withConditionalWrites()` |
+| `Options::fromArray()` takes a description without `conditional_writes` | the description must hold `conditional_writes` (bool)                                                    |
+
+### 7) `flow-php/filesystem-azure-bridge` - a file that changes during an operation throws `FileChangedException`
+
+| Before                                               | After                         |
+|------------------------------------------------------|-------------------------------|
+| a read of a blob that changes can mix two versions   | throws `FileChangedException` |
+| `appendTo()` overwrites the change of another writer | throws `FileChangedException` |
+| `mv()` of a source that changes can lose the change  | throws `FileChangedException` |
+
+### 8) `flow-php/filesystem-azure-bridge` - writes and appends no longer lose data
+
+| Before                                                                                                                                  | After                                                                        |
+|-----------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| data that `append()` ends exactly at the end of the first block is stored as an empty blob (since 0.8.0)                                | the data is stored. Write such blobs again                                   |
+| `appendTo()` with less than one block of new data on a blob of several blocks loses the old content (since 0.9.0)                       | the old content stays                                                        |
+| `appendTo()` on a path that does not exist throws `AzureException` (since 0.9.0)                                                        | the blob is created                                                          |
+| `appendTo()` resets the content type, content encoding, content language, cache control, content disposition and metadata (since 0.9.0) | they stay. Set them again on blobs that lost them                            |
+| `appendTo()` downloads the old content of a blob that has no block list                                                                 | copies it in the service through `AuthorizationFactory::readOnlySourceUrl()` |
+
+### 9) `flow-php/filesystem-azure-bridge`, `flow-php/azure-sdk` - reads of a blob with `Content-Encoding: gzip` return the stored bytes
+
+| Before                                                                | After                                                                                         |
+|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| `content()` returns the unpacked bytes                                | every read returns the stored bytes. Unpack them with `gzdecode()`                            |
+| a range read returns wrong bytes or fails                             | returns the stored bytes of the range                                                         |
+| `BlobService::getBlob()` accepts a body that the HTTP client unpacked | throws `Flow\Azure\SDK\Exception\Exception`. Create Guzzle with `['decode_content' => false]` |
+
+### 10) `flow-php/filesystem-async-aws-bridge` - reads of an object with `Content-Encoding: gzip` return the stored bytes
+
+| Before                                                               | After                                                              |
+|----------------------------------------------------------------------|--------------------------------------------------------------------|
+| `content()` returns the unpacked bytes                               | every read returns the stored bytes. Unpack them with `gzdecode()` |
+| a range read returns wrong bytes or fails                            | returns the stored bytes of the range                              |
+| a client without credentials reads such an object of a public bucket | S3 refuses the read. Give the client credentials                   |
+| `appendTo()` can write unpacked bytes into such an object            | the stored bytes stay. Write such objects again                    |
+
 ---
 
 ## Upgrading from 0.48.x to 0.49.x

@@ -9,10 +9,17 @@ use AsyncAws\S3\Result\DeleteObjectOutput;
 use AsyncAws\S3\Result\HeadObjectOutput;
 use AsyncAws\S3\Result\ListObjectsV2Output;
 use AsyncAws\S3\S3Client;
+use Closure;
 use Override;
 
 final class RecordingS3Client extends S3Client
 {
+    /** @var null|Closure(): void runs once */
+    public ?Closure $beforeCopyObject = null;
+
+    /** @var null|Closure(): void runs once */
+    public ?Closure $beforeDeleteObject = null;
+
     public int $copyObjectCount = 0;
 
     public int $deleteObjectCount = 0;
@@ -25,6 +32,8 @@ final class RecordingS3Client extends S3Client
     public function copyObject($input): CopyObjectOutput
     {
         $this->copyObjectCount++;
+        [$before, $this->beforeCopyObject] = [$this->beforeCopyObject, null];
+        $before?->__invoke();
 
         return parent::copyObject($input);
     }
@@ -33,6 +42,8 @@ final class RecordingS3Client extends S3Client
     public function deleteObject($input): DeleteObjectOutput
     {
         $this->deleteObjectCount++;
+        [$before, $this->beforeDeleteObject] = [$this->beforeDeleteObject, null];
+        $before?->__invoke();
 
         return parent::deleteObject($input);
     }

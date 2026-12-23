@@ -17,6 +17,8 @@ final class GetBlobPropertiesOptions implements EndpointOptions
 
     private ?string $encryptionKeySha256 = null;
 
+    private ?string $ifMatch = null;
+
     private ?string $leaseId = null;
 
     private ?string $requestId = null;
@@ -59,6 +61,10 @@ final class GetBlobPropertiesOptions implements EndpointOptions
             $headers['x-ms-encryption-algorithm'] = $this->encryptionAlgorithm;
         }
 
+        if ($this->ifMatch !== null) {
+            $headers['if-match'] = $this->ifMatch;
+        }
+
         return $headers;
     }
 
@@ -92,6 +98,13 @@ final class GetBlobPropertiesOptions implements EndpointOptions
         $this->encryptionKey = $encryptionKey;
         $this->encryptionKeySha256 = $encryptionKeySha256;
         $this->encryptionAlgorithm = $encryptionAlgorithm;
+
+        return $this;
+    }
+
+    public function withIfMatch(string $ifMatch): self
+    {
+        $this->ifMatch = $ifMatch;
 
         return $this;
     }

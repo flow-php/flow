@@ -17,6 +17,8 @@ final class CopyBlobOptions implements EndpointOptions
 
     private ?DeleteType $deleteType = null;
 
+    private ?string $sourceIfMatch = null;
+
     private ?string $leaseId = null;
 
     private ?string $requestId = null;
@@ -50,6 +52,10 @@ final class CopyBlobOptions implements EndpointOptions
             if ($this->deleteSnapshots !== null) {
                 $headers['x-ms-delete-snapshots'] = $this->deleteSnapshots->value;
             }
+        }
+
+        if ($this->sourceIfMatch !== null) {
+            $headers['x-ms-source-if-match'] = $this->sourceIfMatch;
         }
 
         return $headers;
@@ -91,6 +97,13 @@ final class CopyBlobOptions implements EndpointOptions
     public function withDeleteType(DeleteType $deleteType): self
     {
         $this->deleteType = $deleteType;
+
+        return $this;
+    }
+
+    public function withSourceIfMatch(string $sourceIfMatch): self
+    {
+        $this->sourceIfMatch = $sourceIfMatch;
 
         return $this;
     }

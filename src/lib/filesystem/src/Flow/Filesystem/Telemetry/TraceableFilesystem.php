@@ -106,6 +106,17 @@ final readonly class TraceableFilesystem implements Filesystem
         return new TraceableSourceStream($stream, $this->telemetryConfig);
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        $stream = $this->filesystem->replace($path, $version);
+
+        if (!$this->telemetryConfig->options->traceStreams && !$this->telemetryConfig->options->collectMetrics) {
+            return $stream;
+        }
+
+        return new TraceableDestinationStream($stream, $this->telemetryConfig);
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         $this->logOperation('rm', $path);

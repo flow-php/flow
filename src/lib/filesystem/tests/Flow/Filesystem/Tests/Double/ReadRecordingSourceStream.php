@@ -60,4 +60,9 @@ final class ReadRecordingSourceStream implements SourceStream
     {
         return $this->stream->size();
     }
+
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
 }

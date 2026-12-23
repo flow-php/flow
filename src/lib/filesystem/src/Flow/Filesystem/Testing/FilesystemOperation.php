@@ -11,6 +11,7 @@ enum FilesystemOperation
     case List;
     case Mv;
     case ReadFrom;
+    case Replace;
     case Rm;
     case Status;
     case WriteTo;

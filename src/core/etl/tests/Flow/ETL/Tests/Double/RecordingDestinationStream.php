@@ -46,4 +46,9 @@ final class RecordingDestinationStream implements DestinationStream
     {
         return $this->stream->path();
     }
+
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
 }

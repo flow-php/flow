@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Tests\Unit\Stream;
 
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Stream\MemorySourceStream;
 use Flow\Filesystem\Tests\Context\ReadLinesContext;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
@@ -30,5 +31,13 @@ final class MemorySourceStreamTest extends TestCase
             $expected,
             iterator_to_array(new MemorySourceStream($content)->readLines($separator, $length)),
         );
+    }
+
+    public function test_version_is_refused(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('has no version, its filesystem does not support replace()');
+
+        new MemorySourceStream('abc')->version();
     }
 }

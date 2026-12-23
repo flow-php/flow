@@ -29,6 +29,8 @@ final class PutBlockBlobBlockListOptions implements EndpointOptions
 
     private ?string $encryptionKeySha256 = null;
 
+    private ?string $ifMatch = null;
+
     private ?string $ifNoneMatch = null;
 
     /** @var array<string, string> */
@@ -99,6 +101,10 @@ final class PutBlockBlobBlockListOptions implements EndpointOptions
             $headers['x-ms-meta-' . $name] = $value;
         }
 
+        if ($this->ifMatch !== null) {
+            $headers['if-match'] = $this->ifMatch;
+        }
+
         return $headers;
     }
 
@@ -166,6 +172,13 @@ final class PutBlockBlobBlockListOptions implements EndpointOptions
         $this->encryptionKey = $encryptionKey;
         $this->encryptionKeySha256 = $encryptionKeySha256;
         $this->encryptionAlgorithm = $encryptionAlgorithm;
+
+        return $this;
+    }
+
+    public function withIfMatch(string $ifMatch): self
+    {
+        $this->ifMatch = $ifMatch;
 
         return $this;
     }
