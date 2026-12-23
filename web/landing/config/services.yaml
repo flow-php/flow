@@ -17,6 +17,10 @@ parameters:
         sponsoring_1m: 'https://buy.polar.sh/polar_cl_6mCYA1wtrsDoNEPWdGYYsywYsuqUKOQ0NPXyi3jvxqj'
         sponsoring_6m: 'https://buy.polar.sh/polar_cl_mEofXJZ6Xk26CgU4rXKFfJgobacCTd5ePfSK919Uk1f'
         sponsoring_12m: 'https://buy.polar.sh/polar_cl_uvW4nk5pNlWdA7qQidP2yWELnpcduMatH7yI11EgdbJ'
+    work_shop_discounts:
+        symfony-backoffice:
+            price: '$29.50'
+            label: '50% off until December 31'
 
 services:
     _defaults:
@@ -34,6 +38,7 @@ services:
     Flow\Website\Controller\WorkShopController:
         arguments:
             $checkoutLinks: '%work_shop_checkout_links%'
+            $discounts: '%work_shop_discounts%'
 
     # curl-based clients segfault in php-fpm on macOS (system proxy lookup via
     # fork-unsafe Network.framework), so avatar fetching uses the stream-based client.
@@ -117,6 +122,12 @@ services:
             - '@flow.telemetry.monolog.logger'
 
 when@test:
+    parameters:
+        work_shop_discounts:
+            symfony-backoffice:
+                price: '$41.30'
+                label: 'Test discount'
+
     services:
         # test-only overrides for playwright-php/playwright-symfony v0.10.0
         Flow\Website\Playwright\BinarySafeResponseConverter: ~

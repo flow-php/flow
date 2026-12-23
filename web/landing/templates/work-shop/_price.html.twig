@@ -1,0 +1,22 @@
+<span class="flex flex-col items-start gap-1.5">
+    <span class="flex flex-wrap items-baseline gap-x-2">
+        {% if discount %}
+            <del class="muted text-base"><span class="sr-only">Regular price </span>{{ price }}</del>
+        {% endif %}
+        <span class="{{ price_class }} font-bold tracking-tight text-slate-900 dark:text-white">{{ discount ? discount.price : price }}</span>
+        {% if cadence|default(false) %}
+            <span class="muted text-xs">{{ cadence }}</span>
+        {% endif %}
+        <span class="muted text-xs">excl. tax</span>
+        {% if note|default(false) %}
+            <span class="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/30 dark:text-emerald-300 dark:ring-emerald-400/30">
+                {{ note }}
+            </span>
+        {% endif %}
+    </span>
+    {% if discount %}
+        <span class="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/30 dark:text-emerald-300 dark:ring-emerald-400/30">
+            {{ discount.label }}
+        </span>
+    {% endif %}
+</span>

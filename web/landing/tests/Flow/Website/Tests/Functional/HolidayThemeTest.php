@@ -10,6 +10,8 @@ use function array_fill;
 
 final class HolidayThemeTest extends EndToEndTestCase
 {
+    private const string GIFT_STYLES = '() => { const { display, pointerEvents } = getComputedStyle(document.querySelector(".holiday-gift")); return [display, pointerEvents]; }';
+
     private const string HOLIDAY = '() => document.documentElement.getAttribute("data-holiday")';
 
     private const string LAYER_STYLES = '(property) => [".holiday-snow", ".holiday-string", ".holiday-elephant"].map((layer) => getComputedStyle(document.querySelector(layer))[property])';
@@ -160,6 +162,18 @@ final class HolidayThemeTest extends EndToEndTestCase
 
         static::assertSame(['none', 'none', 'none'], $page->evaluate(self::LAYER_STYLES, 'pointerEvents'));
         static::assertSame(['-1', '-1', 'auto'], $page->evaluate(self::LAYER_STYLES, 'zIndex'));
+    }
+
+    #[TestWith(['2026-12-24T12:00:00', 'block'])]
+    #[TestWith(['2027-01-02T12:00:00', 'none'])]
+    public function test_gift_follows_the_theme_and_never_takes_a_click(string $now, string $display): void
+    {
+        $browser = $this->playwrightBrowser();
+        $page = $this->pageOf($browser);
+        $page->clock()->setFixedTime($now);
+        $browser->visit('/work-shop/blueprints/symfony-backoffice/');
+
+        static::assertSame([$display, 'none'], $page->evaluate(self::GIFT_STYLES));
     }
 
     public function test_reduced_motion_stops_all_motion(): void

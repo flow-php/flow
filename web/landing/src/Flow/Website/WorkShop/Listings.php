@@ -56,30 +56,6 @@ final class Listings
             ],
         ],
         [
-            'id' => 'ai',
-            'heading' => 'AI',
-            'subtitle' => 'Claude Code plugins that make your agent work the way this codebase is built: planned tasks, gated reviews, and PHP quality rules that load themselves.',
-            'listings' => [
-                [
-                    'name' => 'Claude Code Skills',
-                    'slug' => 'claude-skills',
-                    'blurb' => 'Two Claude Code plugins from one private marketplace: a task-driven engineering workflow with eleven gated skills, and PHP code-quality skills that auto-load whenever Claude touches PHP.',
-                    'features' => [
-                        'Plan, implement, clean up and review through gated skills',
-                        'Findings survive adversarial verification before you see them',
-                        'Type narrowing and testing rules that load themselves',
-                    ],
-                    'available' => true,
-                    'price' => '$10',
-                    'price_note' => null,
-                    'badge' => null,
-                    'highlight' => false,
-                    'route' => 'work_shop_ai_claude_skills',
-                    'image' => 'images/work-shop/claude-skills.svg',
-                ],
-            ],
-        ],
-        [
             'id' => 'sponsoring',
             'heading' => 'Sponsoring',
             'subtitle' => 'Flow PHP is MIT and free. Sponsoring funds the work that keeps it that way, and gets you into the sponsor-only channels on our Discord.',

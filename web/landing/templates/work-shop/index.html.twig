@@ -24,8 +24,6 @@
             <p class="mt-5 muted text-lg leading-relaxed">
                 Go further than the docs. <strong class="font-semibold text-slate-900 dark:text-white">Blueprints</strong>
                 are starter templates that show how the pieces fit together,
-                <strong class="font-semibold text-slate-900 dark:text-white">AI</strong>
-                is Claude Code plugins that work the way the maintainer does, and
                 <strong class="font-semibold text-slate-900 dark:text-white">Sponsoring</strong>
                 keeps the project maintained, and
                 <strong class="font-semibold text-slate-900 dark:text-white">Consulting</strong>
@@ -59,6 +57,7 @@
                     {% for listing in category.listings %}
                         {# Listings without a route are placeholders, so they render as plain cards. #}
                         {% set tag = listing.route ? 'a' : 'div' %}
+                        {% set discount = discounts[listing.slug] ?? null %}
                         <{{ tag }} {% if listing.route %}href="{{ path(listing.route) }}"{% endif %}
                            class="card group flex flex-col no-underline hover:no-underline
                                   {{ listing.route
@@ -101,15 +100,12 @@
 
                             <div class="mt-6 flex items-center justify-between">
                                 {% if listing.price %}
-                                    <span class="flex items-baseline gap-1.5">
-                                        <span class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{{ listing.price }}</span>
-                                        <span class="muted text-xs">excl. tax</span>
-                                        {% if listing.priceNote %}
-                                            <span class="inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/30 dark:text-emerald-300 dark:ring-emerald-400/30">
-                                                {{ listing.priceNote }}
-                                            </span>
-                                        {% endif %}
-                                    </span>
+                                    {% include 'work-shop/_price.html.twig' with {
+                                        price: listing.price,
+                                        price_class: 'text-2xl',
+                                        note: listing.priceNote,
+                                        discount: discount,
+                                    } only %}
                                 {% endif %}
                                 {% if listing.route %}
                                     <span class="inline-flex items-center gap-1 text-sm font-medium text-slate-600 group-hover:text-slate-900 dark:text-white/70 dark:group-hover:text-white transition-colors">
@@ -117,6 +113,9 @@
                                     </span>
                                 {% endif %}
                             </div>
+                            {% if discount %}
+                                <span class="holiday-gift" aria-hidden="true"></span>
+                            {% endif %}
                         </{{ tag }}>
                     {% endfor %}
                 </div>

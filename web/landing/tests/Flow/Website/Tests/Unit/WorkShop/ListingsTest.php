@@ -17,7 +17,7 @@ final class ListingsTest extends TestCase
     public function test_all_returns_the_categories_in_display_order(): void
     {
         static::assertSame(
-            ['blueprints', 'ai', 'sponsoring', 'consulting'],
+            ['blueprints', 'sponsoring', 'consulting'],
             array_map(static fn($category): string => $category->id, new Listings()->all()),
         );
     }
@@ -49,11 +49,11 @@ final class ListingsTest extends TestCase
 
     public function test_find_by_slug_returns_the_listing_with_its_category(): void
     {
-        $listing = new Listings()->findBySlug('claude-skills');
+        $listing = new Listings()->findBySlug('sponsoring-1-month');
 
-        static::assertSame('Claude Code Skills', $listing->name);
-        static::assertSame('AI', $listing->category);
-        static::assertSame('$10', $listing->price);
+        static::assertSame('Sponsoring - 1 Month', $listing->name);
+        static::assertSame('Sponsoring', $listing->category);
+        static::assertSame('$5', $listing->price);
     }
 
     public function test_find_by_slug_throws_for_an_unknown_slug(): void

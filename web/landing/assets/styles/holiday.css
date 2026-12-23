@@ -61,6 +61,17 @@
     background: url("../images/holiday/elephant-decorations.svg") 0 0 / 100% 100% no-repeat;
 }
 
+.holiday-gift {
+    position: absolute;
+    top: -26px;
+    right: -12px;
+    width: 60px;
+    height: 60px;
+    rotate: 10deg;
+    pointer-events: none;
+    background: url("../images/holiday/gift.svg") 0 0 / 100% 100% no-repeat;
+}
+
 :is(.holiday-string, .holiday-elephant)::before,
 :is(.holiday-string, .holiday-elephant)::after {
     content: "";
@@ -162,6 +173,6 @@ html[data-theme="dark"][data-holiday="on"] .card-accent {
 }
 
 html:not([data-holiday]) .holiday-controls,
-html:not([data-holiday="on"]) :is(.holiday-snow, .holiday-string, .holiday-elephant) {
+html:not([data-holiday="on"]) :is(.holiday-snow, .holiday-string, .holiday-elephant, .holiday-gift) {
     display: none;
 }

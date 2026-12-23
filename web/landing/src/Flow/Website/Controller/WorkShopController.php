@@ -17,9 +17,11 @@ final class WorkShopController extends AbstractController
 {
     /**
      * @param array<string, string> $checkoutLinks
+     * @param array<string, array{price: string, label: string}> $discounts
      */
     public function __construct(
         private readonly array $checkoutLinks,
+        private readonly array $discounts,
     ) {}
 
     #[Route('/work-shop/', name: 'work_shop', options: ['sitemap' => false])]
@@ -27,6 +29,7 @@ final class WorkShopController extends AbstractController
     {
         return $this->render('work-shop/index.html.twig', [
             'categories' => new Listings()->all(),
+            'discounts' => $this->discounts,
         ]);
     }
 
@@ -37,6 +40,7 @@ final class WorkShopController extends AbstractController
     {
         return $this->render('work-shop/blueprints/symfony-backoffice/index.html.twig', [
             'listing_checkout_url' => $this->checkoutLinks['symfony_backoffice'] ?? null,
+            'listing_discount' => $this->discounts['symfony-backoffice'] ?? null,
             'social_image' => $socialCards->generate(new Listings()->findBySlug('symfony-backoffice')),
         ]);
     }
@@ -54,11 +58,11 @@ final class WorkShopController extends AbstractController
     #[Route('/work-shop/ai/claude-skills/', name: 'work_shop_ai_claude_skills', options: [
         'sitemap' => false,
     ])]
-    public function aiClaudeSkills(CardGenerator $socialCards): Response
+    public function aiClaudeSkills(): Response
     {
         return $this->render('work-shop/ai/claude-skills/index.html.twig', [
             'listing_checkout_url' => $this->checkoutLinks['claude_skills'] ?? null,
-            'social_image' => $socialCards->generate(new Listings()->findBySlug('claude-skills')),
+            'listing_discount' => $this->discounts['claude-skills'] ?? null,
         ]);
     }
 
@@ -77,6 +81,7 @@ final class WorkShopController extends AbstractController
     {
         return $this->render('work-shop/sponsoring/1-month/index.html.twig', [
             'listing_checkout_url' => $this->checkoutLinks['sponsoring_1m'] ?? null,
+            'listing_discount' => $this->discounts['sponsoring-1-month'] ?? null,
             'social_image' => $socialCards->generate(new Listings()->findBySlug('sponsoring-1-month')),
         ]);
     }
@@ -88,6 +93,7 @@ final class WorkShopController extends AbstractController
     {
         return $this->render('work-shop/sponsoring/6-months/index.html.twig', [
             'listing_checkout_url' => $this->checkoutLinks['sponsoring_6m'] ?? null,
+            'listing_discount' => $this->discounts['sponsoring-6-months'] ?? null,
             'social_image' => $socialCards->generate(new Listings()->findBySlug('sponsoring-6-months')),
         ]);
     }
@@ -99,6 +105,7 @@ final class WorkShopController extends AbstractController
     {
         return $this->render('work-shop/sponsoring/12-months/index.html.twig', [
             'listing_checkout_url' => $this->checkoutLinks['sponsoring_12m'] ?? null,
+            'listing_discount' => $this->discounts['sponsoring-12-months'] ?? null,
             'social_image' => $socialCards->generate(new Listings()->findBySlug('sponsoring-12-months')),
         ]);
     }

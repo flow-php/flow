@@ -88,6 +88,43 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertSame(1, $crawler->filter('main a[href="/work-shop/blueprints/how-it-works/"]')->count());
     }
 
+    public function test_discounted_listing_shows_both_prices_and_the_label(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/work-shop/blueprints/symfony-backoffice/');
+
+        self::assertResponseIsSuccessful();
+        static::assertSame('Regular price $59', $crawler->filter('main aside del')->text());
+        static::assertStringContainsString('$41.30', $crawler->filter('main aside')->text());
+        static::assertStringContainsString('Test discount', $crawler->filter('main aside')->text());
+        static::assertSame(1, $crawler->filter('main aside .holiday-gift')->count());
+    }
+
+    public function test_listing_without_a_discount_shows_the_regular_price_only(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/work-shop/ai/claude-skills/');
+
+        self::assertResponseIsSuccessful();
+        static::assertStringContainsString('$10', $crawler->filter('main aside')->text());
+        static::assertSame(0, $crawler->filter('main del, main .holiday-gift')->count());
+    }
+
+    public function test_work_shop_index_marks_only_the_discounted_listing(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/work-shop/');
+
+        self::assertResponseIsSuccessful();
+
+        $card = $crawler->filter('main a[href="/work-shop/blueprints/symfony-backoffice/"]');
+        static::assertSame('Regular price $59', $card->filter('del')->text());
+        static::assertStringContainsString('$41.30', $card->text());
+        static::assertStringContainsString('Test discount', $card->text());
+        static::assertSame(1, $crawler->filter('main del')->count());
+        static::assertSame(1, $crawler->filter('main .holiday-gift')->count());
+    }
+
     public function test_header_links_to_the_work_shop_from_every_page(): void
     {
         $client = self::createClient();
@@ -118,14 +155,12 @@ final class WorkShopControllerTest extends WebTestCase
 
         $text = $crawler->filter('main')->text();
         static::assertStringContainsString('Blueprints', $text);
-        static::assertStringContainsString('AI', $text);
         static::assertStringContainsString('Sponsoring', $text);
         static::assertStringContainsString('Consulting', $text);
         static::assertStringNotContainsString('Subscriptions', $text);
 
         foreach ([
             '/work-shop/blueprints/symfony-backoffice/',
-            '/work-shop/ai/claude-skills/',
             '/work-shop/sponsoring/1-month/',
             '/work-shop/sponsoring/6-months/',
             '/work-shop/sponsoring/12-months/',
@@ -135,8 +170,9 @@ final class WorkShopControllerTest extends WebTestCase
         }
 
         static::assertStringContainsString('$59', $text);
-        static::assertStringContainsString('$10', $text);
         static::assertStringContainsString('excl. tax', $text);
+        static::assertStringNotContainsString('Claude Code', $text);
+        static::assertSame(0, $crawler->filter('main a[href^="/work-shop/ai/"]')->count());
         // The longer sponsoring periods advertise their discount, and 6 months is the pick.
         static::assertStringContainsString('save 3%', $text);
         static::assertStringContainsString('save 8%', $text);
@@ -362,7 +398,6 @@ final class WorkShopControllerTest extends WebTestCase
 
         $pages = [
             '/work-shop/blueprints/symfony-backoffice/' => '/images/work-shop/social/symfony-backoffice.png',
-            '/work-shop/ai/claude-skills/' => '/images/work-shop/social/claude-skills.png',
             '/work-shop/sponsoring/1-month/' => '/images/work-shop/social/sponsoring-1-month.png',
             '/work-shop/sponsoring/6-months/' => '/images/work-shop/social/sponsoring-6-months.png',
             '/work-shop/sponsoring/12-months/' => '/images/work-shop/social/sponsoring-12-months.png',

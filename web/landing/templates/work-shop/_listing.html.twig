@@ -5,6 +5,7 @@
     `{% set %}` plus the `listing_body` block:
       listing_name      (string)  - product title
       listing_price     (string)  - formatted price, e.g. "$19.99"; omit to hide the price
+      listing_discount  (array)   - price and label from the work_shop_discounts parameter
       listing_tagline   (string)  - short one-line summary under the title
       listing_eyebrow   (string)  - small label above the title (default "Shop")
       listing_available (bool)     - false renders a disabled "Coming soon" button
@@ -42,6 +43,7 @@
     {% set listing_cta_url = listing_cta_url ?? '#' %}
     {% set listing_cta_label = listing_cta_label ?? 'Buy now' %}
     {% set listing_checkout_url = listing_checkout_url ?? null %}
+    {% set listing_discount = listing_discount ?? null %}
     {% set listing_image = listing_image ?? null %}
     {% set listing_images = listing_images ?? [] %}
     {% set listing_image_aspect = listing_image_aspect ?? '16 / 9' %}
@@ -110,15 +112,17 @@
 
             <aside class="lg:col-span-1">
                 <div class="card lg:sticky lg:top-24">
+                    {% if listing_discount %}
+                        <span class="holiday-gift" aria-hidden="true"></span>
+                    {% endif %}
                     <div class="flex items-baseline justify-between gap-3">
                         {% if listing_price|default(false) %}
-                            <span class="flex items-baseline gap-2">
-                                <span class="text-3xl font-bold tracking-tight">{{ listing_price }}</span>
-                                {% if listing_price_cadence|default(false) %}
-                                    <span class="muted text-xs">{{ listing_price_cadence }}</span>
-                                {% endif %}
-                                <span class="muted text-xs">excl. tax</span>
-                            </span>
+                            {% include 'work-shop/_price.html.twig' with {
+                                price: listing_price,
+                                price_class: 'text-3xl',
+                                cadence: listing_price_cadence|default(null),
+                                discount: listing_discount,
+                            } only %}
                         {% endif %}
                         {% if not listing_available %}
                             <span class="inline-flex items-center rounded-full bg-slate-500/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-slate-500 ring-1 ring-slate-400/30 dark:text-white/55 dark:ring-white/15">
