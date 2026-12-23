@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Unit\Functions;
 
+use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\ArrayUnpack;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
@@ -72,6 +73,30 @@ final class ArrayUnpackTest extends FlowTestCase
                 'array_entry' => null,
             ],
             schema(int_schema('id'), str_schema('array_entry', nullable: true)),
+        );
+    }
+
+    public function test_a_value_that_is_not_an_array_fails_with_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('Expected type "array<mixed>", got "string". (row 1)');
+
+        new FunctionContext(flow_context())->column(
+            new ArrayUnpack(ref('array_entry'), schema(str_schema('status'))),
+            [['array_entry' => null], ['array_entry' => 'not an array']],
+            schema(str_schema('array_entry', nullable: true)),
+        );
+    }
+
+    public function test_a_null_array_fails_with_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('array_unpack() requires a non-null array (row 1)');
+
+        new FunctionContext(flow_context())->column(
+            new ArrayUnpack(ref('array_entry'), schema(str_schema('status'))),
+            [['array_entry' => '{"status":"PENDING"}'], ['array_entry' => null]],
+            schema(json_schema('array_entry', nullable: true)),
         );
     }
 

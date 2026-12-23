@@ -18,6 +18,7 @@ use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\Types\Exception\InvalidArgumentException as TypesInvalidArgumentException;
 
+use function Flow\ETL\DSL\date_schema;
 use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\lit;
@@ -118,6 +119,30 @@ final class ToTimeZoneTest extends FlowTestCase
             to_timezone(ref('at'), 'UTC'),
             [['at' => new DateTimeImmutable('2026-01-01 00:00:00')], ['at' => null]],
             schema(datetime_schema('at', nullable: true)),
+        );
+    }
+
+    public function test_a_null_in_a_date_column_is_refused_at_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('ToTimeZone function requires non-null values (row 1)');
+
+        new FunctionContext(flow_context())->column(
+            to_timezone(ref('at'), 'UTC'),
+            [['at' => new DateTimeImmutable('2026-01-01')], ['at' => null]],
+            schema(date_schema('at', nullable: true)),
+        );
+    }
+
+    public function test_a_value_that_is_not_a_datetime_is_refused_at_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('Expected type "object<DateTimeInterface>", got "string". (row 1)');
+
+        new FunctionContext(flow_context())->column(
+            to_timezone(ref('at'), 'UTC'),
+            [['at' => null], ['at' => 'not a datetime']],
+            schema(str_schema('at', nullable: true)),
         );
     }
 }

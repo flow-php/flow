@@ -163,12 +163,13 @@ final class Cast implements ScalarFunction
             }
         }
 
+        $values ??= new Parameter($this->value)->values($rows, $backend);
         $results = [];
         $i = 0;
 
         try {
             // @mago-ignore analysis:mixed-assignment
-            foreach ($values ?? new Parameter($this->value)->values($rows, $backend) as $i => $value) {
+            foreach ($values as $i => $value) {
                 if ($documents !== null && is_string($value)) {
                     // @mago-ignore analysis:mixed-assignment
                     $value = $documents->text($value) ?? $documents->fromPhysical($value);

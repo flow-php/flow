@@ -95,15 +95,12 @@ final class ToTimeZone implements ScalarFunction
             return $column->withType($this->type);
         }
 
+        $dateTimes = new Parameter($this->value)->asInstancesOf($rows, $backend, DateTimeInterface::class);
         $results = [];
         $i = 0;
 
         try {
-            foreach (new Parameter($this->value)->asInstancesOf(
-                $rows,
-                $backend,
-                DateTimeInterface::class,
-            ) as $i => $dateTime) {
+            foreach ($dateTimes as $i => $dateTime) {
                 if ($dateTime === null) {
                     throw new InvalidArgumentException('ToTimeZone function requires non-null values');
                 }

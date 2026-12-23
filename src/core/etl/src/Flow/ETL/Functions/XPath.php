@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Functions;
 
-use DOMDocument;
 use DOMElement;
-use DOMNode;
 use DOMXPath;
 use Exception;
 use Flow\ETL\Foundation\Describe\Description;
@@ -80,7 +78,7 @@ final class XPath implements ScalarFunction
 
     public function eval(Rows $rows, Backend $backend): Column
     {
-        $values = new Parameter($this->value)->asInstancesOf($rows, $backend, DOMNode::class);
+        $values = new Parameter($this->value)->asDocuments($rows, $backend);
         $paths = new Parameter($this->path)->asStrings($rows, $backend);
         $results = [];
         $i = 0;
@@ -95,17 +93,6 @@ final class XPath implements ScalarFunction
 
                 if ($path === null) {
                     throw new InvalidArgumentException('XPath requires non-null path');
-                }
-
-                if (!$value instanceof DOMDocument) {
-                    $dom = $value->ownerDocument ?? new DOMDocument();
-                    $importedNode = $dom->importNode($value, true);
-
-                    if ($importedNode !== false && $importedNode->parentNode === null) {
-                        $dom->appendChild($importedNode);
-                    }
-
-                    $value = $dom;
                 }
 
                 $result = new DOMXPath($value)->query($path);

@@ -1,6 +1,6 @@
 priority: 5
 hidden: false
 title: Read an XML file in PHP
-summary: 'Read XML node by node with from_xml() and withXMLNodePath(), then pick values out of each node with xpath().'
+summary: 'Read XML node by node with from_xml() and withXMLNodePath(), then pick values out of each node with xpathUnpack().'
 label: XML
 tags: [XML]

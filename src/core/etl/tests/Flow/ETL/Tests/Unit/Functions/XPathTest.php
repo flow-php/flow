@@ -6,16 +6,37 @@ namespace Flow\ETL\Tests\Unit\Functions;
 
 use DOMDocument;
 use DOMElement;
+use Flow\ETL\Functions\XPath;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Tests\Mother\XmlMother;
 
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\xml_schema;
+use function Flow\Types\DSL\type_array;
+use function Flow\Types\DSL\type_instance_of;
 
 final class XPathTest extends FlowTestCase
 {
+    public function test_xpath_on_an_element_without_a_parent_leaves_its_owner_document_unchanged(): void
+    {
+        $document = XmlMother::document('<item><c>1</c></item>');
+        $detached = type_instance_of(DOMElement::class)->assert($document->createElement('c', 'new'));
+        $before = $document->saveXML();
+
+        $nodes = type_array()->assert(new FunctionContext(flow_context())->eval(
+            new XPath($detached, '//c'),
+            [],
+            schema(),
+        ));
+
+        static::assertCount(1, $nodes);
+        static::assertSame($before, $document->saveXML());
+        static::assertNull($detached->parentNode);
+    }
+
     public function test_xpath_on_simple_xml_with_only_one_node_returned(): void
     {
         $xml = new DOMDocument();

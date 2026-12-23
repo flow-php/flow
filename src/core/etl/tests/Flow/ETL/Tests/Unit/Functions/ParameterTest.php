@@ -6,6 +6,9 @@ namespace Flow\ETL\Tests\Unit\Functions;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use DOMAttr;
+use DOMDocument;
+use DOMElement;
 use Flow\Doctrine\Bulk\SQLParametersStyle;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
@@ -14,6 +17,7 @@ use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Functions\String\StringStyles;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
+use Flow\ETL\Tests\Mother\XmlMother;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
@@ -33,6 +37,7 @@ use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\Types\DSL\type_boolean;
 use function Flow\Types\DSL\type_datetime;
+use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
@@ -361,6 +366,112 @@ final class ParameterTest extends FlowTestCase
             flow_context()->backend(),
             StringStyles::class,
         );
+    }
+
+    public function test_as_documents_propagates_null(): void
+    {
+        static::assertSame(
+            [null],
+            new Parameter(lit(null))->asDocuments(RowsMother::sequentialIds(1), flow_context()->backend()),
+        );
+    }
+
+    public function test_as_documents_returns_a_document_as_it_is(): void
+    {
+        $document = XmlMother::document('<item><a>1</a></item>');
+
+        static::assertSame(
+            [$document],
+            new Parameter($document)->asDocuments(RowsMother::sequentialIds(1), flow_context()->backend()),
+        );
+    }
+
+    public function test_as_documents_returns_the_owner_document_of_an_attached_node(): void
+    {
+        $document = XmlMother::document('<item id="7"/>');
+        $element = type_instance_of(DOMElement::class)->assert($document->documentElement);
+
+        static::assertSame(
+            [$document],
+            new Parameter($element)->asDocuments(RowsMother::sequentialIds(1), flow_context()->backend()),
+        );
+        static::assertSame(
+            [$document],
+            new Parameter($element->getAttributeNode('id'))->asDocuments(
+                RowsMother::sequentialIds(1),
+                flow_context()->backend(),
+            ),
+        );
+    }
+
+    public function test_as_documents_reads_every_row_after_an_attached_node(): void
+    {
+        $document = XmlMother::document('<item/>');
+
+        static::assertSame(
+            [$document, $document],
+            new Parameter($document->documentElement)->asDocuments(
+                RowsMother::sequentialIds(2),
+                flow_context()->backend(),
+            ),
+        );
+    }
+
+    public function test_as_documents_copies_an_element_without_a_parent_into_a_new_document(): void
+    {
+        $owner = XmlMother::document('<item><c>1</c></item>');
+        $detached = type_instance_of(DOMElement::class)->assert($owner->createElement('c', 'new'));
+        $before = $owner->saveXML();
+
+        $document = type_instance_of(DOMDocument::class)->assert(
+            new Parameter($detached)->asDocuments(RowsMother::sequentialIds(1), flow_context()->backend())[0],
+        );
+
+        static::assertNotSame($owner, $document);
+        static::assertSame('<c>new</c>', $document->saveXML($document->documentElement));
+        static::assertSame($before, $owner->saveXML());
+        static::assertNull($detached->parentNode);
+    }
+
+    public function test_as_documents_copies_an_element_without_an_owner_document(): void
+    {
+        $document = type_instance_of(DOMDocument::class)->assert(
+            new Parameter(new DOMElement('solo', 'v'))->asDocuments(
+                RowsMother::sequentialIds(1),
+                flow_context()->backend(),
+            )[0],
+        );
+
+        static::assertSame('<solo>v</solo>', $document->saveXML($document->documentElement));
+    }
+
+    public function test_as_documents_copies_the_children_of_an_element_without_a_parent(): void
+    {
+        $owner = XmlMother::document('<item/>');
+        $detached = type_instance_of(DOMElement::class)->assert($owner->createElement('c'));
+        $detached->appendChild(type_instance_of(DOMElement::class)->assert($owner->createElement('d', 'deep')));
+
+        $document = type_instance_of(DOMDocument::class)->assert(
+            new Parameter($detached)->asDocuments(RowsMother::sequentialIds(1), flow_context()->backend())[0],
+        );
+
+        static::assertSame('<c><d>deep</d></c>', $document->saveXML($document->documentElement));
+    }
+
+    public function test_as_documents_throws_on_a_detached_attribute_with_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('Hierarchy Request Error (row 0)');
+
+        new Parameter(new DOMAttr('id', '7'))->asDocuments(RowsMother::sequentialIds(1), flow_context()->backend());
+    }
+
+    public function test_as_documents_throws_on_a_value_that_is_not_a_node(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('Expected type "object<DOMNode>", got "string". (row 0)');
+
+        new Parameter(lit('not a node'))->asDocuments(RowsMother::sequentialIds(1), flow_context()->backend());
     }
 
     public function test_as_instance_of_propagates_null(): void

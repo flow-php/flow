@@ -18,6 +18,67 @@ use function Flow\Types\DSL\type_integer;
 
 final class XMLTest extends FlowIntegrationTestCase
 {
+    public function test_xpath_unpack_reads_the_same_values_as_separate_xpath_columns(): void
+    {
+        static::assertSame(
+            [
+                [
+                    'id' => '1',
+                    'absolute' => '1',
+                    'missing' => null,
+                    'item.id' => '1',
+                    'item.absolute' => '1',
+                    'item.missing' => null,
+                ],
+                [
+                    'id' => '2',
+                    'absolute' => '2',
+                    'missing' => null,
+                    'item.id' => '2',
+                    'item.absolute' => '2',
+                    'item.missing' => null,
+                ],
+                [
+                    'id' => '3',
+                    'absolute' => '3',
+                    'missing' => null,
+                    'item.id' => '3',
+                    'item.absolute' => '3',
+                    'item.missing' => null,
+                ],
+                [
+                    'id' => '4',
+                    'absolute' => '4',
+                    'missing' => null,
+                    'item.id' => '4',
+                    'item.absolute' => '4',
+                    'item.missing' => null,
+                ],
+                [
+                    'id' => '5',
+                    'absolute' => '5',
+                    'missing' => null,
+                    'item.id' => '5',
+                    'item.absolute' => '5',
+                    'item.missing' => null,
+                ],
+            ],
+            df()
+                ->read(from_xml(path(__DIR__ . '/../Fixtures/simple_items.xml'))->withXMLNodePath('root/items/item'))
+                ->withColumn('id', ref('node')->xpath('id')->domElementValue())
+                ->withColumn('absolute', ref('node')->xpath('/item/id')->domElementValue())
+                ->withColumn('missing', ref('node')->xpath('none')->domElementValue())
+                ->withColumn('item', ref('node')->xpathUnpack([
+                    'id' => 'id',
+                    'absolute' => '/item/id',
+                    'missing' => 'none',
+                ]))
+                ->drop('node')
+                ->fetch()
+                ->toArray(),
+        );
+    }
+
     public function test_transforming_xml_into_a_tabular_dataset(): void
     {
         $rows = df()

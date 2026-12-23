@@ -56,6 +56,48 @@ The file is streamed. Each node at `withXMLNodePath()` is one row with one `xml`
 `xpath()` (returns a `list<xml_element>`), `domElementValue()`, `domElementAttributeValue()` and the other
 `domElement*()` functions.
 
+Each separate `xpath()` column parses the node again. To read several values, use `xpathUnpack()`. It parses each node
+once.
+
+`orders.xml`
+
+```xml
+<orders>
+    <order sku="A-1"><id>1</id><name>Lamp</name></order>
+    <order sku="B-2"><id>2</id><name>Chair</name></order>
+    <order><id>3</id><name>Desk</name></order>
+</orders>
+```
+
+```php
+<?php
+
+use function Flow\ETL\Adapter\XML\from_xml;
+use function Flow\ETL\DSL\{data_frame, ref, to_output};
+
+data_frame()
+    ->read(from_xml(__DIR__ . '/orders.xml')->withXMLNodePath('orders/order'))
+    ->withColumn('order', ref('node')->xpathUnpack(['id' => 'id', 'name' => 'name', 'sku' => '@sku']))
+    ->drop('node')
+    ->withColumn('order.id', ref('order.id')->cast('integer'))
+    ->write(to_output(truncate: false))
+    ->run();
+```
+
+```shell
++----------+------------+-----------+
+| order.id | order.name | order.sku |
++----------+------------+-----------+
+|        1 |       Lamp |       A-1 |
+|        2 |      Chair |       B-2 |
+|        3 |       Desk |           |
++----------+------------+-----------+
+3 rows
+```
+
+A path can select an element or an attribute. The first match is the value, and a path without a match gives null. All
+values are nullable strings. Cast them afterward.
+
 ```php
 <?php
 

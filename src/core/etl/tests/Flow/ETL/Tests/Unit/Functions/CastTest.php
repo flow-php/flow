@@ -67,6 +67,30 @@ final class CastTest extends FlowTestCase
         );
     }
 
+    public function test_a_null_value_is_refused_at_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('Cast function requires non-null value (row 1)');
+
+        new FunctionContext(flow_context())->column(
+            cast(ref('value'), 'int'),
+            [['value' => '1'], ['value' => null]],
+            schema(str_schema('value', nullable: true)),
+        );
+    }
+
+    public function test_a_failure_of_its_child_keeps_its_row(): void
+    {
+        $this->expectException(EvaluationException::class);
+        $this->expectExceptionMessageIs('fails on 2 (row 1)');
+
+        new FunctionContext(flow_context())->column(
+            cast(new FailingOnValuesFunction(ref('value'), [2]), 'float'),
+            [['value' => 1], ['value' => 2]],
+            schema(int_schema('value')),
+        );
+    }
+
     public function test_casting_a_datetime_column_to_string_equals_casting_each_value(): void
     {
         $rows = [

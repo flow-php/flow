@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Functions;
 
+use DOMDocument;
+use DOMException;
+use DOMNode;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Values\Column\Backend;
@@ -189,6 +192,40 @@ final readonly class Parameter
     {
         /** @var list<?T> */
         return $this->checked($this->values($rows, $backend), type_instance_of($class));
+    }
+
+    /**
+     * @return list<?DOMDocument> a node without a parent is copied into a new document
+     */
+    public function asDocuments(Rows $rows, Backend $backend): array
+    {
+        $documents = [];
+
+        foreach ($this->asInstancesOf($rows, $backend, DOMNode::class) as $i => $node) {
+            if ($node === null || $node instanceof DOMDocument) {
+                $documents[] = $node;
+
+                continue;
+            }
+
+            if ($node->parentNode !== null) {
+                $documents[] = $node->ownerDocument;
+
+                continue;
+            }
+
+            $document = new DOMDocument();
+
+            try {
+                $document->appendChild(type_instance_of(DOMNode::class)->assert($document->importNode($node, true)));
+            } catch (DOMException $e) {
+                throw new EvaluationException($i, $e);
+            }
+
+            $documents[] = $document;
+        }
+
+        return $documents;
     }
 
     /**

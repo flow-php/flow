@@ -883,4 +883,12 @@ trait ScalarFunctionChain
     {
         return new XPath($this, $string);
     }
+
+    /**
+     * @param array<string, string> $paths
+     */
+    public function xpathUnpack(array $paths): XPathUnpack
+    {
+        return new XPathUnpack($this, $paths);
+    }
 }
