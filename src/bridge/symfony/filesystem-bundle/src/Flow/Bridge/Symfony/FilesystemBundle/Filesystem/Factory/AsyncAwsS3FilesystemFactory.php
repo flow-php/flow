@@ -197,7 +197,7 @@ final readonly class AsyncAwsS3FilesystemFactory implements FilesystemFactory
             throw new InvalidArgumentException('Filesystem factory for backend "aws_s3" `options` must be an array.');
         }
 
-        $allowed = ['block_size', 'bulk_delete', 'copy_part_size'];
+        $allowed = ['block_size', 'bulk_delete', 'conditional_writes', 'copy_part_size'];
         $unknown = array_diff(array_keys($optionsConfig), $allowed);
 
         if ($unknown !== []) {
@@ -220,6 +220,13 @@ final readonly class AsyncAwsS3FilesystemFactory implements FilesystemFactory
                 throw new InvalidArgumentException('`options.bulk_delete` must be a boolean.');
             }
             $options = $options->withBulkDelete($optionsConfig['bulk_delete']);
+        }
+
+        if (array_key_exists('conditional_writes', $optionsConfig) && $optionsConfig['conditional_writes'] !== null) {
+            if (!is_bool($optionsConfig['conditional_writes'])) {
+                throw new InvalidArgumentException('`options.conditional_writes` must be a boolean.');
+            }
+            $options = $options->withConditionalWrites($optionsConfig['conditional_writes']);
         }
 
         if (array_key_exists('copy_part_size', $optionsConfig) && $optionsConfig['copy_part_size'] !== null) {

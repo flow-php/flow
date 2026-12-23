@@ -328,6 +328,32 @@ final class AsyncAwsS3FilesystemFactoryTest extends TestCase
         ]);
     }
 
+    public function test_options_conditional_writes(): void
+    {
+        $configuration = new AsyncAwsS3FilesystemFactory()
+            ->create('aws-s3', [
+                'bucket' => 'b',
+                'client' => ['region' => 'us-east-1'],
+                'options' => ['conditional_writes' => true],
+            ])
+            ->normalize();
+
+        static::assertNotNull($configuration);
+        static::assertTrue($configuration['options']['conditional_writes'] ?? null);
+    }
+
+    public function test_options_conditional_writes_must_be_a_boolean(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('`options.conditional_writes` must be a boolean.');
+
+        new AsyncAwsS3FilesystemFactory()->create('aws-s3', [
+            'bucket' => 'b',
+            'client' => ['region' => 'us-east-1'],
+            'options' => ['conditional_writes' => 'true'],
+        ]);
+    }
+
     public function test_options_copy_part_size(): void
     {
         $configuration = new AsyncAwsS3FilesystemFactory()

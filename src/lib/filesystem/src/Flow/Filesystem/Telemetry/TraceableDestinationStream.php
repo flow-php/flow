@@ -137,6 +137,11 @@ final class TraceableDestinationStream implements DestinationStream
         return $this->stream->path();
     }
 
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
+
     private function recordMetrics(int $bytesWritten): void
     {
         if (!$this->telemetryConfig->options->collectMetrics) {

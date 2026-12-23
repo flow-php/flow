@@ -26,6 +26,7 @@ use function Flow\Filesystem\DSL\memory_filesystem;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Telemetry\DSL\memory_span_processor;
 use function Flow\Telemetry\DSL\void_exporter;
+use function hash;
 use function iterator_to_array;
 
 final class TraceableFilesystemTest extends TestCase
@@ -355,5 +356,32 @@ final class TraceableFilesystemTest extends TestCase
         $this->expectExceptionMessageIsOrContains('TraceableFilesystem is rebuilt as its inner filesystem');
 
         TraceableFilesystem::fromArray(['protocol' => 'file']);
+    }
+
+    public function test_replace_returns_traceable_stream_that_reports_the_written_version(): void
+    {
+        $fs = new TraceableFilesystem(
+            memory_filesystem(),
+            FilesystemTelemetryConfigMother::create(memory_span_processor(void_exporter())),
+        );
+        $fs->writeTo(path('memory://file.txt'))->append('first')->close();
+        $stream = $fs->replace(path('memory://file.txt'), hash('xxh128', 'first'))->append('second');
+        $stream->close();
+
+        static::assertInstanceOf(TraceableDestinationStream::class, $stream);
+        static::assertSame(hash('xxh128', 'second'), $stream->version());
+    }
+
+    public function test_replace_with_telemetry_disabled_does_not_wrap_the_stream(): void
+    {
+        $fs = new TraceableFilesystem(memory_filesystem(), FilesystemTelemetryConfigMother::create(
+            memory_span_processor(void_exporter()),
+            filesystem_telemetry_options(trace_streams: false, collect_metrics: false),
+        ));
+
+        static::assertNotInstanceOf(TraceableDestinationStream::class, $fs->replace(
+            path('memory://file.txt'),
+            'version',
+        ));
     }
 }

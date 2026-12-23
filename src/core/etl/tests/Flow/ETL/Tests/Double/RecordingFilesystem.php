@@ -82,6 +82,13 @@ final class RecordingFilesystem implements Filesystem
         return new RecordingSourceStream($this->filesystem->readFrom($path), $this);
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        $this->calls[] = 'replace';
+
+        return $this->filesystem->replace($path, $version);
+    }
+
     public function record(string $call): void
     {
         $this->calls[] = $call;

@@ -12,11 +12,16 @@ use Generator;
 
 use function fclose;
 use function feof;
+use function Flow\Types\DSL\type_non_empty_string;
 use function fopen;
 use function fread;
 use function fseek;
 use function fstat;
 use function gettype;
+use function hash;
+use function hash_final;
+use function hash_init;
+use function hash_update_stream;
 use function is_resource;
 use function stream_get_contents;
 use function stream_get_line;
@@ -31,6 +36,15 @@ final class NativeLocalSourceStream implements SourceStream
      * @var null|closed-resource|resource
      */
     private $handle;
+
+    private ?string $content = null;
+
+    private bool $read = false;
+
+    /**
+     * @var null|non-empty-string
+     */
+    private ?string $version = null;
 
     /**
      * @param Path $path
@@ -85,6 +99,10 @@ final class NativeLocalSourceStream implements SourceStream
             throw new RuntimeException("Cannot read file content: {$this->path->uri()}");
         }
 
+        if (!$this->read) {
+            $this->content ??= $content;
+        }
+
         return $content;
     }
 
@@ -104,6 +122,7 @@ final class NativeLocalSourceStream implements SourceStream
             throw new RuntimeException('Cannot read from closed stream');
         }
 
+        $this->read = true;
         $handle = $this->handle();
 
         fseek($handle, 0);
@@ -135,6 +154,8 @@ final class NativeLocalSourceStream implements SourceStream
             throw new RuntimeException('Cannot read from closed stream');
         }
 
+        $this->read = true;
+
         fseek($this->handle(), $offset, $offset < 0 ? SEEK_END : SEEK_SET);
 
         $result = fread($this->handle(), $length);
@@ -153,6 +174,7 @@ final class NativeLocalSourceStream implements SourceStream
             throw new RuntimeException('Cannot read from closed stream');
         }
 
+        $this->read = true;
         $handle = $this->handle();
 
         fseek($handle, 0);
@@ -187,6 +209,15 @@ final class NativeLocalSourceStream implements SourceStream
         return $size;
     }
 
+    public function version(): string
+    {
+        if ($this->version === null && $this->content === null && $this->read) {
+            throw new RuntimeException("Call version() before you read {$this->path->uri()} in parts");
+        }
+
+        return $this->version ??= $this->content === null ? $this->hashHandle() : hash('xxh128', $this->content);
+    }
+
     /**
      * @return resource
      */
@@ -197,5 +228,17 @@ final class NativeLocalSourceStream implements SourceStream
         }
 
         return $this->handle;
+    }
+
+    /**
+     * @return non-empty-string
+     */
+    private function hashHandle(): string
+    {
+        fseek($this->handle(), 0);
+        $hash = hash_init('xxh128');
+        hash_update_stream($hash, $this->handle());
+
+        return type_non_empty_string()->assert(hash_final($hash));
     }
 }

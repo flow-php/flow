@@ -15,6 +15,8 @@ final class DeleteBlobOptions implements EndpointOptions
 
     private ?DeleteType $deleteType = null;
 
+    private ?string $ifMatch = null;
+
     private ?string $leaseId = null;
 
     private ?string $requestId = null;
@@ -49,6 +51,10 @@ final class DeleteBlobOptions implements EndpointOptions
             if ($this->deleteSnapshots !== null) {
                 $headers['x-ms-delete-snapshots'] = $this->deleteSnapshots->value;
             }
+        }
+
+        if ($this->ifMatch !== null) {
+            $headers['if-match'] = $this->ifMatch;
         }
 
         return $headers;
@@ -90,6 +96,13 @@ final class DeleteBlobOptions implements EndpointOptions
     public function withDeleteType(DeleteType $deleteType): self
     {
         $this->deleteType = $deleteType;
+
+        return $this;
+    }
+
+    public function withIfMatch(string $ifMatch): self
+    {
+        $this->ifMatch = $ifMatch;
 
         return $this;
     }

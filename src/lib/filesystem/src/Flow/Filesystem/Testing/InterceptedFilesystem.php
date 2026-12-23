@@ -96,6 +96,13 @@ final class InterceptedFilesystem implements Filesystem
         return $this->filesystem->readFrom($path);
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        ($this->hook)(FilesystemOperation::Replace, $path);
+
+        return $this->filesystem->replace($path, $version);
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         ($this->hook)(FilesystemOperation::Rm, $path);

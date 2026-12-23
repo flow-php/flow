@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Tests\Integration;
 
+use Closure;
 use ErrorException;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
@@ -15,28 +17,71 @@ use Flow\Filesystem\Local\Permissions;
 use Flow\Filesystem\Mount;
 use Flow\Filesystem\Path\Filter\KeepAll;
 use Flow\Filesystem\Stream\NativeLocalDestinationStream;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 use function bin2hex;
+use function chmod;
+use function fclose;
 use function file_exists;
 use function file_get_contents;
 use function fileperms;
+use function flock;
 use function Flow\Filesystem\DSL\native_local_filesystem;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Filesystem\DSL\path_real;
 use function fopen;
+use function hash;
 use function is_dir;
+use function is_link;
 use function iterator_to_array;
 use function mb_substr;
 use function mkdir;
 use function random_bytes;
+use function rename;
 use function restore_error_handler;
+use function scandir;
 use function set_error_handler;
+use function symlink;
 use function sys_get_temp_dir;
 
 final class NativeLocalFilesystemTest extends NativeLocalFilesystemTestCase
 {
+    /**
+     * @return Generator<string, array{Closure(string): mixed, null|string}>
+     */
+    public static function changes_between_read_and_close(): Generator
+    {
+        yield 'writeTo() with the same length' => [
+            static fn(string $file): mixed => native_local_filesystem()->writeTo(path($file))->append('other')->close(),
+            'other',
+        ];
+        yield 'appendTo()' => [
+            static fn(string $file): mixed => native_local_filesystem()->appendTo(path($file))->append('!')->close(),
+            'first!',
+        ];
+        yield 'replace()' => [
+            static fn(string $file): mixed => native_local_filesystem()
+                ->replace(path($file), hash('xxh128', 'first'))
+                ->append('winner')
+                ->close(),
+            'winner',
+        ];
+        yield 'rm()' => [static fn(string $file): mixed => native_local_filesystem()->rm(path($file)), null];
+        yield 'rename() over the file' => [
+            static function (string $file): void {
+                native_local_filesystem()
+                    ->writeTo(path($file . '.new'))
+                    ->append('moved')
+                    ->close();
+                rename($file . '.new', $file);
+            },
+            'moved',
+        ];
+    }
+
     protected function setUp(): void
     {
         if (!file_exists(__DIR__ . '/var')) {
@@ -949,5 +994,219 @@ final class NativeLocalFilesystemTest extends NativeLocalFilesystemTestCase
         static::assertSame('moved', $fs->readFrom($root->suffix('/dept=x/deeper/a.txt'))->content());
 
         $fs->rm($root);
+    }
+
+    public function test_replace_writes_over_the_version_that_was_read(): void
+    {
+        $fs = native_local_filesystem();
+        $file = __DIR__ . '/var/replace/file.txt';
+        $this->givenFileExists($file, 'first');
+        $source = $fs->readFrom(path($file));
+        $stream = $fs->replace(path($file), $source->version())->append($source->content() . ' second');
+        $source->close();
+
+        static::assertSame('first', file_get_contents($file));
+
+        $stream->close();
+        $stream->close();
+
+        static::assertSame('first second', file_get_contents($file));
+        static::assertSame(hash('xxh128', 'first second'), $stream->version());
+        static::assertSame(['.', '..', 'file.txt'], scandir(__DIR__ . '/var/replace'));
+    }
+
+    public function test_chained_replace_uses_the_version_of_the_previous_one(): void
+    {
+        $fs = native_local_filesystem();
+        $file = __DIR__ . '/var/replace/file.txt';
+        $this->givenFileExists($file, 'first');
+        $second = $fs->replace(path($file), hash('xxh128', 'first'))->append('second');
+        $second->close();
+
+        $fs->replace(path($file), $second->version())->append('third')->close();
+
+        static::assertSame('third', file_get_contents($file));
+    }
+
+    public function test_replace_after_create_uses_the_version_from_a_read(): void
+    {
+        $fs = native_local_filesystem();
+        $file = __DIR__ . '/var/replace/file.txt';
+        $created = $fs->create(path($file))->append('first');
+        $created->close();
+
+        $fs
+            ->replace(path($file), $fs->readFrom(path($file))->version())
+            ->append('second')
+            ->close();
+
+        static::assertSame('second', file_get_contents($file));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('only replace() knows the version that it wrote');
+
+        $created->version();
+    }
+
+    /**
+     * @param Closure(string): mixed $change
+     */
+    #[DataProvider('changes_between_read_and_close')]
+    public function test_replace_refuses_a_file_changed_between_read_and_close(Closure $change, ?string $kept): void
+    {
+        $file = __DIR__ . '/var/replace/file.txt';
+        $this->givenFileExists($file, 'first');
+        $stream = native_local_filesystem()->replace(path($file), hash('xxh128', 'first'))->append('mine');
+        $change($file);
+
+        try {
+            $stream->close();
+            static::fail('Expected the changed file to be refused');
+        } catch (FileChangedException $e) {
+            static::assertStringStartsWith('File changed since it was read: ', $e->getMessage());
+        }
+
+        $stream->close();
+
+        static::assertSame($kept, file_exists($file) ? file_get_contents($file) : null);
+        static::assertSame($kept === null ? ['.', '..'] : ['.', '..', 'file.txt'], scandir(__DIR__ . '/var/replace'));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('only replace() knows the version that it wrote');
+
+        $stream->version();
+    }
+
+    public function test_replace_refuses_a_file_that_another_handle_locks_and_succeeds_after_its_release(): void
+    {
+        $fs = native_local_filesystem();
+        $file = __DIR__ . '/var/replace/file.txt';
+        $this->givenFileExists($file, 'first');
+        $stream = $fs->replace(path($file), hash('xxh128', 'first'))->append('mine');
+        $holder = fopen($file, 'r+b');
+        static::assertIsResource($holder);
+        static::assertTrue(flock($holder, LOCK_EX));
+
+        try {
+            $stream->close();
+            static::fail('Expected the locked file to be refused');
+        } catch (FileChangedException) {
+        } finally {
+            fclose($holder);
+        }
+
+        static::assertSame('first', file_get_contents($file));
+        static::assertSame(['.', '..', 'file.txt'], scandir(__DIR__ . '/var/replace'));
+
+        $fs->replace(path($file), hash('xxh128', 'first'))->append('second')->close();
+
+        static::assertSame('second', file_get_contents($file));
+    }
+
+    public function test_replace_of_a_directory_fails_and_leaves_no_temporary_file(): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/replace/directory/file.txt', 'first');
+        $stream = native_local_filesystem()->replace(path(__DIR__ . '/var/replace/directory'), 'version');
+
+        try {
+            $stream->close();
+            static::fail('Expected the directory to be refused');
+        } catch (RuntimeException $e) {
+            static::assertStringStartsWith('Cannot open file: ', $e->getMessage());
+        }
+
+        static::assertSame(['.', '..', 'directory'], scandir(__DIR__ . '/var/replace'));
+    }
+
+    public function test_replace_in_a_missing_directory_is_refused_at_the_call_and_creates_nothing(): void
+    {
+        try {
+            native_local_filesystem()->replace(path(__DIR__ . '/var/replace_missing/file.txt'), 'version');
+            static::fail('Expected the missing directory to be refused');
+        } catch (FileChangedException $e) {
+            static::assertStringStartsWith('File changed since it was read: ', $e->getMessage());
+        }
+
+        static::assertFileDoesNotExist(__DIR__ . '/var/replace_missing');
+    }
+
+    public function test_replace_refuses_the_same_paths_as_write_to(): void
+    {
+        $refused = [];
+
+        foreach ([
+            native_local_filesystem()->getSystemTmpDir(),
+            path('memory://file.txt'),
+            path(__DIR__ . '/var/*.txt'),
+        ] as $path) {
+            try {
+                native_local_filesystem()->replace($path, 'version');
+            } catch (RuntimeException|InvalidSchemeException|InvalidArgumentException $e) {
+                $refused[] = $e::class;
+            }
+        }
+
+        static::assertSame(
+            [RuntimeException::class, InvalidSchemeException::class, InvalidArgumentException::class],
+            $refused,
+        );
+    }
+
+    public function test_replace_through_a_symlink_keeps_the_link(): void
+    {
+        $fs = native_local_filesystem();
+        $file = __DIR__ . '/var/replace/file.txt';
+        $link = __DIR__ . '/var/replace/link.txt';
+        $this->givenFileExists($file, 'first');
+        symlink($file, $link);
+
+        $fs
+            ->replace(path($link), $fs->readFrom(path($link))->version())
+            ->append('second')
+            ->close();
+
+        static::assertTrue(is_link($link));
+        static::assertFalse(is_link($file));
+        static::assertSame('second', file_get_contents($file));
+    }
+
+    public function test_replace_keeps_the_mode_of_the_target(): void
+    {
+        $file = __DIR__ . '/var/replace/file.txt';
+        $this->givenFileExists($file, 'first');
+        chmod($file, 0o640);
+
+        native_local_filesystem()->replace(path($file), hash('xxh128', 'first'))->append('second')->close();
+
+        static::assertSame(0o640, fileperms($file) & 0o777);
+    }
+
+    public function test_replace_applies_configured_permissions_over_the_mode_of_the_target(): void
+    {
+        $file = __DIR__ . '/var/replace/file.txt';
+        $this->givenFileExists($file, 'first');
+        chmod($file, 0o640);
+
+        native_local_filesystem(permissions: new Permissions(0o660, 0o770))
+            ->replace(path($file), hash('xxh128', 'first'))
+            ->append('second')
+            ->close();
+
+        static::assertSame(0o660, fileperms($file) & 0o777);
+    }
+
+    public function test_replace_version_before_close_is_refused(): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/replace/file.txt', 'first');
+        $stream = native_local_filesystem()->replace(path(__DIR__ . '/var/replace/file.txt'), hash('xxh128', 'first'));
+
+        try {
+            $stream->version();
+            static::fail('Expected no version before close()');
+        } catch (RuntimeException $e) {
+            static::assertStringContainsString('only replace() knows the version that it wrote', $e->getMessage());
+        } finally {
+            $stream->close();
+        }
     }
 }

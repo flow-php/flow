@@ -33,6 +33,7 @@ final class OptionsTest extends TestCase
         $options = new Options()
             ->withFileFastPath(false)
             ->withBulkDelete(false)
+            ->withConditionalWrites()
             ->withBlockSize(6 * 1024 * 1024)
             ->withCopyPartSize(6 * 1024 * 1024);
 
@@ -43,6 +44,7 @@ final class OptionsTest extends TestCase
                 'block_location' => sys_get_temp_dir(),
                 'block_permissions' => null,
                 'bulk_delete' => false,
+                'conditional_writes' => true,
                 'copy_part_size' => 6 * 1024 * 1024,
                 'file_fast_path' => false,
                 'part_size' => 6 * 1024 * 1024,
@@ -114,5 +116,10 @@ final class OptionsTest extends TestCase
     public function test_copy_part_size_defaults_to_256_mib(): void
     {
         static::assertSame(268435456, new Options()->normalize()['copy_part_size'] ?? null);
+    }
+
+    public function test_conditional_writes_are_disabled_by_default(): void
+    {
+        static::assertFalse(new Options()->conditionalWrites());
     }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\AsyncAWS;
 
+use AsyncAws\Core\Exception\Http\ClientException;
 use AsyncAws\S3\Exception\NoSuchKeyException;
 use Flow\Filesystem\DestinationStream;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
 use Flow\Filesystem\Exception\RuntimeException;
@@ -24,10 +26,14 @@ use function count;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_string;
+use function in_array;
 use function ltrim;
+use function parse_url;
 use function sprintf;
 use function str_ends_with;
 use function trim;
+
+use const PHP_URL_HOST;
 
 /**
  * @type S3Configuration = array{protocol: string, bucket: string, client: S3ClientConfiguration, options: S3Options}
@@ -78,6 +84,7 @@ final readonly class AsyncAWSS3Filesystem implements Filesystem
             $this->options->blockFactory(),
             $this->options->partSize(),
             $this->options->copyPartSize(),
+            $this->supportsConditionalWrites(),
         );
     }
 
@@ -226,40 +233,97 @@ final readonly class AsyncAWSS3Filesystem implements Filesystem
                 'Key' => ltrim($from->path(), '/'),
             ]);
 
-        if (($head->getContentLength() ?? 0) <= $this->options->copyPartSize()) {
-            $this->client
-                ->client()
-                ->copyObject([
-                    'Bucket' => $this->bucket,
-                    'Key' => ltrim($to->path(), '/'),
-                    'CopySource' => $this->bucket . '/' . ltrim($from->path(), '/'),
-                ])
-                ->getCopyObjectResult()
-                ?->getEtag() ?? throw new RuntimeException(sprintf(
-                'S3 CopyObject of "%s" to "%s" returned no ETag, the copy failed and "%s" is kept',
-                $from->uri(),
-                $to->uri(),
-                $from->uri(),
-            ));
-        } else {
-            AsyncAWSS3DestinationStream::openCopy(
-                $this->client->client(),
-                $this->bucket,
-                $from,
-                $head,
-                $to,
-                $this->options->copyPartSize(),
-                $this->options->blockFactory(),
-                $this->options->partSize(),
-            )->close();
+        $etag = $head->getEtag();
+        $size = $head->getContentLength() ?? 0;
+
+        try {
+            if ($size <= $this->options->copyPartSize()) {
+                $copied = $this->client
+                    ->client()
+                    ->copyObject([
+                        'Bucket' => $this->bucket,
+                        'Key' => ltrim($to->path(), '/'),
+                        'CopySource' => $this->bucket . '/' . ltrim($from->path(), '/'),
+                        'CopySourceIfMatch' => $etag,
+                    ])
+                    ->getCopyObjectResult()
+                    ?->getEtag() ?? throw new RuntimeException(sprintf(
+                    'S3 CopyObject of "%s" to "%s" returned no ETag, the copy failed and "%s" is kept',
+                    $from->uri(),
+                    $to->uri(),
+                    $from->uri(),
+                ));
+            } else {
+                $stream = AsyncAWSS3DestinationStream::openCopy(
+                    $this->client->client(),
+                    $this->bucket,
+                    $from,
+                    $head,
+                    $to,
+                    $this->options->copyPartSize(),
+                    $this->options->blockFactory(),
+                    $this->options->partSize(),
+                );
+                $stream->close();
+                $copied = $stream->version();
+            }
+        } catch (FileChangedException $e) {
+            throw new FileChangedException('File changed while it was moved: ' . $from->uri(), previous: $e);
+        } catch (ClientException $e) {
+            throw $etag !== null && ($e->getResponse()->getStatusCode() === 412 || $e->getAwsCode() === 'NoSuchKey')
+                ? new FileChangedException('File changed while it was moved: ' . $from->uri(), previous: $e)
+                : $e;
         }
 
-        $this->client
-            ->client()
-            ->deleteObject([
-                'Bucket' => $this->bucket,
-                'Key' => ltrim($from->path(), '/'),
-            ]);
+        $condition = $this->supportsConditionalWrites() ? $etag : null;
+
+        try {
+            $this->client
+                ->client()
+                ->deleteObject([
+                    'Bucket' => $this->bucket,
+                    'Key' => ltrim($from->path(), '/'),
+                    'IfMatch' => $condition,
+                ])
+                ->resolve();
+        } catch (ClientException $e) {
+            if ($e->getAwsCode() === 'NoSuchKey') {
+                return true;
+            }
+
+            if ($condition === null || !in_array($e->getResponse()->getStatusCode(), [409, 412], true)) {
+                throw $e;
+            }
+
+            try {
+                $this->client
+                    ->client()
+                    ->headObject([
+                        'Bucket' => $this->bucket,
+                        'Key' => ltrim($from->path(), '/'),
+                    ])
+                    ->resolve();
+            } catch (NoSuchKeyException) {
+                return true;
+            }
+
+            try {
+                $this->client
+                    ->client()
+                    ->deleteObject([
+                        'Bucket' => $this->bucket,
+                        'Key' => ltrim($to->path(), '/'),
+                        'IfMatch' => $copied,
+                    ])
+                    ->resolve();
+            } catch (ClientException $targetException) {
+                if (!in_array($targetException->getResponse()->getStatusCode(), [404, 412], true)) {
+                    throw $targetException;
+                }
+            }
+
+            throw new FileChangedException('File changed while it was moved: ' . $from->uri(), previous: $e);
+        }
 
         return true;
     }
@@ -269,6 +333,33 @@ final readonly class AsyncAWSS3Filesystem implements Filesystem
         $this->mount->supports($path) || throw new InvalidSchemeException($path->protocol(), $this->mount->protocol);
 
         return new AsyncAWSS3SourceStream($path, $this->bucket, $this->client->client());
+    }
+
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        if ($path->isEqual($this->getSystemTmpDir())) {
+            throw new RuntimeException('Cannot write to system tmp directory');
+        }
+
+        $this->mount->supports($path) || throw new InvalidSchemeException($path->protocol(), $this->mount->protocol);
+
+        $client = $this->client->client();
+
+        if (!$this->supportsConditionalWrites()) {
+            throw new RuntimeException(sprintf(
+                'The S3 endpoint %s is not known to honour conditional writes, replace() could overwrite a newer file. If the store supports If-Match on CompleteMultipartUpload, enable it with Options::withConditionalWrites()',
+                $client->getConfiguration()->get('endpoint'),
+            ));
+        }
+
+        return AsyncAWSS3DestinationStream::openReplacing(
+            $client,
+            $this->bucket,
+            $path,
+            $version,
+            $this->options->blockFactory(),
+            $this->options->partSize(),
+        );
     }
 
     public function rm(Path $path, bool $recursive = true): bool
@@ -437,5 +528,21 @@ final readonly class AsyncAWSS3Filesystem implements Filesystem
             )->uri(),
             $errors[0]->getCode(),
         ));
+    }
+
+    private function supportsConditionalWrites(): bool
+    {
+        if ($this->options->conditionalWrites()) {
+            return true;
+        }
+
+        $configuration = $this->client->client()->getConfiguration();
+        $host = (string) parse_url($configuration->get('endpoint'), PHP_URL_HOST);
+
+        return (
+            $configuration->isDefault('endpoint')
+            || str_ends_with($host, '.amazonaws.com')
+            || str_ends_with($host, '.amazonaws.com.cn')
+        );
     }
 }

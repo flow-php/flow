@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\AsyncAWS;
 
+use AsyncAws\Core\Exception\Http\ClientException;
+use AsyncAws\S3\Exception\NoSuchKeyException;
+use AsyncAws\S3\Result\GetObjectOutput;
+use AsyncAws\S3\Result\HeadObjectOutput;
 use AsyncAws\S3\S3Client;
 use Flow\Filesystem\Bridge\AsyncAWS\AsyncAWSS3SourceStream\Range;
+use Flow\Filesystem\Exception\FileChangedException;
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
 use Flow\Filesystem\SourceStream;
 use Generator;
 
 use function array_pop;
 use function explode;
+use function in_array;
 use function ltrim;
 use function max;
 use function str_contains;
@@ -21,6 +28,13 @@ use function substr;
 final class AsyncAWSS3SourceStream implements SourceStream
 {
     private const int RANGE_LENGTH = 1024 * 1024 * 9;
+
+    /**
+     * @var null|non-empty-string
+     */
+    private ?string $etag = null;
+
+    private bool $gzipLabel = false;
 
     private ?int $size = null;
 
@@ -34,13 +48,7 @@ final class AsyncAWSS3SourceStream implements SourceStream
 
     public function content(): string
     {
-        return $this->s3Client
-            ->getObject([
-                'Bucket' => $this->bucket,
-                'Key' => ltrim($this->path->path(), '/'),
-            ])
-            ->getBody()
-            ->getContentAsString();
+        return $this->object()->getBody()->getContentAsString();
     }
 
     public function isOpen(): bool
@@ -75,13 +83,7 @@ final class AsyncAWSS3SourceStream implements SourceStream
 
     public function read(int $length, int $offset): string
     {
-        $response = $this->s3Client->getObject([
-            'Bucket' => $this->bucket,
-            'Key' => ltrim($this->path->path(), '/'),
-            'Range' => new Range($offset, $length)->toString(),
-        ]);
-
-        return $response->getBody()->getContentAsString();
+        return $this->object(new Range($offset, $length))->getBody()->getContentAsString();
     }
 
     public function readLines(string $separator = "\n", ?int $length = null): Generator
@@ -110,14 +112,20 @@ final class AsyncAWSS3SourceStream implements SourceStream
 
     public function size(): ?int
     {
-        if ($this->size === null) {
-            $this->size = $this->s3Client->headObject([
-                'Bucket' => $this->bucket,
-                'Key' => ltrim($this->path->path(), '/'),
-            ])->getContentLength();
+        return $this->size ??= $this->head()->getContentLength();
+    }
+
+    public function version(): string
+    {
+        if ($this->etag === null) {
+            try {
+                $this->head();
+            } catch (NoSuchKeyException $e) {
+                throw new RuntimeException("{$this->path->uri()} has no version, it does not exist", previous: $e);
+            }
         }
 
-        return $this->size;
+        return $this->etag ?? throw new RuntimeException("{$this->path->uri()} has no version, S3 sent no ETag");
     }
 
     /**
@@ -132,14 +140,7 @@ final class AsyncAWSS3SourceStream implements SourceStream
         for ($offset = 0; $offset < $size; $offset += $rangeLength) {
             $received = 0;
 
-            foreach ($this->s3Client
-                ->getObject([
-                    'Bucket' => $this->bucket,
-                    'Key' => ltrim($this->path->path(), '/'),
-                    'Range' => new Range($offset, $rangeLength)->toString(),
-                ])
-                ->getBody()
-                ->getChunks() as $chunk) {
+            foreach ($this->object(new Range($offset, $rangeLength))->getBody()->getChunks() as $chunk) {
                 $received += strlen($chunk);
 
                 yield $chunk;
@@ -149,5 +150,81 @@ final class AsyncAWSS3SourceStream implements SourceStream
                 return;
             }
         }
+    }
+
+    /**
+     * @throws FileChangedException
+     */
+    private function head(): HeadObjectOutput
+    {
+        try {
+            $head = $this->s3Client->headObject([
+                'Bucket' => $this->bucket,
+                'Key' => ltrim($this->path->path(), '/'),
+                'IfMatch' => $this->etag,
+            ]);
+            $etag = $head->getEtag();
+        } catch (ClientException $e) {
+            throw $this->refusal($e);
+        }
+
+        $this->pin($etag);
+        $this->gzipLabel = $this->gzipLabel || $head->getContentEncoding() === 'gzip';
+
+        return $head;
+    }
+
+    /**
+     * @throws FileChangedException
+     */
+    private function object(?Range $range = null): GetObjectOutput
+    {
+        try {
+            $object = $this->s3Client->getObject([
+                'Bucket' => $this->bucket,
+                'Key' => ltrim($this->path->path(), '/'),
+                'Range' => $range?->toString(),
+                'IfMatch' => $this->etag,
+                // the HTTP client unpacks a body with a gzip label, size() and ranges count the stored bytes
+                'ResponseContentEncoding' => $this->gzipLabel ? 'identity' : null,
+            ]);
+            $etag = $object->getEtag();
+        } catch (ClientException $e) {
+            throw $this->refusal($e);
+        }
+
+        $this->pin($etag);
+
+        if ($this->gzipLabel || $object->getContentEncoding() !== 'gzip') {
+            return $object;
+        }
+
+        $object->cancel();
+        $this->gzipLabel = true;
+
+        return $this->object($range);
+    }
+
+    /**
+     * @throws FileChangedException
+     */
+    private function pin(?string $etag): void
+    {
+        if ($etag === null || $etag === '') {
+            return;
+        }
+
+        if ($this->etag !== null && $etag !== $this->etag) {
+            throw new FileChangedException('File changed since it was read: ' . $this->path->uri());
+        }
+
+        $this->etag = $etag;
+    }
+
+    private function refusal(ClientException $e): ClientException|FileChangedException
+    {
+        return $this->etag !== null && in_array($e->getResponse()->getStatusCode(), [404, 412], true)
+            ? new FileChangedException('File changed since it was read: ' . $this->path->uri(), previous: $e)
+            : $e;
     }
 }

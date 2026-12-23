@@ -172,6 +172,11 @@ final readonly class SFTPFilesystem implements Filesystem
         return new SFTPSourceStream($path, $this->client->client(), $this->options);
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        throw new RuntimeException('SFTP does not support replacing files conditionally');
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         if ($path->isEqual($this->getSystemTmpDir())) {

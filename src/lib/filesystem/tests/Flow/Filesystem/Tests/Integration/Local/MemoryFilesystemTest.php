@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Tests\Integration\Local;
 
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
@@ -414,5 +415,91 @@ final class MemoryFilesystemTest extends NativeLocalFilesystemTestCase
         );
 
         MemoryFilesystem::fromArray([]);
+    }
+
+    public function test_replace_rejects_mismatched_scheme(): void
+    {
+        $this->expectException(InvalidSchemeException::class);
+
+        memory_filesystem()->replace(path('file:///var/foo.txt'), 'version');
+    }
+
+    public function test_replace_after_create_uses_the_version_from_a_read(): void
+    {
+        $fs = memory_filesystem();
+        $path = path('memory://file.txt');
+        $fs->create($path)->append('first')->close();
+
+        $fs->replace($path, $fs->readFrom($path)->version())->append('second')->close();
+
+        static::assertSame('second', $fs->readFrom($path)->content());
+    }
+
+    public function test_replace_keeps_the_bytes_appended_between_content_and_version(): void
+    {
+        $fs = memory_filesystem();
+        $path = path('memory://file.txt');
+        $fs->writeTo($path)->append('first')->close();
+        $source = $fs->readFrom($path);
+        $source->content();
+        $fs->appendTo($path)->append('appended')->close();
+        $stream = $fs->replace($path, $source->version())->append('mine');
+
+        try {
+            $stream->close();
+            static::fail('Expected the changed file to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('firstappended', $fs->readFrom($path)->content());
+    }
+
+    public function test_replace_keeps_the_bytes_of_a_second_writer(): void
+    {
+        $fs = memory_filesystem();
+        $path = path('memory://file.txt');
+        $fs->writeTo($path)->append('first')->close();
+        $stream = $fs->replace($path, $fs->readFrom($path)->version())->append('mine');
+        $fs->writeTo($path)->append('other')->close();
+
+        try {
+            $stream->close();
+            static::fail('Expected the changed file to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('other', $fs->readFrom($path)->content());
+    }
+
+    public function test_replace_refuses_a_removed_file(): void
+    {
+        $fs = memory_filesystem();
+        $path = path('memory://file.txt');
+        $fs->writeTo($path)->append('first')->close();
+        $stream = $fs->replace($path, $fs->readFrom($path)->version())->append('mine');
+        $fs->rm($path);
+
+        try {
+            $stream->close();
+            static::fail('Expected the removed file to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertNull($fs->status($path));
+    }
+
+    public function test_replace_writes_over_the_version_that_was_read(): void
+    {
+        $fs = memory_filesystem();
+        $path = path('memory://file.txt');
+        $fs->writeTo($path)->append('first')->close();
+        $source = $fs->readFrom($path);
+
+        $fs
+            ->replace($path, $source->version())
+            ->append($source->content() . ' second')
+            ->close();
+
+        static::assertSame('first second', $fs->readFrom($path)->content());
     }
 }

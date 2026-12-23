@@ -53,6 +53,11 @@ final class InterceptedFilesystemTest extends TestCase
             'memory://a.txt',
             static fn(Filesystem $fs): mixed => $fs->readFrom(path('memory://a.txt')),
         ];
+        yield 'replace' => [
+            FilesystemOperation::Replace,
+            'memory://a.txt',
+            static fn(Filesystem $fs): mixed => $fs->replace(path('memory://a.txt'), 'version'),
+        ];
         yield 'rm' => [
             FilesystemOperation::Rm,
             'memory://a.txt',

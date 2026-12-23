@@ -7,10 +7,13 @@ namespace Flow\Filesystem\Bridge\Azure\Tests\Unit;
 use Flow\Azure\SDK\BlobServiceInterface;
 use Flow\Azure\SDK\Exception\AzureException;
 use Flow\Filesystem\Bridge\Azure\AzureBlobFilesystem;
+use Flow\Filesystem\Bridge\Azure\Tests\Double\InMemoryBlobService;
 use Flow\Filesystem\Bridge\Azure\Tests\Mother\BlobServiceMother;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Types\Exception\InvalidArgumentException;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function array_fill;
@@ -154,7 +157,7 @@ final class AzureBlobFilesystemTest extends TestCase
         azure_filesystem(BlobServiceMother::answering([
             'GetBlobProperties' => [200, ['Content-Length' => '12582912']],
             'PutBlockFromUrl' => [201, []],
-            'PutBlockList' => [201, []],
+            'PutBlockList' => [201, ['ETag' => '"1"']],
             'DeleteBlob' => [202, []],
         ], $calls), azure_filesystem_options()->withCopyPartSize(5 * 1024 * 1024))->mv(
             path('azure-blob://a.txt'),
@@ -183,7 +186,7 @@ final class AzureBlobFilesystemTest extends TestCase
                 'GetBlobProperties' => [200, ['Content-Length' => '12582912']],
                 'PutBlockFromUrl' => [201, []],
                 'PutBlockFromUrl#2' => [500, []],
-                'PutBlockList' => [201, []],
+                'PutBlockList' => [201, ['ETag' => '"1"']],
                 'DeleteBlob' => [202, []],
             ], $calls), azure_filesystem_options()->withCopyPartSize(5 * 1024 * 1024))->mv(
                 path('azure-blob://a.txt'),
@@ -221,7 +224,7 @@ final class AzureBlobFilesystemTest extends TestCase
                         ],
                     ],
                     'PutBlockFromUrl' => [201, []],
-                    'PutBlockList' => [201, []],
+                    'PutBlockList' => [201, ['ETag' => '"1"']],
                     'DeleteBlob' => [202, []],
                 ],
                 $calls,
@@ -459,5 +462,198 @@ final class AzureBlobFilesystemTest extends TestCase
                 $exception->getMessage(),
             );
         }
+    }
+
+    /**
+     * @param int<1, max> $copyPartSize
+     */
+    #[TestWith([100])]
+    #[TestWith([4])]
+    public function test_mv_keeps_a_source_that_changes_before_the_delete(int $copyPartSize): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->changeBefore('deleteBlob#1', 'f.txt', 'bbbbbbbb');
+
+        try {
+            azure_filesystem($service, azure_filesystem_options()->withCopyPartSize($copyPartSize))->mv(
+                path('azure-blob://f.txt'),
+                path('azure-blob://b.txt'),
+            );
+            static::fail('Expected the changed source to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('bbbbbbbb', $service->blob('f.txt'));
+        static::assertNull($service->blob('b.txt'));
+    }
+
+    public function test_mv_refuses_a_source_that_changes_between_two_blocks(): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->changeBefore('putBlockBlobBlockFromBlob#2', 'f.txt', 'bbbbbbbb');
+
+        try {
+            azure_filesystem($service, azure_filesystem_options()->withCopyPartSize(4))->mv(
+                path('azure-blob://f.txt'),
+                path('azure-blob://b.txt'),
+            );
+            static::fail('Expected the changed source to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('bbbbbbbb', $service->blob('f.txt'));
+        static::assertNull($service->blob('b.txt'));
+    }
+
+    public function test_replace_rejects_mismatched_scheme(): void
+    {
+        $this->expectException(InvalidSchemeException::class);
+
+        azure_filesystem($this->createStub(BlobServiceInterface::class))->replace(path('file:///var/foo.txt'), '"1"');
+    }
+
+    public function test_replace_rejects_the_system_tmp_directory(): void
+    {
+        $filesystem = azure_filesystem($this->createStub(BlobServiceInterface::class));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
+
+        $filesystem->replace($filesystem->getSystemTmpDir(), '"1"');
+    }
+
+    public function test_mv_refuses_a_source_that_changes_before_the_copy(): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->changeBefore('copyBlob#1', 'f.txt', 'bbbbbbbb');
+
+        try {
+            azure_filesystem($service)->mv(path('azure-blob://f.txt'), path('azure-blob://b.txt'));
+            static::fail('Expected the changed source to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('bbbbbbbb', $service->blob('f.txt'));
+        static::assertNull($service->blob('b.txt'));
+    }
+
+    public function test_mv_keeps_the_target_when_the_delete_does_not_find_the_source(): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->changeBefore('deleteBlob#1', 'f.txt', null);
+
+        static::assertTrue(azure_filesystem($service)->mv(path('azure-blob://f.txt'), path('azure-blob://b.txt')));
+        static::assertSame('aaaaaaaa', $service->blob('b.txt'));
+    }
+
+    #[TestWith(['theirs'])]
+    #[TestWith([null])]
+    public function test_mv_never_removes_a_target_that_a_second_writer_changed(?string $target): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->changeBefore('deleteBlob#1', 'f.txt', 'bbbbbbbb');
+        $service->changeBefore('deleteBlob#2', 'b.txt', $target);
+
+        try {
+            azure_filesystem($service)->mv(path('azure-blob://f.txt'), path('azure-blob://b.txt'));
+            static::fail('Expected the changed source to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('bbbbbbbb', $service->blob('f.txt'));
+        static::assertSame($target, $service->blob('b.txt'));
+    }
+
+    public function test_mv_rethrows_another_delete_error_and_keeps_the_target(): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->failOn('deleteBlob#1', 500);
+
+        try {
+            azure_filesystem($service)->mv(path('azure-blob://f.txt'), path('azure-blob://b.txt'));
+            static::fail('Expected the failed delete to be rethrown');
+        } catch (AzureException $e) {
+            static::assertSame(500, $e->response->getStatusCode());
+        }
+
+        static::assertSame('aaaaaaaa', $service->blob('b.txt'));
+    }
+
+    public function test_mv_rethrows_a_failed_removal_of_the_copied_target(): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->changeBefore('deleteBlob#1', 'f.txt', 'bbbbbbbb');
+        $service->failOn('deleteBlob#2', 500);
+
+        $this->expectException(AzureException::class);
+
+        azure_filesystem($service)->mv(path('azure-blob://f.txt'), path('azure-blob://b.txt'));
+    }
+
+    public function test_mv_of_a_source_without_an_etag_sends_no_condition(): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa', withEtags: false);
+        $service->changeBefore('deleteBlob#1', 'f.txt', 'bbbbbbbb');
+
+        static::assertTrue(azure_filesystem($service)->mv(path('azure-blob://f.txt'), path('azure-blob://b.txt')));
+        static::assertNull($service->blob('f.txt'));
+    }
+
+    public function test_mv_of_a_source_without_an_etag_rethrows_a_412(): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa', withEtags: false);
+        $service->failOn('deleteBlob#1', 412);
+
+        $this->expectException(AzureException::class);
+
+        azure_filesystem($service)->mv(path('azure-blob://f.txt'), path('azure-blob://b.txt'));
+    }
+
+    /**
+     * @param int<1, max> $copyPartSize
+     */
+    #[TestWith([100])]
+    #[TestWith([4])]
+    public function test_mv_refuses_a_source_that_is_removed_during_the_copy(int $copyPartSize): void
+    {
+        $service = new InMemoryBlobService('aaaaaaaa');
+        $service->changeBefore('copyBlob#1', 'f.txt', null);
+        $service->changeBefore('putBlockBlobBlockFromBlob#2', 'f.txt', null);
+
+        try {
+            azure_filesystem($service, azure_filesystem_options()->withCopyPartSize($copyPartSize))->mv(
+                path('azure-blob://f.txt'),
+                path('azure-blob://b.txt'),
+            );
+            static::fail('Expected the removed source to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertNull($service->blob('b.txt'));
+    }
+
+    public function test_mv_in_a_missing_container_stays_an_azure_exception(): void
+    {
+        $calls = [];
+
+        $this->expectException(AzureException::class);
+
+        azure_filesystem(BlobServiceMother::answering([
+            'GetBlobProperties' => [200, ['Content-Length' => '12', 'ETag' => '"1"']],
+            'CopyBlob' => [404, ['x-ms-error-code' => 'ContainerNotFound']],
+        ], $calls))->mv(path('azure-blob://a.txt'), path('azure-blob://b.txt'));
+    }
+
+    public function test_mv_rethrows_a_delete_in_a_missing_container(): void
+    {
+        $calls = [];
+
+        $this->expectException(AzureException::class);
+
+        azure_filesystem(BlobServiceMother::answering([
+            'GetBlobProperties' => [200, ['Content-Length' => '12', 'ETag' => '"1"']],
+            'CopyBlob' => [202, ['x-ms-copy-status' => 'success', 'ETag' => '"2"']],
+            'DeleteBlob' => [404, ['x-ms-error-code' => 'ContainerNotFound']],
+        ], $calls))->mv(path('azure-blob://a.txt'), path('azure-blob://b.txt'));
     }
 }

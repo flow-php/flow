@@ -4,23 +4,29 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\AsyncAWS\Tests\Unit;
 
+use AsyncAws\Core\Exception\Http\ClientException;
 use AsyncAws\Core\Exception\Http\ServerException;
 use AsyncAws\S3\S3Client;
 use Flow\Filesystem\Bridge\AsyncAWS\AsyncAWSS3Filesystem;
 use Flow\Filesystem\Bridge\AsyncAWS\Options;
 use Flow\Filesystem\Bridge\AsyncAWS\Tests\Mother\S3ClientMother;
+use Flow\Filesystem\Exception\FileChangedException;
+use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Stream\BlockFactory;
 use Flow\Types\Exception\InvalidArgumentException;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function array_map;
+use function array_values;
 use function end;
 use function Flow\Filesystem\Bridge\AsyncAWS\DSL\aws_s3_filesystem;
 use function Flow\Filesystem\Bridge\AsyncAWS\DSL\aws_s3_filesystem_options;
 use function Flow\Filesystem\DSL\path;
 use function iterator_to_array;
+use function preg_grep;
 use function range;
 
 final class AsyncAWSS3FilesystemTest extends TestCase
@@ -421,5 +427,314 @@ final class AsyncAWSS3FilesystemTest extends TestCase
         }
 
         static::assertSame(['ListObjectsV2', 'DeleteObjects'], $calls);
+    }
+
+    #[TestWith([null])]
+    #[TestWith(['https://s3.eu-west-1.amazonaws.com'])]
+    #[TestWith(['https://s3.cn-north-1.amazonaws.com.cn'])]
+    public function test_replace_on_an_aws_endpoint_commits_with_the_version(?string $endpoint): void
+    {
+        $calls = [];
+        $stream = aws_s3_filesystem('bucket', S3ClientMother::conditional([], $calls, endpoint: $endpoint))->replace(
+            path('aws-s3://f.txt'),
+            '"v1"',
+        );
+        $stream->append('new')->close();
+
+        static::assertSame('CompleteMultipartUpload f.txt if-match="v1"', end($calls));
+        static::assertSame('"copied"', $stream->version());
+    }
+
+    #[TestWith(['http://localhost:9000'])]
+    #[TestWith(['https://amazonaws.com.example.org'])]
+    public function test_replace_on_an_undeclared_endpoint_is_refused(string $endpoint): void
+    {
+        $calls = [];
+
+        try {
+            aws_s3_filesystem('bucket', S3ClientMother::conditional([], $calls, endpoint: $endpoint))->replace(
+                path('aws-s3://f.txt'),
+                '"v1"',
+            );
+            static::fail('Expected the undeclared endpoint to be refused');
+        } catch (RuntimeException $e) {
+            static::assertStringContainsString($endpoint, $e->getMessage());
+            static::assertStringContainsString('Options::withConditionalWrites()', $e->getMessage());
+        }
+
+        static::assertSame([], $calls);
+    }
+
+    public function test_replace_on_a_declared_endpoint_commits_with_the_version(): void
+    {
+        $calls = [];
+        aws_s3_filesystem(
+            'bucket',
+            S3ClientMother::conditional([], $calls, endpoint: 'http://localhost:9000'),
+            aws_s3_filesystem_options()->withConditionalWrites(),
+        )
+            ->replace(path('aws-s3://f.txt'), '"v1"')
+            ->close();
+
+        static::assertSame('CompleteMultipartUpload f.txt if-match="v1"', end($calls));
+    }
+
+    public function test_replace_rejects_mismatched_scheme(): void
+    {
+        $this->expectException(InvalidSchemeException::class);
+
+        aws_s3_filesystem('bucket', $this->createStub(S3Client::class))->replace(path('file:///var/foo.txt'), '"v1"');
+    }
+
+    public function test_replace_refuses_the_system_tmp_directory(): void
+    {
+        $filesystem = aws_s3_filesystem('bucket', $this->createStub(S3Client::class));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot write to system tmp directory');
+
+        $filesystem->replace($filesystem->getSystemTmpDir(), '"v1"');
+    }
+
+    public function test_append_to_commits_only_onto_the_version_it_read(): void
+    {
+        $calls = [];
+
+        try {
+            aws_s3_filesystem('bucket', S3ClientMother::conditional(
+                ['CompleteMultipartUpload' => S3ClientMother::refusal(412, 'PreconditionFailed')],
+                $calls,
+            ))
+                ->appendTo(path('aws-s3://f.txt'))
+                ->append('tail')
+                ->close();
+            static::fail('Expected the changed file to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertContains('CompleteMultipartUpload f.txt if-match="v1"', $calls);
+        static::assertSame('AbortMultipartUpload f.txt', end($calls));
+    }
+
+    public function test_append_to_a_missing_key_refuses_a_key_that_appears(): void
+    {
+        $calls = [];
+
+        try {
+            aws_s3_filesystem('bucket', S3ClientMother::conditional([
+                'HeadObject' => [404, []],
+                'CompleteMultipartUpload' => S3ClientMother::refusal(412, 'PreconditionFailed'),
+            ], $calls))
+                ->appendTo(path('aws-s3://f.txt'))
+                ->append('tail')
+                ->close();
+            static::fail('Expected the key that appeared to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertContains('CompleteMultipartUpload f.txt if-none-match=*', $calls);
+    }
+
+    public function test_create_refuses_a_key_that_appears_as_an_existing_file(): void
+    {
+        $calls = [];
+
+        $this->expectException(FileExistsException::class);
+
+        aws_s3_filesystem('bucket', S3ClientMother::conditional(['CompleteMultipartUpload' => S3ClientMother::refusal(
+            412,
+            'PreconditionFailed',
+        )], $calls))
+            ->create(path('aws-s3://f.txt'))
+            ->close();
+    }
+
+    #[TestWith([200])]
+    #[TestWith([404])]
+    public function test_append_to_on_an_undeclared_endpoint_commits_without_a_condition(int $headStatus): void
+    {
+        $calls = [];
+        aws_s3_filesystem('bucket', S3ClientMother::conditional(
+            ['HeadObject' => [$headStatus, ['content-length' => '3', 'etag' => '"v1"']]],
+            $calls,
+            endpoint: 'http://localhost:9000',
+        ))
+            ->appendTo(path('aws-s3://f.txt'))
+            ->append('tail')
+            ->close();
+
+        static::assertSame('CompleteMultipartUpload f.txt', end($calls));
+    }
+
+    #[TestWith([1024, 'CopyObject', 412, 'PreconditionFailed'])]
+    #[TestWith([1024, 'CopyObject', 404, 'NoSuchKey'])]
+    #[TestWith([6291456, 'UploadPartCopy', 412, 'PreconditionFailed'])]
+    #[TestWith([6291456, 'UploadPartCopy', 404, 'NoSuchKey'])]
+    public function test_mv_of_a_source_that_changed_before_the_copy_keeps_both(
+        int $size,
+        string $copy,
+        int $status,
+        string $code,
+    ): void {
+        $calls = [];
+
+        try {
+            aws_s3_filesystem(
+                'bucket',
+                S3ClientMother::conditional([$copy => S3ClientMother::refusal($status, $code)], $calls, $size),
+                aws_s3_filesystem_options()->withCopyPartSize(5 * 1024 * 1024),
+            )->mv(path('aws-s3://src'), path('aws-s3://dst'));
+            static::fail('Expected the changed source to fail the move');
+        } catch (FileChangedException $e) {
+            static::assertSame('File changed while it was moved: aws-s3://src', $e->getMessage());
+        }
+
+        static::assertContains($copy . ' dst x-amz-copy-source-if-match="v1"', $calls);
+        static::assertSame([], preg_grep('/^DeleteObject/', $calls));
+    }
+
+    #[TestWith([1024, 412, 'PreconditionFailed'])]
+    #[TestWith([6291456, 412, 'PreconditionFailed'])]
+    #[TestWith([1024, 409, 'ConditionalRequestConflict'])]
+    public function test_mv_of_a_source_that_changed_before_the_delete_removes_the_copy(
+        int $size,
+        int $status,
+        string $code,
+    ): void {
+        $calls = [];
+
+        try {
+            aws_s3_filesystem(
+                'bucket',
+                S3ClientMother::conditional(
+                    ['DeleteObject#1' => S3ClientMother::refusal($status, $code)],
+                    $calls,
+                    $size,
+                ),
+                aws_s3_filesystem_options()->withCopyPartSize(5 * 1024 * 1024),
+            )->mv(path('aws-s3://src'), path('aws-s3://dst'));
+            static::fail('Expected the changed source to fail the move');
+        } catch (FileChangedException $e) {
+            static::assertSame('File changed while it was moved: aws-s3://src', $e->getMessage());
+        }
+
+        static::assertSame(
+            ['DeleteObject src if-match="v1"', 'DeleteObject dst if-match="copied"'],
+            array_values(preg_grep('/^DeleteObject/', $calls) ?: []),
+        );
+    }
+
+    #[TestWith([412, 'PreconditionFailed'])]
+    #[TestWith([404, 'NoSuchKey'])]
+    public function test_mv_keeps_a_target_that_another_writer_replaced(int $status, string $code): void
+    {
+        $calls = [];
+
+        $this->expectException(FileChangedException::class);
+
+        aws_s3_filesystem('bucket', S3ClientMother::conditional([
+            'DeleteObject#1' => S3ClientMother::refusal(412, 'PreconditionFailed'),
+            'DeleteObject#2' => S3ClientMother::refusal($status, $code),
+        ], $calls))->mv(path('aws-s3://src'), path('aws-s3://dst'));
+    }
+
+    public function test_mv_rethrows_a_failed_removal_of_the_copy(): void
+    {
+        $calls = [];
+
+        $this->expectException(ServerException::class);
+
+        aws_s3_filesystem('bucket', S3ClientMother::conditional([
+            'DeleteObject#1' => S3ClientMother::refusal(412, 'PreconditionFailed'),
+            'DeleteObject#2' => S3ClientMother::refusal(500, 'InternalError'),
+        ], $calls))->mv(path('aws-s3://src'), path('aws-s3://dst'));
+    }
+
+    public function test_mv_of_a_source_that_is_gone_before_the_delete_keeps_the_target(): void
+    {
+        $calls = [];
+
+        static::assertTrue(aws_s3_filesystem('bucket', S3ClientMother::conditional(
+            ['DeleteObject' => S3ClientMother::refusal(404, 'NoSuchKey')],
+            $calls,
+        ))->mv(path('aws-s3://src'), path('aws-s3://dst')));
+
+        static::assertSame('DeleteObject src if-match="v1"', end($calls));
+    }
+
+    #[TestWith([412, 'PreconditionFailed'])]
+    #[TestWith([409, 'ConditionalRequestConflict'])]
+    public function test_mv_keeps_the_target_when_a_refused_delete_finds_no_source(int $status, string $code): void
+    {
+        $calls = [];
+
+        static::assertTrue(aws_s3_filesystem('bucket', S3ClientMother::conditional([
+            'DeleteObject' => S3ClientMother::refusal($status, $code),
+            'HeadObject#2' => [404, []],
+        ], $calls))->mv(path('aws-s3://src'), path('aws-s3://dst')));
+
+        static::assertSame(
+            [
+                'HeadObject src',
+                'CopyObject dst x-amz-copy-source-if-match="v1"',
+                'DeleteObject src if-match="v1"',
+                'HeadObject src',
+            ],
+            $calls,
+        );
+    }
+
+    public function test_mv_keeps_both_when_the_delete_fails(): void
+    {
+        $calls = [];
+
+        try {
+            aws_s3_filesystem('bucket', S3ClientMother::conditional(['DeleteObject' => S3ClientMother::refusal(
+                500,
+                'InternalError',
+            )], $calls))->mv(path('aws-s3://src'), path('aws-s3://dst'));
+            static::fail('Expected the failed delete to fail the move');
+        } catch (ServerException) {
+        }
+
+        static::assertSame('DeleteObject src if-match="v1"', end($calls));
+    }
+
+    public function test_mv_rethrows_a_refused_copy_of_an_unchanged_source(): void
+    {
+        $calls = [];
+
+        $this->expectException(ClientException::class);
+
+        aws_s3_filesystem('bucket', S3ClientMother::conditional(['CopyObject' => S3ClientMother::refusal(
+            404,
+            'NoSuchBucket',
+        )], $calls))->mv(path('aws-s3://src'), path('aws-s3://dst'));
+    }
+
+    public function test_mv_on_an_undeclared_endpoint_deletes_without_a_condition(): void
+    {
+        $calls = [];
+        aws_s3_filesystem('bucket', S3ClientMother::conditional([], $calls, endpoint: 'http://localhost:9000'))->mv(
+            path('aws-s3://src'),
+            path('aws-s3://dst'),
+        );
+
+        static::assertSame(
+            ['HeadObject src', 'CopyObject dst x-amz-copy-source-if-match="v1"', 'DeleteObject src'],
+            $calls,
+        );
+    }
+
+    public function test_mv_rethrows_a_delete_in_a_missing_bucket(): void
+    {
+        $calls = [];
+
+        $this->expectException(ClientException::class);
+
+        aws_s3_filesystem('bucket', S3ClientMother::conditional(['DeleteObject' => S3ClientMother::refusal(
+            404,
+            'NoSuchBucket',
+        )], $calls))->mv(path('aws-s3://src'), path('aws-s3://dst'));
     }
 }

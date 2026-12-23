@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Flow\Filesystem\Bridge\AsyncAWS\Tests\Integration;
 
 use AsyncAws\S3\ValueObject\AwsObject;
+use Flow\Filesystem\Bridge\AsyncAWS\Tests\Double\RecordingS3Client;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\FileStatus;
@@ -14,11 +16,13 @@ use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function array_map;
+use function bin2hex;
 use function file_get_contents;
 use function Flow\Filesystem\Bridge\AsyncAWS\DSL\aws_s3_filesystem;
 use function Flow\Filesystem\Bridge\AsyncAWS\DSL\aws_s3_filesystem_options;
 use function Flow\Filesystem\DSL\path;
 use function fopen;
+use function gzencode;
 use function iterator_to_array;
 use function random_bytes;
 use function sort;
@@ -101,6 +105,27 @@ final class AsyncAWSS3FilesystemTest extends AsyncAWSS3TestCase
             TXT, $fs->readFrom(path('aws-s3://var/file.txt'))->content());
 
         $fs->rm(path('aws-s3://var/file.txt'));
+    }
+
+    public function test_appending_to_an_object_with_a_gzip_label_keeps_its_stored_bytes(): void
+    {
+        $first = (string) gzencode(str_repeat("first\n", 100));
+        $second = (string) gzencode(str_repeat("second\n", 100));
+        $this
+            ->s3Client()
+            ->putObject([
+                'Bucket' => $this->bucket(),
+                'Key' => 'file.gz',
+                'Body' => $first,
+                'ContentEncoding' => 'gzip',
+            ])
+            ->resolve();
+        $fs = aws_s3_filesystem($this->bucket(), $this->s3Client());
+
+        $fs->appendTo(path('aws-s3://file.gz'))->append($second)->close();
+
+        static::assertSame(strlen($first . $second), $fs->readFrom(path('aws-s3://file.gz'))->size());
+        static::assertSame(bin2hex($first . $second), bin2hex($fs->readFrom(path('aws-s3://file.gz'))->content()));
     }
 
     public function test_appending_nothing_to_an_empty_blob_leaves_only_that_blob(): void
@@ -564,5 +589,182 @@ final class AsyncAWSS3FilesystemTest extends AsyncAWSS3TestCase
         static::assertFalse($status->isDirectory());
 
         $fs->rm(path('aws-s3://block_blob.csv'));
+    }
+
+    public function test_chained_replaces(): void
+    {
+        $fs = aws_s3_filesystem(
+            $this->bucket(),
+            $this->s3Client(),
+            aws_s3_filesystem_options()->withConditionalWrites(),
+        );
+        $path = path('aws-s3://state.txt');
+        $this->givenFileExists($path, 'one');
+
+        $second = $fs->replace($path, $fs->readFrom($path)->version());
+        $second->append('two')->close();
+        $third = $fs->replace($path, $second->version());
+        $third->append('three')->close();
+
+        static::assertSame('three', $fs->readFrom($path)->content());
+        static::assertSame($third->version(), $fs->readFrom($path)->version());
+    }
+
+    public function test_replace_of_a_stale_version_keeps_the_object(): void
+    {
+        $fs = aws_s3_filesystem(
+            $this->bucket(),
+            $this->s3Client(),
+            aws_s3_filesystem_options()->withConditionalWrites(),
+        );
+        $path = path('aws-s3://state.txt');
+        $this->givenFileExists($path, 'one');
+        $stream = $fs->replace($path, $fs->readFrom($path)->version());
+        $stream->append('mine');
+        $this->givenFileExists($path, 'theirs');
+
+        try {
+            $stream->close();
+            static::fail('Expected the stale version to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('theirs', $fs->readFrom($path)->content());
+    }
+
+    public function test_replace_of_a_removed_object_does_not_create_it(): void
+    {
+        $fs = aws_s3_filesystem(
+            $this->bucket(),
+            $this->s3Client(),
+            aws_s3_filesystem_options()->withConditionalWrites(),
+        );
+        $path = path('aws-s3://state.txt');
+        $this->givenFileExists($path, 'one');
+        $stream = $fs->replace($path, $fs->readFrom($path)->version());
+        $fs->rm($path);
+
+        try {
+            $stream->append('mine')->close();
+            static::fail('Expected the removed object to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertNull($fs->status($path));
+    }
+
+    public function test_a_read_refuses_an_object_that_changed_since_the_first_read(): void
+    {
+        $path = path('aws-s3://state.txt');
+        $this->givenFileExists($path, 'one');
+        $stream = aws_s3_filesystem($this->bucket(), $this->s3Client())->readFrom($path);
+        $stream->read(1, 0);
+        $this->givenFileExists($path, 'two');
+
+        $this->expectException(FileChangedException::class);
+
+        $stream->read(1, 1);
+    }
+
+    public function test_append_to_keeps_the_bytes_of_another_writer(): void
+    {
+        $fs = aws_s3_filesystem(
+            $this->bucket(),
+            $this->s3Client(),
+            aws_s3_filesystem_options()->withConditionalWrites(),
+        );
+        $path = path('aws-s3://log.txt');
+        $this->givenFileExists($path, 'one');
+        $stream = $fs->appendTo($path);
+        $stream->append('mine');
+        $this->givenFileExists($path, 'theirs');
+
+        try {
+            $stream->close();
+            static::fail('Expected the append to a changed object to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('theirs', $fs->readFrom($path)->content());
+    }
+
+    public function test_append_to_a_missing_key_keeps_a_key_that_appears(): void
+    {
+        $fs = aws_s3_filesystem(
+            $this->bucket(),
+            $this->s3Client(),
+            aws_s3_filesystem_options()->withConditionalWrites(),
+        );
+        $path = path('aws-s3://log.txt');
+        $stream = $fs->appendTo($path);
+        $stream->append('mine');
+        $this->givenFileExists($path, 'theirs');
+
+        try {
+            $stream->close();
+            static::fail('Expected the append to a key that appeared to be refused');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('theirs', $fs->readFrom($path)->content());
+    }
+
+    public function test_mv_refuses_a_source_that_changes_before_the_copy(): void
+    {
+        $client = new RecordingS3Client($this->s3Client()->getConfiguration());
+        $fs = aws_s3_filesystem($this->bucket(), $client);
+        $this->givenFileExists(path('aws-s3://src.txt'), 'one');
+        $client->beforeCopyObject = fn() => $this->givenFileExists(path('aws-s3://src.txt'), 'theirs');
+
+        try {
+            $fs->mv(path('aws-s3://src.txt'), path('aws-s3://dst.txt'));
+            static::fail('Expected the changed source to fail the move');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('theirs', $fs->readFrom(path('aws-s3://src.txt'))->content());
+        static::assertNull($fs->status(path('aws-s3://dst.txt')));
+    }
+
+    public function test_mv_refuses_a_source_that_changes_before_the_delete(): void
+    {
+        $client = new RecordingS3Client($this->s3Client()->getConfiguration());
+        $fs = aws_s3_filesystem($this->bucket(), $client, aws_s3_filesystem_options()->withConditionalWrites());
+        $this->givenFileExists(path('aws-s3://src.txt'), 'one');
+        $client->beforeDeleteObject = fn() => $this->givenFileExists(path('aws-s3://src.txt'), 'theirs');
+
+        try {
+            $fs->mv(path('aws-s3://src.txt'), path('aws-s3://dst.txt'));
+            static::fail('Expected the changed source to fail the move');
+        } catch (FileChangedException) {
+        }
+
+        static::assertSame('theirs', $fs->readFrom(path('aws-s3://src.txt'))->content());
+        static::assertNull($fs->status(path('aws-s3://dst.txt')));
+    }
+
+    public function test_mv_keeps_the_target_when_the_source_is_gone_before_the_delete(): void
+    {
+        $client = new RecordingS3Client($this->s3Client()->getConfiguration());
+        $fs = aws_s3_filesystem($this->bucket(), $client, aws_s3_filesystem_options()->withConditionalWrites());
+        $this->givenFileExists(path('aws-s3://src.txt'), 'one');
+        $client->beforeDeleteObject = function (): void {
+            $this->s3Client()->deleteObject(['Bucket' => $this->bucket(), 'Key' => 'src.txt'])->resolve();
+        };
+
+        static::assertTrue($fs->mv(path('aws-s3://src.txt'), path('aws-s3://dst.txt')));
+        static::assertSame('one', $fs->readFrom(path('aws-s3://dst.txt'))->content());
+    }
+
+    public function test_an_abandoned_stream_leaves_no_upload_behind(): void
+    {
+        $stream = aws_s3_filesystem($this->bucket(), $this->s3Client())->writeTo(path('aws-s3://partial.txt'));
+        $stream->append('partial');
+        unset($stream);
+
+        static::assertSame(
+            [],
+            iterator_to_array($this->s3Client()->listMultipartUploads(['Bucket' => $this->bucket()])->getUploads()),
+        );
     }
 }

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\Azure;
 
-use Flow\Azure\SDK\BlobService\BlockBlob\Block;
-use Flow\Azure\SDK\BlobService\BlockBlob\BlockList;
-use Flow\Azure\SDK\BlobService\BlockBlob\BlockState;
-use Flow\Azure\SDK\BlobService\PutBlockBlobBlockList\PutBlockBlobBlockListOptions;
+use Flow\Azure\SDK\BlobService\CopyBlob\CopyBlobOptions;
+use Flow\Azure\SDK\BlobService\DeleteBlob\DeleteBlobOptions;
 use Flow\Azure\SDK\Exception\AzureException;
 use Flow\Filesystem\DestinationStream;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\InvalidSchemeException;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\FileStatus;
@@ -22,16 +21,12 @@ use Flow\Filesystem\SourceStream;
 use Generator;
 use SensitiveParameter;
 
-use function bin2hex;
-use function ceil;
 use function count;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_string;
+use function in_array;
 use function ltrim;
-use function max;
-use function min;
-use function random_bytes;
 use function rawurldecode;
 use function sprintf;
 use function str_ends_with;
@@ -46,10 +41,6 @@ use function trim;
  */
 final readonly class AzureBlobFilesystem implements Filesystem
 {
-    private const int AZURE_MAX_BLOCK_SIZE = 4000 * 1024 * 1024;
-
-    private const int AZURE_MAX_BLOCKS = 50_000;
-
     private const int BLOB_BATCH_LIMIT = 256;
 
     public function __construct(
@@ -204,37 +195,68 @@ final readonly class AzureBlobFilesystem implements Filesystem
             $to->uri(),
             $from->uri(),
         ));
-        $size = $properties->size();
+        $etag = $properties->etag();
+        $copyOptions = new CopyBlobOptions();
+        $deleteOptions = new DeleteBlobOptions();
 
-        if ($size <= $this->options->copyPartSize()) {
-            $service->copyBlob($source, $target);
-        } else {
-            $part = min(
-                max($this->options->copyPartSize(), (int) ceil($size / self::AZURE_MAX_BLOCKS)),
-                self::AZURE_MAX_BLOCK_SIZE,
-            );
-            $blocks = [];
-
-            for ($first = 0; $first < $size; $first += $part) {
-                $blockId = bin2hex(random_bytes(16));
-                $service->putBlockBlobBlockFromBlob($target, $blockId, $source, $first, min($first + $part, $size) - 1);
-                $blocks[] = new Block($blockId, BlockState::UNCOMMITTED);
-            }
-
-            $service->putBlockBlobBlockList(
-                $target,
-                new BlockList(...$blocks),
-                new PutBlockBlobBlockListOptions()
-                    ->withContentType($properties->contentType())
-                    ->withContentEncoding($properties->contentEncoding())
-                    ->withContentLanguage($properties->contentLanguage())
-                    ->withCacheControl($properties->cacheControl())
-                    ->withContentDisposition($properties->contentDisposition())
-                    ->withMetadata($properties->metadata()),
-            );
+        if ($etag !== null) {
+            $copyOptions->withSourceIfMatch($etag);
+            $deleteOptions->withIfMatch($etag);
         }
 
-        $service->deleteBlob($source);
+        try {
+            if ($properties->size() <= $this->options->copyPartSize()) {
+                $copied = $service->copyBlob($source, $target, $copyOptions);
+            } else {
+                $stream = AzureBlobDestinationStream::openCopy(
+                    $service,
+                    $from,
+                    $properties,
+                    $to,
+                    $this->options->copyPartSize(),
+                    $this->options->blockFactory(),
+                    $this->options->blockSize(),
+                );
+                $stream->close();
+                $copied = $stream->version();
+            }
+        } catch (FileChangedException $e) {
+            throw new FileChangedException('File changed while it was moved: ' . $from->uri(), previous: $e);
+        } catch (AzureException $e) {
+            $changed =
+                $e->response->getStatusCode() === 412
+                || $e->response->getStatusCode() === 404
+                && $e->response->getHeaderLine('x-ms-error-code') === 'BlobNotFound';
+
+            throw $etag !== null && $changed
+                ? new FileChangedException('File changed while it was moved: ' . $from->uri(), previous: $e)
+                : $e;
+        }
+
+        try {
+            $service->deleteBlob($source, $deleteOptions);
+        } catch (AzureException $e) {
+            if (
+                $e->response->getStatusCode() === 404
+                && $e->response->getHeaderLine('x-ms-error-code') === 'BlobNotFound'
+            ) {
+                return true;
+            }
+
+            if ($etag === null || $e->response->getStatusCode() !== 412) {
+                throw $e;
+            }
+
+            try {
+                $service->deleteBlob($target, new DeleteBlobOptions()->withIfMatch($copied));
+            } catch (AzureException $targetException) {
+                if (!in_array($targetException->response->getStatusCode(), [404, 412], true)) {
+                    throw $targetException;
+                }
+            }
+
+            throw new FileChangedException('File changed while it was moved: ' . $from->uri(), previous: $e);
+        }
 
         return true;
     }
@@ -244,6 +266,23 @@ final readonly class AzureBlobFilesystem implements Filesystem
         $this->mount->supports($path) || throw new InvalidSchemeException($path->protocol(), $this->mount->protocol);
 
         return new AzureBlobSourceStream($path, $this->blobService->blobService());
+    }
+
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        if ($path->isEqual($this->getSystemTmpDir())) {
+            throw new RuntimeException('Cannot write to system tmp directory');
+        }
+
+        $this->mount->supports($path) || throw new InvalidSchemeException($path->protocol(), $this->mount->protocol);
+
+        return AzureBlobDestinationStream::openReplacing(
+            $this->blobService->blobService(),
+            $path,
+            $version,
+            $this->options->blockFactory(),
+            $this->options->blockSize(),
+        );
     }
 
     public function rm(Path $path, bool $recursive = true): bool

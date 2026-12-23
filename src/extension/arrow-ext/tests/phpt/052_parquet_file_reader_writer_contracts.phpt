@@ -156,6 +156,11 @@ $inner = new class($filesystem->writeTo(path('memory://append.parquet'))) implem
     {
         return $this->stream->path();
     }
+
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
 };
 $appending = $writer(new FailingAppendDestinationStream($inner));
 $appending->writeRow(['id' => 1, 'name' => 'a']);
@@ -193,6 +198,11 @@ $reentrant = new class($filesystem->writeTo(path('memory://reentrant.parquet')))
     public function path(): Flow\Filesystem\Path
     {
         return $this->stream->path();
+    }
+
+    public function version(): string
+    {
+        return $this->stream->version();
     }
 };
 $reentrant->writer = $writer($reentrant);

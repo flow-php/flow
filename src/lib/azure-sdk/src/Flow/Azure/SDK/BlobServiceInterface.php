@@ -30,7 +30,14 @@ use Psr\Http\Client\ClientExceptionInterface;
 
 interface BlobServiceInterface
 {
-    public function copyBlob(string $fromBlob, string $toBlob, CopyBlobOptions $options = new CopyBlobOptions()): void;
+    /**
+     * @return non-empty-string the ETag of the target
+     */
+    public function copyBlob(
+        string $fromBlob,
+        string $toBlob,
+        CopyBlobOptions $options = new CopyBlobOptions(),
+    ): string;
 
     public function deleteBlob(string $blob, DeleteBlobOptions $options = new DeleteBlobOptions()): void;
 
@@ -68,13 +75,15 @@ interface BlobServiceInterface
 
     /**
      * @param null|resource|string $content
+     *
+     * @return non-empty-string the ETag of the blob
      */
     public function putBlockBlob(
         string $path,
         $content = null,
         ?int $size = null,
         PutBlockBlobOptions $options = new PutBlockBlobOptions(),
-    ): void;
+    ): string;
 
     /**
      * @param resource|string $content
@@ -96,12 +105,15 @@ interface BlobServiceInterface
         PutBlockBlobBlockOptions $options = new PutBlockBlobBlockOptions(),
     ): void;
 
+    /**
+     * @return non-empty-string the ETag of the blob
+     */
     public function putBlockBlobBlockList(
         string $path,
         BlockList $blockList,
         PutBlockBlobBlockListOptions $options = new PutBlockBlobBlockListOptions(),
         Serializer $serializer = new SimpleXMLSerializer(),
-    ): void;
+    ): string;
 
     public function putContainer(CreateContainerOptions $options = new CreateContainerOptions()): void;
 }

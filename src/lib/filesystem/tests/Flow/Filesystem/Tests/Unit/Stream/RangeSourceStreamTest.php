@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\Filesystem\Tests\Unit\Stream;
 
 use Flow\Filesystem\Exception\InvalidArgumentException;
+use Flow\Filesystem\SourceStream;
 use Flow\Filesystem\Stream\RangeSourceStream;
 use Flow\Filesystem\Stream\StringSourceStream;
 use Flow\Filesystem\Tests\Context\ReadLinesContext;
@@ -144,5 +145,13 @@ final class RangeSourceStreamTest extends TestCase
             3,
             new RangeSourceStream(new StringSourceStream(path('memory://range.bin'), 'abcdefg'), 2, 5)->size(),
         );
+    }
+
+    public function test_version_delegates_to_the_inner_stream(): void
+    {
+        $inner = $this->createStub(SourceStream::class);
+        $inner->method('version')->willReturn('etag');
+
+        static::assertSame('etag', new RangeSourceStream($inner, 0, 1)->version());
     }
 }

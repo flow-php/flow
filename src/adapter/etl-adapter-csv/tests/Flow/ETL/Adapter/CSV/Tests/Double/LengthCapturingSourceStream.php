@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\CSV\Tests\Double;
 
+use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
 use Flow\Filesystem\SourceStream;
 use Generator;
@@ -72,5 +73,10 @@ final class LengthCapturingSourceStream implements SourceStream
     public function size(): int
     {
         return strlen($this->contents);
+    }
+
+    public function version(): string
+    {
+        throw new RuntimeException("{$this->path->uri()} has no version, its filesystem does not support replace()");
     }
 }

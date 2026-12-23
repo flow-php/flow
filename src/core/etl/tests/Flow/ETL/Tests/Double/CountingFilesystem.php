@@ -98,6 +98,11 @@ final class CountingFilesystem implements Filesystem
         return $this->openedStreams[] = new ClosingSpySourceStream($this->inner->readFrom($path));
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        return $this->inner->replace($path, $version);
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         return $this->inner->rm($path, $recursive);

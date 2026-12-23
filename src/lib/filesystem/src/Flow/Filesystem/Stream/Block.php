@@ -8,13 +8,16 @@ use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
 
+use function fclose;
 use function file_exists;
 use function fopen;
 use function fwrite;
+use function getmypid;
 use function gettype;
 use function is_resource;
 use function stream_copy_to_stream;
 use function strlen;
+use function unlink;
 
 class Block
 {
@@ -22,6 +25,8 @@ class Block
      * @var resource
      */
     private $handle;
+
+    private int|false $pid;
 
     private int $size = 0;
 
@@ -53,6 +58,23 @@ class Block
         }
 
         $this->handle = $handle;
+        $this->pid = getmypid();
+    }
+
+    public function __destruct()
+    {
+        // a forked child must not remove the file of its parent
+        if ($this->pid !== getmypid()) {
+            return;
+        }
+
+        if (is_resource($this->handle)) {
+            fclose($this->handle);
+        }
+
+        if (file_exists($this->path->path())) {
+            unlink($this->path->path());
+        }
     }
 
     /**

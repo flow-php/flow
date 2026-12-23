@@ -75,6 +75,9 @@ $sdk = azure_blob_service(
 );
 ```
 
+If you use Guzzle, create it with `new Client(['decode_content' => false])`. Otherwise `getBlob()` throws for a blob
+with `Content-Encoding: gzip`, because Guzzle unpacks the body.
+
 ## Copy from another blob
 
 ```php
@@ -88,3 +91,53 @@ $sdk->putBlockBlobBlockFromBlob('final/big.parquet', $blockId, 'staging/big.parq
 Both calls sign the source with a read-only SAS for that one blob, valid for 15 minutes. `copyBlob()` is synchronous.
 It throws for a copy that is not finished and for a source above 256 MiB. For a larger source, copy ranges with
 `putBlockBlobBlockFromBlob()` and commit them with `putBlockBlobBlockList()`.
+
+## Conditional requests
+
+`putBlockBlob()`, `putBlockBlobBlockList()` and `copyBlob()` return the ETag of the blob that they wrote.
+`BlobProperties::etag()` and `BlobContent::etag()` give the ETag of the blob that you read, or `null` when the answer
+has none.
+
+```php
+<?php
+
+use Flow\Azure\SDK\BlobService\CopyBlob\CopyBlobOptions;
+use Flow\Azure\SDK\BlobService\DeleteBlob\DeleteBlobOptions;
+use Flow\Azure\SDK\BlobService\GetBlob\GetBlobOptions;
+use Flow\Azure\SDK\BlobService\PutBlockBlob\PutBlockBlobOptions;
+
+$etag = $sdk->putBlockBlob('a.txt', 'one', 3);
+
+$sdk->getBlob('a.txt', (new GetBlobOptions())->withIfMatch($etag))->content();
+$sdk->copyBlob('a.txt', 'b.txt', (new CopyBlobOptions())->withSourceIfMatch($etag));
+
+$new = $sdk->putBlockBlob('a.txt', 'two', 3, (new PutBlockBlobOptions())->withIfMatch($etag));
+$sdk->deleteBlob('a.txt', (new DeleteBlobOptions())->withIfMatch($new));
+```
+
+If the blob has another ETag, the service answers 412 and the call throws `AzureException`. `withIfMatch()` is also on
+`GetBlobPropertiesOptions` and `PutBlockBlobBlockListOptions`. `withSourceIfMatch()` is also on
+`PutBlockBlobBlockOptions`, for `putBlockBlobBlockFromBlob()`.
+
+## Blob properties
+
+```php
+<?php
+
+use Flow\Azure\SDK\BlobService\PutBlockBlob\PutBlockBlobOptions;
+
+$sdk->putBlockBlob(
+    'orders.csv',
+    $csv,
+    strlen($csv),
+    (new PutBlockBlobOptions())
+        ->withContentType('text/csv')
+        ->withContentEncoding('identity')
+        ->withContentLanguage('en')
+        ->withCacheControl('no-cache')
+        ->withContentDisposition('attachment')
+        ->withMetadata(['origin' => 'export']),
+);
+```
+
+`PutBlockBlobBlockListOptions` has the same methods. A write without them resets the properties of an existing blob.

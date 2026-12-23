@@ -11,6 +11,7 @@ use AsyncAws\S3\Result\HeadObjectOutput;
 use AsyncAws\S3\S3Client;
 use Flow\Filesystem\Bridge\AsyncAWS\AsyncAWSS3DesintationStream\AsyncAWSS3BlockLifecycle;
 use Flow\Filesystem\DestinationStream;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\RuntimeException;
@@ -23,6 +24,7 @@ use Throwable;
 use function ceil;
 use function fclose;
 use function fopen;
+use function getmypid;
 use function gettype;
 use function is_resource;
 use function ltrim;
@@ -42,12 +44,27 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
 
     private bool $closed;
 
+    private bool $exclusive = false;
+
+    private ?string $ifMatch = null;
+
     private ?string $ifNoneMatch = null;
 
     /**
      * @var null|array{source: Path, first: int, last: int}
      */
     private ?array $pendingTail = null;
+
+    private int|false $pid;
+
+    private ?string $sourceEtag = null;
+
+    private bool $sourceGzipLabel = false;
+
+    /**
+     * @var null|non-empty-string
+     */
+    private ?string $version = null;
 
     public function __construct(
         private readonly S3Client $s3Client,
@@ -58,6 +75,19 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
         private readonly BlockList $blockList,
     ) {
         $this->closed = false;
+        $this->pid = getmypid();
+    }
+
+    public function __destruct()
+    {
+        if ($this->closed || $this->pid !== getmypid()) {
+            return;
+        }
+
+        try {
+            $this->abort();
+        } catch (Throwable) {
+        }
     }
 
     /**
@@ -70,6 +100,7 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
         BlockFactory $blockFactory = new NativeLocalFileBlocksFactory(),
         int $blockSize = self::S3_MIN_PART_SIZE,
         int $copyPartSize = 256 * 1024 * 1024,
+        bool $conditionalWrites = false,
     ): self {
         try {
             $objectHead = $s3Client->headObject([
@@ -78,10 +109,25 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
             ]);
             $objectHead->resolve();
         } catch (NoSuchKeyException) {
-            return self::openBlank($s3Client, $bucket, $path, $blockFactory, $blockSize);
+            $stream = self::openBlank($s3Client, $bucket, $path, $blockFactory, $blockSize);
+            $stream->ifNoneMatch = $conditionalWrites ? '*' : null;
+
+            return $stream;
         }
 
-        return self::openCopy($s3Client, $bucket, $path, $objectHead, $path, $copyPartSize, $blockFactory, $blockSize);
+        $stream = self::openCopy(
+            $s3Client,
+            $bucket,
+            $path,
+            $objectHead,
+            $path,
+            $copyPartSize,
+            $blockFactory,
+            $blockSize,
+        );
+        $stream->ifMatch = $conditionalWrites ? $objectHead->getEtag() : null;
+
+        return $stream;
     }
 
     /**
@@ -107,6 +153,7 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
     /**
      * @param int<1, max> $blockSize
      *
+     * @throws FileChangedException when the source is no longer the version of its head, the upload is aborted
      * @throws InvalidArgumentException when the copy part size is outside 5 MiB and 5 GB
      * @throws RuntimeException when a part copy returns no ETag, the upload is aborted
      */
@@ -142,6 +189,8 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
             $blockFactory,
             $blockSize,
         );
+        $stream->sourceEtag = $sourceHead->getEtag();
+        $stream->sourceGzipLabel = $sourceHead->getContentEncoding() === 'gzip';
         $sourceSize = $sourceHead->getContentLength() ?? 0;
         $partSize = max($copyPartSize, (int) ceil($sourceSize / self::S3_MAX_PARTS));
         $first = 0;
@@ -177,6 +226,24 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
     ): self {
         $stream = self::openBlank($s3Client, $bucket, $path, $blockFactory, $blockSize);
         $stream->ifNoneMatch = '*';
+        $stream->exclusive = true;
+
+        return $stream;
+    }
+
+    /**
+     * @param int<1, max> $blockSize
+     */
+    public static function openReplacing(
+        S3Client $s3Client,
+        string $bucket,
+        Path $path,
+        string $version,
+        BlockFactory $blockFactory = new NativeLocalFileBlocksFactory(),
+        int $blockSize = self::S3_MIN_PART_SIZE,
+    ): self {
+        $stream = self::openBlank($s3Client, $bucket, $path, $blockFactory, $blockSize);
+        $stream->ifMatch = $version;
 
         return $stream;
     }
@@ -243,7 +310,10 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
                 $this->complete($this->blockList->toArray());
             }
         } catch (Throwable $e) {
-            $this->abort();
+            try {
+                $this->abort();
+            } catch (Throwable) {
+            }
 
             throw $e;
         }
@@ -281,14 +351,23 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
         return $this->path;
     }
 
+    public function version(): string
+    {
+        return (
+            $this->version ?? throw new RuntimeException(
+                "{$this->path->uri()} has no version before a successful close()",
+            )
+        );
+    }
+
     private function abort(): void
     {
+        $this->closed = true;
         $this->s3Client->abortMultipartUpload([
             'Bucket' => $this->bucket,
             'Key' => ltrim($this->path->path(), '/'),
             'UploadId' => $this->uploadId,
         ])->resolve();
-        $this->closed = true;
     }
 
     private function appendPendingTail(): void
@@ -299,22 +378,30 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
 
         ['source' => $source, 'first' => $first, 'last' => $last] = $this->pendingTail;
 
-        $this->blocks->append(
-            $this->s3Client
+        try {
+            $tail = $this->s3Client
                 ->getObject([
                     'Bucket' => $this->bucket,
                     'Key' => ltrim($source->path(), '/'),
                     'Range' => "bytes={$first}-{$last}",
+                    'IfMatch' => $this->sourceEtag,
+                    // the HTTP client unpacks a body with a gzip label
+                    'ResponseContentEncoding' => $this->sourceGzipLabel ? 'identity' : null,
                 ])
                 ->getBody()
-                ->getContentAsString(),
-        );
+                ->getContentAsString();
+        } catch (ClientException $e) {
+            throw $this->sourceRefusal($e, $source);
+        }
+
+        $this->blocks->append($tail);
         $this->pendingTail = null;
     }
 
     /**
      * @param array<array{PartNumber: int, ETag: null|string}> $parts
      *
+     * @throws FileChangedException when the key is no longer the version that the stream replaces or appends to
      * @throws FileExistsException when the stream is exclusive and the key exists
      * @throws RuntimeException when the stream is exclusive and a write conflicts, or the upload returned no ETag
      */
@@ -325,13 +412,21 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
                 'Bucket' => $this->bucket,
                 'Key' => ltrim($this->path->path(), '/'),
                 'UploadId' => $this->uploadId,
+                'IfMatch' => $this->ifMatch,
                 'IfNoneMatch' => $this->ifNoneMatch,
                 'MultipartUpload' => ['Parts' => $parts],
             ])->getEtag();
         } catch (ClientException $e) {
             $status = $e->getResponse()->getStatusCode();
 
-            if ($this->ifNoneMatch === null || $status !== 409 && $status !== 412) {
+            if (!$this->exclusive) {
+                throw ($this->ifMatch !== null || $this->ifNoneMatch !== null)
+                && ($status === 409 || $status === 412 || $e->getAwsCode() === 'NoSuchKey')
+                    ? new FileChangedException('File changed since it was read: ' . $this->path->uri(), previous: $e)
+                    : $e;
+            }
+
+            if ($status !== 409 && $status !== 412) {
                 throw $e;
             }
 
@@ -344,12 +439,14 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
             throw new FileExistsException('File already exists: ' . $this->path->uri());
         }
 
-        if ($etag === null) {
+        if ($etag === null || $etag === '') {
             throw new RuntimeException(sprintf(
                 'S3 CompleteMultipartUpload of "%s" returned no ETag, the upload is aborted',
                 $this->path->uri(),
             ));
         }
+
+        $this->version = $etag;
     }
 
     private function completeWithAnEmptyPart(): void
@@ -375,23 +472,30 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
     }
 
     /**
+     * @throws FileChangedException when the source is no longer the version of its head
      * @throws RuntimeException when the part copy returns no ETag
      */
     private function copyPart(Path $source, int $first, int $last): void
     {
         $partNumber = $this->blockList->count() + 1;
-        $etag = $this->s3Client
-            ->uploadPartCopy([
-                'Bucket' => $this->bucket,
-                'Key' => ltrim($this->path->path(), '/'),
-                'UploadId' => $this->uploadId,
-                'PartNumber' => $partNumber,
-                'CopySource' => $this->bucket . '/' . ltrim($source->path(), '/'),
-                'CopySourceRange' =>
-                    $first === 0 && ($last + 1) < self::S3_MIN_PART_SIZE ? null : "bytes={$first}-{$last}",
-            ])
-            ->getCopyPartResult()
-            ?->getEtag();
+
+        try {
+            $etag = $this->s3Client
+                ->uploadPartCopy([
+                    'Bucket' => $this->bucket,
+                    'Key' => ltrim($this->path->path(), '/'),
+                    'UploadId' => $this->uploadId,
+                    'PartNumber' => $partNumber,
+                    'CopySource' => $this->bucket . '/' . ltrim($source->path(), '/'),
+                    'CopySourceIfMatch' => $this->sourceEtag,
+                    'CopySourceRange' =>
+                        $first === 0 && ($last + 1) < self::S3_MIN_PART_SIZE ? null : "bytes={$first}-{$last}",
+                ])
+                ->getCopyPartResult()
+                ?->getEtag();
+        } catch (ClientException $e) {
+            throw $this->sourceRefusal($e, $source);
+        }
 
         if ($etag === null) {
             throw new RuntimeException(sprintf(
@@ -403,5 +507,13 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
         }
 
         $this->blockList->add($etag);
+    }
+
+    private function sourceRefusal(ClientException $e, Path $source): ClientException|FileChangedException
+    {
+        return $this->sourceEtag !== null
+        && ($e->getResponse()->getStatusCode() === 412 || $e->getAwsCode() === 'NoSuchKey')
+            ? new FileChangedException('File changed since it was read: ' . $source->uri(), previous: $e)
+            : $e;
     }
 }

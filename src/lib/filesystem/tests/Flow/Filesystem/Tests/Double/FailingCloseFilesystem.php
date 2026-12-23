@@ -78,6 +78,11 @@ final class FailingCloseFilesystem implements Filesystem
         return $this->inner->readFrom($path);
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        return $this->inner->replace($path, $version);
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         return $this->inner->rm($path, $recursive);

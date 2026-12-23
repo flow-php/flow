@@ -90,6 +90,11 @@ final class LengthCapturingFilesystem implements Filesystem
         );
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        return $this->wrapped->replace($path, $version);
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         return $this->wrapped->rm($path, $recursive);

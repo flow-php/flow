@@ -136,6 +136,11 @@ final class SFTPDestinationStream implements DestinationStream
         return $this->path;
     }
 
+    public function version(): string
+    {
+        throw new RuntimeException("{$this->path->uri()} has no version, its filesystem does not support replace()");
+    }
+
     private function createEmptyFile(): void
     {
         if ($this->mode === WriteMode::APPEND && $this->sftp->is_file($this->remotePath)) {

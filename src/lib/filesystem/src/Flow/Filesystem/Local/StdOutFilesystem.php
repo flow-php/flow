@@ -91,6 +91,11 @@ final class StdOutFilesystem implements Filesystem
         throw new RuntimeException('Cannot read from stdout');
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        throw new RuntimeException('Cannot replace files conditionally in stdout');
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         throw new RuntimeException('Cannot remove files from stdout');

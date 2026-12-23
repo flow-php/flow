@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Tests\Integration;
 
+use Closure;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
+use Flow\Filesystem\SourceStream;
 use Flow\Filesystem\Tests\Context\ReadLinesContext;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,6 +15,7 @@ use PHPUnit\Framework\Attributes\DataProviderExternal;
 
 use function Flow\Filesystem\DSL\native_local_filesystem;
 use function Flow\Filesystem\DSL\path;
+use function hash;
 use function implode;
 use function iterator_to_array;
 use function rename;
@@ -32,6 +35,16 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
         yield [30];
         yield [40];
         yield [1024];
+    }
+
+    /**
+     * @return \Generator<string, array{Closure(SourceStream): mixed}>
+     */
+    public static function partial_reads(): Generator
+    {
+        yield 'read' => [static fn(SourceStream $stream): mixed => $stream->read(1, 0)];
+        yield 'iterate' => [static fn(SourceStream $stream): mixed => $stream->iterate(1)->current()];
+        yield 'readLines' => [static fn(SourceStream $stream): mixed => $stream->readLines()->current()];
     }
 
     public function test_size_reads_the_open_file(): void
@@ -186,5 +199,91 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
         static::assertSame($expected, iterator_to_array($stream->readLines($separator, $length)));
 
         $stream->close();
+    }
+
+    public function test_version_is_equal_before_and_after_content(): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'first');
+        $fs = native_local_filesystem();
+        $before = $fs->readFrom(path(__DIR__ . '/var/file.txt'));
+        $after = $fs->readFrom(path(__DIR__ . '/var/file.txt'));
+
+        static::assertSame(hash('xxh128', 'first'), $before->version());
+        static::assertSame('first', $before->content());
+        static::assertSame('first', $after->content());
+        static::assertSame($before->version(), $after->version());
+
+        $before->close();
+        $after->close();
+    }
+
+    public function test_version_belongs_to_the_first_content_after_an_in_place_write(): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'first');
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+        $stream->content();
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'other');
+
+        static::assertSame('other', $stream->content());
+
+        $stream->close();
+
+        static::assertSame(hash('xxh128', 'first'), $stream->version());
+    }
+
+    public function test_version_before_any_read_is_kept_after_an_in_place_write(): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'first');
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+        $stream->version();
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'other');
+
+        static::assertSame('other', $stream->content());
+        static::assertSame(hash('xxh128', 'first'), $stream->version());
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $read
+     */
+    #[DataProvider('partial_reads')]
+    public function test_version_after_a_partial_read_is_refused_also_after_content(Closure $read): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'first');
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+        $read($stream);
+        $stream->content();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Call version() before you read ');
+
+        $stream->version();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $read
+     */
+    #[DataProvider('partial_reads')]
+    public function test_version_taken_before_a_partial_read_is_kept(Closure $read): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'first');
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+        $version = $stream->version();
+        $read($stream);
+
+        static::assertSame($version, $stream->version());
+    }
+
+    public function test_version_of_a_closed_unread_stream_is_refused(): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', 'first');
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+        $stream->close();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Cannot read from closed stream');
+
+        $stream->version();
     }
 }

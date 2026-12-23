@@ -329,10 +329,15 @@ flow_filesystem:
           options:
             block_size: 6291456
             bulk_delete: true          # false: 1 DeleteObject per key, for stores without DeleteObjects
+            conditional_writes: false  # true: the store at a custom endpoint supports If-Match
             copy_part_size: 268435456  # mv() above this size copies in ranged parts
 ```
 
 `client.http` cannot be combined with `http_client_service_id` or `logger_service_id`.
+
+AWS endpoints do not need `conditional_writes`. A custom endpoint refuses `replace()` without it, and neither the final
+write of `appendTo()` nor the delete of `mv()` is protected. If you set it for a store that ignores `If-Match`, updates
+are lost and no exception tells you.
 
 If a `client.*` key is null, the bundle omits it from the AsyncAws resolution chain. Thus credential
 discovery from the environment still works.

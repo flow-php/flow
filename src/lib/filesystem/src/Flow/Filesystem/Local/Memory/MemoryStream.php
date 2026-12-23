@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Flow\Filesystem\Local\Memory;
 
 use Flow\Filesystem\DestinationStream;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
-use Flow\Filesystem\SourceStream;
 use Generator;
 
 use function fclose;
@@ -18,6 +18,7 @@ use function fread;
 use function fseek;
 use function fstat;
 use function fwrite;
+use function hash;
 use function is_resource;
 use function stream_get_contents;
 use function stream_get_line;
@@ -25,8 +26,13 @@ use function strlen;
 
 use const PHP_INT_MAX;
 
-final class MemoryStream implements DestinationStream, SourceStream
+final class MemoryStream implements DestinationStream
 {
+    /**
+     * @var null|non-empty-string
+     */
+    private ?string $version = null;
+
     /**
      * @param resource $handle
      */
@@ -34,6 +40,7 @@ final class MemoryStream implements DestinationStream, SourceStream
         private $handle,
         private readonly Path $path,
         private ?Memory $registerIn = null,
+        private readonly ?string $replaces = null,
     ) {
         if (!is_resource($this->handle)) {
             throw new InvalidArgumentException('Invalid memory stream handle');
@@ -67,6 +74,7 @@ final class MemoryStream implements DestinationStream, SourceStream
     /**
      * We are not closing memory streams, in order to cleanup memory use rm on Memory Filesystem.
      *
+     * @throws FileChangedException when the stream replaces a version that the path no longer holds
      * @throws FileExistsException when the path is already registered
      */
     public function close(): void
@@ -77,7 +85,15 @@ final class MemoryStream implements DestinationStream, SourceStream
 
         $memory = $this->registerIn;
         $this->registerIn = null;
-        $memory->register($this->path, $this);
+
+        if ($this->replaces === null) {
+            $memory->register($this->path, $this);
+
+            return;
+        }
+
+        $memory->replace($this->path, $this, $this->replaces);
+        $this->version = hash('xxh128', $this->content());
     }
 
     public function content(): string
@@ -106,6 +122,11 @@ final class MemoryStream implements DestinationStream, SourceStream
         return true;
     }
 
+    /**
+     * @param int<1, max> $length
+     *
+     * @return Generator<string>
+     */
     public function iterate(int $length = 1): Generator
     {
         fseek($this->handle, 0);
@@ -127,6 +148,12 @@ final class MemoryStream implements DestinationStream, SourceStream
         return (string) fread($this->handle, $length);
     }
 
+    /**
+     * @param non-empty-string $separator
+     * @param null|int<1, max> $length
+     *
+     * @return Generator<string>
+     */
     public function readLines(string $separator = "\n", ?int $length = null): Generator
     {
         fseek($this->handle, 0);
@@ -147,5 +174,14 @@ final class MemoryStream implements DestinationStream, SourceStream
         $stat = fstat($this->handle);
 
         return $stat['size'] ?? null;
+    }
+
+    public function version(): string
+    {
+        return (
+            $this->version ?? throw new RuntimeException(
+                "read {$this->path->uri()} for its version, only replace() knows the version that it wrote",
+            )
+        );
     }
 }

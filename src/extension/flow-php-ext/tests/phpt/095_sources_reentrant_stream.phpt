@@ -73,6 +73,11 @@ final class HookedStream implements SourceStream
     {
         return $this->stream->size();
     }
+
+    public function version(): string
+    {
+        return $this->stream->version();
+    }
 }
 
 $schema = schema(int_schema('id'));

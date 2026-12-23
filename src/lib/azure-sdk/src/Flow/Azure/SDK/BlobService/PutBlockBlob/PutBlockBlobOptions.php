@@ -11,13 +11,28 @@ final class PutBlockBlobOptions implements EndpointOptions
 {
     private string $userAgentHeader = 'flow-php/azure-sdk';
 
+    private ?string $cacheControl = null;
+
+    private ?string $contentDisposition = null;
+
+    private ?string $contentEncoding = null;
+
+    private ?string $contentLanguage = null;
+
+    private ?string $contentType = null;
+
     private ?string $encryptionAlgorithm = null;
 
     private ?string $encryptionKey = null;
 
     private ?string $encryptionKeySha256 = null;
 
+    private ?string $ifMatch = null;
+
     private ?string $ifNoneMatch = null;
+
+    /** @var array<string, string> */
+    private array $metadata = [];
 
     private ?string $requestId = null;
 
@@ -57,6 +72,34 @@ final class PutBlockBlobOptions implements EndpointOptions
             $headers['If-None-Match'] = $this->ifNoneMatch;
         }
 
+        if ($this->contentType !== null) {
+            $headers['x-ms-blob-content-type'] = $this->contentType;
+        }
+
+        if ($this->contentEncoding !== null) {
+            $headers['x-ms-blob-content-encoding'] = $this->contentEncoding;
+        }
+
+        if ($this->contentLanguage !== null) {
+            $headers['x-ms-blob-content-language'] = $this->contentLanguage;
+        }
+
+        if ($this->cacheControl !== null) {
+            $headers['x-ms-blob-cache-control'] = $this->cacheControl;
+        }
+
+        if ($this->contentDisposition !== null) {
+            $headers['x-ms-blob-content-disposition'] = $this->contentDisposition;
+        }
+
+        foreach ($this->metadata as $name => $value) {
+            $headers['x-ms-meta-' . $name] = $value;
+        }
+
+        if ($this->ifMatch !== null) {
+            $headers['if-match'] = $this->ifMatch;
+        }
+
         return $headers;
     }
 
@@ -74,6 +117,41 @@ final class PutBlockBlobOptions implements EndpointOptions
         return $uriParameters;
     }
 
+    public function withCacheControl(?string $cacheControl): self
+    {
+        $this->cacheControl = $cacheControl;
+
+        return $this;
+    }
+
+    public function withContentDisposition(?string $contentDisposition): self
+    {
+        $this->contentDisposition = $contentDisposition;
+
+        return $this;
+    }
+
+    public function withContentEncoding(?string $contentEncoding): self
+    {
+        $this->contentEncoding = $contentEncoding;
+
+        return $this;
+    }
+
+    public function withContentLanguage(?string $contentLanguage): self
+    {
+        $this->contentLanguage = $contentLanguage;
+
+        return $this;
+    }
+
+    public function withContentType(?string $contentType): self
+    {
+        $this->contentType = $contentType;
+
+        return $this;
+    }
+
     public function withEncryption(
         string $encryptionKey,
         string $encryptionAlgorithm,
@@ -86,9 +164,26 @@ final class PutBlockBlobOptions implements EndpointOptions
         return $this;
     }
 
+    public function withIfMatch(string $ifMatch): self
+    {
+        $this->ifMatch = $ifMatch;
+
+        return $this;
+    }
+
     public function withIfNoneMatch(string $ifNoneMatch): self
     {
         $this->ifNoneMatch = $ifNoneMatch;
+
+        return $this;
+    }
+
+    /**
+     * @param array<string, string> $metadata
+     */
+    public function withMetadata(array $metadata): self
+    {
+        $this->metadata = $metadata;
 
         return $this;
     }

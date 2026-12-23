@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\AsyncAWS\Tests\Integration;
 
+use Closure;
+use Flow\Filesystem\SourceStream;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function array_map;
+use function bin2hex;
 use function Flow\Filesystem\Bridge\AsyncAWS\DSL\aws_s3_filesystem;
 use function Flow\Filesystem\DSL\path;
+use function gzencode;
+use function hash;
 use function implode;
 use function iterator_to_array;
+use function range;
 use function strlen;
+use function substr;
 
 final class AsyncAWSS3SourceStreamTest extends AsyncAWSS3TestCase
 {
@@ -24,6 +32,51 @@ final class AsyncAWSS3SourceStreamTest extends AsyncAWSS3TestCase
         yield [30];
         yield [40];
         yield [1024];
+    }
+
+    public static function reads(): Generator
+    {
+        yield 'content()' => [static fn(SourceStream $stream): string => $stream->content(), 0, null];
+        yield 'read(100, 0)' => [static fn(SourceStream $stream): string => $stream->read(100, 0), 0, 100];
+        yield 'read(100, 50)' => [static fn(SourceStream $stream): string => $stream->read(100, 50), 50, 100];
+        yield 'iterate(1000)' => [
+            static fn(SourceStream $stream): string => implode('', iterator_to_array($stream->iterate(1000), false)),
+            0,
+            null,
+        ];
+        yield 'readLines()' => [
+            static fn(SourceStream $stream): string => implode("\n", iterator_to_array($stream->readLines(), false)),
+            0,
+            null,
+        ];
+    }
+
+    /**
+     * @param Closure(SourceStream): string $read
+     */
+    #[DataProvider('reads')]
+    public function test_an_object_with_a_gzip_label_is_read_as_stored(Closure $read, int $offset, ?int $length): void
+    {
+        $stored = (string) gzencode(implode("\n", array_map(
+            static fn(int $line): string => hash('xxh128', (string) $line),
+            range(1, 200),
+        )));
+        $this
+            ->s3Client()
+            ->putObject([
+                'Bucket' => $this->bucket(),
+                'Key' => 'file.gz',
+                'Body' => $stored,
+                'ContentEncoding' => 'gzip',
+            ])
+            ->resolve();
+        $fs = aws_s3_filesystem($this->bucket(), $this->s3Client());
+
+        static::assertSame(
+            bin2hex(substr($stored, $offset, $length)),
+            bin2hex($read($fs->readFrom(path('aws-s3://file.gz')))),
+        );
+        static::assertSame(strlen($stored), $fs->readFrom(path('aws-s3://file.gz'))->size());
     }
 
     public function test_iterating_through_blob(): void

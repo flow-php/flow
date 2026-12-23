@@ -69,6 +69,11 @@ final readonly class FailingRmFilesystem implements Filesystem
         return $this->wrapped->readFrom($path);
     }
 
+    public function replace(Path $path, string $version): DestinationStream
+    {
+        return $this->wrapped->replace($path, $version);
+    }
+
     public function rm(Path $path, bool $recursive = true): bool
     {
         return false;

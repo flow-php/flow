@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\Filesystem\Local\Memory;
 
 use DateTimeImmutable;
+use Flow\Filesystem\Exception\FileChangedException;
 use Flow\Filesystem\Exception\FileExistsException;
 use Flow\Filesystem\Exception\InvalidArgumentException;
 use Flow\Filesystem\Path;
@@ -13,6 +14,7 @@ use php_user_filter;
 use function array_key_exists;
 use function array_values;
 use function Flow\Types\DSL\type_string;
+use function hash;
 use function in_array;
 use function mb_strtolower;
 
@@ -100,6 +102,24 @@ final class Memory
         $this->streams[$path->uri()] = $stream;
         $this->paths[$path->uri()] = $path;
         $this->modifiedAt[$path->uri()] = new DateTimeImmutable();
+    }
+
+    /**
+     * @throws FileChangedException when the path no longer holds the version, or is gone
+     */
+    public function replace(Path $path, MemoryStream $stream, string $version): void
+    {
+        if (!$this->has($path) || hash('xxh128', $this->streams[$path->uri()]->content()) !== $version) {
+            throw new FileChangedException('File changed since it was read: ' . $path->uri());
+        }
+
+        $this->close($path);
+        $this->register($path, $stream);
+    }
+
+    public function replacing(Path $path, string $version): MemoryStream
+    {
+        return new MemoryStream($this->openHandle($path), $path, $this, $version);
     }
 
     /**

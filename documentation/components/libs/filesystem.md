@@ -45,6 +45,7 @@ SourceStream::iterate(int $length = 1) : \Generator;
 SourceStream::read(int $length, int $offset) : string;
 SourceStream::readLines(string $separator = "\n", ?int $length = null) : \Generator;
 SourceStream::size() : ?int;
+SourceStream::version() : string; // the version that replace() takes
 ```
 
 - `DestinationStream` - destination streams interface represents writable data streams
@@ -52,6 +53,7 @@ SourceStream::size() : ?int;
 ```php ignore
 DestinationStream::append(string $data) : self;
 DestinationStream::fromResource($resource) : self;
+DestinationStream::version() : string; // the version that this stream wrote, known after close()
 ```
 
 - `Mount` - a value object that identifies a filesystem mount by its URI protocol (`file`, `memory`, `aws-s3`, `warehouse`, ...)
@@ -80,6 +82,7 @@ Filesystem::list(Path $path, Filter $pathFilter = new KeepAll()) : \Generator; /
 Filesystem::mount() : Mount;
 Filesystem::mv(Path $from, Path $to) : bool;
 Filesystem::readFrom(Path $path) : SourceStream;
+Filesystem::replace(Path $path, string $version) : DestinationStream; // FileChangedException when the file has another version
 Filesystem::rm(Path $path, bool $recursive = true) : bool; // $recursive = false refuses a non-empty directory
 Filesystem::status(Path $path) : ?FileStatus;
 Filesystem::writeTo(Path $path) : DestinationStream;
@@ -185,7 +188,7 @@ escape character.
 
 `create()` writes a file that becomes visible as a whole at `close()`. If the path exists at that time, `close()`
 throws `FileExistsException`, and the existing file does not change. Local, memory, S3 and Azure filesystems support
-it. SFTP and StdOut throw.
+it. SFTP and StdOut throw. A stream that is never closed publishes nothing.
 
 ```php
 <?php
@@ -200,6 +203,79 @@ try {
     // another process created it first
 }
 ```
+
+## Replace a file only if it did not change
+
+If the file still has the version that you read, `replace()` writes it. If another process changed or removed the
+file, `close()` throws `FileChangedException`, and the file stays as it is.
+
+```php
+<?php
+
+use Flow\Filesystem\Exception\FileChangedException;
+
+use function Flow\Filesystem\DSL\{native_local_filesystem, path};
+
+$filesystem = native_local_filesystem();
+$path = path(__DIR__ . '/index.txt');
+
+while (true) {
+    $source = $filesystem->readFrom($path);
+    $index = $source->content() . "42\n";
+    $stream = $filesystem->replace($path, $source->version());
+
+    try {
+        $stream->append($index)->close();
+        break;
+    } catch (FileChangedException) {
+        // read the newer file and apply the change again
+    }
+}
+
+// chained, no second read
+$filesystem->replace($path, $stream->version())->append($index . "43\n")->close();
+```
+
+| Filesystem   | `replace()`                                                                                                                    |
+|--------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Local        | yes. On Windows, it throws `RuntimeException`                                                                                  |
+| Memory       | yes                                                                                                                            |
+| S3           | yes on AWS. A custom endpoint needs [`withConditionalWrites()`](/documentation/components/bridges/filesystem-async-aws-bridge) |
+| Azure        | yes                                                                                                                            |
+| SFTP, StdOut | no, it throws `RuntimeException`                                                                                               |
+
+All filesystems:
+
+- The change in the loop can run twice. If the answer to a successful write is lost and the client sends the write
+  again, the second answer is `FileChangedException`.
+- On Local and Memory, equal content is an equal version. On S3, it can be. A change from A to B and back to A is then
+  not detected.
+- `writeTo()` has no condition. It can overwrite a replaced file.
+- A killed process or a fatal error leaves the temporary file (Local), the block file (S3, Azure, SFTP) and the open
+  upload (S3). For S3, add a bucket lifecycle rule that aborts incomplete multipart uploads.
+
+Local and Memory:
+
+- Call `version()` before `read()`, `iterate()` and `readLines()`, or after `content()`. After `create()`, read the file
+  for its version. Code that follows these two rules also works on S3.
+- A stream that was open during the replace writes into the old file.
+
+Local:
+
+- Write a file that you update with `replace()` only with `create()` and `replace()`. `writeTo()`, `appendTo()`, `mv()`,
+  `rm()` and other programs take no lock. `replace()` does not detect their change between its compare and its rename.
+  This time includes the hash of the current file.
+- `replace()` and `version()` hash the whole file.
+- The mount must support `flock()`.
+- The new file belongs to the user that replaced it.
+
+S3:
+
+- A stream that is destroyed without `close()` aborts its upload. If the network is down, the end of the process waits
+  for the HTTP timeouts and retries.
+- After a failed `append()`, the upload is aborted at `close()` or at the destruction of the stream, not at the call.
+- The conditions are tested on RustFS. The 409 answer and the answers of AWS come from the AWS documentation, not from
+  a run.
 
 ## Local permissions
 
@@ -299,10 +375,10 @@ $s3->mv($from, $to);                     // passes through
 $s3->mv($from, $to);                     // throws "Move failed"
 ```
 
-The hooked operations are `AppendTo`, `Create`, `List`, `Mv` (with the source path), `ReadFrom`, `Rm`, `Status` and
-`WriteTo`. The hook runs when the method is called on this wrapper, never inside a returned stream. A lazy wrapper
-around it delays the `List` hook to the first iteration: in the Symfony bundle, `TraceableFilesystem::list()` uses
-`yield from`. A later `onCall()` replaces the earlier hook.
+The hooked operations are `AppendTo`, `Create`, `List`, `Mv` (with the source path), `ReadFrom`, `Replace`, `Rm`,
+`Status` and `WriteTo`. When the method is called on this wrapper, the hook runs. It never runs inside a returned
+stream. A lazy wrapper around it delays the `List` hook to the first iteration: in the Symfony bundle,
+`TraceableFilesystem::list()` uses `yield from`. A later `onCall()` replaces the earlier hook.
 
 ## Telemetry
 
