@@ -20,6 +20,7 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [bed18a](https://github.com/flow-php/flow/commit/bed18a4ea12b0222f6101544c4d6d142eec786db) - **feat(flow-php/web): configurable Work-Shop discounts** - [@norberttech](https://github.com/norberttech)
 - [9a7322](https://github.com/flow-php/flow/commit/9a73220cd2653386867fa24e410e19765980bd2d) - **feat(flow-php/web): Christmas holiday theme** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - Filesystem, SourceStream and DestinationStream require the new methods** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - MemoryStream no longer implements SourceStream** - [@norberttech](https://github.com/norberttech)
