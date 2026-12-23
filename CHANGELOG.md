@@ -1,6 +1,7 @@
-## [Unreleased] - 2026-12-21
+## [Unreleased] - 2026-12-23
 
 ### Added
+- [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl - xpathUnpack() reads several values from one XML node with one parse** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - site search with scopes, symbol search and analytics** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - API reference hub with type, namespace and package pages** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - generics, type aliases and supertypes as links in the API reference** - [@norberttech](https://github.com/norberttech)
@@ -11,6 +12,7 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl-adapter-xml - documentation and website example read values with xpathUnpack()** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - DSL reference merged into the API reference** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - lower-case canonical addresses for the API reference** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - api dump carries kinds, properties, constants and enum cases** - [@norberttech](https://github.com/norberttech)
@@ -21,6 +23,8 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl - xpath() no longer changes the owner document of an element without a parent** - [@norberttech](https://github.com/norberttech)
+- [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl - unpack(), cast() and toTimeZone() name the row that failed** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - static build of pages whose address ends in a file extension** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Missing documentation pages return 404 instead of 500** - [@norberttech](https://github.com/norberttech)
 
