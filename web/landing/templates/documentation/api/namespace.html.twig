@@ -36,7 +36,7 @@
 
             {% if is_package_page %}
                 <div class="mb-4" data-api-install>
-                    <div class="group flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 font-mono text-sm dark:border-white/10 dark:bg-white/[0.04]">
+                    <div class="install-command group flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 font-mono text-sm dark:border-white/10 dark:bg-white/[0.04]">
                         <span class="text-slate-400 select-none dark:text-white/40">$</span>
                         <span id="api-install-command" class="flex-1 min-w-0 truncate text-slate-800 dark:text-white/90">composer require {{ package_name }}</span>
                         <button type="button"

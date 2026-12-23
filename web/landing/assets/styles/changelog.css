@@ -28,7 +28,7 @@ section#changelog ul {
 }
 
 section#changelog ul li strong {
-    @apply font-semibold text-slate-900 dark:text-white;
+    @apply break-words font-semibold text-slate-900 dark:text-white;
 }
 
 section#changelog hr {

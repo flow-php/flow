@@ -7,7 +7,7 @@ export default class extends Controller {
     open(event) {
         event.preventDefault()
 
-        const theme = document.documentElement.classList.contains("dark") ? "dark" : "light"
+        const theme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"
 
         PolarEmbedCheckout.create(this.urlValue, { theme })
     }

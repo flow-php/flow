@@ -19,6 +19,23 @@
             } catch (e) {}
         })();
     </script>
+    <script>
+        (function () {
+            var first = '12-20';
+            var last = '01-01';
+            var now = new Date();
+            var today = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+            var parameter = new URLSearchParams(window.location.search).get('holiday');
+            var forced = parameter === 'on' || parameter === 'off';
+            var stored = null;
+
+            if (!forced && today < first && today > last) return;
+
+            try { stored = localStorage.getItem('holiday'); } catch (e) {}
+
+            document.documentElement.setAttribute('data-holiday', forced ? parameter : (stored === 'off' ? 'off' : 'on'));
+        })();
+    </script>
 
     <title>{{ block('title') }}</title>
     <meta property="og:title" content="{{ block('title') }}" />
@@ -93,6 +110,8 @@
 </head>
 <body class="scroll-smooth bg-[#e8eef7] text-slate-900 dark:bg-black dark:text-white" data-environment="{{ app.environment }}"
       data-controller="outbound-link" data-action="click->outbound-link#report auxclick->outbound-link#report">
+    <div class="holiday-snow" aria-hidden="true"></div>
+    <div class="holiday-string" aria-hidden="true"></div>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-orange-100 focus:px-3 focus:py-2 focus:text-white">
         Skip to content
     </a>

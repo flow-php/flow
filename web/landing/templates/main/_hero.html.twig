@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="mt-8 max-lg:mx-auto max-w-md">
-                    <div class="group flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 font-mono text-sm dark:border-white/10 dark:bg-white/[0.04]">
+                    <div class="install-command group flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 font-mono text-sm dark:border-white/10 dark:bg-white/[0.04]">
                         <span class="text-slate-400 select-none dark:text-white/40">$</span>
                         <span id="command" class="flex-1 min-w-0 truncate text-slate-800 dark:text-white/90">composer require flow-php/etl ~{{ flow_version }}</span>
                         <button type="button"
@@ -55,7 +55,10 @@
 
             <div class="relative max-lg:hidden" aria-hidden="true">
                 <div class="absolute inset-0 -z-10 rounded-full bg-blue-300/10 blur-3xl dark:bg-blue-100/15"></div>
-                <img src="{{ asset('images/elephant.svg') }}" alt="" width="720" height="720" class="w-full h-auto max-w-[640px] ml-auto">
+                <div class="relative ml-auto max-w-[640px]">
+                    <img src="{{ asset('images/elephant.svg') }}" alt="" width="720" height="720" class="w-full h-auto">
+                    <div class="holiday-elephant" aria-hidden="true"></div>
+                </div>
             </div>
         </div>
     </div>

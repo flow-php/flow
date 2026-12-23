@@ -1,0 +1,167 @@
+:root {
+    --holiday-glow: .6;
+}
+
+[data-theme="dark"] {
+    --holiday-glow: .7;
+}
+
+.holiday-snow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.holiday-snow::before,
+.holiday-snow::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--tile) * -1) -20px 0;
+    background-image: url("../images/holiday/snow-near-light.svg");
+    background-size: var(--tile) var(--tile);
+    animation: holiday-fall var(--fall) linear infinite, holiday-sway var(--sway) ease-in-out infinite alternate;
+}
+
+.holiday-snow::before {
+    --tile: 540px;
+    --fall: 43s;
+    --sway: 11s;
+    opacity: .75;
+}
+
+.holiday-snow::after {
+    --tile: 760px;
+    --fall: 40s;
+    --sway: 8s;
+}
+
+[data-theme="dark"] .holiday-snow::before,
+[data-theme="dark"] .holiday-snow::after {
+    background-image: url("../images/holiday/snow-near-dark.svg");
+}
+
+.holiday-string {
+    position: absolute;
+    top: 65px;
+    left: 0;
+    right: 0;
+    height: 28px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .95;
+    background: url("../images/holiday/string.svg") 0 0 / 480px 28px repeat-x;
+}
+
+.holiday-elephant {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url("../images/holiday/elephant-decorations.svg") 0 0 / 100% 100% no-repeat;
+}
+
+:is(.holiday-string, .holiday-elephant)::before,
+:is(.holiday-string, .holiday-elephant)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: var(--holiday-glow);
+    animation: holiday-glow 10s ease-in-out infinite;
+}
+
+:is(.holiday-string, .holiday-elephant)::after {
+    animation-duration: 15s;
+    animation-delay: -2s;
+}
+
+.holiday-string::before {
+    background: url("../images/holiday/string-glow-a.svg") 0 0 / 480px 28px repeat-x;
+}
+
+.holiday-string::after {
+    background: url("../images/holiday/string-glow-b.svg") 0 0 / 480px 28px repeat-x;
+}
+
+.holiday-elephant::before {
+    background: url("../images/holiday/elephant-glow-a.svg") 0 0 / 100% 100% no-repeat;
+}
+
+.holiday-elephant::after {
+    background: url("../images/holiday/elephant-glow-b.svg") 0 0 / 100% 100% no-repeat;
+}
+
+@keyframes holiday-fall {
+    to {
+        transform: translateY(var(--tile));
+    }
+}
+
+@keyframes holiday-sway {
+    from {
+        translate: -14px;
+    }
+    to {
+        translate: 14px;
+    }
+}
+
+@keyframes holiday-glow {
+    22%, 66% {
+        opacity: calc(var(--holiday-glow) * .5);
+    }
+    44%, 88%, 95% {
+        opacity: var(--holiday-glow);
+    }
+    91.5% {
+        opacity: 1;
+    }
+}
+
+[data-holiday-paused] :is(.holiday-snow, .holiday-string, .holiday-elephant)::before,
+[data-holiday-paused] :is(.holiday-snow, .holiday-string, .holiday-elephant)::after {
+    animation-play-state: paused;
+}
+
+html[data-theme="dark"][data-holiday="on"] :is(.card, .code-sample-box, .api-doc-pre, .api-declaration, .guide-example),
+html[data-theme="dark"][data-holiday="on"] :is(#blog-post pre, #documentation-page pre, #playground .file-browser, #playground .code-container, #playground .output-container, #help-section, .toc-wrapper) {
+    background-color: #22202c;
+}
+
+html[data-theme="dark"][data-holiday="on"] .card-hover:hover {
+    background-color: #262430;
+}
+
+html[data-theme="dark"][data-holiday="on"] .install-command {
+    background-color: #24222e;
+}
+
+html[data-holiday="on"] .card-accent {
+    background-color: #e0e4f3;
+}
+
+html[data-theme="dark"][data-holiday="on"] .card-accent {
+    background-color: #211e32;
+}
+
+@media (max-width: 767px) {
+    .holiday-snow::before {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-holiday] .holiday-snow {
+        display: none;
+    }
+
+    :is(.holiday-string, .holiday-elephant)::before,
+    :is(.holiday-string, .holiday-elephant)::after {
+        animation: none;
+    }
+}
+
+html:not([data-holiday]) .holiday-controls,
+html:not([data-holiday="on"]) :is(.holiday-snow, .holiday-string, .holiday-elephant) {
+    display: none;
+}

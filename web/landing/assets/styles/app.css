@@ -1,5 +1,6 @@
 @import './changelog.css';
 @import './work-shop-legal.css';
+@import './holiday.css';
 
 @tailwind base;
 @tailwind components;
@@ -417,22 +418,31 @@ a.tag-filter-option {
 /* Work-Shop nav item - a slow breathing glow so the shop stands out from any page.
    Falls back to a steady glow when the visitor prefers reduced motion. */
 .nav-glow {
+    position: relative;
+}
+
+.nav-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 14px 2px rgba(128, 109, 254, 0.6);
+    opacity: 0;
     animation: nav-glow-breathe 3s ease-in-out infinite;
 }
 
 @keyframes nav-glow-breathe {
-    0%, 100% {
-        box-shadow: 0 0 0 0 rgba(128, 109, 254, 0);
-    }
     50% {
-        box-shadow: 0 0 14px 2px rgba(128, 109, 254, 0.6);
+        opacity: 1;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .nav-glow {
+    .nav-glow::after {
         animation: none;
         box-shadow: 0 0 10px 1px rgba(128, 109, 254, 0.4);
+        opacity: 1;
     }
 }
 
@@ -510,6 +520,11 @@ code {
 
 #blog-post pre code {
     @apply !p-0 !bg-transparent;
+}
+
+#blog-post :not(pre) > code,
+#documentation-page :not(pre) > code {
+    @apply break-words;
 }
 
 #blog-post :not(pre) > code {
@@ -819,8 +834,9 @@ a.api-tree-title {
            dark:border-orange-100 dark:bg-orange-100/[0.08] dark:text-white/85;
 }
 
-#blog-post table {
-    @apply w-full table-auto my-5 border-collapse rounded-lg overflow-hidden border border-slate-200
+#blog-post table,
+#documentation-page table {
+    @apply block w-fit max-w-full table-auto my-5 border-collapse rounded-lg overflow-x-auto border border-slate-200 md:table md:w-full md:overflow-hidden
            dark:border-white/10;
 }
 
@@ -1053,11 +1069,6 @@ li:last-child > .example-guide {
 
 #documentation-page hr {
     @apply my-8 border-0 h-px bg-slate-200 dark:bg-white/10;
-}
-
-#documentation-page table {
-    @apply w-full table-auto my-5 border-collapse rounded-lg overflow-hidden border border-slate-200
-           dark:border-white/10;
 }
 
 #documentation-page th {
@@ -1393,7 +1404,7 @@ li:last-child > .example-guide {
             }
 
             .file-select {
-                @apply bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm
+                @apply min-w-0 bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm
                     focus:outline-none focus:ring-2 focus:ring-orange-100 focus:border-transparent
                     dark:bg-white/[0.06] dark:text-white dark:border-white/10;
 
