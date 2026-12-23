@@ -146,6 +146,7 @@ use Flow\ETL\Functions\Uuid;
 use Flow\ETL\Functions\When;
 use Flow\ETL\Functions\Wordwrap;
 use Flow\ETL\Functions\XPath;
+use Flow\ETL\Functions\XPathUnpack;
 use Flow\ETL\Tests\Fixtures\Enum\BackedStringEnum;
 use Flow\ETL\Values\Column\Backend;
 use Flow\ETL\Values\Rows;
@@ -917,6 +918,10 @@ final class ScalarFunctionFixtures
             XPath::class => [
                 'factory' => static fn(): ScalarFunction => new XPath(ref('xml'), lit('//a')),
                 'returns' => type_optional(type_list(type_xml_element())),
+            ],
+            XPathUnpack::class => [
+                'factory' => static fn(): ScalarFunction => new XPathUnpack(ref('xml'), ['a' => '//a']),
+                'returns' => type_structure(['a' => structure_element('a', type_optional(type_string()))]),
             ],
         ];
     }

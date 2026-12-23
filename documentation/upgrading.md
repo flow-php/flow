@@ -9,6 +9,17 @@ Upgrading from older versions: [0.41.x to 0.44.x](/documentation/upgrading-0.41-
 
 ---
 
+## Upgrading from 0.49.x to 0.50.x
+
+### 1) `flow-php/etl` - `xpath()` on an element without a parent no longer changes its owner document
+
+| Before                                           | After                                                                     |
+|--------------------------------------------------|---------------------------------------------------------------------------|
+| the element is added to its owner document       | the owner document does not change, `xpath()` reads a copy of the element |
+| `//c` also finds the nodes of the owner document | `//c` finds only the nodes of the element itself                          |
+
+---
+
 ## Upgrading from 0.48.x to 0.49.x
 
 ### 1) `flow-php/postgresql` - `cte()` and `CTE` lose the `recursive` argument

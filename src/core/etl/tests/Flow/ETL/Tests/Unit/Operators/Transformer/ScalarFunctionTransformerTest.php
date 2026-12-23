@@ -17,6 +17,7 @@ use Flow\ETL\Operators\Transformer\ScalarFunctionTransformer;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
 use Flow\ETL\Tests\Context\StepRoundTrip;
 use Flow\ETL\Tests\Double\NonStructureUnpackStub;
+use Flow\ETL\Tests\Double\SpyColumn;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\ListColumnsMother;
 use Flow\ETL\Values\Column\AdaptiveBackend;
@@ -170,6 +171,49 @@ final class ScalarFunctionTransformerTest extends FlowTestCase
             schema(int_schema('array.id', nullable: true), str_schema('array.name', nullable: true)),
             $result->schema(),
         );
+    }
+
+    public function test_xpath_unpack_decodes_the_node_column_once(): void
+    {
+        $backend = flow_context(config())->backend();
+        $rows = array_to_rows(
+            [['node' => '<item><a>1</a><b>2</b><c>3</c></item>']],
+            schema(xml_schema('node')),
+            $backend,
+        );
+        $node = new SpyColumn($rows->column('node'));
+
+        new ScalarFunctionTransformer('item', ref('node')->xpathUnpack([
+            'a' => 'a',
+            'b' => 'b',
+            'c' => 'c',
+        ]))->transform(Rows::fromColumns($rows->schema(), ['node' => $node], 1), $backend);
+
+        static::assertSame(['values'], $node->calls->getArrayCopy());
+    }
+
+    public function test_xpath_unpack_produces_one_prefixed_nullable_string_column_per_path(): void
+    {
+        $result = new ScalarFunctionTransformer('item', ref('node')->xpathUnpack([
+            'id' => '@id',
+            'name' => 'name',
+            'missing' => 'none',
+        ]))->transform(array_to_rows([[
+            'node' => '<item id="7"><name>Norbert</name></item>',
+        ]], schema(xml_schema('node'))), flow_context(config())->backend());
+
+        static::assertEquals(
+            schema(
+                xml_schema('node'),
+                str_schema('item.id', nullable: true),
+                str_schema('item.name', nullable: true),
+                str_schema('item.missing', nullable: true),
+            ),
+            $result->schema(),
+        );
+        static::assertSame(['7'], $result->column('item.id')->values());
+        static::assertSame(['Norbert'], $result->column('item.name')->values());
+        static::assertSame([null], $result->column('item.missing')->values());
     }
 
     public function test_xml_xpath_expression_when_there_is_more_than_one_node_under_given_path(): void

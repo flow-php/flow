@@ -67,11 +67,12 @@ final class ArrayUnpack implements ScalarFunction, UnpackResults
 
     public function eval(Rows $rows, Backend $backend): Column
     {
+        $arrays = new Parameter($this->array)->asArrays($rows, $backend);
         $results = [];
         $i = 0;
 
         try {
-            foreach (new Parameter($this->array)->asArrays($rows, $backend) as $i => $array) {
+            foreach ($arrays as $i => $array) {
                 $results[] = $array ?? throw new InvalidArgumentException('array_unpack() requires a non-null array');
             }
         } catch (Exception $e) {

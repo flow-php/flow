@@ -191,18 +191,18 @@ final class AllFunctionsDeclareTheirTypeTest extends FlowTestCase
         ScalarFunctionContract::withChildrenRoundTrips(ScalarFunctionFixtures::instance($class));
     }
 
-    public function test_exactly_49_of_the_128_declare_themselves_nullable(): void
+    public function test_exactly_49_of_the_129_declare_themselves_nullable(): void
     {
         [$nullable, $notNull] = ScalarFunctionFixtures::nullabilitySplit();
 
-        static::assertCount(128, ScalarFunctionClasses::declaring(ExtractorClasses::root('core/etl')));
+        static::assertCount(129, ScalarFunctionClasses::declaring(ExtractorClasses::root('core/etl')));
         static::assertCount(49, self::declared_nullable_classes());
         static::assertCount(
             49,
             $nullable,
             'nullable set drifted: ' . implode(', ', array_diff($nullable, self::declared_nullable_classes())),
         );
-        static::assertCount(79, $notNull);
+        static::assertCount(80, $notNull);
     }
 
     /**
