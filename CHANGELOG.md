@@ -1,6 +1,14 @@
 ## [Unreleased] - 2026-12-23
 
 ### Added
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - Filesystem::replace() replaces a file only if it did not change since it was read** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - version() on SourceStream and DestinationStream** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - FileChangedException** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-async-aws-bridge - conditional replace() with Options::withConditionalWrites() for custom endpoints** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - conditional replace()** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/symfony-filesystem-bundle - conditional_writes option of the S3 filesystem** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/azure-sdk - withIfMatch() and withSourceIfMatch() on blob options, ETag on BlobContent and BlobProperties** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/azure-sdk - content headers and metadata on PutBlockBlobOptions** - [@norberttech](https://github.com/norberttech)
 - [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl - xpathUnpack() reads several values from one XML node with one parse** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - site search with scopes, symbol search and analytics** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - API reference hub with type, namespace and package pages** - [@norberttech](https://github.com/norberttech)
@@ -12,6 +20,13 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - Filesystem, SourceStream and DestinationStream require the new methods** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - MemoryStream no longer implements SourceStream** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-async-aws-bridge - a file that changes during a read, copy or move throws FileChangedException** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - a file that changes during a read, copy or move throws FileChangedException** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - appendTo() copies old content inside the service and needs Shared Key authorization** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/azure-sdk - putBlockBlob(), putBlockBlobBlockList() and copyBlob() return the ETag** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/azure-sdk - getBlob() throws when the HTTP client unpacked the body** - [@norberttech](https://github.com/norberttech)
 - [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl-adapter-xml - documentation and website example read values with xpathUnpack()** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - DSL reference merged into the API reference** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - lower-case canonical addresses for the API reference** - [@norberttech](https://github.com/norberttech)
@@ -23,6 +38,14 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - a write that fills exactly one block stored an empty blob** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - appendTo() lost old content, failed on a missing blob and reset blob properties** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - mv() no longer deletes a source that changed during the move** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-async-aws-bridge - mv() no longer deletes a source that changed during the move** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-async-aws-bridge - reads and appendTo() of an object with Content-Encoding: gzip use the stored bytes** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - reads of a blob with Content-Encoding: gzip return the stored bytes** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-async-aws-bridge - an abandoned multipart upload is aborted** - [@norberttech](https://github.com/norberttech)
+- [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - an abandoned create() stream and a destroyed Block remove their files** - [@norberttech](https://github.com/norberttech)
 - [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl - xpath() no longer changes the owner document of an element without a parent** - [@norberttech](https://github.com/norberttech)
 - [#2852](https://github.com/flow-php/flow/pull/2852) - **flow-php/etl - unpack(), cast() and toTimeZone() name the row that failed** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - static build of pages whose address ends in a file extension** - [@norberttech](https://github.com/norberttech)
