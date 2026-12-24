@@ -37,17 +37,23 @@ data_frame()
 Both return a `JsonExtractor`. `from_json()` reads one document: a top-level array, or the subtree selected with
 `withPointer()`.
 
-In JSON lines, a line with only whitespace (space, tab, CR, LF, VT, FF) is skipped. You cannot configure this.
+In JSON lines, a line with only whitespace (space, tab, CR, LF, VT, FF) is skipped. You cannot configure this. A BOM is
+skipped on the first line only.
 
 When the [`flow_php`](/documentation/components/extensions/flow-php-ext.md) extension is loaded, it reads JSON lines
-and a document with a top-level array natively, as strict JSON. Malformed input throws
-`RuntimeException('Malformed JSON in "<uri>" at line N: ...')` (`at element N` in a document). The PHP reader reads a
-pointer, or a document that is not an array.
+and a document with a top-level array natively, as strict JSON. A malformed document throws
+`RuntimeException('Malformed JSON in "<uri>" at element N: ...')`. The PHP reader reads a pointer, or a document that is
+not an array.
 
-A value that does not cast to the type that `->withSchema()` declares throws `CorruptedRecordException`, or goes to
-`->withCorruptedRecords($loader)`. For more information, read
-[Corrupted Records](/documentation/components/core/corrupted-records.md). Under an inferred schema, a key that first
-shows after the inference sample throws `InferredSchemaException`.
+These records throw `CorruptedRecordException`, or go to `->withCorruptedRecords($loader)`:
+
+- in JSON lines, a line that is not one valid JSON object or array, with a declared or an inferred schema
+- in JSON lines with `withPointer()`, a line in which the pointer finds nothing, or gives a row that is not an object or
+  array
+- a value that does not cast to the type that `->withSchema()` declares
+
+For more information, read [Corrupted Records](/documentation/components/core/corrupted-records.md). Under an inferred
+schema, a key that first shows after the inference sample throws `InferredSchemaException`.
 
 ```php
 <?php

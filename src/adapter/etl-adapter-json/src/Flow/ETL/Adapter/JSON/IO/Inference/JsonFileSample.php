@@ -11,6 +11,8 @@ use Flow\ETL\IO\Extractor\File\SourceFile;
 use Generator;
 use IteratorAggregate;
 
+use function is_array;
+
 /**
  * @implements IteratorAggregate<int, array<array-key, mixed>>
  */
@@ -56,6 +58,10 @@ final class JsonFileSample implements IteratorAggregate
 
         try {
             foreach ($this->reader->sample($this->source, $read, $this->window) as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+
                 yield $row;
             }
 

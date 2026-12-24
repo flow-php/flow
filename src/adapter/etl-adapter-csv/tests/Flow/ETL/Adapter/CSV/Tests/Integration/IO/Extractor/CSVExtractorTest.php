@@ -2027,4 +2027,40 @@ final class CSVExtractorTest extends FlowTestCase
             ], $recording->pulses()),
         );
     }
+
+    public function test_a_corrupted_record_with_invalid_utf8_is_routed_to_a_csv_loader(): void
+    {
+        $filesystem = CSVFixtureContext::memory("id,name\n1,a\n2,\xFF,extra\n3,c\n");
+
+        $rows = df()
+            ->read(from_csv('memory://source.csv', filesystem: $filesystem)->withCorruptedRecords(to_csv(
+                path('memory://rejects.csv'),
+                filesystem: $filesystem,
+            )))
+            ->fetch();
+
+        static::assertSame(['a', 'c'], $rows->reduceToArray('name'));
+        static::assertSame(
+            ["2,\u{FFFD},extra"],
+            df()->read(from_csv('memory://rejects.csv', filesystem: $filesystem))->fetch()->reduceToArray('record'),
+        );
+    }
+
+    public function test_a_reason_is_cut_on_a_character_boundary(): void
+    {
+        $line = 'a' . str_repeat('ü', 20);
+        $rejects = [];
+
+        df()->read(
+            from_csv('memory://source.csv', filesystem: CSVFixtureContext::memory("id\n1\n{$line}\n"))
+                ->withSchema(schema(int_schema('id')))
+                ->withCorruptedRecords(to_array($rejects)),
+        )->run();
+
+        static::assertSame([$line], array_column($rejects, 'record'));
+        static::assertSame(
+            ['column "id": could not convert \'a' . str_repeat('ü', 15) . '...\' (string) to integer'],
+            array_column($rejects, 'reason'),
+        );
+    }
 }

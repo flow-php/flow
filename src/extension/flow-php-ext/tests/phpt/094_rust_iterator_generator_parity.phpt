@@ -50,7 +50,7 @@ $generator = (static function () use ($rows): Generator {
     yield $rows(2);
     throw new RuntimeException('malformed');
 })();
-$rust = (new RustJsonOpenSource(new StringSourceStream(path('memory://a.jsonl'), "{\"id\":1}\n{\"id\":2}\nnot json\n"), true, 'memory://a.jsonl', '', 0))
+$rust = (new RustJsonOpenSource(new StringSourceStream(path('memory://a.json'), '[{"id":1},{"id":2},not json]'), false, 'memory://a.json', '', 0))
     ->batches($schema, 1, new PhpBackend());
 
 ob_start();
@@ -65,7 +65,7 @@ $generator = (static function (): Generator {
     throw new RuntimeException('malformed');
     yield;
 })();
-$rust = (new RustJsonOpenSource(new StringSourceStream(path('memory://b.jsonl'), "not json\n"), true, 'memory://b.jsonl', '', 0))
+$rust = (new RustJsonOpenSource(new StringSourceStream(path('memory://b.json'), '[not json]'), false, 'memory://b.json', '', 0))
     ->batches($schema, 1, new PhpBackend());
 
 ob_start();

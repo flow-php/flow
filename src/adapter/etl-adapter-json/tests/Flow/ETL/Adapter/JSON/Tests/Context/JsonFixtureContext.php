@@ -38,6 +38,7 @@ use function Flow\Filesystem\DSL\path_real;
 use function in_array;
 use function serialize;
 use function str_ends_with;
+use function str_repeat;
 use function str_starts_with;
 use function strlen;
 use function substr;
@@ -85,6 +86,31 @@ final class JsonFixtureContext
                 yield $fixture => [$fixture];
             }
         }
+    }
+
+    /**
+     * @return Generator<string, array{string}>
+     */
+    public static function malformed_lines(): Generator
+    {
+        yield 'broken syntax' => ['{"id":2,"name":'];
+        yield 'a closing bracket too many' => ['{"id":2}}'];
+        yield 'a scalar' => ['5'];
+        yield 'a null' => ['null'];
+        yield 'two objects' => ['{"id":2}{"id":9}'];
+        yield 'an object and a scalar' => ['{"id":2} 5'];
+        yield 'a BOM on a later line' => ["\u{FEFF}{\"id\":2}"];
+        yield 'a NUL' => ["\0"];
+        yield 'a vertical tab after the object' => ["{\"id\":2}\v"];
+        yield 'invalid UTF-8 in a member without a column' => ["{\"id\":2,\"skipped\":\"\xFF\"}"];
+        yield 'a high surrogate escape without its low one' => ['{"id":2,"skipped":"\\ud83d\\u0041"}'];
+        yield 'a raw control character' => ["{\"id\":\"\x01\"}"];
+        yield 'a leading zero' => ['{"id":01}'];
+        yield 'NaN' => ['{"id":NaN}'];
+        yield 'True' => ['{"id":True}'];
+        yield 'nested as deep as json_decode refuses' => [
+            '{"id":' . str_repeat('[', 512) . str_repeat(']', 512) . '}',
+        ];
     }
 
     public static function format(string $fixture): JsonFraming

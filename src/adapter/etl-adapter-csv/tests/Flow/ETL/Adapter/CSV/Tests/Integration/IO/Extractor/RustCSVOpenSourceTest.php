@@ -708,6 +708,7 @@ final class RustCSVOpenSourceTest extends FlowTestCase
         ];
         yield 'numeric header' => ["1,2\na,3\n", schema(str_schema('1'), int_schema('2')), 2];
         yield 'refusal in the second batch' => ["id,name\n1,a\n2,b\n3,c\nx,d\n", $idName, 2];
+        yield 'a refused value with invalid UTF-8' => ["id\n1\n\xFFabc\n", schema(int_schema('id')), 2];
 
         $idNullableName = schema(int_schema('id'), str_schema('name', nullable: true));
 

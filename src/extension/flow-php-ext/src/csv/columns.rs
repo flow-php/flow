@@ -70,7 +70,7 @@ fn append_cell(column: &mut BatchColumn, cell: Option<&[u8]>) -> Result<Option<Z
 }
 
 /// `CorruptedRecordException::fromCells()` of the reader's current record.
-fn corrupted(reader: &mut CsvReader, uri: &Zval, reason: &str) -> Result<Zval, PhpException> {
+fn corrupted(reader: &mut CsvReader, uri: &Zval, reason: &[u8]) -> Result<Zval, PhpException> {
     from_cells(
         uri,
         reader.record_offset(),
@@ -117,7 +117,7 @@ pub fn next_columns(
         match reader.next_record() {
             None => break,
             Some(Err(reason)) => {
-                pending.refused.push(corrupted(reader, uri, &reason)?);
+                pending.refused.push(corrupted(reader, uri, reason.as_bytes())?);
 
                 continue;
             }

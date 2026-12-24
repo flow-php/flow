@@ -8,17 +8,22 @@ use Flow\ETL\Adapter\JSON\IO\Extractor\PhpJsonOpenSource;
 use Flow\ETL\Adapter\JSON\IO\JsonFraming;
 use Flow\ETL\Adapter\JSON\Tests\Context\JsonFixtureContext;
 use Flow\ETL\Foundation\Exception\CorruptedRecordException;
+use Flow\ETL\IO\Extractor\File\SourceFile;
+use Flow\ETL\Tests\Context\MemoryFiles;
 use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Rows;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
+use function Flow\Filesystem\DSL\path;
 use function iterator_to_array;
+use function serialize;
 
 final class PhpJsonOpenSourceTest extends FlowTestCase
 {
@@ -101,5 +106,34 @@ final class PhpJsonOpenSourceTest extends FlowTestCase
             ),
         );
         static::assertSame(1, $counting->closedStreams());
+    }
+
+    #[DataProviderExternal(JsonFixtureContext::class, 'malformed_lines')]
+    public function test_a_malformed_line_is_a_corrupted_record(string $line): void
+    {
+        static::assertSame(
+            serialize([
+                ['corrupted' => [
+                    'memory://a.jsonl',
+                    9,
+                    2,
+                    'the line is not one valid JSON object or array',
+                    $line,
+                    null,
+                ]],
+                [['id' => 1]],
+                [['id' => 3]],
+            ]),
+            JsonFixtureContext::outcome(
+                new PhpJsonOpenSource(
+                    JsonFixtureContext::reader(JsonFraming::Lines, MemoryFiles::with([
+                        'memory://a.jsonl' => "{\"id\":1}\n{$line}\n{\"id\":3}\n",
+                    ])),
+                    new SourceFile(path('memory://a.jsonl')),
+                ),
+                schema(int_schema('id')),
+                2,
+            ),
+        );
     }
 }

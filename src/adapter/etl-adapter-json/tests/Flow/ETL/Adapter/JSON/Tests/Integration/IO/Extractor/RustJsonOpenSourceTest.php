@@ -8,10 +8,12 @@ use Flow\ETL\Adapter\JSON\IO\Extractor\JsonFileBatches;
 use Flow\ETL\Adapter\JSON\IO\Extractor\PhpJsonOpenSource;
 use Flow\ETL\Adapter\JSON\IO\JsonFraming;
 use Flow\ETL\Adapter\JSON\Tests\Context\JsonFixtureContext;
+use Flow\ETL\Foundation\Exception\InferredSchemaException;
 use Flow\ETL\Foundation\Exception\SchemaMismatchException;
 use Flow\ETL\IO\Extractor\File\FileSplit;
 use Flow\ETL\IO\Extractor\File\SourceFile;
 use Flow\ETL\IO\Inference\SchemaInference;
+use Flow\ETL\Tests\Context\MemoryFiles;
 use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
@@ -20,34 +22,23 @@ use Flow\ETL\Values\Schema;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\ETL\DSL\infer_schema;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
 use function Flow\Filesystem\DSL\memory_filesystem;
 use function Flow\Filesystem\DSL\path;
-use function in_array;
+use function iterator_to_array;
+use function serialize;
 use function str_starts_with;
 
 #[RequiresPhpExtension('flow_php')]
 final class RustJsonOpenSourceTest extends FlowTestCase
 {
-    /**
-     * Every fixture except the malformed ones RustJsonRefusalTest covers.
-     *
-     * @return Generator<string, array{string}>
-     */
-    public static function fixtures(): Generator
-    {
-        foreach (JsonFixtureContext::fixtures() as $label => [$fixture]) {
-            if (!in_array($fixture, ['two_objects_on_a_line.jsonl', 'nul_line.jsonl', 'scalar_line.jsonl'], true)) {
-                yield $label => [$fixture];
-            }
-        }
-    }
-
-    #[DataProvider('fixtures')]
+    #[DataProviderExternal(JsonFixtureContext::class, 'fixtures')]
     public function test_both_lanes_read_a_fixture_identically(string $fixture): void
     {
         // the orders fixtures (1 000 and 10 000 records) are sampled and read over their first 500 records only
@@ -113,6 +104,48 @@ final class RustJsonOpenSourceTest extends FlowTestCase
             $id,
             new SchemaInference(1),
         ];
+        yield 'a malformed line before a line that does not cast' => [
+            JsonFraming::Lines,
+            "{\"id\":\n{\"id\":\"x\"}\n",
+            $id,
+            null,
+        ];
+        yield 'a line that does not cast before a malformed line' => [
+            JsonFraming::Lines,
+            "{\"id\":\"x\"}\n{\"id\":\n",
+            $id,
+            null,
+        ];
+        yield 'malformed lines only' => [
+            JsonFraming::Lines,
+            "{\"id\":\n5\n",
+            $id,
+            null,
+        ];
+        yield 'a malformed line before a line refused past the sample' => [
+            JsonFraming::Lines,
+            "{\"id\":1}\n{\"id\":2}\n{\"id\":\n{\"id\":\"x\"}\n",
+            $id,
+            new SchemaInference(1),
+        ];
+        yield 'a malformed first line with a BOM' => [
+            JsonFraming::Lines,
+            "\u{FEFF}{\"id\":\n{\"id\":2}\n",
+            $id,
+            null,
+        ];
+        yield 'a first line with a BOM that does not cast' => [
+            JsonFraming::Lines,
+            "\u{FEFF}{\"id\":\"x\"}\n",
+            $id,
+            null,
+        ];
+        yield 'a first line that holds only a BOM' => [
+            JsonFraming::Lines,
+            "\u{FEFF}\n{\"id\":2}\n",
+            $id,
+            null,
+        ];
     }
 
     #[DataProvider('refusal_cases')]
@@ -145,6 +178,36 @@ final class RustJsonOpenSourceTest extends FlowTestCase
         );
     }
 
+    #[TestWith(['{"id":"x"}'])]
+    #[TestWith(['{"id":3,"c":4}'])]
+    public function test_a_line_refused_past_the_sample_is_numbered_without_the_malformed_lines_before_it(
+        string $line,
+    ): void {
+        $filesystem = MemoryFiles::with(['memory://records.jsonl' => "{\"id\":1}\n{\"id\":\n{$line}\n"]);
+        $source = new SourceFile(path('memory://records.jsonl'));
+        $rowIndexes = [];
+
+        foreach ([
+            new PhpJsonOpenSource(JsonFixtureContext::reader(JsonFraming::Lines, $filesystem), $source),
+            JsonFixtureContext::open(JsonFraming::Lines, $source, $filesystem),
+        ] as $open) {
+            try {
+                iterator_to_array(
+                    $open->batches(schema(int_schema('id')), 3, new PhpBackend(), new SchemaInference(1)),
+                    false,
+                );
+            } catch (InferredSchemaException $e) {
+                $mismatch = $e->getPrevious();
+                static::assertInstanceOf(SchemaMismatchException::class, $mismatch);
+                $rowIndexes[] = $mismatch->rowIndex;
+            } finally {
+                $open->close();
+            }
+        }
+
+        static::assertSame([1, 1], $rowIndexes);
+    }
+
     public function test_a_window_past_the_first_byte_names_a_refused_line_by_offset_alone(): void
     {
         $filesystem = memory_filesystem();
@@ -171,6 +234,36 @@ final class RustJsonOpenSourceTest extends FlowTestCase
             ),
             $native,
         );
+    }
+
+    public function test_a_window_past_the_first_byte_names_a_malformed_line_by_offset_alone(): void
+    {
+        $filesystem = MemoryFiles::with([
+            'memory://records.jsonl' => "{\"id\":1}\n\u{FEFF}{\"id\":2}\n{\"id\":\n",
+        ]);
+        $source = new SourceFile(path('memory://records.jsonl'));
+        $split = new FileSplit(path('memory://records.jsonl'), 9, null);
+        $reader = JsonFixtureContext::reader(JsonFraming::Lines, $filesystem);
+        $reason = 'the line is not one valid JSON object or array';
+
+        $php = JsonFixtureContext::outcome(
+            new PhpJsonOpenSource($reader, $source, $reader->window($split)),
+            schema(int_schema('id')),
+            2,
+        );
+
+        static::assertSame(
+            serialize([
+                ['corrupted' => ['memory://records.jsonl', 9, null, $reason, "\u{FEFF}{\"id\":2}", null]],
+                ['corrupted' => ['memory://records.jsonl', 21, null, $reason, '{"id":', null]],
+            ]),
+            $php,
+        );
+        static::assertSame($php, JsonFixtureContext::outcome(
+            new JsonFileBatches($filesystem, $reader)->open($source, $split),
+            schema(int_schema('id')),
+            2,
+        ));
     }
 
     public function test_under_the_php_backend_no_native_column_survives(): void

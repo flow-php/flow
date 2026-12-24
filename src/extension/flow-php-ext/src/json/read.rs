@@ -13,8 +13,8 @@ use flow_batch_frame::builder::KindBuilder;
 use flow_batch_frame::key::array_key_index;
 use flow_batch_frame::kind::Kind;
 use flow_json_records::{
-    last_wins, line_too_deep, map_record, number, str_deserializer, Entries, Fields, Framing, Malformed, MemberColumns,
-    Number, Record, RecordError, Text, TOO_DEEP,
+    last_wins, map_record, number, refused_line, str_deserializer, Entries, Fields, Framing, Malformed, MemberColumns,
+    Number, Record, RecordError, Text,
 };
 use serde::de::{self, Deserializer as _, IgnoredAny, SeqAccess, Visitor};
 use serde_json::value::RawValue;
@@ -53,7 +53,7 @@ fn custom<E: de::Error>(failure: &mut Option<PhpException>, cause: PhpException)
     E::custom("flow_php refused a JSON value")
 }
 
-/// A value `map_record()` validated (surrogates by `Framing`) that serde reads again cannot fail.
+/// A value `map_record()` validated (surrogates by `Framing` or `refused_line()`) that serde reads again cannot fail.
 fn reread(error: serde_json::Error) -> PhpException {
     ext_exception(format!("flow_php failed to read validated JSON again: {error}"))
 }
@@ -236,19 +236,19 @@ pub struct JsonReader {
     ready: VecDeque<Fetched>,
 }
 
-/// `Malformed JSON in "<uri>" at line N: …` (lines, 1-based) or `at element N` (a document, 0-based).
-fn malformed(uri: &str, lines: bool, ordinal: usize, message: &str) -> PhpException {
-    runtime(format!(
-        "Malformed JSON in \"{uri}\" at {} {ordinal}: {message}",
-        if lines { "line" } else { "element" },
-    ))
+/// Why a line that `json_decode()` reads no object or array from is a corrupted record: `JsonFileReader`'s reason.
+const NOT_A_RECORD: &[u8] = b"the line is not one valid JSON object or array";
+
+/// `Malformed JSON in "<uri>" at element N: …` (a document, 0-based).
+fn malformed(uri: &str, ordinal: usize, message: &str) -> PhpException {
+    runtime(format!("Malformed JSON in \"{uri}\" at element {ordinal}: {message}"))
 }
 
 /// A line by its byte offset in the file (and its line when the read began at the file's first byte), an array
 /// element by its 1-based number.
 fn located(start: u64, lines: bool, record: &Record) -> (u64, Option<u64>) {
     match lines {
-        true => (start + record.offset, (start == 0).then_some(record.ordinal as u64)),
+        true => (record.offset, (start == 0).then_some(record.ordinal as u64)),
         false => (record.ordinal as u64 + 1, None),
     }
 }
@@ -288,7 +288,7 @@ fn fill(
 
                 continue;
             };
-            // SAFETY: every record of the batch passed map_record(), whose serde parse checked the UTF-8 of each
+            // SAFETY: every row outside `skip` passed map_record(), whose serde parse checked the UTF-8 of each
             // member value; the span is one of those values, so it starts and ends on character boundaries
             let text = unsafe { std::str::from_utf8_unchecked(&records[start..end]) };
 
@@ -360,15 +360,7 @@ impl JsonReader {
             match self.framing.next(&mut self.records, &mut self.bounds) {
                 Ok(true) => {}
                 Ok(false) => break,
-                Err(Malformed { ordinal, message }) => return Err(malformed(&self.uri, lines, ordinal, &message)),
-            }
-
-            if lines {
-                let record = self.bounds.last().expect("framed above");
-
-                if line_too_deep(&self.records[record.start..record.end]) {
-                    return Err(malformed(&self.uri, lines, record.ordinal, TOO_DEEP));
-                }
+                Err(Malformed { ordinal, message }) => return Err(malformed(&self.uri, ordinal, &message)),
             }
         }
 
@@ -381,26 +373,28 @@ impl JsonReader {
         let width = state.columns.len();
         let base = self.records.as_ptr() as usize;
         let mut unknown = None;
+        let mut refused: Vec<(usize, Cow<'static, [u8]>)> = Vec::new();
 
         self.slots.clear();
         self.slots.resize(self.bounds.len() * width, None);
 
         for (row, record) in self.bounds.iter().enumerate() {
             let slots = &mut self.slots[row * width..(row + 1) * width];
+            let text = &self.records[record.start..record.end];
 
-            match map_record(
-                &self.records[record.start..record.end],
-                &self.columns.members,
-                slots,
-                base,
-            ) {
+            if lines && refused_line(text) {
+                refused.push((row, Cow::Borrowed(NOT_A_RECORD)));
+
+                continue;
+            }
+
+            match map_record(text, &self.columns.members, slots, base) {
                 Ok(None) => {}
                 Ok(Some(name)) => {
                     unknown = unknown.or(Some((row, name)));
                 }
-                Err(RecordError::Malformed(message)) => {
-                    return Err(malformed(&self.uri, lines, record.ordinal, &message))
-                }
+                Err(_) if lines => refused.push((row, Cow::Borrowed(NOT_A_RECORD))),
+                Err(RecordError::Malformed(message)) => return Err(malformed(&self.uri, record.ordinal, &message)),
                 Err(RecordError::Scalar(given)) => {
                     return Err(runtime(format!(
                         "A JSON record must be an object or an array, {given} given in \"{}\".",
@@ -411,6 +405,8 @@ impl JsonReader {
         }
 
         let uri = || zval_str(self.uri.as_bytes());
+        // RecordBatch numbers the records without the lines refused before them
+        let numbered = |row: usize| row - refused.partition_point(|(before, _)| *before < row);
 
         if let (Some((row, name)), Some(inference)) = (unknown, inference) {
             let (offset, line) = located(self.start, lines, &self.bounds[row]);
@@ -420,13 +416,14 @@ impl JsonReader {
                 offset,
                 line,
                 inference,
-                row,
+                numbered(row),
                 unexpected_column(&name)?,
             ));
         }
 
         let rows = self.bounds.len();
-        let refusals = fill(state, &self.records, &self.slots, rows, &[])?;
+        let mut skip: Vec<usize> = refused.iter().map(|(row, _)| *row).collect();
+        let refusals = fill(state, &self.records, &self.slots, rows, &skip)?;
 
         if !refusals.is_empty() {
             if let Some(inference) = inference {
@@ -438,40 +435,42 @@ impl JsonReader {
                     offset,
                     line,
                     inference,
-                    first.row,
+                    numbered(first.row),
                     first.cause.shallow_clone(),
                 ));
             }
 
-            for refused in &refusals {
-                let record = &self.bounds[refused.row];
-                let text = &self.records[record.start..record.end];
-                let (offset, line) = located(self.start, lines, record);
-                let reason = reason_of(&refused.cause)?;
-
-                // a line is its own text; an array element, which the source holds no text of alone, is its values
-                self.ready.push_back(Fetched::Corrupted(match lines {
-                    true => from_values(&uri(), offset, line, &reason, empty_array(), Some(text))?,
-                    false => from_values(
-                        &uri(),
-                        offset,
-                        line,
-                        &reason,
-                        // SAFETY: map_record() parsed the record, checking its UTF-8
-                        decode(unsafe { std::str::from_utf8_unchecked(text) })?,
-                        None,
-                    )?,
-                }));
+            for refusal in &refusals {
+                refused.push((refusal.row, Cow::Owned(reason_of(&refusal.cause)?)));
             }
 
-            let skip: Vec<usize> = refusals.iter().map(|refused| refused.row).collect();
-
+            refused.sort_by_key(|(row, _)| *row);
+            skip = refused.iter().map(|(row, _)| *row).collect();
             state.reset();
             fill(state, &self.records, &self.slots, rows, &skip)?;
-            state.rows = rows - skip.len();
-        } else {
-            state.rows = rows;
         }
+
+        for (row, reason) in &refused {
+            let record = &self.bounds[*row];
+            let text = &self.records[record.raw..record.end];
+            let (offset, line) = located(self.start, lines, record);
+
+            // a line is its own text; an array element, which the source holds no text of alone, is its values
+            self.ready.push_back(Fetched::Corrupted(match lines {
+                true => from_values(&uri(), offset, line, reason, empty_array(), Some(text))?,
+                false => from_values(
+                    &uri(),
+                    offset,
+                    line,
+                    reason,
+                    // SAFETY: map_record() parsed the record, checking its UTF-8
+                    decode(unsafe { std::str::from_utf8_unchecked(text) })?,
+                    None,
+                )?,
+            }));
+        }
+
+        state.rows = rows - skip.len();
 
         if state.rows > 0 {
             self.ready.push_back(Fetched::Batch(state.finish()?));
@@ -515,7 +514,7 @@ impl JsonReader {
         Self {
             uri: String::from_utf8_lossy(uri).into_owned(),
             start,
-            framing: Framing::new(lines),
+            framing: Framing::new(lines, start),
             records: Vec::new(),
             bounds: Vec::new(),
             slots: Vec::new(),

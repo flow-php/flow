@@ -144,4 +144,34 @@ final class CorruptedRecordExceptionTest extends FlowTestCase
             )])->fields,
         );
     }
+
+    public function test_to_record_replaces_invalid_utf8_and_the_exception_keeps_the_bytes(): void
+    {
+        $corrupted = new CorruptedRecordException('file:///a.csv', 0, 1, "bad \xFF", "ü,\xFF", ['ü', "\xFF"]);
+
+        static::assertSame(
+            [
+                'uri' => 'file:///a.csv',
+                'offset' => 0,
+                'line' => 1,
+                'reason' => "bad \u{FFFD}",
+                'record' => "ü,\u{FFFD}",
+                'fields' => ['ü', "\u{FFFD}"],
+            ],
+            $corrupted->toRecord(),
+        );
+        static::assertSame(["bad \xFF", "ü,\xFF", ['ü', "\xFF"]], [
+            $corrupted->reason,
+            $corrupted->record,
+            $corrupted->fields,
+        ]);
+    }
+
+    public function test_to_record_keeps_valid_text_byte_identical(): void
+    {
+        $text = "a/b \"c\" \\ \n ü \u{2028} \u{1F600}";
+        $record = new CorruptedRecordException(null, 0, null, $text, $text, [$text])->toRecord();
+
+        static::assertSame([$text, $text, [$text]], [$record['reason'], $record['record'], $record['fields']]);
+    }
 }

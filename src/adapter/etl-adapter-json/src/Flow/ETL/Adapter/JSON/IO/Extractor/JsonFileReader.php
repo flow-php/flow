@@ -16,11 +16,14 @@ use Flow\Filesystem\Filesystem;
 use Flow\Filesystem\SourceStream;
 use Flow\Filesystem\Stream\RangeSourceStream;
 use Generator;
+use JsonMachine\Exception\PathNotFoundException;
 use JsonMachine\Items;
 use JsonMachine\JsonDecoder\ExtJsonDecoder;
 use LimitIterator;
 use SensitiveParameter;
 
+use function array_all;
+use function array_map;
 use function constant;
 use function count;
 use function Flow\Types\DSL\type_boolean;
@@ -28,11 +31,17 @@ use function Flow\Types\DSL\type_enum;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function get_debug_type;
+use function in_array;
 use function is_array;
+use function is_string;
 use function iterator_to_array;
 use function json_decode;
+use function json_validate;
 use function sprintf;
+use function str_starts_with;
 use function strlen;
+use function strspn;
+use function substr;
 use function trim;
 
 /**
@@ -43,6 +52,10 @@ final readonly class JsonFileReader implements Describable
     private const int CHUNK = 8 * 1024;
 
     private const string C_ISSPACE = " \t\n\r\v\f";
+
+    private const string JSON_WHITESPACE = " \t\n\r";
+
+    private const string NOT_A_RECORD = 'the line is not one valid JSON object or array';
 
     /**
      * @var array{decoder: ExtJsonDecoder, pointer?: string}
@@ -152,7 +165,7 @@ final readonly class JsonFileReader implements Describable
     /**
      * One line at a time, never re-split or re-joined, so a future byte-range unit stays alignable.
      *
-     * @return Generator<mixed, mixed>
+     * @return Generator<mixed, mixed> the rows, and for a refused line the reason as a string
      */
     public function lineItems(SourceStream $stream, JsonReadProgress $read = new JsonReadProgress()): Generator
     {
@@ -170,34 +183,41 @@ final readonly class JsonFileReader implements Describable
                 $number++;
             }
 
-            if (trim($line, self::C_ISSPACE) === '') {
+            $json = $start === 0 && str_starts_with($line, "\u{FEFF}") ? substr($line, 3) : $line;
+
+            if (trim($json, self::C_ISSPACE) === '') {
                 continue;
             }
 
             $read->recordAt($start, $number, $line);
 
             if ($this->pointer === null) {
-                // json_decode is an order of magnitude faster and agrees with JSON Machine on every object or
-                // array line; a line it rejects (a BOM, two objects, a bare scalar) keeps JSON Machine's verdict
                 // @mago-ignore analysis:mixed-assignment
-                $record = json_decode($line, true);
+                $record = json_decode($json, true);
 
-                yield is_array($record) ? $record : iterator_to_array(Items::fromString($line, $this->options));
+                yield is_array($record) ? $record : self::NOT_A_RECORD;
 
                 continue;
             }
 
-            yield from Items::fromString($line, $this->options)->getIterator();
+            $rows = $this->pointedRows($json, $this->pointer);
+
+            if (is_string($rows)) {
+                yield $rows;
+
+                continue;
+            }
+
+            yield from $rows;
         }
     }
 
     /**
-     * The pointer wrap and the empty-record skip live here and nowhere else, so the sample and the read see the
-     * same rows.
+     * The empty-record skip lives here and nowhere else, so the sample and the read see the same rows.
      *
      * @param null|FileSplit $window the lines whose first byte lies in it, Lines only; null reads the file whole
      *
-     * @return Generator<int, array<array-key, mixed>>
+     * @return Generator<int, array<array-key, mixed>|string> a row, or the reason a line is refused
      */
     public function sample(
         SourceFile $source,
@@ -227,10 +247,14 @@ final readonly class JsonFileReader implements Describable
             foreach ($items as $row) {
                 if ($this->format !== JsonFraming::Lines) {
                     $read->recordAt(++$element, null, null);
-                }
 
-                if ($this->pointer !== null && $this->pointerToColumnName) {
-                    $row = [$this->pointer => $row];
+                    if ($this->pointer !== null && $this->pointerToColumnName) {
+                        $row = [$this->pointer => $row];
+                    }
+                } elseif (is_string($row)) {
+                    yield $row;
+
+                    continue;
                 }
 
                 if (!is_array($row)) {
@@ -251,5 +275,29 @@ final readonly class JsonFileReader implements Describable
         } finally {
             $stream->close();
         }
+    }
+
+    /**
+     * @return list<mixed>|string the rows the pointer selects in the line, or the reason the line is refused
+     */
+    private function pointedRows(string $json, string $pointer): array|string
+    {
+        if (!json_validate($json) || !in_array($json[strspn($json, self::JSON_WHITESPACE)], ['{', '['], true)) {
+            return self::NOT_A_RECORD;
+        }
+
+        try {
+            $rows = iterator_to_array(Items::fromString($json, $this->options)->getIterator(), false);
+        } catch (PathNotFoundException) {
+            return sprintf('the pointer "%s" finds nothing in the line', $pointer);
+        }
+
+        if ($this->pointerToColumnName) {
+            return array_map(static fn(mixed $row): array => [$pointer => $row], $rows);
+        }
+
+        return array_all($rows, static fn(mixed $row): bool => is_array($row))
+            ? $rows
+            : sprintf('the pointer "%s" gives a row that is not an object or array', $pointer);
     }
 }

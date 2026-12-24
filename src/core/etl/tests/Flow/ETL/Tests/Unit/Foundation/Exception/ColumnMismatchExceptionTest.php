@@ -29,9 +29,18 @@ final class ColumnMismatchExceptionTest extends FlowTestCase
             str_repeat('x', 32),
             "could not convert '" . str_repeat('x', 32) . "' (string) to integer",
         ];
+        yield 'long string whose cut falls inside a character' => [
+            'a' . str_repeat('ü', 20),
+            "could not convert 'a" . str_repeat('ü', 15) . "...' (string) to integer",
+        ];
+        yield 'long string whose cut falls between two characters' => [
+            str_repeat('ü', 20),
+            "could not convert '" . str_repeat('ü', 16) . "...' (string) to integer",
+        ];
         yield 'float' => [1.5, 'could not convert 1.5 (float) to integer'];
         yield 'positive infinity' => [INF, 'could not convert INF (float) to integer'];
         yield 'negative infinity' => [-INF, 'could not convert -INF (float) to integer'];
+        yield 'not a number' => [NAN, 'could not convert NAN (float) to integer'];
         yield 'true' => [true, 'could not convert true (boolean) to integer'];
         yield 'false' => [false, 'could not convert false (boolean) to integer'];
         yield 'array' => [[1, 2], 'could not convert array (list<integer>) to integer'];

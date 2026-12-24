@@ -1,5 +1,5 @@
 --TEST--
-RustJsonOpenSource reads, cast refusals and malformed refusals leak neither PHP memory nor native allocations
+RustJsonOpenSource reads, cast refusals, malformed lines and malformed documents leak neither PHP memory nor native allocations
 --SKIPIF--
 <?php if (!extension_loaded("flow_php")) die("skip flow_php extension not loaded"); ?>
 --FILE--
@@ -57,9 +57,9 @@ $cycle = static function () use ($read, $refused, $valid): void {
     $read('{"id":1,"tags":[1,[2]],"scores":{},"owner":{"note":"n"}}', true);
     $refused('[' . $valid . ',{"id":"x","tags":[],"scores":{},"owner":{"id":1}}]', false, InferredSchemaException::class, new SchemaInference(1));
     $refused($valid . "\n" . '{"id":1,"tags":[],"scores":{},"owner":{"id":1},"c":2}', true, InferredSchemaException::class, new SchemaInference(1));
-    $refused($valid . "\n" . $valid . '}', true, RuntimeException::class);
+    $read($valid . "\n" . $valid . '}', true);
     $refused('[' . $valid . ',' . $valid, false, RuntimeException::class);
-    $refused($valid . "\n5", true, RuntimeException::class);
+    $read($valid . "\n5", true);
 };
 
 for ($i = 0; $i < 10; $i++) {

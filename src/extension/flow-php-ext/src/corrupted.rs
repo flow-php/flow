@@ -38,9 +38,12 @@ pub fn unexpected_column(name: &str) -> Result<Zval, PhpException> {
     call_static(COLUMN_MISMATCH, "unexpectedColumn", &mut [zval_str(name.as_bytes())])
 }
 
-/// `ColumnMismatchException::reason()`.
-pub fn reason_of(cause: &Zval) -> Result<String, PhpException> {
-    Ok(call_method(cause, "reason", &mut [])?.string().unwrap_or_default())
+/// `ColumnMismatchException::reason()`, as bytes: it quotes a value of the source, which is not always UTF-8.
+pub fn reason_of(cause: &Zval) -> Result<Vec<u8>, PhpException> {
+    Ok(call_method(cause, "reason", &mut [])?
+        .zend_str()
+        .map(|reason| reason.as_bytes().to_vec())
+        .unwrap_or_default())
 }
 
 /// `CorruptedRecordException::fromCells()`: a grid record's fields and its text.
@@ -48,7 +51,7 @@ pub fn from_cells(
     uri: &Zval,
     offset: u64,
     line: Option<u64>,
-    reason: &str,
+    reason: &[u8],
     fields: &[&[u8]],
     record: &[u8],
 ) -> Result<Zval, PhpException> {
@@ -67,14 +70,7 @@ pub fn from_cells(
     call_static(
         CORRUPTED_RECORD,
         "fromCells",
-        &mut [
-            uri,
-            offset,
-            line,
-            zval_str(reason.as_bytes()),
-            cells_zv,
-            zval_str(record),
-        ],
+        &mut [uri, offset, line, zval_str(reason), cells_zv, zval_str(record)],
     )
 }
 
@@ -83,7 +79,7 @@ pub fn from_values(
     uri: &Zval,
     offset: u64,
     line: Option<u64>,
-    reason: &str,
+    reason: &[u8],
     values: Zval,
     record: Option<&[u8]>,
 ) -> Result<Zval, PhpException> {
@@ -96,7 +92,7 @@ pub fn from_values(
             uri,
             offset,
             line,
-            zval_str(reason.as_bytes()),
+            zval_str(reason),
             values,
             record.map_or_else(null_zval, zval_str),
         ],
