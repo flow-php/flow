@@ -25,7 +25,7 @@ use function unpack;
 
 final class FloeStreamReader
 {
-    private ?Footer $footer = null;
+    private ?FooterLocation $location = null;
 
     private ?Schema $schema = null;
 
@@ -51,7 +51,15 @@ final class FloeStreamReader
      */
     public function footer(): Footer
     {
-        return $this->footer ??= new FooterReader()->read($this->source, $this->codec)->footer;
+        return $this->location()->footer;
+    }
+
+    /**
+     * @throws FloeException
+     */
+    private function location(): FooterLocation
+    {
+        return $this->location ??= new FooterReader()->read($this->source, $this->codec);
     }
 
     /**
@@ -89,23 +97,21 @@ final class FloeStreamReader
             return;
         }
 
-        // footer() validated the header and refused an unsized stream, so the walk starts past the header
-        $fileSchema = $this->footer()->schema();
-
-        $size = $this->source->size() ?? 0;
+        // location() validated the header, so the walk starts past it
+        $location = $this->location();
 
         yield from $this->walk(
             Format::HEADER_LENGTH,
-            $size,
-            $limit === null ? $size : $this->endOf($limit, $size),
-            $fileSchema,
+            $location->footerFrameStart,
+            $limit === null ? $location->footerFrameStart : $this->endOf($limit),
+            $location->footer->schema(),
             0,
             $batchSize,
             $limit,
         );
     }
 
-    private function endOf(int $rows, int $size): int
+    private function endOf(int $rows): int
     {
         $cumulative = 0;
 
@@ -117,7 +123,7 @@ final class FloeStreamReader
             $cumulative += $section->rowCount;
         }
 
-        return $size;
+        return $this->location()->footerFrameStart;
     }
 
     /**
@@ -253,13 +259,12 @@ final class FloeStreamReader
      */
     private function rowsFromOffset(int $batchSize, int $offset, ?int $limit): Generator
     {
-        $footer = $this->footer();
-        $fileSchema = $footer->schema();
+        $location = $this->location();
 
         $cumulative = 0;
         $startSection = null;
 
-        foreach ($footer->sections as $section) {
+        foreach ($location->footer->sections as $section) {
             if (($cumulative + $section->rowCount) > $offset) {
                 $startSection = $section;
 
@@ -273,20 +278,11 @@ final class FloeStreamReader
             return;
         }
 
-        $size = $this->source->size();
-
-        if ($size === null) {
-            throw new FloeException(sprintf(
-                'Floe offset read requires a sized stream, "%s" does not report its size',
-                $this->source->path()->uri(),
-            ));
-        }
-
         yield from $this->walk(
             $startSection->offset,
-            $size,
-            $limit === null ? $size : $this->endOf($offset + $limit, $size),
-            $fileSchema,
+            $location->footerFrameStart,
+            $limit === null ? $location->footerFrameStart : $this->endOf($offset + $limit),
+            $location->footer->schema(),
             $offset - $cumulative,
             $batchSize,
             $limit,

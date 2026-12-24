@@ -53,7 +53,7 @@ impl GroupTotals {
             (Sum::Int(sum), Sum::Int(value)) => {
                 self.sums[id] = sum
                     .checked_add(value)
-                    .map_or_else(|| Sum::Float(sum as f64 + value as f64), Sum::Int);
+                    .map_or(Sum::Float(sum as f64 + value as f64), Sum::Int);
             }
             (sum, value) => self.add_compensated(id, float(sum), float(value)),
         }

@@ -201,7 +201,7 @@ final class FloeStreamReaderContext
     }
 
     /**
-     * A FOOTER-typed data frame whose length ends $bytesLeft bytes before the end of the file (negative: past it).
+     * A FOOTER-typed data frame that ends $bytesLeft bytes before the footer frame (negative: past its start).
      */
     public static function truncatedAt(int $bytesLeft): FloeStreamReader
     {
@@ -216,18 +216,9 @@ final class FloeStreamReaderContext
             $filesystem,
             $path,
             schema(int_schema('id')),
-            Format::frameHeader(Format::FRAME_FOOTER, 0),
-            0,
-        );
-        self::writeFrames(
-            $filesystem,
-            $path,
-            schema(int_schema('id')),
-            Format::frameHeader(
-                Format::FRAME_FOOTER,
-                (int) $filesystem->readFrom($path)->size() - Format::HEADER_LENGTH - Format::FRAME_HEADER_LENGTH
-                - $bytesLeft,
-            ),
+            $bytesLeft < 0
+                ? Format::frameHeader(Format::FRAME_FOOTER, -$bytesLeft)
+                : Format::frame(Format::FRAME_FOOTER, '') . str_repeat('x', $bytesLeft),
             0,
         );
 
