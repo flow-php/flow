@@ -1,5 +1,9 @@
 ---
 package: flow-php/symfony-postgresql-messenger-bridge
+work_shop:
+  listing: symfony-backoffice
+  text: 'CSV imports queued in PostgreSQL and handled by a Messenger worker, without Redis or RabbitMQ.'
+  image: images/work-shop/symfony-backoffice-import.png
 ---
 
 # Symfony PostgreSQL Messenger Bridge

@@ -1,5 +1,9 @@
 ---
 package: flow-php/symfony-telemetry-bundle
+work_shop:
+  listing: symfony-backoffice
+  text: 'One trace from the browser to the SQL query, and the same signals in the Symfony Profiler.'
+  image: images/work-shop/symfony-backoffice-telemetry.png
 ---
 
 # Symfony Telemetry Bundle

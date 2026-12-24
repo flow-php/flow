@@ -1,5 +1,9 @@
 ---
 package: flow-php/symfony-filesystem-cache-bridge
+work_shop:
+  listing: symfony-backoffice
+  text: 'A cache pool on a mounted filesystem, next to cache pools in PostgreSQL.'
+  image: images/work-shop/symfony-backoffice-app.png
 ---
 
 # Symfony Filesystem Cache Bridge

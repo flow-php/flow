@@ -1,0 +1,19 @@
+<aside class="work-shop-link-container" data-pagefind-ignore data-work-shop-link data-ph-capture-attribute-link-location="{{ location }}">
+    <a class="work-shop-link group" href="{{ path(listing.route) }}">
+        <img class="work-shop-link-image" src="{{ asset(link.image) }}" alt="" loading="lazy">
+        <span class="work-shop-link-body">
+            <span class="work-shop-link-name">{{ listing.name }}</span>
+            <span class="work-shop-link-title">{{ listing.linkTitle }}</span>
+            <span class="work-shop-link-text">{{ link.text }}</span>
+            <span class="work-shop-link-action">
+                <span class="btn btn-primary group-hover:bg-orange-200">Take a look <span aria-hidden="true">→</span></span>
+                {% if price|default(null) %}
+                    {% include 'work-shop/_price.html.twig' with {price: price, price_class: 'text-xl', discount: discount} only %}
+                {% endif %}
+            </span>
+        </span>
+    </a>
+    {% if discount|default(null) %}
+        <span class="holiday-gift" aria-hidden="true"></span>
+    {% endif %}
+</aside>

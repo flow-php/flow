@@ -18,6 +18,30 @@ final class DocumentationControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function test_page_links_the_work_shop_listing_it_names(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/documentation/components/bridges/symfony-telemetry-bundle/');
+
+        self::assertResponseIsSuccessful();
+        static::assertSame(
+            ['/work-shop/blueprints/symfony-backoffice/', '/work-shop/blueprints/symfony-backoffice/'],
+            $crawler
+                ->filter('[data-ph-capture-attribute-link-location="documentation_work_shop"] a')
+                ->extract(['href']),
+        );
+        static::assertCount(0, $crawler->filter('[data-work-shop-link] :is(del, .holiday-gift)'));
+    }
+
+    public function test_page_without_a_work_shop_listing_has_no_link_block(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/documentation/quick-start/');
+
+        self::assertResponseIsSuccessful();
+        static::assertCount(0, $crawler->filter('[data-work-shop-link]'));
+    }
+
     public function test_missing_documentation_page_returns_not_found(): void
     {
         $client = self::createClient();

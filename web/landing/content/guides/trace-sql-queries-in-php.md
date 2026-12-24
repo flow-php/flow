@@ -8,6 +8,10 @@ problem: 'The script is slow, and one of its queries is the reason'
 published: '2026-12-01'
 updated: '2026-12-01'
 examples: [telemetry/tracer]
+work_shop:
+  listing: symfony-backoffice
+  text: 'Every SQL query of every request in one trace, from the page in the browser down to PostgreSQL.'
+  image: images/work-shop/symfony-backoffice-telemetry.png
 ---
 
 # Trace SQL queries in PHP: find the slow PostgreSQL query of a script

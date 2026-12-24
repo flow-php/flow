@@ -265,6 +265,7 @@ final class WorkShopControllerTest extends WebTestCase
         static::assertSame(1, $cta->count());
         static::assertNotEmpty($cta->attr('data-work-shop-checkout-url-value'));
         static::assertSame($cta->attr('data-work-shop-checkout-url-value'), $cta->attr('href'));
+        static::assertSame('Symfony Backoffice Blueprint', $cta->attr('data-work-shop-checkout-listing-value'));
     }
 
     public function test_ai_how_it_works_explains_what_surprises_buyers(): void

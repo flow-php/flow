@@ -7,6 +7,10 @@ tags: [Symfony, OpenTelemetry]
 problem: 'The worker did something, and nobody knows for which request'
 published: '2026-12-01'
 updated: '2026-12-01'
+work_shop:
+  listing: symfony-backoffice
+  text: 'CSV imports that run in a Messenger worker, with their own spans, logs and status.'
+  image: images/work-shop/symfony-backoffice-telemetry.png
 ---
 
 # Symfony Messenger monitoring: connect the worker to the request

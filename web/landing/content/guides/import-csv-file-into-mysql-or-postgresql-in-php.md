@@ -12,6 +12,10 @@ featured: true
 published: '2026-11-18'
 updated: '2026-11-18'
 examples: [writing/postgresql/upsert, writing/dbal/upsert, writing/dbal/insert, writing/postgresql/insert, reading/corrupted_records_routing]
+work_shop:
+  listing: symfony-backoffice
+  text: 'CSV files uploaded in the browser and imported into PostgreSQL by a Messenger worker, with an upsert and a status for every import.'
+  image: images/work-shop/symfony-backoffice-import.png
 ---
 
 # Import a CSV file into MySQL or PostgreSQL in PHP

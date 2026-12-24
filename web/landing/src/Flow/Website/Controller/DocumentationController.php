@@ -14,6 +14,7 @@ use Flow\Website\Service\Documentation\Pages;
 use Flow\Website\Service\Examples;
 use Flow\Website\Service\Manifest\Manifest;
 use Flow\Website\Service\Manifest\PackageMeta;
+use Flow\Website\WorkShop\Listings;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -139,10 +140,12 @@ final class DocumentationController extends AbstractController
         }
 
         $page = $this->pages->get($path);
+        $workShop = $page->workShop();
 
         return $this->render('documentation/page.html.twig', [
             'page' => $page,
             'searchFacets' => $this->pageFacets($page),
+            'listing' => $workShop === null ? null : new Listings()->findBySlug($workShop['listing']),
         ]);
     }
 

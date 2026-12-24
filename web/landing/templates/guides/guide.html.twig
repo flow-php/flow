@@ -44,6 +44,12 @@
             {{ guide.content|markdown_to_html }}
         </article>
 
+        {% if listing %}
+            <div class="mt-16">
+                {% include 'work-shop/_link.html.twig' with {listing: listing, link: guide.workShop, location: 'guide_work_shop', price: listing.price, discount: listing_discount} only %}
+            </div>
+        {% endif %}
+
         {% if examples is not empty %}
             <aside class="mt-16" data-pagefind-ignore data-guide-examples data-ph-capture-attribute-link-location="guide_examples">
                 <div class="flex items-center gap-4">

@@ -30,6 +30,12 @@
 
             {{ page.content|markdown_to_html }}
 
+            {% if listing|default(null) %}
+                <div class="mt-12 lg:hidden">
+                    {% include 'work-shop/_link.html.twig' with {listing: listing, link: page.workShop, location: 'documentation_work_shop'} only %}
+                </div>
+            {% endif %}
+
             <p class="!mt-12 !mb-8 text-sm text-slate-500 dark:text-white/55" data-pagefind-ignore>
                 Found a typo or an outdated section?
                 <a class="inline-flex items-center gap-1 text-slate-700 hover:text-slate-900 !no-underline dark:text-white/80 dark:hover:text-white"
@@ -59,6 +65,11 @@
         </article>
 
         <aside class="hidden lg:block order-3">
+            {% if listing|default(null) %}
+                <div class="mb-8">
+                    {% include 'work-shop/_link.html.twig' with {listing: listing, link: page.workShop, location: 'documentation_work_shop'} only %}
+                </div>
+            {% endif %}
             {{ render(controller('Flow\\Website\\Controller\\DocumentationController::navigationRight', {currentPath: currentPath})) }}
         </aside>
     </div>

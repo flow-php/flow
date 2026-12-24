@@ -1,5 +1,9 @@
 ---
 package: flow-php/symfony-postgresql-cache-bridge
+work_shop:
+  listing: symfony-backoffice
+  text: 'Cache pools, sessions and the message queue in the same PostgreSQL as the data, without Redis.'
+  image: images/work-shop/symfony-backoffice-app.png
 ---
 
 # Symfony PostgreSQL Cache Bridge

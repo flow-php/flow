@@ -15,6 +15,7 @@ final class ListingTest extends TestCase
         $listing = Listing::fromArray([
             'name' => 'Sponsoring - 6 Months',
             'slug' => 'sponsoring-6-months',
+            'link_title' => 'Keep Flow free',
             'blurb' => 'The same sponsorship in one payment every six months.',
             'features' => ['Everything from the monthly sponsorship', 'Save 3% vs paying monthly'],
             'available' => true,
@@ -41,6 +42,7 @@ final class ListingTest extends TestCase
         static::assertTrue($listing->highlight);
         static::assertSame('work_shop_sponsoring_6m', $listing->route);
         static::assertSame('images/work-shop/sponsoring-6m.svg', $listing->image);
+        static::assertSame('Keep Flow free', $listing->linkTitle);
     }
 
     public function test_from_array_accepts_null_for_optional_fields(): void
@@ -48,6 +50,7 @@ final class ListingTest extends TestCase
         $listing = Listing::fromArray([
             'name' => 'More Blueprints',
             'slug' => 'more-blueprints',
+            'link_title' => null,
             'blurb' => 'More are being built.',
             'features' => ['Fully tested and statically analysed'],
             'available' => false,
@@ -64,6 +67,7 @@ final class ListingTest extends TestCase
         static::assertNull($listing->badge);
         static::assertNull($listing->route);
         static::assertNull($listing->image);
+        static::assertNull($listing->linkTitle);
     }
 
     public function test_from_array_rejects_missing_keys(): void

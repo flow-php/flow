@@ -1,5 +1,9 @@
 ---
 package: flow-php/symfony-http-foundation-bridge
+work_shop:
+  listing: symfony-backoffice
+  text: 'Exports that stream CSV, JSON and XML from a PostgreSQL cursor straight to the browser.'
+  image: images/work-shop/symfony-backoffice-app.png
 ---
 
 # Symfony Http Foundation Bridge

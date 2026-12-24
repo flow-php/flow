@@ -1,5 +1,9 @@
 ---
 package: flow-php/openapi-specification-bridge
+work_shop:
+  listing: symfony-backoffice
+  text: 'An API whose OpenAPI specification is generated from the same schema as the database tables.'
+  image: images/work-shop/symfony-backoffice-api.png
 ---
 
 # OpenAPI Specification Bridge

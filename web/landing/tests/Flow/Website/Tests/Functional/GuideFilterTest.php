@@ -74,7 +74,7 @@ final class GuideFilterTest extends EndToEndTestCase
                         'filter_selected' => false,
                         'filter_source' => 'bar',
                         'active_filters' => ['CSV'],
-                        'items_shown' => 3,
+                        'items_shown' => 4,
                     ],
                 ],
             ],
@@ -94,6 +94,7 @@ final class GuideFilterTest extends EndToEndTestCase
 
         static::assertSame(
             [
+                'import-csv-file-in-symfony-with-messenger',
                 'import-csv-file-into-mysql-or-postgresql-in-php',
                 'read-large-csv-file-in-php',
                 'stream-large-csv-download-in-symfony',
@@ -111,7 +112,10 @@ final class GuideFilterTest extends EndToEndTestCase
             '[data-tag-filter-card="stream-large-csv-download-in-symfony"] button[data-tag-filter-tag-param="Symfony"]',
         );
 
-        static::assertSame(['stream-large-csv-download-in-symfony'], $page->evaluate(self::VISIBLE_CARDS));
+        static::assertSame(
+            ['import-csv-file-in-symfony-with-messenger', 'stream-large-csv-download-in-symfony'],
+            $page->evaluate(self::VISIBLE_CARDS),
+        );
         static::assertSame('#CSV,Symfony', $page->evaluate('() => window.location.hash'));
 
         $page->click('details:has([data-tag-filter-bar]):not([open]) > summary');

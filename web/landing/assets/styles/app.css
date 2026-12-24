@@ -938,6 +938,59 @@ a.api-tree-title {
     @apply mt-2 block text-sm leading-relaxed text-slate-600 dark:text-white/70;
 }
 
+.work-shop-link-container {
+    @apply relative;
+    container-type: inline-size;
+}
+
+.work-shop-link {
+    @apply flex flex-col overflow-hidden rounded-xl border-2 border-orange-100/60 bg-white no-underline
+           transition-colors duration-150 hover:border-orange-100 hover:no-underline
+           dark:border-orange-100/60 dark:bg-white/[0.07] dark:hover:border-orange-100;
+}
+
+.work-shop-link-image {
+    @apply m-0 aspect-video w-full rounded-none border-0 object-cover object-left-top;
+}
+
+.work-shop-link-body {
+    @apply flex min-w-0 flex-col p-4;
+}
+
+.work-shop-link-title {
+    @apply mt-1 text-base font-semibold leading-snug tracking-tight text-slate-900 dark:text-white;
+}
+
+.work-shop-link-text {
+    @apply mt-2 text-sm leading-relaxed text-slate-600 dark:text-white/70;
+}
+
+.work-shop-link-name {
+    @apply text-sm font-medium text-orange-300 dark:text-orange-100;
+}
+
+.work-shop-link-action {
+    @apply mt-4 flex flex-wrap items-center gap-x-5 gap-y-3;
+}
+
+@container (min-width: 36rem) {
+    .work-shop-link {
+        @apply flex-row;
+    }
+
+    .work-shop-link-image {
+        @apply w-72 shrink-0;
+    }
+
+    .work-shop-link-body {
+        @apply justify-center p-6;
+    }
+
+    .work-shop-link-title {
+        @apply text-2xl;
+    }
+}
+
 .example-guide {
     @apply flex items-center gap-3 py-4 no-underline;
 }
@@ -1116,6 +1169,10 @@ li:last-child > .example-guide {
            text-slate-700 hover:text-slate-900 !no-underline transition-colors
            dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20
            dark:hover:bg-white/[0.08] dark:text-white/85 dark:hover:text-white;
+}
+
+#documentation-page a.work-shop-link {
+    @apply flex;
 }
 
 /* Back link rendered by [BACK:/path] marker. */

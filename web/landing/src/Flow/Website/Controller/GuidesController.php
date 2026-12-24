@@ -9,6 +9,7 @@ use Flow\Website\Model\TagCounts;
 use Flow\Website\Service\Documentation\Pages;
 use Flow\Website\Service\Examples;
 use Flow\Website\SocialCard\Guides\CardGenerator;
+use Flow\Website\WorkShop\Listings;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -26,9 +27,14 @@ use function usort;
 
 final class GuidesController extends AbstractController
 {
+    /**
+     * @param array<string, array{price: string, label: string}> $discounts
+     */
     public function __construct(
         #[Autowire(service: 'guides.pages')]
         private readonly Pages $guides,
+        #[Autowire(param: 'work_shop_discounts')]
+        private readonly array $discounts,
     ) {}
 
     #[Route('/guides/{slug}/', name: 'guides_guide')]
@@ -52,10 +58,15 @@ final class GuidesController extends AbstractController
             ),
         );
 
+        $workShop = $guide->workShop();
+        $listing = $workShop === null ? null : new Listings()->findBySlug($workShop['listing']);
+
         return $this->render('guides/guide.html.twig', [
             'guide' => $guide,
             'slug' => $slug,
             'social_image' => $socialCards->generate($guide, $slug),
+            'listing' => $listing,
+            'listing_discount' => $listing === null ? null : $this->discounts[$listing->slug] ?? null,
             'related' => array_slice($others, offset: 0, length: 3),
             'examples' => array_map(static function (string $path) use ($examples): array {
                 $segments = explode('/', $path);

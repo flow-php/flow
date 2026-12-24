@@ -7,6 +7,10 @@ tags: [Symfony, OpenTelemetry]
 problem: 'A warning in the log, and no way to open its request'
 published: '2026-12-01'
 updated: '2026-12-01'
+work_shop:
+  listing: symfony-backoffice
+  text: 'Logs, traces and metrics of every request, in the Symfony Profiler and in OpenObserve.'
+  image: images/work-shop/symfony-backoffice-profiler.png
 ---
 
 # Add a trace id to Symfony logs with Monolog and OpenTelemetry

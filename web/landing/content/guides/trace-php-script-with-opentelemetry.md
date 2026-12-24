@@ -8,6 +8,10 @@ problem: 'microtime() tells how long, not where and why'
 published: '2026-12-01'
 updated: '2026-12-01'
 examples: [telemetry/tracer, telemetry/resource, telemetry/combined]
+work_shop:
+  listing: symfony-backoffice
+  text: 'One trace for the whole request: the browser, the controller, the SQL queries and the templates.'
+  image: images/work-shop/symfony-backoffice-telemetry.png
 ---
 
 # Tracing in PHP with OpenTelemetry: spans, attributes and errors
