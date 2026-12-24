@@ -42,6 +42,7 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [c19cd3](https://github.com/flow-php/flow/commit/c19cd3caf30acd4ed6e7356523d035a2057eb93d) - **upgrading.md** - [@norberttech](https://github.com/norberttech)
 - [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - a malformed JSON line goes to withCorruptedRecords() instead of failing the run** - [@norberttech](https://github.com/norberttech)
 - [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - a JSON line that withPointer() cannot read is a corrupted record** - [@norberttech](https://github.com/norberttech)
 - [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl - a routed corrupted record with invalid UTF-8 no longer fails a JSON reject loader** - [@norberttech](https://github.com/norberttech)
