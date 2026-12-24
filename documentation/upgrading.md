@@ -100,7 +100,7 @@ A custom implementation that cannot guarantee `replace()` throws `RuntimeExcepti
 | a malformed line throws `JsonMachine\Exception\SyntaxErrorException`                             | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
 | with `flow_php`, a malformed or a scalar line throws `RuntimeException`                          | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
 | without `flow_php`, `{"id":1}{"id":9}` is read as `{"id":1}`                                     | a corrupted record                                                   |
-| git add -A && git commit -F .claude/commit-description.txt                                   | a corrupted record                                                   |
+| without `flow_php`, a BOM on a line after the first is skipped                                   | a corrupted record                                                   |
 | `withPointer()` ignores broken JSON after the selected value of a line                           | a corrupted record, no row of the line is read                       |
 | a line without the value of `withPointer()` throws `JsonMachine\Exception\PathNotFoundException` | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
 | a line in which `withPointer()` gives a scalar row throws `RuntimeException`                     | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
