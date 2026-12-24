@@ -10,6 +10,7 @@ use Flow\ETL\Storage\Floe\Format;
 use Flow\ETL\Tests\Context\FloeFilesContext;
 use Flow\ETL\Tests\Context\FloeStreamReaderContext;
 use Flow\ETL\Tests\Double\ClosingSpySourceStream;
+use Flow\ETL\Tests\Double\SpyBackend;
 use Flow\ETL\Tests\Mother\RowsMother;
 use Flow\ETL\Values\Column\AdaptiveBackend;
 use Flow\ETL\Values\Column\Frame\FloeException;
@@ -329,7 +330,10 @@ final class FloeStreamReaderTest extends TestCase
             [$rows->toArray(), $rows->toArray()],
             array_map(static fn(Rows $batch): array => $batch->toArray(), iterator_to_array($reader->rows(), false)),
         );
-        static::assertSame((int) $source->size() - Format::HEADER_LENGTH, array_sum(array_column($source->reads, 0)));
+        static::assertSame(
+            FloeStreamReaderContext::dataBytes($filesystem, $path),
+            array_sum(array_column($source->reads, 0)),
+        );
     }
 
     /**
@@ -368,6 +372,64 @@ final class FloeStreamReaderTest extends TestCase
         );
         static::assertLessThanOrEqual(
             $nextSection === null ? (int) $source->size() : $sections[$nextSection]->offset,
+            max(array_map(static fn(array $read): int => $read[0] + $read[1], $source->reads)),
+        );
+    }
+
+    public function test_a_frame_cut_by_a_block_is_decoded_from_its_own_bytes_only(): void
+    {
+        $filesystem = memory_filesystem();
+        $path = path('memory://cut-bodies.floe');
+        $schema = schema(str_schema('s'));
+        $writer = new FloeFiles($filesystem, new PhpBackend())->create($path, $schema);
+
+        foreach ([300, 500, 700, 900] as $length) {
+            $writer->write(array_to_rows([['s' => str_repeat('x', $length)]], $schema));
+        }
+
+        $writer->close();
+        $backend = new SpyBackend();
+
+        iterator_to_array(
+            new FloeStreamReader($filesystem->readFrom($path), new NoopCodec(), 1000, $backend)->rows(),
+            false,
+        );
+
+        static::assertSame(
+            array_map(
+                static fn(array $frame): int => strlen($frame[1]),
+                array_slice(FloeStreamReaderContext::frames($filesystem, $path), 0, 4),
+            ),
+            $backend->decodedLengths(),
+        );
+    }
+
+    /**
+     * @param int<0, max> $offset
+     * @param null|int<1, max> $limit
+     */
+    #[TestWith([0, null])]
+    #[TestWith([4, null])]
+    #[TestWith([0, 100])]
+    #[TestWith([4, 100])]
+    public function test_a_read_to_the_end_requests_nothing_of_the_footer_frame(int $offset, ?int $limit): void
+    {
+        $filesystem = memory_filesystem();
+        FloeFilesContext::writeSections($filesystem, 'memory://sections.floe', 3, 3);
+        $source = new ReadRecordingSourceStream($filesystem->readFrom(path('memory://sections.floe')));
+        $reader = new FloeStreamReader($source, new NoopCodec(), 8 * 1024 * 1024, new PhpBackend());
+        $reader->footer();
+        $source->reads = [];
+
+        static::assertSame(
+            range($offset + 1, 9),
+            array_merge(...array_map(
+                static fn(Rows $batch): array => array_column($batch->toArray(), 'id'),
+                iterator_to_array($reader->rows(1000, $offset, $limit), false),
+            )),
+        );
+        static::assertSame(
+            Format::HEADER_LENGTH + FloeStreamReaderContext::dataBytes($filesystem, path('memory://sections.floe')),
             max(array_map(static fn(array $read): int => $read[0] + $read[1], $source->reads)),
         );
     }
@@ -522,7 +584,7 @@ final class FloeStreamReaderTest extends TestCase
 
         iterator_to_array($reader->rows(), false);
 
-        static::assertSame([(int) $filesystem->readFrom($path)->size() - Format::HEADER_LENGTH], $source->reads);
+        static::assertSame([FloeStreamReaderContext::dataBytes($filesystem, $path)], $source->reads);
     }
 
     public function test_a_frame_of_exactly_one_chunk_is_read_whole(): void
@@ -548,7 +610,7 @@ final class FloeStreamReaderTest extends TestCase
         iterator_to_array($reader->rows(), false);
 
         static::assertSame(
-            [strlen($frame), (int) $source->size() - Format::HEADER_LENGTH - strlen($frame)],
+            [strlen($frame), FloeStreamReaderContext::dataBytes($filesystem, $path) - strlen($frame)],
             $source->reads,
         );
     }

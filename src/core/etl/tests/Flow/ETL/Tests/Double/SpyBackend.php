@@ -20,6 +20,8 @@ use Flow\ETL\Values\Schema\Definition;
 use Flow\ETL\Values\Sort\SortColumn;
 use Flow\Types\Type\Comparison\Operator;
 
+use function strlen;
+
 final class SpyBackend implements Backend
 {
     private int $adopts = 0;
@@ -27,6 +29,11 @@ final class SpyBackend implements Backend
     private int $builders = 0;
 
     private int $constants = 0;
+
+    /**
+     * @var list<int>
+     */
+    private array $decodedLengths = [];
 
     private int $decodeFrames = 0;
 
@@ -95,8 +102,17 @@ final class SpyBackend implements Backend
     public function decodeFrame(string $body, Schema $schema, Codec $codec): Rows
     {
         $this->decodeFrames++;
+        $this->decodedLengths[] = strlen($body);
 
         return $this->php->decodeFrame($body, $schema, $codec);
+    }
+
+    /**
+     * @return list<int> the length of every body decodeFrame() was given, in order
+     */
+    public function decodedLengths(): array
+    {
+        return $this->decodedLengths;
     }
 
     public function decodeFrames(): int
