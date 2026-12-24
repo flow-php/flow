@@ -20,6 +20,7 @@ use Flow\ETL\Values\Column\Frame\Codec;
 use Flow\ETL\Values\Column\Frame\NoopCodec;
 use Flow\ETL\Values\Rows;
 use Flow\ETL\Values\Schema;
+use Flow\Filesystem\Stream\NativeLocalSourceStream;
 use Generator;
 use SensitiveParameter;
 
@@ -27,9 +28,12 @@ use function array_diff;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_optional;
+use function min;
 
 final readonly class FloeFileBatches implements OffsetSkippingFileBatches
 {
+    private const int LOCAL_CHUNK = 1 << 16;
+
     /**
      * @param null|DerivedSchema $derived the schema every file must match; null under unionByName
      */
@@ -79,10 +83,11 @@ final readonly class FloeFileBatches implements OffsetSkippingFileBatches
         ReadWindow $window,
     ): Generator {
         $split = $criteria->split;
+        $stream = $read->files->filesystem->readFrom($source->path);
         $reader = new FloeStreamReader(
-            $read->files->filesystem->readFrom($source->path),
+            $stream,
             $this->codec,
-            $this->chunkSize,
+            $stream instanceof NativeLocalSourceStream ? min(self::LOCAL_CHUNK, $this->chunkSize) : $this->chunkSize,
             $backend,
         );
 

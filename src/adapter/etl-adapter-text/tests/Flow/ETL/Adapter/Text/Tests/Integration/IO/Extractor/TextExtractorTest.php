@@ -55,6 +55,29 @@ final class TextExtractorTest extends FlowTestCase
         );
     }
 
+    public function test_two_pipelines_read_one_memory_file_in_turn(): void
+    {
+        $filesystem = MemoryFiles::with(['memory://file.txt' => "a\nb\nc\nd\n"]);
+        $pipelines = [
+            data_frame()->read(from_text('memory://file.txt', $filesystem)->withBatchSize(1))->getEachAsArray(),
+            data_frame()->read(from_text('memory://file.txt', $filesystem)->withBatchSize(1))->getEachAsArray(),
+        ];
+        $rows = [[], []];
+
+        for ($step = 0; $step < 6; $step++) {
+            foreach ($pipelines as $index => $pipeline) {
+                if ($pipeline->valid()) {
+                    $rows[$index][] = $pipeline->current();
+                    $pipeline->next();
+                }
+            }
+        }
+
+        $lines = [['text' => 'a'], ['text' => 'b'], ['text' => 'c'], ['text' => 'd']];
+
+        static::assertSame([$lines, $lines], $rows);
+    }
+
     public function test_extracting_text_file(): void
     {
         $rows = data_frame()

@@ -9,10 +9,14 @@ use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Local\Memory\Memory;
 use Flow\Filesystem\Local\Memory\MemoryFileSourceStream;
 use Flow\Filesystem\SourceStream;
+use Flow\Filesystem\Tests\Context\ReadLinesContext;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
+use function Flow\Filesystem\DSL\memory_filesystem;
 use function Flow\Filesystem\DSL\path;
 use function hash;
 use function iterator_to_array;
@@ -42,6 +46,73 @@ final class MemoryFileSourceStreamTest extends TestCase
         static::assertSame('b', $stream->read(1, 2));
         static::assertSame(5, $stream->size());
         static::assertSame('memory://file.txt', $stream->path()->uri());
+    }
+
+    /**
+     * @param int<1, max> $length
+     */
+    #[TestWith([5, -3, '789'])]
+    #[TestWith([5, -20, '01234'])]
+    public function test_a_negative_offset_reads_from_the_end_after_another_read(
+        int $length,
+        int $offset,
+        string $expected,
+    ): void {
+        $file = new Memory()->for(path('memory://file.txt'));
+        $file->append('0123456789');
+        $stream = new MemoryFileSourceStream($file);
+        $stream->read(2, 3);
+
+        static::assertSame($expected, $stream->read($length, $offset));
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_iterate_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $file = new Memory()->for(path('memory://file.txt'));
+        $file->append('0123456789');
+        $stream = new MemoryFileSourceStream($file);
+
+        static::assertSame(
+            ['012', '345', '678', '9'],
+            ReadLinesContext::pieces($stream, $stream->iterate(3), $call, 6),
+        );
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_read_lines_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $file = new Memory()->for(path('memory://file.txt'));
+        $file->append("ab\ncd\nef");
+        $stream = new MemoryFileSourceStream($file);
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces($stream, $stream->readLines(length: 2), $call, 6),
+        );
+    }
+
+    public function test_read_lines_is_not_moved_by_the_version_of_another_reader(): void
+    {
+        $filesystem = memory_filesystem();
+        $filesystem->writeTo(path('memory://file.txt'))->append("ab\ncd\nef")->close();
+        $stream = $filesystem->readFrom(path('memory://file.txt'));
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces(
+                $stream,
+                $stream->readLines(),
+                static fn(): mixed => $filesystem->readFrom(path('memory://file.txt'))->version(),
+                6,
+            ),
+        );
     }
 
     public function test_close_keeps_the_file_readable(): void

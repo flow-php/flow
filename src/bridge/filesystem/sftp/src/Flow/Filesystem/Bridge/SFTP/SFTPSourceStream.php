@@ -7,18 +7,16 @@ namespace Flow\Filesystem\Bridge\SFTP;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Path;
 use Flow\Filesystem\SourceStream;
+use Flow\Filesystem\Stream\RangeSourceStream;
 use Generator;
 use phpseclib4\Exception\BaseException;
 use phpseclib4\Exception\FileSystemException;
 use phpseclib4\Net\SFTP;
 
-use function array_pop;
-use function explode;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_string;
 use function intdiv;
 use function max;
-use function str_contains;
 use function strlen;
 use function substr;
 
@@ -102,35 +100,11 @@ final class SFTPSourceStream implements SourceStream
      */
     public function readLines(string $separator = "\n", ?int $length = null): Generator
     {
-        $chunkSize = $length ?? $this->options->readChunkSize();
-        $size = $this->size() ?? 0;
-        $offset = 0;
-        $content = '';
-
-        while ($offset < $size) {
-            $chunk = $this->read($chunkSize, $offset);
-
-            if ($chunk === '') {
-                break;
-            }
-
-            $offset += strlen($chunk);
-            $content .= $chunk;
-
-            if (!str_contains($content, $separator)) {
-                continue;
-            }
-
-            $lines = explode($separator, $content);
-            $content = array_pop($lines);
-
-            foreach ($lines as $line) {
-                yield $line;
-            }
-        }
-
-        if ($content !== '') {
-            yield $content;
+        foreach (new RangeSourceStream($this, 0, $this->size() ?? 0)->readLines(
+            $separator,
+            $length ?? $this->options->readChunkSize(),
+        ) as $line) {
+            yield $line;
         }
     }
 

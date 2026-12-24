@@ -6,8 +6,10 @@ namespace Flow\ETL\Adapter\JSON\Tests\Integration\IO\Extractor;
 
 use Flow\ETL\Adapter\JSON\IO\Extractor\JsonFileBatches;
 use Flow\ETL\Adapter\JSON\IO\Extractor\PhpJsonOpenSource;
+use Flow\ETL\Adapter\JSON\IO\Extractor\RustJsonOpenSource;
 use Flow\ETL\Adapter\JSON\IO\JsonFraming;
 use Flow\ETL\Adapter\JSON\Tests\Context\JsonFixtureContext;
+use Flow\ETL\Foundation\Exception\CorruptedRecordException;
 use Flow\ETL\Foundation\Exception\InferredSchemaException;
 use Flow\ETL\Foundation\Exception\SchemaMismatchException;
 use Flow\ETL\IO\Extractor\File\FileSplit;
@@ -20,6 +22,9 @@ use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Rows;
 use Flow\ETL\Values\Schema;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
+use Flow\Filesystem\Stream\RangeSourceStream;
+use Flow\Filesystem\Stream\StringSourceStream;
+use Flow\Filesystem\Tests\Double\ReadRecordingSourceStream;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
@@ -33,7 +38,9 @@ use function Flow\Filesystem\DSL\memory_filesystem;
 use function Flow\Filesystem\DSL\path;
 use function iterator_to_array;
 use function serialize;
+use function str_repeat;
 use function str_starts_with;
+use function strlen;
 
 #[RequiresPhpExtension('flow_php')]
 final class RustJsonOpenSourceTest extends FlowTestCase
@@ -264,6 +271,56 @@ final class RustJsonOpenSourceTest extends FlowTestCase
             schema(int_schema('id')),
             2,
         ));
+    }
+
+    public function test_a_window_of_lines_is_read_with_one_inner_read(): void
+    {
+        $recording = new ReadRecordingSourceStream(
+            new StringSourceStream(path('memory://records.jsonl'), str_repeat("{\"id\":1}\n", 10_000)),
+        );
+        $open = new RustJsonOpenSource(
+            new RangeSourceStream($recording, 9, 90_000),
+            true,
+            'memory://records.jsonl',
+            '',
+            0,
+        );
+        $rows = 0;
+
+        foreach ($open->batches(schema(int_schema('id')), 5_000, new PhpBackend()) as $batch) {
+            static::assertInstanceOf(Rows::class, $batch);
+            $rows += $batch->count();
+        }
+
+        static::assertSame(9_999, $rows);
+        static::assertCount(1, $recording->reads);
+    }
+
+    public function test_a_line_refused_past_the_first_block_keeps_its_offset_and_line(): void
+    {
+        $line = '{"id":1,"x":"' . str_repeat('x', 1024 * 1024) . "\"}\n";
+        $filesystem = MemoryFiles::with([
+            'memory://records.jsonl' => str_repeat($line, 9) . "{\"id\":\"x\"}\n{\"id\":2}\n",
+        ]);
+        $source = new SourceFile(path('memory://records.jsonl'));
+        $seen = [];
+
+        foreach ([
+            'php' => new PhpJsonOpenSource(JsonFixtureContext::reader(JsonFraming::Lines, $filesystem), $source),
+            'rust' => JsonFixtureContext::open(JsonFraming::Lines, $source, $filesystem),
+        ] as $name => $open) {
+            foreach ($open->batches(schema(int_schema('id')), 4, new PhpBackend()) as $batch) {
+                $seen[$name][] = $batch instanceof CorruptedRecordException
+                    ? [$batch->offset, $batch->lineNumber]
+                    : $batch->count();
+            }
+
+            $open->close();
+        }
+
+        $expected = [4, 4, [9 * strlen($line), 10], 2];
+
+        static::assertSame(['php' => $expected, 'rust' => $expected], $seen);
     }
 
     public function test_under_the_php_backend_no_native_column_survives(): void

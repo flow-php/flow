@@ -13,7 +13,7 @@ use crate::exception::ext_exception;
 use crate::iterator::RustIterator;
 use crate::render::runtime;
 
-/// Chunks are PHP strings, so their size sets peak memory; 32 KB matches the PHP path (`JsonFileBatches::CHUNK`).
+/// The default CSV read and the slice of a JSON block one feed takes: it bounds what a reader buffers.
 pub const CHUNK: i64 = 1 << 15;
 
 /// What a reader hands out next.

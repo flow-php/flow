@@ -17,9 +17,12 @@ use function feof;
 use function fread;
 use function fseek;
 use function fstat;
+use function ftell;
 use function fwrite;
 use function hash;
 use function is_resource;
+use function max;
+use function min;
 use function stream_get_contents;
 use function stream_get_line;
 use function strlen;
@@ -129,10 +132,19 @@ final class MemoryStream implements DestinationStream
      */
     public function iterate(int $length = 1): Generator
     {
-        fseek($this->handle, 0);
+        $at = 0;
+        $ended = false;
 
-        while (!feof($this->handle)) {
-            yield (string) fread($this->handle, $length);
+        while (!$ended) {
+            if (ftell($this->handle) !== $at) {
+                fseek($this->handle, $at);
+            }
+
+            $string = (string) fread($this->handle, $length);
+            $at += strlen($string);
+            $ended = feof($this->handle);
+
+            yield $string;
         }
     }
 
@@ -143,7 +155,7 @@ final class MemoryStream implements DestinationStream
 
     public function read(int $length, int $offset): string
     {
-        fseek($this->handle, $offset);
+        fseek($this->handle, $offset < 0 ? max(0, ($this->size() ?? 0) + $offset) : $offset);
 
         return (string) fread($this->handle, $length);
     }
@@ -156,14 +168,21 @@ final class MemoryStream implements DestinationStream
      */
     public function readLines(string $separator = "\n", ?int $length = null): Generator
     {
-        fseek($this->handle, 0);
+        $separatorLength = strlen($separator);
+        $at = 0;
 
-        while (!feof($this->handle)) {
+        while (true) {
+            if (ftell($this->handle) !== $at) {
+                fseek($this->handle, min($at, $this->size() ?? 0)); // the last line may have no separator
+            }
+
             $line = stream_get_line($this->handle, PHP_INT_MAX, $separator);
 
             if ($line === false) {
                 break;
             }
+
+            $at += strlen($line) + $separatorLength;
 
             yield $line;
         }

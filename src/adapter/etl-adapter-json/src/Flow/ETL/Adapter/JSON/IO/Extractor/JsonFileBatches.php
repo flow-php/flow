@@ -35,12 +35,6 @@ use function substr;
 final readonly class JsonFileBatches implements FileBatches
 {
     /**
-     * flow_php's `source::CHUNK` (src/extension/flow-php-ext/src/source.rs): the peeked chunk is the first one the
-     * Rust source feeds.
-     */
-    private const int CHUNK = 1 << 15;
-
-    /**
      * @param null|FlowPhpExtension $extension the flow_php extension the Rust source needs; null detects it, never described
      */
     public function __construct(
@@ -123,7 +117,7 @@ final readonly class JsonFileBatches implements FileBatches
                 // empty file is the PHP source's (member iteration / JSON Machine's verdict)
                 $first = '';
 
-                for (; ($head = $stream->read(self::CHUNK, $offset)) !== ''; $offset += strlen($head)) {
+                for (; ($head = $stream->read(JsonFileReader::BLOCK, $offset)) !== ''; $offset += strlen($head)) {
                     $bytes = $offset === 0 && str_starts_with($head, "\u{FEFF}") ? substr($head, 3) : $head;
                     $skip = strspn($bytes, " \t\n\r");
 

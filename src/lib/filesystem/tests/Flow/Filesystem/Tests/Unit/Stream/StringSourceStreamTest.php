@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Tests\Unit\Stream;
 
+use Closure;
 use Flow\Filesystem\Exception\RuntimeException;
+use Flow\Filesystem\SourceStream;
 use Flow\Filesystem\Stream\StringSourceStream;
 use Flow\Filesystem\Tests\Context\ReadLinesContext;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
@@ -67,6 +69,34 @@ final class StringSourceStreamTest extends TestCase
                 $separator,
                 $length,
             )),
+        );
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_iterate_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $stream = new StringSourceStream(path('memory://value.bin'), '0123456789');
+
+        static::assertSame(
+            ['012', '345', '678', '9'],
+            ReadLinesContext::pieces($stream, $stream->iterate(3), $call, 6),
+        );
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_read_lines_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $stream = new StringSourceStream(path('memory://value.bin'), "ab\ncd\nef");
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces($stream, $stream->readLines(length: 2), $call, 6),
         );
     }
 

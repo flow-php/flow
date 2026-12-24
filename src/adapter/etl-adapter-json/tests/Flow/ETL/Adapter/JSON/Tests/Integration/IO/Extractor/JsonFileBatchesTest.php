@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\JSON\Tests\Integration\IO\Extractor;
 
 use Flow\ETL\Adapter\JSON\IO\Extractor\JsonFileBatches;
+use Flow\ETL\Adapter\JSON\IO\Extractor\JsonFileReader;
 use Flow\ETL\Adapter\JSON\IO\JsonFraming;
 use Flow\ETL\Adapter\JSON\Tests\Context\JsonFixtureContext;
 use Flow\ETL\Foundation\Exception\RuntimeException;
@@ -89,8 +90,8 @@ final class JsonFileBatchesTest extends FlowTestCase
     #[TestWith(["\u{FEFF} [{\"id\":1},{\"id\":2}]"])]
     #[TestWith(['[{"id":1},{"id":2}]'])]
     #[TestWith([' [{"id":1},{"id":2}]', 40_000])]
-    #[TestWith([' [{"id":1},{"id":2}]', 70_000])]
-    public function test_a_native_document_is_read_once_from_the_peeked_chunk_on(string $content, int $spaces = 0): void
+    #[TestWith([' [{"id":1},{"id":2}]', JsonFileReader::BLOCK - 1])]
+    public function test_a_native_document_is_read_once_from_the_peeked_block_on(string $content, int $spaces = 0): void
     {
         $content = str_repeat(' ', $spaces) . $content;
         $counting = new CountingFilesystem(MemoryFiles::with(['memory://a.json' => $content]));

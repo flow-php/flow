@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\CSV\Tests\Integration\IO\Extractor;
 
+use Closure;
+use Flow\ETL\Adapter\CSV\IO\Extractor\CSVOpenSource;
 use Flow\ETL\Adapter\CSV\IO\Extractor\CSVReadOptions;
 use Flow\ETL\Adapter\CSV\Tests\Context\CSVFixtureContext;
 use Flow\ETL\Foundation\Exception\ColumnMismatchException;
+use Flow\ETL\Foundation\Exception\InvalidLogicException;
+use Flow\ETL\Foundation\VoidProgress;
 use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Values\Column\PhpBackend;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
+use Flow\Filesystem\Stream\StringSourceStream;
+use Flow\Types\Type\Native\String\StringTypeNarrower;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function array_key_exists;
 use function array_map;
@@ -18,11 +27,54 @@ use function count;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
+use function Flow\Filesystem\DSL\path;
 use function implode;
 use function iterator_to_array;
 
 final class PhpCSVOpenSourceTest extends FlowTestCase
 {
+    /**
+     * @return Generator<string, array{Closure(CSVOpenSource): mixed}>
+     */
+    public static function first_reads(): Generator
+    {
+        yield 'columns' => [static fn(CSVOpenSource $open): mixed => $open->columns()];
+        yield 'records' => [static fn(CSVOpenSource $open): mixed => iterator_to_array($open->records(), false)];
+        yield 'batches' => [
+            static fn(CSVOpenSource $open): mixed => iterator_to_array(
+                $open->batches(schema(int_schema('id'), str_schema('name')), 2, new PhpBackend()),
+                false,
+            ),
+        ];
+        yield 'sniff' => [
+            static fn(CSVOpenSource $open): mixed => $open->sniff(
+                ['id', 'name'],
+                null,
+                new StringTypeNarrower(),
+                new VoidProgress(),
+            ),
+        ];
+    }
+
+    /**
+     * @param Closure(CSVOpenSource): mixed $firstRead
+     */
+    #[DataProvider('first_reads')]
+    public function test_a_second_read_is_refused(Closure $firstRead): void
+    {
+        $open = CSVFixtureContext::openPhpStream(
+            new StringSourceStream(path('memory://rows.csv'), "id,name\n1,a\n2,b\n"),
+        );
+        $firstRead($open);
+
+        $this->expectException(InvalidLogicException::class);
+        $this->expectExceptionMessageIs(
+            'The CSV source "memory://rows.csv" is already consumed. Open the file again to read it another time.',
+        );
+
+        CSVFixtureContext::batches($open, schema(int_schema('id'), str_schema('name')), 2);
+    }
+
     public function test_close_closes_the_stream_once(): void
     {
         $counting = new CountingFilesystem(new NativeLocalFilesystem());

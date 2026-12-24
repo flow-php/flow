@@ -108,8 +108,9 @@ final class SourceStreamWrapper implements StreamWrapper
                 return '';
             }
 
-            $this->buffer = $this->source->read($this->length, $this->offset);
+            $this->buffer = ''; // freed before the next read
             $this->bufferPosition = 0;
+            $this->buffer = $this->source->read($this->length, $this->offset);
             $this->offset += strlen($this->buffer);
 
             if ($this->buffer === '') {

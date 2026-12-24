@@ -9,6 +9,7 @@ use Flow\Azure\SDK\BlobService\PutBlockBlob\PutBlockBlobOptions;
 use Flow\Filesystem\SourceStream;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 use function bin2hex;
@@ -118,6 +119,34 @@ final class AzureBlobSourceStreamTest extends AzureBlobServiceTestCase
         static::assertSame(33, strlen($stream->read(33, 29)));
 
         $stream->close();
+    }
+
+    #[TestWith(['abcdef', 6])]
+    #[TestWith(['abcdef', 7])]
+    #[TestWith(['', 0])]
+    public function test_a_read_that_starts_at_or_after_the_end_returns_an_empty_string(
+        string $content,
+        int $offset,
+    ): void {
+        $this->givenFileExists('flow-php', 'file.txt', $content);
+
+        static::assertSame('', azure_filesystem($this->blobService('flow-php'))
+            ->readFrom(path('azure-blob://file.txt'))
+            ->read(10, $offset));
+    }
+
+    /**
+     * @param int<1, max> $length
+     */
+    #[TestWith([5, -3, '789'])]
+    #[TestWith([5, -20, '01234'])]
+    public function test_a_negative_offset_reads_from_the_end(int $length, int $offset, string $expected): void
+    {
+        $this->givenFileExists('flow-php', 'file.txt', '0123456789');
+
+        static::assertSame($expected, azure_filesystem($this->blobService('flow-php'))
+            ->readFrom(path('azure-blob://file.txt'))
+            ->read($length, $offset));
     }
 
     #[DataProvider('line_lengths')]

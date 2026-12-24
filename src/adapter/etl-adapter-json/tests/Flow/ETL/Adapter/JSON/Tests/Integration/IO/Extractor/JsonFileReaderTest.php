@@ -17,6 +17,9 @@ use Flow\ETL\Tests\Context\MemoryFiles;
 use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
+use Flow\Filesystem\Stream\RangeSourceStream;
+use Flow\Filesystem\Stream\StringSourceStream;
+use Flow\Filesystem\Tests\Double\ReadRecordingSourceStream;
 use JsonMachine\Items;
 use JsonMachine\JsonDecoder\ExtJsonDecoder;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -33,6 +36,9 @@ use function Flow\Types\DSL\type_list;
 use function implode;
 use function is_string;
 use function iterator_to_array;
+use function range;
+use function sprintf;
+use function str_repeat;
 
 final class JsonFileReaderTest extends FlowTestCase
 {
@@ -50,11 +56,52 @@ final class JsonFileReaderTest extends FlowTestCase
         $content = $whole->content();
         $whole->close();
 
-        static::assertCount(7, $chunks);
+        static::assertCount(2, $chunks);
         static::assertSame($content, implode('', $chunks));
     }
 
-    public function test_a_document_is_read_across_chunk_boundaries(): void
+    public function test_a_window_of_lines_is_read_with_one_inner_read(): void
+    {
+        $recording = new ReadRecordingSourceStream(
+            new StringSourceStream(path('memory://records.jsonl'), str_repeat("{\"id\":1}\n", 10_000)),
+        );
+
+        static::assertCount(9_999, iterator_to_array(
+            JsonFixtureContext::reader(JsonFraming::Lines)->lineItems(new RangeSourceStream($recording, 9, 90_000)),
+            false,
+        ));
+        static::assertCount(1, $recording->reads);
+    }
+
+    #[TestWith([null, '[%s]'])]
+    #[TestWith(['/items', '{"items":[%s]}'])]
+    public function test_a_document_is_read_across_block_boundaries(?string $pointer, string $document): void
+    {
+        $recording = new ReadRecordingSourceStream(
+            new StringSourceStream(
+                path('memory://records.json'),
+                sprintf($document, implode(',', array_map(
+                    static fn(int $id): string => '{"id":' . $id . ',"x":"' . str_repeat('x', 1024 * 1024) . '"}',
+                    range(1, 9),
+                ))),
+            ),
+        );
+
+        static::assertSame(
+            range(1, 9),
+            array_column(
+                type_list(type_array())
+                    ->assert(iterator_to_array(
+                        JsonFixtureContext::reader(pointer: $pointer)->documentItems($recording),
+                        false,
+                    )),
+                'id',
+            ),
+        );
+        static::assertSame([0, JsonFileReader::BLOCK], array_slice(array_column($recording->reads, 1), 0, 2));
+    }
+
+    public function test_a_document_yields_the_items_of_json_machine(): void
     {
         $reader = JsonFixtureContext::reader();
         $source = JsonFixtureContext::source('timezones.json');

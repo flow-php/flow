@@ -1,5 +1,5 @@
 --TEST--
-RustJsonOpenSource reads a JSON array and JSON lines in memory independent of the record count: one chunk, the largest record and one batch
+RustJsonOpenSource reads a JSON array and JSON lines in memory independent of the record count: one block, the largest record and one batch
 --SKIPIF--
 <?php if (!extension_loaded("flow_php")) die("skip flow_php extension not loaded"); ?>
 --FILE--
@@ -60,7 +60,7 @@ foreach (['array' => false, 'lines' => true] as $label => $lines) {
     $measured = [];
 
     try {
-        foreach ([20_000, 200_000] as $records) {
+        foreach ([150_000, 300_000] as $records) {
             $write($file, $records, $lines);
             $measured[$records] = $read($file, $lines);
         }
@@ -68,13 +68,13 @@ foreach (['array' => false, 'lines' => true] as $label => $lines) {
         @unlink($file);
     }
 
-    [$rows20, $php20, $rust20] = $measured[20_000];
-    [$rows200, $php200, $rust200] = $measured[200_000];
+    [$rows150, $php150, $rust150] = $measured[150_000];
+    [$rows300, $php300, $rust300] = $measured[300_000];
 
-    echo "{$label}: {$rows20} and {$rows200} rows, PHP peak ", $php200 <= $php20 + (1 << 15) ? 'bounded' : "{$php20} -> {$php200}",
-        ', native held ', $rust200 <= $rust20 + (1 << 15) ? 'bounded' : "{$rust20} -> {$rust200}", "\n";
+    echo "{$label}: {$rows150} and {$rows300} rows, PHP peak ", $php300 <= $php150 + (1 << 15) ? 'bounded' : "{$php150} -> {$php300}",
+        ', native held ', $rust300 <= $rust150 + (1 << 15) ? 'bounded' : "{$rust150} -> {$rust300}", "\n";
 }
 ?>
 --EXPECT--
-array: 20000 and 200000 rows, PHP peak bounded, native held bounded
-lines: 20000 and 200000 rows, PHP peak bounded, native held bounded
+array: 150000 and 300000 rows, PHP peak bounded, native held bounded
+lines: 150000 and 300000 rows, PHP peak bounded, native held bounded

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\CSV\IO\Extractor;
 
 use Flow\ETL\Foundation\Exception\CorruptedRecordException;
+use Flow\ETL\Foundation\Exception\InvalidLogicException;
 use Flow\ETL\Foundation\Progress;
 use Flow\ETL\IO\Inference\ColumnTypes;
 use Flow\ETL\IO\Inference\SchemaInference;
@@ -23,6 +24,8 @@ use function substr_count;
 
 final class PhpCSVOpenSource implements CSVOpenSource
 {
+    private bool $consumed = false;
+
     /**
      * @var int<0, max>
      */
@@ -56,7 +59,7 @@ final class PhpCSVOpenSource implements CSVOpenSource
             ? new RecordBatch($schema, $backend, $batchSize, $uri)
             : RecordBatch::inferred($schema, $backend, $batchSize, $uri, $inference->sampleSize);
 
-        foreach ($this->lineReader->readLines($this->stream) as $record) {
+        foreach ($this->lines() as $record) {
             $offset = $position;
             $recordLine = $line;
             $position += $this->lineReader->lastRecordBytes();
@@ -106,7 +109,7 @@ final class PhpCSVOpenSource implements CSVOpenSource
      */
     public function columns(): array
     {
-        foreach ($this->lineReader->readLines($this->stream) as $line) {
+        foreach ($this->lines() as $line) {
             $this->decoder->decode($this->decoder->cells($line));
 
             if ($this->decoder->headers() !== null) {
@@ -130,7 +133,7 @@ final class PhpCSVOpenSource implements CSVOpenSource
      */
     public function records(): Generator
     {
-        foreach ($this->lineReader->readLines($this->stream) as $line) {
+        foreach ($this->lines() as $line) {
             $values = $this->decoder->decode($this->decoder->cells($line));
 
             if (!is_array($values)) {
@@ -157,5 +160,22 @@ final class PhpCSVOpenSource implements CSVOpenSource
     public function sniff(array $names, ?int $rowBudget, TypeNarrower $typer, Progress $progress): ColumnTypes
     {
         return ColumnTypes::sniff($names, $this->records(), $rowBudget, $typer, $progress);
+    }
+
+    /**
+     * @return Generator<int, string>
+     */
+    private function lines(): Generator
+    {
+        if ($this->consumed) {
+            throw InvalidLogicException::because(
+                'The CSV source "%s" is already consumed. Open the file again to read it another time.',
+                $this->stream->path()->uri(),
+            );
+        }
+
+        $this->consumed = true;
+
+        return $this->lineReader->readLines($this->stream);
     }
 }

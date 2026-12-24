@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Bridge\SFTP\Tests\Integration;
 
+use Flow\Filesystem\Tests\Context\ReadLinesContext;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+
 use function Flow\Filesystem\Bridge\SFTP\DSL\sftp_filesystem_options;
 use function Flow\Filesystem\DSL\path;
 use function implode;
@@ -67,6 +70,30 @@ final class SFTPSourceStreamTest extends SFTPTestCase
 
         static::assertSame($lines, iterator_to_array(
             $this->sftpContext()->filesystem($options)->readFrom(path('sftp:///upload/lines.txt'))->readLines(),
+            false,
+        ));
+    }
+
+    /**
+     * @param non-empty-string $separator
+     * @param null|int<1, max> $length
+     * @param list<string> $expected
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'cases')]
+    public function test_read_lines_conforms_to_the_source_stream_contract(
+        string $content,
+        string $separator,
+        ?int $length,
+        array $expected,
+    ): void {
+        $this->sftpContext()->givenFileExists(path('sftp:///upload/lines.txt'), $content);
+
+        static::assertSame($expected, iterator_to_array(
+            $this
+                ->sftpContext()
+                ->filesystem()
+                ->readFrom(path('sftp:///upload/lines.txt'))
+                ->readLines($separator, $length),
             false,
         ));
     }

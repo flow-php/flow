@@ -7,6 +7,7 @@ namespace Flow\ETL\Tests\Unit\Storage\Floe;
 use Flow\ETL\Storage\Floe\FloeFiles;
 use Flow\ETL\Storage\Floe\FloeStreamReader;
 use Flow\ETL\Storage\Floe\Format;
+use Flow\ETL\Tests\Context\FloeFilesContext;
 use Flow\ETL\Tests\Context\FloeStreamReaderContext;
 use Flow\ETL\Tests\Double\ClosingSpySourceStream;
 use Flow\ETL\Tests\Mother\RowsMother;
@@ -15,15 +16,16 @@ use Flow\ETL\Values\Column\Frame\FloeException;
 use Flow\ETL\Values\Column\Frame\NoopCodec;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Rows;
+use Flow\Filesystem\Tests\Double\ReadRecordingSourceStream;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function array_column;
-use function array_filter;
 use function array_keys;
 use function array_map;
 use function array_merge;
 use function array_slice;
+use function array_sum;
 use function ceil;
 use function count;
 use function Flow\ETL\DSL\array_to_rows;
@@ -34,6 +36,7 @@ use function Flow\Filesystem\DSL\memory_filesystem;
 use function Flow\Filesystem\DSL\path;
 use function implode;
 use function iterator_to_array;
+use function max;
 use function range;
 use function str_repeat;
 use function strlen;
@@ -246,7 +249,7 @@ final class FloeStreamReaderTest extends TestCase
         );
     }
 
-    public function test_a_frame_of_a_chunk_or_more_is_read_whole_in_one_read(): void
+    public function test_frames_of_a_chunk_or_more_are_read_in_at_most_two_reads_each(): void
     {
         $filesystem = memory_filesystem();
         $path = path('memory://large-frames.floe');
@@ -270,10 +273,6 @@ final class FloeStreamReaderTest extends TestCase
 
         static::assertCount(20, $rows);
         static::assertSame(str_repeat('x', 65_536), $rows[19]->toArray()[0]['s']);
-        static::assertCount(20, array_filter(
-            $source->reads,
-            static fn(int $length): bool => $length === strlen($frame),
-        ));
         static::assertLessThanOrEqual(41, count($source->reads));
     }
 
@@ -309,6 +308,67 @@ final class FloeStreamReaderTest extends TestCase
         static::assertLessThanOrEqual(
             (int) ceil(((int) $filesystem->readFrom($path)->size() - Format::HEADER_LENGTH) / 256),
             count($source->reads),
+        );
+    }
+
+    public function test_a_frame_cut_by_a_block_is_not_requested_twice(): void
+    {
+        $filesystem = memory_filesystem();
+        $path = path('memory://cut-frames.floe');
+        $rows = array_to_rows([['s' => str_repeat('x', 40_000)]], schema(str_schema('s')));
+        $writer = new FloeFiles($filesystem, new PhpBackend())->create($path, $rows->schema());
+        $writer->write($rows);
+        $writer->write($rows);
+        $writer->close();
+        $source = new ReadRecordingSourceStream($filesystem->readFrom($path));
+        $reader = new FloeStreamReader($source, new NoopCodec(), 30_000, new PhpBackend());
+        $reader->footer();
+        $source->reads = [];
+
+        static::assertSame(
+            [$rows->toArray(), $rows->toArray()],
+            array_map(static fn(Rows $batch): array => $batch->toArray(), iterator_to_array($reader->rows(), false)),
+        );
+        static::assertSame((int) $source->size() - Format::HEADER_LENGTH, array_sum(array_column($source->reads, 0)));
+    }
+
+    /**
+     * @param int<0, max> $offset
+     * @param int<1, max> $limit
+     */
+    #[TestWith([0, 3, 1])]
+    #[TestWith([3, 3, 2])]
+    #[TestWith([1, 1, 1])]
+    #[TestWith([6, 3, null])]
+    public function test_an_offset_and_a_limit_request_nothing_past_their_last_section(
+        int $offset,
+        int $limit,
+        ?int $nextSection,
+    ): void {
+        $filesystem = memory_filesystem();
+        $path = path('memory://sections.floe');
+
+        foreach ([1, 4, 7] as $id) {
+            $writer = new FloeFiles($filesystem, new PhpBackend())->append($path, schema(int_schema('id')));
+            $writer->write(RowsMother::ids($id, $id + 2));
+            $writer->close();
+        }
+
+        $source = new ReadRecordingSourceStream($filesystem->readFrom($path));
+        $reader = new FloeStreamReader($source, new NoopCodec(), 8 * 1024 * 1024, new PhpBackend());
+        $sections = $reader->footer()->sections;
+        $source->reads = [];
+
+        static::assertSame(
+            range($offset + 1, $offset + $limit),
+            array_merge(...array_map(
+                static fn(Rows $batch): array => array_column($batch->toArray(), 'id'),
+                iterator_to_array($reader->rows(1000, $offset, $limit), false),
+            )),
+        );
+        static::assertLessThanOrEqual(
+            $nextSection === null ? (int) $source->size() : $sections[$nextSection]->offset,
+            max(array_map(static fn(array $read): int => $read[0] + $read[1], $source->reads)),
         );
     }
 
@@ -361,6 +421,58 @@ final class FloeStreamReaderTest extends TestCase
         $this->expectExceptionObject(new FloeException('Floe stream is truncated, frame body is incomplete'));
 
         iterator_to_array(FloeStreamReaderContext::truncatedAt(-1)->rows(), false);
+    }
+
+    #[TestWith([3, 'Floe stream is truncated, frame header is incomplete'])]
+    #[TestWith([-1, 'Floe stream is truncated, frame body is incomplete'])]
+    #[TestWith([-1_000_000, 'Floe stream is truncated, frame body is incomplete'])]
+    public function test_a_truncated_stream_is_refused_without_a_request_past_its_end(
+        int $bytesLeft,
+        string $message,
+    ): void {
+        $source = new ReadRecordingSourceStream(FloeStreamReaderContext::truncatedStreamAt($bytesLeft));
+
+        try {
+            iterator_to_array(new FloeStreamReader($source, new NoopCodec(), 65_536, new PhpBackend())->rows(), false);
+            static::fail('a truncated stream must be refused');
+        } catch (FloeException $e) {
+            static::assertSame($message, $e->getMessage());
+        }
+
+        static::assertLessThanOrEqual(
+            (int) $source->size(),
+            max(array_map(static fn(array $read): int => $read[0] + $read[1], $source->reads)),
+        );
+    }
+
+    /**
+     * @param int<0, max> $offset
+     * @param int<1, max> $limit
+     */
+    #[TestWith([0, 6, 6])]
+    #[TestWith([0, 100, 9])]
+    #[TestWith([1, 5, 6])]
+    #[TestWith([1, 100, 9])]
+    public function test_a_limit_over_more_than_one_section_is_read_with_one_request(
+        int $offset,
+        int $limit,
+        int $lastId,
+    ): void {
+        $filesystem = memory_filesystem();
+        FloeFilesContext::writeSections($filesystem, 'memory://sections.floe', 3, 3);
+        $source = new ReadRecordingSourceStream($filesystem->readFrom(path('memory://sections.floe')));
+        $reader = new FloeStreamReader($source, new NoopCodec(), 8 * 1024 * 1024, new PhpBackend());
+        $reader->footer();
+        $source->reads = [];
+
+        static::assertSame(
+            range($offset + 1, $lastId),
+            array_merge(...array_map(
+                static fn(Rows $batch): array => array_column($batch->toArray(), 'id'),
+                iterator_to_array($reader->rows(1000, $offset, $limit), false),
+            )),
+        );
+        static::assertCount(1, $source->reads);
     }
 
     public function test_the_default_batch_size_is_1000_rows(): void
@@ -435,7 +547,10 @@ final class FloeStreamReaderTest extends TestCase
 
         iterator_to_array($reader->rows(), false);
 
-        static::assertSame([strlen($frame), strlen($frame)], array_slice($source->reads, 0, 2));
+        static::assertSame(
+            [strlen($frame), (int) $source->size() - Format::HEADER_LENGTH - strlen($frame)],
+            $source->reads,
+        );
     }
 
     public function test_a_frame_of_one_byte_is_read_with_one_byte(): void
