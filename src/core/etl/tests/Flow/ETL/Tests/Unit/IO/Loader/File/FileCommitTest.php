@@ -171,6 +171,8 @@ final class FileCommitTest extends FlowTestCase
 
     #[TestWith(['memory://out/rows.csv', 'memory://out/'])]
     #[TestWith(['memory://warehouse/orders/part-{part}.csv', 'memory://warehouse/orders/'])]
+    #[TestWith(['memory://orders.jsonl', 'memory://'])]
+    #[TestWith(['file:///orders.jsonl', 'file:///'])]
     #[TestWith(['sftp://user:secret@host:22/out/rows.csv#frag', 'sftp://host/out/'])]
     public function test_location_is_the_directory_the_files_land_in(string $destination, string $location): void
     {
@@ -322,6 +324,37 @@ final class FileCommitTest extends FlowTestCase
         static::assertSame(
             'memory://out/orders-r1.csv',
             new FileCommit($filesystem, path('memory://out/orders.csv'), append(), 'r1')->open()->path()->uri(),
+        );
+    }
+
+    public function test_append_over_an_existing_file_in_the_root_names_the_run_after_a_dash(): void
+    {
+        $filesystem = memory_filesystem('file');
+        $filesystem->writeTo(path('file:///orders.jsonl'))->append('old')->close();
+
+        static::assertSame(
+            'file:///orders-r1.jsonl',
+            new FileCommit($filesystem, path('file:///orders.jsonl'), append(), 'r1')->open()->path()->uri(),
+        );
+    }
+
+    public function test_two_tasks_commit_their_parts_to_the_root(): void
+    {
+        $destination = path('memory://{part}.jsonl');
+        $job = new FileCommit($this->memory, $destination, overwrite(), 'r1', 2);
+
+        foreach (range(0, 1) as $index) {
+            new FileCommit($this->memory, $destination, overwrite(), 'r1', 2, $job->task($index))
+                ->open()
+                ->append('new')
+                ->close();
+        }
+
+        $job->commit([0, 1], new VoidProgress());
+
+        static::assertSame(
+            ['memory://00000.jsonl', 'memory://00001.jsonl'],
+            self::written($this->memory, 'memory://**/*'),
         );
     }
 
@@ -703,6 +736,37 @@ final class FileCommitTest extends FlowTestCase
             ['part-00000.csv', 'part-00005.csv', 'part-00006.csv', 'part-00007.csv'],
             WrittenFiles::under($this->out),
         );
+    }
+
+    public function test_a_failed_move_fails_the_commit(): void
+    {
+        $memory = $this->memory;
+        $memory->writeTo(path('memory://out/d=as/a.csv'))->append('old')->close();
+        $filesystem = intercepted_filesystem($memory)->onCall(static function (
+            FilesystemOperation $operation,
+            Path $path,
+        ) use ($memory): void {
+            if ($operation === FilesystemOperation::Mv) {
+                $memory->rm($path);
+            }
+        });
+        $commit = new FileCommit($filesystem, path('memory://out/a.csv'), overwrite(), 'r1');
+        $commit->admit(true);
+        $commit->open([new Partition('d', 'as')])->append('new');
+        $commit->open([new Partition('d', 'us')])->append('new');
+
+        try {
+            $commit->commit([0], new VoidProgress());
+            static::fail('commit() was expected to throw');
+        } catch (RuntimeException $failure) {
+            static::assertMatchesRegularExpression(
+                '#^Cannot move "memory://out/\.flow-tmp-r1-[0-9a-f]{8}/00000/d=as/a\.csv" to "memory://out/d=as/a\.csv"$#',
+                $failure->getMessage(),
+            );
+        }
+
+        static::assertSame('old', $memory->readFrom(path('memory://out/d=as/a.csv'))->content());
+        static::assertCount(1, self::written($memory, 'memory://out/.flow-tmp-*/00000/d=us/a.csv'));
     }
 
     #[DataProvider('modes_that_keep_parts')]

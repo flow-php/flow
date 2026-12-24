@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flow\Filesystem\Tests\Unit\Path;
 
 use Flow\Filesystem\Exception\InvalidArgumentException;
+use Flow\Filesystem\Path;
 use Flow\Filesystem\Path\Options;
 use Flow\Filesystem\Path\WindowsPath;
 use Flow\Filesystem\Tests\Unit\PathTestCase;
@@ -677,6 +678,22 @@ final class WindowsPathTest extends PathTestCase
 
         static::assertEquals('/path/to/file.txt', $staticPart->path());
         static::assertTrue($path->isEqual($staticPart));
+    }
+
+    public function test_relative_to_a_drive_root(): void
+    {
+        static::assertSame(
+            'orders.jsonl',
+            new Path(new WindowsPath('file://C:/orders.jsonl'))->relativeTo(new Path(new WindowsPath('file://C:/'))),
+        );
+    }
+
+    public function test_relative_to_the_root_of_another_drive(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('is not below the directory');
+
+        new Path(new WindowsPath('file://D:/a.txt'))->relativeTo(new Path(new WindowsPath('file://C:/')));
     }
 
     public function test_suffix_with_root_path(): void

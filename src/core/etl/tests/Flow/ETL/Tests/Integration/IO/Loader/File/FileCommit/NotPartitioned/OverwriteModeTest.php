@@ -50,6 +50,18 @@ final class OverwriteModeTest extends FlowIntegrationTestCase
         static::assertSame('existing-file.txt', $files[0]->path->basename());
     }
 
+    public function test_a_destination_with_two_repeated_separators_keeps_its_file(): void
+    {
+        $path = path($this->cacheDir->path() . '//' . __FUNCTION__ . '//a/out.txt');
+
+        $files = $this->context->commit($path, overwrite());
+        $files->open()->append('some content');
+        $files->commit([0], new VoidProgress());
+
+        static::assertFileExists($path->path());
+        static::assertSame('some content', file_get_contents($path->path()));
+    }
+
     public function test_open_stream_for_non_existing_file(): void
     {
         $this->context->files([__FUNCTION__ => []]);

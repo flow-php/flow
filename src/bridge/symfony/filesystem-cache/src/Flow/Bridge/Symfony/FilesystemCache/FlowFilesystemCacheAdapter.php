@@ -21,7 +21,6 @@ use function explode;
 use function hash;
 use function is_string;
 use function preg_match;
-use function rtrim;
 use function sprintf;
 use function str_replace;
 use function str_starts_with;
@@ -240,12 +239,12 @@ final class FlowFilesystemCacheAdapter extends AbstractAdapter implements Prunea
     {
         $hash = str_replace('/', '-', base64_encode(hash('xxh128', $id, true)));
 
-        return Path::from(rtrim($this->directory->uri(), '/') . '/' . substr($hash, 0, 2) . '/' . substr($hash, 2));
+        return $this->directory->suffix(substr($hash, 0, 2) . '/' . substr($hash, 2));
     }
 
     private function listPattern(): Path
     {
-        return Path::from(rtrim($this->directory->uri(), '/') . '/**/*');
+        return $this->directory->suffix('/**/*');
     }
 
     private function readExpiry(Path $path): int

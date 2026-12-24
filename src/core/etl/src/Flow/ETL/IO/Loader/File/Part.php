@@ -98,24 +98,14 @@ final readonly class Part
         if (!self::in($destination)) {
             return [
                 $file,
-                Path::from(
-                    $file->parentDirectory()->uri()
-                    . '/'
-                    . $file->filename()
-                    . '-'
-                    . str_repeat('?', self::RUN_LENGTH)
-                    . '.'
-                    . (string) $file->extension(),
-                    $file->options(),
+                $file->parentDirectory()->suffix(
+                    $file->filename() . '-' . str_repeat('?', self::RUN_LENGTH) . '.' . (string) $file->extension(),
                 ),
             ];
         }
 
         if ($file->partitions()->count() > 0 || [] !== $destination->partitionPlaceholders()) {
-            return [self::glob(
-                Path::from($file->parentDirectory()->uri() . '/' . $destination->basename(), $destination->options()),
-                false,
-            )];
+            return [self::glob($file->parentDirectory()->suffix($destination->basename()), false)];
         }
 
         return [self::glob($destination, false)];
@@ -168,15 +158,8 @@ final readonly class Part
      */
     public function beside(Path $file): Path
     {
-        return Path::from(
-            $file->parentDirectory()->uri()
-            . '/'
-            . $file->filename()
-            . '-'
-            . $this->run
-            . '.'
-            . (string) $file->extension(),
-            $file->options(),
+        return $file->parentDirectory()->suffix(
+            $file->filename() . '-' . $this->run . '.' . (string) $file->extension(),
         );
     }
 

@@ -4,20 +4,39 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Context;
 
+use Flow\Filesystem\Filesystem;
 use Flow\Filesystem\Path;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
 use function Flow\Filesystem\DSL\native_local_filesystem;
+use function Flow\Filesystem\DSL\path;
 use function is_dir;
+use function ksort;
 use function sort;
 use function str_starts_with;
-use function strlen;
-use function substr;
 
 final class WrittenFiles
 {
+    /**
+     * @return array<string, string> the content of the files at $glob, by uri, sorted
+     */
+    public static function contents(Filesystem $filesystem, string $glob): array
+    {
+        $files = [];
+
+        foreach ($filesystem->list(path($glob)) as $status) {
+            if ($status->isFile()) {
+                $files[$status->path->uri()] = $filesystem->readFrom($status->path)->content();
+            }
+        }
+
+        ksort($files);
+
+        return $files;
+    }
+
     /**
      * @return list<string> the files under $directory, relative, sorted
      */
@@ -27,7 +46,7 @@ final class WrittenFiles
 
         foreach (native_local_filesystem()->list($directory->suffix('/**/*')) as $status) {
             if ($status->isFile()) {
-                $files[] = substr($status->path->uri(), strlen($directory->uri()) + 1);
+                $files[] = $status->path->relativeTo($directory);
             }
         }
 
@@ -57,7 +76,7 @@ final class WrittenFiles
                 && $entry->isDir()
                 && str_starts_with($entry->getFilename(), '.flow-tmp-')
             ) {
-                $directories[] = substr($entry->getPathname(), strlen($root->path()) + 1);
+                $directories[] = path($entry->getPathname())->relativeTo($root);
             }
         }
 

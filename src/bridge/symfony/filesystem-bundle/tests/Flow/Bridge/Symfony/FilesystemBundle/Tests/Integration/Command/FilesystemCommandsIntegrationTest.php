@@ -219,6 +219,18 @@ final class FilesystemCommandsIntegrationTest extends KernelTestCase
         static::assertSame(1, $first['size']);
     }
 
+    public function test_ls_lists_the_root_of_a_file_filesystem(): void
+    {
+        $resolver = $this->bootWithMultiFstab();
+        $this->seed($resolver->resolve('memory_as_file'), 'file:///orders.txt', 'hello');
+
+        $tester = new CommandTester(new LsCommand($resolver));
+        $exit = $tester->execute(['path' => 'file:///', '--fstab' => 'memory_as_file']);
+
+        static::assertSame(Command::SUCCESS, $exit);
+        static::assertStringContainsString('file:///orders.txt', $tester->getDisplay());
+    }
+
     public function test_ls_limit_truncates_and_warns(): void
     {
         $resolver = $this->bootWithMultiFstab();
@@ -409,6 +421,7 @@ final class FilesystemCommandsIntegrationTest extends KernelTestCase
                             'filesystems' => ['memory' => ['type' => 'memory'], 'file' => ['type' => 'file']],
                         ],
                         'secondary' => ['filesystems' => ['memory' => ['type' => 'memory']]],
+                        'memory_as_file' => ['filesystems' => ['file' => ['type' => 'memory']]],
                     ],
                 ]);
 

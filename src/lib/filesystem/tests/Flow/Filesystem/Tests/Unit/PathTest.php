@@ -341,6 +341,37 @@ final class PathTest extends TestCase
         }
     }
 
+    #[TestWith(['memory://orders.jsonl', 'memory://', 'orders.jsonl'])]
+    #[TestWith(['file:///orders.jsonl', 'file:///', 'orders.jsonl'])]
+    #[TestWith(['memory://dir/a.txt', 'memory://dir/', 'a.txt'])]
+    #[TestWith(['file:///x/a/out.jsonl', 'file:////x//a', 'out.jsonl'])]
+    #[TestWith(['aws-s3://b//c/d//e.txt', 'aws-s3://b//c', 'd//e.txt'])]
+    #[TestWith(['file:///dir/a.txt', 'memory://dir', 'a.txt'])]
+    public function test_relative_to(string $path, string $directory, string $relative): void
+    {
+        static::assertSame($relative, path($path)->relativeTo(path($directory)));
+    }
+
+    #[TestWith(['memory://directory/a.txt', 'memory://dir'])]
+    #[TestWith(['memory://dir', 'memory://dir'])]
+    #[TestWith(['memory://', 'memory://'])]
+    public function test_relative_to_a_directory_that_does_not_hold_the_path(string $path, string $directory): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains("Path \"{$path}\" is not below the directory \"{$directory}\"");
+
+        path($path)->relativeTo(path($directory));
+    }
+
+    #[TestWith(['memory://orders.jsonl', 'memory://'])]
+    #[TestWith(['file:///orders.jsonl', 'file:///'])]
+    #[TestWith(['memory://dir/nested/a.txt', 'memory://dir'])]
+    #[TestWith(['aws-s3://b//c/d//e.txt', 'aws-s3://b//c'])]
+    public function test_suffix_with_the_relative_path_is_the_path_again(string $path, string $directory): void
+    {
+        static::assertSame($path, path($directory)->suffix(path($path)->relativeTo(path($directory)))->uri());
+    }
+
     public function test_suffix(): void
     {
         $path = path('flow-file://var/dir', []);

@@ -26,10 +26,7 @@ use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_union;
 use function in_array;
 use function json_encode;
-use function ltrim;
-use function rtrim;
 use function sprintf;
-use function str_ends_with;
 
 #[AsCommand(
     name: 'flow:filesystem:ls',
@@ -155,14 +152,7 @@ final class LsCommand extends Command
             return $userPath;
         }
 
-        $uri = $userPath->uri();
-        $suffix = $recursive ? '/**/*' : '/*';
-
-        if (str_ends_with($uri, '://')) {
-            return Path::from($uri . ltrim($suffix, '/'));
-        }
-
-        return Path::from(rtrim($uri, '/') . $suffix);
+        return $userPath->suffix($recursive ? '/**/*' : '/*');
     }
 
     /**
