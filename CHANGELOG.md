@@ -1,6 +1,10 @@
 ## [Unreleased] - 2026-12-24
 
 ### Added
+- [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Guide about importing a CSV file in Symfony with Messenger** - [@norberttech](https://github.com/norberttech)
+- [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Work-Shop links on guides and documentation pages, set in front matter** - [@norberttech](https://github.com/norberttech)
+- [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Traffic source passed to the Work-Shop checkout** - [@norberttech](https://github.com/norberttech)
+- [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Analytics events for opened checkouts and completed orders** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - Filesystem::replace() replaces a file only if it did not change since it was read** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - version() on SourceStream and DestinationStream** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - FileChangedException** - [@norberttech](https://github.com/norberttech)
