@@ -16,12 +16,17 @@ use UnitEnum;
 use function array_key_exists;
 use function array_map;
 use function constant;
+use function explode;
 use function Flow\Types\DSL\type_instance_of;
 use function is_a;
 use function is_array;
 use function is_scalar;
 use function is_string;
+use function ltrim;
 use function parse_url;
+use function str_starts_with;
+use function strlen;
+use function substr;
 
 use const PHP_OS_FAMILY;
 
@@ -323,6 +328,32 @@ final readonly class Path
     public function randomize(): self
     {
         return new self($this->implementation->randomize());
+    }
+
+    /**
+     * @throws InvalidArgumentException when the path is not below $directory
+     *
+     * @return non-empty-string
+     */
+    public function relativeTo(self $directory): string
+    {
+        $relative = ltrim($this->path(), '/');
+
+        foreach (explode('/', $directory->path()) as $segment) {
+            if ($segment !== '') {
+                $relative = str_starts_with($relative, $segment . '/')
+                    ? ltrim(substr($relative, strlen($segment)), '/')
+                    : '';
+            }
+        }
+
+        if ($relative === '') {
+            throw new InvalidArgumentException(
+                "Path \"{$this->location()}\" is not below the directory \"{$directory->location()}\"",
+            );
+        }
+
+        return $relative;
     }
 
     public function rootDirectoryName(): ?string

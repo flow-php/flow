@@ -21,8 +21,6 @@ use function count;
 use function hash;
 use function max;
 use function sort;
-use function strlen;
-use function substr;
 
 final class FileCommit
 {
@@ -114,7 +112,7 @@ final class FileCommit
      */
     public static function locationOf(Path $destination): string
     {
-        return self::root($destination)->location() . '/';
+        return self::root($destination)->suffix('/')->location();
     }
 
     private static function root(Path $destination): Path
@@ -194,7 +192,12 @@ final class FileCommit
         $staged = $this->staged($tasks, $progress);
 
         foreach ($staged as $target => $file) {
-            $this->filesystem->mv($file, Path::from($target, $this->root->options()));
+            $destination = Path::from($target, $this->root->options());
+
+            if (!$this->filesystem->mv($file, $destination)) {
+                throw new RuntimeException("Cannot move \"{$file->location()}\" to \"{$destination->location()}\"");
+            }
+
             $progress->advanced(1);
         }
 
@@ -240,7 +243,7 @@ final class FileCommit
             $this->staged = true;
 
             return $this->streams[$uri] = $this->filesystem->writeTo($this->temporary->suffix(
-                '/' . $task->name() . '/' . substr($destination->uri(), strlen($this->root->uri()) + 1),
+                '/' . $task->name() . '/' . $destination->relativeTo($this->root),
             ));
         }
 
@@ -387,7 +390,7 @@ final class FileCommit
             foreach ($this->filesystem->list($directory->suffix('/**/*')) as $status) {
                 if ($status->isFile()) {
                     // rebuilt from the directory: a filesystem may list under another scheme than it was given
-                    $relative = substr($status->path->path(), strlen($directory->path()));
+                    $relative = $status->path->relativeTo($directory);
                     $files[$this->root->suffix($relative)->uri()] = $directory->suffix($relative);
                 }
             }

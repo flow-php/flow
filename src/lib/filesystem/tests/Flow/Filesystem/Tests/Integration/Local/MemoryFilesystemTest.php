@@ -13,6 +13,7 @@ use Flow\Filesystem\FileStatus;
 use Flow\Filesystem\Local\MemoryFilesystem;
 use Flow\Filesystem\Path\Filter\KeepAll;
 use Flow\Filesystem\Tests\Integration\NativeLocalFilesystemTestCase;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 use function Flow\Filesystem\DSL\memory_filesystem;
@@ -195,6 +196,42 @@ final class MemoryFilesystemTest extends NativeLocalFilesystemTestCase
         static::assertNull($fs->status(path('memory://tmp/a.txt')));
         static::assertNull($fs->status(path('memory://tmp/nested/b.txt')));
         static::assertSame('c', $fs->readFrom(path('memory://tmp-sibling.txt'))->content());
+    }
+
+    #[TestWith(['memory', 'memory://'])]
+    #[TestWith(['file', 'file:///'])]
+    public function test_move_a_directory_to_the_root(string $protocol, string $root): void
+    {
+        $fs = memory_filesystem($protocol);
+        $fs->writeTo(path($root . 'dir/a.txt'))->append('a');
+        $fs->writeTo(path($root . 'dir/nested/b.txt'))->append('b');
+
+        static::assertTrue($fs->mv(path($root . 'dir'), path($root)));
+        static::assertSame(
+            [$root . 'a.txt', $root . 'nested/b.txt'],
+            array_map(
+                static fn(FileStatus $status): string => $status->path->uri(),
+                iterator_to_array($fs->list(path($root . '**/*')), false),
+            ),
+        );
+    }
+
+    #[TestWith(['memory', 'memory://'])]
+    #[TestWith(['file', 'file:///'])]
+    public function test_move_the_root_to_a_directory(string $protocol, string $root): void
+    {
+        $fs = memory_filesystem($protocol);
+        $fs->writeTo(path($root . 'a.txt'))->append('a');
+        $fs->writeTo(path($root . 'nested/b.txt'))->append('b');
+
+        static::assertTrue($fs->mv(path($root), path($root . 'dir')));
+        static::assertSame(
+            [$root . 'dir/a.txt', $root . 'dir/nested/b.txt'],
+            array_map(
+                static fn(FileStatus $status): string => $status->path->uri(),
+                iterator_to_array($fs->list(path($root . '**/*')), false),
+            ),
+        );
     }
 
     public function test_move_replaces_an_existing_file(): void

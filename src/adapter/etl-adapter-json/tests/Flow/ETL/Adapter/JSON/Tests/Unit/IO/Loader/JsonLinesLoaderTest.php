@@ -9,19 +9,25 @@ use Flow\ETL\Adapter\JSON\IO\JsonFraming;
 use Flow\ETL\Adapter\JSON\IO\Loader\JsonLoader;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\VoidProgress;
+use Flow\ETL\Tests\Context\WrittenFiles;
 use Flow\ETL\Tests\Double\RecordingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\Filesystem\Path\Option;
 use Flow\Filesystem\Path\Option\ContentType;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_keys;
 use function count;
 use function Flow\ETL\Adapter\JSON\to_json_lines;
 use function Flow\ETL\DSL\array_to_rows;
+use function Flow\ETL\DSL\data_frame;
 use function Flow\ETL\DSL\datetime_schema;
+use function Flow\ETL\DSL\exception_if_exists;
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\flow_context;
+use function Flow\ETL\DSL\from_array;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\overwrite;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\Filesystem\DSL\memory_filesystem;
@@ -32,6 +38,46 @@ use const JSON_UNESCAPED_SLASHES;
 
 final class JsonLinesLoaderTest extends FlowTestCase
 {
+    public function test_overwrite_replaces_a_file_in_the_root(): void
+    {
+        $filesystem = memory_filesystem();
+
+        foreach ([1 => exception_if_exists(), 2 => overwrite()] as $id => $mode) {
+            data_frame()
+                ->read(from_array([['id' => $id]]))
+                ->write(to_json_lines(path('memory://orders.jsonl'), $filesystem)->saveMode($mode))
+                ->run();
+        }
+
+        static::assertSame(
+            ['memory://orders.jsonl' => "{\"id\":2}\n"],
+            WrittenFiles::contents($filesystem, 'memory://**/*'),
+        );
+    }
+
+    #[TestWith(['memory://{d}.jsonl', 'memory://as.jsonl', 'memory://us.jsonl'])]
+    #[TestWith(['memory://orders.jsonl', 'memory://d=as/orders.jsonl', 'memory://d=us/orders.jsonl'])]
+    #[TestWith(['memory://d={d}/orders.jsonl', 'memory://d=as/orders.jsonl', 'memory://d=us/orders.jsonl'])]
+    public function test_overwrite_replaces_every_partition_in_the_root(
+        string $destination,
+        string $asFile,
+        string $usFile,
+    ): void {
+        $filesystem = memory_filesystem();
+
+        foreach ([1 => exception_if_exists(), 2 => overwrite()] as $id => $mode) {
+            data_frame()
+                ->read(from_array([['id' => $id, 'd' => 'us'], ['id' => $id + 10, 'd' => 'as']]))
+                ->write(to_json_lines(path($destination), $filesystem)->saveMode($mode)->partitionBy('d'))
+                ->run();
+        }
+
+        static::assertSame(
+            [$asFile => "{\"id\":12}\n", $usFile => "{\"id\":2}\n"],
+            WrittenFiles::contents($filesystem, 'memory://**/*'),
+        );
+    }
+
     public function test_setting_content_type_on_path(): void
     {
         $loader = new JsonLoader(path(__DIR__ . '/file.jsonl'), framing: JsonFraming::Lines);

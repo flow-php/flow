@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use function array_map;
 use function basename;
 use function Flow\Filesystem\DSL\native_local_filesystem;
+use function Flow\Filesystem\DSL\path;
 use function sort;
 
 final class SqlFileFinderTest extends TestCase
@@ -50,6 +51,22 @@ final class SqlFileFinderTest extends TestCase
 
         sort($paths);
         static::assertSame(['a.sql', 'b.sql', 'c.sql'], $paths);
+    }
+
+    public function test_finds_sql_files_in_a_directory_of_a_filesystem_mounted_under_another_protocol(): void
+    {
+        $this->fs->writeFile('a.sql', 'SELECT 1');
+        $this->fs->writeFile('nested/b.sql', 'SELECT 2');
+
+        $directory = path('warehouse://' . $this->fs->path()->path());
+        $paths = [];
+
+        foreach (new SqlFileFinder(native_local_filesystem('warehouse'))->find($directory) as $file) {
+            $paths[] = basename($file->path());
+        }
+
+        sort($paths);
+        static::assertSame(['a.sql', 'b.sql'], $paths);
     }
 
     public function test_finds_sql_files_via_glob_pattern(): void

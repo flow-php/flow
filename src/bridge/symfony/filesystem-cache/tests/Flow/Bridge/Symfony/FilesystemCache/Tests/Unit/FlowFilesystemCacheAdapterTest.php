@@ -6,6 +6,7 @@ namespace Flow\Bridge\Symfony\FilesystemCache\Tests\Unit;
 
 use ArrayObject;
 use Flow\Bridge\Symfony\FilesystemCache\Exception\FilesystemCacheException;
+use Flow\Bridge\Symfony\FilesystemCache\FlowFilesystemCacheAdapter;
 use Flow\Bridge\Symfony\FilesystemCache\Tests\Context\FilesystemCacheContext;
 use Flow\Bridge\Symfony\FilesystemCache\Tests\Unit\Double\FailingMvFilesystem;
 use Flow\Bridge\Symfony\FilesystemCache\Tests\Unit\Double\SpyLogger;
@@ -15,10 +16,13 @@ use Flow\Filesystem\Testing\FilesystemOperation;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Exception\InvalidArgumentException;
 use Symfony\Component\Cache\Marshaller\DefaultMarshaller;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Contracts\Cache\ItemInterface as CacheItemInterface;
 
 use function explode;
 use function Flow\Filesystem\DSL\intercepted_filesystem;
+use function Flow\Filesystem\DSL\memory_filesystem;
+use function Flow\Filesystem\DSL\path;
 use function iterator_to_array;
 use function sprintf;
 use function strlen;
@@ -211,6 +215,28 @@ final class FlowFilesystemCacheAdapterTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $this->context->adapter(namespace: 'not allowed!');
+    }
+
+    public function test_save_and_read_in_the_root_of_a_filesystem(): void
+    {
+        $adapter = new FlowFilesystemCacheAdapter(memory_filesystem(), path('memory://'));
+
+        static::assertTrue($adapter->save($adapter->getItem('key')->set('value')));
+        static::assertSame('value', $adapter->getItem('key')->get());
+    }
+
+    public function test_prune_in_the_root_of_a_filesystem(): void
+    {
+        $filesystem = memory_filesystem();
+        $clock = new MockClock();
+        $adapter = new FlowFilesystemCacheAdapter($filesystem, path('memory://'), clock: $clock);
+        $adapter->save($adapter->getItem('expired')->set('gone')->expiresAfter(1));
+        $adapter->save($adapter->getItem('alive')->set('here'));
+        $clock->sleep(2);
+
+        static::assertTrue($adapter->prune());
+        static::assertCount(1, iterator_to_array($filesystem->list(path('memory://**/*')), false));
+        static::assertSame('here', $adapter->getItem('alive')->get());
     }
 
     public function test_prune_removes_only_expired_entries(): void

@@ -16,6 +16,7 @@ use Flow\ETL\IO\Loader\Partitioning;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
 use Flow\ETL\Tests\Context\ReaderRoundTrip;
 use Flow\ETL\Tests\Context\StepRoundTrip;
+use Flow\ETL\Tests\Context\WrittenFiles;
 use Flow\ETL\Tests\Double\RecordingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Column\PhpBackend;
@@ -29,10 +30,14 @@ use function count;
 use function Flow\ETL\Adapter\CSV\to_csv;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\bool_schema;
+use function Flow\ETL\DSL\data_frame;
 use function Flow\ETL\DSL\datetime_schema;
+use function Flow\ETL\DSL\exception_if_exists;
 use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\flow_context;
+use function Flow\ETL\DSL\from_array;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\overwrite;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\Filesystem\DSL\memory_filesystem;
@@ -41,6 +46,24 @@ use function Flow\Filesystem\DSL\path;
 
 final class CSVLoaderTest extends FlowTestCase
 {
+    public function test_overwrite_replaces_a_file_in_the_root(): void
+    {
+        $filesystem = memory_filesystem();
+
+        foreach ([1 => exception_if_exists(), 2 => overwrite()] as $id => $mode) {
+            data_frame()
+                ->read(from_array([['id' => $id]]))
+                ->write(
+                    to_csv(path('memory://orders.csv'), filesystem: $filesystem)
+                        ->withNewLineSeparator("\n")
+                        ->saveMode($mode),
+                )
+                ->run();
+        }
+
+        static::assertSame(['memory://orders.csv' => "id\n2\n"], WrittenFiles::contents($filesystem, 'memory://**/*'));
+    }
+
     public function test_setting_content_type_on_path(): void
     {
         static::assertEquals(

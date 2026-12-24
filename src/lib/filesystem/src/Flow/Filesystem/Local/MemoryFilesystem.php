@@ -23,8 +23,6 @@ use SensitiveParameter;
 
 use function rtrim;
 use function str_starts_with;
-use function strlen;
-use function substr;
 use function usort;
 
 final readonly class MemoryFilesystem implements Filesystem
@@ -123,14 +121,11 @@ final readonly class MemoryFilesystem implements Filesystem
 
         // a path naming no file is a directory: every file under it moves, as in the local filesystem
         $directory = rtrim($from->uri(), '/') . '/';
-        $target = rtrim($to->uri(), '/') . '/';
         $moved = false;
 
         foreach ($this->memory->paths() as $path) {
             if (str_starts_with($path->uri(), $directory)) {
-                $moved =
-                    $this->mv($path, Path::from($target . substr($path->uri(), strlen($directory)), $path->options()))
-                    || $moved;
+                $moved = $this->mv($path, $to->suffix($path->relativeTo($from))) || $moved;
             }
         }
 
