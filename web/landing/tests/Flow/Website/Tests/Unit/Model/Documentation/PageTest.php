@@ -22,6 +22,26 @@ final class PageTest extends TestCase
         static::assertSame('2026-11-19', $guide->updated());
     }
 
+    public function test_work_shop_front_matter(): void
+    {
+        static::assertSame(
+            ['listing' => 'consulting', 'text' => 'Call us.', 'image' => 'images/a.png'],
+            new Page(
+                'x',
+                "---\nwork_shop:\n  listing: consulting\n  text: Call us.\n  image: images/a.png\n---\n# T\n",
+            )->workShop(),
+        );
+        static::assertNull(new Page('x', "---\nseo_title: T\n---\n# T\n")->workShop());
+        static::assertNull(new Page('x', '# T')->workShop());
+    }
+
+    public function test_work_shop_front_matter_without_a_text_is_refused(): void
+    {
+        $this->expectException(InvalidTypeException::class);
+
+        new Page('x', "---\nwork_shop:\n  listing: consulting\n---\n# T\n")->workShop();
+    }
+
     public function test_guide_card_front_matter(): void
     {
         $guide = new Page(

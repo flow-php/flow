@@ -135,6 +135,31 @@ final class GuidesControllerTest extends WebTestCase
         static::assertCount(0, $crawler->filter('[data-guide-examples]'));
     }
 
+    public function test_guide_page_links_the_work_shop_listing_it_names(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/guides/stream-large-csv-download-in-symfony/');
+
+        self::assertResponseIsSuccessful();
+        $link = $crawler->filter('[data-ph-capture-attribute-link-location="guide_work_shop"] a');
+        static::assertCount(1, $link);
+        static::assertSame('/work-shop/blueprints/symfony-backoffice/', $link->attr('href'));
+        static::assertStringContainsString('See this working in a Symfony app', $link->text());
+        static::assertStringContainsString('Exports that stream CSV, JSON and XML', $link->text());
+        static::assertSame('Regular price $59', $link->filter('del')->text());
+        static::assertStringContainsString('$41.30', $link->text());
+        static::assertCount(1, $crawler->filter('[data-work-shop-link] .holiday-gift'));
+    }
+
+    public function test_guide_page_without_a_work_shop_listing_has_no_link_block(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/guides/parse-sql-query-in-php/');
+
+        self::assertResponseIsSuccessful();
+        static::assertCount(0, $crawler->filter('[data-work-shop-link]'));
+    }
+
     public function test_hub_lists_guides_by_group(): void
     {
         $client = self::createClient();
@@ -147,16 +172,16 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame('Data processing in PHP', $crawler->filter('main h1')->text());
         static::assertSame(
-            ['Observe 12', 'Read 5', 'Import 3', 'Export 2', 'Write 2', 'Parse 1', 'Search 1'],
+            ['Observe 12', 'Read 5', 'Import 4', 'Export 2', 'Write 2', 'Parse 1', 'Search 1'],
             $crawler
                 ->filter('[data-tag-filter-actions] button')
                 ->each(static fn(Crawler $action): string => $action->text()),
         );
         static::assertSame(
             [
+                'import-csv-file-in-symfony-with-messenger',
                 'distributed-tracing-in-php',
                 'find-slow-doctrine-queries-in-symfony',
-                'find-slow-phpunit-tests',
             ],
             $crawler
                 ->filter('[data-tag-filter-card]')

@@ -133,7 +133,7 @@
 
                     {% if listing_available %}
                         <a href="{{ listing_checkout_url ?? listing_cta_url }}"
-                           {% if listing_checkout_url %}{{ stimulus_controller('work_shop_checkout', { url: listing_checkout_url }) }} data-action="work-shop-checkout#open"{% endif %}
+                           {% if listing_checkout_url %}{{ stimulus_controller('work_shop_checkout', { url: listing_checkout_url, listing: listing_name }) }} data-action="work-shop-checkout#open"{% endif %}
                            class="btn btn-primary mt-6 w-full px-4 py-2.5">
                             {% if listing_price|default(false) %}
                                 <img src="{{ asset('images/icons/cart.svg') }}" alt="" width="16" height="16">

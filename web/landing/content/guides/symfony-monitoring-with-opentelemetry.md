@@ -8,6 +8,10 @@ problem: 'The web profiler stays in dev, and production is blind'
 published: '2026-12-01'
 updated: '2026-12-01'
 examples: [telemetry/meter]
+work_shop:
+  listing: symfony-backoffice
+  text: 'Requests, commands, templates, cache and SQL queries in one trace, with the full bundle configuration to read.'
+  image: images/work-shop/symfony-backoffice-telemetry.png
 ---
 
 # Symfony monitoring with OpenTelemetry: requests, commands and SQL queries

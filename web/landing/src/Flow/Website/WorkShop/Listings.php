@@ -23,6 +23,7 @@ final class Listings
                 [
                     'name' => 'Symfony Backoffice Blueprint',
                     'slug' => 'symfony-backoffice',
+                    'link_title' => 'See this working in a Symfony app',
                     'blurb' => 'A working Symfony back office built on Flow PHP. One schema per model drives the database, the API and the imports, and every request is traced from the browser down to the SQL query.',
                     'features' => [
                         'Schema drives the database, API and imports',
@@ -40,6 +41,7 @@ final class Listings
                 [
                     'name' => 'More Blueprints',
                     'slug' => 'more-blueprints',
+                    'link_title' => null,
                     'blurb' => 'The Symfony back office is the first one. More are being built, same standards, different frameworks and different problems.',
                     'features' => [
                         'Fully tested and statically analysed',
@@ -63,6 +65,7 @@ final class Listings
                 [
                     'name' => 'Sponsoring - 1 Month',
                     'slug' => 'sponsoring-1-month',
+                    'link_title' => 'Keep Flow free and maintained',
                     'blurb' => 'A small monthly contribution towards maintenance, releases and infrastructure. In exchange: the Sponsor role on our Discord - a custom username color and the exclusive channels where the roadmap happens.',
                     'features' => [
                         'Sponsor role with a custom username color',
@@ -80,6 +83,7 @@ final class Listings
                 [
                     'name' => 'Sponsoring - 6 Months',
                     'slug' => 'sponsoring-6-months',
+                    'link_title' => 'Keep Flow free and maintained',
                     'blurb' => 'The same sponsorship in one payment every six months, 3% off the monthly price. The Sponsor role, a custom username color and the exclusive channels included.',
                     'features' => [
                         'Everything from the monthly sponsorship',
@@ -97,6 +101,7 @@ final class Listings
                 [
                     'name' => 'Sponsoring - 12 Months',
                     'slug' => 'sponsoring-12-months',
+                    'link_title' => 'Keep Flow free and maintained',
                     'blurb' => 'A full year of sponsoring in one payment, 8% off the monthly price. The Sponsor role, a custom username color and the exclusive channels included.',
                     'features' => [
                         'Everything from the monthly sponsorship',
@@ -121,6 +126,7 @@ final class Listings
                 [
                     'name' => 'Consulting',
                     'slug' => 'consulting',
+                    'link_title' => 'Get help with this in your project',
                     'blurb' => 'Sixteen years of data engineering, software architecture and observability work, from pipelines that hold up to APM bills that come down.',
                     'features' => [
                         'Data engineering, architecture, observability',

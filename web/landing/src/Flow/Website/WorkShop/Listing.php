@@ -16,6 +16,7 @@ use function Flow\Types\DSL\type_structure;
  * @type ListingShape = array{
  *     name: string,
  *     slug: string,
+ *     link_title: null|string,
  *     blurb: string,
  *     features: list<string>,
  *     available: bool,
@@ -45,6 +46,7 @@ final readonly class Listing
         public bool $highlight = false,
         public ?string $route = null,
         public ?string $image = null,
+        public ?string $linkTitle = null,
     ) {}
 
     public static function fromArray(array $data, string $category): self
@@ -64,6 +66,7 @@ final readonly class Listing
             $listing['highlight'],
             $listing['route'],
             $listing['image'],
+            $listing['link_title'],
         );
     }
 
@@ -75,6 +78,7 @@ final readonly class Listing
         return type_structure([
             'name' => type_string(),
             'slug' => type_string(),
+            'link_title' => type_optional(type_string()),
             'blurb' => type_string(),
             'features' => type_list(type_string()),
             'available' => type_boolean(),

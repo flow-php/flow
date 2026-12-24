@@ -13,6 +13,7 @@ final class ListingMother
         return Listing::fromArray([
             'name' => 'More Blueprints',
             'slug' => 'more-blueprints',
+            'link_title' => null,
             'blurb' => 'More are being built, same standards, different frameworks and different problems.',
             'features' => ['Fully tested and statically analysed'],
             'available' => false,
@@ -30,6 +31,7 @@ final class ListingMother
         return Listing::fromArray([
             'name' => 'Symfony Backoffice Blueprint',
             'slug' => 'symfony-backoffice',
+            'link_title' => 'See this working in a Symfony app',
             'blurb' => 'A working Symfony back office built on Flow PHP. One schema per model drives the database, the API and the imports.',
             'features' => ['Schema drives the database, API and imports'],
             'available' => true,
@@ -47,6 +49,7 @@ final class ListingMother
         return Listing::fromArray([
             'name' => 'Consulting',
             'slug' => 'consulting',
+            'link_title' => 'Get help with this in your project',
             'blurb' => 'Sixteen years of data engineering, software architecture and observability work.',
             'features' => ['Data engineering, architecture, observability'],
             'available' => true,

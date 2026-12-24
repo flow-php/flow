@@ -15,5 +15,6 @@ export default class extends Controller {
 
         this.referenceTarget.textContent = checkoutId
         this.element.hidden = false
+        window.posthog?.capture("work_shop:order_complete")
     }
 }

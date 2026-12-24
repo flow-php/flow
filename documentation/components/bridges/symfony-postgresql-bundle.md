@@ -1,5 +1,9 @@
 ---
 package: flow-php/symfony-postgresql-bundle
+work_shop:
+  listing: symfony-backoffice
+  text: 'Connections, migrations, cache, sessions and Messenger on one PostgreSQL, with tables generated from the schema of each model.'
+  image: images/work-shop/symfony-backoffice-app.png
 ---
 
 # Symfony PostgreSQL Bundle

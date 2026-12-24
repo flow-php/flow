@@ -11,7 +11,9 @@ use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_mixed;
 use function Flow\Types\DSL\type_null;
+use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
+use function Flow\Types\DSL\type_structure;
 use function Flow\Types\DSL\type_union;
 
 final readonly class Page
@@ -88,6 +90,19 @@ final readonly class Page
     public function updated(): string
     {
         return type_string()->assert($this->frontMatter()['updated'] ?? null);
+    }
+
+    /**
+     * @return null|array{listing: string, text: string, image: string}
+     */
+    public function workShop(): ?array
+    {
+        return type_optional(type_structure([
+            'listing' => type_string(),
+            'text' => type_string(),
+            'image' => type_string(),
+        ]))
+            ->assert($this->frontMatter()['work_shop'] ?? null);
     }
 
     /**

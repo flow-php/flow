@@ -35,6 +35,8 @@ use function Flow\Types\DSL\type_structure;
 use function in_array;
 use function is_string;
 use function json_encode;
+use function parse_str;
+use function parse_url;
 use function sprintf;
 use function sys_get_temp_dir;
 use function unlink;
@@ -278,6 +280,25 @@ abstract class EndToEndTestCase extends KernelTestCase
                     $limit,
                 ],
             ));
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    protected function checkoutSource(PageInterface $page): array
+    {
+        $link = 'document.querySelector(\'main a[data-controller~="work-shop-checkout"]\')';
+        $page->waitForFunction(sprintf(
+            '() => window.Stimulus?.getControllerForElementAndIdentifier(%s, "work-shop-checkout")',
+            $link,
+        ));
+        $source = [];
+        parse_str(
+            (string) parse_url(type_string()->assert($page->evaluate(sprintf('() => %s.href', $link))), PHP_URL_QUERY),
+            $source,
+        );
+
+        return $source;
     }
 
     protected function pageOf(PlaywrightBrowser $browser): PageInterface

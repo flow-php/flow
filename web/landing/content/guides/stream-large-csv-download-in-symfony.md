@@ -11,6 +11,10 @@ proof_after: '20Mb'
 published: '2026-11-18'
 updated: '2026-12-02'
 examples: [reading/dbal/key_set]
+work_shop:
+  listing: symfony-backoffice
+  text: 'Exports that stream CSV, JSON and XML from a PostgreSQL cursor straight to the browser, and an API that streams the same way.'
+  image: images/work-shop/symfony-backoffice-app.png
 ---
 
 # Stream a large CSV download in Symfony without running out of memory

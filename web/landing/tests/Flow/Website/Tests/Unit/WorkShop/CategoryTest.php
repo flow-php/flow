@@ -20,6 +20,7 @@ final class CategoryTest extends TestCase
                 [
                     'name' => 'Symfony Backoffice Blueprint',
                     'slug' => 'symfony-backoffice',
+                    'link_title' => null,
                     'blurb' => 'A working Symfony back office built on Flow PHP.',
                     'features' => ['Schema drives the database, API and imports'],
                     'available' => true,

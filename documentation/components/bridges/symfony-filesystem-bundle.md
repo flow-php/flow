@@ -1,5 +1,9 @@
 ---
 package: flow-php/symfony-filesystem-bundle
+work_shop:
+  listing: symfony-backoffice
+  text: 'Uploaded files stored in S3 by a controller and read back by a Messenger worker.'
+  image: images/work-shop/symfony-backoffice-import.png
 ---
 
 # Symfony Filesystem Bundle
