@@ -139,6 +139,21 @@ final class PartTest extends FlowTestCase
         );
     }
 
+    public function test_an_appended_sibling_keeps_the_case_of_the_extension(): void
+    {
+        static::assertSame(
+            'memory://out/orders-1a2b3c4d5e6f7a8b.JSONL',
+            new Part(0, 1, '1a2b3c4d5e6f7a8b', true)->beside(path('memory://out/orders.JSONL'))->uri(),
+        );
+        static::assertSame(
+            ['memory://out/orders.JSONL', 'memory://out/orders-????????????????.JSONL'],
+            array_map(
+                static fn(Path $glob): string => $glob->uri(),
+                Part::stale(path('memory://out/orders.JSONL'), path('memory://out/orders.JSONL')),
+            ),
+        );
+    }
+
     public function test_refuse_reserved_throws_for_a_part_column(): void
     {
         $this->expectException(InvalidArgumentException::class);
