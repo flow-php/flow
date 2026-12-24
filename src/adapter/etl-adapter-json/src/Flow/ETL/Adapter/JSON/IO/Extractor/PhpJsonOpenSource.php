@@ -14,6 +14,8 @@ use Flow\ETL\Values\Rows\RecordBatch;
 use Flow\ETL\Values\Schema;
 use Generator;
 
+use function is_string;
+
 final readonly class PhpJsonOpenSource implements JsonOpenSource
 {
     public function __construct(
@@ -45,6 +47,19 @@ final readonly class PhpJsonOpenSource implements JsonOpenSource
         $read = new JsonReadProgress();
 
         foreach ($this->reader->sample($this->source, $read, $this->window) as $values) {
+            if (is_string($values)) {
+                yield from $batch->refuse(CorruptedRecordException::fromValues(
+                    $this->source->uri(),
+                    $read->lastOffset(),
+                    $read->lastLine(),
+                    $values,
+                    [],
+                    $read->lastRecord(),
+                ));
+
+                continue;
+            }
+
             yield from $batch->add($values, $read->lastOffset(), $read->lastLine(), $read->lastRecord());
         }
 

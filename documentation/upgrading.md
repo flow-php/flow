@@ -93,6 +93,24 @@ A custom implementation that cannot guarantee `replace()` throws `RuntimeExcepti
 | a client without credentials reads such an object of a public bucket | S3 refuses the read. Give the client credentials                   |
 | `appendTo()` can write unpacked bytes into such an object            | the stored bytes stay. Write such objects again                    |
 
+### 11) `flow-php/etl-adapter-json` - a JSON line that is not a record is a corrupted record
+
+| Before                                                                                           | After                                                                |
+|--------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| a malformed line throws `JsonMachine\Exception\SyntaxErrorException`                             | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
+| with `flow_php`, a malformed or a scalar line throws `RuntimeException`                          | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
+| without `flow_php`, `{"id":1}{"id":9}` is read as `{"id":1}`                                     | a corrupted record                                                   |
+| git add -A && git commit -F .claude/commit-description.txt                                   | a corrupted record                                                   |
+| `withPointer()` ignores broken JSON after the selected value of a line                           | a corrupted record, no row of the line is read                       |
+| a line without the value of `withPointer()` throws `JsonMachine\Exception\PathNotFoundException` | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
+| a line in which `withPointer()` gives a scalar row throws `RuntimeException`                     | `CorruptedRecordException`, or a record for `withCorruptedRecords()` |
+
+### 12) `flow-php/etl` - a routed corrupted record is valid UTF-8
+
+| Before                                                   | After                                                                       |
+|----------------------------------------------------------|-----------------------------------------------------------------------------|
+| `CorruptedRecordException::toRecord()` returns raw bytes | invalid UTF-8 becomes U+FFFD. Read the raw bytes from the public properties |
+
 ---
 
 ## Upgrading from 0.48.x to 0.49.x

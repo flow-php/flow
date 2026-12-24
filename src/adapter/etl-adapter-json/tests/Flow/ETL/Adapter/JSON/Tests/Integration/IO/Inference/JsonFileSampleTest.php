@@ -86,4 +86,34 @@ final class JsonFileSampleTest extends FlowTestCase
 
         static::assertSame([0, false], [$sample->bytes(), $sample->complete()]);
     }
+
+    public function test_a_malformed_line_counts_its_bytes_but_no_row(): void
+    {
+        $sample = new JsonFileSample(
+            JsonFixtureContext::reader(JsonFraming::Lines, MemoryFiles::with([
+                'memory://source.jsonl' => "{\"id\":1}\n{\"id\":\n{\"id\":3}\n",
+            ])),
+            new SourceFile(path('memory://source.jsonl')),
+        );
+
+        static::assertSame([['id' => 1], ['id' => 3]], iterator_to_array($sample, false));
+        static::assertSame([25, true], [$sample->bytes(), $sample->complete()]);
+    }
+
+    public function test_a_line_the_pointer_cannot_read_counts_its_bytes_but_no_row(): void
+    {
+        $sample = new JsonFileSample(
+            JsonFixtureContext::reader(
+                JsonFraming::Lines,
+                MemoryFiles::with([
+                    'memory://source.jsonl' => "{\"items\":[{\"a\":1}]}\n{\"other\":1}\n{\"items\":[{\"a\":3}]}\n",
+                ]),
+                pointer: '/items',
+            ),
+            new SourceFile(path('memory://source.jsonl')),
+        );
+
+        static::assertSame([['a' => 1], ['a' => 3]], iterator_to_array($sample, false));
+        static::assertSame([52, true], [$sample->bytes(), $sample->complete()]);
+    }
 }

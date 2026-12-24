@@ -3,9 +3,9 @@
 [DOC_LINK:/documentation/components/core/core.md]
 
 A corrupted record is a source record that cannot become a row without lost or invented data. One example is a CSV
-line or a sheet row with cells that do not match the header. Another example is a value that does not cast to the
-declared type. A
-read throws `CorruptedRecordException` at the first one. You can send them to a loader instead:
+line or a sheet row with cells that do not match the header. Another example is a line of a JSON lines file that is not
+one valid JSON object or array. A third example is a value that does not cast to the declared type. A read throws
+`CorruptedRecordException` at the first one. You can send them to a loader instead:
 
 ```php
 <?php
@@ -79,14 +79,17 @@ Output:
 
 ## The routed row
 
-| Column   | Type            | Value                                                                    |
-|----------|-----------------|--------------------------------------------------------------------------|
-| `uri`    | `?string`       | the file, null for `from_array()` and sequences                          |
-| `offset` | `int`           | where the record starts, see below                                       |
-| `line`   | `?int`          | if the read starts at the first byte of the file, the line of the record |
-| `reason` | `string`        | `3 fields, the header has 2`, `column "amount": could not convert ...`   |
-| `record` | `string`        | the record as the source holds it, else its cells or values as JSON      |
-| `fields` | `?list<string>` | the cells a CSV, Excel or Google Sheet reader split, null for JSON       |
+| Column   | Type            | Value                                                                                                                                                                      |
+|----------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `uri`    | `?string`       | the file, null for `from_array()` and sequences                                                                                                                            |
+| `offset` | `int`           | where the record starts, see below                                                                                                                                         |
+| `line`   | `?int`          | if the read starts at the first byte of the file, the line of the record                                                                                                   |
+| `reason` | `string`        | `3 fields, the header has 2`, `column "amount": could not convert ...`, `the line is not one valid JSON object or array`, `the pointer "/items" finds nothing in the line` |
+| `record` | `string`        | the record as the source holds it, else its cells or values as JSON                                                                                                        |
+| `fields` | `?list<string>` | the cells a CSV, Excel or Google Sheet reader split, null for JSON                                                                                                         |
+
+In `reason`, `record` and `fields`, invalid UTF-8 becomes U+FFFD. `CorruptedRecordException` keeps the bytes of the
+source.
 
 | Reader                    | `offset`                     |
 |---------------------------|------------------------------|

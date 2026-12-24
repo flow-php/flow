@@ -16,6 +16,7 @@ use function is_infinite;
 use function is_int;
 use function is_nan;
 use function is_string;
+use function rtrim;
 use function sprintf;
 use function strlen;
 use function substr;
@@ -85,7 +86,10 @@ final class ColumnMismatchException extends InvalidArgumentException
     private static function describe(mixed $value): string
     {
         return match (true) {
-            is_string($value) => "'" . (strlen($value) > 32 ? substr($value, 0, 32) . '...' : $value) . "'",
+            // the 33rd byte goes with the character it belongs to, so the cut never splits one
+            is_string($value) => "'"
+                . (strlen($value) > 32 ? substr(rtrim(substr($value, 0, 33), "\x80..\xBF"), 0, -1) . '...' : $value)
+                . "'",
             is_bool($value) => $value ? 'true' : 'false',
             is_float($value) && is_nan($value) => 'NAN',
             is_float($value) && is_infinite($value) => $value > 0 ? 'INF' : '-INF',

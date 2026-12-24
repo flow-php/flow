@@ -16,7 +16,9 @@ use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function is_scalar;
+use function json_decode;
 use function json_encode;
+use function mb_check_encoding;
 use function mb_strlen;
 use function mb_substr;
 use function sprintf;
@@ -71,7 +73,7 @@ final class CorruptedRecordException extends RuntimeException
     }
 
     /**
-     * The inverse of toRecord().
+     * Rebuilds the exception of a toRecord().
      *
      * @param array<array-key, mixed> $record the shape of toRecord()
      *
@@ -107,7 +109,7 @@ final class CorruptedRecordException extends RuntimeException
     }
 
     /**
-     * The row a routed corrupted record becomes.
+     * The row a routed corrupted record becomes. Invalid UTF-8 becomes U+FFFD, the properties keep the source bytes.
      *
      * @return CorruptedRecordShape
      */
@@ -117,9 +119,9 @@ final class CorruptedRecordException extends RuntimeException
             'uri' => $this->uri,
             'offset' => $this->offset,
             'line' => $this->lineNumber,
-            'reason' => $this->reason,
-            'record' => $this->record,
-            'fields' => $this->fields,
+            'reason' => self::utf8($this->reason),
+            'record' => self::utf8($this->record),
+            'fields' => $this->fields === null ? null : array_map(self::utf8(...), $this->fields),
         ];
     }
 
@@ -174,5 +176,10 @@ final class CorruptedRecordException extends RuntimeException
             $value,
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE,
         );
+    }
+
+    private static function utf8(string $text): string
+    {
+        return mb_check_encoding($text, 'UTF-8') ? $text : type_string()->assert(json_decode(self::json($text)));
     }
 }

@@ -29,10 +29,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function abs;
+use function array_column;
 use function array_keys;
 use function array_map;
 use function array_sum;
 use function Flow\ETL\Adapter\JSON\from_json_lines;
+use function Flow\ETL\Adapter\JSON\to_json_lines;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\config_builder;
 use function Flow\ETL\DSL\data_frame;
@@ -949,5 +951,188 @@ final class JsonLinesExtractorTest extends FlowTestCase
             ]],
             $rejects,
         );
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_a_malformed_line_is_routed(bool $declared): void
+    {
+        $rejects = [];
+        $extractor = from_json_lines(
+            path('memory://source.jsonl'),
+            MemoryFiles::with([
+                'memory://source.jsonl' => "{\"id\":1,\"name\":\"a\"}\n{\"id\":2,\"name\":\n{\"id\":3,\"name\":\"c\"}\n",
+            ]),
+        )->withCorruptedRecords(to_array($rejects));
+
+        $rows = df()
+            ->read($declared ? $extractor->withSchema(schema(int_schema('id'), str_schema('name'))) : $extractor)
+            ->fetch();
+
+        static::assertSame([['id' => 1, 'name' => 'a'], ['id' => 3, 'name' => 'c']], $rows->toArray());
+        static::assertSame(
+            [[
+                'uri' => 'memory://source.jsonl',
+                'offset' => 20,
+                'line' => 2,
+                'reason' => 'the line is not one valid JSON object or array',
+                'record' => '{"id":2,"name":',
+                'fields' => null,
+            ]],
+            $rejects,
+        );
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_a_malformed_line_without_a_reject_loader_fails_the_run(bool $declared): void
+    {
+        $extractor = from_json_lines(
+            path('memory://source.jsonl'),
+            MemoryFiles::with(['memory://source.jsonl' => "{\"id\":1}\n{\"id\":\n{\"id\":3}\n"]),
+        );
+
+        try {
+            df()->read($declared ? $extractor->withSchema(schema(int_schema('id'))) : $extractor)->run();
+            static::fail('Expected the malformed line to be refused');
+        } catch (CorruptedRecordException $e) {
+            static::assertSame(['memory://source.jsonl', 9, 2, '{"id":'], [
+                $e->uri,
+                $e->offset,
+                $e->lineNumber,
+                $e->record,
+            ]);
+        }
+    }
+
+    public function test_a_file_of_malformed_lines_only_has_no_schema_to_infer(): void
+    {
+        $this->expectException(InferredSchemaException::class);
+        $this->expectExceptionMessageIsOrContains('from_json_lines() has nothing to infer a schema from');
+
+        df()->read(from_json_lines(
+            path('memory://source.jsonl'),
+            MemoryFiles::with(['memory://source.jsonl' => "{\"id\":\n5\n"]),
+        ))->run();
+    }
+
+    public function test_a_file_of_malformed_lines_only_routes_every_line_under_a_declared_schema(): void
+    {
+        $rejects = [];
+
+        $rows = df()
+            ->read(
+                from_json_lines(
+                    path('memory://source.jsonl'),
+                    MemoryFiles::with(['memory://source.jsonl' => "{\"id\":\n5\n"]),
+                )
+                    ->withSchema(schema(int_schema('id')))
+                    ->withCorruptedRecords(to_array($rejects)),
+            )
+            ->fetch();
+
+        static::assertSame([], $rows->toArray());
+        static::assertSame(['{"id":', '5'], array_column($rejects, 'record'));
+    }
+
+    public function test_a_line_malformed_after_the_pointer_gives_no_rows(): void
+    {
+        $rejects = [];
+
+        $rows = df()
+            ->read(
+                from_json_lines(
+                    path('memory://source.jsonl'),
+                    MemoryFiles::with([
+                        'memory://source.jsonl' => "{\"items\":[{\"a\":1}]}\n{\"items\":[{\"a\":2},{\"a\":3}],\"x\":}\n{\"items\":[{\"a\":4}]}\n",
+                    ]),
+                )
+                    ->withPointer('/items')
+                    ->withCorruptedRecords(to_array($rejects)),
+            )
+            ->fetch();
+
+        static::assertSame([['a' => 1], ['a' => 4]], $rows->toArray());
+        static::assertSame(['{"items":[{"a":2},{"a":3}],"x":}'], array_column($rejects, 'record'));
+    }
+
+    public function test_a_malformed_line_with_invalid_utf8_is_routed_to_a_json_lines_loader(): void
+    {
+        $filesystem = MemoryFiles::with(['memory://source.jsonl' => "{\"id\":1}\n{\"id\":\"\xFF\n{\"id\":3}\n"]);
+
+        $rows = df()
+            ->read(from_json_lines(path('memory://source.jsonl'), $filesystem)->withCorruptedRecords(to_json_lines(
+                path('memory://rejects.jsonl'),
+                $filesystem,
+            )))
+            ->fetch();
+
+        static::assertSame([1, 3], $rows->reduceToArray('id'));
+        static::assertSame(
+            ["{\"id\":\"\u{FFFD}"],
+            df()
+                ->read(from_json_lines(path('memory://rejects.jsonl'), $filesystem))
+                ->fetch()
+                ->reduceToArray('record'),
+        );
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_a_line_the_pointer_cannot_read_is_routed(bool $declared): void
+    {
+        $rejects = [];
+        $extractor = from_json_lines(
+            path('memory://source.jsonl'),
+            MemoryFiles::with([
+                'memory://source.jsonl' => "{\"items\":[{\"a\":1}]}\n{\"other\":1}\n{\"items\":[{\"a\":2},5]}\n{\"items\":[{\"a\":3}]}\n",
+            ]),
+        )
+            ->withPointer('/items')
+            ->withCorruptedRecords(to_array($rejects));
+
+        $rows = df()->read($declared ? $extractor->withSchema(schema(int_schema('a'))) : $extractor)->fetch();
+
+        static::assertSame([['a' => 1], ['a' => 3]], $rows->toArray());
+        static::assertSame(
+            [
+                [
+                    'uri' => 'memory://source.jsonl',
+                    'offset' => 20,
+                    'line' => 2,
+                    'reason' => 'the pointer "/items" finds nothing in the line',
+                    'record' => '{"other":1}',
+                    'fields' => null,
+                ],
+                [
+                    'uri' => 'memory://source.jsonl',
+                    'offset' => 32,
+                    'line' => 3,
+                    'reason' => 'the pointer "/items" gives a row that is not an object or array',
+                    'record' => '{"items":[{"a":2},5]}',
+                    'fields' => null,
+                ],
+            ],
+            $rejects,
+        );
+    }
+
+    public function test_a_line_the_pointer_cannot_read_fails_the_run_without_a_reject_loader(): void
+    {
+        try {
+            df()->read(from_json_lines(
+                path('memory://source.jsonl'),
+                MemoryFiles::with(['memory://source.jsonl' => "{\"items\":[{\"a\":1}]}\n{\"other\":1}\n"]),
+            )->withPointer('/items'))->run();
+            static::fail('Expected the line without the pointed value to be refused');
+        } catch (CorruptedRecordException $e) {
+            static::assertSame([
+                'memory://source.jsonl',
+                20,
+                2,
+                'the pointer "/items" finds nothing in the line',
+                '{"other":1}',
+            ], [$e->uri, $e->offset, $e->lineNumber, $e->reason, $e->record]);
+        }
     }
 }

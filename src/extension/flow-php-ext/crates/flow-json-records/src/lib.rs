@@ -36,10 +36,12 @@ pub struct Malformed {
 
 /// One framed record: `records[start..end]`.
 pub struct Record {
+    /// Where its text as the source holds it begins: before `start` only for a first line with a BOM.
+    pub raw: usize,
     pub start: usize,
     pub end: usize,
     pub ordinal: usize,
-    /// Where the record begins among every byte fed, a BOM before the first line included.
+    /// Where the record begins in the file, a BOM before the first line included.
     pub offset: u64,
 }
 
@@ -103,7 +105,7 @@ impl Scan {
     }
 }
 
-pub const TOO_DEEP: &str = "Maximum stack depth exceeded";
+const TOO_DEEP: &str = "Maximum stack depth exceeded";
 const LONE_SURROGATE: &str = "Single unpaired UTF-16 surrogate in unicode escape";
 
 /// `{}` or `[]`: a record with no fields, skipped as `JsonFileReader::sample()` skips it.
@@ -145,14 +147,15 @@ pub struct Framing {
     /// The next line (1-based) or element (0-based).
     ordinal: usize,
     finished: bool,
-    /// The bytes fed before `input`'s first.
+    /// The bytes of the file before `input`'s first.
     drained: u64,
     /// The length of the BOM skipped before the first line.
     bom_len: usize,
 }
 
 impl Framing {
-    pub fn new(lines: bool) -> Self {
+    /// `start`: the byte of the file the first chunk begins at; only a file's first bytes can be its BOM.
+    pub fn new(lines: bool, start: u64) -> Self {
         Self {
             lines,
             input: Vec::new(),
@@ -160,10 +163,10 @@ impl Framing {
             scanned: 0,
             scan: Scan::default(),
             document: Document::Start,
-            bom: true,
+            bom: start == 0,
             ordinal: usize::from(lines),
             finished: false,
-            drained: 0,
+            drained: start,
             bom_len: 0,
         }
     }
@@ -222,22 +225,25 @@ impl Framing {
                 continue;
             }
 
-            if lone_surrogate(bytes) {
+            if !self.lines && lone_surrogate(bytes) {
                 return Err(Malformed {
                     ordinal,
                     message: LONE_SURROGATE.to_string(),
                 });
             }
 
-            let first_line = self.lines && ordinal == 1;
+            let bom = if self.lines && ordinal == 1 { self.bom_len } else { 0 };
+            let raw = records.len();
 
-            bounds.push(Record {
-                start: records.len(),
-                end: records.len() + bytes.len(),
-                ordinal,
-                offset: self.drained + (start - if first_line { self.bom_len } else { 0 }) as u64,
-            });
+            records.extend_from_slice(&BOM[..bom]);
             records.extend_from_slice(bytes);
+            bounds.push(Record {
+                raw,
+                start: raw + bom,
+                end: records.len(),
+                ordinal,
+                offset: self.drained + start as u64 - bom as u64,
+            });
 
             return Ok(true);
         }
@@ -381,9 +387,10 @@ fn lone_surrogate(bytes: &[u8]) -> bool {
     low_expected_at.is_some()
 }
 
-/// A line's nesting checked as the document scanner checks an element's.
-pub fn line_too_deep(line: &[u8]) -> bool {
-    memchr::memchr2_iter(b'[', b'{', line).count() >= DEPTH && Scan::default().run(line, 0).is_err()
+/// What `json_decode()` refuses in a line and serde does not: a lone surrogate escape, nesting past `DEPTH`.
+pub fn refused_line(line: &[u8]) -> bool {
+    lone_surrogate(line)
+        || memchr::memchr2_iter(b'[', b'{', line).count() >= DEPTH && Scan::default().run(line, 0).is_err()
 }
 
 /// A JSON number as `json_decode()` reads it: integer-shaped text within the i64 range is an int, any other a float.
@@ -693,12 +700,12 @@ mod tests {
     use flow_batch_frame::key::{array_key_index, Key};
 
     use super::{
-        last_wins, map_record, number, str_deserializer, Entries, Framing, Malformed, MemberColumns, Number, Record,
-        RecordError,
+        last_wins, map_record, number, refused_line, str_deserializer, Entries, Framing, Malformed, MemberColumns,
+        Number, Record, RecordError,
     };
 
     fn framed(lines: bool, chunks: &[&[u8]]) -> Result<Vec<(String, usize)>, Malformed> {
-        let mut framing = Framing::new(lines);
+        let mut framing = Framing::new(lines, 0);
         let mut records = Vec::new();
         let mut bounds: Vec<Record> = Vec::new();
 
@@ -777,6 +784,25 @@ mod tests {
             framed(true, &[b"{\"a\":1}\n\xEF\xBB\xBF{\"a\":2}"]).unwrap(),
             vec![(r#"{"a":1}"#.to_string(), 1), ("\u{FEFF}{\"a\":2}".to_string(), 2)],
         );
+
+        for (start, raw, text) in [
+            (0, "\u{FEFF}{\"a\":1}", "{\"a\":1}"),
+            (9, "\u{FEFF}{\"a\":1}", "\u{FEFF}{\"a\":1}"),
+        ] {
+            let mut framing = Framing::new(true, start);
+            let mut records = Vec::new();
+            let mut bounds: Vec<Record> = Vec::new();
+
+            for byte in bytes("\u{FEFF}{\"a\":1}\n") {
+                framing.feed(byte);
+                framing.next(&mut records, &mut bounds).unwrap();
+            }
+
+            assert_eq!(bounds.len(), 1);
+            assert_eq!(&records[bounds[0].raw..bounds[0].end], raw.as_bytes());
+            assert_eq!(&records[bounds[0].start..bounds[0].end], text.as_bytes());
+            assert_eq!(bounds[0].offset, start);
+        }
     }
 
     #[test]
@@ -826,9 +852,9 @@ mod tests {
             framed(false, &[format!("[{}]", nested(512)).as_bytes()]),
             malformed(0, "Maximum stack depth exceeded"),
         );
-        assert!(!super::line_too_deep(nested(511).as_bytes()));
-        assert!(super::line_too_deep(nested(512).as_bytes()));
-        assert!(!super::line_too_deep(format!("[\"{}\"]", "[".repeat(600)).as_bytes()));
+        assert!(!refused_line(nested(511).as_bytes()));
+        assert!(refused_line(nested(512).as_bytes()));
+        assert!(!refused_line(format!("[\"{}\"]", "[".repeat(600)).as_bytes()));
     }
 
     #[test]
@@ -949,18 +975,16 @@ mod tests {
             r#"{"\ud800":1}"#,
             r#"{"a":"\ud83d"}"#,
         ] {
+            assert!(refused_line(record.as_bytes()), "{record}");
             assert_eq!(
-                framed(true, &[record.as_bytes()]),
-                malformed(1, "Single unpaired UTF-16 surrogate in unicode escape"),
+                framed(false, &[format!("[{record}]").as_bytes()]),
+                malformed(0, "Single unpaired UTF-16 surrogate in unicode escape"),
                 "{record}",
             );
         }
 
-        assert_eq!(
-            framed(true, &[r#"{"a":"\ud83d\ude00","b":"\\","c":"\\ud800"}"#.as_bytes()])
-                .unwrap()
-                .len(),
-            1,
+        assert!(
+            !refused_line(r#"{"a":"\ud83d\ude00","b":"\\","c":"\\ud800"}"#.as_bytes()),
             "a pair, an escaped backslash, and an escaped backslash before u are no lone surrogates",
         );
     }
@@ -1012,27 +1036,29 @@ mod tests {
 
     #[test]
     fn a_line_offset_counts_every_byte_fed_and_the_first_line_its_bom() {
-        let mut framing = Framing::new(true);
-        let mut records = Vec::new();
-        let mut bounds: Vec<Record> = Vec::new();
+        for (start, offsets) in [(0, vec![(0, 1), (12, 3), (21, 4)]), (9, vec![(9, 1), (21, 3), (30, 4)])] {
+            let mut framing = Framing::new(true, start);
+            let mut records = Vec::new();
+            let mut bounds: Vec<Record> = Vec::new();
 
-        for chunk in [&b"\xEF\xBB\xBF{\"a\":1}\n\n{\"a\":"[..], b"2}\r\n", b"{\"a\":3}"] {
-            framing.feed(chunk);
+            for chunk in [&b"\xEF\xBB\xBF{\"a\":1}\n\n{\"a\":"[..], b"2}\r\n", b"{\"a\":3}"] {
+                framing.feed(chunk);
+
+                while framing.next(&mut records, &mut bounds).unwrap() {}
+            }
+
+            framing.finish();
 
             while framing.next(&mut records, &mut bounds).unwrap() {}
+
+            assert_eq!(
+                bounds
+                    .iter()
+                    .map(|record| (record.offset, record.ordinal))
+                    .collect::<Vec<_>>(),
+                offsets,
+            );
         }
-
-        framing.finish();
-
-        while framing.next(&mut records, &mut bounds).unwrap() {}
-
-        assert_eq!(
-            bounds
-                .iter()
-                .map(|record| (record.offset, record.ordinal))
-                .collect::<Vec<_>>(),
-            vec![(0, 1), (12, 3), (21, 4)],
-        );
     }
 
     #[test]
