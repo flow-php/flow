@@ -1,6 +1,7 @@
 ## [Unreleased] - 2026-12-24
 
 ### Added
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/filesystem - Path::relativeTo(), the inverse of suffix()** - [@norberttech](https://github.com/norberttech)
 - [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Guide about importing a CSV file in Symfony with Messenger** - [@norberttech](https://github.com/norberttech)
 - [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Work-Shop links on guides and documentation pages, set in front matter** - [@norberttech](https://github.com/norberttech)
 - [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Traffic source passed to the Work-Shop checkout** - [@norberttech](https://github.com/norberttech)
@@ -53,6 +54,13 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - a write in the root of a filesystem cut the first letter of the file name** - [@norberttech](https://github.com/norberttech)
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - overwrite to a path with repeated separators lost its output** - [@norberttech](https://github.com/norberttech)
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - a failed move of a staged file now fails the commit** - [@norberttech](https://github.com/norberttech)
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/filesystem - MemoryFilesystem::mv() of a directory to and from the root** - [@norberttech](https://github.com/norberttech)
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/symfony-filesystem-cache-bridge - cache directory in the root of a filesystem** - [@norberttech](https://github.com/norberttech)
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/symfony-filesystem-bundle - flow:filesystem:ls of the file:/// root** - [@norberttech](https://github.com/norberttech)
+- [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/symfony-postgresql-bundle - SqlFileFinder kept no scheme of a mounted directory** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem-async-aws-bridge - a read at or after the end of an S3 object returns an empty string instead of HTTP 416** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem-azure-bridge - a read at or after the end of a blob returns an empty string instead of HTTP 416** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem - a negative read offset counts from the end in every source stream** - [@norberttech](https://github.com/norberttech)
