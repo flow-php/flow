@@ -1,4 +1,4 @@
-## [Unreleased] - 2026-12-23
+## [Unreleased] - 2026-12-24
 
 ### Added
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - Filesystem::replace() replaces a file only if it did not change since it was read** - [@norberttech](https://github.com/norberttech)
@@ -20,6 +20,8 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - the PHP reader no longer reads two objects on one line or skips a BOM after the first line** - [@norberttech](https://github.com/norberttech)
+- [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl - CorruptedRecordException::toRecord() replaces invalid UTF-8 with U+FFFD** - [@norberttech](https://github.com/norberttech)
 - [bed18a](https://github.com/flow-php/flow/commit/bed18a4ea12b0222f6101544c4d6d142eec786db) - **feat(flow-php/web): configurable Work-Shop discounts** - [@norberttech](https://github.com/norberttech)
 - [9a7322](https://github.com/flow-php/flow/commit/9a73220cd2653386867fa24e410e19765980bd2d) - **feat(flow-php/web): Christmas holiday theme** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem - Filesystem, SourceStream and DestinationStream require the new methods** - [@norberttech](https://github.com/norberttech)
@@ -40,6 +42,11 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - a malformed JSON line goes to withCorruptedRecords() instead of failing the run** - [@norberttech](https://github.com/norberttech)
+- [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - a JSON line that withPointer() cannot read is a corrupted record** - [@norberttech](https://github.com/norberttech)
+- [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl - a routed corrupted record with invalid UTF-8 no longer fails a JSON reject loader** - [@norberttech](https://github.com/norberttech)
+- [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl - the reason of a cast failure is cut on a character boundary** - [@norberttech](https://github.com/norberttech)
+- [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/flow-php-ext - a reason that quotes invalid UTF-8 is no longer empty** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - a write that fills exactly one block stored an empty blob** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - appendTo() lost old content, failed on a missing blob and reset blob properties** - [@norberttech](https://github.com/norberttech)
 - [#2855](https://github.com/flow-php/flow/pull/2855) - **flow-php/filesystem-azure-bridge - mv() no longer deletes a source that changed during the move** - [@norberttech](https://github.com/norberttech)
