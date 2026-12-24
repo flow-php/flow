@@ -26,7 +26,7 @@ use crate::ctx::{call_function, call_method, call_static, ht_insert, null_zval, 
 use crate::exception::ext_exception;
 use crate::interfaces::csv_open_source_ce;
 use crate::iterator::RustIterator;
-use crate::render::{invalid_argument, runtime};
+use crate::render::{invalid_argument, invalid_logic, runtime};
 use crate::source::{self, reading, window_start, Fed, Fetched, CHUNK, RANGE_SOURCE_STREAM};
 
 const CLASS: &str = "RustCSVOpenSource";
@@ -154,6 +154,7 @@ fn feed_of(stream: &Zval, chunk_size: i64) -> PhpResult<Feed> {
 struct Shared {
     stream: Zval,
     feed: Feed,
+    consumed: Cell<bool>,
     reading: RefCell<Reading>,
     produced_rows: Cell<u64>,
     produced_bytes: Cell<u64>,
@@ -170,12 +171,25 @@ impl Shared {
         result
     }
 
-    /// `$stream->iterate($chunkSize)`; `None` on the native arm, which reads the file itself.
+    /// `$stream->iterate($chunkSize)`; `None` on the native arm, which reads the file itself. A second read is refused.
     fn chunks(&self) -> PhpResult<Option<Zval>> {
+        if self.consumed.replace(true) {
+            let uri = self.uri()?;
+            let uri = String::from_utf8_lossy(uri.zend_str().map_or(&b""[..], |uri| uri.as_bytes()));
+
+            return Err(invalid_logic(format!(
+                "The CSV source \"{uri}\" is already consumed. Open the file again to read it another time."
+            )));
+        }
+
         match &self.feed {
             Feed::Native { .. } => Ok(None),
             Feed::Php { chunk_size } => call_method(&self.stream, "iterate", &mut [zval_long(*chunk_size)]).map(Some),
         }
+    }
+
+    fn uri(&self) -> PhpResult<Zval> {
+        call_method(&call_method(&self.stream, "path", &mut [])?, "uri", &mut [])
     }
 
     /// The next chunk fed to the reader; the generator runs with no borrow held, since the stream may call back.
@@ -332,6 +346,7 @@ impl RustCSVOpenSource {
             shared: Rc::new(Shared {
                 stream: stream.shallow_clone(),
                 feed: feed_of(stream, charactersReadInLine.unwrap_or(CHUNK))?,
+                consumed: Cell::new(false),
                 reading: RefCell::new(Reading {
                     reader: CsvReader::new(
                         &separator,
@@ -393,11 +408,11 @@ impl RustCSVOpenSource {
     ) -> PhpResult<RustIterator> {
         let fed = CsvFeed {
             shared: Rc::clone(&self.shared),
-            chunks: self.shared.chunks()?,
             schema: schema.shallow_clone(),
             batch_size: batch_size_of(batchSize, "CSV")?,
-            uri: call_method(&call_method(&self.shared.stream, "path", &mut [])?, "uri", &mut [])?,
+            uri: self.shared.uri()?,
             inference: source::inference_of(inference)?,
+            chunks: self.shared.chunks()?,
         };
 
         source::batches(fed, schema, backend)

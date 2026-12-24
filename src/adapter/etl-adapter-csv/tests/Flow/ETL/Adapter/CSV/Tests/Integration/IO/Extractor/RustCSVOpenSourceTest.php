@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\CSV\Tests\Integration\IO\Extractor;
 
+use Closure;
+use Flow\ETL\Adapter\CSV\IO\Extractor\CSVOpenSource;
 use Flow\ETL\Adapter\CSV\IO\Extractor\CSVReadOptions;
 use Flow\ETL\Adapter\CSV\Tests\Context\CSVFixtureContext;
 use Flow\ETL\Adapter\CSV\Tests\Double\LengthCapturingSourceStream;
 use Flow\ETL\Foundation\Exception\ColumnMismatchException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Foundation\Exception\InvalidLogicException;
 use Flow\ETL\Foundation\VoidProgress;
 use Flow\ETL\IO\Inference\ColumnTypes;
 use Flow\ETL\IO\Inference\InferredTypes;
@@ -21,6 +24,7 @@ use Flow\ETL\Values\Schema;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\SourceStream;
 use Flow\Filesystem\Stream\RangeSourceStream;
+use Flow\Filesystem\Stream\StringSourceStream;
 use Flow\Filesystem\Telemetry\FilesystemTelemetryAttributes;
 use Flow\Filesystem\Telemetry\TraceableFilesystem;
 use Flow\Filesystem\Tests\Mother\FilesystemTelemetryConfigMother;
@@ -41,6 +45,7 @@ use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\Filesystem\DSL\path;
+use function Flow\Filesystem\DSL\path_real;
 use function Flow\Telemetry\DSL\memory_span_processor;
 use function Flow\Telemetry\DSL\void_exporter;
 use function implode;
@@ -49,6 +54,45 @@ use function strlen;
 
 final class RustCSVOpenSourceTest extends FlowTestCase
 {
+    /**
+     * @return Generator<string, array{SourceStream, Closure(CSVOpenSource): mixed}>
+     */
+    public static function first_reads(): Generator
+    {
+        $file = path_real(CSVFixtureContext::path('five_rows.csv'));
+
+        foreach (PhpCSVOpenSourceTest::first_reads() as $name => [$firstRead]) {
+            yield $name . ' of a string' => [
+                new StringSourceStream(path('memory://rows.csv'), "id,name\n1,a\n2,b\n"),
+                $firstRead,
+            ];
+            yield $name . ' of a local file' => [new NativeLocalFilesystem()->readFrom($file), $firstRead];
+        }
+    }
+
+    /**
+     * @param Closure(CSVOpenSource): mixed $firstRead
+     */
+    #[DataProvider('first_reads')]
+    public function test_a_second_read_is_refused(SourceStream $stream, Closure $firstRead): void
+    {
+        if (!extension_loaded('flow_php')) {
+            static::markTestSkipped('flow_php extension is not loaded');
+        }
+
+        $open = CSVFixtureContext::openNativeStream($stream);
+        $firstRead($open);
+
+        $this->expectException(InvalidLogicException::class);
+        $this->expectExceptionMessageIs(
+            'The CSV source "'
+            . $stream->path()->uri()
+            . '" is already consumed. Open the file again to read it another time.',
+        );
+
+        CSVFixtureContext::batches($open, schema(int_schema('id'), str_schema('name')), 2);
+    }
+
     public function test_close_closes_the_stream_once(): void
     {
         if (!extension_loaded('flow_php')) {

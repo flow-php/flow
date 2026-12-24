@@ -20,8 +20,11 @@ interface SourceStream extends Stream
     public function iterate(int $length = 1): Generator;
 
     /**
+     * - a read that starts at or after the end returns ''
+     * - a read whose length passes the end returns the bytes up to the end
+     * - a negative offset counts from the end, an offset before the start reads from the start
+     *
      * @param int<1, max> $length number of bytes to read from the stream
-     * @param int $offset The offset where to start reading from the stream. If negative, reading will start from the end of the stream.
      */
     public function read(int $length, int $offset): string;
 

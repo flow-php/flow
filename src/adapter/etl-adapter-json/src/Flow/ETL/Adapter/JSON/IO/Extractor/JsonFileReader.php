@@ -49,7 +49,7 @@ use function trim;
  */
 final readonly class JsonFileReader implements Describable
 {
-    private const int CHUNK = 8 * 1024;
+    public const int BLOCK = 8 * 1024 * 1024;
 
     private const string C_ISSPACE = " \t\n\r\v\f";
 
@@ -117,7 +117,7 @@ final readonly class JsonFileReader implements Describable
     }
 
     /**
-     * $first must be exactly $stream->read(self::CHUNK, 0) - the loop resumes at offset self::CHUNK.
+     * $first is the start of the stream, of any length.
      *
      * @return Generator<int, string>
      */
@@ -125,7 +125,11 @@ final readonly class JsonFileReader implements Describable
     {
         yield $first;
 
-        for ($offset = self::CHUNK; ($chunk = $stream->read(self::CHUNK, $offset)) !== ''; $offset += self::CHUNK) {
+        for (
+            $offset = strlen($first);
+            ($chunk = $stream->read(self::BLOCK, $offset)) !== '';
+            $offset += strlen($chunk)
+        ) {
             yield $chunk;
         }
     }
@@ -140,7 +144,7 @@ final readonly class JsonFileReader implements Describable
      */
     public function documentItems(SourceStream $stream): Generator
     {
-        $first = $stream->read(self::CHUNK, 0);
+        $first = $stream->read(self::BLOCK, 0);
 
         if ($first === '') {
             return;
@@ -152,7 +156,7 @@ final readonly class JsonFileReader implements Describable
             return;
         }
 
-        yield from new JsonArrayElements()->of(
+        yield from new JsonArrayElements(self::BLOCK)->of(
             $stream,
             $first,
             fn(int $skip): LimitIterator => new LimitIterator(
@@ -173,7 +177,7 @@ final readonly class JsonFileReader implements Describable
         // a window cut past the file's start cannot know how many lines came before it
         $number = $offset === 0 ? 0 : null;
 
-        foreach ($stream->readLines() as $line) {
+        foreach ($stream->readLines(length: self::BLOCK) as $line) {
             $start = $offset;
             // readLines() strips the "\n" and hides whether the last line had one, so that line counts 1 byte more
             $offset += strlen($line) + 1;

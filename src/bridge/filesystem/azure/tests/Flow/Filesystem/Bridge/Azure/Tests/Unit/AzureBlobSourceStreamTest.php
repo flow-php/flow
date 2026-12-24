@@ -15,6 +15,7 @@ use Flow\Filesystem\Tests\Context\ReadLinesContext;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function array_map;
@@ -95,6 +96,27 @@ final class AzureBlobSourceStreamTest extends TestCase
         );
     }
 
+    #[TestWith(['abcdef', 6])]
+    #[TestWith(['abcdef', 7])]
+    #[TestWith(['', 0])]
+    public function test_a_read_that_starts_at_or_after_the_end_returns_an_empty_string(
+        string $content,
+        int $offset,
+    ): void {
+        $service = new InMemoryBlobService($content);
+        $service->failOn('getBlob#1', 416);
+
+        static::assertSame('', new AzureBlobSourceStream(path('azure-blob://f.txt'), $service)->read(10, $offset));
+    }
+
+    public function test_a_negative_offset_before_the_start_reads_from_the_start(): void
+    {
+        static::assertSame('01234', new AzureBlobSourceStream(
+            path('azure-blob://f.txt'),
+            new InMemoryBlobService('0123456789'),
+        )->read(5, -20));
+    }
+
     public function test_iterate_refuses_a_blob_that_changes_between_two_ranges(): void
     {
         $service = new InMemoryBlobService(str_repeat('a', (9 * 1024 * 1024) + 1));
@@ -113,7 +135,7 @@ final class AzureBlobSourceStreamTest extends TestCase
     {
         $service = new InMemoryBlobService('first');
         $stream = new AzureBlobSourceStream(path('azure-blob://f.txt'), $service);
-        $stream->read(1, 0);
+        $stream->content();
         $service->putBlockBlob('f.txt', 'other', 5);
 
         $this->expectException(FileChangedException::class);
@@ -129,7 +151,7 @@ final class AzureBlobSourceStreamTest extends TestCase
     {
         $service = new InMemoryBlobService('first');
         $stream = new AzureBlobSourceStream(path('azure-blob://f.txt'), $service);
-        $stream->read(1, 0);
+        $stream->content();
         $service->deleteBlob('f.txt');
 
         $this->expectException(FileChangedException::class);
@@ -184,6 +206,13 @@ final class AzureBlobSourceStreamTest extends TestCase
         $this->expectException(AzureException::class);
 
         new AzureBlobSourceStream(path('azure-blob://missing.txt'), new InMemoryBlobService(''))->content();
+    }
+
+    public function test_the_first_ranged_read_of_a_missing_blob_stays_an_azure_exception(): void
+    {
+        $this->expectException(AzureException::class);
+
+        new AzureBlobSourceStream(path('azure-blob://missing.txt'), new InMemoryBlobService(''))->read(1, 0);
     }
 
     public function test_a_failure_other_than_a_change_is_rethrown(): void

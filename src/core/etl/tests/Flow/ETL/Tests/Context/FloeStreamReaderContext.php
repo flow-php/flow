@@ -12,6 +12,7 @@ use Flow\ETL\Storage\Floe\FooterStatistics;
 use Flow\ETL\Storage\Floe\Format;
 use Flow\ETL\Storage\Floe\Options;
 use Flow\ETL\Storage\Floe\Section;
+use Flow\ETL\Tests\Mother\RowsMother;
 use Flow\ETL\Values\Column\AdaptiveBackend;
 use Flow\ETL\Values\Column\Frame\Codec;
 use Flow\ETL\Values\Column\Frame\NoopCodec;
@@ -21,6 +22,7 @@ use Flow\ETL\Values\Schema;
 use Flow\ETL\Values\Schema\Metadata;
 use Flow\Filesystem\Filesystem;
 use Flow\Filesystem\Path;
+use Flow\Filesystem\SourceStream;
 
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\rows;
@@ -29,6 +31,7 @@ use function Flow\Filesystem\DSL\memory_filesystem;
 use function Flow\Filesystem\DSL\path;
 use function iterator_to_array;
 use function ord;
+use function str_repeat;
 use function strlen;
 use function substr;
 use function unpack;
@@ -202,6 +205,11 @@ final class FloeStreamReaderContext
      */
     public static function truncatedAt(int $bytesLeft): FloeStreamReader
     {
+        return new FloeStreamReader(self::truncatedStreamAt($bytesLeft), new NoopCodec(), 65_536, new PhpBackend());
+    }
+
+    public static function truncatedStreamAt(int $bytesLeft): SourceStream
+    {
         $filesystem = memory_filesystem();
         $path = path('memory://truncated.floe');
         self::writeFrames(
@@ -223,7 +231,24 @@ final class FloeStreamReaderContext
             0,
         );
 
-        return new FloeStreamReader($filesystem->readFrom($path), new NoopCodec(), 65_536, new PhpBackend());
+        return $filesystem->readFrom($path);
+    }
+
+    /**
+     * One row in a first frame, then a frame of $bytes that no test has to decode.
+     *
+     * @param int<0, max> $bytes
+     */
+    public static function writeRowBefore(Filesystem $filesystem, Path $path, int $bytes): void
+    {
+        self::writeFrames(
+            $filesystem,
+            $path,
+            schema(int_schema('id')),
+            Format::frame(Format::FRAME_BATCH, new PhpBackend()->encodeFrame(RowsMother::ids(1, 1), new NoopCodec()))
+                . Format::frame(Format::FRAME_FOOTER, str_repeat('x', $bytes)),
+            1,
+        );
     }
 
     public static function writeWithoutFooter(Filesystem $filesystem, Path $path, Rows $rows): void

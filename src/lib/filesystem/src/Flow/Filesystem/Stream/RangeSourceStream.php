@@ -9,12 +9,11 @@ use Flow\Filesystem\Path;
 use Flow\Filesystem\SourceStream;
 use Generator;
 
-use function array_pop;
-use function explode;
 use function max;
 use function min;
-use function str_contains;
 use function strlen;
+use function strpos;
+use function substr;
 
 /**
  * Reads go through the inner read(), so a remote stream fetches only the window.
@@ -103,25 +102,32 @@ final readonly class RangeSourceStream implements SourceStream
 
     public function readLines(string $separator = "\n", ?int $length = null): Generator
     {
-        $content = '';
+        $separatorLength = strlen($separator);
+        $line = '';
 
-        foreach ($this->iterate($length ?? self::CHUNK) as $chunk) {
-            $content .= $chunk;
+        for ($offset = 0; ($block = $this->read($length ?? self::CHUNK, $offset)) !== ''; $offset += $blockLength) {
+            $blockLength = strlen($block);
+            $border = substr($line, max(0, strlen($line) - $separatorLength + 1));
+            $split = strpos($border . substr($block, 0, $separatorLength - 1), $separator);
+            $position = 0;
 
-            if (!str_contains($content, $separator)) {
-                continue;
+            if ($split !== false) {
+                yield substr($line, 0, strlen($line) - strlen($border) + $split);
+                $line = '';
+                $position = $split + $separatorLength - strlen($border);
             }
 
-            $lines = explode($separator, $content);
-            $content = array_pop($lines);
-
-            foreach ($lines as $line) {
-                yield $line;
+            for (; ($found = strpos($block, $separator, $position)) !== false; $position = $found + $separatorLength) {
+                yield $line . substr($block, $position, $found - $position);
+                $line = '';
             }
+
+            $line .= substr($block, $position);
+            unset($block); // the next block is read before $block is assigned
         }
 
-        if ($content !== '') {
-            yield $content;
+        if ($line !== '') {
+            yield $line;
         }
     }
 

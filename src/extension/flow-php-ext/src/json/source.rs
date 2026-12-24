@@ -1,4 +1,4 @@
-//! `Flow\ETL\Adapter\JSON\IO\Extractor\RustJsonOpenSource`: JSON lines or a top-level JSON array read from the stream in `CHUNK`s
+//! `Flow\ETL\Adapter\JSON\IO\Extractor\RustJsonOpenSource`: JSON lines or a top-level JSON array read from the stream in `BLOCK`s
 //! into native columns, every batch adopted by the configured backend.
 
 use std::cell::{Cell, RefCell};
@@ -10,7 +10,7 @@ use ext_php_rs::prelude::*;
 use ext_php_rs::types::Zval;
 
 use crate::batch_columns::batch_size_of;
-use crate::ctx::{call_method, ht_for_each, zval_long};
+use crate::ctx::{call_method, ht_for_each, zval_long, zval_str};
 use crate::exception::ext_exception;
 use crate::interfaces::json_open_source_ce;
 use crate::iterator::RustIterator;
@@ -19,11 +19,17 @@ use crate::source::{self, reading, window_start, Fed, Fetched, CHUNK};
 
 const CLASS: &str = "RustJsonOpenSource";
 
+/// One request per read on a remote stream, so a small block costs a round trip each.
+const BLOCK: i64 = 8 << 20;
+
 struct Shared {
     stream: Zval,
     reader: RefCell<JsonReader>,
-    /// The chunk the opener already read at `offset`; empty once fed.
-    head: RefCell<Vec<u8>>,
+    /// The PHP string of the last read, at first the head the opener read.
+    block: RefCell<Zval>,
+    /// The bytes of `block` the reader has.
+    fed: Cell<usize>,
+    /// Where the next read starts.
     offset: Cell<i64>,
 }
 
@@ -49,28 +55,37 @@ impl Fed for JsonFeed {
 
     /// `SourceStream::read()` runs with no borrow held: the stream may call back into the source.
     fn feed(&self) -> PhpResult<bool> {
-        let head = std::mem::take(&mut *self.shared.head.borrow_mut());
-        let chunk = if head.is_empty() {
+        let shared = &self.shared;
+        let held = shared.block.borrow().zend_str().map_or(0, |block| block.len());
+
+        if shared.fed.get() >= held {
+            // frees the old block before the next one is read
+            shared.block.take();
+
             let read = call_method(
-                &self.shared.stream,
+                &shared.stream,
                 "read",
-                &mut [zval_long(CHUNK), zval_long(self.shared.offset.get())],
+                &mut [zval_long(BLOCK), zval_long(shared.offset.get())],
             )?;
-
-            read.zend_str()
+            let length = read
+                .zend_str()
                 .ok_or_else(|| ext_exception("flow_php expected SourceStream::read() to return a string"))?
-                .as_bytes()
-                .to_vec()
-        } else {
-            head
-        };
+                .len();
 
-        if chunk.is_empty() {
-            return Ok(false);
+            if length == 0 {
+                return Ok(false);
+            }
+
+            shared.offset.set(shared.offset.get() + length as i64);
+            shared.block.replace(read);
+            shared.fed.set(0);
         }
 
-        reading(&self.shared.reader, CLASS)?.feed(&chunk);
-        self.shared.offset.set(self.shared.offset.get() + chunk.len() as i64);
+        let block = shared.block.borrow();
+        let bytes = block.zend_str().map_or(&b""[..], |block| block.as_bytes());
+        let end = bytes.len().min(shared.fed.get() + CHUNK as usize);
+        reading(&shared.reader, CLASS)?.feed(&bytes[shared.fed.get()..end]);
+        shared.fed.set(end);
 
         Ok(true)
     }
@@ -106,8 +121,9 @@ impl RustJsonOpenSource {
             shared: Rc::new(Shared {
                 stream: stream.shallow_clone(),
                 reader: RefCell::new(JsonReader::new(lines, &uri, window_start(stream)?)),
-                head: RefCell::new(head.to_vec()),
-                offset: Cell::new(offset),
+                block: RefCell::new(zval_str(&head)),
+                fed: Cell::new(0),
+                offset: Cell::new(offset + head.len() as i64),
             }),
         })
     }

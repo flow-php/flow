@@ -13,15 +13,18 @@ use Flow\ETL\IO\Extractor\Signal;
 use Flow\ETL\IO\Floe\FloeExtractor;
 use Flow\ETL\Tests\Context\ExtractedRows;
 use Flow\ETL\Tests\Context\FloeFilesContext;
+use Flow\ETL\Tests\Context\FloeStreamReaderContext;
 use Flow\ETL\Tests\Context\SplitCoverage;
 use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\Double\SpyBackend;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Tests\Mother\RowsMother;
+use Flow\ETL\Values\Column\PhpBackend;
 use Flow\Filesystem\Tests\Double\RejectingFilter;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_filter;
+use function array_last;
 use function array_sum;
 use function array_values;
 use function Flow\ETL\DSL\array_to_rows;
@@ -49,6 +52,19 @@ final class FloeExtractorTest extends FlowTestCase
         $this->expectExceptionMessageIsOrContains('paths, given: "memory://data.floe"');
 
         new FloeExtractor(path('memory://data.floe'));
+    }
+
+    public function test_a_file_is_read_in_blocks_of_8_mib_by_default(): void
+    {
+        $filesystem = new CountingFilesystem(memory_filesystem());
+        FloeStreamReaderContext::writeRowBefore($filesystem, path('memory://large.floe'), 8 * 1024 * 1024);
+        $filesystem->openedStreams = [];
+
+        new FloeExtractor(path('memory://large.floe'), filesystem: $filesystem)
+            ->extract(new PhpBackend(), new Criteria())
+            ->current();
+
+        static::assertSame(8 * 1024 * 1024, array_last($filesystem->openedStreams[1]->reads));
     }
 
     public function test_a_list_reads_its_files_in_list_order(): void

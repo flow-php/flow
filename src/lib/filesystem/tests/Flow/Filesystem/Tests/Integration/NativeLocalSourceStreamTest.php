@@ -8,13 +8,20 @@ use Closure;
 use Flow\Filesystem\Exception\RuntimeException;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\Filesystem\SourceStream;
+use Flow\Filesystem\Stream\BlockCachedSourceStream;
+use Flow\Filesystem\Stream\RangeSourceStream;
+use Flow\Filesystem\Telemetry\TraceableSourceStream;
 use Flow\Filesystem\Tests\Context\ReadLinesContext;
+use Flow\Filesystem\Tests\Mother\FilesystemTelemetryConfigMother;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\Filesystem\DSL\native_local_filesystem;
 use function Flow\Filesystem\DSL\path;
+use function Flow\Telemetry\DSL\memory_span_processor;
+use function Flow\Telemetry\DSL\void_exporter;
 use function hash;
 use function implode;
 use function iterator_to_array;
@@ -139,6 +146,26 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
     }
 
     /**
+     * @param int<1, max> $length
+     */
+    #[TestWith([5, -3, '789'])]
+    #[TestWith([5, -20, '01234'])]
+    public function test_a_negative_offset_reads_from_the_end_after_another_read(
+        int $length,
+        int $offset,
+        string $expected,
+    ): void {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', '0123456789');
+
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+        $stream->read(2, 3);
+
+        static::assertSame($expected, $stream->read($length, $offset));
+
+        $stream->close();
+    }
+
+    /**
      * @param int<1, max> $lineLength
      */
     #[DataProvider('line_lengths')]
@@ -197,6 +224,128 @@ final class NativeLocalSourceStreamTest extends NativeLocalFilesystemTestCase
         $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
 
         static::assertSame($expected, iterator_to_array($stream->readLines($separator, $length)));
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_iterate_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', '0123456789');
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+
+        static::assertSame(
+            ['012', '345', '678', '9'],
+            ReadLinesContext::pieces($stream, $stream->iterate(3), $call, 6),
+        );
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_read_lines_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', "ab\ncd\nef");
+        $stream = native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt'));
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces($stream, $stream->readLines(length: 2), $call, 6),
+        );
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_iterate_of_a_window_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', '>>0123456789<<');
+        $stream = new RangeSourceStream(native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt')), 2, 12);
+
+        static::assertSame(
+            ['012', '345', '678', '9'],
+            ReadLinesContext::pieces($stream, $stream->iterate(3), $call, 6),
+        );
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_read_lines_of_a_window_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', ">>ab\ncd\nef<<");
+        $stream = new RangeSourceStream(native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt')), 2, 10);
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces($stream, $stream->readLines(length: 2), $call, 6),
+        );
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_iterate_of_a_block_cached_file_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', '0123456789');
+        $stream = new BlockCachedSourceStream(native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt')), 4);
+
+        static::assertSame(
+            ['012', '345', '678', '9'],
+            ReadLinesContext::pieces($stream, $stream->iterate(3), $call, 6),
+        );
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_read_lines_of_a_block_cached_file_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', "ab\ncd\nef");
+        $stream = new BlockCachedSourceStream(native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt')), 4);
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces($stream, $stream->readLines(length: 2), $call, 6),
+        );
+
+        $stream->close();
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_read_lines_of_a_traced_file_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/file.txt', "ab\ncd\nef");
+        $stream = new TraceableSourceStream(
+            native_local_filesystem()->readFrom(path(__DIR__ . '/var/file.txt')),
+            FilesystemTelemetryConfigMother::create(memory_span_processor(void_exporter())),
+        );
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces($stream, $stream->readLines(length: 2), $call, 6),
+        );
 
         $stream->close();
     }

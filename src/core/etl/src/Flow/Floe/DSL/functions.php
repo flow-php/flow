@@ -33,7 +33,7 @@ use function is_string;
 function from_floe(
     string|Path|array $path,
     Codec $codec = new NoopCodec(),
-    int $chunk_size = 65536,
+    int $chunk_size = 8 * 1024 * 1024,
     Filesystem $filesystem = new NativeLocalFilesystem(),
 ): FloeExtractor {
     return new FloeExtractor(

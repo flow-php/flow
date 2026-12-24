@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Flow\Filesystem\Tests\Unit\Stream;
 
+use Closure;
 use Flow\Filesystem\Exception\InvalidArgumentException;
+use Flow\Filesystem\Local\Memory\Memory;
+use Flow\Filesystem\Local\Memory\MemoryFileSourceStream;
 use Flow\Filesystem\SourceStream;
 use Flow\Filesystem\Stream\RangeSourceStream;
 use Flow\Filesystem\Stream\StringSourceStream;
@@ -137,6 +140,38 @@ final class RangeSourceStreamTest extends TestCase
             )->readLines($separator, $length),
             false,
         ));
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_iterate_over_a_memory_file_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $file = new Memory()->for(path('memory://range.bin'));
+        $file->append('>>0123456789<<');
+        $stream = new RangeSourceStream(new MemoryFileSourceStream($file), 2, 12);
+
+        static::assertSame(
+            ['012', '345', '678', '9'],
+            ReadLinesContext::pieces($stream, $stream->iterate(3), $call, 6),
+        );
+    }
+
+    /**
+     * @param Closure(SourceStream): mixed $call
+     */
+    #[DataProviderExternal(ReadLinesContext::class, 'calls_between_two_steps')]
+    public function test_read_lines_over_a_memory_file_is_not_moved_by_a_call_between_two_steps(Closure $call): void
+    {
+        $file = new Memory()->for(path('memory://range.bin'));
+        $file->append(">>ab\ncd\nef<<");
+        $stream = new RangeSourceStream(new MemoryFileSourceStream($file), 2, 10);
+
+        static::assertSame(
+            ['ab', 'cd', 'ef'],
+            ReadLinesContext::pieces($stream, $stream->readLines(length: 2), $call, 6),
+        );
     }
 
     public function test_size_is_the_window_length(): void

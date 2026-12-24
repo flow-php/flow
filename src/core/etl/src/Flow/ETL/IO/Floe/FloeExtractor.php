@@ -67,7 +67,7 @@ final class FloeExtractor implements
     public function __construct(
         Path|array $path,
         private readonly Codec $codec = new NoopCodec(),
-        private readonly int $chunkSize = 65536,
+        private readonly int $chunkSize = 8 * 1024 * 1024,
         Filesystem $filesystem = new NativeLocalFilesystem(),
     ) {
         $this->filesystem = $filesystem;

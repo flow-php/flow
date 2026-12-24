@@ -1,5 +1,5 @@
 --TEST--
-RustCSVOpenSource and RustJsonOpenSource hold no borrow while their stream runs: a stream calling producedRows(), producedBytes() and close() back mid-read is answered, never a panic
+RustCSVOpenSource and RustJsonOpenSource hold no borrow while their stream runs: a stream calling producedRows(), producedBytes() and close() back mid-read is answered, never a panic, and a read that throws is repeated by the next batches()
 --SKIPIF--
 <?php if (!extension_loaded("flow_php")) die("skip flow_php extension not loaded"); ?>
 --FILE--
@@ -107,8 +107,21 @@ $stream->hook = static function () use ($json, &$closed): void {
 
 echo 'json close() mid-read: ', outcome(static fn() => count(iterator_to_array($json->batches($schema, 1, new PhpBackend())))), "\n";
 echo 'json closed: ', var_export($closed, true), "\n";
+
+$stream = new HookedStream("{\"id\":1}\n{\"id\":2}\n");
+$json = new RustJsonOpenSource($stream, true, 'memory://hooked', '', 0);
+$reads = 0;
+$stream->hook = static function () use (&$reads): void {
+    if (++$reads === 2) {
+        throw new RuntimeException('read failed');
+    }
+};
+$count = static fn() => count(iterator_to_array($json->batches($schema, 1, new PhpBackend())));
+
+echo 'json second read: ', outcome($count), ', repeated: ', outcome($count), "\n";
 ?>
 --EXPECT--
 csv ids: [1,2,3], counters answered mid-read: 3, after: 3
 json close() mid-read: i:2;
 json closed: true
+json second read: RuntimeException: read failed, repeated: i:2;

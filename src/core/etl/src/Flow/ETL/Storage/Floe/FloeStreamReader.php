@@ -92,7 +92,32 @@ final class FloeStreamReader
         // footer() validated the header and refused an unsized stream, so the walk starts past the header
         $fileSchema = $this->footer()->schema();
 
-        yield from $this->walk(Format::HEADER_LENGTH, $this->source->size() ?? 0, $fileSchema, 0, $batchSize, $limit);
+        $size = $this->source->size() ?? 0;
+
+        yield from $this->walk(
+            Format::HEADER_LENGTH,
+            $size,
+            $limit === null ? $size : $this->endOf($limit, $size),
+            $fileSchema,
+            0,
+            $batchSize,
+            $limit,
+        );
+    }
+
+    private function endOf(int $rows, int $size): int
+    {
+        $cumulative = 0;
+
+        foreach ($this->footer()->sections as $section) {
+            if ($cumulative >= $rows) {
+                return $section->offset;
+            }
+
+            $cumulative += $section->rowCount;
+        }
+
+        return $size;
     }
 
     /**
@@ -102,52 +127,55 @@ final class FloeStreamReader
      *
      * @return \Generator<int, Rows>
      */
-    private function walk(int $at, int $size, Schema $schema, int $skip, int $batchSize, ?int $limit): Generator
-    {
-        $window = '';
-        $windowAt = $at;
-        // one read per miss: a remote stream gets no more range requests than chunk-sized reads would send
-        $hold = function (int $from, int $bytes) use (&$window, &$windowAt, $size): bool {
-            if (($from + $bytes) <= ($windowAt + strlen($window))) {
-                return true;
+    private function walk(
+        int $at,
+        int $size,
+        int $end,
+        Schema $schema,
+        int $skip,
+        int $batchSize,
+        ?int $limit,
+    ): Generator {
+        $block = '';
+        $position = 0;
+        $take = function (int $bytes) use (&$block, &$position, &$at, $size, $end): ?string {
+            $taken = substr($block, $position, $bytes);
+            $position += strlen($taken);
+            $missing = $bytes - strlen($taken);
+
+            if ($missing < 1) {
+                return $taken;
             }
 
-            if (($from + $bytes) > $size) {
-                return false;
+            if (($at + $missing) > $size) {
+                return null;
             }
 
-            if ($bytes >= $this->chunkSize) {
-                // a frame of a chunk or more is read whole, so decodeFrame() takes the read string without a copy
-                $window = $this->source->read(max(1, $bytes), $from);
-            } else {
-                $end = $windowAt + strlen($window);
-                /** @var int<1, max> $length */
-                $length = min($this->chunkSize, $size - $end);
-                $window = substr($window, $from - $windowAt) . $this->source->read($length, $end);
-            }
+            $block = ''; // freed before the next block is read
+            $block = $this->source->read(max($missing, min($this->chunkSize, $end - $at)), $at);
+            $at += strlen($block);
+            $position = $missing;
 
-            $windowAt = $from;
-
-            return strlen($window) >= $bytes;
+            return strlen($block) < $missing ? null : $taken . substr($block, 0, $missing);
         };
 
         $yielded = 0;
 
         try {
-            while ($at < $size) {
-                if (!$hold($at, Format::FRAME_HEADER_LENGTH)) {
+            while ($at < $size || $position < strlen($block)) {
+                $header = $take(Format::FRAME_HEADER_LENGTH);
+
+                if ($header === null) {
                     throw new FloeException('Floe stream is truncated, frame header is incomplete');
                 }
 
-                $frameType = ord($window[$at - $windowAt]);
-                $frameLength = unpack('V', $window, $at - $windowAt + 1)[1];
-                $body = $at + Format::FRAME_HEADER_LENGTH;
+                $frameType = ord($header[0]);
+                $frameLength = unpack('V', $header, 1)[1];
+                $body = $take($frameLength);
 
-                if (!$hold($body, $frameLength)) {
+                if ($body === null) {
                     throw new FloeException('Floe stream is truncated, frame body is incomplete');
                 }
-
-                $position = $body - $windowAt;
 
                 if ($frameType === Format::FRAME_BATCH) {
                     if ($frameLength < 4) {
@@ -155,18 +183,12 @@ final class FloeStreamReader
                     }
 
                     /** @var int $rowCount */
-                    $rowCount = unpack('V', $window, $position)[1];
+                    $rowCount = unpack('V', $body)[1];
 
                     if ($skip >= $rowCount) {
                         $skip -= $rowCount;
                     } else {
-                        $rows = $this->backend->decodeFrame(
-                            $position === 0 && strlen($window) === $frameLength
-                                ? $window
-                                : substr($window, $position, $frameLength),
-                            $schema,
-                            $this->codec,
-                        );
+                        $rows = $this->backend->decodeFrame($body, $schema, $this->codec);
 
                         if ($skip > 0) {
                             $rows = $rows->slice($skip, $rows->count() - $skip);
@@ -194,8 +216,6 @@ final class FloeStreamReader
                 } elseif ($frameType !== Format::FRAME_FOOTER) {
                     throw new FloeException(sprintf('Floe found unknown frame type 0x%02X', $frameType));
                 }
-
-                $at = $body + $frameLength;
             }
         } catch (SerializationException|RuntimeException $e) {
             throw new FloeException($e->getMessage(), 0, $e);
@@ -262,6 +282,14 @@ final class FloeStreamReader
             ));
         }
 
-        yield from $this->walk($startSection->offset, $size, $fileSchema, $offset - $cumulative, $batchSize, $limit);
+        yield from $this->walk(
+            $startSection->offset,
+            $size,
+            $limit === null ? $size : $this->endOf($offset + $limit, $size),
+            $fileSchema,
+            $offset - $cumulative,
+            $batchSize,
+            $limit,
+        );
     }
 }

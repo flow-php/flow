@@ -83,7 +83,14 @@ final class AsyncAWSS3SourceStream implements SourceStream
 
     public function read(int $length, int $offset): string
     {
-        return $this->object(new Range($offset, $length))->getBody()->getContentAsString();
+        $size = $this->size();
+        $start = $offset < 0 ? max(0, ($size ?? 0) + $offset) : $offset;
+
+        if ($size !== null && $start >= $size) {
+            return '';
+        }
+
+        return $this->object(new Range($start, $length))->getBody()->getContentAsString();
     }
 
     public function readLines(string $separator = "\n", ?int $length = null): Generator

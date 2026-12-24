@@ -50,7 +50,7 @@ final class XMLParserExtractor implements
     /**
      * @var int<1, max>
      */
-    private int $bufferSize = 8096;
+    private int $bufferSize = 8 * 1024 * 1024;
 
     private ?Schema $schema = null;
 

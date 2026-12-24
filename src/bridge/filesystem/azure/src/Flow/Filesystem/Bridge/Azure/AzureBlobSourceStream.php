@@ -83,9 +83,14 @@ final class AzureBlobSourceStream implements SourceStream
 
     public function read(int $length, int $offset): string
     {
-        $offset = $offset < 0 ? ($this->size() ?? 0) + $offset : $offset;
+        $size = $this->size();
+        $start = $offset < 0 ? max(0, ($size ?? 0) + $offset) : $offset;
 
-        return $this->blob(new GetBlobOptions()->withRange(new Range($offset, $offset + $length - 1)))->content();
+        if ($size !== null && $start >= $size) {
+            return '';
+        }
+
+        return $this->blob(new GetBlobOptions()->withRange(new Range($start, $start + $length - 1)))->content();
     }
 
     public function readLines(string $separator = "\n", ?int $length = null): Generator

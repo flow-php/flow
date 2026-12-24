@@ -11,6 +11,7 @@ use Flow\ETL\IO\Extractor\File\ReadWindow;
 use Flow\ETL\IO\Extractor\File\SkippedRows;
 use Flow\ETL\IO\Extractor\File\SourceFile;
 use Flow\ETL\IO\Floe\FloeFileBatches;
+use Flow\ETL\Storage\Floe\Format;
 use Flow\ETL\Tests\Context\FileColumnsContext;
 use Flow\ETL\Tests\Context\FloeFilesContext;
 use Flow\ETL\Tests\Double\CountingFilesystem;
@@ -19,7 +20,12 @@ use Flow\ETL\Tests\Mother\FileReadMother;
 use Flow\ETL\Values\Column\Frame\NoopCodec;
 use Flow\ETL\Values\Column\PhpBackend;
 use Flow\ETL\Values\Rows;
+use Flow\Filesystem\Filesystem;
+use Flow\Filesystem\Stream\NativeLocalSourceStream;
+use PHPUnit\Framework\Attributes\TestWith;
 
+use function array_fill;
+use function array_last;
 use function array_map;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\int_schema;
@@ -29,7 +35,11 @@ use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\Filesystem\DSL\memory_filesystem;
 use function Flow\Filesystem\DSL\path;
+use function fopen;
+use function ftell;
+use function fwrite;
 use function iterator_to_array;
+use function str_repeat;
 
 final class FloeFileBatchesTest extends FlowTestCase
 {
@@ -208,5 +218,49 @@ final class FloeFileBatchesTest extends FlowTestCase
         } catch (InferredSchemaException) {
             static::assertSame($filesystem->readFromCalls, $filesystem->closedStreams());
         }
+    }
+
+    #[TestWith([100_000, 65_536])]
+    #[TestWith([16_384, 16_384])]
+    public function test_a_local_file_is_read_in_blocks_of_at_most_64_kib(int $chunkSize, int $block): void
+    {
+        $memory = memory_filesystem();
+        $rows = array_to_rows([['s' => str_repeat('x', 10_000)]], schema(str_schema('s')));
+        FloeFilesContext::writeSectioned($memory, 'memory://a.floe', ...array_fill(0, 20, $rows));
+        $handle = fopen('php://memory', 'w+b');
+        fwrite($handle, $memory->readFrom(path('memory://a.floe'))->content());
+        $filesystem = $this->createStub(Filesystem::class);
+        $filesystem->method('readFrom')->willReturn(new NativeLocalSourceStream(path('/a.floe'), $handle));
+
+        $batches = new FloeFileBatches(new NoopCodec(), $chunkSize, null)->batches(
+            FileReadMother::of($rows->schema(), FileColumnsContext::discovering(names: []), 10, $filesystem),
+            new Criteria(),
+            new SourceFile(path('/a.floe')),
+            $rows->schema(),
+            new PhpBackend(),
+            new ReadWindow(),
+        );
+        $batches->current();
+
+        static::assertSame(Format::HEADER_LENGTH + $block, ftell($handle));
+    }
+
+    public function test_a_stream_that_is_not_local_is_read_in_blocks_of_the_given_size(): void
+    {
+        $filesystem = new CountingFilesystem(memory_filesystem());
+        $rows = array_to_rows([['s' => str_repeat('x', 10_000)]], schema(str_schema('s')));
+        FloeFilesContext::writeSectioned($filesystem, 'memory://a.floe', ...array_fill(0, 20, $rows));
+        $filesystem->openedStreams = [];
+        $batches = new FloeFileBatches(new NoopCodec(), 100_000, null)->batches(
+            FileReadMother::of($rows->schema(), FileColumnsContext::discovering(names: []), 10, $filesystem),
+            new Criteria(),
+            new SourceFile(path('memory://a.floe')),
+            $rows->schema(),
+            new PhpBackend(),
+            new ReadWindow(),
+        );
+        $batches->current();
+
+        static::assertSame(100_000, array_last($filesystem->openedStreams[0]->reads));
     }
 }

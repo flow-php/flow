@@ -21,6 +21,7 @@ const INVALID_ARGUMENT: &str = "Flow\\ETL\\Foundation\\Exception\\InvalidArgumen
 const OFFSET_OVERFLOW: &str = "Flow\\ETL\\Foundation\\Exception\\OffsetOverflow";
 const FLOE_EXCEPTION: &str = "Flow\\ETL\\Values\\Column\\Frame\\FloeException";
 const FRAME_TOO_LARGE: &str = "Flow\\ETL\\Values\\Column\\Frame\\FrameTooLarge";
+const INVALID_LOGIC: &str = "Flow\\ETL\\Foundation\\Exception\\InvalidLogicException";
 pub const RUNTIME: &str = "Flow\\ETL\\Foundation\\Exception\\RuntimeException";
 
 pub fn exception(class: &str, message: String) -> PhpException {
@@ -32,6 +33,10 @@ pub fn exception(class: &str, message: String) -> PhpException {
 
 pub fn invalid_argument(message: String) -> PhpException {
     exception(INVALID_ARGUMENT, message)
+}
+
+pub fn invalid_logic(message: String) -> PhpException {
+    exception(INVALID_LOGIC, message)
 }
 
 pub fn runtime(message: String) -> PhpException {

@@ -124,7 +124,10 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
             static::assertSame('File changed since it was read: aws-s3://f.txt', $e->getMessage());
         }
 
-        static::assertSame(['GetObject f.txt', 'GetObject f.txt if-match="v1"'], $calls);
+        static::assertSame(
+            ['HeadObject f.txt', 'GetObject f.txt if-match="v1"', 'GetObject f.txt if-match="v1"'],
+            $calls,
+        );
     }
 
     public function test_a_store_that_ignores_the_condition_is_caught_by_the_answered_etag(): void
@@ -153,6 +156,57 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
         $this->expectException(FileChangedException::class);
 
         $stream->size();
+    }
+
+    public function test_a_read_that_starts_at_the_end_returns_an_empty_string(): void
+    {
+        $calls = [];
+        $stream = new AsyncAWSS3SourceStream(
+            path('aws-s3://f.txt'),
+            'bucket',
+            S3ClientMother::conditional(['GetObject#2' => S3ClientMother::refusal(416, 'InvalidRange')], $calls, 3),
+        );
+
+        static::assertSame('abc', $stream->read(3, 0));
+        static::assertSame('', $stream->read(3, 3));
+    }
+
+    public function test_a_read_at_the_end_sends_no_request(): void
+    {
+        $calls = [];
+        $stream = new AsyncAWSS3SourceStream(
+            path('aws-s3://f.txt'),
+            'bucket',
+            S3ClientMother::conditional([], $calls, 3),
+        );
+        $stream->read(3, 0);
+        $stream->read(3, 3);
+
+        static::assertSame(['HeadObject f.txt', 'GetObject f.txt if-match="v1"'], $calls);
+    }
+
+    public function test_a_read_of_an_object_without_a_size_asks_for_the_range(): void
+    {
+        $calls = [];
+
+        static::assertSame('abc', new AsyncAWSS3SourceStream(
+            path('aws-s3://f.txt'),
+            'bucket',
+            S3ClientMother::conditional([
+                'HeadObject' => [200, ['etag' => '"v1"']],
+            ], $calls),
+        )->read(3, 0));
+    }
+
+    public function test_the_first_ranged_read_of_a_missing_file_stays_an_s3_exception(): void
+    {
+        $calls = [];
+
+        $this->expectException(ClientException::class);
+
+        new AsyncAWSS3SourceStream(path('aws-s3://f.txt'), 'bucket', S3ClientMother::conditional([
+            'HeadObject' => [404, []],
+        ], $calls))->read(1, 0);
     }
 
     public function test_a_failed_read_of_an_unchanged_file_is_rethrown(): void
@@ -257,8 +311,8 @@ final class AsyncAWSS3SourceStreamTest extends TestCase
             'GetObject' => [206, ['etag' => '"v1"', 'content-encoding' => 'identity'], 'stored'],
         ], $calls));
 
-        static::assertSame('stored', $stream->read(6, 0));
-        static::assertSame('stored', $stream->read(6, 6));
+        static::assertSame('stored', $stream->content());
+        static::assertSame('stored', $stream->content());
         static::assertSame(
             [
                 'GetObject f.txt',

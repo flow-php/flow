@@ -17,18 +17,20 @@ use function fopen;
 use function fread;
 use function fseek;
 use function fstat;
+use function ftell;
 use function gettype;
 use function hash;
 use function hash_final;
 use function hash_init;
 use function hash_update_stream;
 use function is_resource;
+use function max;
+use function min;
 use function stream_get_contents;
 use function stream_get_line;
+use function strlen;
 
 use const PHP_INT_MAX;
-use const SEEK_END;
-use const SEEK_SET;
 
 final class NativeLocalSourceStream implements SourceStream
 {
@@ -125,19 +127,27 @@ final class NativeLocalSourceStream implements SourceStream
         $this->read = true;
         $handle = $this->handle();
 
-        fseek($handle, 0);
+        $at = 0;
+        $ended = false;
 
-        while (!feof($handle)) {
+        while (!$ended) {
+            if (ftell($handle) !== $at) {
+                fseek($handle, $at);
+            }
+
             $string = fread($handle, $length);
 
             if ($string === false) {
                 break;
             }
 
+            $at += strlen($string);
+            $ended = feof($handle);
+
             yield $string;
 
-            // close() can run while the consumer holds the generator, and feof() on the dead handle is a TypeError
-            if (!$this->isOpen()) {
+            // close() can run while the consumer holds the generator, and ftell() on the dead handle is a TypeError
+            if (!is_resource($handle)) {
                 throw new RuntimeException('Cannot read from closed stream');
             }
         }
@@ -156,7 +166,7 @@ final class NativeLocalSourceStream implements SourceStream
 
         $this->read = true;
 
-        fseek($this->handle(), $offset, $offset < 0 ? SEEK_END : SEEK_SET);
+        fseek($this->handle(), $offset < 0 ? max(0, $this->size() + $offset) : $offset);
 
         $result = fread($this->handle(), $length);
 
@@ -177,19 +187,26 @@ final class NativeLocalSourceStream implements SourceStream
         $this->read = true;
         $handle = $this->handle();
 
-        fseek($handle, 0);
+        $separatorLength = strlen($separator);
+        $at = 0;
 
-        while (!feof($handle)) {
+        while (true) {
+            if (ftell($handle) !== $at) {
+                fseek($handle, min($at, $this->size())); // the last line may have no separator
+            }
+
             $line = stream_get_line($handle, PHP_INT_MAX, $separator);
 
             if ($line === false) {
                 break;
             }
 
+            $at += strlen($line) + $separatorLength;
+
             yield $line;
 
-            // close() can run while the consumer holds the generator, and feof() on the dead handle is a TypeError
-            if (!$this->isOpen()) {
+            // close() can run while the consumer holds the generator, and ftell() on the dead handle is a TypeError
+            if (!is_resource($handle)) {
                 throw new RuntimeException('Cannot read from closed stream');
             }
         }
