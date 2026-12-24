@@ -24,6 +24,13 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl-adapter-json - JSON and JSON Lines files are read in 8 MiB blocks** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/flow-php-ext - the JSON source reads its stream in 8 MiB blocks** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl-adapter-xml - the default buffer size is 8 MiB** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl - the default chunk_size of from_floe() is 8 MiB, local files keep 64 KiB** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl - a Floe read requests no byte twice and nothing past its split or limit** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem - RangeSourceStream::readLines() scans a block without holding all its lines** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem-sftp-bridge - readLines() reads the file in blocks** - [@norberttech](https://github.com/norberttech)
 - [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - the PHP reader no longer reads two objects on one line or skips a BOM after the first line** - [@norberttech](https://github.com/norberttech)
 - [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl - CorruptedRecordException::toRecord() replaces invalid UTF-8 with U+FFFD** - [@norberttech](https://github.com/norberttech)
 - [bed18a](https://github.com/flow-php/flow/commit/bed18a4ea12b0222f6101544c4d6d142eec786db) - **feat(flow-php/web): configurable Work-Shop discounts** - [@norberttech](https://github.com/norberttech)
@@ -46,6 +53,13 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem-async-aws-bridge - a read at or after the end of an S3 object returns an empty string instead of HTTP 416** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem-azure-bridge - a read at or after the end of a blob returns an empty string instead of HTTP 416** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem - a negative read offset counts from the end in every source stream** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem - a local or memory iterate() and readLines() pass is not moved by other calls on the same stream** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/filesystem - two readers of one memory file no longer lose rows** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl-adapter-csv - a second read of one CSV open source is refused instead of returning wrong rows** - [@norberttech](https://github.com/norberttech)
+- [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/flow-php-ext - a second read of one CSV open source is refused instead of returning wrong rows** - [@norberttech](https://github.com/norberttech)
 - [c19cd3](https://github.com/flow-php/flow/commit/c19cd3caf30acd4ed6e7356523d035a2057eb93d) - **upgrading.md** - [@norberttech](https://github.com/norberttech)
 - [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - a malformed JSON line goes to withCorruptedRecords() instead of failing the run** - [@norberttech](https://github.com/norberttech)
 - [#2858](https://github.com/flow-php/flow/pull/2858) - **flow-php/etl-adapter-json - a JSON line that withPointer() cannot read is a corrupted record** - [@norberttech](https://github.com/norberttech)
