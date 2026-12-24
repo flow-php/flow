@@ -99,7 +99,8 @@ final readonly class Part
             return [
                 $file,
                 $file->parentDirectory()->suffix(
-                    $file->filename() . '-' . str_repeat('?', self::RUN_LENGTH) . '.' . (string) $file->extension(),
+                    $file->filename() . '-' . str_repeat('?', self::RUN_LENGTH)
+                        . substr($file->basename(), strlen($file->filename())),
                 ),
             ];
         }
@@ -159,7 +160,7 @@ final readonly class Part
     public function beside(Path $file): Path
     {
         return $file->parentDirectory()->suffix(
-            $file->filename() . '-' . $this->run . '.' . (string) $file->extension(),
+            $file->filename() . '-' . $this->run . substr($file->basename(), strlen($file->filename())),
         );
     }
 
