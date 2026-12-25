@@ -32,7 +32,7 @@ final class ExamplesSitemapTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $sitemap = type_string()->assert($client->getResponse()->getContent());
-        static::assertSame(121, substr_count($sitemap, '<loc>'));
+        static::assertSame(128, substr_count($sitemap, '<loc>'));
         static::assertStringContainsString('/transformations/array/expand/</loc>', $sitemap);
         static::assertStringNotContainsString('/transformations/array/</loc>', $sitemap);
         static::assertStringNotContainsString('/reading/</loc>', $sitemap);

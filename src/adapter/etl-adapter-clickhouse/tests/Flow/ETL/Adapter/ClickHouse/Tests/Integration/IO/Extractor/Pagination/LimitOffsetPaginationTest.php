@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Flow\ETL\Adapter\ClickHouse\Tests\Integration\IO\Extractor\Pagination;
+
+use Flow\ClickHouse\Exception\TypeMappingException;
+use Flow\ClickHouse\Tests\Context\TransportsContext;
+use Flow\ETL\Adapter\ClickHouse\Tests\Integration\ClickHouseTestCase;
+use Flow\ETL\Foundation\Exception\RuntimeException;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+
+use function array_column;
+use function array_map;
+use function Flow\ETL\Adapter\ClickHouse\clickhouse_pagination_key_asc;
+use function Flow\ETL\Adapter\ClickHouse\clickhouse_pagination_key_desc;
+use function Flow\ETL\Adapter\ClickHouse\clickhouse_pagination_key_set;
+use function Flow\ETL\Adapter\ClickHouse\from_clickhouse_limit_offset;
+use function Flow\ETL\DSL\df;
+use function range;
+
+final class LimitOffsetPaginationTest extends ClickHouseTestCase
+{
+    /**
+     * @return Generator<string, list<mixed>>
+     */
+    public static function queries(): Generator
+    {
+        yield from TransportsContext::withCases([
+            ['SELECT id FROM extractor_limit_offset WHERE id > {min:UInt32} OR id = 1'],
+            ['SELECT id FROM extractor_limit_offset WHERE id > {min:UInt32} OR id = 1 -- the last comment'],
+            ["SELECT id FROM extractor_limit_offset WHERE id > {min:UInt32} OR id = 1;\n"],
+            ['SELECT id FROM extractor_limit_offset WHERE id > {min:UInt32} OR id = 1; -- end'],
+        ]);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->createTable('extractor_limit_offset', 'id UInt32, team UInt8, name Nullable(String)');
+        $this->client->insert(
+            'extractor_limit_offset',
+            ['id', 'team', 'name'],
+            array_map(static fn(int $id): array => [$id, $id % 3, $id === 13 ? null : "user {$id}"], range(25, 1)),
+        );
+    }
+
+    #[DataProviderExternal(TransportsContext::class, 'transports')]
+    public function test_a_map_with_text_keys_that_are_whole_numbers(string $transport): void
+    {
+        $this->client = $this->client($transport);
+        $this->expectException(TypeMappingException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Column "counts" is a Map with text keys, and PHP turned the key "1"',
+        );
+
+        df()->read(from_clickhouse_limit_offset(
+            $this->client,
+            'SELECT id, map(toString(id), 1) AS counts FROM extractor_limit_offset',
+            clickhouse_pagination_key_set(clickhouse_pagination_key_asc('id')),
+        ))->run();
+    }
+
+    #[DataProviderExternal(TransportsContext::class, 'transports')]
+    public function test_a_null_in_a_key(string $transport): void
+    {
+        $this->client = $this->client($transport);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs(
+            'Pagination requires non-null keys, but a row has NULL in the key column(s) "name"; filter them out with IS NOT NULL or choose non-null keys',
+        );
+
+        df()->read(from_clickhouse_limit_offset(
+            $this->client,
+            'SELECT * FROM extractor_limit_offset',
+            clickhouse_pagination_key_set(clickhouse_pagination_key_asc('name')),
+        )->withBatchSize(7))->run();
+    }
+
+    #[DataProviderExternal(TransportsContext::class, 'transports')]
+    public function test_a_tie(string $transport): void
+    {
+        $this->client = $this->client($transport);
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIs(
+            'Pagination requires unique keys, but two rows share the key (team = 0); add a unique column (for example the primary key) to the keys as the least significant key',
+        );
+
+        df()->read(from_clickhouse_limit_offset(
+            $this->client,
+            'SELECT * FROM extractor_limit_offset',
+            clickhouse_pagination_key_set(clickhouse_pagination_key_asc('team')),
+        )->withBatchSize(7))->run();
+    }
+
+    #[DataProviderExternal(TransportsContext::class, 'transports')]
+    public function test_each_row_comes_once(string $transport): void
+    {
+        $this->client = $this->client($transport);
+        $rows = df()
+            ->read(from_clickhouse_limit_offset(
+                $this->client,
+                'SELECT * FROM extractor_limit_offset',
+                clickhouse_pagination_key_set(clickhouse_pagination_key_asc('id')),
+            )->withBatchSize(7))
+            ->fetch()
+            ->toArray();
+
+        static::assertSame(range(1, 25), array_column($rows, 'id'));
+        static::assertSame(['id' => 25, 'team' => 1, 'name' => 'user 25'], $rows[24]);
+    }
+
+    #[DataProviderExternal(TransportsContext::class, 'transports')]
+    public function test_keys_in_mixed_directions(string $transport): void
+    {
+        $this->client = $this->client($transport);
+        static::assertSame(
+            [...range(24, 3, -3), ...range(25, 1, -3), ...range(23, 2, -3)],
+            array_column(
+                df()
+                    ->read(from_clickhouse_limit_offset(
+                        $this->client,
+                        'SELECT * FROM extractor_limit_offset',
+                        clickhouse_pagination_key_set(
+                            clickhouse_pagination_key_asc('team'),
+                            clickhouse_pagination_key_desc('id'),
+                        ),
+                    )->withBatchSize(7))
+                    ->fetch()
+                    ->toArray(),
+                'id',
+            ),
+        );
+    }
+
+    #[DataProvider('queries')]
+    public function test_the_condition_and_the_parameter_of_the_developer(string $transport, string $query): void
+    {
+        $this->client = $this->client($transport);
+
+        static::assertSame(
+            [1, ...range(11, 25)],
+            array_column(
+                df()
+                    ->read(from_clickhouse_limit_offset(
+                        $this->client,
+                        $query,
+                        clickhouse_pagination_key_set(clickhouse_pagination_key_asc('id')),
+                        ['min' => 10],
+                    )->withBatchSize(7))
+                    ->fetch()
+                    ->toArray(),
+                'id',
+            ),
+        );
+    }
+}

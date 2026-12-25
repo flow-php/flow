@@ -34,7 +34,8 @@ just benchmark
 
 The `flow-report` columns are: `benchmark`, `subject`, `set`, `mem_peak`, `mode`, `total_time`, `rstdev`.
 The `set` column is the label of the parameter set. It contains the row count. For the parquet format benchmarks, it
-also contains the engine variant, for example `100,000,php` or `100,000,arrow`.
+also contains the engine variant, for example `100,000,php` or `100,000,arrow`. For the ClickHouse benchmarks, it also
+contains the transport, `100,000,curl` or `100,000,extension`.
 
 The defaults are in `phpbench.json.dist`:
 
@@ -74,6 +75,31 @@ The stored runs are in `var/phpbench/`. Git ignores this directory.
 Compare only runs from shells that have the same `php -m` output. The Blackfire probe alone
 (`nix-shell --arg with-blackfire true`) changes the time of subjects with many calls by up to 50 %. Time without the
 probe, and profile with `blackfire run`.
+
+## Service benchmarks
+
+The `service` group needs the docker compose services:
+
+```bash
+docker compose up -d
+just benchmark --group=service-clickhouse
+```
+
+| Group                | Service                             |
+|----------------------|-------------------------------------|
+| `service-postgresql` | PostgreSQL, through the Flow client |
+| `service-doctrine`   | PostgreSQL, through Doctrine DBAL   |
+| `service-clickhouse` | ClickHouse, on both transports      |
+| `pipeline-service`   | one full pipeline for each service  |
+
+The `extension` set of the ClickHouse benchmarks needs the `clickhouse` extension:
+
+```bash
+nix-shell --arg with-clickhouse-ext true
+```
+
+The native client of these benchmarks sets `async_insert` to 0.
+[Many Inserts](/documentation/components/libs/clickhouse/client-connection.md#many-inserts) gives the reason.
 
 ## Profiling a scenario without phpbench
 

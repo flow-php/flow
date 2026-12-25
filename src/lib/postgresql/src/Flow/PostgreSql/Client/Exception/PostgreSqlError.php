@@ -116,7 +116,9 @@ final readonly class PostgreSqlError
 
     public function safeMessage(): string
     {
-        return $this->category->safeMessage();
+        return $this->category === PostgreSqlErrorCategory::SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION
+            ? $this->message
+            : $this->category->safeMessage();
     }
 
     public function withPosition(?int $position): self

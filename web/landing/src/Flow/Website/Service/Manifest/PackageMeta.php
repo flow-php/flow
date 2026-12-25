@@ -21,6 +21,7 @@ final readonly class PackageMeta
         'sdk' => 'SDK',
         'cli' => 'CLI',
         'postgresql' => 'PostgreSQL',
+        'clickhouse' => 'ClickHouse',
     ];
 
     private const array NAME_OVERRIDE = [

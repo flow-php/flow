@@ -1,0 +1,6 @@
+priority: 4
+hidden: false
+run:
+  skip: "needs a ClickHouse server"
+title: Upsert rows into ClickHouse in PHP
+summary: 'ClickHouse has no ON CONFLICT: insert the new version of a row into a ReplacingMergeTree and read with FINAL.'

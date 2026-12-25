@@ -20,6 +20,7 @@ use Flow\PostgreSql\Migrations\Version;
 use Flow\PostgreSql\Migrations\VersionResolver;
 use Flow\PostgreSql\Schema\Catalog;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 use function substr_count;
@@ -53,7 +54,6 @@ final class MigrateCommandTest extends TestCase
         );
 
         $tester = new CommandTester(new MigrateCommand($migrator, $resolver, $configuration));
-        $tester->setInputs(['yes']);
         $tester->execute(['--dry-run' => true]);
 
         static::assertStringContainsString('Dry run completed.', $tester->getDisplay());
@@ -258,5 +258,42 @@ final class MigrateCommandTest extends TestCase
         static::assertSame(0, $tester->getStatusCode());
         static::assertStringNotContainsString('Waiting up to', $tester->getDisplay());
         static::assertCount(1, $store->executedMigrations());
+    }
+
+    public function test_dry_run_asks_no_question(): void
+    {
+        $repository = new FakeMigrationRepository(
+            new AvailableMigration(
+                Version::fromString('20260401120000'),
+                'create_users',
+                new SpyMigration(),
+                new SpyRollback(),
+            ),
+        );
+
+        $tester = new CommandTester(
+            new MigrateCommand(
+                new Migrator(
+                    $repository,
+                    new FakeMigrationStore(),
+                    new SpyMigrationExecutor(),
+                    $client = new SpyClient(),
+                    new Configuration($client, new FakeCatalogProvider(new Catalog([])), '/tmp', 'App\\Migrations'),
+                ),
+                new VersionResolver($repository, new FakeMigrationStore()),
+                new Configuration(
+                    new SpyClient(),
+                    new FakeCatalogProvider(new Catalog([])),
+                    '/tmp/migrations',
+                    'App\\Migrations',
+                ),
+            ),
+        );
+        $tester->setInputs(['no']);
+
+        static::assertSame(Command::SUCCESS, $tester->execute(['--dry-run' => true]));
+        static::assertStringNotContainsString('Migrate to version', $tester->getDisplay());
+        static::assertStringNotContainsString('Migration cancelled.', $tester->getDisplay());
+        static::assertStringContainsString('Dry run completed.', $tester->getDisplay());
     }
 }

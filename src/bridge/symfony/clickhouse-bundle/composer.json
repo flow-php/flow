@@ -1,0 +1,49 @@
+{
+    "name": "flow-php/symfony-clickhouse-bundle",
+    "type": "symfony-bundle",
+    "description": "Symfony bundle for the Flow ClickHouse library.",
+    "keywords": [
+        "flow-php",
+        "symfony",
+        "clickhouse",
+        "bundle"
+    ],
+    "homepage": "https://github.com/flow-php/flow",
+    "license": "MIT",
+    "require": {
+        "php": "~8.5.0 || ~8.6.0",
+        "flow-php/clickhouse": "self.version",
+        "flow-php/filesystem": "self.version",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/console": "^7.4.6 || ^8.0.6",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/lock": "^7.4 || ^8.0",
+        "symfony/web-profiler-bundle": "^7.4 || ^8.0"
+    },
+    "suggest": {
+        "symfony/lock": "For a migrations lock outside the database (flow_clickhouse.migrations.lock.type: symfony)",
+        "symfony/web-profiler-bundle": "For the dev-only Flow ClickHouse Web Profiler queries panel"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "Flow\\": [
+                "src/Flow"
+            ]
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Flow\\": "tests/Flow"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

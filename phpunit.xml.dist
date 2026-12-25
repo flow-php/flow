@@ -76,6 +76,12 @@
         <testsuite name="lib-types-unit">
             <directory>src/lib/types/tests/Flow/Types/Tests/Unit</directory>
         </testsuite>
+        <testsuite name="lib-clickhouse-unit">
+            <directory>src/lib/clickhouse/tests/Flow/ClickHouse/Tests/Unit</directory>
+        </testsuite>
+        <testsuite name="lib-clickhouse-integration">
+            <directory>src/lib/clickhouse/tests/Flow/ClickHouse/Tests/Integration</directory>
+        </testsuite>
         <testsuite name="lib-postgresql-unit">
             <directory>src/lib/postgresql/tests/Flow/PostgreSql/Tests/Unit</directory>
         </testsuite>
@@ -160,6 +166,12 @@
         <testsuite name="bridge-symfony-http-foundation-telemetry-integration">
             <directory>src/bridge/symfony/http-foundation-telemetry/tests/Flow/Bridge/Symfony/HttpFoundationTelemetry/Tests/Integration</directory>
         </testsuite>
+        <testsuite name="bridge-symfony-clickhouse-bundle-unit">
+            <directory>src/bridge/symfony/clickhouse-bundle/tests/Flow/Bridge/Symfony/ClickHouseBundle/Tests/Unit</directory>
+        </testsuite>
+        <testsuite name="bridge-symfony-clickhouse-bundle-integration">
+            <directory>src/bridge/symfony/clickhouse-bundle/tests/Flow/Bridge/Symfony/ClickHouseBundle/Tests/Integration</directory>
+        </testsuite>
         <testsuite name="bridge-symfony-filesystem-bundle-unit">
             <directory>src/bridge/symfony/filesystem-bundle/tests/Flow/Bridge/Symfony/FilesystemBundle/Tests/Unit</directory>
         </testsuite>
@@ -219,6 +231,12 @@
         </testsuite>
         <testsuite name="adapter-chartjs-integration">
             <directory>src/adapter/etl-adapter-chartjs/tests/Flow/ETL/Adapter/ChartJS/Tests/Integration</directory>
+        </testsuite>
+        <testsuite name="adapter-clickhouse-unit">
+            <directory>src/adapter/etl-adapter-clickhouse/tests/Flow/ETL/Adapter/ClickHouse/Tests/Unit</directory>
+        </testsuite>
+        <testsuite name="adapter-clickhouse-integration">
+            <directory>src/adapter/etl-adapter-clickhouse/tests/Flow/ETL/Adapter/ClickHouse/Tests/Integration</directory>
         </testsuite>
         <testsuite name="adapter-csv-unit">
             <directory>src/adapter/etl-adapter-csv/tests/Flow/ETL/Adapter/CSV/Tests/Unit</directory>
@@ -344,6 +362,7 @@
             <file>src/adapter/etl-adapter-json/src/Flow/ETL/Adapter/JSON/functions.php</file>
             <file>src/adapter/etl-adapter-http/src/Flow/ETL/Adapter/Http/DSL/functions.php</file>
             <file>src/adapter/etl-adapter-text/src/Flow/ETL/Adapter/Text/functions.php</file>
+            <file>src/adapter/etl-adapter-clickhouse/src/Flow/ETL/Adapter/ClickHouse/functions.php</file>
             <file>src/adapter/etl-adapter-csv/src/Flow/ETL/Adapter/CSV/functions.php</file>
             <file>src/adapter/etl-adapter-parquet/src/Flow/ETL/Adapter/Parquet/functions.php</file>
             <file>src/adapter/etl-adapter-google-sheet/src/Flow/ETL/Adapter/GoogleSheet/functions.php</file>
@@ -353,6 +372,8 @@
             <file>src/adapter/etl-adapter-doctrine/src/Flow/ETL/Adapter/Doctrine/functions.php</file>
             <file>src/adapter/etl-adapter-seal/src/Flow/ETL/Adapter/Seal/functions.php</file>
             <file>src/cli/src/Flow/CLI/DSL/functions.php</file>
+            <file>src/lib/clickhouse/src/Flow/ClickHouse/DSL/client.php</file>
+            <file>src/lib/clickhouse/src/Flow/ClickHouse/DSL/schema.php</file>
             <file>src/lib/postgresql/src/Flow/PostgreSql/DSL/functions.php</file>
             <file>src/lib/types/src/Flow/Types/DSL/functions.php</file>
             <file>src/lib/filesystem/src/Flow/Filesystem/DSL/functions.php</file>

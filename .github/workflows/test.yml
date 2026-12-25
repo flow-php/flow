@@ -149,6 +149,21 @@ jobs:
           MYSQL_PASSWORD: mysql
           MYSQL_DATABASE: flow
           MYSQL_ROOT_PASSWORD: root
+      clickhouse:
+        image: clickhouse/clickhouse-server:26.8-alpine
+        env:
+          CLICKHOUSE_USER: flow
+          CLICKHOUSE_PASSWORD: flow
+          CLICKHOUSE_DB: flow
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+        ports:
+          - 8123/tcp
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:8123/ping"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 50
+          --ulimit nofile=262144:262144
       elasticsearch:
         image: elasticsearch:8.19.0
         env:
@@ -299,6 +314,7 @@ jobs:
         env: &test-env
           PGSQL_DATABASE_URL: pgsql://postgres:postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres?serverVersion=18&charset=utf8
           MYSQL_DATABASE_URL: mysql://mysql:mysql@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/flow
+          CLICKHOUSE_URL: http://flow:flow@127.0.0.1:${{ job.services.clickhouse.ports['8123'] }}/flow
           ELASTICSEARCH_URL: http://127.0.0.1:${{ job.services.elasticsearch.ports['9200'] }}
           SQLITE_DATABASE_URL: "sqlite:///:memory:"
           AZURITE_HOST: "localhost"
@@ -1239,6 +1255,83 @@ jobs:
           echo "expected: $expected, actual: $actual"
           test "$actual" = "$expected"
 
+  clickhouse-extension:
+    needs: changes
+    if: ${{ needs.changes.outputs.php == 'true' && github.event_name != 'pull_request' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      clickhouse:
+        image: clickhouse/clickhouse-server:26.8-alpine
+        env:
+          CLICKHOUSE_USER: flow
+          CLICKHOUSE_PASSWORD: flow
+          CLICKHOUSE_DB: flow
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+        ports:
+          - 8123/tcp
+          - 9000/tcp
+        options: >-
+          --health-cmd "wget -q -O /dev/null http://127.0.0.1:8123/ping"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 50
+          --ulimit nofile=262144:262144
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php-version: '8.5'
+            dependencies: locked
+          - php-version: '8.6'
+            dependencies: highest
+
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Setup PHP"
+        uses: "./.github/actions/setup-php"
+        with:
+          php-version: "${{ matrix.php-version }}"
+          extensions: ':psr, apcu, bcmath, dom, hash, json, mbstring, xml, xmlwriter, xmlreader, zlib, curl, :redis'
+          ini-values: 'memory_limit=-1, apc.enable_cli=1'
+          tools: 'composer:v2, phpize, php-config'
+
+      - name: "Install just"
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.50.0"
+
+      - name: "Install Composer dependencies"
+        uses: "./.github/actions/composer-install"
+        with:
+          php-version: "${{ matrix.php-version }}"
+          dependencies: "${{ matrix.dependencies }}"
+
+      - name: "Install PIE"
+        run: |
+          sudo curl -L -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
+          sudo chmod +x /usr/local/bin/pie
+          pie --version
+
+      - name: "Install the clickhouse extension via PIE"
+        run: sudo pie install iliaal/php_clickhouse:0.15.1
+
+      - name: "Verify extension is loaded"
+        run: php -m | grep -ix clickhouse
+
+      - name: "Test"
+        timeout-minutes: 10
+        run: "just test --testsuite=lib-clickhouse-unit,lib-clickhouse-integration,adapter-clickhouse-unit,adapter-clickhouse-integration,bridge-symfony-clickhouse-bundle-unit,bridge-symfony-clickhouse-bundle-integration"
+        env:
+          CLICKHOUSE_URL: http://flow:flow@127.0.0.1:${{ job.services.clickhouse.ports['8123'] }}/flow
+          CLICKHOUSE_NATIVE_URL: clickhouse://flow:flow@127.0.0.1:${{ job.services.clickhouse.ports['9000'] }}/flow
+
   website-build-phar:
     needs: changes
     if: ${{ needs.changes.outputs.website == 'true' }}
@@ -1537,6 +1630,7 @@ jobs:
       - extension-pg-query-build
       - extension-pg-query-build-full-matrix
       - extension-pg-query-pie-install-test
+      - clickhouse-extension
       - website-build-phar
       - website-build-docs
       - website-tests

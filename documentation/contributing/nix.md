@@ -202,6 +202,14 @@ nix-shell --arg with-pg-query-ext false --arg with-c true
 
 For more information, read the [C pg-query Extension Development](/documentation/contributing/c.md) page.
 
+### ClickHouse Extension
+
+To add the `clickhouse` PHP extension for the native transport of `flow-php/clickhouse`:
+
+```shell
+nix-shell --arg with-clickhouse-ext true
+```
+
 ### arrow-ext and flow-php-ext Extensions (Rust)
 
 ```shell

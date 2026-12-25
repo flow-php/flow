@@ -47,7 +47,6 @@ final class ExecuteCommandTest extends TestCase
         );
 
         $tester = new CommandTester(new ExecuteCommand($migrator));
-        $tester->setInputs(['yes']);
         $tester->execute(['version' => '20260401120000', '--dry-run' => true]);
 
         static::assertStringContainsString('Dry run completed.', $tester->getDisplay());
@@ -157,5 +156,31 @@ final class ExecuteCommandTest extends TestCase
 
         static::assertSame(Command::FAILURE, $tester->getStatusCode());
         static::assertStringContainsString($message, preg_replace('/\s+/', ' ', $tester->getDisplay()) ?? '');
+    }
+
+    public function test_dry_run_asks_no_question(): void
+    {
+        $tester = new CommandTester(new ExecuteCommand(
+            new Migrator(
+                new FakeMigrationRepository(
+                    new AvailableMigration(
+                        Version::fromString('20260401120000'),
+                        'create_users',
+                        new SpyMigration(),
+                        new SpyRollback(),
+                    ),
+                ),
+                new FakeMigrationStore(),
+                new SpyMigrationExecutor(),
+                $client = new SpyClient(),
+                new Configuration($client, new FakeCatalogProvider(new Catalog([])), '/tmp', 'App\\Migrations'),
+            ),
+        ));
+        $tester->setInputs(['no']);
+
+        static::assertSame(Command::SUCCESS, $tester->execute(['version' => '20260401120000', '--dry-run' => true]));
+        static::assertStringNotContainsString('Execute migration UP', $tester->getDisplay());
+        static::assertStringNotContainsString('Execution cancelled.', $tester->getDisplay());
+        static::assertStringContainsString('Dry run completed.', $tester->getDisplay());
     }
 }

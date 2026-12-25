@@ -113,4 +113,12 @@ class MigrationException extends RuntimeException
     {
         return new self(sprintf('Migration version "%s" not found.', $version));
     }
+
+    public static function versionWithUnderscore(Version $version): self
+    {
+        return new self(sprintf(
+            'Migration version "%s" has "_". The directory name separates the version from the name at the first "_". Use a version format without "_", for example "YmdHis".',
+            $version,
+        ));
+    }
 }

@@ -20,6 +20,7 @@ includes = [
     "src/bridge/telemetry/otlp/src/Opentelemetry",
     "src/bridge/telemetry/otlp/src/GPBMetadata",
     "src/extension/pg-query-ext/ext/pg_query.stub.php",
+    "src/lib/clickhouse/stubs/clickhouse.stub.php",
     "src/bridge/symfony/filesystem-bundle/src/Flow/Bridge/Symfony/FilesystemBundle/FlowFilesystemBundle.php",
     "src/bridge/symfony/postgresql-bundle/src/Flow/Bridge/Symfony/PostgreSqlBundle/FlowPostgreSqlBundle.php",
     "src/bridge/symfony/telemetry-bundle/src/Flow/Bridge/Symfony/TelemetryBundle/FlowTelemetryBundle.php",
@@ -139,7 +140,7 @@ excludes = ["src/**/tests/**", "web/landing/content/examples/**"]
 [[guard.perimeter.restrictions]]
 dependency = "Flow\\ETL\\**"
 deny-from = [
-    "Flow\\ArrayDot\\**", "Flow\\Azure\\**", "Flow\\Doctrine\\Bulk\\**", "Flow\\Dremel\\**",
+    "Flow\\ArrayDot\\**", "Flow\\Azure\\**", "Flow\\ClickHouse\\**", "Flow\\Doctrine\\Bulk\\**", "Flow\\Dremel\\**",
     "Flow\\Parquet\\**", "Flow\\PostgreSql\\**", "Flow\\Snappy\\**", "Flow\\Telemetry\\**", "Flow\\Types\\**",
     "Flow\\Filesystem\\**",
 ]
@@ -147,7 +148,7 @@ deny-from = [
 [[guard.perimeter.restrictions]]
 dependency = "Flow\\Floe\\**"
 deny-from = [
-    "Flow\\ArrayDot\\**", "Flow\\Azure\\**", "Flow\\Doctrine\\Bulk\\**", "Flow\\Dremel\\**",
+    "Flow\\ArrayDot\\**", "Flow\\Azure\\**", "Flow\\ClickHouse\\**", "Flow\\Doctrine\\Bulk\\**", "Flow\\Dremel\\**",
     "Flow\\Parquet\\**", "Flow\\PostgreSql\\**", "Flow\\Snappy\\**", "Flow\\Telemetry\\**", "Flow\\Types\\**",
     "Flow\\Filesystem\\**",
 ]
@@ -155,7 +156,7 @@ deny-from = [
 [[guard.perimeter.restrictions]]
 dependency = "Flow\\Serializer\\**"
 deny-from = [
-    "Flow\\ArrayDot\\**", "Flow\\Azure\\**", "Flow\\Doctrine\\Bulk\\**", "Flow\\Dremel\\**",
+    "Flow\\ArrayDot\\**", "Flow\\Azure\\**", "Flow\\ClickHouse\\**", "Flow\\Doctrine\\Bulk\\**", "Flow\\Dremel\\**",
     "Flow\\Parquet\\**", "Flow\\PostgreSql\\**", "Flow\\Snappy\\**", "Flow\\Telemetry\\**", "Flow\\Types\\**",
     "Flow\\Filesystem\\**",
 ]
@@ -331,6 +332,23 @@ permit = [
 reason = "Doctrine adapter, IO: etl's IO list, the adapter's values and foundation, and the DBAL libraries."
 
 [[guard.perimeter.rules]]
+namespace = "Flow\\ETL\\Adapter\\ClickHouse\\Values\\"
+permit = [
+    "@self", "@native", "Flow\\ETL\\Values\\**", "Flow\\ETL\\Foundation\\**", "Flow\\Types\\**",
+    "Flow\\ClickHouse\\**",
+]
+reason = "ClickHouse adapter, values: etl's values list and the ClickHouse library."
+
+[[guard.perimeter.rules]]
+namespace = "Flow\\ETL\\Adapter\\ClickHouse\\IO\\"
+permit = [
+    "@self", "@native", "Flow\\ETL\\IO\\**", "Flow\\ETL\\Adapter\\ClickHouse\\Values\\**",
+    "Flow\\ETL\\Functions\\**", "Flow\\ETL\\Kernels\\**", "Flow\\ETL\\Storage\\**", "Flow\\ETL\\Values\\**",
+    "Flow\\ETL\\Foundation\\**", "Flow\\Types\\**", "Flow\\Filesystem\\**", "Flow\\ClickHouse\\**",
+]
+reason = "ClickHouse adapter, IO: etl's IO list, the adapter's values, and the ClickHouse library."
+
+[[guard.perimeter.rules]]
 namespace = "Flow\\ETL\\Adapter\\PostgreSql\\Foundation\\"
 permit = [
     "@self", "@native", "Flow\\ETL\\Foundation\\**", "Flow\\Types\\**", "Flow\\Filesystem\\**", "Brick\\Math\\**",
@@ -497,6 +515,11 @@ permit = [
 reason = "XML adapter, IO: etl's IO list."
 
 [[guard.perimeter.rules]]
+namespace = "Flow\\ClickHouse\\"
+permit = ["@self", "@native", "ClickHouse", "ClickHouseException", "Flow\\Filesystem\\**", "Flow\\Types\\**", "Flow\\Documentation\\**", "Flow\\Telemetry\\**", "Psr\\Clock\\**"]
+reason = "ClickHouse library: Types, Filesystem, Telemetry, the PSR clock, the DSL documentation attributes and the two classes of the clickhouse extension."
+
+[[guard.perimeter.rules]]
 namespace = "Flow\\"
 permit = ["@all"]
 reason = "Packages outside flow-php/etl (libs, bridges, CLI, tools, website): no layer rule. Every etl symbol sits in a layer root or a DSL namespace with its own rule (structural rule below)."
@@ -527,6 +550,12 @@ on = "Flow\\ETL\\Adapter\\Doctrine\\**"
 not-on = "Flow\\ETL\\Adapter\\Doctrine\\{Foundation,Values,IO}\\**"
 must-be = ["function"]
 reason = "The Doctrine package root holds only its DSL functions; every type sits in a layer root with its own perimeter rule."
+
+[[guard.structural.rules]]
+on = "Flow\\ETL\\Adapter\\ClickHouse\\**"
+not-on = "Flow\\ETL\\Adapter\\ClickHouse\\{Values,IO}\\**"
+must-be = ["function"]
+reason = "The ClickHouse package root holds only its DSL functions; every type sits in a layer root with its own perimeter rule."
 
 [[guard.structural.rules]]
 on = "Flow\\ETL\\Adapter\\PostgreSql\\**"
