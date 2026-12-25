@@ -9,6 +9,7 @@ use Flow\ETL\Adapter\PostgreSql\Tests\IntegrationTestCase;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\IO\Extractor\Criteria;
+use Flow\PostgreSql\Client\Exception\QueryException;
 use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_column;
@@ -30,6 +31,7 @@ use function Flow\PostgreSql\DSL\column_type_numeric;
 use function Flow\PostgreSql\DSL\column_type_text;
 use function Flow\PostgreSql\DSL\create;
 use function Flow\PostgreSql\DSL\delete;
+use function Flow\PostgreSql\DSL\eq;
 use function Flow\PostgreSql\DSL\insert;
 use function Flow\PostgreSql\DSL\literal;
 use function Flow\PostgreSql\DSL\select;
@@ -514,6 +516,38 @@ final class PostgreSqlKeySetExtractorTest extends IntegrationTestCase
                 'SELECT id, k FROM keyset_null_repro',
                 pgsql_pagination_key_set(pgsql_pagination_key_asc('k')),
             )->withBatchSize($batchSize))
+            ->fetch();
+    }
+
+    public function test_an_ambiguous_key_names_the_column(): void
+    {
+        $this->client->execute(
+            create()
+                ->table('flow_postgresql_keyset_items')
+                ->column(column('id', column_type_integer())->primaryKey())
+                ->column(column('parent_id', column_type_integer())),
+        );
+
+        $this->client->execute(
+            insert()
+                ->into('flow_postgresql_keyset_items')
+                ->columns('id', 'parent_id')
+                ->values(literal(10), literal(1))
+                ->values(literal(11), literal(1))
+                ->values(literal(12), literal(1)),
+        );
+
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessageIsOrContains('column reference "id" is ambiguous');
+
+        df()
+            ->read(from_pgsql_key_set(
+                $this->client,
+                select('flow_postgresql_keyset_items.id', 'flow_postgresql_keyset_items.parent_id')
+                    ->from('flow_postgresql_keyset_items')
+                    ->join($this->tableName, eq($this->tableName . '.id', 'flow_postgresql_keyset_items.parent_id')),
+                pgsql_pagination_key_set(pgsql_pagination_key_asc('id')),
+            )->withBatchSize(1))
             ->fetch();
     }
 }

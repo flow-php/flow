@@ -767,4 +767,114 @@ final class MigratorTest extends TestCase
             static::assertSame([['acquire', 'testdb.public.flow_migrations']], $this->migratorContext->lock->calls);
         }
     }
+
+    public function test_migrate_without_a_target_runs_a_pending_version_below_a_version_without_a_file(): void
+    {
+        $this->migratorContext->store->complete(Version::fromString('1'), 1);
+        $this->migratorContext->store->complete(Version::fromString('2'), 1);
+        $this->migratorContext->store->complete(Version::fromString('4'), 1);
+
+        $results = $this->migratorContext->migrator([
+            new AvailableMigration(Version::fromString('1'), 'one', new SpyMigration(), new SpyRollback()),
+            new AvailableMigration(Version::fromString('2'), 'two', new SpyMigration(), new SpyRollback()),
+            new AvailableMigration(Version::fromString('3'), 'three', new SpyMigration(), new SpyRollback()),
+        ])->migrate();
+
+        static::assertCount(1, $results);
+        static::assertSame('3', (string) $results[0]->version);
+        static::assertSame(Direction::UP, $results[0]->direction);
+        static::assertTrue($this->migratorContext->store->executedMigrations()->has(Version::fromString('4')));
+    }
+
+    public function test_migrate_to_the_newest_file_runs_a_pending_version_below_a_version_without_a_file(): void
+    {
+        $this->migratorContext->store->complete(Version::fromString('1'), 1);
+        $this->migratorContext->store->complete(Version::fromString('2'), 1);
+        $this->migratorContext->store->complete(Version::fromString('4'), 1);
+
+        $results = $this->migratorContext->migrator([
+            new AvailableMigration(Version::fromString('1'), 'one', new SpyMigration(), new SpyRollback()),
+            new AvailableMigration(Version::fromString('2'), 'two', new SpyMigration(), new SpyRollback()),
+            new AvailableMigration(Version::fromString('3'), 'three', new SpyMigration(), new SpyRollback()),
+        ])->migrate(Version::fromString('3'));
+
+        static::assertCount(1, $results);
+        static::assertSame('3', (string) $results[0]->version);
+        static::assertSame(Direction::UP, $results[0]->direction);
+    }
+
+    public function test_migrate_without_a_target_and_without_a_pending_version_plans_no_rollback(): void
+    {
+        $this->migratorContext->store->complete(Version::fromString('1'), 1);
+        $this->migratorContext->store->complete(Version::fromString('2'), 1);
+        $this->migratorContext->store->complete(Version::fromString('4'), 1);
+
+        $results = $this->migratorContext->migrator([
+            new AvailableMigration(Version::fromString('1'), 'one', new SpyMigration(), new SpyRollback()),
+            new AvailableMigration(Version::fromString('2'), 'two', new SpyMigration(), new SpyRollback()),
+        ])->migrate();
+
+        static::assertSame([], $results);
+    }
+
+    public function test_migrate_to_the_newest_file_without_a_pending_version_plans_no_rollback(): void
+    {
+        $this->migratorContext->store->complete(Version::fromString('1'), 1);
+        $this->migratorContext->store->complete(Version::fromString('2'), 1);
+        $this->migratorContext->store->complete(Version::fromString('4'), 1);
+
+        $results = $this->migratorContext->migrator([
+            new AvailableMigration(Version::fromString('1'), 'one', new SpyMigration(), new SpyRollback()),
+            new AvailableMigration(Version::fromString('2'), 'two', new SpyMigration(), new SpyRollback()),
+        ])->migrate(Version::fromString('2'));
+
+        static::assertSame([], $results);
+    }
+
+    public function test_migrate_to_a_target_without_a_migration_file_plans_nothing(): void
+    {
+        $this->migratorContext->store->complete(Version::fromString('1'), 1);
+        $this->migratorContext->store->complete(Version::fromString('2'), 1);
+
+        $results = $this->migratorContext->migrator()->migrate(Version::fromString('1'));
+
+        static::assertSame([], $results);
+        static::assertTrue($this->migratorContext->store->executedMigrations()->has(Version::fromString('1')));
+        static::assertTrue($this->migratorContext->store->executedMigrations()->has(Version::fromString('2')));
+    }
+
+    public function test_migrate_in_strict_order_below_a_version_without_a_file(): void
+    {
+        $this->migratorContext->store->complete(Version::fromString('1'), 1);
+        $this->migratorContext->store->complete(Version::fromString('2'), 1);
+        $this->migratorContext->store->complete(Version::fromString('4'), 1);
+
+        $this->expectException(MigrationException::class);
+        $this->expectExceptionMessageMatches(
+            '/^Pending migrations "3" are older than the latest executed migration "4"\./',
+        );
+
+        $this->migratorContext
+            ->migrator([
+                new AvailableMigration(Version::fromString('1'), 'one', new SpyMigration(), new SpyRollback()),
+                new AvailableMigration(Version::fromString('2'), 'two', new SpyMigration(), new SpyRollback()),
+                new AvailableMigration(Version::fromString('3'), 'three', new SpyMigration(), new SpyRollback()),
+            ], mode: MigrationMode::STRICT_ORDER)
+            ->migrate();
+    }
+
+    public function test_migrate_below_the_newest_file_needs_the_file_of_each_newer_version(): void
+    {
+        $this->migratorContext->store->complete(Version::fromString('1'), 1);
+        $this->migratorContext->store->complete(Version::fromString('2'), 1);
+        $this->migratorContext->store->complete(Version::fromString('4'), 1);
+
+        $this->expectException(MigrationException::class);
+        $this->expectExceptionMessageIsOrContains('Migration version "4" not found.');
+
+        $this->migratorContext->migrator([
+            new AvailableMigration(Version::fromString('1'), 'one', new SpyMigration(), new SpyRollback()),
+            new AvailableMigration(Version::fromString('2'), 'two', new SpyMigration(), new SpyRollback()),
+        ])->migrate(Version::fromString('1'));
+    }
 }

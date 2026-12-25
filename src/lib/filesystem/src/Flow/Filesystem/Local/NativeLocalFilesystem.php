@@ -287,7 +287,7 @@ final readonly class NativeLocalFilesystem implements Filesystem
 
         $this->createDirectory(dirname($directory));
 
-        if (!mkdir($directory) && !is_dir($directory)) {
+        if (!@mkdir($directory) && !is_dir($directory)) {
             throw new RuntimeException(sprintf('Directory "%s" was not created', $directory));
         }
 

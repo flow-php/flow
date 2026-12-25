@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Flow\ETL\IO\Formatter\ASCII;
 
+use DateTimeInterface;
 use Flow\Types\Exception\Exception as TypesException;
 use Flow\Types\Type;
+use Flow\Types\Type\Logical\DateType;
 use Flow\Types\Type\Logical\XMLElementType;
 use Flow\Types\Type\Logical\XMLType;
 use Flow\Types\Type\TypedValueFormatter;
@@ -111,7 +113,12 @@ final class ASCIIValue
     {
         if ($this->stringValue === null) {
             try {
-                $this->stringValue = new TypedValueFormatter()->format($this->type, $this->value);
+                $this->stringValue =
+                    $this->value instanceof DateTimeInterface
+                    && !$this->type instanceof DateType
+                    && $this->value->format('u') !== '000000'
+                        ? $this->value->format('Y-m-d\TH:i:s.uP')
+                        : new TypedValueFormatter()->format($this->type, $this->value);
             } catch (TypesException) {
                 $this->stringValue = '{...}';
 

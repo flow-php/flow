@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Tests\Unit\Client\Exception;
 
+use Flow\PostgreSql\Client\Exception\PostgreSqlError;
 use Flow\PostgreSql\Client\Exception\PostgreSqlErrorCategory;
 use Flow\PostgreSql\Client\Exception\QueryException;
 use PHPUnit\Framework\TestCase;
@@ -62,5 +63,27 @@ final class QueryExceptionTest extends TestCase
 
         static::assertSame(PostgreSqlErrorCategory::UNKNOWN, $exception->error()->category);
         static::assertSame($exception->getMessage(), $exception->error()->message);
+    }
+
+    public function test_a_statement_error_shows_the_message_of_the_server(): void
+    {
+        static::assertSame(
+            'Query execution failed [42702]: column reference "id" is ambiguous. SQL: SELECT id FROM orders JOIN items ON items.order_id = orders.id',
+            QueryException::executionFailed('SELECT id FROM orders JOIN items ON items.order_id = orders.id', PostgreSqlError::fromDiagnostics(
+                '42702',
+                'column reference "id" is ambiguous',
+            ))->getMessage(),
+        );
+    }
+
+    public function test_a_data_error_keeps_the_text_of_its_class(): void
+    {
+        static::assertSame(
+            'Query execution failed [22P02]: Invalid data format or value. SQL: SELECT $1::int',
+            QueryException::executionFailed('SELECT $1::int', PostgreSqlError::fromDiagnostics(
+                '22P02',
+                'invalid input syntax for type integer: "4111111111111111"',
+            ))->getMessage(),
+        );
     }
 }

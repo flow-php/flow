@@ -98,7 +98,11 @@ final class MigrateCommand extends Command
 
         $version = $this->resolver->resolve($versionAlias);
 
-        if ($input->isInteractive() && !$io->confirm(sprintf('Migrate to version <fg=cyan>%s</>?', $version), false)) {
+        if (
+            !$dryRun
+            && $input->isInteractive()
+            && !$io->confirm(sprintf('Migrate to version <fg=cyan>%s</>?', $version), false)
+        ) {
             $io->warning('Migration cancelled.');
 
             return Command::SUCCESS;

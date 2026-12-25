@@ -24,6 +24,7 @@ use Throwable;
 
 use function intdiv;
 use function max;
+use function sprintf;
 
 /**
  * Only INSERT is chunked: UPDATE/DELETE issue one statement per row and never reach the bind cap.
@@ -66,6 +67,8 @@ final class PostgreSqlLoader implements DatastoreLoader
 
     public function load(Rows $rows, Backend $backend): void
     {
+        $this->refuseUnreadOptions();
+
         if ($rows->count() === 0) {
             return;
         }
@@ -182,6 +185,30 @@ final class PostgreSqlLoader implements DatastoreLoader
             }
 
             throw $failure;
+        }
+    }
+
+    private function refuseUnreadOptions(): void
+    {
+        if ($this->insertOptions !== null && $this->operation !== Operation::INSERT) {
+            throw new RuntimeException(sprintf(
+                'InsertOptions are set, but the operation %s does not read them. Call ->withOperation(Operation::INSERT), or remove ->withInsertOptions().',
+                $this->operation->name,
+            ));
+        }
+
+        if ($this->updateOptions !== null && $this->operation !== Operation::UPDATE) {
+            throw new RuntimeException(sprintf(
+                'UpdateOptions are set, but the operation %s does not read them. Call ->withOperation(Operation::UPDATE), or remove ->withUpdateOptions().',
+                $this->operation->name,
+            ));
+        }
+
+        if ($this->deleteOptions !== null && $this->operation !== Operation::DELETE) {
+            throw new RuntimeException(sprintf(
+                'DeleteOptions are set, but the operation %s does not read them. Call ->withOperation(Operation::DELETE), or remove ->withDeleteOptions().',
+                $this->operation->name,
+            ));
         }
     }
 

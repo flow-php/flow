@@ -7,10 +7,13 @@ namespace Flow\Bridge\Symfony\PostgreSqlBundle\Generator;
 use Flow\Filesystem\Filesystem;
 use Flow\Filesystem\Path;
 use Flow\PostgreSql\Migrations\Configuration;
+use Flow\PostgreSql\Migrations\Exception\MigrationException;
 use Flow\PostgreSql\Migrations\Generator\MigrationGenerator;
 use Flow\PostgreSql\Migrations\Version;
 use Flow\PostgreSql\Migrations\VersionGenerator;
 use Twig\Environment;
+
+use function str_contains;
 
 final readonly class TwigMigrationGenerator implements MigrationGenerator
 {
@@ -77,6 +80,10 @@ final readonly class TwigMigrationGenerator implements MigrationGenerator
 
     private function migrationDirectory(Version $version, ?string $name): string
     {
+        if (str_contains((string) $version, '_')) {
+            throw MigrationException::versionWithUnderscore($version);
+        }
+
         if ($name === null) {
             return $this->configuration->migrationsDirectory . '/' . (string) $version;
         }

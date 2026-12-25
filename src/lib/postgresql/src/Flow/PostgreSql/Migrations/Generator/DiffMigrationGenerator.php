@@ -10,6 +10,7 @@ use Flow\PostgreSql\QueryBuilder\Sql;
 use Flow\PostgreSql\Schema\Catalog;
 use Flow\PostgreSql\Schema\CatalogProvider;
 use Flow\PostgreSql\Schema\Diff\CatalogComparator;
+use Flow\PostgreSql\Schema\Schema;
 
 use function array_map;
 
@@ -45,10 +46,20 @@ final readonly class DiffMigrationGenerator
         if ($this->generateRollback) {
             $downSql = array_map(
                 static fn(Sql $query) => $query->toSql(),
-                $this->comparator->compare($target, $this->sourceCatalog->get(), $dropIfExists)->generate(),
+                $this->comparator
+                    ->compare($target, $fromEmptySchema ? self::withoutObjects($target) : $source, $dropIfExists)
+                    ->generate(),
             );
         }
 
         return $this->generator->generateSchemaMigration($name, $upSql, $downSql);
+    }
+
+    private static function withoutObjects(Catalog $catalog): Catalog
+    {
+        return new Catalog(
+            array_map(static fn(Schema $schema): Schema => new Schema($schema->name), $catalog->all()),
+            $catalog->extensions(),
+        );
     }
 }
