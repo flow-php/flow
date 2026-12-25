@@ -53,7 +53,8 @@ final class ExecuteCommand extends Command
         ]);
 
         if (
-            $input->isInteractive()
+            !$dryRun
+            && $input->isInteractive()
             && !$io->confirm(
                 sprintf('Execute migration %s %s?', $direction === Direction::UP ? 'UP' : 'DOWN', $version),
                 false,

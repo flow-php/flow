@@ -8,6 +8,7 @@ use Flow\Bridge\Symfony\PostgreSqlBundle\Generator\TwigMigrationGenerator;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Double\TemporaryDirectory;
 use Flow\Filesystem\Local\NativeLocalFilesystem;
 use Flow\PostgreSql\Migrations\Configuration;
+use Flow\PostgreSql\Migrations\Exception\MigrationException;
 use Flow\PostgreSql\Migrations\Tests\Double\FakeCatalogProvider;
 use Flow\PostgreSql\Migrations\Tests\Double\FixedVersionGenerator;
 use Flow\PostgreSql\Migrations\Tests\Double\SpyClient;
@@ -19,6 +20,7 @@ use Twig\Loader\FilesystemLoader;
 
 use function dirname;
 use function file_get_contents;
+use function scandir;
 
 final class TwigMigrationGeneratorTest extends TestCase
 {
@@ -168,6 +170,66 @@ final class TwigMigrationGeneratorTest extends TestCase
             )));
         } finally {
             $tmpDir->cleanUp();
+        }
+    }
+
+    public function test_a_data_migration_with_an_underscore_in_its_version_is_refused(): void
+    {
+        $tmpDir = new TemporaryDirectory();
+
+        $this->expectException(MigrationException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Migration version "20270104_120000" has "_". The directory name separates the version from the name at the first "_". Use a version format without "_", for example "YmdHis".',
+        );
+
+        try {
+            new TwigMigrationGenerator(
+                new Configuration(
+                    new SpyClient(),
+                    new FakeCatalogProvider(new Catalog([])),
+                    $tmpDir->path,
+                    'App\\Migrations',
+                ),
+                new FixedVersionGenerator(Version::fromString('20270104_120000')),
+                new Environment(new FilesystemLoader($this->templatesPath())),
+                new NativeLocalFilesystem(),
+            )->generateDataMigration('test_migration');
+        } finally {
+            try {
+                static::assertSame(['.', '..'], scandir($tmpDir->path));
+            } finally {
+                $tmpDir->cleanUp();
+            }
+        }
+    }
+
+    public function test_a_schema_migration_with_an_underscore_in_its_version_is_refused(): void
+    {
+        $tmpDir = new TemporaryDirectory();
+
+        $this->expectException(MigrationException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Migration version "20270104_120000" has "_". The directory name separates the version from the name at the first "_". Use a version format without "_", for example "YmdHis".',
+        );
+
+        try {
+            new TwigMigrationGenerator(
+                new Configuration(
+                    new SpyClient(),
+                    new FakeCatalogProvider(new Catalog([])),
+                    $tmpDir->path,
+                    'App\\Migrations',
+                ),
+                new FixedVersionGenerator(Version::fromString('20270104_120000')),
+                new Environment(new FilesystemLoader($this->templatesPath())),
+                new NativeLocalFilesystem(),
+            )->generateSchemaMigration('add_table', ['CREATE TABLE test (id INT)'], ['DROP TABLE test']);
+        } finally {
+            try {
+                static::assertSame(['.', '..'], scandir($tmpDir->path));
+            } finally {
+                $tmpDir->cleanUp();
+            }
         }
     }
 }

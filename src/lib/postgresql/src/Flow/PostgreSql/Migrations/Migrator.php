@@ -176,7 +176,8 @@ final readonly class Migrator
             return [];
         }
 
-        $target = $to ?? $available->last()?->version;
+        $newest = $available->last()?->version;
+        $target = $to ?? $newest;
 
         if ($target === null) {
             return [];
@@ -184,7 +185,32 @@ final readonly class Migrator
 
         $plans = [];
 
-        if ($latestExecuted === null || !$latestExecuted->version->isAfter($target)) {
+        if (
+            $newest !== null
+            && $newest->isAfter($target)
+            && $latestExecuted !== null
+            && $latestExecuted->version->isAfter($target)
+        ) {
+            $toRollback = [];
+
+            foreach ($executed as $em) {
+                if ($em->version->isAfter($target)) {
+                    $toRollback[] = $em;
+                }
+            }
+
+            $toRollback = array_reverse($toRollback);
+
+            foreach ($toRollback as $em) {
+                $migration = $this->repository->get($em->version);
+                $plans[] = new MigrationPlan(
+                    $migration->version,
+                    $migration->migration,
+                    $migration->rollback,
+                    Direction::DOWN,
+                );
+            }
+        } else {
             foreach ($available->upTo($target) as $migration) {
                 if (!$executed->has($migration->version)) {
                     $plans[] = new MigrationPlan(
@@ -207,26 +233,6 @@ final readonly class Migrator
                         ...array_map(static fn(MigrationPlan $plan): Version => $plan->version, $outOfOrder),
                     );
                 }
-            }
-        } else {
-            $toRollback = [];
-
-            foreach ($executed as $em) {
-                if ($em->version->isAfter($target)) {
-                    $toRollback[] = $em;
-                }
-            }
-
-            $toRollback = array_reverse($toRollback);
-
-            foreach ($toRollback as $em) {
-                $migration = $this->repository->get($em->version);
-                $plans[] = new MigrationPlan(
-                    $migration->version,
-                    $migration->migration,
-                    $migration->rollback,
-                    Direction::DOWN,
-                );
             }
         }
 
