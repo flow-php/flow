@@ -1,0 +1,205 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% macro parameter_table(parameters) %}
+    <table class="text-small">
+        <tbody>
+            {% for key, value in parameters %}
+                <tr>
+                    <th>{{ key }}</th>
+                    <td>{{ value is iterable ? value|json_encode : (value is same as(true) ? 'true' : (value is same as(false) ? 'false' : (value is null ? 'NULL' : value))) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endmacro %}
+
+{% block toolbar %}
+    {% set icon %}
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M21.333 10H24v4h-2.667ZM16 1.335h2.667v21.33H16Zm-5.333 0h2.666v21.33h-2.666ZM0 22.665V1.335h2.667v21.33zm5.333-21.33H8v21.33H5.333Z"/></svg>
+        <span class="sf-toolbar-value">{{ collector.queryCount }}</span>
+        <span class="sf-toolbar-label">queries</span>
+    {% endset %}
+
+    {% set text %}
+        <div class="sf-toolbar-info-piece">
+            <b>Queries</b>
+            <span class="sf-toolbar-status">{{ collector.queryCount }}</span>
+        </div>
+        <div class="sf-toolbar-info-piece">
+            <b>Query time</b>
+            <span>{{ collector.totalDurationMs|number_format(2) }} ms</span>
+        </div>
+        {% if collector.duplicateCount > 0 %}
+            <div class="sf-toolbar-info-piece">
+                <b>Duplicates</b>
+                <span class="sf-toolbar-status sf-toolbar-status-yellow">{{ collector.duplicateCount }}</span>
+            </div>
+        {% endif %}
+        {% if collector.failedCount > 0 %}
+            <div class="sf-toolbar-info-piece">
+                <b>Failed</b>
+                <span class="sf-toolbar-status sf-toolbar-status-red">{{ collector.failedCount }}</span>
+            </div>
+        {% endif %}
+    {% endset %}
+
+    {{ include('@WebProfiler/Profiler/toolbar_item.html.twig', { link: profiler_url, status: collector.failedCount > 0 ? 'red' : (collector.queryCount > 0 ? '' : 'disabled') }) }}
+{% endblock %}
+
+{% block menu %}
+    <span class="label {{ collector.queryCount == 0 ? 'disabled' }} {{ collector.failedCount > 0 ? 'label-status-error' }}">
+        <span class="icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M21.333 10H24v4h-2.667ZM16 1.335h2.667v21.33H16Zm-5.333 0h2.666v21.33h-2.666ZM0 22.665V1.335h2.667v21.33zm5.333-21.33H8v21.33H5.333Z"/></svg>
+        </span>
+        <strong>Flow ClickHouse</strong>
+        <span class="count">
+            <span>{{ collector.queryCount }}</span>
+        </span>
+    </span>
+{% endblock %}
+
+{% block panel %}
+    {% if 'explain' == page %}
+        {% set connection_queries = collector.queries[request.query.get('connection')] ?? [] %}
+        {% set explained = connection_queries[request.query.get('query')] ?? null %}
+        <h2>Flow ClickHouse Explain</h2>
+        <p><a href="{{ path('_profiler', { panel: 'flow_clickhouse', token: token }) }}">Back to the queries</a></p>
+        {% if explained %}
+            <pre class="highlight" style="white-space: pre-wrap; overflow-wrap: anywhere;"><code class="sql">{{ explained.statement }}</code></pre>
+        {% endif %}
+        {{ render(controller('Flow\\Bridge\\Symfony\\ClickHouseBundle\\Profiler\\ExplainQueryController::explainAction', {
+            token: token,
+            connection: request.query.get('connection'),
+            query: request.query.get('query'),
+        })) }}
+    {% else %}
+        {{ block('queries') }}
+    {% endif %}
+{% endblock %}
+
+{% block queries %}
+    <h2>Flow ClickHouse Queries</h2>
+
+    <div class="metrics">
+        <div class="metric">
+            <span class="value">{{ collector.queryCount }}</span>
+            <span class="label">Queries</span>
+        </div>
+        <div class="metric">
+            <span class="value">{{ collector.totalDurationMs|number_format(2) }} <span class="unit">ms</span></span>
+            <span class="label">Total query time</span>
+        </div>
+        <div class="metric{{ collector.duplicateCount > 0 ? ' yellow' }}">
+            <span class="value">{{ collector.duplicateCount }}</span>
+            <span class="label">Duplicates</span>
+        </div>
+        <div class="metric{{ collector.failedCount > 0 ? ' red' }}">
+            <span class="value">{{ collector.failedCount }}</span>
+            <span class="label">Failed</span>
+        </div>
+    </div>
+
+    {% if collector.retainedCount < collector.queryCount %}
+        <div class="help">
+            Showing the last {{ collector.retainedCount }} of {{ collector.queryCount }} recorded queries.
+            Older entries were dropped (<code>flow_clickhouse.profiler.max_queries</code>).
+            Duplicate detection covers retained queries only.
+        </div>
+    {% endif %}
+
+    {% if collector.queryCount == 0 %}
+        <div class="empty"><p>No ClickHouse queries were executed for this request.</p></div>
+    {% else %}
+        {% for connection, queries in collector.queries %}
+            <h3>Connection: {{ connection }} <small class="text-muted">({{ queries|length }} queries)</small></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th class="text-right">Rows</th>
+                        <th class="text-right">Duration</th>
+                        <th>Query</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for query in queries %}
+                        {% set row = loop.index0 %}
+                        <tr{% if query.failed %} class="status-error"{% endif %}>
+                            <td>{{ loop.index }}</td>
+                            <td class="text-right">{{ query.returnedRows ?? '-' }}</td>
+                            <td class="text-right">{{ query.durationMs|number_format(2) }} ms</td>
+                            <td>
+                                <code class="sql">{{ query.statement }}</code>
+                                {% if query.isDuplicate %}
+                                    <span class="label label-status-warning text-small" title="This statement ran {{ query.runCount }} times">×{{ query.runCount }}</span>
+                                {% endif %}
+                                <div class="text-small text-muted">
+                                    {% if query.caller %}<span title="{{ query.caller }}">{{ query.caller|split('/')|last }}</span>{% endif %}
+                                    {% if query.parameters is not empty %}
+                                        · <a class="btn btn-link text-small sf-toggle" data-toggle-selector="#query-params-{{ connection }}-{{ row }}" data-toggle-alt-content="Hide parameters">View parameters</a>
+                                    {% endif %}
+                                    {% if query.parametersTruncated and query.parameters is not empty %}
+                                        · <span class="text-muted" title="A parameter that is not a scalar or a list is stored as text, so the query cannot be explained">parameters as text</span>
+                                    {% elseif query.parametersTruncated %}
+                                        · <span class="text-muted" title="The parameters were not recorded (profiler.max_retained_parameters or profiler.include_parameters)">parameters omitted</span>
+                                    {% endif %}
+                                    {% if query.statementTruncated %}
+                                        · <span class="text-muted" title="The statement was cut (profiler.max_query_length)">statement truncated</span>
+                                    {% endif %}
+                                    {% if query.explainable %}
+                                        · <a class="link-inverse" href="{{ path('_profiler', { panel: 'flow_clickhouse', token: token, page: 'explain', connection: connection, query: row }) }}" onclick="return flowChExplain(this);" data-target-id="flow-ch-explain-{{ connection }}-{{ row }}">Explain query</a>
+                                    {% endif %}
+                                </div>
+                                {% if query.parameters is not empty %}
+                                    <div id="query-params-{{ connection }}-{{ row }}" class="hidden">
+                                        {{ _self.parameter_table(query.parameters) }}
+                                    </div>
+                                {% endif %}
+                                {% if query.explainable %}
+                                    <div id="flow-ch-explain-{{ connection }}-{{ row }}" class="hidden"></div>
+                                {% endif %}
+                                {% if query.failed and query.error %}
+                                    <div class="text-small status-error">{{ query.error }}</div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endfor %}
+
+        <script{{ csp_script_nonce|default('') ? ' nonce="' ~ csp_script_nonce ~ '"' : '' }}>//<![CDATA[
+            function flowChExplain(link) {
+                "use strict";
+                var target = document.getElementById(link.getAttribute('data-target-id'));
+                if (target.style.display === 'block') {
+                    target.style.display = 'none';
+                    link.innerHTML = 'Explain query';
+                    return false;
+                }
+                if (target.getAttribute('data-loaded') !== link.href) {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('GET', link.href, true);
+                    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                    xhr.onreadystatechange = function () {
+                        if (xhr.readyState === 4) {
+                            if (xhr.status === 200) {
+                                // the profiler renders the fragment inside the full page
+                                var parsed = new DOMParser().parseFromString(xhr.responseText, 'text/html');
+                                var fragment = parsed.querySelector('.flow-ch-explain');
+                                target.innerHTML = fragment ? fragment.outerHTML : 'An error occurred while loading the query explanation.';
+                            } else {
+                                target.innerHTML = 'An error occurred while loading the query explanation.';
+                            }
+                            target.setAttribute('data-loaded', link.href);
+                        }
+                    };
+                    xhr.send('');
+                }
+                target.style.display = 'block';
+                link.innerHTML = 'Hide query explanation';
+                return false;
+            }
+        //]]></script>
+    {% endif %}
+{% endblock %}

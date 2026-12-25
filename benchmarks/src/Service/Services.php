@@ -11,6 +11,16 @@ final class Services
         return (string) getenv('PGSQL_DATABASE_URL');
     }
 
+    public static function clickhouseUrl(): string
+    {
+        return (string) getenv('CLICKHOUSE_URL');
+    }
+
+    public static function clickhouseNativeUrl(): string
+    {
+        return (string) getenv('CLICKHOUSE_NATIVE_URL');
+    }
+
     public static function elasticsearchUrl(): string
     {
         return (string) getenv('ELASTICSEARCH_URL');

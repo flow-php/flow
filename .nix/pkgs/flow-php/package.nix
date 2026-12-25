@@ -10,6 +10,7 @@
     php-pg-query-ext,
     php-arrow-ext,
     php-flow-php-ext,
+    php-clickhouse,
     with-turbocov ? true,
     with-xdebug ? false,
     with-blackfire ? false,
@@ -17,6 +18,7 @@
     with-pg-query-ext ? false,
     with-arrow-ext ? false,
     with-flow-php-ext ? false,
+    with-clickhouse-ext ? false,
     with-grpc ? false,
     with-protobuf ? true
 }:
@@ -69,6 +71,7 @@ let
         ++ (if with-pg-query-ext then [(php-pg-query-ext.override { inherit php; })] else [])
         ++ (if with-arrow-ext then [(php-arrow-ext.override { inherit php; })] else [])
         ++ (if with-flow-php-ext then [(php-flow-php-ext.override { inherit php; })] else [])
+        ++ (if with-clickhouse-ext then [(php-clickhouse.override { inherit php; })] else [])
         ++ (if with-grpc then [grpc] else [])
         ++ (if with-protobuf then [
             (protobuf.overrideAttrs (old: {

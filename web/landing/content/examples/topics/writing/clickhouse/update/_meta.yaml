@@ -1,0 +1,6 @@
+priority: 2
+hidden: false
+run:
+  skip: "needs a ClickHouse server"
+title: Update rows in ClickHouse in PHP
+summary: 'Update ClickHouse rows by key with to_clickhouse_table() and Operation::UPDATE: one statement changes a whole batch.'

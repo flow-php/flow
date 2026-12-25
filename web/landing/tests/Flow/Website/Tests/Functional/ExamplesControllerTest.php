@@ -98,7 +98,7 @@ final class ExamplesControllerTest extends WebTestCase
 
         static::assertSame('Read', $topicMenu->filter('.tag-filter-selected')->text());
         static::assertSame('Read', $topicMenu->filter('a[aria-current="page"] .tag-filter-option-name')->text());
-        static::assertSame('13', $topicMenu->filter('a[aria-current="page"] .tag-filter-count')->text());
+        static::assertSame('14', $topicMenu->filter('a[aria-current="page"] .tag-filter-count')->text());
     }
 
     public function test_example_page_describes_its_breadcrumb_to_search_engines(): void
@@ -219,7 +219,7 @@ final class ExamplesControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/examples/');
 
         self::assertResponseIsSuccessful();
-        static::assertCount(93, $crawler->filter('[data-tag-filter-card]'));
+        static::assertCount(95, $crawler->filter('[data-tag-filter-card]'));
         static::assertSame(
             ExampleMeta::fromDirectory(dirname(__DIR__, 5) . '/content/examples/topics/joins/join')->title,
             $crawler->filter('[data-tag-filter-card="joins/join"] h3')->text(),

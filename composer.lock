@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "63704cb613ddc98f152a2e677608734f",
+    "content-hash": "de410191d97b58679e4f8befa0b50739",
     "packages": [
         {
             "name": "async-aws/core",
@@ -8467,6 +8467,7 @@
     "platform": {
         "php": "~8.5.0 || ~8.6.0",
         "ext-bcmath": "*",
+        "ext-curl": "*",
         "ext-dom": "*",
         "ext-hash": "*",
         "ext-json": "*",

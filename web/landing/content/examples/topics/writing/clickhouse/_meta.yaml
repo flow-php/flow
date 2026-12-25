@@ -1,0 +1,6 @@
+priority: 13
+hidden: false
+title: Write to ClickHouse in PHP
+summary: 'Write rows to ClickHouse over HTTP: insert batches, update or delete rows by key, or replace rows in a ReplacingMergeTree.'
+label: ClickHouse
+tags: [ClickHouse]

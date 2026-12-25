@@ -1,0 +1,47 @@
+{
+    "name": "flow-php/clickhouse",
+    "type": "library",
+    "description": "ClickHouse client, catalog and migrations for PHP.",
+    "keywords": [
+        "clickhouse",
+        "client",
+        "database",
+        "migrations",
+        "olap"
+    ],
+    "require": {
+        "php": "~8.5.0 || ~8.6.0",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "flow-php/filesystem": "self.version",
+        "flow-php/telemetry": "self.version",
+        "flow-php/types": "self.version",
+        "psr/clock": "^1.0"
+    },
+    "suggest": {
+        "ext-clickhouse": "Native protocol transport (pie install iliaal/php_clickhouse)"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Flow\\": [
+                "src/Flow"
+            ]
+        },
+        "files": [
+            "src/Flow/ClickHouse/DSL/client.php",
+            "src/Flow/ClickHouse/DSL/schema.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Flow\\": "tests/Flow"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

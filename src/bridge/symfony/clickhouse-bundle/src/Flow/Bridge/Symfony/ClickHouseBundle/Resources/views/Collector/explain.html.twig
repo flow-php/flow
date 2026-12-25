@@ -1,0 +1,41 @@
+{% macro node(n, depth) %}
+    <li style="padding: 2px 0 2px {{ depth > 0 ? 18 : 0 }}px;">
+        {% if depth > 0 %}<span style="color: var(--color-muted);">→ </span>{% endif %}
+        <strong>{{ n['Node Type'] ?? 'Unknown' }}</strong>
+        {% if n['Description'] is defined %}
+            <span class="text-muted text-small">{{ n['Description'] }}</span>
+        {% endif %}
+        {% if n['Indexes'] is defined %}
+            <ul style="list-style:none; margin:0; padding:0 0 0 18px;">
+                {% for index in n['Indexes'] %}
+                    <li class="text-small">
+                        index <strong>{{ index['Type'] ?? '' }}</strong>
+                        {% if index['Name'] is defined %}<code>{{ index['Name'] }}</code>{% endif %}
+                        {% if index['Keys'] is defined %}<span class="text-muted">keys: {{ index['Keys']|join(', ') }}</span>{% endif %}
+                        {% if index['Condition'] is defined %}<span class="text-muted">· condition: <code>{{ index['Condition'] }}</code></span>{% endif %}
+                        {% if index['Selected Parts'] is defined %}<span class="text-muted">· parts {{ index['Selected Parts'] }}/{{ index['Initial Parts'] ?? '?' }}</span>{% endif %}
+                        {% if index['Selected Granules'] is defined %}<span class="text-muted">· granules {{ index['Selected Granules'] }}/{{ index['Initial Granules'] ?? '?' }}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if n['Plans'] is defined %}
+            <ul style="list-style:none; margin:0; padding:0;">
+                {% for child in n['Plans'] %}{{ _self.node(child, depth + 1) }}{% endfor %}
+            </ul>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+<div class="flow-ch-explain">
+    {% if error is defined %}
+        <p class="text-small status-error">{{ error }}</p>
+    {% else %}
+        <ul style="list-style:none; margin:0; padding:0; font-size:13px;">
+            {% for entry in plan %}
+                {% if entry['Plan'] is defined %}{{ _self.node(entry['Plan'], 0) }}{% endif %}
+            {% endfor %}
+        </ul>
+        <p class="text-small text-muted"><code>EXPLAIN json = 1, indexes = 1</code>: the plan of the server. The query was not executed.</p>
+    {% endif %}
+</div>

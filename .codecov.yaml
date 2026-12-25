@@ -67,6 +67,10 @@ component_management:
       name: lib-dremel
       paths:
         - src/lib/dremel/**
+    - component_id: lib-clickhouse
+      name: lib-clickhouse
+      paths:
+        - src/lib/clickhouse/**
     - component_id: lib-postgresql
       name: lib-postgresql
       paths:
@@ -127,6 +131,10 @@ component_management:
       name: bridge-symfony-http-foundation-telemetry
       paths:
         - src/bridge/symfony/http-foundation-telemetry/**
+    - component_id: bridge-symfony-clickhouse-bundle
+      name: bridge-symfony-clickhouse-bundle
+      paths:
+        - src/bridge/symfony/clickhouse-bundle/**
     - component_id: bridge-symfony-filesystem-bundle
       name: bridge-symfony-filesystem-bundle
       paths:
@@ -159,6 +167,10 @@ component_management:
       name: adapter-chartjs
       paths:
         - src/adapter/etl-adapter-chartjs/**
+    - component_id: adapter-clickhouse
+      name: adapter-clickhouse
+      paths:
+        - src/adapter/etl-adapter-clickhouse/**
     - component_id: adapter-csv
       name: adapter-csv
       paths:

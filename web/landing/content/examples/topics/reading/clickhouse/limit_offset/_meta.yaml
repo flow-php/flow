@@ -1,0 +1,6 @@
+priority: 2
+hidden: false
+run:
+  skip: "needs a ClickHouse server"
+title: Read ClickHouse with LIMIT and OFFSET in PHP
+summary: 'Page through the result of your own ClickHouse query with from_clickhouse_limit_offset(): a key set gives the order of the pages.'
