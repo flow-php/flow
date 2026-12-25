@@ -17,7 +17,7 @@ final class ManifestTest extends FlowTestCase
         static::assertNotFalse($json);
 
         $manifest = Manifest::fromJson($json);
-        static::assertCount(55, $manifest->packages);
+        static::assertCount(58, $manifest->packages);
 
         foreach ($manifest->packages as $package) {
             static::assertFileExists($this->repositoryRoot() . '/' . $package->path);

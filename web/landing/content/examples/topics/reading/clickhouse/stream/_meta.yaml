@@ -1,0 +1,6 @@
+priority: 1
+hidden: false
+run:
+  skip: "needs a ClickHouse server"
+title: Stream a large ClickHouse query in PHP
+summary: 'Stream the result of one ClickHouse query with from_clickhouse_stream(): rows arrive in batches and memory stays flat.'

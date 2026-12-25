@@ -10,6 +10,7 @@ enum Module: string
     case AZURE_FILESYSTEM = 'AZURE_FILESYSTEM';
     case AZURE_SDK = 'AZURE_SDK';
     case CHART_JS = 'CHART_JS';
+    case CLICKHOUSE = 'CLICKHOUSE';
     case CORE = 'CORE';
     case CSV = 'CSV';
     case DEPRECATED = 'DEPRECATED';

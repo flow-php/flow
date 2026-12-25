@@ -10,6 +10,7 @@
     with-pg-query-ext ? !with-c,
     with-arrow-ext ? !with-rust,
     with-flow-php-ext ? !with-rust,
+    with-clickhouse-ext ? false,
     with-c ? false,
     with-rust ? false,
     with-terraform ? false,
@@ -66,6 +67,7 @@ let
     php-lz4 = pkgs.callPackage ./.nix/pkgs/php-lz4/package.nix { php = base-php; };
     php-zstd = pkgs.callPackage ./.nix/pkgs/php-zstd/package.nix { php = base-php; };
     php-pg-query-ext = pkgs.callPackage ./.nix/pkgs/php-pg-query-ext/package.nix { php = base-php; };
+    php-clickhouse = pkgs.callPackage ./.nix/pkgs/php-clickhouse/package.nix { php = base-php; };
     extension-version = let
         lib = pkgs.lib;
         resolve = base: path: if lib.hasPrefix "/" path then /. + path else base + "/${path}";
@@ -104,8 +106,8 @@ let
 
     php = pkgs.callPackage ./.nix/pkgs/flow-php/package.nix {
         php = base-php;
-        inherit php-snappy php-lz4 php-brotli php-zstd php-turbocov php-pg-query-ext php-arrow-ext php-flow-php-ext
-                with-turbocov with-xdebug with-blackfire with-php-benchmark with-pg-query-ext with-arrow-ext with-flow-php-ext with-grpc with-protobuf;
+        inherit php-snappy php-lz4 php-brotli php-zstd php-turbocov php-pg-query-ext php-arrow-ext php-flow-php-ext php-clickhouse
+                with-turbocov with-xdebug with-blackfire with-php-benchmark with-pg-query-ext with-arrow-ext with-flow-php-ext with-clickhouse-ext with-grpc with-protobuf;
     };
 
     polars-python = pkgs.python3.withPackages (ps: [ ps.polars ps.pyarrow ]);

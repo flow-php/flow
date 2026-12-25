@@ -1,0 +1,38 @@
+{
+    "name": "flow-php/etl-adapter-clickhouse",
+    "type": "library",
+    "license": "MIT",
+    "description": "Flow adapter that reads and writes ClickHouse tables.",
+    "keywords": [
+        "clickhouse",
+        "olap",
+        "etl",
+        "extractor"
+    ],
+    "require": {
+        "php": "~8.5.0 || ~8.6.0",
+        "flow-php/clickhouse": "self.version",
+        "flow-php/etl": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "Flow\\": [
+                "src/Flow"
+            ]
+        },
+        "files": [
+            "src/Flow/ETL/Adapter/ClickHouse/functions.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Flow\\": "tests/Flow"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

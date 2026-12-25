@@ -81,7 +81,8 @@ exception names that row. To prevent this, infer from every row with `->inferSch
 or declare the schema.
 
 Sources that do not. The other sources know their schema before the first row. Parquet and Floe read it from the
-file. PostgreSQL and DBAL derive it from the query (see below). The text, XML and HTTP extractors yield fixed columns.
+file. PostgreSQL, ClickHouse and DBAL derive it from the query (see below). The text, XML and HTTP extractors yield
+fixed columns.
 
 `DataFrame::schema()` describes the plan, not the data. It starts from the `schema()` of the source and walks the
 steps of the pipeline once. It gives the output schema of each step to the next step. For this reason, it can do the
@@ -335,6 +336,12 @@ If a query cannot be described, nothing is read:
 
 `->withSchema(...)` skips the probe. This helps with the last two rows of the table. If the query runs as written, it
 also helps with the second row.
+
+### ClickHouse sources describe themselves, and keep `withSchema()`
+
+`from_clickhouse_stream()`, `from_clickhouse_limit_offset()` and `from_clickhouse_key_set()` derive their schema from
+a describe of the query on the server. `withSchema()` stays as an override that always wins. See the
+[ClickHouse adapter](/documentation/components/adapters/clickhouse.md#extractors).
 
 ## Inferring Types from an Array
 
