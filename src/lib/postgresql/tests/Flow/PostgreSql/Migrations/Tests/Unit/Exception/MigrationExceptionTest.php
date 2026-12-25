@@ -147,4 +147,12 @@ final class MigrationExceptionTest extends TestCase
 
         static::assertSame('Migration version "20260403120000" not found.', $exception->getMessage());
     }
+
+    public function test_version_with_underscore(): void
+    {
+        static::assertSame(
+            'Migration version "2027_01" has "_". The directory name separates the version from the name at the first "_". Use a version format without "_", for example "YmdHis".',
+            MigrationException::versionWithUnderscore(Version::fromString('2027_01'))->getMessage(),
+        );
+    }
 }

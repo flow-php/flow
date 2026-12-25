@@ -17,6 +17,10 @@ use LogicException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+use function Flow\ETL\Adapter\PostgreSql\pgsql_delete_options;
+use function Flow\ETL\Adapter\PostgreSql\pgsql_insert_options;
+use function Flow\ETL\Adapter\PostgreSql\pgsql_update_options;
+use function Flow\ETL\Adapter\PostgreSql\to_pgsql_table;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
@@ -170,5 +174,83 @@ final class PostgreSqlLoaderTest extends TestCase
         $client->method('converters')->willReturn(new ValueConverters());
 
         return $client;
+    }
+
+    public function test_update_options_without_the_update_operation_are_refused(): void
+    {
+        $client = new SpyClient();
+
+        try {
+            to_pgsql_table($client, 'orders')
+                ->withUpdateOptions(pgsql_update_options(['id']))
+                ->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
+            static::fail('load() must refuse the update options');
+        } catch (RuntimeException $e) {
+            static::assertSame(
+                'UpdateOptions are set, but the operation INSERT does not read them. Call ->withOperation(Operation::UPDATE), or remove ->withUpdateOptions().',
+                $e->getMessage(),
+            );
+        }
+
+        static::assertSame(0, $client->callsTo('execute'));
+    }
+
+    public function test_delete_options_without_the_delete_operation_are_refused(): void
+    {
+        $client = new SpyClient();
+
+        try {
+            to_pgsql_table($client, 'orders')
+                ->withDeleteOptions(pgsql_delete_options(['id']))
+                ->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
+            static::fail('load() must refuse the delete options');
+        } catch (RuntimeException $e) {
+            static::assertSame(
+                'DeleteOptions are set, but the operation INSERT does not read them. Call ->withOperation(Operation::DELETE), or remove ->withDeleteOptions().',
+                $e->getMessage(),
+            );
+        }
+
+        static::assertSame(0, $client->callsTo('execute'));
+    }
+
+    public function test_insert_options_with_another_operation_are_refused(): void
+    {
+        $client = new SpyClient();
+
+        try {
+            to_pgsql_table($client, 'orders')
+                ->withOperation(Operation::UPDATE)
+                ->withUpdateOptions(pgsql_update_options(['id']))
+                ->withInsertOptions(pgsql_insert_options())
+                ->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
+            static::fail('load() must refuse the insert options');
+        } catch (RuntimeException $e) {
+            static::assertSame(
+                'InsertOptions are set, but the operation UPDATE does not read them. Call ->withOperation(Operation::INSERT), or remove ->withInsertOptions().',
+                $e->getMessage(),
+            );
+        }
+
+        static::assertSame(0, $client->callsTo('execute'));
+    }
+
+    public function test_unread_options_are_refused_also_for_empty_rows(): void
+    {
+        $client = new SpyClient();
+
+        try {
+            to_pgsql_table($client, 'orders')
+                ->withUpdateOptions(pgsql_update_options(['id']))
+                ->load(rows(schema()), flow_context()->backend());
+            static::fail('load() must refuse the update options');
+        } catch (RuntimeException $e) {
+            static::assertSame(
+                'UpdateOptions are set, but the operation INSERT does not read them. Call ->withOperation(Operation::UPDATE), or remove ->withUpdateOptions().',
+                $e->getMessage(),
+            );
+        }
+
+        static::assertSame(0, $client->callsTo('execute'));
     }
 }

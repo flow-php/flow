@@ -208,4 +208,46 @@ final class DiffMigrationGeneratorTest extends TestCase
 
         $diffGenerator->generate('empty_migration');
     }
+
+    public function test_from_empty_schema_rolls_back_the_objects_of_the_target(): void
+    {
+        $catalog = new Catalog([
+            new Schema('public', [new Table('public', 'users', [new Column('id', ColumnType::integer(), false)])]),
+        ]);
+        $spy = new SpyMigrationGenerator(Version::fromString('20260403120000'));
+
+        new DiffMigrationGenerator(
+            new FakeCatalogProvider($catalog),
+            new FakeCatalogProvider($catalog),
+            CatalogComparator::create(),
+            $spy,
+        )->generate('baseline', fromEmptySchema: true);
+
+        static::assertSame(
+            ['CREATE SCHEMA IF NOT EXISTS public', 'CREATE TABLE public.users (id int NOT NULL)'],
+            $spy->lastUpSql,
+        );
+        static::assertSame(['DROP TABLE public.users CASCADE'], $spy->lastDownSql);
+    }
+
+    public function test_from_empty_schema_rollback_ignores_the_other_tables_of_the_server(): void
+    {
+        $spy = new SpyMigrationGenerator(Version::fromString('20260403120000'));
+
+        new DiffMigrationGenerator(
+            new FakeCatalogProvider(new Catalog([
+                new Schema('public', [
+                    new Table('public', 'users', [new Column('id', ColumnType::integer(), false)]),
+                    new Table('public', 'legacy', [new Column('id', ColumnType::integer(), false)]),
+                ]),
+            ])),
+            new FakeCatalogProvider(new Catalog([
+                new Schema('public', [new Table('public', 'users', [new Column('id', ColumnType::integer(), false)])]),
+            ])),
+            CatalogComparator::create(),
+            $spy,
+        )->generate('baseline', fromEmptySchema: true);
+
+        static::assertSame(['DROP TABLE public.users CASCADE'], $spy->lastDownSql);
+    }
 }

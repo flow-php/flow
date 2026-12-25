@@ -111,6 +111,28 @@ A custom implementation that cannot guarantee `replace()` throws `RuntimeExcepti
 |----------------------------------------------------------|-----------------------------------------------------------------------------|
 | `CorruptedRecordException::toRecord()` returns raw bytes | invalid UTF-8 becomes U+FFFD. Read the raw bytes from the public properties |
 
+### 13) `flow-php/postgresql` - `SequentialVersionGenerator` takes the migration repository
+
+| Before                                               | After                                                                                            |
+|------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| `new SequentialVersionGenerator($store)`             | `new SequentialVersionGenerator($store, $repository)`                                            |
+| `new SequentialVersionGenerator($store, 3)`          | `new SequentialVersionGenerator($store, $repository, 3)`                                         |
+| the next version follows the latest executed version | the next version follows the higher of the latest executed version and the newest migration file |
+
+### 14) `flow-php/etl-adapter-postgresql` - `to_pgsql_table()` refuses options that the operation does not read
+
+| Before                                                                          | After                                                                        |
+|---------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| `->withUpdateOptions()` without `->withOperation(Operation::UPDATE)` is ignored | `load()` throws `RuntimeException`. Set the operation, or remove the options |
+| `->withDeleteOptions()` without `->withOperation(Operation::DELETE)` is ignored | `load()` throws `RuntimeException`. Set the operation, or remove the options |
+| `->withInsertOptions()` with another operation is ignored                       | `load()` throws `RuntimeException`. Set the operation, or remove the options |
+
+### 15) `flow-php/postgresql` - a `QueryException` of the SQLSTATE class 42 has the message of the server
+
+| Before                                                                       | After                                                                          |
+|------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| `Query execution failed [42702]: Query syntax or permission error. SQL: ...` | `Query execution failed [42702]: column reference "id" is ambiguous. SQL: ...` |
+
 ---
 
 ## Upgrading from 0.48.x to 0.49.x

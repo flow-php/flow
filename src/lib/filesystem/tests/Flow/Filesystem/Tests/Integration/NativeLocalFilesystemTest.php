@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use function array_map;
 use function bin2hex;
 use function chmod;
+use function error_reporting;
 use function fclose;
 use function file_exists;
 use function file_get_contents;
@@ -409,6 +410,46 @@ final class NativeLocalFilesystemTest extends NativeLocalFilesystemTestCase
         }
 
         static::assertNull(native_local_filesystem()->status(path(__DIR__ . '/var/mv_missing')));
+    }
+
+    public function test_write_to_a_directory_that_appears_before_mkdir_raises_no_warning(): void
+    {
+        $reporting = error_reporting(E_ALL);
+        set_error_handler(static fn(int $level, string $message): bool => (error_reporting() & $level) === 0
+            ? true
+            : throw new ErrorException($message, 0, $level));
+
+        try {
+            native_local_filesystem()
+                ->writeTo(path(__DIR__ . '/var/appears/../appears/file.txt'))
+                ->append('content')
+                ->close();
+        } finally {
+            restore_error_handler();
+            error_reporting($reporting);
+        }
+
+        static::assertSame('content', file_get_contents(__DIR__ . '/var/appears/file.txt'));
+    }
+
+    public function test_write_to_a_directory_below_a_file_throws_without_a_warning(): void
+    {
+        $this->givenFileExists(__DIR__ . '/var/blocked', 'content');
+
+        $reporting = error_reporting(E_ALL);
+        set_error_handler(static fn(int $level, string $message): bool => (error_reporting() & $level) === 0
+            ? true
+            : throw new ErrorException($message, 0, $level));
+
+        try {
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessageIsOrContains('was not created');
+
+            native_local_filesystem()->writeTo(path(__DIR__ . '/var/blocked/dir/file.txt'));
+        } finally {
+            restore_error_handler();
+            error_reporting($reporting);
+        }
     }
 
     public function test_mv_moves_directory_over_existing_file(): void

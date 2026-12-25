@@ -64,8 +64,9 @@ To read with the plan of the plain query, use [from_pgsql_stream](#extractor---s
 > Inside a transaction that you opened, the rollback is your task.
 
 > Note: PostgreSQL never uses a parallel plan for a cursor. A query that is fast as a plain `SELECT` can get a much
-> slower serial plan through `from_pgsql_cursor`, especially when the planner underestimates the number of rows. Run
-> `EXPLAIN DECLARE c CURSOR FOR <your query>` inside a transaction to see the plan that the cursor gets.
+> slower serial plan through `from_pgsql_cursor`. When the planner underestimates the number of rows, the risk is
+> highest. Run `EXPLAIN DECLARE c CURSOR FOR <your query>` inside a transaction to see the plan that the cursor
+> gets.
 
 ### Basic Usage
 
@@ -143,7 +144,7 @@ data_frame()
     ->run();
 ```
 
-> Note: The stream holds its client; give loaders a second client. A loader on the same client throws
+> Note: The stream holds its client. Give loaders a second client. A loader on the same client throws
 > `ConnectionException`.
 
 > Note: If the query fails mid-stream, the rows yielded before the error are already delivered.
@@ -446,6 +447,9 @@ df()
     )
     ->run();
 ```
+
+If the loader has options that the operation does not read, `load()` throws. One example is `withUpdateOptions()`
+without `withOperation(Operation::UPDATE)`.
 
 ### Transactional Loading
 

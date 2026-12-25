@@ -12,6 +12,7 @@ use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Flow\Types\DSL\type_boolean;
+use function Flow\Types\DSL\type_date;
 use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
@@ -35,7 +36,14 @@ final class ASCIIValueTest extends FlowTestCase
         yield [type_boolean(), false, 'false'];
         yield [type_boolean(), true, 'true'];
         yield [type_datetime(), new DateTimeImmutable('2023-01-01 00:00:00 UTC'), '2023-01-01T00:00:00+00:00'];
+        yield [
+            type_datetime(),
+            new DateTimeImmutable('2026-01-02 03:04:05.123456 UTC'),
+            '2026-01-02T03:04:05.123456+00:00',
+        ];
         yield [type_json(), ['a' => 1, 'b' => 2, 'c' => ['test']], '{"a":1,"b":2,"c":["test"]}'];
+        yield [type_date(), new DateTimeImmutable('2026-01-02 00:00:00 UTC'), '2026-01-02'];
+        yield [type_date(), new DateTimeImmutable('2026-01-02 03:04:05.123456 UTC'), '{...}'];
     }
 
     /**

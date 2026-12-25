@@ -145,4 +145,16 @@ final class ExecuteCommandTest extends CommandTestCase
         static::assertMatchesRegularExpression('~UP\s+20270101000001\s+OK~', $tester->getDisplay(true));
         static::assertContains('first', $this->tables());
     }
+
+    public function test_execute_dry_run_asks_no_question(): void
+    {
+        $tester = new CommandTester($this->context->service('flow.clickhouse.command.execute', Command::class));
+        $tester->setInputs(['no']);
+
+        static::assertSame(Command::SUCCESS, $tester->execute(['version' => '20270101000001', '--dry-run' => true]));
+        static::assertStringNotContainsString('Execute migration UP', $tester->getDisplay(true));
+        static::assertStringNotContainsString('Execution cancelled.', $tester->getDisplay(true));
+        static::assertStringContainsString('Dry run completed. No changes were applied.', $tester->getDisplay(true));
+        static::assertNotContains('first', $this->tables());
+    }
 }

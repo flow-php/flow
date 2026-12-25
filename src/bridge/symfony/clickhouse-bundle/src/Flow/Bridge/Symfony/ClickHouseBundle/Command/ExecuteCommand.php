@@ -63,7 +63,8 @@ final class ExecuteCommand extends Command
         $io->definitionList(['Version' => "<fg=cyan>{$version}</>"], ['Direction' => $label]);
 
         if (
-            $input->isInteractive()
+            !$dryRun
+            && $input->isInteractive()
             && !$io->confirm(
                 sprintf('Execute migration %s %s?', $direction === Direction::UP ? 'UP' : 'DOWN', $version),
                 false,

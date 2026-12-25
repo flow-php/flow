@@ -32,7 +32,6 @@ final class MigrateCommandTest extends CommandTestCase
         /** @var Command $command */
         $command = $this->context->container()->get('flow.postgresql.command.migrate');
         $tester = new CommandTester($command);
-        $tester->setInputs(['yes']);
         $tester->execute(['--dry-run' => true]);
 
         static::assertSame(Command::SUCCESS, $tester->getStatusCode());
