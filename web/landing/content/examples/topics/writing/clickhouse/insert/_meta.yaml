@@ -1,0 +1,6 @@
+priority: 1
+hidden: false
+run:
+  skip: "needs a ClickHouse server"
+title: Insert rows into ClickHouse in PHP
+summary: 'Create a ClickHouse table from a Flow schema and insert rows with to_clickhouse_table(): one batch is one INSERT.'

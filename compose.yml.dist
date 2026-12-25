@@ -26,6 +26,23 @@ services:
             MYSQL_ROOT_PASSWORD: root
         networks:
             - flow-php
+    clickhouse:
+        image: clickhouse/clickhouse-server:26.8-alpine
+        container_name: flow-php-clickhouse
+        ports:
+            - 8123:8123
+            - 9002:9000
+        environment:
+            - CLICKHOUSE_USER=flow
+            - CLICKHOUSE_PASSWORD=flow
+            - CLICKHOUSE_DB=flow
+            - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+        ulimits:
+            nofile:
+                soft: 262144
+                hard: 262144
+        networks:
+            - flow-php
     elasticsearch:
         image: elasticsearch:8.19.0
         container_name: flow-php-elasticsearch

@@ -291,6 +291,16 @@
             }
         },
         {
+            "name": "flow-php/clickhouse",
+            "path": "src/lib/clickhouse",
+            "type": "lib",
+            "technologies": ["ClickHouse"],
+            "links": {
+                "documentation": "/documentation/components/libs/clickhouse",
+                "api": "/documentation/api/package/flow-php/clickhouse/"
+            }
+        },
+        {
             "name": "flow-php/postgresql",
             "path": "src/lib/postgresql",
             "type": "lib",
@@ -318,6 +328,16 @@
             "links": {
                 "documentation": "/documentation/components/bridges/phpunit-telemetry-bridge",
                 "api": "/documentation/api/package/flow-php/phpunit-telemetry-bridge/"
+            }
+        },
+        {
+            "name": "flow-php/etl-adapter-clickhouse",
+            "path": "src/adapter/etl-adapter-clickhouse",
+            "type": "adapter",
+            "technologies": ["ClickHouse"],
+            "links": {
+                "documentation": "/documentation/components/adapters/clickhouse",
+                "api": "/documentation/api/package/flow-php/etl-adapter-clickhouse/"
             }
         },
         {
@@ -407,6 +427,16 @@
             "links": {
                 "documentation": "/documentation/components/bridges/symfony-filesystem-cache-bridge",
                 "api": "/documentation/api/package/flow-php/symfony-filesystem-cache-bridge/"
+            }
+        },
+        {
+            "name": "flow-php/symfony-clickhouse-bundle",
+            "path": "src/bridge/symfony/clickhouse-bundle",
+            "type": "bridge",
+            "technologies": ["Symfony", "ClickHouse"],
+            "links": {
+                "documentation": "/documentation/components/bridges/symfony-clickhouse-bundle",
+                "api": "/documentation/api/package/flow-php/symfony-clickhouse-bundle/"
             }
         },
         {

@@ -150,11 +150,13 @@ jobs:
         src/lib/filesystem filesystem
         src/lib/snappy snappy
         src/lib/types types
+        src/lib/clickhouse clickhouse
         src/lib/postgresql postgresql
         src/lib/telemetry telemetry
 
         src/adapter/etl-adapter-avro etl-adapter-avro
         src/adapter/etl-adapter-chartjs etl-adapter-chartjs
+        src/adapter/etl-adapter-clickhouse etl-adapter-clickhouse
         src/adapter/etl-adapter-csv etl-adapter-csv
         src/adapter/etl-adapter-doctrine etl-adapter-doctrine
         src/adapter/etl-adapter-excel etl-adapter-excel
@@ -180,6 +182,7 @@ jobs:
         src/bridge/psr3/telemetry psr3-telemetry-bridge
         src/bridge/psr7/telemetry psr7-telemetry-bridge
         src/bridge/psr18/telemetry psr18-telemetry-bridge
+        src/bridge/symfony/clickhouse-bundle symfony-clickhouse-bundle
         src/bridge/symfony/console symfony-console-bridge
         src/bridge/symfony/filesystem-bundle symfony-filesystem-bundle
         src/bridge/symfony/filesystem-cache symfony-filesystem-cache-bridge

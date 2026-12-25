@@ -1,0 +1,6 @@
+priority: 3
+hidden: false
+run:
+  skip: "needs a ClickHouse server"
+title: Delete rows from ClickHouse in PHP
+summary: 'Delete ClickHouse rows by key with to_clickhouse_table() and Operation::DELETE: the rows of the batch name the keys.'
