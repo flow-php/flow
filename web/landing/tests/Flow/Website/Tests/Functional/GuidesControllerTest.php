@@ -53,7 +53,7 @@ final class GuidesControllerTest extends WebTestCase
             [
                 '/guides/read-large-file-from-s3-in-php/',
                 '/guides/read-large-json-file-in-php/',
-                '/guides/distributed-tracing-in-php/',
+                '/guides/copy-postgresql-table-to-clickhouse-in-php/',
             ],
             $crawler
                 ->filter('[data-guide-related] h3 a')
@@ -63,7 +63,7 @@ final class GuidesControllerTest extends WebTestCase
             [
                 '/guides/read-large-file-from-s3-in-php/',
                 '/guides/read-large-json-file-in-php/',
-                '/guides/distributed-tracing-in-php/',
+                '/guides/copy-postgresql-table-to-clickhouse-in-php/',
             ],
             $crawler
                 ->filter('[data-guide-related] a[aria-label^="Read the guide: "]')
@@ -172,16 +172,16 @@ final class GuidesControllerTest extends WebTestCase
         );
         static::assertSame('Data processing in PHP', $crawler->filter('main h1')->text());
         static::assertSame(
-            ['Observe 12', 'Read 5', 'Import 4', 'Export 2', 'Write 2', 'Parse 1', 'Search 1'],
+            ['Observe 12', 'Import 5', 'Read 5', 'Export 2', 'Write 2', 'Parse 1', 'Search 1'],
             $crawler
                 ->filter('[data-tag-filter-actions] button')
                 ->each(static fn(Crawler $action): string => $action->text()),
         );
         static::assertSame(
             [
+                'copy-postgresql-table-to-clickhouse-in-php',
                 'import-csv-file-in-symfony-with-messenger',
                 'distributed-tracing-in-php',
-                'find-slow-doctrine-queries-in-symfony',
             ],
             $crawler
                 ->filter('[data-tag-filter-card]')
