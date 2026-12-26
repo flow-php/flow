@@ -14,11 +14,11 @@ just install
 docker compose up -d
 ```
 
-The committed `.env.dist` file contains the configuration for the services and the tests: database URLs, S3, Azurite
-and OTel endpoints, and the filesystem cache directory. The root `bootstrap.php` loads it for PHPUnit and for phpbench.
-The `.dist` defaults match the `compose.yml.dist` ports, so a standard setup needs no extra step. If you change the
-service ports in your own `compose.yml`, copy `.env.dist` to `.env` and set the changed values there. Git ignores
-`.env`. Each variable in `.env` overrides the same variable in `.env.dist`:
+The committed `.env.dist` file contains the configuration for the services and the tests: database URLs, S3, the Azure
+Blob emulator (floci-az) and OTel endpoints, and the filesystem cache directory. The root `bootstrap.php` loads it for
+PHPUnit and for phpbench. The `.dist` defaults match the `compose.yml.dist` ports, so a standard setup needs no extra
+step. If you change the service ports in your own `compose.yml`, copy `.env.dist` to `.env` and set the changed values
+there. Git ignores `.env`. Each variable in `.env` overrides the same variable in `.env.dist`:
 
 ```shell
 cp .env.dist .env

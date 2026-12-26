@@ -17,13 +17,12 @@ use function Flow\Azure\SDK\DSL\azure_http_factory;
 use function Flow\Azure\SDK\DSL\azure_shared_key_authorization_factory;
 use function Flow\Azure\SDK\DSL\azurite_url_factory;
 use function Flow\Types\DSL\type_string;
-use function in_array;
 use function strlen;
 
 abstract class AzureBlobServiceTestCase extends FlowTestCase
 {
     /**
-     * @var array<string>
+     * @var array<string, string>
      */
     private array $containers = [];
 
@@ -75,11 +74,9 @@ abstract class AzureBlobServiceTestCase extends FlowTestCase
         if (!$properties) {
             $blobService->putContainer();
             $blobService->getContainerProperties();
-
-            if (!in_array($container, $this->containers, true)) {
-                $this->containers[] = $container;
-            }
         }
+
+        $this->containers[$container] = $container;
 
         return $blobService;
     }

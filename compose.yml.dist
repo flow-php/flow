@@ -39,18 +39,16 @@ services:
             - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
         networks:
             - flow-php
-    azurite:
-        image: mcr.microsoft.com/azure-storage/azurite:3.37.0
-        container_name: flow-php-azurite
-        hostname: azurite
+    floci-az:
+        image: floci/floci-az:0.20.0
+        container_name: flow-php-floci-az
+        hostname: floci-az
         restart: always
-        command: "azurite --loose --blobHost 0.0.0.0 --blobPort 10000 --location /workspace --debug /workspace/debug.log"
         environment:
-            - AZURITE_ACCOUNTS=flowphpaccount01:flowphpkey01
+            - FLOCI_AZ_PARITY_OVERRIDES_STRICT_STORAGE_KEYS=true
+            - FLOCI_AZ_AUTH_STORAGE_ACCOUNT_KEYS_FLOWPHPACCOUNT01=flowphpkey01
         ports:
-            - 10000:10000
-        volumes:
-            - ./var/azurite:/workspace
+            - 10000:4577
         networks:
             - flow-php
     rustfs:

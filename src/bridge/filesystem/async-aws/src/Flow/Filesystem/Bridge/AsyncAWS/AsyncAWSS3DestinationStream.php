@@ -21,14 +21,18 @@ use Flow\Filesystem\Stream\BlockFactory;
 use Flow\Filesystem\Stream\Blocks;
 use Throwable;
 
+use function array_map;
 use function ceil;
+use function explode;
 use function fclose;
 use function fopen;
 use function getmypid;
 use function gettype;
+use function implode;
 use function is_resource;
 use function ltrim;
 use function max;
+use function rawurlencode;
 use function rewind;
 use function sprintf;
 use function stream_get_meta_data;
@@ -486,7 +490,10 @@ final class AsyncAWSS3DestinationStream implements DestinationStream
                     'Key' => ltrim($this->path->path(), '/'),
                     'UploadId' => $this->uploadId,
                     'PartNumber' => $partNumber,
-                    'CopySource' => $this->bucket . '/' . ltrim($source->path(), '/'),
+                    'CopySource' =>
+                        $this->bucket
+                            . '/'
+                            . implode('/', array_map(rawurlencode(...), explode('/', ltrim($source->path(), '/')))),
                     'CopySourceIfMatch' => $this->sourceEtag,
                     'CopySourceRange' =>
                         $first === 0 && ($last + 1) < self::S3_MIN_PART_SIZE ? null : "bytes={$first}-{$last}",

@@ -218,6 +218,18 @@ final class BlobServiceTest extends TestCase
         static::assertSame(2, substr_count($body, 'authorization: SharedKey account:'));
     }
 
+    public function test_delete_blobs_url_encodes_the_blob_name_of_a_part(): void
+    {
+        $client = new FixedResponseClient(BlobServiceContext::batchResponse([202]));
+
+        BlobServiceContext::serviceWithClient($client)->deleteBlobs(['dir/a b?#%.csv']);
+
+        static::assertStringContainsString(
+            "DELETE /container/dir/a%20b%3F%23%25.csv HTTP/1.1\r\n",
+            (string) $client->requests()[0]->getBody(),
+        );
+    }
+
     public function test_delete_blobs_throws_on_a_batch_status_other_than_202(): void
     {
         $this->expectException(AzureException::class);
@@ -534,6 +546,26 @@ final class BlobServiceTest extends TestCase
         static::assertSame('0', $request->getHeaderLine('content-length'));
     }
 
+    public function test_copy_blob_url_encodes_the_source_and_signs_its_raw_name(): void
+    {
+        $client = new FixedResponseClient(BlobServiceContext::responseWithHeaders(202, [
+            'x-ms-copy-status' => 'success',
+            'ETag' => '"1"',
+        ]));
+
+        BlobServiceContext::serviceWithClient($client)->copyBlob('dir/a b?#%.csv', 'b');
+
+        $source = $client->requests()[0]->getHeaderLine('x-ms-copy-source');
+        static::assertSame(
+            BlobServiceContext::readOnlySourceExpiringAs(
+                'https://account.blob.core.windows.net/container/dir/a%20b%3F%23%25.csv',
+                'dir/a b?#%.csv',
+                $source,
+            ),
+            $source,
+        );
+    }
+
     public function test_copy_blob_throws_on_a_status_other_than_202(): void
     {
         $this->expectException(AzureException::class);
@@ -557,6 +589,29 @@ final class BlobServiceTest extends TestCase
         );
         static::assertStringContainsString('&sig=', $request->getHeaderLine('x-ms-copy-source'));
         static::assertSame('0', $request->getHeaderLine('content-length'));
+    }
+
+    public function test_put_block_blob_block_from_blob_url_encodes_the_source_and_signs_its_raw_name(): void
+    {
+        $client = new FixedResponseClient(BlobServiceContext::response(201, ''));
+
+        BlobServiceContext::serviceWithClient($client)->putBlockBlobBlockFromBlob(
+            'b',
+            'block-1',
+            'dir/a b?#%.csv',
+            5,
+            9,
+        );
+
+        $source = $client->requests()[0]->getHeaderLine('x-ms-copy-source');
+        static::assertSame(
+            BlobServiceContext::readOnlySourceExpiringAs(
+                'https://account.blob.core.windows.net/container/dir/a%20b%3F%23%25.csv',
+                'dir/a b?#%.csv',
+                $source,
+            ),
+            $source,
+        );
     }
 
     public function test_put_block_blob_block_from_blob_throws_on_a_status_other_than_201(): void

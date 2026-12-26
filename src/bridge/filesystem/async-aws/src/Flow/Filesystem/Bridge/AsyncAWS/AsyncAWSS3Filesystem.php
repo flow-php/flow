@@ -23,12 +23,15 @@ use SensitiveParameter;
 
 use function array_map;
 use function count;
+use function explode;
 use function Flow\Filesystem\DSL\path;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_string;
+use function implode;
 use function in_array;
 use function ltrim;
 use function parse_url;
+use function rawurlencode;
 use function sprintf;
 use function str_ends_with;
 use function trim;
@@ -243,7 +246,11 @@ final readonly class AsyncAWSS3Filesystem implements Filesystem
                     ->copyObject([
                         'Bucket' => $this->bucket,
                         'Key' => ltrim($to->path(), '/'),
-                        'CopySource' => $this->bucket . '/' . ltrim($from->path(), '/'),
+                        'CopySource' =>
+                            $this->bucket . '/' . implode('/', array_map(
+                                rawurlencode(...),
+                                explode('/', ltrim($from->path(), '/')),
+                            )),
                         'CopySourceIfMatch' => $etag,
                     ])
                     ->getCopyObjectResult()

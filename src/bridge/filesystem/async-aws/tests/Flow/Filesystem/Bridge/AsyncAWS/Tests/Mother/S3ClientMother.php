@@ -182,6 +182,51 @@ final class S3ClientMother
     }
 
     /**
+     * @param list<string> $copySources receives the x-amz-copy-source header of each CopyObject and UploadPartCopy request
+     */
+    public static function copyingWithSources(int $sourceSize, array &$copySources): S3Client
+    {
+        return new S3Client(
+            ['region' => 'eu-west-1', 'accessKeyId' => 'k', 'accessKeySecret' => 's', 'endpoint' => 'http://s3.test'],
+            null,
+            new MockHttpClient(
+                /**
+                 * @param array{normalized_headers: array<string, list<string>>, ...} $options
+                 */
+                static function (string $method, string $url, array $options) use (
+                    $sourceSize,
+                    &$copySources,
+                ): MockResponse {
+                    $query = [];
+                    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+                    $headers = $options['normalized_headers'];
+
+                    if (array_key_exists('x-amz-copy-source', $headers)) {
+                        $copySources[] = trim(substr($headers['x-amz-copy-source'][0], strlen('x-amz-copy-source:')));
+                    }
+
+                    return match (true) {
+                        $method === 'HEAD' => new MockResponse('', [
+                            'response_headers' => ['content-length' => (string) $sourceSize],
+                        ]),
+                        $method === 'PUT' && array_key_exists('uploadId', $query) => new MockResponse(
+                            '<CopyPartResult><ETag>"p"</ETag></CopyPartResult>',
+                        ),
+                        $method === 'PUT' => new MockResponse('<CopyObjectResult><ETag>"c"</ETag></CopyObjectResult>'),
+                        $method === 'POST' && array_key_exists('uploads', $query) => new MockResponse(
+                            '<InitiateMultipartUploadResult><UploadId>upload-1</UploadId></InitiateMultipartUploadResult>',
+                        ),
+                        $method === 'POST' => new MockResponse(
+                            '<CompleteMultipartUploadResult><ETag>"m-2"</ETag></CompleteMultipartUploadResult>',
+                        ),
+                        default => new MockResponse('', ['http_code' => 204]),
+                    };
+                },
+            ),
+        );
+    }
+
+    /**
      * @param string $operation "Operation" answers on every such request, "Operation#n" on its n-th request only
      * @param list<string> $calls receives "Operation key range" per request
      */

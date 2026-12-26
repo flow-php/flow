@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\Azure\SDK\Tests\Context;
 
+use DateTimeImmutable;
 use Flow\Azure\SDK\AuthorizationFactory\SharedKeyFactory;
 use Flow\Azure\SDK\BlobService;
 use Flow\Azure\SDK\BlobService\Configuration;
@@ -13,6 +14,10 @@ use Flow\Azure\SDK\Tests\Double\FixedResponseClient;
 use Http\Discovery\Psr17FactoryDiscovery;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\NullLogger;
+
+use function Flow\Types\DSL\type_string;
+
+use const PHP_URL_QUERY;
 
 final class BlobServiceContext
 {
@@ -75,5 +80,21 @@ final class BlobServiceContext
         }
 
         return $response;
+    }
+
+    /**
+     * @param string $signedSource a copy source that serviceWithClient() signed
+     */
+    public static function readOnlySourceExpiringAs(string $url, string $blob, string $signedSource): string
+    {
+        $query = [];
+        parse_str((string) parse_url($signedSource, PHP_URL_QUERY), $query);
+
+        return new SharedKeyFactory('account', base64_encode('key'))->readOnlySourceUrl(
+            $url,
+            'container',
+            $blob,
+            new DateTimeImmutable(type_string()->assert($query['se'])),
+        );
     }
 }

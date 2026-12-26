@@ -339,6 +339,35 @@ final class AzureBlobFilesystemTest extends AzureBlobServiceTestCase
         static::assertNull($fs->status(path('azure-blob://group=a b/part 1.csv')));
     }
 
+    #[TestWith(['a b#c%41.csv', 16])]
+    #[TestWith(['żółć+100%.csv', 6 * 1024 * 1024])]
+    public function test_round_trip_of_a_name_with_reserved_url_characters(string $name, int $size): void
+    {
+        $fs = azure_filesystem(
+            $this->blobService('flow-php'),
+            azure_filesystem_options()->withCopyPartSize(5 * 1024 * 1024),
+        );
+        $content = random_bytes($size);
+        $fs
+            ->writeTo(path('azure-blob://reserved/' . $name))
+            ->append($content)
+            ->close();
+
+        $fs->mv(path('azure-blob://reserved/' . $name), path('azure-blob://moved/' . $name));
+
+        static::assertTrue($content === $fs->readFrom(path('azure-blob://moved/' . $name))->content());
+        static::assertNull($fs->status(path('azure-blob://reserved/' . $name)));
+        static::assertSame(
+            ['/moved/' . $name],
+            array_map(
+                static fn(FileStatus $status): string => $status->path->path(),
+                iterator_to_array($fs->list(path('azure-blob://moved/*')), false),
+            ),
+        );
+        static::assertTrue($fs->rm(path('azure-blob://moved/*')));
+        static::assertNull($fs->status(path('azure-blob://moved/' . $name)));
+    }
+
     #[TestWith([6 * 1024 * 1024])]
     #[TestWith([1024])]
     public function test_mv_keeps_content_type_and_metadata(int $size): void
