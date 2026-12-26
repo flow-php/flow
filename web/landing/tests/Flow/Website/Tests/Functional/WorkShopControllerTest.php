@@ -11,6 +11,7 @@ use Symfony\Component\Routing\RouterInterface;
 
 use function dirname;
 use function Flow\Types\DSL\type_instance_of;
+use function substr_count;
 
 final class WorkShopControllerTest extends WebTestCase
 {
@@ -137,13 +138,16 @@ final class WorkShopControllerTest extends WebTestCase
         }
     }
 
-    public function test_work_shop_is_excluded_from_the_sitemap(): void
+    public function test_sitemap_lists_only_the_symfony_blueprint_from_the_work_shop(): void
     {
         $client = self::createClient();
         $client->request('GET', '/sitemap.default.xml');
 
         self::assertResponseIsSuccessful();
-        static::assertStringNotContainsString('/work-shop/', (string) $client->getResponse()->getContent());
+
+        $sitemap = (string) $client->getResponse()->getContent();
+        static::assertStringContainsString('/work-shop/blueprints/symfony-backoffice/</loc>', $sitemap);
+        static::assertSame(1, substr_count($sitemap, '/work-shop/'));
     }
 
     public function test_work_shop_index_renders_categories_and_listings(): void

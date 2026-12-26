@@ -34,7 +34,7 @@ final class WorkShopController extends AbstractController
     }
 
     #[Route('/work-shop/blueprints/symfony-backoffice/', name: 'work_shop_blueprint_symfony', options: [
-        'sitemap' => false,
+        'sitemap' => true,
     ])]
     public function blueprintSymfony(CardGenerator $socialCards): Response
     {
