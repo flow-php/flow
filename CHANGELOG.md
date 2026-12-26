@@ -25,6 +25,7 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/filesystem-azure-bridge - integration tests run against floci-az instead of Azurite** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl-adapter-json - JSON and JSON Lines files are read in 8 MiB blocks** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/flow-php-ext - the JSON source reads its stream in 8 MiB blocks** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl-adapter-xml - the default buffer size is 8 MiB** - [@norberttech](https://github.com/norberttech)
@@ -54,6 +55,9 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/azure-sdk - blob names with reserved URL characters address the right blob** - [@norberttech](https://github.com/norberttech)
+- [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/azure-sdk - the blob name 0 no longer addresses the container** - [@norberttech](https://github.com/norberttech)
+- [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/filesystem-async-aws-bridge - the copy source of a move is URL encoded** - [@norberttech](https://github.com/norberttech)
 - [6ec51f](https://github.com/flow-php/flow/commit/6ec51f074c5eac4658922830d214cc2ec8662dbc) - **make blueprints present in sitemap** - [@norberttech](https://github.com/norberttech)
 - [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - a write in the root of a filesystem cut the first letter of the file name** - [@norberttech](https://github.com/norberttech)
 - [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - overwrite to a path with repeated separators lost its output** - [@norberttech](https://github.com/norberttech)
