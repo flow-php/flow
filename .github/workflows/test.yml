@@ -162,6 +162,13 @@ jobs:
           --health-retries 50
         ports:
           - 9200/tcp
+      floci-az:
+        image: floci/floci-az:0.20.0
+        env:
+          FLOCI_AZ_PARITY_OVERRIDES_STRICT_STORAGE_KEYS: "true"
+          FLOCI_AZ_AUTH_STORAGE_ACCOUNT_KEYS_FLOWPHPACCOUNT01: "flowphpkey01"
+        ports:
+          - 10000:4577
     strategy:
       fail-fast: false
       matrix:
@@ -270,26 +277,6 @@ jobs:
         with:
           name: pg_query
           path: src/extension/pg-query-ext/ext/modules/pg_query.so
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-
-      - name: Install Azurite storage emulator
-        run: |
-          npm ci --prefix .github/tools/azurite --no-audit --no-fund
-          echo "${GITHUB_WORKSPACE}/.github/tools/azurite/node_modules/.bin" >> "${GITHUB_PATH}"
-
-      - name: Start Azurite blob endpoint
-        shell: bash
-        run: |
-          azurite-blob --blobHost 0.0.0.0 --blobPort 10000 > azurite.log 2>&1 &
-          # any HTTP response means the endpoint is up; Azurite answers the bare root with an error status
-          timeout 30 sh -c 'until curl -s -o /dev/null http://localhost:10000/; do sleep 1; done' \
-            || { echo "Azurite did not become ready"; cat azurite.log; exit 1; }
-        env:
-          AZURITE_ACCOUNTS: flowphpaccount01:flowphpkey01
 
       # Main suite: everything except the grpc-exercising tests, so grpc is never
       # exercised here and the process shuts down cleanly. Must pass.

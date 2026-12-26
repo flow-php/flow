@@ -214,6 +214,32 @@ final class AsyncAWSS3FilesystemTest extends TestCase
         static::assertSame(['HeadObject src', 'CopyObject dst', 'DeleteObject src'], $calls);
     }
 
+    public function test_mv_with_one_copy_object_url_encodes_the_copy_source(): void
+    {
+        $copySources = [];
+
+        aws_s3_filesystem(
+            'bucket',
+            S3ClientMother::copyingWithSources(5 * 1024 * 1024, $copySources),
+            aws_s3_filesystem_options()->withCopyPartSize(5 * 1024 * 1024),
+        )->mv(path('aws-s3://dir/a b#%41.csv'), path('aws-s3://dst'));
+
+        static::assertSame(['bucket/dir/a%20b%23%2541.csv'], $copySources);
+    }
+
+    public function test_mv_with_part_copies_url_encodes_the_copy_source_of_each_part(): void
+    {
+        $copySources = [];
+
+        aws_s3_filesystem(
+            'bucket',
+            S3ClientMother::copyingWithSources((5 * 1024 * 1024) + 1, $copySources),
+            aws_s3_filesystem_options()->withCopyPartSize(5 * 1024 * 1024),
+        )->mv(path('aws-s3://dir/a b#%41.csv'), path('aws-s3://dst'));
+
+        static::assertSame(['bucket/dir/a%20b%23%2541.csv', 'bucket/dir/a%20b%23%2541.csv'], $copySources);
+    }
+
     public function test_mv_aborts_and_keeps_the_source_when_a_part_copy_fails(): void
     {
         $calls = [];

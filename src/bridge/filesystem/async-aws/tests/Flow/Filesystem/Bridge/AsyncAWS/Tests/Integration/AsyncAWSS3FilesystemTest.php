@@ -14,6 +14,7 @@ use Flow\Filesystem\Path\Filter\OnlyFiles;
 use Flow\Filesystem\Tests\Context\GlobMatrixContext;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 use function bin2hex;
@@ -278,6 +279,36 @@ final class AsyncAWSS3FilesystemTest extends AsyncAWSS3TestCase
 
         static::assertNull($fs->status(path('aws-s3://var/large.bin')));
         static::assertSame($content, $fs->readFrom(path('aws-s3://var/large_mv.bin'))->content());
+    }
+
+    #[TestWith(['a b#c%41.csv', 16])]
+    #[TestWith(['żółć+100%.csv', 6 * 1024 * 1024])]
+    public function test_round_trip_of_a_name_with_reserved_url_characters(string $name, int $size): void
+    {
+        $fs = aws_s3_filesystem(
+            $this->bucket(),
+            $this->s3Client(),
+            aws_s3_filesystem_options()->withCopyPartSize(5 * 1024 * 1024),
+        );
+        $content = random_bytes($size);
+        $fs
+            ->writeTo(path('aws-s3://reserved/' . $name))
+            ->append($content)
+            ->close();
+
+        $fs->mv(path('aws-s3://reserved/' . $name), path('aws-s3://moved/' . $name));
+
+        static::assertTrue($content === $fs->readFrom(path('aws-s3://moved/' . $name))->content());
+        static::assertNull($fs->status(path('aws-s3://reserved/' . $name)));
+        static::assertSame(
+            ['/moved/' . $name],
+            array_map(
+                static fn(FileStatus $status): string => $status->path->path(),
+                iterator_to_array($fs->list(path('aws-s3://moved/*')), false),
+            ),
+        );
+        static::assertTrue($fs->rm(path('aws-s3://moved/' . $name)));
+        static::assertNull($fs->status(path('aws-s3://moved/' . $name)));
     }
 
     public function test_append_to_an_object_above_copy_part_size(): void
