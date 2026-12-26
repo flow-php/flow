@@ -1,4 +1,4 @@
-## [Unreleased] - 2026-12-24
+## [Unreleased] - 2026-12-26
 
 ### Added
 - [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/filesystem - Path::relativeTo(), the inverse of suffix()** - [@norberttech](https://github.com/norberttech)
@@ -54,6 +54,7 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [6ec51f](https://github.com/flow-php/flow/commit/6ec51f074c5eac4658922830d214cc2ec8662dbc) - **make blueprints present in sitemap** - [@norberttech](https://github.com/norberttech)
 - [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - a write in the root of a filesystem cut the first letter of the file name** - [@norberttech](https://github.com/norberttech)
 - [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - overwrite to a path with repeated separators lost its output** - [@norberttech](https://github.com/norberttech)
 - [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/etl - a failed move of a staged file now fails the commit** - [@norberttech](https://github.com/norberttech)
