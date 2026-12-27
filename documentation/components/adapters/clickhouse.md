@@ -302,6 +302,27 @@ $client->execute($table->toSql());
   `Europe/Warsaw`.
 - A structure field with the name `null` fails at `CREATE TABLE`, because ClickHouse reserves it. Rename the field.
 
+### Creating a Table from a Query
+
+The schema of a query keeps the ClickHouse type of each column, so a new table gets the same types:
+
+```php
+<?php
+
+use function Flow\ClickHouse\DSL\clickhouse_table_options;
+use function Flow\ETL\Adapter\ClickHouse\{from_clickhouse_stream, to_clickhouse_schema_table};
+
+$table = to_clickhouse_schema_table(
+    from_clickhouse_stream($client, 'SELECT id, name FROM users')->schema(),
+    'users_copy',
+    options: clickhouse_table_options(orderBy: ['id']),
+);
+
+$table->columns[0]->type; // 'UInt64', as in the table users
+
+$client->execute($table->toSql());
+```
+
 ### Column Metadata
 
 | Method                                                                | Sets                                                           |

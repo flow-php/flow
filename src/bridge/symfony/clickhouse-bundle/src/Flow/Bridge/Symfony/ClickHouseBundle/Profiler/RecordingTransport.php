@@ -54,6 +54,11 @@ final readonly class RecordingTransport implements Transport
         );
     }
 
+    public function isConnected(): bool
+    {
+        return $this->transport->isConnected();
+    }
+
     public function parameters(): ConnectionParameters
     {
         return $this->transport->parameters();

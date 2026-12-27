@@ -48,6 +48,8 @@ final class ClickHouseExtensionTransport implements Transport
     private const array STATEMENTS_OF_TEXT_COLUMNS = ['DESCRIBE', 'DESC', 'EXPLAIN'];
 
     /** ClickHouse setting in seconds => option of the extension in milliseconds */
+    private const int INSERT_BLOCK_ROWS = 10_000;
+
     private const array TIMEOUT_OPTIONS = [
         'connect_timeout' => 'connect_timeout_ms',
         'max_execution_time' => 'operation_timeout_ms',
@@ -84,7 +86,7 @@ final class ClickHouseExtensionTransport implements Transport
     public function describe(string $sql, array $parameters = []): array
     {
         return $this->columns(
-            'DESCRIBE ' . new OuterLevelSplitter()->asSubquery($sql),
+            'DESCRIBE ' . new OuterLevelSplitter()->asSubquery($sql) . ' SETTINGS print_pretty_type_names = 0',
             $this->extensionParameters($sql, $parameters),
         );
     }
@@ -136,7 +138,11 @@ final class ClickHouseExtensionTransport implements Transport
             return new QuerySummary(null, 0, 0, 0, 0);
         }
 
-        $types = array_column($this->columns("DESCRIBE TABLE {$tableName}", []), 'type', 'name');
+        $types = array_column(
+            $this->columns("DESCRIBE TABLE {$tableName} SETTINGS print_pretty_type_names = 0", []),
+            'type',
+            'name',
+        );
         $inputColumns = [];
 
         foreach ($columns as $position => $column) {
@@ -147,63 +153,129 @@ final class ClickHouseExtensionTransport implements Transport
             $inputColumns[$position] = ['name' => $column, 'type' => $types[$column]];
         }
 
-        $values = new ExtensionInputCaster($inputColumns)->castBlock($rows);
+        $caster = new ExtensionInputCaster($inputColumns);
+        $queryId = bin2hex(random_bytes(16));
+        $connection = null;
+        $written = 0;
 
-        if ($values === []) {
+        foreach (self::blocks($rows) as $block) {
+            try {
+                $values = $caster->castBlock($block);
+            } catch (QueryException $refusal) {
+                throw QueryException::refusedValueAfter($refusal, $written);
+            }
+
+            $connection ??= $this->connection("INSERT INTO {$tableName}");
+
+            try {
+                if ($written === 0) {
+                    $connection->writeStart($tableName, $identifiers, $queryId);
+                }
+
+                $connection->write($values);
+            } catch (ClickHouseException $exception) {
+                if (
+                    $exception->getServerCode() !== 0
+                    || preg_match(self::REFUSED_VALUE, $exception->getMessage()) !== 1
+                ) {
+                    throw $this->failure($connection, $exception, "INSERT INTO {$tableName}", $queryId);
+                }
+
+                // the extension refuses a value before it sends the block, so the connection is still usable
+                $this->idle[] = $connection;
+
+                $matches = [];
+                $namedType = preg_match(self::TYPE_IN_A_REFUSAL, $exception->getMessage(), $matches) === 1
+                    ? $matches[0]
+                    : null;
+                $holders = array_values(array_filter(
+                    $columns,
+                    static fn(string $column): bool => (
+                        $namedType !== null
+                        && preg_match('/\b' . $namedType . '\b/', $types[$column] ?? '') === 1
+                    ),
+                ));
+
+                throw InputColumn::misplacedDate(
+                    $table,
+                    $columns,
+                    $types,
+                    $values,
+                    $written + 1,
+                    $exception,
+                ) ?? QueryException::refusedValueAfter(
+                    QueryException::refusedValue(
+                        count($holders) === 1 ? $holders : $columns,
+                        $exception->getMessage(),
+                        "INSERT INTO {$tableName}",
+                        $queryId,
+                    ),
+                    $written,
+                );
+            } catch (Throwable $error) {
+                // PHP throws an Error for an object in a text column, and a check before the insert costs work for each value
+                throw InputColumn::misplacedDate($table, $columns, $types, $values, $written + 1, $error) ?? $error;
+            }
+
+            $written += count($values);
+        }
+
+        if ($connection === null) {
             return new QuerySummary(null, 0, 0, 0, 0);
         }
 
-        $queryId = bin2hex(random_bytes(16));
-        $connection = $this->connection("INSERT INTO {$tableName}");
-
         try {
-            $connection->insert($tableName, $identifiers, $values, $queryId);
+            $connection->writeEnd();
         } catch (ClickHouseException $exception) {
-            if ($exception->getServerCode() !== 0 || preg_match(self::REFUSED_VALUE, $exception->getMessage()) !== 1) {
-                throw $this->failure($connection, $exception, "INSERT INTO {$tableName}", $queryId);
-            }
-
-            // the extension refuses a value before it sends a request, so the connection is still usable
-            $this->idle[] = $connection;
-
-            $matches = [];
-            $namedType = preg_match(self::TYPE_IN_A_REFUSAL, $exception->getMessage(), $matches) === 1
-                ? $matches[0]
-                : null;
-            $holders = array_values(array_filter(
-                $columns,
-                static fn(string $column): bool => (
-                    $namedType !== null
-                    && preg_match('/\b' . $namedType . '\b/', $types[$column] ?? '') === 1
-                ),
-            ));
-
-            throw InputColumn::misplacedDate(
-                $table,
-                $columns,
-                $types,
-                $values,
-                previous: $exception,
-            ) ?? QueryException::refusedValue(
-                count($holders) === 1 ? $holders : $columns,
-                $exception->getMessage(),
-                "INSERT INTO {$tableName}",
-                $queryId,
-            );
-        } catch (Throwable $error) {
-            // PHP throws an Error for an object in a text column, and a check before the insert costs work for each value
-            throw InputColumn::misplacedDate($table, $columns, $types, $values, previous: $error) ?? $error;
+            throw $this->failure($connection, $exception, "INSERT INTO {$tableName}", $queryId);
         }
 
         $this->idle[] = $connection;
 
-        return new QuerySummary($queryId, null, null, count($values), null);
+        return new QuerySummary($queryId, null, null, $written, null);
+    }
+
+    /**
+     * @param iterable<array<int, mixed>> $rows
+     *
+     * @return Generator<int, non-empty-list<array<int, mixed>>>
+     */
+    private static function blocks(iterable $rows): Generator
+    {
+        $block = [];
+
+        foreach ($rows as $row) {
+            $block[] = $row;
+
+            if (count($block) === self::INSERT_BLOCK_ROWS) {
+                yield $block;
+
+                $block = [];
+            }
+        }
+
+        if ($block !== []) {
+            yield $block;
+        }
     }
 
     // a class constant with these flags is resolved when the object is made, before the check for the extension
     private static function fetchMode(): int
     {
         return ClickHouse::DATE_AS_STRINGS | ClickHouse::UUID_WITH_DASHES | ClickHouse::FIXEDSTRING_BINARY;
+    }
+
+    public function isConnected(): bool
+    {
+        try {
+            $this->connect('SELECT 1', [
+                'receive_timeout_ms' => (int) ((float) ($this->parameters->settings()['connect_timeout'] ?? 5) * 1_000),
+            ]);
+        } catch (QueryException $exception) {
+            return $exception->getCode() === 0 ? false : throw $exception;
+        }
+
+        return true;
     }
 
     public function parameters(): ConnectionParameters
@@ -290,17 +362,13 @@ final class ClickHouseExtensionTransport implements Transport
     }
 
     /**
+     * @param array<string, int> $options
+     *
      * @throws QueryException
      */
-    private function connection(string $sql): ClickHouse
+    private function connect(string $sql, array $options): ClickHouse
     {
         $port = $this->parameters->port() ?? ($this->parameters->secure() ? 9440 : 9000);
-        $idle = array_pop($this->idle);
-
-        if ($idle !== null) {
-            return $idle;
-        }
-
         $timeouts = [];
 
         foreach (self::TIMEOUT_OPTIONS as $setting => $option) {
@@ -318,14 +386,25 @@ final class ClickHouseExtensionTransport implements Transport
                 'database' => $this->parameters->database(),
                 'ssl' => $this->parameters->secure(),
                 ...$timeouts,
+                ...$options,
             ])->setSettings($this->parameters->settings());
         } catch (ClickHouseException $exception) {
-            throw QueryException::cannotConnectToNativePort(
-                $this->parameters->host() . ':' . $port,
-                $exception->getMessage(),
-                $sql,
-            );
+            throw $exception->getServerCode() !== 0
+                ? QueryException::refusedByServer($exception->getServerCode(), $exception->getMessage(), $sql, null)
+                : QueryException::cannotConnectToNativePort(
+                    $this->parameters->host() . ':' . $port,
+                    $exception->getMessage(),
+                    $sql,
+                );
         }
+    }
+
+    /**
+     * @throws QueryException
+     */
+    private function connection(string $sql): ClickHouse
+    {
+        return array_pop($this->idle) ?? $this->connect($sql, []);
     }
 
     /**

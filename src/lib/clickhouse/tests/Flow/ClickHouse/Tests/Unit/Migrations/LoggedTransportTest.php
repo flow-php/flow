@@ -16,6 +16,17 @@ use function iterator_to_array;
 
 final class LoggedTransportTest extends TestCase
 {
+    public function test_is_connected_asks_the_inner_transport_and_logs_nothing(): void
+    {
+        $log = new StatementLog();
+        $inner = new ScriptedTransport();
+        $inner->connected = false;
+
+        static::assertFalse(new LoggedTransport($inner, $log)->isConnected());
+        static::assertSame([], $log->statements());
+        static::assertSame([], $inner->queries);
+    }
+
     public function test_execute_that_fails(): void
     {
         $log = new StatementLog();

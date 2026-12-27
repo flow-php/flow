@@ -762,6 +762,12 @@ final class ParameterTextTest extends TestCase
             ['d' => '1.5', 'b, `c' => null, 'a' => 1],
             '(1,NULL,1.5)',
         ];
+        yield 'Tuple with names by position' => ['Tuple(a UInt8, b String)', [1, 'x'], "(1,'x')"];
+        yield 'Array of Tuple with names by position' => [
+            'Array(Tuple(a UInt8, b String))',
+            [[1, 'x'], [2, 'y']],
+            "[(1,'x'),(2,'y')]",
+        ];
         yield 'Tuple without names' => ['Tuple(Int64, Decimal(18, 2))', [1, '1.5'], '(1,1.5)'];
         yield 'nullable Tuple' => ['Nullable(Tuple(a Int64))', ['a' => 1], '(1)'];
     }
@@ -811,6 +817,16 @@ final class ParameterTextTest extends TestCase
             'Tuple(a Int64, b Int64)',
             ['a' => 1],
             '"c" has the fields a, and the type Tuple(a Int64, b Int64) needs a, b.',
+        ];
+        yield 'list with a missing field' => [
+            'Tuple(a UInt8, b String)',
+            [1],
+            '"c" has the fields 0, and the type Tuple(a UInt8, b String) needs a, b.',
+        ];
+        yield 'list with one field too many' => [
+            'Tuple(a UInt8, b String)',
+            [1, 'x', 2],
+            '"c" has the fields 0, 1, 2, and the type Tuple(a UInt8, b String) needs a, b.',
         ];
         yield 'unknown field' => [
             'Tuple(a Int64)',

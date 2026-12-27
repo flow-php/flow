@@ -52,6 +52,50 @@ final class ConnectionParametersTest extends TestCase
         static::assertSame('my db/x', $parameters->database());
     }
 
+    #[TestWith(["http://u:p@h:8123/db\n", 'database'])]
+    #[TestWith(["http://u:p@h:8123/db\r\n", 'database'])]
+    #[TestWith(["http://u:p\0@h:8123/db", 'password'])]
+    #[TestWith(["http://u:p@h\t:8123/db", 'host'])]
+    public function test_dsn_with_a_raw_control_character(string $dsn, string $field): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs(sprintf(
+            'The %s of the ClickHouse connection has a control character. Remove the character.',
+            $field,
+        ));
+
+        clickhouse_connection_dsn($dsn);
+    }
+
+    #[TestWith(["http://u:p@h:8123/db?max_threads=4\n"])]
+    #[TestWith(["http://u:p@h:8123/db?log_comment=a\tb&max_threads=4"])]
+    #[TestWith(["clickhouse://u:p@h:9000/db?max_threads=4\x7F"])]
+    public function test_dsn_with_a_raw_control_character_in_a_setting(string $dsn): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs(
+            'A setting of the ClickHouse DSN has a control character. Remove the character, or percent-encode it if the setting needs it, for example a tab as "%09".',
+        );
+
+        clickhouse_connection_dsn($dsn);
+    }
+
+    public function test_dsn_keeps_an_encoded_control_character_in_a_setting(): void
+    {
+        static::assertSame(
+            ['format_custom_field_delimiter' => "\t"],
+            clickhouse_connection_dsn('http://u:p@h:8123/db?format_custom_field_delimiter=%09')->settings(),
+        );
+    }
+
+    #[TestWith(['http://u:łódź@h:8123/db', 'łódź'])]
+    #[TestWith(['http://u:%C5%82@h:8123/db', 'ł'])]
+    #[TestWith(['http://u:a b@h:8123/db', 'a b'])]
+    public function test_dsn_keeps_the_password(string $dsn, string $expected): void
+    {
+        static::assertSame($expected, clickhouse_connection_dsn($dsn)->password());
+    }
+
     public function test_dsn_query_fields_are_settings(): void
     {
         static::assertSame(
@@ -138,11 +182,11 @@ final class ConnectionParametersTest extends TestCase
      * @param Closure(string): ConnectionParameters $create
      */
     #[DataProvider('values_of_a_request')]
-    public function test_a_line_break_or_nul_in_a_value_of_the_request(Closure $create, string $field): void
+    public function test_a_control_character_in_a_value_of_the_request(Closure $create, string $field): void
     {
         $messages = [];
 
-        foreach (["\r", "\n", "\0"] as $character) {
+        foreach (["\r", "\n", "\0", "\t", "\x1F", "\x7F"] as $character) {
             try {
                 $create("secret{$character}X-Injected: yes");
             } catch (InvalidArgumentException $exception) {
@@ -153,8 +197,8 @@ final class ConnectionParametersTest extends TestCase
         static::assertSame(
             array_fill(
                 0,
-                3,
-                sprintf('The %s of the ClickHouse connection has a line break or a NUL. Remove the character.', $field),
+                6,
+                sprintf('The %s of the ClickHouse connection has a control character. Remove the character.', $field),
             ),
             $messages,
         );

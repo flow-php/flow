@@ -42,6 +42,11 @@ interface Transport
      */
     public function insert(string $table, array $columns, iterable $rows): QuerySummary;
 
+    /**
+     * @throws QueryException for an error of the server, for example a wrong password
+     */
+    public function isConnected(): bool;
+
     public function parameters(): ConnectionParameters;
 
     /**

@@ -21,6 +21,17 @@ final class ReadOnlyTransportTest extends TestCase
 {
     private const array TREE = [['explain' => 'AlterQuery  a'], ['explain' => ' ExpressionList'], ['explain' => '  x']];
 
+    public function test_is_connected_asks_the_inner_transport_and_logs_nothing(): void
+    {
+        $log = new StatementLog();
+        $inner = new ScriptedTransport();
+        $inner->connected = false;
+
+        static::assertFalse(new ReadOnlyTransport($inner, $log)->isConnected());
+        static::assertSame([], $log->statements());
+        static::assertSame([], $inner->queries);
+    }
+
     public function test_execute_lets_the_server_parse_the_statement(): void
     {
         $log = new StatementLog();

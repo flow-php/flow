@@ -54,13 +54,14 @@ use function iterator_count;
 use function json_decode;
 use function json_encode;
 use function max;
+use function min;
 use function rawurlencode;
 use function sprintf;
 use function str_contains;
 use function str_starts_with;
 use function strlen;
 use function strtolower;
-use function substr_count;
+use function substr;
 use function trim;
 use function usleep;
 
@@ -69,7 +70,10 @@ use const CURLINFO_CONNECT_TIME_T;
 use const CURLINFO_RESPONSE_CODE;
 use const CURLM_OK;
 use const CURLOPT_HEADERFUNCTION;
+use const CURLOPT_POSTFIELDS;
+use const CURLOPT_READFUNCTION;
 use const CURLOPT_SUPPRESS_CONNECT_HEADERS;
+use const CURLOPT_TIMEOUT_MS;
 use const CURLOPT_WRITEFUNCTION;
 use const JSON_ERROR_UTF8;
 use const JSON_PRESERVE_ZERO_FRACTION;
@@ -83,6 +87,10 @@ use const PHP_QUERY_RFC3986;
  */
 final readonly class CurlTransport implements Transport
 {
+    private const int CHECK_LIMIT_MS = 5_000;
+
+    private const int FIRST_READ = 65_536;
+
     private const string FORMAT = 'JSONCompactEachRowWithNamesAndTypes';
 
     private const int HEADER_LINES = 2;
@@ -132,7 +140,10 @@ final readonly class CurlTransport implements Transport
 
     public function describe(string $sql, array $parameters = []): array
     {
-        return $this->columns('DESCRIBE ' . new OuterLevelSplitter()->asSubquery($sql), $parameters);
+        return $this->columns(
+            'DESCRIBE ' . new OuterLevelSplitter()->asSubquery($sql) . ' SETTINGS print_pretty_type_names = 0',
+            $parameters,
+        );
     }
 
     public function execute(string $sql, array $parameters = []): QuerySummary
@@ -157,7 +168,11 @@ final readonly class CurlTransport implements Transport
             return new QuerySummary(null, 0, 0, 0, 0);
         }
 
-        $types = array_column($this->columns("DESCRIBE TABLE {$tableName}", []), 'type', 'name');
+        $types = array_column(
+            $this->columns("DESCRIBE TABLE {$tableName} SETTINGS print_pretty_type_names = 0", []),
+            'type',
+            'name',
+        );
         $declarations = [];
         $expressions = [];
         $jsonConversions = [];
@@ -179,14 +194,18 @@ final readonly class CurlTransport implements Transport
             }
         }
 
+        $requestIsOpen = false;
         $body = $this->body(
             $table,
             $columns,
             $types,
-            $jsonConversions === [] ? $rows : $this->converted($rows, $table, $columns, $jsonConversions),
+            $jsonConversions === []
+                ? $rows
+                : $this->converted($rows, $table, $columns, $jsonConversions, $requestIsOpen),
+            $requestIsOpen,
         );
 
-        if ($body === '') {
+        if (!$body->valid()) {
             return new QuerySummary(null, 0, 0, 0, 0);
         }
 
@@ -206,9 +225,32 @@ final readonly class CurlTransport implements Transport
 
         $headers = [];
 
-        iterator_count($this->lines($sql, [], $settings, 0, $headers, $body));
+        iterator_count($this->lines($sql, [], $settings, 0, $headers, $this->bodyReader($body, $requestIsOpen)));
 
         return $this->summary($headers);
+    }
+
+    public function isConnected(): bool
+    {
+        $connectTimeoutMs = $this->options->connectTimeoutMs();
+        $limitMs = $connectTimeoutMs === 0 ? self::CHECK_LIMIT_MS : $connectTimeoutMs;
+        $headers = [];
+
+        try {
+            iterator_count($this->lines(
+                'SELECT 1',
+                [],
+                [],
+                0,
+                $headers,
+                null,
+                $this->options->timeoutMs() === 0 ? $limitMs : min($limitMs, $this->options->timeoutMs()),
+            ));
+        } catch (QueryException $exception) {
+            return $exception->getCode() === 0 ? false : throw $exception;
+        }
+
+        return true;
     }
 
     public function parameters(): ConnectionParameters
@@ -391,15 +433,19 @@ final readonly class CurlTransport implements Transport
      * @param iterable<list<mixed>> $rows
      *
      * @throws InvalidArgumentException
+     *
+     * @return Generator<int, string> one line for each row
      */
-    private function body(string $table, array $columns, array $types, iterable $rows): string
+    private function body(string $table, array $columns, array $types, iterable $rows, bool &$requestIsOpen): Generator
     {
-        $body = '';
+        $number = 0;
         $precision = new RoundTripPrecision();
-        $precision->force();
 
-        try {
-            foreach ($rows as $row) {
+        foreach ($rows as $row) {
+            $number++;
+            $precision->force();
+
+            try {
                 $line =
                     json_encode(
                         $row,
@@ -408,39 +454,69 @@ final readonly class CurlTransport implements Transport
                         | JSON_UNESCAPED_SLASHES
                         | JSON_UNESCAPED_UNICODE,
                     ) . "\n";
-
-                // the end of the key "timezone_type" of a date object: PHP searches by the first byte, and "z" is rare
-                if (str_contains($line, 'zone_type":')) {
-                    $misplacedDate = InputColumn::misplacedDate(
+            } catch (JsonException $exception) {
+                throw $this->refusedRow(
+                    sprintf(
+                        'Row %d for ClickHouse table "%s" cannot be written as JSON: %s.',
+                        $number,
                         $table,
-                        $columns,
-                        $types,
-                        [$row],
-                        substr_count($body, "\n") + 1,
-                    );
-
-                    if ($misplacedDate !== null) {
-                        throw $misplacedDate;
-                    }
-                }
-
-                $body .= $line;
+                        $exception->getMessage(),
+                    ),
+                    $requestIsOpen,
+                    $exception,
+                );
+            } finally {
+                $precision->restore();
             }
-        } catch (JsonException $exception) {
-            throw new InvalidArgumentException(
-                sprintf(
-                    'Row %d for ClickHouse table "%s" cannot be written as JSON: %s.',
-                    substr_count($body, "\n") + 1,
-                    $table,
-                    $exception->getMessage(),
-                ),
-                previous: $exception,
-            );
-        } finally {
-            $precision->restore();
-        }
 
-        return $body;
+            // the end of the key "timezone_type" of a date object: PHP searches by the first byte, and "z" is rare
+            if (str_contains($line, 'zone_type":')) {
+                $misplacedDate = InputColumn::misplacedDate($table, $columns, $types, [$row], $number);
+
+                if ($misplacedDate !== null) {
+                    throw $this->refusedRow($misplacedDate->getMessage(), $requestIsOpen);
+                }
+            }
+
+            yield $line;
+        }
+    }
+
+    /**
+     * @param Generator<int, string> $body
+     *
+     * @throws InvalidArgumentException
+     *
+     * @return Closure(CurlHandle, mixed, int): string
+     */
+    private function bodyReader(Generator $body, bool &$requestIsOpen): Closure
+    {
+        $buffer = '';
+        $offset = 0;
+        $fill = static function (int $length) use ($body, &$buffer, &$offset): void {
+            if ((strlen($buffer) - $offset) >= $length) {
+                return;
+            }
+
+            $buffer = substr($buffer, $offset);
+            $offset = 0;
+
+            for (; strlen($buffer) < $length && $body->valid(); $body->next()) {
+                $buffer .= $body->current();
+            }
+        };
+
+        // a refused row in the first buffer stops the insert before the request
+        $fill(self::FIRST_READ);
+        $requestIsOpen = true;
+
+        return static function (CurlHandle $_, mixed $_stream, int $length) use ($fill, &$buffer, &$offset): string {
+            $fill($length);
+            $chunk = substr($buffer, $offset, $length);
+            $offset += strlen($chunk);
+
+            return $chunk;
+        };
     }
 
     /**
@@ -492,8 +568,13 @@ final readonly class CurlTransport implements Transport
      *
      * @return Generator<int, list<mixed>>
      */
-    private function converted(iterable $rows, string $table, array $columns, array $jsonConversions): Generator
-    {
+    private function converted(
+        iterable $rows,
+        string $table,
+        array $columns,
+        array $jsonConversions,
+        bool &$requestIsOpen,
+    ): Generator {
         $number = 0;
 
         foreach ($rows as $row) {
@@ -507,22 +588,28 @@ final readonly class CurlTransport implements Transport
                 try {
                     $row[$position] = $conversion($row[$position]);
                 } catch (OutOfRangeException $refusedDate) {
-                    throw new InvalidArgumentException(sprintf(
-                        'Row %d for ClickHouse table "%s" has the date %s in column "%s", and ClickHouse reads only the years 1 to 9999.',
-                        $number,
-                        $table,
-                        $refusedDate->getMessage(),
-                        $columns[$position],
-                    ));
+                    throw $this->refusedRow(
+                        sprintf(
+                            'Row %d for ClickHouse table "%s" has the date %s in column "%s", and ClickHouse reads only the years 1 to 9999.',
+                            $number,
+                            $table,
+                            $refusedDate->getMessage(),
+                            $columns[$position],
+                        ),
+                        $requestIsOpen,
+                    );
                 } catch (LengthException $refusedList) {
-                    throw new InvalidArgumentException(sprintf(
-                        'Row %d for ClickHouse table "%s" has a list of %d values in column "%s", and %s. Pass one value for each element.',
-                        $number,
-                        $table,
-                        $refusedList->getCode(),
-                        $columns[$position],
-                        $refusedList->getMessage(),
-                    ));
+                    throw $this->refusedRow(
+                        sprintf(
+                            'Row %d for ClickHouse table "%s" has a list of %d values in column "%s", and %s. Pass one value for each element.',
+                            $number,
+                            $table,
+                            $refusedList->getCode(),
+                            $columns[$position],
+                            $refusedList->getMessage(),
+                        ),
+                        $requestIsOpen,
+                    );
                 }
             }
 
@@ -534,6 +621,7 @@ final readonly class CurlTransport implements Transport
      * @param array<string, Parameter> $parameters
      * @param array<string, string> $settings
      * @param array<string, string> $headers filled when the response starts
+     * @param null|Closure(CurlHandle, mixed, int): string $body
      *
      * @throws InvalidArgumentException
      * @throws QueryException
@@ -546,7 +634,8 @@ final readonly class CurlTransport implements Transport
         array $settings,
         int $headerLines,
         array &$headers,
-        ?string $body = null,
+        ?Closure $body = null,
+        int $timeoutMs = 0,
     ): Generator {
         $url = $this->url();
         $query = $this->urlQuery($sql, $parameters, $settings);
@@ -564,9 +653,27 @@ final readonly class CurlTransport implements Transport
         $handle = curl_init();
         $multi = curl_multi_init();
 
+        $curlOptions = $this->options->toCurlOptions(
+            $url . $query,
+            $body === null ? $sql : '',
+            $body === null
+                ? $this->requestHeaders()
+                : [...$this->requestHeaders(), 'Transfer-Encoding: chunked', 'Expect:'],
+        );
+
+        if ($body !== null) {
+            // curl does not call the read function when it has post fields, also empty ones
+            unset($curlOptions[CURLOPT_POSTFIELDS]);
+            $curlOptions[CURLOPT_READFUNCTION] = $body;
+        }
+
+        if ($timeoutMs > 0) {
+            $curlOptions[CURLOPT_TIMEOUT_MS] = $timeoutMs;
+        }
+
         curl_setopt_array(
             $handle,
-            $this->options->toCurlOptions($url . $query, $body ?? $sql, $this->requestHeaders())
+            $curlOptions
             + [
                 // the answer of a proxy to CONNECT is not the response of ClickHouse
                 CURLOPT_SUPPRESS_CONNECT_HEADERS => true,
@@ -641,6 +748,19 @@ final readonly class CurlTransport implements Transport
             curl_multi_remove_handle($multi, $handle);
             curl_multi_close($multi);
         }
+    }
+
+    private function refusedRow(
+        string $message,
+        bool $requestIsOpen,
+        ?JsonException $previous = null,
+    ): InvalidArgumentException {
+        return new InvalidArgumentException(
+            $requestIsOpen
+                ? $message . ' The request was already open, so the server can keep rows before this one.'
+                : $message,
+            previous: $previous,
+        );
     }
 
     /**

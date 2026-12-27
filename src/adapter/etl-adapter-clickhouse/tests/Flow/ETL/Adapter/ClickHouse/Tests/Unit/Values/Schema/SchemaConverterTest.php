@@ -605,6 +605,14 @@ final class SchemaConverterTest extends TestCase
         static::assertTrue($table->isEqual(to_clickhouse_schema_table($schema, 'orders', options: $table->options)));
     }
 
+    public function test_definition_of_a_column_without_a_table(): void
+    {
+        static::assertEquals(
+            int_schema('id', metadata: ClickHouseMetadata::type('UInt32')),
+            new SchemaConverter()->toFlowDefinition(clickhouse_column('id', 'UInt32')),
+        );
+    }
+
     public function test_type_that_flow_refuses(): void
     {
         $this->expectExceptionMessageIsOrContains('Column "data": ClickHouse type "JSON" has no Flow type.');

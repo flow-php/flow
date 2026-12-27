@@ -12,6 +12,10 @@ use function is_string;
 use function ltrim;
 use function parse_str;
 use function parse_url;
+use function preg_match;
+use function preg_replace_callback;
+use function rawurldecode;
+use function rawurlencode;
 use function str_starts_with;
 use function urldecode;
 
@@ -51,7 +55,7 @@ final readonly class DsnParser
             throw DsnParserException::missingDatabase();
         }
 
-        return $database;
+        return rawurldecode($database);
     }
 
     /**
@@ -70,24 +74,48 @@ final readonly class DsnParser
     {
         $this->validateScheme($dsn);
 
-        $parts = parse_url($dsn);
+        $parts = parse_url(
+            preg_replace_callback(
+                '/[\x00-\x20\x7F-\xFF]/',
+                static fn(array $match): string => rawurlencode($match[0]),
+                $dsn,
+            ) ?? $dsn,
+        );
 
         if ($parts === false) {
             throw DsnParserException::invalidDsn($dsn);
         }
 
+        $database = $this->parseDatabase($parts);
+        $host = rawurldecode($parts['host'] ?? 'localhost');
+        $user = array_key_exists('user', $parts) ? urldecode($parts['user']) : null;
+        $password = array_key_exists('pass', $parts) ? urldecode($parts['pass']) : null;
+
+        foreach ([
+            'database' => $database,
+            'host' => $host,
+            'password' => $password,
+            'user' => $user,
+        ] as $part => $value) {
+            if ($value !== null && preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
+                throw DsnParserException::controlCharacter($part);
+            }
+        }
+
         return [
-            'dbname' => $this->parseDatabase($parts),
-            'host' => $parts['host'] ?? 'localhost',
+            'dbname' => $database,
+            'host' => $host,
             'port' => $parts['port'] ?? 5432,
-            'user' => array_key_exists('user', $parts) ? urldecode($parts['user']) : null,
-            'password' => array_key_exists('pass', $parts) ? urldecode($parts['pass']) : null,
+            'user' => $user,
+            'password' => $password,
             'options' => $this->parseOptions($parts),
         ];
     }
 
     /**
      * @param array<string, mixed> $parts
+     *
+     * @throws DsnParserException
      *
      * @return array<string, string>
      */
@@ -104,6 +132,10 @@ final readonly class DsnParser
 
         foreach ($parsed as $key => $value) {
             if (in_array($key, ConnectionParameters::OPTION_KEYS, true) && is_string($value)) {
+                if (preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
+                    throw DsnParserException::controlCharacter("option {$key}");
+                }
+
                 $options[$key] = $value;
             }
         }

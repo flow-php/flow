@@ -15,6 +15,8 @@ use function preg_match;
 use function preg_replace;
 use function rtrim;
 use function sprintf;
+use function str_replace;
+use function str_starts_with;
 use function strlen;
 use function substr;
 
@@ -25,6 +27,8 @@ final class QueryException extends RuntimeException
     private const int BODY_PREVIEW_LENGTH = 200;
 
     private const int QUERY_LENGTH = 1_000;
+
+    private const string NO_ROW_SENT = ' before it sent a row.';
 
     public const int SERVER_MESSAGE_LENGTH = 2_000;
 
@@ -218,6 +222,10 @@ final class QueryException extends RuntimeException
 
     public static function refusedByServer(int $code, string $serverMessage, string $query, ?string $queryId): self
     {
+        $serverMessage = str_starts_with($serverMessage, 'DB::Exception: ')
+            ? substr($serverMessage, 15)
+            : $serverMessage;
+
         return new self(
             sprintf(
                 'ClickHouse refused the query (code %d): %s',
@@ -242,7 +250,7 @@ final class QueryException extends RuntimeException
     ): self {
         return new self(
             sprintf(
-                '%s "%s": %s. The clickhouse extension refused the value before it sent a row.',
+                '%s "%s": %s. The clickhouse extension refused the value' . self::NO_ROW_SENT,
                 count($columns) === 1 ? 'Column' : 'One of the columns',
                 implode('", "', $columns),
                 rtrim($extensionMessage, '.'),
@@ -250,6 +258,22 @@ final class QueryException extends RuntimeException
             $query,
             $queryId,
         );
+    }
+
+    public static function refusedValueAfter(self $refusal, int $storedRows): self
+    {
+        return $storedRows === 0
+            ? $refusal
+            : new self(
+                str_replace(
+                    self::NO_ROW_SENT,
+                    sprintf('. The %d rows of the blocks before it are stored.', $storedRows),
+                    $refusal->getMessage(),
+                ),
+                null,
+                $refusal->queryId,
+                previous: $refusal,
+            );
     }
 
     public static function rowIsNotJson(int $row, string $query, ?string $queryId, JsonException $previous): self

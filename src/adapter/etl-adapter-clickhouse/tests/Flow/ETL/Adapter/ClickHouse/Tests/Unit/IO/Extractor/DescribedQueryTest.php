@@ -10,6 +10,7 @@ use Flow\ClickHouse\Tests\Double\ScriptedTransport;
 use Flow\ETL\Adapter\ClickHouse\IO\Extractor\ClickHouseStreamExtractor;
 use Flow\ETL\Adapter\ClickHouse\IO\Extractor\DescribedQuery;
 use Flow\ETL\Adapter\ClickHouse\Tests\Mother\ClientMother;
+use Flow\ETL\Adapter\ClickHouse\Values\Schema\ClickHouseMetadata;
 use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Cardinality;
@@ -42,7 +43,7 @@ final class DescribedQueryTest extends FlowTestCase
             static::assertSame($error, $e);
         }
 
-        static::assertEquals(schema(int_schema('id')), $query->schema());
+        static::assertEquals(schema(int_schema('id', metadata: ClickHouseMetadata::type('UInt8'))), $query->schema());
     }
 
     #[TestWith(['JSON', 'ClickHouse type "JSON" has no Flow type'])]
@@ -106,10 +107,45 @@ final class DescribedQueryTest extends FlowTestCase
         static::assertSame(['describe'], $transport->calls);
     }
 
+    #[TestWith(['UInt64', ['clickhouse_column_type' => 'UInt64']])]
+    #[TestWith(['Nullable(UInt64)', ['clickhouse_column_type' => 'Nullable(UInt64)']])]
+    #[TestWith([
+        'Decimal(18, 4)',
+        [
+            'clickhouse_column_precision' => 18,
+            'clickhouse_column_scale' => 4,
+        ],
+    ])]
+    #[TestWith(['LowCardinality(String)', ['clickhouse_column_type' => 'LowCardinality(String)']])]
+    #[TestWith(['FixedString(4)', ['clickhouse_column_type' => 'FixedString(4)']])]
+    #[TestWith(["Enum8('a' = 1, 'b' = 2)", ['clickhouse_column_type' => "Enum8('a' = 1, 'b' = 2)"]])]
+    #[TestWith(['DateTime64(3)', ['clickhouse_column_type' => 'DateTime64(3)']])]
+    #[TestWith(['Float32', ['clickhouse_column_type' => 'Float32']])]
+    #[TestWith(['UInt32', ['clickhouse_column_type' => 'UInt32']])]
+    #[TestWith(['Int64', []])]
+    #[TestWith(['Date32', []])]
+    #[TestWith(['UUID', []])]
+    public function test_the_metadata_of_a_column(string $type, array $metadata): void
+    {
+        static::assertEquals(
+            $metadata,
+            new DescribedQuery(
+                ClientMother::on(new ScriptedTransport()->willDescribe([['name' => 'c', 'type' => $type]])),
+                'SELECT c FROM t',
+                [],
+                ClickHouseStreamExtractor::class,
+            )
+                ->schema()
+                ->get('c')
+                ->metadata()
+                ->normalize(),
+        );
+    }
+
     public function test_an_override_of_the_types_map_of_the_client(): void
     {
         static::assertEquals(
-            schema(json_schema('payload', nullable: true)),
+            schema(json_schema('payload', nullable: true, metadata: ClickHouseMetadata::type('Nullable(JSON)'))),
             new DescribedQuery(
                 ClientMother::on(
                     new ScriptedTransport()->willDescribe([['name' => 'payload', 'type' => 'Nullable(JSON)']]),
@@ -177,9 +213,13 @@ final class DescribedQueryTest extends FlowTestCase
         static::assertEquals(
             schema(
                 string_schema('a', nullable: true),
-                string_schema('b', nullable: true),
+                string_schema(
+                    'b',
+                    nullable: true,
+                    metadata: ClickHouseMetadata::type('LowCardinality(Nullable(String))'),
+                ),
                 string_schema('c'),
-                string_schema('d'),
+                string_schema('d', metadata: ClickHouseMetadata::type('LowCardinality(String)')),
             ),
             new DescribedQuery(
                 ClientMother::on(new ScriptedTransport()->willDescribe([

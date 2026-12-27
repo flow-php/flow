@@ -132,6 +132,16 @@ final readonly class SchemaConverter
 
     /**
      * @throws TypeMappingException
+     *
+     * @return Definition<mixed>
+     */
+    public function toFlowDefinition(Column $column): Definition
+    {
+        return $this->toDefinition($column, [], null, null);
+    }
+
+    /**
+     * @throws TypeMappingException
      */
     public function toFlowSchema(Table $table): Schema
     {

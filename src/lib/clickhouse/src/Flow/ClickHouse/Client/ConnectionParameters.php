@@ -12,11 +12,13 @@ use function array_keys;
 use function explode;
 use function in_array;
 use function parse_url;
+use function preg_match;
+use function preg_replace_callback;
 use function rawurldecode;
+use function rawurlencode;
 use function sprintf;
 use function str_contains;
 use function str_starts_with;
-use function strpbrk;
 use function strtolower;
 use function substr;
 use function urldecode;
@@ -75,9 +77,9 @@ final readonly class ConnectionParameters
             'password' => $password,
             'user' => $user,
         ] as $field => $value) {
-            if ($value !== null && strpbrk($value, "\r\n\0") !== false) {
+            if ($value !== null && preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
                 throw new InvalidArgumentException(sprintf(
-                    'The %s of the ClickHouse connection has a line break or a NUL. Remove the character.',
+                    'The %s of the ClickHouse connection has a control character. Remove the character.',
                     $field,
                 ));
             }
@@ -125,7 +127,13 @@ final readonly class ConnectionParameters
      */
     public static function fromDsn(#[SensitiveParameter] string $dsn): self
     {
-        $parts = parse_url($dsn);
+        $parts = parse_url(
+            preg_replace_callback(
+                '/[\x00-\x20\x7F-\xFF]/',
+                static fn(array $match): string => rawurlencode($match[0]),
+                $dsn,
+            ) ?? $dsn,
+        );
 
         if ($parts === false) {
             throw new InvalidArgumentException(
@@ -160,6 +168,12 @@ final readonly class ConnectionParameters
             );
         }
 
+        if (preg_match('/\?[^#]*[\x00-\x1F\x7F]/', $dsn) === 1) {
+            throw new InvalidArgumentException(
+                'A setting of the ClickHouse DSN has a control character. Remove the character, or percent-encode it if the setting needs it, for example a tab as "%09".',
+            );
+        }
+
         $settings = [];
 
         foreach (explode('&', $parts['query'] ?? '') as $field) {
@@ -179,7 +193,7 @@ final readonly class ConnectionParameters
 
         return new self(
             database: $database === '' ? 'default' : rawurldecode($database),
-            host: $parts['host'],
+            host: rawurldecode($parts['host']),
             port: $parts['port'] ?? null,
             user: rawurldecode($parts['user'] ?? 'default'),
             password: array_key_exists('pass', $parts) ? rawurldecode($parts['pass']) : null,

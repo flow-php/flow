@@ -16,6 +16,7 @@ use Stringable;
 
 use function abs;
 use function array_all;
+use function array_combine;
 use function array_diff_key;
 use function array_is_list;
 use function array_key_exists;
@@ -906,6 +907,10 @@ final readonly class ParameterText
                 default => $field,
             }] =
                 $matches[2] ?? '';
+        }
+
+        if (array_is_list($values) && count($values) === count($types)) {
+            $values = array_combine(array_keys($types), $values);
         }
 
         if (count($types) !== count($values) || array_diff_key($types, $values) !== []) {

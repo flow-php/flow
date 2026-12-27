@@ -378,13 +378,7 @@ final readonly class Client
      */
     public function isConnected(): bool
     {
-        try {
-            $this->fetch('SELECT 1');
-        } catch (QueryException $e) {
-            return $e->getCode() === 0 ? false : throw $e;
-        }
-
-        return true;
+        return $this->transport->isConnected();
     }
 
     public function parameters(): ConnectionParameters

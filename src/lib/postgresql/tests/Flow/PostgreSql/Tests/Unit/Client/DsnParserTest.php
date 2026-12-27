@@ -6,6 +6,7 @@ namespace Flow\PostgreSql\Tests\Unit\Client;
 
 use Flow\PostgreSql\Client\DsnParser;
 use Flow\PostgreSql\Client\DsnParserException;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class DsnParserTest extends TestCase
@@ -119,6 +120,38 @@ final class DsnParserTest extends TestCase
 
         static::assertStringNotContainsString('user=', $params->toString());
         static::assertStringNotContainsString('password=', $params->toString());
+    }
+
+    public function test_parse_keeps_a_raw_password_that_is_not_ascii(): void
+    {
+        static::assertStringContainsString('password=łódź', $this->parser->parse('pgsql://u:łódź@h/db')->toString());
+    }
+
+    #[TestWith(["pgsql://u:p@h/db\n", 'database'])]
+    #[TestWith(['pgsql://u:p@h/db%0A', 'database'])]
+    #[TestWith(["pgsql://u:p@h\t/db", 'host'])]
+    #[TestWith(["pgsql://u:p\n@h/db", 'password'])]
+    #[TestWith(["pgsql://u\n:p@h/db", 'user'])]
+    #[TestWith(["pgsql://u\x7F:p@h/db", 'user'])]
+    #[TestWith(["pgsql://u:p@h/db?sslmode=require\n", 'option sslmode'])]
+    #[TestWith(["pgsql://u:p@h/db?application_name=a\tb&sslmode=require", 'option application_name'])]
+    public function test_parse_refuses_a_control_character(string $dsn, string $part): void
+    {
+        $this->expectExceptionObject(
+            new DsnParserException("The {$part} of the PostgreSQL DSN has a control character. Remove the character."),
+        );
+
+        $this->parser->parse($dsn);
+    }
+
+    public function test_parse_keeps_raw_and_encoded_characters_of_the_host_and_the_database(): void
+    {
+        static::assertSame(
+            $this->parser->parse('pgsql://u:p@h%C3%B3st/my%20d%C3%B3m+1')->toString(),
+            $this->parser->parse('pgsql://u:p@hóst/my dóm+1')->toString(),
+        );
+        static::assertStringContainsString('host=hóst', $this->parser->parse('pgsql://u:p@hóst/db')->toString());
+        static::assertStringContainsString('my dóm+1', $this->parser->parse('pgsql://u:p@h/my dóm+1')->toString());
     }
 
     public function test_parse_keeps_option_keys_added_in_postgresql_16_to_18(): void
