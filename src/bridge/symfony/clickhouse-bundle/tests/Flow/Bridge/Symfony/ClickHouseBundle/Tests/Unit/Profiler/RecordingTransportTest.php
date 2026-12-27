@@ -42,6 +42,14 @@ final class RecordingTransportTest extends TestCase
         $this->transport = new RecordingTransport($this->inner, $this->recorder, 'reports');
     }
 
+    public function test_is_connected_records_no_query(): void
+    {
+        $this->inner->connected = false;
+
+        static::assertFalse($this->transport->isConnected());
+        static::assertCount(0, $this->recorder->queries());
+    }
+
     public function test_execute(): void
     {
         $summary = new QuerySummary('q1', 10, 100, 3, 30);

@@ -8,6 +8,8 @@ use Flow\ClickHouse\Client\Client;
 use Flow\ClickHouse\Client\Transport;
 use Flow\ClickHouse\Exception\QueryException;
 use Flow\ClickHouse\Exception\TypeMappingException;
+use Flow\ClickHouse\Schema\Column;
+use Flow\ETL\Adapter\ClickHouse\Values\Schema\SchemaConverter;
 use Flow\ETL\Foundation\Exception\SchemaMismatchException;
 use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Values\Cardinality;
@@ -15,7 +17,6 @@ use Flow\ETL\Values\Column\Backend;
 use Flow\ETL\Values\Rows;
 use Flow\ETL\Values\Rows\RowsBuilder;
 use Flow\ETL\Values\Schema;
-use Flow\ETL\Values\Schema\Definitions;
 
 use function count;
 use function min;
@@ -126,19 +127,22 @@ final class DescribedQuery
             return $this->schema;
         }
 
+        $converter = new SchemaConverter($this->client->typesMap());
         $definitions = [];
 
         foreach ($this->columns() as $column) {
             try {
-                $type = $this->client->typesMap()->toFlowType($column['type']);
+                $definitions[] = $converter->toFlowDefinition(new Column($column['name'], $column['type']));
             } catch (TypeMappingException $refusal) {
                 throw $this->refusal = SchemaNotDerivableException::extractor(
                     $this->extractor,
-                    sprintf('column "%s": %s', $column['name'], rtrim($refusal->getMessage(), '.')),
+                    sprintf(
+                        'column "%s": %s',
+                        $column['name'],
+                        rtrim(($refusal->getPrevious() ?? $refusal)->getMessage(), '.'),
+                    ),
                 );
             }
-
-            $definitions[] = Definitions::of($column['name'], $type);
         }
 
         return $this->schema = new Schema(...$definitions);

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Flow\ClickHouse\Tests\Integration\Client;
 
 use ArrayIterator;
+use Closure;
+use DateTimeImmutable;
 use Error;
 use Flow\ClickHouse\Client\QuerySummary;
 use Flow\ClickHouse\Exception\QueryException;
@@ -18,12 +20,16 @@ use stdClass;
 
 use function array_fill;
 use function bin2hex;
+use function explode;
+use function Flow\ClickHouse\DSL\clickhouse_client;
 use function Flow\ClickHouse\DSL\clickhouse_extension_transport;
 use function Flow\ClickHouse\DSL\clickhouse_native_connection_params;
 use function hrtime;
 use function iterator_to_array;
 use function random_bytes;
 use function str_replace;
+use function stream_socket_get_name;
+use function stream_socket_server;
 
 use const INF;
 use const NAN;
@@ -566,6 +572,212 @@ final class ClickHouseExtensionTransportTest extends ClickHouseTestCase
                 $exception->getMessage(),
             );
         }
+    }
+
+    public function test_is_connected_throws_the_error_of_the_server_for_an_unknown_database(): void
+    {
+        $native = $this->transport('extension')->parameters();
+
+        try {
+            clickhouse_client(clickhouse_extension_transport(clickhouse_native_connection_params(
+                'flow_no_such_database',
+                $native->host(),
+                $native->port(),
+                $native->user(),
+                $native->password(),
+            )))->isConnected();
+            static::fail('An unknown database was accepted.');
+        } catch (QueryException $exception) {
+            static::assertSame(81, $exception->getCode());
+            static::assertStringNotContainsString('DB::Exception: ', $exception->getMessage());
+        }
+    }
+
+    public function test_is_connected_throws_the_error_of_the_server_for_a_wrong_password(): void
+    {
+        $native = $this->transport('extension')->parameters();
+
+        try {
+            clickhouse_client(clickhouse_extension_transport(clickhouse_native_connection_params(
+                $native->database(),
+                $native->host(),
+                $native->port(),
+                $native->user(),
+                'not the password',
+            )))->isConnected();
+            static::fail('A wrong password was accepted.');
+        } catch (QueryException $exception) {
+            static::assertSame(516, $exception->getCode());
+        }
+    }
+
+    public function test_is_connected_is_false_for_a_closed_port(): void
+    {
+        $native = $this->transport('extension')->parameters();
+
+        static::assertFalse(
+            clickhouse_client(clickhouse_extension_transport(clickhouse_native_connection_params(
+                $native->database(),
+                $native->host(),
+                1,
+                $native->user(),
+                $native->password(),
+            )))->isConnected(),
+        );
+    }
+
+    public function test_describe_gives_the_type_of_a_tuple_on_one_line(): void
+    {
+        static::assertSame(
+            [['name' => 't', 'type' => 'Tuple(a UInt8, b String)']],
+            $this->transport('extension')->describe("SELECT CAST((1, {s:String}), 'Tuple(a UInt8, b String)') AS t", [
+                's' => 'x',
+            ]),
+        );
+    }
+
+    public function test_an_insert_sends_its_blocks_while_the_rows_are_read(): void
+    {
+        $this->createTable('extension_streamed', 'id UInt32');
+        $observer = $this->client('curl');
+        $count = 20_001;
+        $running = 0;
+        /** @var Closure(): iterable<list<mixed>> $rows */
+        $rows = static function () use ($observer, $count, &$running): iterable {
+            for ($id = 1; $id <= $count; $id++) {
+                if ($id === $count) {
+                    $running = $observer->fetchScalarInt(
+                        "SELECT count() FROM system.processes WHERE query_kind = 'Insert' AND query LIKE '%extension_streamed%'",
+                    );
+                }
+
+                yield [$id];
+            }
+        };
+
+        $summary = $this->transport('extension')->insert('extension_streamed', ['id'], $rows());
+
+        static::assertSame(1, $running);
+        static::assertSame($count, $summary->writtenRows);
+        static::assertSame($count, $observer->fetchScalarInt('SELECT uniqExact(id) FROM extension_streamed'));
+    }
+
+    public function test_a_value_refused_in_a_later_block_leaves_the_blocks_before_it(): void
+    {
+        $this->createTable('extension_refused_block', 'id UInt32, v String');
+        $client = $this->client('extension');
+        $sent = 20_000;
+        /** @var Closure(): iterable<list<mixed>> $rows */
+        $rows = static function () use ($sent): iterable {
+            for ($id = 1; $id <= $sent; $id++) {
+                yield [$id, 'a'];
+            }
+
+            yield [$sent + 1, new DateTimeImmutable('2027-01-04 12:00:00')];
+        };
+
+        try {
+            $client->insert('extension_refused_block', ['id', 'v'], $rows());
+            static::fail('The date object was accepted.');
+        } catch (InvalidArgumentException $exception) {
+            static::assertStringStartsWith(
+                'Row '
+                . ($sent + 1)
+                . ' for ClickHouse table "extension_refused_block" has a date object in column "v" of type String',
+                $exception->getMessage(),
+            );
+        }
+
+        static::assertSame($sent, $client->fetchScalarInt('SELECT count() FROM extension_refused_block'));
+    }
+
+    public function test_an_insert_works_after_the_extension_refused_a_value_in_a_later_block(): void
+    {
+        $this->createTable('extension_refused_value_block', 'id UInt32');
+        $client = $this->client('extension');
+        /** @var Closure(): iterable<list<mixed>> $rows */
+        $rows = static function (): iterable {
+            for ($id = 1; $id <= 20_000; $id++) {
+                yield [$id];
+            }
+
+            yield ['not a number'];
+        };
+
+        try {
+            $client->insert('extension_refused_value_block', ['id'], $rows());
+            static::fail('The text was accepted as a number.');
+        } catch (QueryException $exception) {
+            static::assertStringContainsString(
+                'The clickhouse extension refused the value. The 20000 rows of the blocks before it are stored.',
+                $exception->getMessage(),
+            );
+        }
+
+        static::assertSame(20_000, $client->fetchScalarInt('SELECT count() FROM extension_refused_value_block'));
+
+        $client->insert('extension_refused_value_block', ['id'], [[30_001], [30_002]]);
+
+        static::assertSame(20_002, $client->fetchScalarInt('SELECT uniqExact(id) FROM extension_refused_value_block'));
+    }
+
+    public function test_is_connected_is_false_within_the_connect_timeout_for_a_server_that_never_answers(): void
+    {
+        $silent = stream_socket_server('tcp://127.0.0.1:0');
+        static::assertIsResource($silent);
+        $start = hrtime(true);
+
+        static::assertFalse(
+            clickhouse_extension_transport(clickhouse_native_connection_params(
+                'flow',
+                '127.0.0.1',
+                (int) explode(':', (string) stream_socket_get_name($silent, false))[1],
+            )->withSettings(['connect_timeout' => '0.2']))->isConnected(),
+        );
+        static::assertLessThan(2.0, (hrtime(true) - $start) / 1e9);
+    }
+
+    public function test_a_refusal_of_a_bool_in_a_later_block_says_how_many_rows_are_stored(): void
+    {
+        $this->createTable('extension_refused_bool_block', 'id UInt32');
+        $client = $this->client('extension');
+        /** @var Closure(): iterable<list<mixed>> $rows */
+        $rows = static function (): iterable {
+            for ($id = 1; $id <= 20_000; $id++) {
+                yield [$id];
+            }
+
+            yield [true];
+        };
+
+        try {
+            $client->insert('extension_refused_bool_block', ['id'], $rows());
+            static::fail('The bool was accepted as a number.');
+        } catch (QueryException $exception) {
+            static::assertSame(
+                'Column "id": a bool is no number of this column. The clickhouse extension refused the value. The 20000 rows of the blocks before it are stored.',
+                $exception->getMessage(),
+            );
+        }
+
+        static::assertSame(20_000, $client->fetchScalarInt('SELECT count() FROM extension_refused_bool_block'));
+    }
+
+    public function test_an_insert_names_the_type_of_a_tuple_on_one_line(): void
+    {
+        $this->createTable('extension_tuple_type', 'v Array(Array(Tuple(a UInt8, b String)))');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIs(
+            'Column "v" has ClickHouse type "Array(Array(Tuple(a UInt8, b String)))", which the clickhouse extension cannot write. Use clickhouse_curl_transport().',
+        );
+
+        $this->transport('extension')->insert('extension_tuple_type', ['v'], [[[]]]);
+    }
+
+    public function test_is_connected_without_a_connect_timeout_setting(): void
+    {
+        static::assertTrue($this->transport('extension')->isConnected());
     }
 
     public function test_an_exception_of_the_consumer_comes_out_unchanged(): void

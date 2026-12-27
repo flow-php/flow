@@ -97,7 +97,6 @@ final class ClientTest extends TestCase
             'a',
         ];
         yield 'explain' => [static fn(Client $client): mixed => $client->explain(self::SQL), '[]'];
-        yield 'isConnected' => [static fn(Client $client): mixed => $client->isConnected(), 'a'];
     }
 
     /**
@@ -677,33 +676,15 @@ final class ClientTest extends TestCase
         static::assertSame([['table' => 'users', 'columns' => ['id'], 'rows' => [[1], [2]]]], $transport->inserts);
     }
 
-    public function test_is_connected(): void
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_is_connected_asks_the_transport_and_sends_no_query(bool $connected): void
     {
-        static::assertTrue(
-            clickhouse_client(new ScriptedTransport()->willStream([['name' => 'one', 'type' => 'UInt8']], [[
-                'one' => 1,
-            ]]))->isConnected(),
-        );
-    }
+        $transport = new ScriptedTransport();
+        $transport->connected = $connected;
 
-    public function test_is_connected_throws_an_error_of_the_server(): void
-    {
-        $error = QueryException::refused(401, 'Code: 194. DB::Exception: Authentication failed.', 'SELECT 1', null);
-
-        $this->expectExceptionObject($error);
-
-        clickhouse_client(new ScriptedTransport()->willRefuse($error))->isConnected();
-    }
-
-    public function test_is_connected_without_a_connection(): void
-    {
-        static::assertFalse(
-            clickhouse_client(new ScriptedTransport()->willRefuse(QueryException::cannotConnect(
-                'http://localhost:8123',
-                7,
-                'SELECT 1',
-            )))->isConnected(),
-        );
+        static::assertSame($connected, clickhouse_client($transport)->isConnected());
+        static::assertSame([], $transport->queries);
     }
 
     public function test_one_context_for_each_query(): void

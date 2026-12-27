@@ -68,6 +68,22 @@ final class TraceableTransportTest extends TestCase
         yield 'with' => ['WITH 1 AS a SELECT a', 'WITH'];
     }
 
+    public function test_is_connected_asks_the_inner_transport_and_records_nothing(): void
+    {
+        $telemetry = new TelemetryContext();
+        $inner = new ScriptedTransport();
+        $inner->connected = false;
+
+        static::assertFalse(
+            new TraceableTransport(
+                $inner,
+                $telemetry->config(clickhouse_telemetry_options(logQueries: true)),
+            )->isConnected(),
+        );
+        static::assertCount(0, $telemetry->spans());
+        static::assertCount(0, $telemetry->logs());
+    }
+
     public function test_all_signals_together(): void
     {
         $telemetry = new TelemetryContext();

@@ -190,6 +190,19 @@ final class QueryExceptionTest extends TestCase
         );
     }
 
+    #[TestWith(['DB::Exception: Database nope does not exist.'])]
+    #[TestWith(['Database nope does not exist.'])]
+    public function test_refused_by_server_has_no_exception_prefix_of_the_server(string $serverMessage): void
+    {
+        $e = QueryException::refusedByServer(81, $serverMessage, 'SELECT 1', null);
+
+        static::assertSame('Database nope does not exist.', $e->serverMessage);
+        static::assertSame(
+            'ClickHouse refused the query (code 81): Database nope does not exist. Query: SELECT 1',
+            $e->getMessage(),
+        );
+    }
+
     /**
      * @param non-negative-int $length
      */
@@ -224,6 +237,27 @@ final class QueryExceptionTest extends TestCase
             $start . ': a bool is no number. The clickhouse extension refused the value before it sent a row.' . $end,
             $e->getMessage(),
         );
+    }
+
+    public function test_refused_value_after_stored_rows_says_how_many_rows_are_stored(): void
+    {
+        $refusal = QueryException::refusedValue(['id'], 'a bool is no number.', 'INSERT INTO `t`', 'id-1');
+        $e = QueryException::refusedValueAfter($refusal, 20_000);
+
+        static::assertSame(
+            'Column "id": a bool is no number. The clickhouse extension refused the value. The 20000 rows of the blocks before it are stored. Query: INSERT INTO `t`',
+            $e->getMessage(),
+        );
+        static::assertSame(0, $e->getCode());
+        static::assertSame('id-1', $e->queryId);
+        static::assertSame($refusal, $e->getPrevious());
+    }
+
+    public function test_refused_value_after_no_stored_row_is_the_same_refusal(): void
+    {
+        $refusal = QueryException::refusedValue(['id'], 'a bool is no number.', null, null);
+
+        static::assertSame($refusal, QueryException::refusedValueAfter($refusal, 0));
     }
 
     public function test_connect_timed_out(): void

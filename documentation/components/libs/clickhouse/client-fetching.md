@@ -46,9 +46,33 @@ $summary->queryId;     // the query_id in system.query_log
 - A date object at a place of another type, for example in a `String` column, is refused. Format it as a text first.
 - `[]` for a `Map` column is an empty map, also inside an `Array` and inside a `Tuple`.
 - A list for a named `Tuple` goes by position: `[1, 2]` for `Tuple(a UInt8, b UInt8)`. A list with another count throws.
+  A `Tuple` parameter of a query takes the same list.
 - A `null` for a whole `Nullable(Tuple(...))` column fails. Use a `Tuple` with `Nullable` elements.
-- An insert above about 1,000,000 rows is not atomic. A late error leaves the rows of the blocks before it.
+- A failed `insert()` can leave rows in the table:
+  - Over HTTP, a large insert into a table with several partitions can leave a part of its rows.
+  - The native transport leaves the rows of the blocks before the failed one.
+  - ClickHouse describes [when an insert is atomic](https://clickhouse.com/docs/concepts/features/operations/insert/transactions).
 - The server setting `async_insert` is on by default. It changes the time of many small inserts.
+
+`insert()` sends the rows while it reads them: over HTTP as one stream, over the native protocol in blocks of 10,000
+rows. Client memory stays flat with a generator:
+
+```php
+<?php
+
+$rows = static function (): Generator {
+    for ($id = 1; $id <= 1_000_000; $id++) {
+        yield [$id, "user {$id}"];
+    }
+};
+
+$client->insert('users', ['id', 'name'], $rows())->writtenRows; // 1000000
+```
+
+- Over HTTP, the request is open while the generator makes rows, so `withTimeout()` of `clickhouse_curl_options()` counts
+  that time too.
+- Over HTTP, if the generator pauses for longer than the server setting `http_receive_timeout`, 30 seconds by default,
+  the server can end the insert with an error.
 
 ## fetch() - First Row or Null
 

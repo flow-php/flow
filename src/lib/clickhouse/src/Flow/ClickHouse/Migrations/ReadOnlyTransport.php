@@ -39,6 +39,11 @@ final readonly class ReadOnlyTransport implements Transport
         return new QuerySummary(null, 0, 0, 0, 0);
     }
 
+    public function isConnected(): bool
+    {
+        return $this->transport->isConnected();
+    }
+
     public function parameters(): ConnectionParameters
     {
         return $this->transport->parameters();

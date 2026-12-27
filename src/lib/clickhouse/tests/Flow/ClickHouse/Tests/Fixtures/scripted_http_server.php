@@ -27,6 +27,21 @@ foreach ($responses as $position => $response) {
         $body .= (string) fread($connection, 8192);
     }
 
+    if (preg_match('/Transfer-Encoding: chunked/i', $head) === 1) {
+        while (!str_ends_with($body, "0\r\n\r\n") && !feof($connection)) {
+            $body .= (string) fread($connection, 8192);
+        }
+
+        $chunks = $body;
+        $body = '';
+
+        while (($length = (int) hexdec((string) strstr($chunks, "\r\n", true))) > 0) {
+            $start = (int) strpos($chunks, "\r\n") + 2;
+            $body .= substr($chunks, $start, $length);
+            $chunks = substr($chunks, $start + $length + 2);
+        }
+    }
+
     echo json_encode("{$head}\r\n\r\n{$body}"), "\n";
     fwrite($connection, $response);
 

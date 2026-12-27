@@ -32,6 +32,8 @@ final class ScriptedTransport implements Transport
     /** streams that ended before their last row was read */
     public int $destroyedStreams = 0;
 
+    public bool $connected = true;
+
     /** @var list<array{table: string, columns: list<string>, rows: list<list<mixed>>}> */
     public array $inserts = [];
 
@@ -94,6 +96,11 @@ final class ScriptedTransport implements Transport
             $answer instanceof Throwable => throw $answer,
             default => throw new LogicException('The next scripted answer is not for insert().'),
         };
+    }
+
+    public function isConnected(): bool
+    {
+        return $this->connected;
     }
 
     public function parameters(): ConnectionParameters

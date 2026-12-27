@@ -8,6 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use Flow\ClickHouse\Tests\Context\TransportsContext;
 use Flow\ETL\Adapter\ClickHouse\IO\Loader\Operation;
+use Flow\ETL\Adapter\ClickHouse\Values\Schema\ClickHouseMetadata;
 use Flow\ETL\Tests\Fixtures\Enum\BackedIntEnum;
 use Flow\ETL\Values\Schema\Definitions;
 use Flow\Types\Type;
@@ -181,7 +182,50 @@ final class RoundTripTest extends ClickHouseTestCase
 
         $extractor = from_clickhouse_stream($this->client, 'SELECT * FROM round_trip');
 
-        static::assertEquals($rows->schema(), $extractor->schema());
+        $metadata = [
+            'int8' => ClickHouseMetadata::type('Int8'),
+            'int16' => ClickHouseMetadata::type('Int16'),
+            'int32' => ClickHouseMetadata::type('Int32'),
+            'int128' => ClickHouseMetadata::type('Int128'),
+            'int256' => ClickHouseMetadata::type('Int256'),
+            'uint8' => ClickHouseMetadata::type('UInt8'),
+            'uint16' => ClickHouseMetadata::type('UInt16'),
+            'uint32' => ClickHouseMetadata::type('UInt32'),
+            'uint64' => ClickHouseMetadata::type('UInt64'),
+            'uint128' => ClickHouseMetadata::type('UInt128'),
+            'uint256' => ClickHouseMetadata::type('UInt256'),
+            'decimal' => ClickHouseMetadata::precision(38)->merge(ClickHouseMetadata::scale(10)),
+            'float32' => ClickHouseMetadata::type('Float32'),
+            'negative_infinite' => ClickHouseMetadata::type('Float32'),
+            'fixed_string' => ClickHouseMetadata::type('FixedString(3)'),
+            'enum8' => ClickHouseMetadata::type("Enum8('a' = 1, 'b, c)' = 2)"),
+            'enum16' => ClickHouseMetadata::type("Enum16('a' = 1000)"),
+            'low_cardinality' => ClickHouseMetadata::type('LowCardinality(String)'),
+            'ipv4' => ClickHouseMetadata::type('IPv4'),
+            'ipv6' => ClickHouseMetadata::type('IPv6'),
+            'date' => ClickHouseMetadata::type('Date'),
+            'date_time' => ClickHouseMetadata::type('DateTime'),
+            'date_time_zone' => ClickHouseMetadata::type("DateTime('Asia/Tokyo')"),
+            'date_time64' => ClickHouseMetadata::type('DateTime64(6)'),
+            'time' => ClickHouseMetadata::type('Time'),
+            'aggregate' => ClickHouseMetadata::type('SimpleAggregateFunction(max, UInt32)'),
+            'list' => ClickHouseMetadata::type('Array(Nullable(UInt64))'),
+            'map_int' => ClickHouseMetadata::type('Map(UInt8, String)'),
+            'tuple' => ClickHouseMetadata::type('Tuple(a UInt8, at DateTime64(6), `b c` Nullable(String))'),
+        ];
+
+        static::assertEquals(
+            schema(...array_map(
+                static fn(string $name, array $column) => Definitions::of(
+                    $name,
+                    $column['type'],
+                    metadata: $metadata[$name] ?? null,
+                ),
+                $names,
+                $columns,
+            )),
+            $extractor->schema(),
+        );
         static::assertEquals($rows->toArray(), df()->read($extractor)->fetch()->toArray());
     }
 
@@ -299,7 +343,25 @@ final class RoundTripTest extends ClickHouseTestCase
 
         $extractor = from_clickhouse_stream($this->client, 'SELECT * FROM round_trip_nulls');
 
-        static::assertEquals($rows->schema(), $extractor->schema());
+        $metadata = [
+            'number' => ClickHouseMetadata::type('Nullable(UInt64)'),
+            'price' => ClickHouseMetadata::precision(18)->merge(ClickHouseMetadata::scale(2)),
+            'low' => ClickHouseMetadata::type('LowCardinality(Nullable(String))'),
+        ];
+
+        static::assertEquals(
+            schema(...array_map(
+                static fn(string $name, array $type) => Definitions::of(
+                    $name,
+                    $type['type'],
+                    nullable: true,
+                    metadata: $metadata[$name] ?? null,
+                ),
+                $names,
+                $types,
+            )),
+            $extractor->schema(),
+        );
         static::assertSame($rows->toArray(), df()->read($extractor)->fetch()->toArray());
     }
 }

@@ -11,6 +11,11 @@ use function sprintf;
 
 final class DsnParserException extends InvalidArgumentException
 {
+    public static function controlCharacter(string $part): self
+    {
+        return new self(sprintf('The %s of the PostgreSQL DSN has a control character. Remove the character.', $part));
+    }
+
     public static function invalidDsn(string $dsn): self
     {
         return new self(sprintf('Invalid DSN: "%s"', self::maskPassword($dsn)));

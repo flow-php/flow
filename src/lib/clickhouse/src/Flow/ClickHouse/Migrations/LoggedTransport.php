@@ -37,6 +37,11 @@ final readonly class LoggedTransport implements Transport
         return $summary;
     }
 
+    public function isConnected(): bool
+    {
+        return $this->transport->isConnected();
+    }
+
     public function parameters(): ConnectionParameters
     {
         return $this->transport->parameters();

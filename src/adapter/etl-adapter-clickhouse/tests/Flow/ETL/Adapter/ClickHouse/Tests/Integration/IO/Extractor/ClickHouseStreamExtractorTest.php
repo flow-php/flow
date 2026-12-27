@@ -10,6 +10,7 @@ use Flow\ClickHouse\Exception\QueryException;
 use Flow\ClickHouse\Exception\TypeMappingException;
 use Flow\ClickHouse\Tests\Context\TransportsContext;
 use Flow\ETL\Adapter\ClickHouse\Tests\Integration\ClickHouseTestCase;
+use Flow\ETL\Adapter\ClickHouse\Values\Schema\ClickHouseMetadata;
 use Flow\ETL\Foundation\Exception\SchemaMismatchException;
 use Flow\ETL\Values\Schema\Definitions;
 use Flow\Types\Value\Uuid;
@@ -22,7 +23,9 @@ use function array_keys;
 use function array_map;
 use function array_values;
 use function bin2hex;
+use function Flow\ClickHouse\DSL\clickhouse_table_options;
 use function Flow\ETL\Adapter\ClickHouse\from_clickhouse_stream;
+use function Flow\ETL\Adapter\ClickHouse\to_clickhouse_schema_table;
 use function Flow\ETL\DSL\df;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
@@ -210,10 +213,47 @@ final class ClickHouseStreamExtractorTest extends ClickHouseTestCase
         )));
         $this->client->insert('extractor_types', $names, [array_values(array_column($columns, 1))]);
         $extractor = from_clickhouse_stream($this->client, 'SELECT * FROM extractor_types');
+        $metadata = [
+            'int8' => ClickHouseMetadata::type('Int8'),
+            'int16' => ClickHouseMetadata::type('Int16'),
+            'int32' => ClickHouseMetadata::type('Int32'),
+            'int128' => ClickHouseMetadata::type('Int128'),
+            'int256' => ClickHouseMetadata::type('Int256'),
+            'uint8' => ClickHouseMetadata::type('UInt8'),
+            'uint16' => ClickHouseMetadata::type('UInt16'),
+            'uint32' => ClickHouseMetadata::type('UInt32'),
+            'uint64' => ClickHouseMetadata::type('UInt64'),
+            'uint128' => ClickHouseMetadata::type('UInt128'),
+            'uint256' => ClickHouseMetadata::type('UInt256'),
+            'decimal' => ClickHouseMetadata::precision(18)->merge(ClickHouseMetadata::scale(2)),
+            'float32' => ClickHouseMetadata::type('Float32'),
+            'fixed_string' => ClickHouseMetadata::type('FixedString(3)'),
+            'enum8' => ClickHouseMetadata::type("Enum8('a' = 1, 'b, c)' = 2)"),
+            'enum16' => ClickHouseMetadata::type("Enum16('a' = 1000)"),
+            'ipv4' => ClickHouseMetadata::type('IPv4'),
+            'ipv6' => ClickHouseMetadata::type('IPv6'),
+            'date' => ClickHouseMetadata::type('Date'),
+            'date_time' => ClickHouseMetadata::type('DateTime'),
+            'date_time_zone' => ClickHouseMetadata::type("DateTime('Asia/Tokyo')"),
+            'time' => ClickHouseMetadata::type('Time'),
+            'array' => ClickHouseMetadata::type('Array(Nullable(UInt64))'),
+            'map' => ClickHouseMetadata::type('Map(String, Decimal(18, 2))'),
+            'map_int' => ClickHouseMetadata::type('Map(UInt8, Bool)'),
+            'tuple' => ClickHouseMetadata::type('Tuple(a UInt8, `b c` Nullable(String))'),
+            'aggregate' => ClickHouseMetadata::type('SimpleAggregateFunction(sum, UInt64)'),
+            'low_cardinality' => ClickHouseMetadata::type('LowCardinality(String)'),
+            'null_low' => ClickHouseMetadata::type('LowCardinality(Nullable(String))'),
+            'null_date_time' => ClickHouseMetadata::type('Nullable(DateTime)'),
+            'null_decimal' => ClickHouseMetadata::precision(18)->merge(ClickHouseMetadata::scale(2)),
+        ];
 
         static::assertEquals(
             schema(...array_map(
-                static fn(string $name, array $column) => Definitions::of($name, $column[2]),
+                static fn(string $name, array $column) => Definitions::of(
+                    $name,
+                    $column[2],
+                    metadata: $metadata[$name] ?? null,
+                ),
                 $names,
                 $columns,
             )),
@@ -328,8 +368,27 @@ final class ClickHouseStreamExtractorTest extends ClickHouseTestCase
             "SELECT toUInt32(number) AS id, 'x' AS name FROM numbers(25) WHERE number > 100",
         );
 
-        static::assertEquals(schema(int_schema('id'), string_schema('name')), $extractor->schema());
+        static::assertEquals(
+            schema(int_schema('id', metadata: ClickHouseMetadata::type('UInt32')), string_schema('name')),
+            $extractor->schema(),
+        );
         static::assertSame([], iterator_to_array(self::extracted($extractor, flow_context()->backend())));
+    }
+
+    #[DataProviderExternal(TransportsContext::class, 'transports')]
+    public function test_a_table_from_the_schema_of_a_query(string $transport): void
+    {
+        $this->client = $this->client($transport);
+        $this->createTable('extractor_source', 'id UInt64');
+
+        static::assertSame(
+            'UInt64',
+            to_clickhouse_schema_table(
+                from_clickhouse_stream($this->client, 'SELECT id FROM extractor_source')->schema(),
+                'copy',
+                options: clickhouse_table_options(orderBy: ['id']),
+            )->columns[0]->type,
+        );
     }
 
     #[DataProviderExternal(TransportsContext::class, 'transports')]

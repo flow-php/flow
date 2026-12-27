@@ -46,6 +46,26 @@ final class ClickHouse
     ): bool {}
 
     /**
+     * @param list<array<array-key, mixed>> $values
+     *
+     * @throws ClickHouseException
+     */
+    public function write(array $values): bool {}
+
+    /**
+     * @throws ClickHouseException
+     */
+    public function writeEnd(): bool {}
+
+    /**
+     * @param list<string> $columns
+     * @param array<string, mixed> $settings
+     *
+     * @throws ClickHouseException
+     */
+    public function writeStart(string $table, array $columns, string $query_id = '', array $settings = []): bool {}
+
+    /**
      * @param array<string, mixed> $params
      * @param array<string, mixed> $settings
      *

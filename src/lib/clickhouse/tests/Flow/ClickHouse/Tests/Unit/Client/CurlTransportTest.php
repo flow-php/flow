@@ -190,6 +190,25 @@ final class CurlTransportTest extends TestCase
         clickhouse_curl_transport(clickhouse_connection_dsn('http://127.0.0.1:1'))->insert($table, [$column], [[1]]);
     }
 
+    public function test_describe_asks_for_types_on_one_line(): void
+    {
+        $columns = "[\"name\",\"type\"]\n[\"String\",\"String\"]\n[\"id\",\"UInt8\"]\n";
+        $server = new ScriptedHttpServerContext();
+
+        try {
+            $server->start(
+                "HTTP/1.1 200 OK\r\nContent-Length: " . strlen($columns) . "\r\n\r\n" . $columns,
+            )->describe('SELECT {id:UInt8} AS id', ['id' => 1]);
+
+            static::assertSame(
+                "DESCRIBE (SELECT {id:UInt8} AS id\n) SETTINGS print_pretty_type_names = 0",
+                explode("\r\n\r\n", $server->requests()[0], 2)[1],
+            );
+        } finally {
+            $server->stop();
+        }
+    }
+
     public function test_insert_of_no_row_sends_no_insert(): void
     {
         $columns = "[\"name\",\"type\"]\n[\"String\",\"String\"]\n[\"id\",\"String\"]\n";

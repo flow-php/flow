@@ -22,11 +22,36 @@ $client->isConnected(); // true
 ```
 
 - `https://` turns TLS on.
-- Encode special characters of the user and the password, for example `@` as `%40`.
+- Encode special characters of the user and the password, for example `@` as `%40`. Letters that are not ASCII, such as
+  `ł`, work with and without encoding.
 - Without a port, the client uses 8123 for `http://` and 8443 for `https://`.
-- A line break in the user, the password, the database or the host throws `InvalidArgumentException`. Look for one at the
-  end of a secret that you read from a file.
-- `isConnected()` gives `false` for a server that it cannot reach. A wrong password throws `QueryException`.
+- A control character, such as a line break or a tab, in the user, the password, the database or the host throws
+  `InvalidArgumentException`. Look for a line break at the end of a secret that you read from a file.
+- A raw control character in a setting of the DSN throws too. If the setting needs the character, encode it, for example
+  a tab as `%09`.
+
+### isConnected()
+
+```php
+<?php
+
+use function Flow\ClickHouse\DSL\{
+    clickhouse_client, clickhouse_connection_dsn, clickhouse_curl_options, clickhouse_curl_transport
+};
+
+$client = clickhouse_client(clickhouse_curl_transport(
+    clickhouse_connection_dsn('http://user:password@localhost:8123/analytics'),
+    clickhouse_curl_options()->withConnectTimeout(1_000),
+));
+
+$client->isConnected(); // false after 1 second, if the server does not answer
+```
+
+- It gives `false` for a closed port and for a server that does not answer in time. An error of the server, such as a
+  wrong password (code 516) or an unknown database (code 81), throws `QueryException`.
+- Over HTTP, the limit is the connect timeout, 5000 ms by default, or `withTimeout()` if that is shorter.
+- Over the native protocol, the limit is the `connect_timeout` setting, or 5 seconds without it.
+- The limit is only for this check, not for queries.
 
 ## Native Protocol
 

@@ -296,6 +296,14 @@ final class ClientTest extends ClickHouseTestCase
     }
 
     #[DataProviderExternal(TransportsContext::class, 'transports')]
+    public function test_a_list_as_a_tuple_parameter_with_names(string $transport): void
+    {
+        static::assertSame("(1,'x')", $this->client(
+            $transport,
+        )->fetchScalar('SELECT toString({v:Tuple(a UInt8, b String)})', ['v' => [1, 'x']]));
+    }
+
+    #[DataProviderExternal(TransportsContext::class, 'transports')]
     public function test_is_connected(string $transport): void
     {
         static::assertTrue($this->client($transport)->isConnected());
