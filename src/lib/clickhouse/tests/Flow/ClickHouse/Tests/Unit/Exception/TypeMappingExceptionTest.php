@@ -5,17 +5,9 @@ declare(strict_types=1);
 namespace Flow\ClickHouse\Tests\Unit\Exception;
 
 use Flow\ClickHouse\Exception\TypeMappingException;
-use Flow\Types\Type;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-
-use function Flow\Types\DSL\type_integer;
-use function Flow\Types\DSL\type_list;
-use function Flow\Types\DSL\type_map;
-use function Flow\Types\DSL\type_optional;
-use function Flow\Types\DSL\type_string;
-use function Flow\Types\DSL\type_structure;
 
 final class TypeMappingExceptionTest extends TestCase
 {
@@ -87,53 +79,5 @@ final class TypeMappingExceptionTest extends TestCase
     public function test_each_message_is_a_full_sentence(TypeMappingException $e, string $message): void
     {
         static::assertSame($message, $e->getMessage());
-    }
-
-    /**
-     * @return iterable<string, array{Type<mixed>, mixed, ?int}>
-     */
-    public static function map_keys(): iterable
-    {
-        $map = type_map(type_string(), type_integer());
-
-        yield 'map' => [$map, ['a' => 1, 7 => 2], 7];
-        yield 'optional map' => [type_optional($map), [-7 => 2], -7];
-        yield 'list of maps' => [type_list($map), [['a' => 1], [7 => 2]], 7];
-        yield 'map of maps' => [type_map(type_integer(), $map), [1 => ['a' => 1], 2 => [7 => 2]], 7];
-        yield 'structure' => [
-            type_structure(['id' => type_integer(), 'tags' => $map]),
-            ['id' => 1, 'tags' => [7 => 2]],
-            7,
-        ];
-        yield 'list of structures' => [type_list(type_structure(['tags' => $map])), [['tags' => [7 => 2]]], 7];
-        yield 'text keys' => [$map, ['a' => 1, '01' => 2], null];
-        yield 'empty map' => [$map, [], null];
-        yield 'integer keys' => [type_map(type_integer(), type_integer()), [7 => 2], null];
-        yield 'no value' => [type_optional($map), null, null];
-        yield 'structure without the field' => [type_structure(['tags' => $map]), ['id' => 1], null];
-        yield 'list' => [type_list(type_integer()), [1, 2], null];
-    }
-
-    /**
-     * @param Type<mixed> $type
-     */
-    #[DataProvider('map_keys')]
-    public function test_a_text_key_of_a_map_that_became_an_integer(Type $type, mixed $value, ?int $key): void
-    {
-        $e = TypeMappingException::forIntegerMapKey(['id' => type_integer(), 'v' => $type, 'missing' => $type], [
-            'id' => 1,
-            'v' => $value,
-        ]);
-
-        if ($key === null) {
-            static::assertNull($e);
-
-            return;
-        }
-
-        static::assertSame(
-            "Column \"v\" is a Map with text keys, and PHP turned the key \"{$key}\" into an integer, which map<string, ...> of Flow does not accept. Change the keys in the query, for example mapApply((k, v) -> (concat('k_', k), v), `v`), or read the column as text with toJSONString(`v`).",
-            $e?->getMessage(),
-        );
     }
 }

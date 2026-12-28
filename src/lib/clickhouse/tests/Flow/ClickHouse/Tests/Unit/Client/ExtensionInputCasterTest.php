@@ -97,7 +97,7 @@ final class ExtensionInputCasterTest extends TestCase
             ['1' => 1, 'a' => 2],
             [['1', 1], ['a', 2]],
         ];
-        yield 'Map of an object' => ['Map(String, UInt8)', (object) ['a' => 1], ['a' => 1]];
+        yield 'Map of an object' => ['Map(String, UInt8)', (object) ['a' => 1], [['a', 1]]];
         yield 'Map with int keys' => ['Map(Int32, UInt8)', [1 => 1], [1 => 1]];
         yield 'empty Map' => ['Map(String, UInt8)', [], []];
         yield 'Map of no array' => ['Map(String, UInt8)', null, null];
@@ -191,6 +191,36 @@ final class ExtensionInputCasterTest extends TestCase
                 [5, 'a', new DateTimeImmutable('2026-07-15 UTC'), 1.5],
                 [null, 'b', '2026-07-16', '2'],
             ])),
+        );
+    }
+
+    #[TestWith(['Map(String, String)', [0 => 'a'], ['b' => 'y'], [['0', 'a']], [['b', 'y']]])]
+    #[TestWith(['Map(String, String)', ['a' => 'x'], ['b' => 'y'], ['a' => 'x'], ['b' => 'y']])]
+    #[TestWith(['Map(String, String)', ['a' => 'x'], null, [['a', 'x']], null])]
+    #[TestWith(['Map(UUID, String)', ['b' => 'y'], [0 => 'a'], [['b', 'y']], [['0', 'a']]])]
+    #[TestWith(['Map(Int32, String)', [0 => 'a'], [1 => 'y'], [0 => 'a'], [1 => 'y']])]
+    #[TestWith(['Array(Map(String, String))', [[0 => 'a']], [['b' => 'y']], [[['0', 'a']]], [[['b', 'y']]]])]
+    #[TestWith(['Array(Map(String, String))', [['a' => 'x']], [['b' => 'y']], [[['a', 'x']]], [[['b', 'y']]]])]
+    #[TestWith([
+        'Tuple(a Map(String, String))',
+        ['a' => [0 => 'a']],
+        ['a' => ['b' => 'y']],
+        [[['0', 'a']]],
+        [[['b', 'y']]],
+    ])]
+    public function test_a_block_decides_the_form_of_a_text_key_map_column(
+        string $type,
+        mixed $first,
+        mixed $second,
+        mixed $firstCast,
+        mixed $secondCast,
+    ): void {
+        $caster = new ExtensionInputCaster([1 => ['name' => 'v', 'type' => $type]]);
+
+        static::assertSame([[1, $firstCast], [2, $secondCast]], $caster->castBlock([[1, $first], [2, $second]]));
+        static::assertSame(
+            [[1, $firstCast], [2, $secondCast]],
+            $caster->castBlock(new ArrayIterator([[1, $first], [2, $second]])),
         );
     }
 

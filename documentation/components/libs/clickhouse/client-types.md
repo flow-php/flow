@@ -29,14 +29,7 @@
 
 - `fetch()` gives `BFloat16`, `Point`, `Ring`, `Interval*`, `Variant`, `Dynamic` and `JSON` as they arrive.
 - ClickHouse writes a float `-0.0` as `0.0`.
-- PHP turns the text key `'1'` of a `Map(String, V)` into the integer `1`. `fetch()` returns the row. The type mapper and the extractors throw `TypeMappingException`.
-
-If a `Map` with text keys has whole numbers as keys, change the keys in the query, or read the column as text:
-
-```sql
-SELECT mapApply((k, v) -> (concat('k_', k), v), counts) AS counts FROM events;
-SELECT toJSONString(counts) AS counts FROM events;
-```
+- PHP turns the text key `'1'` of a `Map(String, V)` into the integer `1`. The row keeps that key under `type_map(type_string(), V)`.
 
 ## Types without a Flow Type
 

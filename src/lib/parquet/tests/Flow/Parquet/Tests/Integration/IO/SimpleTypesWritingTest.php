@@ -9,6 +9,10 @@ use Faker\Factory;
 use Flow\Parquet\Consts;
 use Flow\Parquet\Engine\PhpParquetEngine;
 use Flow\Parquet\Engine\RustParquetEngine;
+use Flow\Parquet\Exception\ValidationException;
+use Flow\Parquet\Option;
+use Flow\Parquet\Options;
+use Flow\Parquet\ParquetFile\Encodings;
 use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\Reader;
@@ -16,6 +20,7 @@ use Flow\Parquet\Tests\Context\TestParquetFile;
 use Flow\Parquet\Tests\Mother\ParquetEngineMother;
 use Flow\Parquet\Writer;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 use function array_merge;
@@ -36,6 +41,27 @@ use function unpack;
 
 class SimpleTypesWritingTest extends ParquetIntegrationTestCase
 {
+    #[TestWith([Encodings::PLAIN])]
+    #[TestWith([Encodings::RLE_DICTIONARY])]
+    #[TestWith([Encodings::DELTA_BYTE_ARRAY])]
+    public function test_a_fixed_length_value_of_the_wrong_length_is_refused_without_validation(
+        Encodings $encoding,
+    ): void {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessageIsOrContains('Column "f": a FIXED_LEN_BYTE_ARRAY(4) value is 3 bytes long');
+
+        new Writer(options: Options::default()->set(Option::VALIDATE_DATA, false)->set(Option::COLUMNS_ENCODINGS, [
+            'f' => $encoding,
+        ]), engine: new PhpParquetEngine())->write(
+            TestParquetFile::path($this),
+            Schema::with(FlatColumn::fixedSizeByteArray('f', 4)),
+            [
+                ['f' => 'abcd'],
+                ['f' => 'abc'],
+            ],
+        );
+    }
+
     /**
      * @param callable(int, float): ?float $pick
      *

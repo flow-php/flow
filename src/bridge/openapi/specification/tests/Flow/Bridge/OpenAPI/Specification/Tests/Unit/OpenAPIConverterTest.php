@@ -141,6 +141,17 @@ final class OpenAPIConverterTest extends TestCase
 
         static::assertCount(3, $converter->fromOpenAPI($result)->definitions());
     }
+
+    public function test_a_property_with_a_numeric_name_becomes_a_column(): void
+    {
+        static::assertSame(
+            ['1', 'b'],
+            new OpenAPIConverter()->fromOpenAPI([
+                'type' => 'object',
+                'properties' => ['1' => ['type' => 'string'], 'b' => ['type' => 'string']],
+            ])->names(),
+        );
+    }
 }
 
 enum IntegrationTestUnitEnum

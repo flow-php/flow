@@ -52,7 +52,7 @@ final readonly class OptionalType implements Type
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return OptionalType<mixed>
      */

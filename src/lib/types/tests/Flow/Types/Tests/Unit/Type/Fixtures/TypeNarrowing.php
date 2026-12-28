@@ -150,9 +150,9 @@ function sink_literal(string $v): string
 }
 
 /**
- * @param array<string, int> $v
+ * @param array<array-key, int> $v
  *
- * @return array<string, int>
+ * @return array<array-key, int>
  */
 function sink_map(array $v): array
 {

@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Functions;
 
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Foundation\Exception\SchemaMismatchException;
 use Flow\ETL\Functions\ArraySort\Sort;
 use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
+use Flow\ETL\Values\Schema\Definition;
 use Flow\Types\Value\Json;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\ETL\DSL\bool_schema;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\json_schema;
+use function Flow\ETL\DSL\list_schema;
 use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
@@ -26,10 +30,15 @@ use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_instance_of;
 use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function json_decode;
+use function ksort;
+use function range;
+
+use const SORT_STRING;
 
 final class ArraySortTest extends FlowTestCase
 {
@@ -355,6 +364,181 @@ final class ArraySortTest extends FlowTestCase
                 )
                 ->returns()
                 ->toString(),
+        );
+    }
+
+    /**
+     * @param array<array-key, string> $map
+     * @param array<array-key, string> $expected
+     */
+    #[TestWith([Sort::sort, [7 => 'x', 1 => 'z', 3 => 'y'], [7 => 'x', 3 => 'y', 1 => 'z'], false])]
+    #[TestWith([Sort::rsort, [7 => 'x', 1 => 'z', 3 => 'y'], [1 => 'z', 3 => 'y', 7 => 'x'], false])]
+    #[TestWith([Sort::asort, [7 => 'x', 1 => 'z', 3 => 'y'], [7 => 'x', 3 => 'y', 1 => 'z'], false])]
+    #[TestWith([Sort::ksort, [7 => 'x', 1 => 'z', 3 => 'y'], [1 => 'z', 3 => 'y', 7 => 'x'], false])]
+    #[TestWith([Sort::sort, [1 => 'y', 'b' => 'x'], ['b' => 'x', 1 => 'y'], true])]
+    #[TestWith([Sort::rsort, [1 => 'x', 'b' => 'y'], ['b' => 'y', 1 => 'x'], true])]
+    #[TestWith([Sort::asort, [1 => 'y', 'b' => 'x'], ['b' => 'x', 1 => 'y'], true])]
+    #[TestWith([Sort::ksort, ['b' => 'x', 'a' => 'y'], ['a' => 'y', 'b' => 'x'], true])]
+    public function test_a_sorted_map_keeps_its_keys(Sort $sort, array $map, array $expected, bool $textKeys): void
+    {
+        $type = type_map($textKeys ? type_string() : type_integer(), type_string());
+        $schema = schema(map_schema('map', $type));
+
+        static::assertEquals(
+            $type,
+            new ReferenceResolver()
+                ->resolve(ref('map')->arraySort($sort), $schema)
+                ->returns(),
+        );
+        static::assertSame($expected, new FunctionContext(flow_context())->eval(
+            ref('map')->arraySort($sort),
+            ['map' => $map],
+            $schema,
+        ));
+    }
+
+    /**
+     * @param array<array-key, string> $map
+     */
+    #[TestWith([[1 => 'y', 3 => 'z', 7 => 'x'], false])]
+    #[TestWith([[1 => 'x', 'b' => 'y'], true])]
+    public function test_a_shuffled_map_keeps_the_value_of_every_key(array $map, bool $textKeys): void
+    {
+        $shuffled = type_array()->assert(new FunctionContext(flow_context())->eval(
+            ref('map')->arraySort(Sort::shuffle),
+            ['map' => $map],
+            schema(map_schema('map', type_map($textKeys ? type_string() : type_integer(), type_string()))),
+        ));
+        ksort($shuffled);
+        ksort($map);
+
+        static::assertSame($map, $shuffled);
+    }
+
+    public function test_shuffle_changes_the_order_of_a_map(): void
+    {
+        $map = range(1, 100);
+        unset($map[0]);
+
+        static::assertNotSame($map, new FunctionContext(flow_context())->eval(
+            ref('map')->arraySort(Sort::shuffle),
+            ['map' => $map],
+            schema(map_schema('map', type_map(type_integer(), type_integer()))),
+        ));
+    }
+
+    /**
+     * @param Definition<mixed> $definition
+     * @param array<array-key, int> $value
+     */
+    #[DataProvider('shuffled_operands')]
+    public function test_shuffle_takes_no_flags(Definition $definition, array $value): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('ArraySort function with Sort::shuffle takes no flags');
+
+        new FunctionContext(flow_context())->eval(
+            ref('value')->arraySort(Sort::shuffle, SORT_STRING),
+            ['value' => $value],
+            schema($definition),
+        );
+    }
+
+    /**
+     * @return Generator<string, array{Definition<mixed>, array<array-key, int>}>
+     */
+    public static function shuffled_operands(): Generator
+    {
+        yield 'a list' => [list_schema('value', type_list(type_integer())), [1, 2]];
+        yield 'a map' => [map_schema('value', type_map(type_integer(), type_integer())), [7 => 1, 3 => 2]];
+    }
+
+    #[TestWith([Sort::sort])]
+    #[TestWith([Sort::rsort])]
+    #[TestWith([Sort::shuffle])]
+    public function test_a_sort_that_renumbers_a_structure_is_refused(Sort $sort): void
+    {
+        $this->expectException(SchemaMismatchException::class);
+        $this->expectExceptionMessageIsOrContains('to structure{m: map<integer, string>}');
+
+        new FunctionContext(flow_context())->eval(
+            ref('structure')->arraySort($sort),
+            ['structure' => ['m' => [7 => 'b', 3 => 'a']]],
+            schema(structure_schema('structure', type_structure(['m' => type_map(type_integer(), type_string())]))),
+        );
+    }
+
+    public function test_the_flags_reach_the_sort_of_a_map(): void
+    {
+        static::assertSame(
+            [1 => '10', 7 => '9'],
+            new FunctionContext(flow_context())->eval(
+                ref('map')->arraySort(Sort::sort, SORT_STRING),
+                ['map' => [7 => '9', 1 => '10']],
+                schema(map_schema('map', type_map(type_integer(), type_string()))),
+            ),
+        );
+    }
+
+    public function test_a_map_nested_in_a_list_keeps_its_keys(): void
+    {
+        static::assertSame(
+            [[3 => 'a', 7 => 'b']],
+            new FunctionContext(flow_context())->eval(
+                ref('list')->arraySort(),
+                ['list' => [[7 => 'b', 3 => 'a']]],
+                schema(list_schema('list', type_list(type_map(type_integer(), type_string())))),
+            ),
+        );
+    }
+
+    public function test_a_map_nested_in_a_map_keeps_its_keys(): void
+    {
+        static::assertSame(
+            [5 => [3 => 'a', 7 => 'b']],
+            new FunctionContext(flow_context())->eval(
+                ref('map')->arraySort(),
+                ['map' => [5 => [7 => 'b', 3 => 'a']]],
+                schema(map_schema('map', type_map(type_integer(), type_map(type_integer(), type_string())))),
+            ),
+        );
+    }
+
+    public function test_a_list_nested_in_a_map_is_sorted_as_a_list(): void
+    {
+        static::assertSame(
+            [7 => ['a', 'b']],
+            new FunctionContext(flow_context())->eval(
+                ref('map')->arraySort(),
+                ['map' => [7 => ['b', 'a']]],
+                schema(map_schema('map', type_map(type_integer(), type_list(type_string())))),
+            ),
+        );
+    }
+
+    public function test_a_map_nested_in_a_structure_keeps_its_keys(): void
+    {
+        static::assertSame(
+            ['m' => [3 => 'a', 7 => 'b']],
+            new FunctionContext(flow_context())->eval(
+                ref('structure')->arraySort(Sort::asort),
+                ['structure' => ['m' => [7 => 'b', 3 => 'a']]],
+                schema(structure_schema('structure', type_structure([
+                    'm' => type_map(type_integer(), type_string()),
+                ]))),
+            ),
+        );
+    }
+
+    public function test_a_list_is_sorted_with_new_positions(): void
+    {
+        static::assertSame(
+            [1, 2, 3],
+            new FunctionContext(flow_context())->eval(
+                ref('list')->arraySort(),
+                ['list' => [3, 1, 2]],
+                schema(list_schema('list', type_list(type_integer()))),
+            ),
         );
     }
 }

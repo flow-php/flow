@@ -127,7 +127,7 @@ fn into_column(values: &mut KindBuilder, kind: &Kind, cast: &CastKind, text: &st
 
                             true
                         }
-                        (MapKeyKind::Str, None, Kind::Bytes) => {
+                        (MapKeyKind::Str, _, Kind::Bytes) => {
                             keys.append_bytes(name.as_bytes());
 
                             true

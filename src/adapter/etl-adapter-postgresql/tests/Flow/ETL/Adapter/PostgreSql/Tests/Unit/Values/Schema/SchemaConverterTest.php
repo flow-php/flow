@@ -160,6 +160,17 @@ final class SchemaConverterTest extends TestCase
         static::assertFalse($table->indexes[0]->unique);
     }
 
+    public function test_a_numeric_metadata_key_is_not_an_index(): void
+    {
+        $table = new SchemaConverter()->toPostgreSqlTable(
+            schema(str_schema('email', metadata: PostgreSqlMetadata::index('idx_email')->add('1', 'one'))),
+            'users',
+        );
+
+        static::assertCount(1, $table->indexes);
+        static::assertSame(['email'], $table->indexes[0]->columns);
+    }
+
     public function test_index_explicit_position_overrides_schema_order(): void
     {
         $table = new SchemaConverter()->toPostgreSqlTable(

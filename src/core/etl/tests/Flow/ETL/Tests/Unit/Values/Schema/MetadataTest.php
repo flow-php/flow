@@ -115,6 +115,14 @@ final class MetadataTest extends FlowTestCase
         );
     }
 
+    public function test_remove_metadata_with_a_numeric_key(): void
+    {
+        static::assertEquals(
+            Metadata::empty()->add('name', 'test'),
+            Metadata::empty()->add('1', 'one')->add('name', 'test')->remove('1'),
+        );
+    }
+
     public function test_use_object_in_metadata_array(): void
     {
         $this->expectExceptionMessageIsOrContains('Metadata value must be a scalar or an array of scalars');

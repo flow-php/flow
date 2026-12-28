@@ -100,12 +100,12 @@ final class ApiReference
     private ?array $packages = null;
 
     /**
-     * @var null|array<string, array<string, list<array<string, mixed>>>>
+     * @var null|array<string, array<string, list<array<array-key, mixed>>>>
      */
     private ?array $typesByPackage = null;
 
     /**
-     * @param array<string, array<string, mixed>> $typesByName
+     * @param array<string, array<array-key, mixed>> $typesByName
      * @param list<string> $packagesWithReference
      */
     private function __construct(
@@ -196,7 +196,7 @@ final class ApiReference
     }
 
     /**
-     * @return null|array<string, mixed>
+     * @return null|array<array-key, mixed>
      */
     public function type(string $id): ?array
     {
@@ -208,7 +208,7 @@ final class ApiReference
     }
 
     /**
-     * @return array<string, list<array<string, mixed>>>
+     * @return array<string, list<array<array-key, mixed>>>
      */
     public function typesByNamespace(string $packageName): array
     {
@@ -341,7 +341,7 @@ final class ApiReference
     }
 
     /**
-     * @return array<string, array<string, list<array<string, mixed>>>>
+     * @return array<string, array<string, list<array<array-key, mixed>>>>
      */
     private function typesByPackage(): array
     {
@@ -658,9 +658,9 @@ final class ApiReference
     }
 
     /**
-     * @param array<string, mixed> $type
+     * @param array<array-key, mixed> $type
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<array-key, mixed>>
      */
     private function methodsOf(array $type): array
     {
@@ -880,7 +880,7 @@ final class ApiReference
     }
 
     /**
-     * @param array<string, mixed> $type
+     * @param array<array-key, mixed> $type
      *
      * @return array<string, array{name: string, text: string, anchor: string, definition: string}>
      */

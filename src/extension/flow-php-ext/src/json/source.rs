@@ -152,7 +152,10 @@ impl RustJsonOpenSource {
                 .ok_or_else(|| ext_exception("flow_php expected Schema::definitions() to return an array"))?;
 
             ht_for_each(definitions, |name, index, _| {
-                names.push(name.map_or_else(|| index.to_string().into_bytes(), |name| name.as_bytes().to_vec()));
+                names.push(name.map_or_else(
+                    || (index as i64).to_string().into_bytes(),
+                    |name| name.as_bytes().to_vec(),
+                ));
 
                 Ok(())
             })?;

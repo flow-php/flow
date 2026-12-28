@@ -6,7 +6,6 @@ namespace Flow\ClickHouse\Tests\Integration\Client;
 
 use DateInterval;
 use DateTimeImmutable;
-use Flow\ClickHouse\Exception\TypeMappingException;
 use Flow\ClickHouse\Tests\Context\TransportsContext;
 use Flow\ClickHouse\Tests\Integration\ClickHouseTestCase;
 use Flow\Types\Value\Uuid;
@@ -169,31 +168,16 @@ final class ClientTest extends ClickHouseTestCase
     {
         $this->createTable('client_map_keys', 'counts Map(String, Int64)');
         $client = $this->client($transport);
-        $client->insert('client_map_keys', ['counts'], [[['1' => 5, '01' => 6, 'a' => 7]]]);
+        $client->insert('client_map_keys', ['counts'], [[['1' => 5, '01' => 6, 'a' => 7, '-1' => 8]]]);
 
         static::assertSame(
-            ['counts' => ['1' => 5, '01' => 6, 'a' => 7]],
+            ['counts' => [1 => 5, '01' => 6, 'a' => 7, -1 => 8]],
             $client->fetch('SELECT * FROM client_map_keys'),
         );
         static::assertSame(
-            ['counts' => ['k_1' => 5, 'k_01' => 6, 'k_a' => 7]],
-            $client->fetchSingleInto(
-                clickhouse_type_mapper(),
-                "SELECT mapApply((k, v) -> (concat('k_', k), v), `counts`) AS counts FROM client_map_keys",
-            ),
+            ['counts' => [1 => 5, '01' => 6, 'a' => 7, -1 => 8]],
+            $client->fetchSingleInto(clickhouse_type_mapper(), 'SELECT * FROM client_map_keys'),
         );
-        static::assertSame(
-            ['counts' => '{"1":"5","01":"6","a":"7"}'],
-            $client->fetchSingleInto(
-                clickhouse_type_mapper(),
-                'SELECT toJSONString(`counts`) AS counts FROM client_map_keys',
-            ),
-        );
-
-        $this->expectException(TypeMappingException::class);
-        $this->expectExceptionMessageIsOrContains('Column "counts" is a Map with text keys');
-
-        $client->fetchSingleInto(clickhouse_type_mapper(), 'SELECT * FROM client_map_keys');
     }
 
     #[DataProviderExternal(TransportsContext::class, 'transports')]

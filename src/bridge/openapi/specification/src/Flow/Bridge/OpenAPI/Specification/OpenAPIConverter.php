@@ -99,7 +99,7 @@ final class OpenAPIConverter
 
         foreach ($properties as $propertyName => $propertySpec) {
             /** @var array<string, mixed> $propertySpec */
-            $definitions[] = $this->convertOpenAPIPropertyToDefinition($propertyName, $propertySpec);
+            $definitions[] = $this->convertOpenAPIPropertyToDefinition((string) $propertyName, $propertySpec);
         }
 
         return new Schema(...$definitions);

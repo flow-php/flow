@@ -10,6 +10,9 @@ use Flow\Parquet\Exception\ValidationException;
 use Flow\Parquet\ParquetFile\Schema\ConvertedType;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\LogicalType;
+use Flow\Parquet\ParquetFile\Schema\MapKey;
+use Flow\Parquet\ParquetFile\Schema\MapValue;
+use Flow\Parquet\ParquetFile\Schema\NestedColumn;
 use Flow\Parquet\ParquetFile\Schema\PhysicalType;
 use Flow\Parquet\Tests\Double\StringableUuid;
 use Flow\Parquet\Tests\Double\ToStringUuid;
@@ -245,6 +248,54 @@ final class ColumnDataValidatorTest extends TestCase
     public function test_valid_utf8_is_accepted(FlatColumn $column): void
     {
         new ColumnDataValidator()->validate($column, 'zażółć', 0);
+    }
+
+    #[DoesNotPerformAssertions]
+    public function test_an_integer_key_of_a_text_key_map_is_accepted(): void
+    {
+        new ColumnDataValidator()->validate(
+            NestedColumn::map('m', MapKey::string(), MapValue::string()),
+            [1 => 'x', 'b' => 'y', -1 => 'a'],
+            0,
+        );
+    }
+
+    #[DoesNotPerformAssertions]
+    public function test_an_integer_key_of_a_fixed_length_key_map_is_accepted(): void
+    {
+        new ColumnDataValidator()->validate(
+            NestedColumn::map(
+                'm',
+                new MapKey(FlatColumn::fixedSizeByteArray('key', 4)->makeRequired()),
+                MapValue::string(),
+            ),
+            [1234 => 'x'],
+            0,
+        );
+    }
+
+    #[DoesNotPerformAssertions]
+    public function test_an_integer_key_of_an_integer_key_map_is_accepted(): void
+    {
+        new ColumnDataValidator()->validate(
+            NestedColumn::map('m', MapKey::int32(), MapValue::string()),
+            [1 => 'x', 7 => 'y'],
+            0,
+        );
+    }
+
+    public function test_a_text_key_of_an_integer_key_map_is_refused(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Column "m.key_value.key" require integer as value, got: string instead',
+        );
+
+        new ColumnDataValidator()->validate(
+            NestedColumn::map('m', MapKey::int32(), MapValue::string()),
+            ['b' => 'y'],
+            0,
+        );
     }
 
     #[DoesNotPerformAssertions]

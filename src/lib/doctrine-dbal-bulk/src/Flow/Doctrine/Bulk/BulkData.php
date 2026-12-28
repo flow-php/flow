@@ -18,20 +18,18 @@ use Doctrine\DBAL\Types\TimeImmutableType;
 use Doctrine\DBAL\Types\TimeType;
 use Doctrine\DBAL\Types\Type;
 use Flow\Doctrine\Bulk\Exception\RuntimeException;
-use Flow\Types\Exception\InvalidTypeException;
 
+use function array_all;
 use function array_chunk;
+use function array_filter;
 use function array_keys;
 use function array_map;
 use function array_merge;
 use function array_values;
 use function count;
-use function Flow\Types\DSL\type_list;
-use function Flow\Types\DSL\type_map;
-use function Flow\Types\DSL\type_mixed;
-use function Flow\Types\DSL\type_string;
 use function implode;
 use function is_array;
+use function is_int;
 use function is_string;
 use function sprintf;
 use function str_repeat;
@@ -76,9 +74,13 @@ final readonly class BulkData
                 continue;
             }
 
-            try {
-                type_list(type_map(type_string(), type_mixed()))->assert($rows);
-            } catch (InvalidTypeException) {
+            if (!array_all(
+                $rows,
+                static fn(mixed $candidate): bool => (
+                    is_array($candidate)
+                    && array_filter(array_keys($candidate), is_int(...)) === []
+                ),
+            )) {
                 throw new RuntimeException('Each row must be an array');
             }
 

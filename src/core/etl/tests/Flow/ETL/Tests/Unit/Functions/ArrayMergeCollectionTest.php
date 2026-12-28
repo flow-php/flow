@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Flow\ETL\Tests\Unit\Functions;
 
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Functions\ReferenceResolver;
 use Flow\ETL\Tests\Context\FunctionContext;
 use Flow\ETL\Tests\FlowTestCase;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\ETL\DSL\array_merge_collection;
 use function Flow\ETL\DSL\config;
@@ -155,5 +157,58 @@ final class ArrayMergeCollectionTest extends FlowTestCase
                 ->returns()
                 ->toString(),
         );
+    }
+
+    /**
+     * @param list<array<array-key, string>> $maps
+     * @param array<array-key, string> $expected
+     */
+    #[TestWith([[[7 => 'x', 1 => 'y'], [1 => 'q', 3 => 'z']], [7 => 'x', 1 => 'q', 3 => 'z'], false])]
+    #[TestWith([[[1 => 'x', 'b' => 'y'], ['b' => 'q', 7 => 'z']], [1 => 'x', 'b' => 'q', 7 => 'z'], true])]
+    #[TestWith([[], [], false])]
+    #[TestWith([[], [], true])]
+    public function test_a_list_of_maps_merges_by_key(array $maps, array $expected, bool $textKeys): void
+    {
+        $type = type_map($textKeys ? type_string() : type_integer(), type_string());
+        $schema = schema(list_schema('collection', type_list($type)));
+
+        static::assertEquals(
+            $type,
+            new ReferenceResolver()
+                ->resolve(ref('collection')->arrayMergeCollection(), $schema)
+                ->returns(),
+        );
+        static::assertSame($expected, new FunctionContext(flow_context())->eval(
+            ref('collection')->arrayMergeCollection(),
+            ['collection' => $maps],
+            $schema,
+        ));
+    }
+
+    public function test_a_list_of_structures_merges_by_field(): void
+    {
+        static::assertSame(
+            ['a' => 2],
+            new FunctionContext(flow_context())->eval(
+                ref('collection')->arrayMergeCollection(),
+                ['collection' => [['a' => 1], ['a' => 2]]],
+                schema(list_schema('collection', type_list(type_structure(['a' => type_integer()])))),
+            ),
+        );
+    }
+
+    public function test_a_list_of_scalars_is_refused(): void
+    {
+        $this->expectException(SchemaNotDerivableException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'the array operand declares "list<integer>", which is not a list of lists, maps or structures',
+        );
+
+        new ReferenceResolver()
+            ->resolve(
+                ref('collection')->arrayMergeCollection(),
+                schema(list_schema('collection', type_list(type_integer()))),
+            )
+            ->returns();
     }
 }

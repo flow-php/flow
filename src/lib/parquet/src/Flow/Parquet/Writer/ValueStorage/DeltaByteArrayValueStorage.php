@@ -6,6 +6,7 @@ namespace Flow\Parquet\Writer\ValueStorage;
 
 use Flow\Parquet\Data\DeltaByteArrayEncoder;
 use Flow\Parquet\Exception\InvalidArgumentException;
+use Flow\Parquet\Exception\ValidationException;
 use Flow\Parquet\ParquetFile\Encodings;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\PhysicalType;
@@ -54,6 +55,21 @@ final class DeltaByteArrayValueStorage implements ValueStorage
                     static fn(mixed $value): bool => $value !== null && !is_string($value),
                 ))),
             ));
+        }
+
+        if ($column->type() === PhysicalType::FIXED_LEN_BYTE_ARRAY) {
+            $length = (int) $column->typeLength();
+
+            foreach ($strings as $value) {
+                if (strlen($value) !== $length) {
+                    throw new ValidationException(sprintf(
+                        'Column "%s": a FIXED_LEN_BYTE_ARRAY(%d) value is %d bytes long',
+                        $column->flatPath(),
+                        $length,
+                        strlen($value),
+                    ));
+                }
+            }
         }
 
         // PLAIN prefixes every BYTE_ARRAY value with its 4-byte length, FIXED_LEN_BYTE_ARRAY values with nothing

@@ -8,6 +8,7 @@ use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 
 use function assert;
 use function implode;
+use function is_int;
 use function is_string;
 use function sprintf;
 use function strlen;
@@ -28,6 +29,10 @@ final readonly class Utf8Layout implements Layout
         // @mago-ignore analysis:mixed-assignment
         foreach ($physicals as $physical) {
             if ($physical !== null) {
+                if (is_int($physical)) {
+                    $physical = (string) $physical;
+                }
+
                 assert(is_string($physical));
                 $values[] = $physical;
                 $offset += strlen($physical);

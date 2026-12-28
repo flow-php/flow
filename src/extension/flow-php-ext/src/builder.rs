@@ -199,6 +199,11 @@ fn append_cast(
 
                         true
                     }
+                    (MapKeyKind::Str, None, Kind::Bytes) => {
+                        keys.append_bytes((index as i64).to_string().as_bytes());
+
+                        true
+                    }
                     _ => false,
                 } && append_cast(items, &item_kind.kind, inner, item)?;
 

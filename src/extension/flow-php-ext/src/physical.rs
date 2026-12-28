@@ -265,7 +265,7 @@ pub fn append_physical(builder: &mut KindBuilder, kind: &Kind, physical: &Zval) 
                 };
                 // array keys are ints for numeric strings: a string-keyed map stores their decimal text
                 let key_zv = match (&key.kind, key_zv.get_type()) {
-                    (Kind::Bytes, DataType::Long) => zval_str(index.to_string().as_bytes()),
+                    (Kind::Bytes, DataType::Long) => zval_str((index as i64).to_string().as_bytes()),
                     _ => key_zv,
                 };
 

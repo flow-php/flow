@@ -6,12 +6,8 @@ namespace Flow\ClickHouse\Client\RowMapper;
 
 use Flow\ClickHouse\Client\RowMapper;
 use Flow\ClickHouse\Exception\MappingException;
-use Flow\ClickHouse\Exception\TypeMappingException;
 use Flow\Types\Type;
-use Flow\Types\Type\Logical\StructureType;
 use Throwable;
-
-use function array_column;
 
 /**
  * @template TType
@@ -37,11 +33,7 @@ final readonly class TypeMapper implements RowMapper
         try {
             $result = $type->cast($row);
         } catch (Throwable $e) {
-            throw (
-                $type instanceof StructureType
-                    ? TypeMappingException::forIntegerMapKey(array_column($type->elements(), 'type', 'name'), $row)
-                    : null
-            ) ?? new MappingException('Failed to map database row to type: ' . $e->getMessage(), previous: $e);
+            throw new MappingException('Failed to map database row to type: ' . $e->getMessage(), previous: $e);
         }
 
         if ($this->next === null) {

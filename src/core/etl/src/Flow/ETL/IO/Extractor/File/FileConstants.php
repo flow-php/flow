@@ -14,8 +14,8 @@ final readonly class FileConstants
 {
     /**
      * @param null|string $uri null when metadata columns are off
-     * @param array<string, bool> $partitionNames
-     * @param array<string, mixed> $partitionValues already the type the declared schema gives them
+     * @param array<array-key, bool> $partitionNames
+     * @param array<array-key, mixed> $partitionValues already the type the declared schema gives them
      */
     public function __construct(
         private ?string $uri,
@@ -24,7 +24,7 @@ final readonly class FileConstants
     ) {}
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function values(): array
     {
@@ -47,7 +47,7 @@ final readonly class FileConstants
 
         // @mago-ignore analysis:mixed-assignment
         foreach ($this->values() as $name => $value) {
-            $added[$name] = $backend->constant($declared->get($name), $value, $rows->count());
+            $added[$name] = $backend->constant($declared->get((string) $name), $value, $rows->count());
         }
 
         $present = [];

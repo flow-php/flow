@@ -123,6 +123,14 @@ final class BulkDataTest extends TestCase
         new BulkData([[0 => 'a', 'title' => 'One'], [0 => 'b', 'title' => 'Two']]);
     }
 
+    public function test_prevents_creating_bulk_data_when_a_later_row_has_an_integer_key(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessageIsOrContains('Each row must be an array');
+
+        new BulkData([['title' => 'One'], [0 => 'three']]);
+    }
+
     public function test_an_invalid_row_is_reported_before_an_earlier_key_mismatch(): void
     {
         $this->expectExceptionMessageIsOrContains('Each row must be an array');

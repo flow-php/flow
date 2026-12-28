@@ -66,8 +66,18 @@ final class DremelMapsTest extends TestCase
         [
             ['m' => [null]],
         ],
-        [],
-        'Column "m.key_value.key" is not string, got "integer" instead',
+        [
+            'm.key_value.key' => [
+                'repetition_levels' => [0],
+                'definition_levels' => [2],
+                'values' => ['0'],
+            ],
+            'm.key_value.value' => [
+                'repetition_levels' => [0],
+                'definition_levels' => [2],
+                'values' => [],
+            ],
+        ],
     ])]
     #[TestWith([
         [
@@ -221,8 +231,18 @@ final class DremelMapsTest extends TestCase
         [
             ['m' => [null]],
         ],
-        [],
-        'Column "m.key_value.key" is not string, got "integer" instead',
+        [
+            'm.key_value.key' => [
+                'repetition_levels' => [0],
+                'definition_levels' => [2],
+                'values' => ['0'],
+            ],
+            'm.key_value.value.list.element' => [
+                'repetition_levels' => [0],
+                'definition_levels' => [2],
+                'values' => [],
+            ],
+        ],
     ])]
     #[TestWith([
         [
@@ -446,8 +466,23 @@ final class DremelMapsTest extends TestCase
                 'm' => [null],
             ],
         ],
-        [],
-        'Column "m.key_value.key" is not string, got "integer" instead',
+        [
+            'm.key_value.key' => [
+                'repetition_levels' => [0],
+                'definition_levels' => [2],
+                'values' => ['0'],
+            ],
+            'm.key_value.value.key_value.key' => [
+                'repetition_levels' => [0],
+                'definition_levels' => [2],
+                'values' => [],
+            ],
+            'm.key_value.value.key_value.value' => [
+                'repetition_levels' => [0],
+                'definition_levels' => [2],
+                'values' => [],
+            ],
+        ],
     ])]
     #[TestWith([
         [

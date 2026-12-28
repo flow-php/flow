@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\ClickHouse\Tests\Integration\IO\Extractor\Pagination;
 
-use Flow\ClickHouse\Exception\TypeMappingException;
 use Flow\ClickHouse\Tests\Context\TransportsContext;
 use Flow\ETL\Adapter\ClickHouse\Tests\Integration\ClickHouseTestCase;
 use Flow\ETL\Foundation\Exception\RuntimeException;
@@ -54,16 +53,18 @@ final class KeySetPaginationTest extends ClickHouseTestCase
     public function test_a_map_with_text_keys_that_are_whole_numbers(string $transport): void
     {
         $this->client = $this->client($transport);
-        $this->expectException(TypeMappingException::class);
-        $this->expectExceptionMessageIsOrContains(
-            'Column "counts" is a Map with text keys, and PHP turned the key "1"',
-        );
 
-        df()->read(from_clickhouse_key_set(
-            $this->client,
-            'SELECT id, map(toString(id), 1) AS counts FROM extractor_key_set',
-            clickhouse_pagination_key_set(clickhouse_pagination_key_asc('id')),
-        ))->run();
+        static::assertSame(
+            array_map(static fn(int $id): array => ['id' => $id, 'counts' => [$id => 1, -1 => 2]], range(1, 25)),
+            df()
+                ->read(from_clickhouse_key_set(
+                    $this->client,
+                    "SELECT id, map(toString(id), 1, '-1', 2) AS counts FROM extractor_key_set",
+                    clickhouse_pagination_key_set(clickhouse_pagination_key_asc('id')),
+                ))
+                ->fetch()
+                ->toArray(),
+        );
     }
 
     #[DataProviderExternal(TransportsContext::class, 'transports')]

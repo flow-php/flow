@@ -38,7 +38,7 @@ final readonly class ClassStringType implements Type
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return Type<class-string>
      */

@@ -21,17 +21,17 @@ use const SORT_STRING;
 final readonly class Metadata
 {
     /**
-     * @var array<string, array<array-key, mixed>|bool|float|int|string>
+     * @var array<array-key, array<array-key, mixed>|bool|float|int|string>
      */
     private array $map;
 
     /**
-     * @param array<string, array<array-key, mixed>|bool|float|int|string> $map
+     * @param array<array-key, array<array-key, mixed>|bool|float|int|string> $map
      */
     private function __construct(array $map)
     {
         $this->assertArray($map);
-        /** @var array<string, array<array-key, mixed>|bool|float|int|string> $canonical */
+        /** @var array<array-key, array<array-key, mixed>|bool|float|int|string> $canonical */
         $canonical = $this->canonical($map);
         $this->map = $canonical;
     }
@@ -42,7 +42,7 @@ final readonly class Metadata
     }
 
     /**
-     * @param array<string, array<array-key, mixed>|bool|float|int|string> $map
+     * @param array<array-key, array<array-key, mixed>|bool|float|int|string> $map
      */
     public static function fromArray(array $map): self
     {
@@ -127,7 +127,7 @@ final readonly class Metadata
     }
 
     /**
-     * @return array<string, array<array-key, mixed>|bool|float|int|string>
+     * @return array<array-key, array<array-key, mixed>|bool|float|int|string>
      */
     public function normalize(): array
     {
@@ -139,7 +139,7 @@ final readonly class Metadata
         $map = [];
 
         foreach ($this->map as $currentKey => $value) {
-            if ($currentKey !== $key) {
+            if ((string) $currentKey !== $key) {
                 $map[$currentKey] = $value;
             }
         }

@@ -241,8 +241,8 @@ final readonly class SchemaConverter
 
         foreach ($schema->definitions() as $definition) {
             foreach ($definition->metadata()->normalize() as $key => $value) {
-                if (str_starts_with($key, $prefix)) {
-                    $grouped[substr($key, strlen($prefix))][] = [
+                if (str_starts_with((string) $key, $prefix)) {
+                    $grouped[substr((string) $key, strlen($prefix))][] = [
                         'column' => $definition->name(),
                         'position' => is_int($value) ? $value : PHP_INT_MAX,
                         'ordinal' => $ordinal,

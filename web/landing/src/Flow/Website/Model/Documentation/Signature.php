@@ -22,7 +22,7 @@ final readonly class Signature
     private const int LINE_LIMIT = 60;
 
     /**
-     * @param array<string, mixed> $callable
+     * @param array<array-key, mixed> $callable
      */
     public function __construct(
         private array $callable,
@@ -82,7 +82,7 @@ final readonly class Signature
     }
 
     /**
-     * @param array<string, mixed> $parameter
+     * @param array<array-key, mixed> $parameter
      */
     private function parameter(array $parameter): string
     {
@@ -104,7 +104,7 @@ final readonly class Signature
     }
 
     /**
-     * @param array<array<string, mixed>> $type
+     * @param array<array<array-key, mixed>> $type
      */
     private function type(array $type): string
     {

@@ -42,7 +42,7 @@ final readonly class EnumType implements Type
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return EnumType<\UnitEnum>
      *

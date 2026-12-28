@@ -62,4 +62,4 @@ for ($t = 0; $t < 400; $t++) {
 echo "{$identical} of {$cases} identical, {$refused} refused, {$nulls} with a null\n";
 ?>
 --EXPECT--
-2400 of 2400 identical, 690 refused, 654 with a null
+2400 of 2400 identical, 672 refused, 654 with a null

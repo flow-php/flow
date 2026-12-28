@@ -11,11 +11,14 @@ use Flow\Parquet\Exception\ValidationException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Data\DataConverter;
 use Flow\Parquet\ParquetFile\Schema;
+use Flow\Parquet\ParquetFile\Schema\ConvertedType;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\ListElement;
+use Flow\Parquet\ParquetFile\Schema\LogicalType;
 use Flow\Parquet\ParquetFile\Schema\MapKey;
 use Flow\Parquet\ParquetFile\Schema\MapValue;
 use Flow\Parquet\ParquetFile\Schema\NestedColumn;
+use Flow\Parquet\ParquetFile\Schema\Repetition;
 use PHPUnit\Framework\TestCase;
 
 use function array_keys;
@@ -181,6 +184,89 @@ final class DremelShredderTest extends TestCase
         static::assertSame(['props.key_value.key', 'props.key_value.value'], array_keys($result));
         static::assertSame(['a', 'b', 'c'], $result['props.key_value.key']->values());
         static::assertSame([1, 2, 3], $result['props.key_value.value']->values());
+    }
+
+    public function test_an_integer_key_of_a_text_key_map_is_written_as_text(): void
+    {
+        $result = new DremelShredder(new DisabledValidator(), DataConverter::initialize(Options::default()))->shred(
+            Schema::with(
+                NestedColumn::map('flat', MapKey::string(), MapValue::string()),
+                NestedColumn::map('list', MapKey::string(), MapValue::list(ListElement::string())),
+                NestedColumn::map('map', MapKey::string(), MapValue::map(MapKey::string(), MapValue::string())),
+                NestedColumn::map('struct', MapKey::string(), MapValue::structure([FlatColumn::string('s')])),
+            ),
+            [
+                [
+                    'flat' => [1 => 'x', 'b' => 'y'],
+                    'list' => [1 => ['x'], 'b' => ['y']],
+                    'map' => [1 => [-1 => 'a'], 'b' => ['c' => 'y']],
+                    'struct' => [1 => ['s' => 'x'], 'b' => ['s' => 'y']],
+                ],
+            ],
+            0,
+        );
+
+        static::assertSame(['1', 'b'], $result['flat.key_value.key']->values());
+        static::assertSame(['1', 'b'], $result['list.key_value.key']->values());
+        static::assertSame(['1', 'b'], $result['map.key_value.key']->values());
+        static::assertSame(['-1', 'c'], $result['map.key_value.value.key_value.key']->values());
+        static::assertSame(['1', 'b'], $result['struct.key_value.key']->values());
+    }
+
+    public function test_an_integer_key_of_a_json_key_map_is_written_as_text(): void
+    {
+        $result = new DremelShredder(new DisabledValidator(), DataConverter::initialize(Options::default()))->shred(
+            Schema::with(NestedColumn::map(
+                'm',
+                new MapKey(FlatColumn::json('key')->makeRequired()),
+                MapValue::string(),
+            )),
+            [['m' => [1 => 'x', '"b"' => 'y']]],
+            0,
+        );
+
+        static::assertSame(['1', '"b"'], $result['m.key_value.key']->values());
+    }
+
+    public function test_an_integer_key_of_a_text_key_map_without_a_value_column_is_written_as_text(): void
+    {
+        $result = new DremelShredder(new DisabledValidator(), DataConverter::initialize(Options::default()))->shred(
+            Schema::with(
+                new NestedColumn('m', Repetition::OPTIONAL, [new NestedColumn('key_value', Repetition::REPEATED, [
+                    MapKey::string()->key,
+                ])], ConvertedType::MAP, new LogicalType(LogicalType::MAP)),
+            ),
+            [['m' => [1 => null, 'b' => null]]],
+            0,
+        );
+
+        static::assertSame(['1', 'b'], $result['m.key_value.key']->values());
+    }
+
+    public function test_an_integer_key_of_an_integer_key_map_stays_an_integer(): void
+    {
+        $result = new DremelShredder(new DisabledValidator(), DataConverter::initialize(Options::default()))->shred(
+            Schema::with(NestedColumn::map('m', MapKey::int32(), MapValue::string())),
+            [['m' => [1 => 'x', 7 => 'y']]],
+            0,
+        );
+
+        static::assertSame([1, 7], $result['m.key_value.key']->values());
+    }
+
+    public function test_a_fixed_length_key_without_a_logical_type_is_written_as_text(): void
+    {
+        $result = new DremelShredder(new DisabledValidator(), DataConverter::initialize(Options::default()))->shred(
+            Schema::with(NestedColumn::map(
+                'm',
+                new MapKey(FlatColumn::fixedSizeByteArray('key', 4)->makeRequired()),
+                MapValue::string(),
+            )),
+            [['m' => [1234 => 'x', 'abcd' => 'y']]],
+            0,
+        );
+
+        static::assertSame(['1234', 'abcd'], $result['m.key_value.key']->values());
     }
 
     public function test_map_with_struct_values(): void

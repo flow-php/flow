@@ -6,6 +6,7 @@ namespace Flow\Parquet\Tests\Unit\Writer\ValueStorage;
 
 use Flow\Parquet\Data\DeltaByteArrayEncoder;
 use Flow\Parquet\Exception\InvalidArgumentException;
+use Flow\Parquet\Exception\ValidationException;
 use Flow\Parquet\ParquetFile\Encodings;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\Writer\ValueStorage\DeltaByteArrayValueStorage;
@@ -29,6 +30,14 @@ final class DeltaByteArrayValueStorageTest extends TestCase
     public function test_get_buffer_without_values_is_two_empty_length_streams(): void
     {
         static::assertSame("\x80\x01\x04\x00\x00\x80\x01\x04\x00\x00", new DeltaByteArrayValueStorage()->getBuffer());
+    }
+
+    public function test_rejects_a_fixed_length_value_of_the_wrong_length(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessageIsOrContains('Column "c": a FIXED_LEN_BYTE_ARRAY(4) value is 3 bytes long');
+
+        new DeltaByteArrayValueStorage()->addValues(FlatColumn::fixedSizeByteArray('c', 4), ['abcd', null, 'abc']);
     }
 
     public function test_rejects_a_non_byte_array_column(): void

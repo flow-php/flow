@@ -40,7 +40,7 @@ interface AggregatingFunction extends FunctionTree, Describable
      * Folds a partial() of another instance into this one; that instance aggregated rows that come after this
      * one's (merge()'s contract).
      *
-     * @param array<string, mixed> $partial
+     * @param array<array-key, mixed> $partial
      */
     public function merge(array $partial, Backend $backend): void;
 

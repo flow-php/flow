@@ -10,6 +10,7 @@ use Flow\Types\Exception\InvalidTypeException;
 use Flow\Types\Type;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -19,6 +20,9 @@ use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_string;
+
+use const PHP_INT_MAX;
+use const PHP_INT_MIN;
 
 final class MapTypeTest extends TestCase
 {
@@ -210,18 +214,91 @@ final class MapTypeTest extends TestCase
         static::assertSame('map<string, string>', type_map(type_string(), type_string())->toString());
     }
 
-    public function test_a_key_php_coerces_back_is_refused(): void
+    #[TestWith(['1'])]
+    #[TestWith(['-1'])]
+    #[TestWith(['0'])]
+    #[TestWith(['01'])]
+    #[TestWith(['-0'])]
+    #[TestWith(['1.5'])]
+    #[TestWith([' 1'])]
+    #[TestWith(['1e3'])]
+    #[TestWith(['9223372036854775807'])]
+    #[TestWith(['9223372036854775808'])]
+    #[TestWith(['-9223372036854775808'])]
+    #[TestWith([''])]
+    public function test_every_array_key_is_valid_under_a_string_key_type(string $key): void
     {
+        $type = type_map(type_string(), type_string());
+
+        static::assertTrue($type->isValid([$key => 'a', 'b' => 'c']));
+        static::assertSame([$key => 'a', 'b' => 'c'], $type->assert([$key => 'a', 'b' => 'c']));
+        static::assertSame([$key => 'a', 'b' => 'c'], $type->cast([$key => 'a', 'b' => 'c']));
+        static::assertSame([$key => 'a', 'b' => 'c'], $type->cast('{"' . $key . '":"a","b":"c"}'));
+    }
+
+    public function test_the_value_under_an_integer_key_is_checked(): void
+    {
+        static::assertFalse(type_map(type_string(), type_string())->isValid([1 => 5]));
+    }
+
+    #[TestWith(['01'])]
+    #[TestWith(['-0'])]
+    #[TestWith(['1.5'])]
+    #[TestWith([' 1'])]
+    #[TestWith(['1e3'])]
+    #[TestWith(['9223372036854775808'])]
+    public function test_cast_refuses_a_string_key_under_an_integer_key_type(string $key): void
+    {
+        $type = type_map(type_integer(), type_string());
+
+        static::assertFalse($type->isValid([$key => 'a']));
+
         try {
-            type_map(type_string(), type_integer())->cast([5 => 1]);
+            $type->cast([$key => 'a']);
             static::fail('Expected CastingException');
         } catch (CastingException $e) {
-            static::assertSame('Can\'t cast "array" into "map<string, integer>" type', $e->getMessage());
+            static::assertSame('Can\'t cast "array" into "map<integer, string>" type', $e->getMessage());
             static::assertInstanceOf(InvalidTypeException::class, $e->getPrevious());
             static::assertSame(
-                'Expected type "map<string, integer>", got "map<integer, integer>".',
+                'Expected type "map<integer, string>", got "structure{' . $key . ': string}".',
                 $e->getPrevious()->getMessage(),
             );
         }
+    }
+
+    public function test_cast_refuses_an_empty_key_under_an_integer_key_type(): void
+    {
+        $this->expectException(CastingException::class);
+        $this->expectExceptionMessageIsOrContains('Can\'t cast "array" into "map<integer, string>" type');
+
+        type_map(type_integer(), type_string())->cast(['' => 'a']);
+    }
+
+    #[TestWith(['{"01":"a"}'])]
+    #[TestWith(['{"-0":"a"}'])]
+    #[TestWith(['{"1.5":"a"}'])]
+    #[TestWith(['{" 1":"a"}'])]
+    #[TestWith(['{"1e3":"a"}'])]
+    #[TestWith(['{"9223372036854775808":"a"}'])]
+    #[TestWith(['{"":"a"}'])]
+    public function test_cast_refuses_a_string_key_of_a_json_text_under_an_integer_key_type(string $json): void
+    {
+        $this->expectException(CastingException::class);
+
+        type_map(type_integer(), type_string())->cast($json);
+    }
+
+    #[TestWith([1])]
+    #[TestWith([-1])]
+    #[TestWith([0])]
+    #[TestWith([PHP_INT_MAX])]
+    #[TestWith([PHP_INT_MIN])]
+    public function test_cast_keeps_an_integer_key(int $key): void
+    {
+        $type = type_map(type_integer(), type_string());
+
+        static::assertSame([$key => 'a'], $type->cast([$key => 'a']));
+        static::assertSame([$key => 'a'], $type->cast([(string) $key => 'a']));
+        static::assertSame([$key => 'a'], $type->cast('{"' . $key . '":"a"}'));
     }
 }

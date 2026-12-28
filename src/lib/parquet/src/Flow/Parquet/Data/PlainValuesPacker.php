@@ -6,6 +6,7 @@ namespace Flow\Parquet\Data;
 
 use Flow\Parquet\Binary\ByteOrder;
 use Flow\Parquet\BinaryWriter;
+use Flow\Parquet\Exception\ValidationException;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\LogicalType;
 use Flow\Parquet\ParquetFile\Schema\PhysicalType;
@@ -17,6 +18,7 @@ use function Flow\Parquet\Binary\encode_f64;
 use function Flow\Parquet\Binary\encode_i32;
 use function Flow\Parquet\Binary\encode_i64;
 use function Flow\Parquet\Binary\encode_u32;
+use function sprintf;
 use function strlen;
 
 final readonly class PlainValuesPacker
@@ -61,7 +63,7 @@ final readonly class PlainValuesPacker
                 break;
             case PhysicalType::FIXED_LEN_BYTE_ARRAY:
                 /** @var array<string> $values */
-                $this->packFixedLenByteArrays($values);
+                $this->packFixedLenByteArrays($column, $values);
 
                 break;
             case PhysicalType::BYTE_ARRAY:
@@ -123,9 +125,20 @@ final readonly class PlainValuesPacker
     /**
      * @param array<string> $values
      */
-    private function packFixedLenByteArrays(array $values): void
+    private function packFixedLenByteArrays(FlatColumn $column, array $values): void
     {
+        $length = (int) $column->typeLength();
+
         foreach ($values as $value) {
+            if (strlen($value) !== $length) {
+                throw new ValidationException(sprintf(
+                    'Column "%s": a FIXED_LEN_BYTE_ARRAY(%d) value is %d bytes long',
+                    $column->flatPath(),
+                    $length,
+                    strlen($value),
+                ));
+            }
+
             $this->writer->append($value);
         }
     }

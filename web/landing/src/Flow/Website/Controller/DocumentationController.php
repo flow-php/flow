@@ -150,7 +150,7 @@ final class DocumentationController extends AbstractController
     }
 
     /**
-     * @param array<string, mixed> $type
+     * @param array<array-key, mixed> $type
      *
      * @return array<string, mixed>
      */

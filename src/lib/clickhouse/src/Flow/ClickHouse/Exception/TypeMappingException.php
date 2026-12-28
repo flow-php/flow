@@ -4,18 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\ClickHouse\Exception;
 
-use Flow\ClickHouse\Sql\Identifier;
-use Flow\Types\Type;
-use Flow\Types\Type\Logical\ListType;
-use Flow\Types\Type\Logical\MapType;
-use Flow\Types\Type\Logical\OptionalType;
-use Flow\Types\Type\Logical\StructureType;
-use Flow\Types\Type\Native\StringType;
 use RuntimeException;
 use Throwable;
 
-use function is_array;
-use function is_int;
 use function sprintf;
 
 final class TypeMappingException extends RuntimeException
@@ -31,33 +22,6 @@ final class TypeMappingException extends RuntimeException
     public static function column(string $column, self $previous): self
     {
         return new self(sprintf('Column "%s": %s', $column, $previous->getMessage()), previous: $previous);
-    }
-
-    /**
-     * @param array<array-key, Type<mixed>> $types by column name
-     * @param array<array-key, mixed> $row
-     *
-     * @return null|self null when no text key of a map became an integer
-     */
-    public static function forIntegerMapKey(array $types, array $row): ?self
-    {
-        foreach ($types as $column => $type) {
-            $key = self::integerMapKey($type, $row[$column] ?? null);
-
-            if ($key !== null) {
-                $name = Identifier::name((string) $column);
-
-                return new self(sprintf(
-                    'Column "%s" is a Map with text keys, and PHP turned the key "%d" into an integer, which map<string, ...> of Flow does not accept. Change the keys in the query, for example mapApply((k, v) -> (concat(\'k_\', k), v), %s), or read the column as text with toJSONString(%s).',
-                    $column,
-                    $key,
-                    $name,
-                    $name,
-                ));
-            }
-        }
-
-        return null;
     }
 
     public static function fractionTooLong(string $clickHouseType): self
@@ -137,47 +101,5 @@ final class TypeMappingException extends RuntimeException
             sprintf('ClickHouse type "%s" has the time zone "%s", which Flow does not know.', $clickHouseType, $zone),
             previous: $previous,
         );
-    }
-
-    /**
-     * @param Type<mixed> $type
-     */
-    private static function integerMapKey(Type $type, mixed $value): ?int
-    {
-        if ($type instanceof OptionalType) {
-            return self::integerMapKey($type->base(), $value);
-        }
-
-        if (!is_array($value)) {
-            return null;
-        }
-
-        $elements = [];
-
-        if ($type instanceof StructureType) {
-            foreach ($type->elements() as $element) {
-                $elements[$element->name] = $element->type;
-            }
-        }
-
-        // @mago-expect analysis:mixed-assignment
-        foreach ($value as $key => $item) {
-            if ($type instanceof MapType && $type->key() instanceof StringType && is_int($key)) {
-                return $key;
-            }
-
-            $itemType = match (true) {
-                $type instanceof MapType => $type->value(),
-                $type instanceof ListType => $type->element(),
-                default => $elements[$key] ?? null,
-            };
-            $found = $itemType === null ? null : self::integerMapKey($itemType, $item);
-
-            if ($found !== null) {
-                return $found;
-            }
-        }
-
-        return null;
     }
 }

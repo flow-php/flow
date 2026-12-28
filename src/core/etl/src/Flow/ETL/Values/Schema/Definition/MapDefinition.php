@@ -16,7 +16,7 @@ use function Flow\Types\DSL\type_equals;
  * @template TKey of array-key
  * @template TValue
  *
- * @implements Definition<array<TKey, TValue>>
+ * @implements Definition<array<int|TKey, TValue>>
  */
 final readonly class MapDefinition implements Definition
 {

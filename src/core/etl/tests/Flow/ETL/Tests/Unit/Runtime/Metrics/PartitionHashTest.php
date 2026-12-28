@@ -60,4 +60,11 @@ final class PartitionHashTest extends TestCase
 
         PartitionHash::fromArray(['partitions' => ['date' => '2026-11-20'], 'hash' => ['value' => 'ab']]);
     }
+
+    public function test_a_numeric_partition_name_round_trips(): void
+    {
+        $hash = new PartitionHash(new Partitions(new Partition('1', 'a')), Hash::empty());
+
+        static::assertEquals($hash, PartitionHash::fromArray($hash->normalize()));
+    }
 }

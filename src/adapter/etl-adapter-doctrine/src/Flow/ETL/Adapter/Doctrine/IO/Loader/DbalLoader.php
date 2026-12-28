@@ -43,7 +43,7 @@ final class DbalLoader implements DatastoreLoader
     private ?TypesMap $typesMap = null;
 
     /**
-     * @param array<string, mixed> $connectionParams
+     * @param array<array-key, mixed> $connectionParams
      */
     public function __construct(
         private readonly string $tableName,

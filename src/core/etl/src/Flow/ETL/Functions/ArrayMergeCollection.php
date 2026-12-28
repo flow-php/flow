@@ -16,10 +16,12 @@ use Flow\ETL\Values\Column\Column;
 use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
 use Flow\Types\Type\Logical\ListType;
+use Flow\Types\Type\Logical\MapType;
 use Flow\Types\Type\Logical\StructureType;
 use SensitiveParameter;
 
 use function array_merge;
+use function array_replace;
 use function array_values;
 use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_bare;
@@ -78,7 +80,7 @@ final class ArrayMergeCollection implements ScalarFunction
         if ($array instanceof ListType) {
             $element = type_bare($array->element());
 
-            if ($element instanceof ListType) {
+            if ($element instanceof ListType || $element instanceof MapType) {
                 return $element;
             }
 
@@ -97,13 +99,15 @@ final class ArrayMergeCollection implements ScalarFunction
 
         throw SchemaNotDerivableException::function(
             'array_merge_collection',
-            'the array operand declares "' . $array->toString() . '", which is not a list of lists or structures',
+            'the array operand declares "' . $array->toString() . '", which is not a list of lists, maps or structures',
         );
     }
 
     public function eval(Rows $rows, Backend $backend): Column
     {
         $arrays = new Parameter($this->array)->asArrays($rows, $backend);
+        $type = type_bare($this->array->returns());
+        $maps = $type instanceof ListType && type_bare($type->element()) instanceof MapType;
         $results = [];
         $i = 0;
 
@@ -123,7 +127,7 @@ final class ArrayMergeCollection implements ScalarFunction
                 }
 
                 /** @var array<array<mixed>> $array */
-                $results[] = array_merge(...array_values($array));
+                $results[] = $maps ? array_replace([], ...array_values($array)) : array_merge(...array_values($array));
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);

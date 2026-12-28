@@ -31,7 +31,7 @@ final readonly class LiteralType implements Type
     ) {}
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return LiteralType<bool|float|int|string>
      */

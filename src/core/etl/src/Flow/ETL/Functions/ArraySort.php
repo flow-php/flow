@@ -15,16 +15,23 @@ use Flow\ETL\Values\Column\Backend;
 use Flow\ETL\Values\Column\Column;
 use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
+use Flow\Types\Type\Logical\ListType;
+use Flow\Types\Type\Logical\MapType;
 use Flow\Types\Type\Logical\StructureType;
 use SensitiveParameter;
 
+use function array_flip;
+use function array_keys;
+use function array_replace;
 use function array_values;
 use function Flow\Types\DSL\type_bare;
 use function Flow\Types\DSL\type_enum;
+use function Flow\Types\DSL\type_mixed;
 use function Flow\Types\DSL\type_string;
 use function is_array;
 use function krsort;
 use function ksort;
+use function shuffle;
 
 final class ArraySort implements ScalarFunction
 {
@@ -117,6 +124,7 @@ final class ArraySort implements ScalarFunction
         $arrays = new Parameter($this->ref)->asArrays($rows, $backend);
         $flagsList = new Parameter($this->flags)->asInts($rows, $backend);
         $recursives = new Parameter($this->recursive)->asBooleans($rows, $backend);
+        $type = $this->ref->returns();
         $results = [];
         $i = 0;
 
@@ -131,7 +139,11 @@ final class ArraySort implements ScalarFunction
                     throw new InvalidArgumentException('ArraySort function requires non-null array');
                 }
 
-                $this->recursiveSort($array, $this->sortFunction->value, $flags, $recursive);
+                if ($this->sortFunction === Sort::shuffle && $flags !== null) {
+                    throw new InvalidArgumentException('ArraySort function with Sort::shuffle takes no flags');
+                }
+
+                $this->recursiveSort($array, $type, $flags, $recursive);
 
                 $results[] = $array;
             }
@@ -144,15 +156,44 @@ final class ArraySort implements ScalarFunction
 
     /**
      * @param array<array-key, mixed> $array
+     * @param Type<mixed> $type
      */
-    private function recursiveSort(array &$array, callable $function, ?int $flags, bool $recursive): void
+    private function recursiveSort(array &$array, Type $type, ?int $flags, bool $recursive): void
     {
+        $type = type_bare($type);
+
         /** @var mixed $value */
         foreach ($array as &$value) {
             if ($recursive && is_array($value)) {
-                $this->recursiveSort($value, $function, $flags, true);
+                $this->recursiveSort(
+                    $value,
+                    match (true) {
+                        $type instanceof ListType => $type->element(),
+                        $type instanceof MapType => $type->value(),
+                        default => type_mixed(),
+                    },
+                    $flags,
+                    true,
+                );
             }
         }
+
+        unset($value);
+
+        if ($type instanceof MapType && $this->sortFunction === Sort::shuffle) {
+            $keys = array_keys($array);
+            shuffle($keys);
+            $array = array_replace(array_flip($keys), $array);
+
+            return;
+        }
+
+        /** @var callable-string $function */
+        $function = match (true) {
+            $type instanceof MapType && $this->sortFunction === Sort::sort => Sort::asort->value,
+            $type instanceof MapType && $this->sortFunction === Sort::rsort => Sort::arsort->value,
+            default => $this->sortFunction->value,
+        };
 
         if (null !== $flags) {
             $function($array, $flags);

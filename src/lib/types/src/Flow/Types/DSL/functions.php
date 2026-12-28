@@ -144,7 +144,7 @@ function type_optional(Type $type): OptionalType
 }
 
 /**
- * @param array<string, mixed> $data
+ * @param array<array-key, mixed> $data
  *
  * @return Type<mixed>
  */

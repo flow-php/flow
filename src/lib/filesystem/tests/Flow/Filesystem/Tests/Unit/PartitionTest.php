@@ -290,4 +290,15 @@ final class PartitionTest extends TestCase
             Partition::fromSegment(new Partition('name', $value)->segment()),
         );
     }
+
+    public function test_from_array_takes_a_numeric_name(): void
+    {
+        static::assertEquals(
+            [new Partition('1', 'a'), new Partition('b', null)],
+            Partition::fromArray([
+                '1' => 'a',
+                'b' => null,
+            ]),
+        );
+    }
 }

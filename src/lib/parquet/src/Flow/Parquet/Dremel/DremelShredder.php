@@ -13,6 +13,7 @@ use Flow\Parquet\ParquetFile\Schema;
 use Flow\Parquet\ParquetFile\Schema\Column;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
 use Flow\Parquet\ParquetFile\Schema\NestedColumn;
+use Flow\Parquet\ParquetFile\Schema\PhysicalType;
 
 use function array_fill;
 use function count;
@@ -214,6 +215,8 @@ final readonly class DremelShredder
                     'converter' => $columnConverters[$keyFp],
                     'target' => $targets[$keyFp],
                 ],
+                $keyColumn->type() === PhysicalType::BYTE_ARRAY
+                || $keyColumn->type() === PhysicalType::FIXED_LEN_BYTE_ARRAY && $keyColumn->logicalType() === null,
                 $valueColumn instanceof NestedColumn ? $valueColumn : null,
             );
         }
@@ -508,6 +511,7 @@ final readonly class DremelShredder
         $depth++;
         $keyPlan = $plan->keyPlan;
         $valuePlan = $plan->valuePlan;
+        $textKey = $plan->textKey;
 
         if ($valuePlan === null) {
             $keyFp = $keyPlan->flatPath;
@@ -537,6 +541,10 @@ final readonly class DremelShredder
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($mapValue as $key => $value) {
+                if ($textKey) {
+                    $key = (string) $key;
+                }
+
                 $repLvl = $index === 0 ? $repetitionLevel - 1 : $repetitionLevel;
 
                 if (!isset($rowFirstWrite[$keyFp])) {
@@ -631,6 +639,10 @@ final readonly class DremelShredder
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($mapValue as $key => $value) {
+                if ($textKey) {
+                    $key = (string) $key;
+                }
+
                 $repLevel = $index === 0 ? $repetitionLevel - 1 : $depth;
 
                 $defLvl = $definitionLevel;
@@ -748,6 +760,10 @@ final readonly class DremelShredder
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($mapValue as $key => $value) {
+                if ($textKey) {
+                    $key = (string) $key;
+                }
+
                 $repLevel = $index === 0 ? $repetitionLevel - 1 : $depth;
 
                 $defLvl = $definitionLevel;
@@ -850,6 +866,10 @@ final readonly class DremelShredder
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($mapValue as $key => $value) {
+                if ($textKey) {
+                    $key = (string) $key;
+                }
+
                 $repLevel = $index === 0 ? $repetitionLevel - 1 : $depth;
 
                 $defLvl = $definitionLevel;
@@ -951,6 +971,10 @@ final readonly class DremelShredder
 
         // @mago-ignore analysis:mixed-assignment
         foreach ($mapValue as $key => $value) {
+            if ($textKey) {
+                $key = (string) $key;
+            }
+
             $repLevel = $index === 0 ? $repetitionLevel - 1 : $depth;
 
             $defLvl = $definitionLevel;

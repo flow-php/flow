@@ -8,6 +8,9 @@ use Flow\ClickHouse\Client\Client;
 use Flow\ClickHouse\Tests\Double\ScriptedTransport;
 use RuntimeException;
 
+use function array_combine;
+use function array_keys;
+use function array_map;
 use function array_shift;
 use function file;
 use function Flow\ClickHouse\DSL\clickhouse_client;
@@ -21,6 +24,7 @@ use function json_decode;
 use function sprintf;
 use function str_starts_with;
 use function strtr;
+use function strval;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -78,14 +82,17 @@ final class RecordedTablesContext
             [['name' => 'index_granularity', 'value' => '8192']],
             ...$descriptions,
         ] as $rows) {
-            $this->transport->willStream([], $rows);
+            $this->transport->willStream([], array_map(static fn(array $row): array => array_combine(
+                array_map(strval(...), array_keys($row)),
+                $row,
+            ), $rows));
         }
 
         return clickhouse_client($this->transport);
     }
 
     /**
-     * @return list<list<array<string, mixed>>>
+     * @return list<list<array<array-key, mixed>>>
      */
     private function answers(string $table): array
     {

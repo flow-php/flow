@@ -50,11 +50,15 @@ class FlowLinkRenderer implements NodeRendererInterface
             throw new InvalidArgumentException('Incompatible node type: ' . $node::class);
         }
 
-        $attrs = type_map(type_string(), type_union(
+        $attrs = [];
+
+        foreach (type_map(type_string(), type_union(
             type_string(),
             type_list(type_string()),
             type_boolean(),
-        ))->assert($node->data->get('attributes'));
+        ))->assert($node->data->get('attributes')) as $name => $value) {
+            $attrs[(string) $name] = $value;
+        }
 
         $node->setUrl(self::pageHref($node->getUrl()));
 
