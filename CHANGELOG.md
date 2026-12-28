@@ -1,6 +1,10 @@
-## [Unreleased] - 2026-12-26
+## [Unreleased] - 2026-12-27
 
 ### Added
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/clickhouse - ClickHouse client over HTTP and the native clickhouse extension** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/clickhouse - catalog, schema diff and migrations** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/etl-adapter-clickhouse - extractors and a loader with insert, update and delete** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/symfony-clickhouse-bundle - Symfony bundle with migration commands and profiler** - [@norberttech](https://github.com/norberttech)
 - [#2864](https://github.com/flow-php/flow/pull/2864) - **flow-php/filesystem - Path::relativeTo(), the inverse of suffix()** - [@norberttech](https://github.com/norberttech)
 - [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Guide about importing a CSV file in Symfony with Messenger** - [@norberttech](https://github.com/norberttech)
 - [#2862](https://github.com/flow-php/flow/pull/2862) - **flow-php/web - Work-Shop links on guides and documentation pages, set in front matter** - [@norberttech](https://github.com/norberttech)
@@ -25,6 +29,9 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - SequentialVersionGenerator takes the migration repository** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - QueryException of SQLSTATE class 42 has the server message** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/etl-adapter-postgresql - loader refuses options that its operation does not read** - [@norberttech](https://github.com/norberttech)
 - [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/filesystem-azure-bridge - integration tests run against floci-az instead of Azurite** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/etl-adapter-json - JSON and JSON Lines files are read in 8 MiB blocks** - [@norberttech](https://github.com/norberttech)
 - [#2863](https://github.com/flow-php/flow/pull/2863) - **flow-php/flow-php-ext - the JSON source reads its stream in 8 MiB blocks** - [@norberttech](https://github.com/norberttech)
@@ -55,6 +62,14 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - migrate runs pending versions when an executed version has no file** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - from-empty-schema rollback drops only the created objects** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - sequential version generator counts migration files that did not run** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/symfony-postgresql-bundle - --dry-run asks no confirmation** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/symfony-postgresql-bundle - migration version with "_" is refused** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/symfony-clickhouse-bundle - execute --dry-run asks no confirmation** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/etl - to_output() keeps microseconds of date-time values** - [@norberttech](https://github.com/norberttech)
+- [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/filesystem - no mkdir warning when the directory appears first** - [@norberttech](https://github.com/norberttech)
 - [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/azure-sdk - blob names with reserved URL characters address the right blob** - [@norberttech](https://github.com/norberttech)
 - [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/azure-sdk - the blob name 0 no longer addresses the container** - [@norberttech](https://github.com/norberttech)
 - [#2869](https://github.com/flow-php/flow/pull/2869) - **flow-php/filesystem-async-aws-bridge - the copy source of a move is URL encoded** - [@norberttech](https://github.com/norberttech)
