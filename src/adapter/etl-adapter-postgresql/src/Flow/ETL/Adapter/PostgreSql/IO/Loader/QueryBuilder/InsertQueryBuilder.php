@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder;
 
+use Flow\ETL\Adapter\PostgreSql\IO\Loader\ColumnConverters;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\InsertOptions;
-use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\Reference\UnresolvedReference;
 use Flow\ETL\Values\Schema;
 use Flow\PostgreSql\Client\ConvertedParameters;
-use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\QueryBuilder\Insert\BulkInsert;
 use Flow\PostgreSql\QueryBuilder\Sql;
 
-use function array_key_exists;
 use function array_keys;
 use function count;
 use function Flow\PostgreSql\DSL\bulk_insert;
@@ -26,7 +24,6 @@ final readonly class InsertQueryBuilder
 {
     public function __construct(
         private string $table,
-        private TypesMap $typesMap,
     ) {}
 
     /**
@@ -44,7 +41,7 @@ final readonly class InsertQueryBuilder
         array $columns,
         int $count,
         Schema $schema,
-        ValueConverters $converters,
+        ColumnConverters $converters,
         ?InsertOptions $options = null,
     ): array {
         foreach ($columns as $name => $values) {
@@ -78,13 +75,7 @@ final readonly class InsertQueryBuilder
                     continue;
                 }
 
-                if (!array_key_exists($column, $columnConverters)) {
-                    $columnConverters[$column] = $converters->forValueType($this->typesMap->valueType(
-                        $column,
-                        $types[$column],
-                    ));
-                }
-
+                $columnConverters[$column] ??= $converters->of($column, $types[$column]);
                 $params[] = $columnConverters[$column]->toDatabase($value);
             }
         }

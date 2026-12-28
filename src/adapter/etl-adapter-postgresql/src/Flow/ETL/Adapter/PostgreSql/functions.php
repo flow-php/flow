@@ -27,6 +27,7 @@ use Flow\ETL\API\Transactional;
 use Flow\ETL\IO\Loader;
 use Flow\ETL\Values\Schema;
 use Flow\PostgreSql\Client\Client;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\QueryBuilder\Sql;
 use Flow\PostgreSql\Schema\Table;
 use Flow\PostgreSql\Schema\TableOptions;
@@ -200,9 +201,12 @@ function to_pgsql_schema_table(
  * Convert a PostgreSQL table definition into a Flow Schema.
  */
 #[DocumentationDSL(module: Module::POSTGRESQL, type: DSLType::HELPER)]
-function pgsql_table_to_flow_schema(Table $table, ?TypesMap $typesMap = null): Schema
-{
-    return new SchemaConverter($typesMap)->toFlowSchema($table);
+function pgsql_table_to_flow_schema(
+    Table $table,
+    ?TypesMap $typesMap = null,
+    ?ValueConverters $converters = null,
+): Schema {
+    return new SchemaConverter($typesMap)->toFlowSchema($table, $converters);
 }
 
 #[DocumentationDSL(module: Module::POSTGRESQL, type: DSLType::HELPER)]

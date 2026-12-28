@@ -21,9 +21,9 @@ final class IntArrayConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::INT2_ARRAY,
-            ValueType::INT4_ARRAY,
-            ValueType::INT8_ARRAY,
+            ValueType::INT2_ARRAY->typeName(),
+            ValueType::INT4_ARRAY->typeName(),
+            ValueType::INT8_ARRAY->typeName(),
         ];
     }
 

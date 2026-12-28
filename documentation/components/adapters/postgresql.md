@@ -506,6 +506,66 @@ new Transactional(
 | `pgsql_update_options($primaryKeys)`        | Configure update behavior (primary key columns)     |
 | `pgsql_delete_options($primaryKeys)`        | Configure delete behavior (primary key columns)     |
 
+## Extension Types
+
+Columns of `hstore`, `citext` and `ltree` need no setup, also as arrays. The same is true for the pgvector types
+(`vector`, `halfvec`, `sparsevec`) and the PostGIS types (`geometry`, `geography`). Their PHP values and Flow types are in
+[Extension Type Converters](/documentation/components/libs/postgresql/client-types.md#extension-type-converters).
+
+Every other type, for example a user enum, needs a `TwoWayValueConverter` on the client. The
+[client types page](/documentation/components/libs/postgresql/client-types.md#a-type-of-your-own) shows `MoodConverter`
+in full. One registration serves the three routes:
+
+```php
+use function Flow\ETL\Adapter\PostgreSql\{from_pgsql_stream, pgsql_table_to_flow_schema, to_pgsql_table};
+use function Flow\ETL\DSL\{df, enum_schema, from_array, int_schema, map_schema, schema, str_schema};
+use function Flow\PostgreSql\DSL\client_catalog_provider;
+use function Flow\Types\DSL\{type_map, type_optional, type_string};
+
+// items: id int, tags hstore, email citext, mood mood, payload jsonb
+$client->converters()->register(new MoodConverter());
+
+// 1. read rows: the schema and the values come from the converters
+$rows = df()
+    ->read(from_pgsql_stream($client, 'SELECT id, tags, email, mood FROM items'))
+    ->fetch();
+// schema: id integer, tags map<string, ?string>, email string, mood enum<Mood>
+// values: ['id' => 1, 'tags' => ['color' => 'red'], 'email' => 'Alice@Example.com', 'mood' => Mood::HAPPY]
+
+// 2. read a table definition: pass the registry of the client for a converter of your own
+$table = client_catalog_provider($client, ['public'])->get()->get('public')->table('items');
+$schema = pgsql_table_to_flow_schema($table, converters: $client->converters());
+
+// 3. write rows: tags goes through HstoreConverter, mood through MoodConverter, payload stays jsonb
+df()
+    ->read(from_array(
+        [['id' => 2, 'tags' => ['size' => 'xl'], 'email' => 'Bob@Example.com', 'mood' => Mood::SAD, 'payload' => ['b' => 2]]],
+        schema(
+            int_schema('id'),
+            map_schema('tags', type_map(type_string(), type_optional(type_string()))),
+            str_schema('email'),
+            enum_schema('mood', Mood::class),
+            map_schema('payload', type_map(type_string(), type_string())),
+        ),
+    ))
+    ->write(to_pgsql_table($client, 'items'))
+    ->run();
+```
+
+Without a converter:
+
+| Route                          | A `mood` column gives                                                                                                                                                                                                          |
+|--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `from_pgsql_*()`               | type `string`, the text `happy`                                                                                                                                                                                                |
+| `pgsql_table_to_flow_schema()` | `TypeMappingException`: `PostgreSQL type "mood" has no Flow type. Register a TwoWayValueConverter for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().` |
+| `to_pgsql_table()`             | the default binding of the Flow type, for an enum its value                                                                                                                                                                    |
+
+Rules:
+
+- Register the converters before the pipeline runs. The loader reads the column types of its table one time. It does
+  not see a converter that is registered later.
+- The loader writes an array of a converted type (`hstore[]`, `mood[]`) in one dimension.
+
 ## Schema Conversion
 
 Two helpers convert between a Flow `Schema` and a PostgreSQL table definition:
@@ -653,10 +713,16 @@ $schema = pgsql_table_to_flow_schema($table);
 > For example, `json`, `list`, `map`, and `structure` all map to `jsonb`. A column therefore maps back to one
 > canonical Flow type, not to its original type.
 
+A column of a type that Flow has no type for throws `TypeMappingException`. Register a converter for the type and
+pass `converters: $client->converters()`, see [Extension Types](#extension-types). The extension types that Flow
+reads by default need no argument.
+
 ### Customizing the Type Mapping
 
-Both helpers accept an optional `TypesMap`. Its second constructor argument overrides the Flow type → PostgreSQL
-column type mapping. The first argument still overrides the value-binding types of the loader:
+Both helpers accept an optional `TypesMap`. Its second constructor argument overrides the Flow type to PostgreSQL
+column type mapping. The first argument still overrides the value-binding types of the loader. A `TypesMap` does not
+change how a PostgreSQL type maps to a Flow type. For that direction, register a converter, see
+[Extension Types](#extension-types):
 
 ```php
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
@@ -679,4 +745,4 @@ $table = to_pgsql_schema_table(
 | Function                                                                 | Description                                       |
 |--------------------------------------------------------------------------|---------------------------------------------------|
 | `to_pgsql_schema_table($schema, $tableName, $databaseSchema, $typesMap)` | Convert a Flow `Schema` into a PostgreSQL `Table` |
-| `pgsql_table_to_flow_schema($table, $typesMap)`                          | Convert a PostgreSQL `Table` into a Flow `Schema` |
+| `pgsql_table_to_flow_schema($table, $typesMap, $converters)`             | Convert a PostgreSQL `Table` into a Flow `Schema` |

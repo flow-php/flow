@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\Values\Schema;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\Mood;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\PointConverter;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
-use Flow\PostgreSql\Client\TypedValue;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
 use Flow\PostgreSql\Client\Types\ResultCaster;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\Types\Type;
@@ -25,6 +28,7 @@ use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_boolean;
 use function Flow\Types\DSL\type_date;
 use function Flow\Types\DSL\type_datetime;
+use function Flow\Types\DSL\type_enum;
 use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_json;
@@ -147,8 +151,54 @@ final class TypesMapTest extends TestCase
     public function test_an_unrecognised_name_is_refused_on_the_catalog_route(): void
     {
         $this->expectException(TypeMappingException::class);
+        $this->expectExceptionMessageIs(
+            'PostgreSQL type "mood" has no Flow type. Register a TwoWayValueConverter for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().',
+        );
 
-        new TypesMap()->toFlowType(column_type_from_string('hstore'));
+        new TypesMap()->toFlowType(column_type_from_string('mood'), ValueConverters::create());
+    }
+
+    public function test_a_registered_converter_wins_over_the_flow_type_of_a_named_type(): void
+    {
+        $converters = new ValueConverters([new MoneyConverter(), new PointConverter()]);
+        $map = new TypesMap();
+
+        foreach ([
+            ['money',  type_float()],
+            ['_money', type_list(type_optional(type_float()))],
+            ['point',  type_list(type_float())],
+        ] as [$typeName, $flowType]) {
+            static::assertEquals($flowType, $map->toFlowType(ColumnType::custom($typeName), $converters));
+            static::assertEquals($flowType, $map->toFlowTypeWithTextFloor(ColumnType::custom($typeName), $converters));
+        }
+    }
+
+    public function test_a_registered_converter_gives_the_flow_type_of_its_type(): void
+    {
+        $converters = new ValueConverters([new HstoreConverter(), new MoodConverter()]);
+        $map = new TypesMap();
+
+        foreach ([
+            [ColumnType::custom('hstore'), type_map(type_string(), type_optional(type_string()))],
+            [ColumnType::custom('mood'), type_enum(Mood::class)],
+            [ColumnType::custom('_mood'), type_list(type_optional(type_enum(Mood::class)))],
+        ] as [$columnType, $flowType]) {
+            static::assertEquals($flowType, $map->toFlowType($columnType, $converters));
+            static::assertEquals($flowType, $map->toFlowTypeWithTextFloor($columnType, $converters));
+        }
+
+        static::assertEquals(
+            type_list(type_optional(type_enum(Mood::class))),
+            $map->toFlowType(ColumnType::array(ColumnType::custom('mood')), $converters),
+        );
+    }
+
+    public function test_a_default_converter_gives_the_flow_type_on_the_catalog_route(): void
+    {
+        static::assertEquals(type_string(), new TypesMap()->toFlowType(
+            ColumnType::custom('citext'),
+            ValueConverters::create(),
+        ));
     }
 
     public function test_an_unrecognised_name_takes_the_text_floor_on_the_result_route(): void
@@ -222,25 +272,40 @@ final class TypesMapTest extends TestCase
         yield 'numeric[]' => ['numeric[]', type_list(type_optional(type_numeric_string()))];
     }
 
-    public function test_allows_override_for_integer_type_to_int2(): void
-    {
-        $map = new TypesMap([
-            IntegerType::class => ValueType::INT2,
-        ]);
-
-        $result = $map->map('small_count', type_integer(), 42);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::INT2, $result->targetType);
-        static::assertSame(42, $result->value);
-    }
-
-    public function test_value_type_is_the_one_map_wraps_values_in(): void
+    public function test_value_type_takes_the_override_and_keeps_the_other_defaults(): void
     {
         $map = new TypesMap([IntegerType::class => ValueType::INT2]);
 
         static::assertSame(ValueType::INT2, $map->valueType('small_count', type_integer()));
         static::assertSame(ValueType::TEXT, $map->valueType('name', type_string()));
+    }
+
+    /**
+     * @param Type<mixed> $type
+     */
+    #[DataProvider('provide_flow_types_with_their_value_type')]
+    public function test_every_flow_type_has_its_default_value_type(Type $type, ValueType $expected): void
+    {
+        static::assertSame($expected, new TypesMap()->valueType('column', $type));
+    }
+
+    /**
+     * @return Generator<string, array{Type<mixed>, ValueType}>
+     */
+    public static function provide_flow_types_with_their_value_type(): Generator
+    {
+        yield 'boolean' => [type_boolean(), ValueType::BOOL];
+        yield 'datetime' => [type_datetime(), ValueType::TIMESTAMP];
+        yield 'numeric string' => [type_numeric_string(), ValueType::NUMERIC];
+        yield 'float' => [type_float(), ValueType::FLOAT8];
+        yield 'integer' => [type_integer(), ValueType::INT8];
+        yield 'json' => [type_json(), ValueType::JSONB];
+        yield 'list' => [type_list(type_integer()), ValueType::JSONB];
+        yield 'map' => [type_map(type_string(), type_string()), ValueType::JSONB];
+        yield 'string' => [type_string(), ValueType::TEXT];
+        yield 'structure' => [type_structure(['name' => type_string()]), ValueType::JSONB];
+        yield 'uuid' => [type_uuid(), ValueType::UUID];
+        yield 'time zone' => [type_time_zone(), ValueType::TEXT];
     }
 
     public function test_value_type_refuses_an_unmapped_type(): void
@@ -250,34 +315,6 @@ final class TypesMapTest extends TestCase
         new TypesMap()->valueType('payload', type_array());
     }
 
-    public function test_maps_boolean_type_to_bool(): void
-    {
-        $result = new TypesMap()->map('active', type_boolean(), true);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::BOOL, $result->targetType);
-        static::assertTrue($result->value);
-    }
-
-    public function test_maps_datetime_type_to_timestamp(): void
-    {
-        $date = new DateTimeImmutable('2024-01-15 10:30:00');
-        $result = new TypesMap()->map('created_at', type_datetime(), $date);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::TIMESTAMP, $result->targetType);
-        static::assertEquals($date, $result->value);
-    }
-
-    public function test_maps_numeric_string_type_to_numeric(): void
-    {
-        $result = new TypesMap()->map('premium', type_numeric_string(), '239.60');
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::NUMERIC, $result->targetType);
-        static::assertSame('239.60', $result->value);
-    }
-
     public function test_to_column_type_maps_numeric_string_to_numeric(): void
     {
         static::assertTrue(
@@ -285,91 +322,6 @@ final class TypesMapTest extends TestCase
                 ->toColumnType(type_numeric_string())
                 ->isEqual(ColumnType::numeric()),
         );
-    }
-
-    public function test_maps_float_type_to_float8(): void
-    {
-        $result = new TypesMap()->map('price', type_float(), 99.99);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::FLOAT8, $result->targetType);
-        static::assertSame(99.99, $result->value);
-    }
-
-    public function test_maps_integer_type_to_int8(): void
-    {
-        $result = new TypesMap()->map('count', type_integer(), 42);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::INT8, $result->targetType);
-        static::assertSame(42, $result->value);
-    }
-
-    public function test_maps_json_type_to_jsonb(): void
-    {
-        $result = new TypesMap()->map('data', type_json(), ['key' => 'value']);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::JSONB, $result->targetType);
-    }
-
-    public function test_maps_list_type_to_jsonb(): void
-    {
-        $result = new TypesMap()->map('tags', type_list(type_integer()), [1, 2, 3]);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::JSONB, $result->targetType);
-        static::assertSame([1, 2, 3], $result->value);
-    }
-
-    public function test_maps_map_type_to_jsonb(): void
-    {
-        $result = new TypesMap()->map('metadata', type_map(type_string(), type_string()), ['key' => 'value']);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::JSONB, $result->targetType);
-        static::assertSame(['key' => 'value'], $result->value);
-    }
-
-    public function test_maps_null_value_to_null(): void
-    {
-        static::assertNull(new TypesMap()->map('name', type_string(), null));
-    }
-
-    public function test_maps_string_type_to_text(): void
-    {
-        $result = new TypesMap()->map('name', type_string(), 'Alice');
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::TEXT, $result->targetType);
-        static::assertSame('Alice', $result->value);
-    }
-
-    public function test_maps_structure_type_to_jsonb(): void
-    {
-        $result = new TypesMap()->map('user', type_structure(['name' => type_string(), 'age' => type_integer()]), [
-            'name' => 'Alice',
-            'age' => 30,
-        ]);
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::JSONB, $result->targetType);
-    }
-
-    public function test_maps_uuid_type_to_uuid(): void
-    {
-        $result = new TypesMap()->map('id', type_uuid(), '550e8400-e29b-41d4-a716-446655440000');
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::UUID, $result->targetType);
-    }
-
-    public function test_maps_time_zone_type_to_text(): void
-    {
-        $result = new TypesMap()->map('tz', type_time_zone(), new DateTimeZone('Europe/Warsaw'));
-
-        static::assertInstanceOf(TypedValue::class, $result);
-        static::assertSame(ValueType::TEXT, $result->targetType);
     }
 
     public function test_to_column_type_allows_override(): void

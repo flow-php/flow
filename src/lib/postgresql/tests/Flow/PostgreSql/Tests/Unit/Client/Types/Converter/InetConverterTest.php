@@ -59,7 +59,7 @@ final class InetConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new InetConverter();
-        static::assertContains(ValueType::INET, $converter->supportedTypes());
+        static::assertContains(ValueType::INET->typeName(), $converter->supportedTypes());
     }
 
     #[DataProvider('provide_valid_values')]

@@ -18,8 +18,8 @@ final class TimeConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::TIME,
-            ValueType::TIMETZ,
+            ValueType::TIME->typeName(),
+            ValueType::TIMETZ->typeName(),
         ];
     }
 

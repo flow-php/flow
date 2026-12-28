@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\Values\Schema;
 
+use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\Mood;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\PostgreSqlMetadata;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\SchemaConverter;
 use Flow\ETL\Foundation\Exception\RuntimeException;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Schema\Column;
 use Flow\PostgreSql\Schema\Constraint\PrimaryKey;
@@ -42,7 +47,12 @@ use function Flow\PostgreSql\DSL\schema_exclude;
 use function Flow\PostgreSql\DSL\schema_foreign_key;
 use function Flow\PostgreSql\DSL\schema_table_options;
 use function Flow\PostgreSql\DSL\schema_trigger;
+use function Flow\Types\DSL\type_enum;
+use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_numeric_string;
+use function Flow\Types\DSL\type_optional;
+use function Flow\Types\DSL\type_string;
 
 final class SchemaConverterTest extends TestCase
 {
@@ -331,6 +341,57 @@ final class SchemaConverterTest extends TestCase
         static::assertInstanceOf(UuidType::class, $flowSchema->get('uuid')->type());
         static::assertInstanceOf(JsonType::class, $flowSchema->get('payload')->type());
         static::assertInstanceOf(XMLType::class, $flowSchema->get('document')->type());
+    }
+
+    public function test_reverse_gives_the_flow_type_of_a_registered_converter(): void
+    {
+        $table = new Table('public', 'items', [
+            Column::create('tags', ColumnType::custom('hstore')),
+            Column::create('moods', ColumnType::array(ColumnType::custom('mood')), nullable: false),
+        ]);
+
+        static::assertEquals(
+            schema(
+                definition_from_type('tags', type_map(type_string(), type_optional(type_string())), nullable: true),
+                definition_from_type('moods', type_list(type_optional(type_enum(Mood::class)))),
+            ),
+            new SchemaConverter()->toFlowSchema($table, new ValueConverters([
+                new HstoreConverter(),
+                new MoodConverter(),
+            ])),
+        );
+    }
+
+    public function test_reverse_without_a_registry_uses_the_default_converters(): void
+    {
+        static::assertEquals(
+            schema(
+                str_schema('email', nullable: true),
+                definition_from_type('emails', type_list(type_optional(type_string())), nullable: true),
+            ),
+            new SchemaConverter()->toFlowSchema(new Table('public', 'items', [
+                Column::create('email', ColumnType::custom('citext')),
+                Column::create('emails', ColumnType::array(ColumnType::custom('citext'))),
+            ])),
+        );
+    }
+
+    public function test_reverse_without_a_registry_refuses_a_type_without_a_default_converter(): void
+    {
+        $this->expectExceptionObject(TypeMappingException::unsupportedColumnType('mood'));
+
+        new SchemaConverter()->toFlowSchema(new Table('public', 'items', [
+            Column::create('mood', ColumnType::custom('mood')),
+        ]));
+    }
+
+    public function test_reverse_with_an_empty_registry_has_no_default_converters(): void
+    {
+        $this->expectExceptionObject(TypeMappingException::unsupportedColumnType('citext'));
+
+        new SchemaConverter()->toFlowSchema(new Table('public', 'items', [
+            Column::create('email', ColumnType::custom('citext')),
+        ]), new ValueConverters());
     }
 
     public function test_reverse_preserves_length_metadata(): void

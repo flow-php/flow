@@ -15,7 +15,7 @@ final class TimestampTzConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::TIMESTAMPTZ];
+        return [ValueType::TIMESTAMPTZ->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

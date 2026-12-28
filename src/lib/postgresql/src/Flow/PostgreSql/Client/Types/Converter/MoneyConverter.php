@@ -14,7 +14,7 @@ final class MoneyConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::MONEY];
+        return [ValueType::MONEY->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

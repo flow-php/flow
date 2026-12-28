@@ -69,8 +69,8 @@ final class TextArrayConverterTest extends TestCase
         $converter = new TextArrayConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::TEXT_ARRAY, $types);
-        static::assertContains(ValueType::VARCHAR_ARRAY, $types);
+        static::assertContains(ValueType::TEXT_ARRAY->typeName(), $types);
+        static::assertContains(ValueType::VARCHAR_ARRAY->typeName(), $types);
         static::assertCount(2, $types);
     }
 

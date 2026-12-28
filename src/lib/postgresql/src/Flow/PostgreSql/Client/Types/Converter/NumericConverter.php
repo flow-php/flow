@@ -16,7 +16,7 @@ final class NumericConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::NUMERIC];
+        return [ValueType::NUMERIC->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

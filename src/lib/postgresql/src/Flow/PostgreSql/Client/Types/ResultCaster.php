@@ -26,15 +26,13 @@ final readonly class ResultCaster
 {
     private ArrayLiteralParser $arrayLiteralParser;
 
-    public function __construct()
-    {
+    public function __construct(
+        private ValueConverters $converters = new ValueConverters(),
+    ) {
         $this->arrayLiteralParser = new ArrayLiteralParser();
     }
 
-    /**
-     * @return list<mixed>|bool|float|int|string
-     */
-    public function cast(string $value, ?string $typeName): array|bool|float|int|string
+    public function cast(string $value, ?string $typeName): mixed
     {
         return match ($typeName) {
             'bool' => $value === 't',
@@ -45,9 +43,16 @@ final readonly class ResultCaster
             'timestamp' => $this->castTimestamp($value),
             'timetz' => $this->castTimeTz($value),
             // last, so a typed column never pays for it; array type names start with an underscore
-            default => $typeName !== null && str_starts_with($typeName, '_')
-                ? $this->castElements($this->arrayLiteralParser->parse($value), substr($typeName, 1))
-                : $value,
+            default => match (true) {
+                $typeName === null => $value,
+                str_starts_with($typeName, '_') => $this->castElements(
+                    $this->arrayLiteralParser->parse($value),
+                    substr($typeName, 1),
+                    self::readsBuiltIn(substr($typeName, 1)),
+                    $this->converters->reader(substr($typeName, 1)),
+                ),
+                default => $this->read($this->converters->reader($typeName), $value),
+            },
         };
     }
 
@@ -56,6 +61,11 @@ final readonly class ResultCaster
      * reader can skip those columns for a whole result.
      */
     public function converts(?string $typeName): bool
+    {
+        return self::readsBuiltIn($typeName) || $typeName !== null && $this->converters->reader($typeName) !== null;
+    }
+
+    public static function readsBuiltIn(?string $typeName): bool
     {
         return match ($typeName) {
             'bool', 'int2', 'int4', 'oid', 'int8', 'float4', 'float8', 'bytea', 'timestamp', 'timetz' => true,
@@ -72,13 +82,24 @@ final readonly class ResultCaster
      *
      * @return list<mixed>
      */
-    private function castElements(array $elements, string $elementType): array
-    {
+    private function castElements(
+        array $elements,
+        string $elementType,
+        bool $builtIn,
+        ?TwoWayValueConverter $reader,
+    ): array {
         return array_map(fn(mixed $element): mixed => match (true) {
             $element === null => null,
-            is_array($element) => $this->castElements($element, $elementType),
-            default => $this->cast((string) $element, $elementType),
+            is_array($element) => $this->castElements($element, $elementType, $builtIn, $reader),
+            $builtIn => $this->cast((string) $element, $elementType),
+            $reader !== null => $reader->fromDatabase((string) $element),
+            default => (string) $element,
         }, array_values($elements));
+    }
+
+    private function read(?TwoWayValueConverter $reader, string $value): mixed
+    {
+        return $reader === null ? $value : $reader->fromDatabase($value);
     }
 
     private function castBytea(string $value): string

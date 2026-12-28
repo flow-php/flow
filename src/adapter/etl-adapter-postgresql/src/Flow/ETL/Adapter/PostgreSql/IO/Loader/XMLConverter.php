@@ -18,7 +18,7 @@ final readonly class XMLConverter implements ValueConverter
 
     public function supportedTypes(): array
     {
-        return [ValueType::XML];
+        return [ValueType::XML->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

@@ -17,7 +17,7 @@ final class BoolArrayConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::BOOL_ARRAY];
+        return [ValueType::BOOL_ARRAY->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

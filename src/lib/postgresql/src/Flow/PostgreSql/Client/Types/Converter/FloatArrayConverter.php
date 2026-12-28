@@ -21,8 +21,8 @@ final class FloatArrayConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::FLOAT4_ARRAY,
-            ValueType::FLOAT8_ARRAY,
+            ValueType::FLOAT4_ARRAY->typeName(),
+            ValueType::FLOAT8_ARRAY->typeName(),
         ];
     }
 

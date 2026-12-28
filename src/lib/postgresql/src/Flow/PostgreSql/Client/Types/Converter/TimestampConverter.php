@@ -20,7 +20,7 @@ final class TimestampConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::TIMESTAMP];
+        return [ValueType::TIMESTAMP->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

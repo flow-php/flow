@@ -14,7 +14,7 @@ final class CidrConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::CIDR];
+        return [ValueType::CIDR->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

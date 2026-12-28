@@ -19,8 +19,8 @@ final class FloatConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::FLOAT4,
-            ValueType::FLOAT8,
+            ValueType::FLOAT4->typeName(),
+            ValueType::FLOAT8->typeName(),
         ];
     }
 

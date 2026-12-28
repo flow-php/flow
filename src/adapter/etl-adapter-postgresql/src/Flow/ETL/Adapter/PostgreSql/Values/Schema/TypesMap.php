@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\PostgreSql\Values\Schema;
 
 use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
-use Flow\PostgreSql\Client\TypedValue;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\Types\Type;
@@ -100,22 +100,6 @@ final readonly class TypesMap
     }
 
     /**
-     * Maps a column value + Flow type to a TypedValue suitable for PostgreSQL queries.
-     *
-     * @param Type<mixed> $type
-     *
-     * @throws TypeMappingException when the Flow type is not in the map
-     */
-    public function map(string $column, Type $type, mixed $value): ?TypedValue
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        return new TypedValue($value, $this->valueType($column, $type));
-    }
-
-    /**
      * The PostgreSQL value type a column of this Flow type is written as.
      *
      * @param Type<mixed> $type
@@ -156,10 +140,10 @@ final readonly class TypesMap
      *
      * @return Type<mixed>
      */
-    public function toFlowType(ColumnType $columnType): Type
+    public function toFlowType(ColumnType $columnType, ?ValueConverters $converters = null): Type
     {
         $normalized = $columnType->normalize();
-        $type = $this->resolve($normalized['name'], floorUnrecognised: false);
+        $type = $this->resolve($normalized['name'], $converters, floorUnrecognised: false);
 
         // the catalog names an array by its element (int4) plus a flag, where the result route sees _int4
         return $normalized['is_array'] ?? false ? type_list(type_optional($type)) : $type;
@@ -172,19 +156,25 @@ final readonly class TypesMap
      *
      * @return Type<mixed>
      */
-    public function toFlowTypeWithTextFloor(ColumnType $columnType): Type
+    public function toFlowTypeWithTextFloor(ColumnType $columnType, ?ValueConverters $converters = null): Type
     {
-        return $this->resolve($columnType->normalize()['name'], floorUnrecognised: true);
+        return $this->resolve($columnType->normalize()['name'], $converters, floorUnrecognised: true);
     }
 
     /**
      * @return Type<mixed>
      */
-    private function resolve(string $name, bool $floorUnrecognised): Type
+    private function resolve(string $name, ?ValueConverters $converters, bool $floorUnrecognised): Type
     {
         if (str_starts_with($name, '_')) {
             // pg has no array dimensionality, and elements can be NULL
-            return type_list(type_optional($this->resolve(substr($name, 1), $floorUnrecognised)));
+            return type_list(type_optional($this->resolve(substr($name, 1), $converters, $floorUnrecognised)));
+        }
+
+        $flowType = $converters?->reader($name)?->flowType();
+
+        if ($flowType !== null) {
+            return $flowType;
         }
 
         return match ($name) {

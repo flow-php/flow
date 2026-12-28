@@ -63,7 +63,7 @@ final class DateConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new DateConverter();
-        static::assertContains(ValueType::DATE, $converter->supportedTypes());
+        static::assertContains(ValueType::DATE->typeName(), $converter->supportedTypes());
     }
 
     #[DataProvider('provide_valid_values')]

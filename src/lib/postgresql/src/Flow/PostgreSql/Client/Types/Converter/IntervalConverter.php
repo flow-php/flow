@@ -17,7 +17,7 @@ final class IntervalConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::INTERVAL];
+        return [ValueType::INTERVAL->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

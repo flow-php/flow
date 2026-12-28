@@ -18,7 +18,7 @@ final readonly class HTMLConverter implements ValueConverter
 
     public function supportedTypes(): array
     {
-        return [ValueType::TEXT];
+        return [ValueType::TEXT->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

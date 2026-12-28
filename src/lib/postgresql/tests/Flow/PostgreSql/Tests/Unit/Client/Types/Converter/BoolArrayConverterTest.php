@@ -63,7 +63,7 @@ final class BoolArrayConverterTest extends TestCase
         $converter = new BoolArrayConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::BOOL_ARRAY, $types);
+        static::assertContains(ValueType::BOOL_ARRAY->typeName(), $types);
         static::assertCount(1, $types);
     }
 

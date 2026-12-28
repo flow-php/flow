@@ -225,6 +225,21 @@ The client includes converters for all common PostgreSQL types. With `typed()`, 
 | InetConverter        | INET                        | `string`                    |
 | CidrConverter        | CIDR                        | `string`                    |
 
+### Extension Type Converters
+
+The client also reads and writes these extension types, with no registration:
+
+| Converter             | PostgreSQL Types                              | PHP Value                   | Flow Type              |
+|-----------------------|-----------------------------------------------|-----------------------------|------------------------|
+| HstoreConverter       | hstore                                        | `array<string, ?string>`    | `map<string, ?string>` |
+| VectorConverter       | vector, halfvec                               | `list<float>`               | `list<float>`          |
+| DatabaseTextConverter | citext, ltree, sparsevec, geometry, geography | `string`, the database text | `string`               |
+
+- `hstore`: PHP turns a numeric key into an integer key, so `"1"=>"x"` gives `[1 => 'x']`. An integer key is written
+  as its text.
+- `sparsevec` stays the text `{1:1,3:2}/5`. `geometry` and `geography` stay the hex EWKB text.
+- An array of these types (`hstore[]`, `citext[]`) is read and written element by element.
+
 ### Converter Notes
 
 - FloatConverter: Handles special PostgreSQL float values (`Infinity`, `-Infinity`, `NaN`)
@@ -242,12 +257,13 @@ The client includes converters for all common PostgreSQL types. With `typed()`, 
 
 ## Custom ValueConverters
 
-Implement `ValueConverter` for custom type handling:
+Implement `ValueConverter` to change how a value of a PostgreSQL type is written. `supportedTypes()` returns type
+names, as in `pg_type.typname`:
 
 ```php
 <?php
 
-use Flow\PostgreSql\Client\Types\{ValueConverter, ValueType};
+use Flow\PostgreSql\Client\Types\ValueConverter;
 
 // Example: Custom Money type
 readonly class Money
@@ -262,7 +278,7 @@ readonly class CustomMoneyConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::MONEY, ValueType::NUMERIC];
+        return ['money', 'numeric'];
     }
 
     public function toDatabase(mixed $value): ?string
@@ -278,6 +294,17 @@ readonly class CustomMoneyConverter implements ValueConverter
         return (string) $value;
     }
 }
+```
+
+`ValueType::typeName()` gives the name of a built-in type:
+
+```php
+<?php
+
+use Flow\PostgreSql\Client\Types\ValueType;
+
+ValueType::JSONB->typeName();      // 'jsonb'
+ValueType::INT4_ARRAY->typeName(); // '_int4'
 ```
 
 ## Registering Custom Converters
@@ -299,6 +326,14 @@ $client = pgsql_client(
     pgsql_connection('host=localhost dbname=mydb'),
     valueConverters: $converters,
 );
+```
+
+Or on a client that exists:
+
+```php
+<?php
+
+$client->converters()->register(new CustomMoneyConverter());
 ```
 
 ## ValueConverters Registry
@@ -324,9 +359,132 @@ if ($converters->has(ValueType::UUID)) {
 // Get converter for a specific PostgreSQL type
 $converter = $converters->forValueType(ValueType::JSONB);
 
-// Remove a converter
+// Get the converter that reads a type, or null
+$reader = $converters->reader('hstore');
+
+// Names of all types that a registered converter reads
+$names = $converters->readerTypeNames();
+
+// Remove a converter, by case or by type name
 $converters->unregister(ValueType::MONEY);
+$converters->unregister('hstore');
 ```
+
+## Extension Types
+
+`hstore`, `citext`, `ltree`, the pgvector types and the PostGIS types need no setup, see
+[Extension Type Converters](#extension-type-converters):
+
+```php
+<?php
+
+// items: tags hstore, history hstore[], email citext
+$client->fetchAll('SELECT tags, history, email FROM items');
+// [['tags' => ['size' => null, 'color' => 'red'], 'history' => [['a' => '1']], 'email' => 'Alice@Example.com']]
+```
+
+A type of your own with one of these names is not an extension value. Remove the converter, or register yours.
+The last registration for a name wins:
+
+```php
+<?php
+
+$client->converters()->unregister('vector');
+$client->converters()->register(new MyVectorConverter());
+```
+
+A value that the converter cannot read throws `ValueConversionException`:
+
+```
+Cannot read "(1,2)" as the PostgreSQL type "vector". Flow reads "vector" as a pgvector value. For another type with this name, call $client->converters()->unregister('vector') or register a converter of your own.
+```
+
+### A type of your own
+
+The client returns every other type, for example a user enum, as the text that PostgreSQL sends. Implement
+`TwoWayValueConverter` and register it for the type name. The converter then gives the PHP value on every read and
+the database text on every write.
+
+```php
+<?php
+
+use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\Types\Type;
+
+use function Flow\Types\DSL\type_enum;
+
+enum Mood: string
+{
+    case HAPPY = 'happy';
+    case SAD = 'sad';
+}
+
+final class MoodConverter implements TwoWayValueConverter
+{
+    public function supportedTypes(): array
+    {
+        return ['mood'];
+    }
+
+    public function toDatabase(mixed $value): ?string
+    {
+        return $value === null ? null : $this->flowType()->assert($value)->value;
+    }
+
+    public function fromDatabase(string $value): Mood
+    {
+        return Mood::from($value);
+    }
+
+    public function flowType(): Type
+    {
+        return type_enum(Mood::class);
+    }
+}
+```
+
+```php
+<?php
+
+// items: mood mood, moods mood[]
+$client->fetchAll('SELECT mood, moods FROM items');
+// [['mood' => 'happy', 'moods' => ['happy', 'sad']]]
+
+$client->converters()->register(new MoodConverter());
+
+$client->fetchAll('SELECT mood, moods FROM items');
+// [['mood' => Mood::HAPPY, 'moods' => [Mood::HAPPY, Mood::SAD]]]
+```
+
+| Method           | Used for                                                          |
+|------------------|-------------------------------------------------------------------|
+| `fromDatabase()` | every value of the type in `fetch*()`, `stream()` and `cursor()`  |
+| `toDatabase()`   | values that the PostgreSQL adapter writes to a column of the type |
+| `flowType()`     | the type of the column in a Flow schema of the PostgreSQL adapter |
+
+`fromDatabase()` never gets `NULL`. The key is the bare type name, so two types with one name in two schemas share
+one converter. An array of the type (`mood[]`) is read element by element with the same converter. The PostgreSQL
+adapter writes such an array in one dimension.
+
+### Types that Flow reads itself
+
+`register()` throws `ValueConversionException` for a converter that Flow never uses:
+
+| Converter                                                  | Message                                                                                                                                                                                                                                                               |
+|------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `TwoWayValueConverter` for a type that Flow reads (`int4`) | `Flow already reads the PostgreSQL type "int4", so a TwoWayValueConverter cannot be registered for it. To change how the type is written, register a ValueConverter for "int4".`                                                                                      |
+| `ValueConverter` for an extension type (`hstore`)          | `Flow never uses a write-only ValueConverter for the PostgreSQL type "hstore", because the type is not built in. Implement TwoWayValueConverter for an extension type. For a built-in type, compare the name with pg_type.typname, for example "int4" and not "int".` |
+| any converter for an array name (`_hstore`)                | `Flow takes no converter for the PostgreSQL array type "_hstore". Register a TwoWayValueConverter for the element type "hstore", and Flow reads its arrays with that converter.`                                                                                      |
+
+Flow reads these types itself:
+
+- `bool`, `int2`, `int4`, `int8`, `oid`
+- `float4`, `float8`, `bytea`
+- `timestamp`, `timetz`
+- every array, element by element
+
+A built-in type outside this list, for example `money` or `point`, takes a
+`TwoWayValueConverter`.
 
 ## Pre-converted Parameters
 

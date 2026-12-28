@@ -16,9 +16,9 @@ final class IntegerConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::INT2,
-            ValueType::INT4,
-            ValueType::INT8,
+            ValueType::INT2->typeName(),
+            ValueType::INT4->typeName(),
+            ValueType::INT8->typeName(),
         ];
     }
 

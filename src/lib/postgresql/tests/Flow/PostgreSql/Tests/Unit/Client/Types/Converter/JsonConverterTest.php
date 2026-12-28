@@ -90,8 +90,8 @@ final class JsonConverterTest extends TestCase
         $converter = new JsonConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::JSON, $types);
-        static::assertContains(ValueType::JSONB, $types);
+        static::assertContains(ValueType::JSON->typeName(), $types);
+        static::assertContains(ValueType::JSONB->typeName(), $types);
     }
 
     #[DataProvider('provide_valid_values')]

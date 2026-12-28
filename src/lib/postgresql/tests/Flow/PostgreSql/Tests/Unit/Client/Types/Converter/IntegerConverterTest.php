@@ -58,9 +58,9 @@ final class IntegerConverterTest extends TestCase
         $converter = new IntegerConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::INT2, $types);
-        static::assertContains(ValueType::INT4, $types);
-        static::assertContains(ValueType::INT8, $types);
+        static::assertContains(ValueType::INT2->typeName(), $types);
+        static::assertContains(ValueType::INT4->typeName(), $types);
+        static::assertContains(ValueType::INT8->typeName(), $types);
     }
 
     #[DataProvider('provide_valid_values')]

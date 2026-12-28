@@ -41,8 +41,14 @@ final class SpyClient implements Client
     /** @var list<array{sql: string, parameters: list<mixed>}> */
     public array $cursorQueries = [];
 
+    /** @var list<list<mixed>> */
+    public array $executedParameters = [];
+
     /** @var list<array{name: string, type: ColumnType}> */
     private array $describeAnswer = [];
+
+    /** @var list<array<string, mixed>> */
+    private array $fetchAllAnswer = [];
 
     private ?Throwable $describeFailure = null;
 
@@ -78,6 +84,7 @@ final class SpyClient implements Client
 
     public function __construct(
         private int $transactionNestingLevel = 0,
+        private readonly ValueConverters $converters = new ValueConverters(),
     ) {}
 
     public function callsTo(string $method): int
@@ -125,6 +132,18 @@ final class SpyClient implements Client
     public function willDescribe(array $columns): self
     {
         $this->describeAnswer = $columns;
+
+        return $this;
+    }
+
+    /**
+     * @param array<string, string> $columnTypes column name => type name
+     */
+    public function willFindColumnTypes(array $columnTypes): self
+    {
+        foreach ($columnTypes as $column => $type) {
+            $this->fetchAllAnswer[] = ['column_name' => $column, 'type_name' => $type];
+        }
 
         return $this;
     }
@@ -228,12 +247,15 @@ final class SpyClient implements Client
 
     public function converters(): ValueConverters
     {
-        return new ValueConverters();
+        return $this->converters;
     }
 
     public function execute(Sql|string $sql, array|ConvertedParameters $parameters = []): int
     {
         $this->calls[] = 'execute';
+        $this->executedParameters[] = array_values(
+            $parameters instanceof ConvertedParameters ? $parameters->values : $parameters,
+        );
 
         $execution = $this->callsTo('execute');
 
@@ -263,7 +285,9 @@ final class SpyClient implements Client
 
     public function fetchAll(Sql|string $sql, array $parameters = []): array
     {
-        throw new RuntimeException('SpyClient does not implement ' . __FUNCTION__);
+        $this->calls[] = 'fetchAll';
+
+        return $this->fetchAllAnswer;
     }
 
     public function fetchAllInto(RowMapper $mapper, Sql|string $sql, array $parameters = []): array

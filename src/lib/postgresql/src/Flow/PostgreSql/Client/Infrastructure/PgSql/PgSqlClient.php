@@ -54,6 +54,7 @@ use function Flow\PostgreSql\DSL\col;
 use function Flow\PostgreSql\DSL\column_type_from_string;
 use function Flow\PostgreSql\DSL\commit;
 use function Flow\PostgreSql\DSL\eq;
+use function Flow\PostgreSql\DSL\in_;
 use function Flow\PostgreSql\DSL\listen;
 use function Flow\PostgreSql\DSL\literal;
 use function Flow\PostgreSql\DSL\lt;
@@ -128,7 +129,7 @@ final class PgSqlClient implements Client
         private readonly ValueConverters $valueConverters,
         private readonly ClientContext $clientContext = new ClientContext(),
     ) {
-        $this->resultCaster = new ResultCaster();
+        $this->resultCaster = new ResultCaster($this->valueConverters);
         $this->transactionContext = new TransactionContext();
     }
 
@@ -221,7 +222,7 @@ final class PgSqlClient implements Client
     {
         $result = $this->query($sql, $parameters);
 
-        return new PgSqlCursor($result, $this->buildContext($sql, $parameters));
+        return new PgSqlCursor($result, $this->buildContext($sql, $parameters), $this->resultCaster);
     }
 
     /**
@@ -401,19 +402,16 @@ final class PgSqlClient implements Client
 
         $value = pg_fetch_result($result, 0, 0);
 
-        if ($value === false) {
+        if (!is_string($value)) {
             pg_free_result($result);
 
             return null;
         }
 
-        if ($value !== null) {
-            $value = $this->resultCaster->cast($value, pg_field_type($result, 0));
-        }
-
+        $typeName = pg_field_type($result, 0);
         pg_free_result($result);
 
-        return $value;
+        return $this->resultCaster->cast($value, $typeName);
     }
 
     public function fetchScalarBool(Sql|string $sql, array $parameters = []): bool
@@ -868,11 +866,15 @@ final class PgSqlClient implements Client
     private function streamedTypeNames(): array
     {
         $types = [];
+        $streamed = [eq(col('typcategory'), literal('A')), lt(col('oid'), literal(16384))];
+        $readerTypeNames = $this->valueConverters->readerTypeNames();
+
+        if ($readerTypeNames !== []) {
+            $streamed[] = in_(col('typname'), array_map(literal(...), $readerTypeNames));
+        }
 
         foreach ($this->fetchAll(
-            select(col('oid'), col('typname'))
-                ->from(table('pg_type', 'pg_catalog'))
-                ->where(or_(eq(col('typcategory'), literal('A')), lt(col('oid'), literal(16384)))),
+            select(col('oid'), col('typname'))->from(table('pg_type', 'pg_catalog'))->where(or_(...$streamed)),
         ) as $type) {
             $types[(int) $type['oid']] = (string) $type['typname'];
         }

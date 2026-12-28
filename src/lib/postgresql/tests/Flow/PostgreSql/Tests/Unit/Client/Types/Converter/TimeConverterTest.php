@@ -64,8 +64,8 @@ final class TimeConverterTest extends TestCase
         $converter = new TimeConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::TIME, $types);
-        static::assertContains(ValueType::TIMETZ, $types);
+        static::assertContains(ValueType::TIME->typeName(), $types);
+        static::assertContains(ValueType::TIMETZ->typeName(), $types);
     }
 
     #[DataProvider('provide_valid_values')]

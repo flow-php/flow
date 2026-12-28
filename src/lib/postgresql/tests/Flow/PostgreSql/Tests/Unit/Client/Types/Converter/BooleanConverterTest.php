@@ -54,7 +54,7 @@ final class BooleanConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new BooleanConverter();
-        static::assertContains(ValueType::BOOL, $converter->supportedTypes());
+        static::assertContains(ValueType::BOOL->typeName(), $converter->supportedTypes());
     }
 
     #[DataProvider('provide_valid_values')]

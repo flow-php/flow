@@ -19,10 +19,10 @@ final class StringConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::TEXT,
-            ValueType::VARCHAR,
-            ValueType::CHAR,
-            ValueType::BPCHAR,
+            ValueType::TEXT->typeName(),
+            ValueType::VARCHAR->typeName(),
+            ValueType::CHAR->typeName(),
+            ValueType::BPCHAR->typeName(),
         ];
     }
 
