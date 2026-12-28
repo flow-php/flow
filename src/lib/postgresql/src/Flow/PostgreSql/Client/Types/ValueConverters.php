@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Client\Types;
 
+use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\Types\Converter\BoolArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\BooleanConverter;
 use Flow\PostgreSql\Client\Types\Converter\ByteaConverter;
 use Flow\PostgreSql\Client\Types\Converter\CidrConverter;
+use Flow\PostgreSql\Client\Types\Converter\DatabaseTextConverter;
 use Flow\PostgreSql\Client\Types\Converter\DateConverter;
 use Flow\PostgreSql\Client\Types\Converter\FloatArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\FloatConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
 use Flow\PostgreSql\Client\Types\Converter\InetConverter;
 use Flow\PostgreSql\Client\Types\Converter\IntArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\IntegerConverter;
@@ -27,11 +30,21 @@ use Flow\PostgreSql\Client\Types\Converter\TimestampConverter;
 use Flow\PostgreSql\Client\Types\Converter\TimestampTzConverter;
 use Flow\PostgreSql\Client\Types\Converter\UuidArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\UuidConverter;
+use Flow\PostgreSql\Client\Types\Converter\VectorConverter;
+
+use function array_any;
+use function array_key_exists;
+use function array_keys;
+use function str_starts_with;
+use function substr;
 
 final class ValueConverters
 {
-    /** @var array<int, ValueConverter> */
-    private array $pgTypeConverters = [];
+    /** @var array<string, ValueConverter> */
+    private array $converters = [];
+
+    /** @var array<string, TwoWayValueConverter> */
+    private array $readers = [];
 
     /**
      * @param list<ValueConverter> $converters
@@ -55,15 +68,11 @@ final class ValueConverters
 
     public function forValueType(ValueType $type): ValueConverter
     {
-        if (isset($this->pgTypeConverters[$type->value])) {
-            return $this->pgTypeConverters[$type->value];
-        }
-
-        if ($this->isArrayType($type)) {
-            return $this->pgTypeConverters[ValueType::TEXT_ARRAY->value] ?? $this->fallbackConverter;
-        }
-
-        return $this->fallbackConverter;
+        return (
+            $this->converters[$type->typeName()]
+            ?? ($this->isArrayType($type) ? $this->converters[ValueType::TEXT_ARRAY->typeName()] ?? null : null)
+            ?? $this->fallbackConverter
+        );
     }
 
     /**
@@ -71,25 +80,66 @@ final class ValueConverters
      */
     public function has(ValueType $type): bool
     {
-        return isset($this->pgTypeConverters[$type->value]) || $this->isArrayType($type);
+        return array_key_exists($type->typeName(), $this->converters) || $this->isArrayType($type);
+    }
+
+    public function reader(string $typeName): ?TwoWayValueConverter
+    {
+        return $this->readers[$typeName] ?? null;
     }
 
     /**
-     * Register a value converter for its supported types.
+     * @return list<string>
+     */
+    public function readerTypeNames(): array
+    {
+        return array_keys($this->readers);
+    }
+
+    /**
+     * @throws ValueConversionException when the converter would never be used for one of its types
      */
     public function register(ValueConverter $converter): void
     {
-        foreach ($converter->supportedTypes() as $type) {
-            $this->pgTypeConverters[$type->value] = $converter;
+        $typeNames = $converter->supportedTypes();
+
+        foreach ($typeNames as $typeName) {
+            $builtIn = array_any(
+                ValueType::cases(),
+                static fn(ValueType $type): bool => $type->typeName() === $typeName,
+            );
+
+            if (!$builtIn && str_starts_with($typeName, '_')) {
+                throw ResultCaster::readsBuiltIn(substr($typeName, 1))
+                    ? ValueConversionException::converterForBuiltInTypeArray($typeName)
+                    : ValueConversionException::converterForExtensionTypeArray($typeName);
+            }
+
+            if ($converter instanceof TwoWayValueConverter && ResultCaster::readsBuiltIn($typeName)) {
+                throw ValueConversionException::readerForBuiltInType($typeName);
+            }
+
+            if (!$builtIn && !$converter instanceof TwoWayValueConverter) {
+                throw ValueConversionException::writeOnlyConverterForExtensionType($typeName);
+            }
+        }
+
+        foreach ($typeNames as $typeName) {
+            $this->converters[$typeName] = $converter;
+
+            if ($converter instanceof TwoWayValueConverter) {
+                $this->readers[$typeName] = $converter;
+            } else {
+                unset($this->readers[$typeName]);
+            }
         }
     }
 
-    /**
-     * Unregister a converter for the given PostgreSQL type.
-     */
-    public function unregister(ValueType $type): void
+    public function unregister(ValueType|string $type): void
     {
-        unset($this->pgTypeConverters[$type->value]);
+        $typeName = $type instanceof ValueType ? $type->typeName() : $type;
+
+        unset($this->converters[$typeName], $this->readers[$typeName]);
     }
 
     private function isArrayType(ValueType $type): bool
@@ -139,6 +189,14 @@ final class ValueConverters
             new MoneyConverter(),
             new InetConverter(),
             new CidrConverter(),
+            new HstoreConverter(),
+            new VectorConverter('vector'),
+            new VectorConverter('halfvec'),
+            new DatabaseTextConverter('citext'),
+            new DatabaseTextConverter('ltree'),
+            new DatabaseTextConverter('sparsevec'),
+            new DatabaseTextConverter('geometry'),
+            new DatabaseTextConverter('geography'),
         ];
 
         if ($version->supportsMultirange()) {

@@ -76,7 +76,7 @@ final class UuidConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new UuidConverter();
-        static::assertContains(ValueType::UUID, $converter->supportedTypes());
+        static::assertContains(ValueType::UUID->typeName(), $converter->supportedTypes());
     }
 
     #[DataProvider('provide_valid_values')]

@@ -10,9 +10,7 @@ namespace Flow\PostgreSql\Client\Types;
 interface ValueConverter
 {
     /**
-     * Get the PostgreSQL types this converter handles.
-     *
-     * @return array<ValueType>
+     * @return list<string> type names, as in pg_type.typname
      */
     public function supportedTypes(): array;
 

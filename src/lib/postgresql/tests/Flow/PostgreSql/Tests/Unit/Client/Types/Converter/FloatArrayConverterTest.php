@@ -66,8 +66,8 @@ final class FloatArrayConverterTest extends TestCase
         $converter = new FloatArrayConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::FLOAT4_ARRAY, $types);
-        static::assertContains(ValueType::FLOAT8_ARRAY, $types);
+        static::assertContains(ValueType::FLOAT4_ARRAY->typeName(), $types);
+        static::assertContains(ValueType::FLOAT8_ARRAY->typeName(), $types);
         static::assertCount(2, $types);
     }
 

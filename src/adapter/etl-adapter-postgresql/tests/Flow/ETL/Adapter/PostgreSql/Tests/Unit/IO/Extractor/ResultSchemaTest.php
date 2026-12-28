@@ -12,6 +12,8 @@ use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\PostgreSql\Client\Exception\PostgreSqlError;
 use Flow\PostgreSql\Client\Exception\QueryException;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -19,6 +21,7 @@ use RuntimeException;
 use function extension_loaded;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function sprintf;
@@ -137,6 +140,24 @@ final class ResultSchemaTest extends FlowTestCase
             new ResultSchema()
                 ->of(
                     new SpyClient()->willDescribe(ColumnMother::of(['tags' => '_int4'])),
+                    ReadQuery::of('SELECT tags FROM t', self::class),
+                    [],
+                    self::class,
+                )
+                ->findDefinition('tags')
+                ?->type(),
+        );
+    }
+
+    public function test_a_registered_converter_of_the_client_gives_the_flow_type(): void
+    {
+        static::assertEquals(
+            type_map(type_string(), type_optional(type_string())),
+            new ResultSchema()
+                ->of(
+                    new SpyClient(converters: new ValueConverters([new HstoreConverter()]))->willDescribe(ColumnMother::of([
+                        'tags' => 'hstore',
+                    ])),
                     ReadQuery::of('SELECT tags FROM t', self::class),
                     [],
                     self::class,

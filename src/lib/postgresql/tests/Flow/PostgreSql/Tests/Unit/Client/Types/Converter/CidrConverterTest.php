@@ -61,7 +61,7 @@ final class CidrConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new CidrConverter();
-        static::assertContains(ValueType::CIDR, $converter->supportedTypes());
+        static::assertContains(ValueType::CIDR->typeName(), $converter->supportedTypes());
     }
 
     #[DataProvider('provide_valid_values')]

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Tests\Unit\Client\Types;
 
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
 use Flow\PostgreSql\Client\Types\ResultCaster;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -103,6 +105,39 @@ final class ResultCasterTest extends TestCase
     public function test_a_nested_array_is_cast_element_wise(): void
     {
         static::assertSame([[1, 2], [3]], $this->caster->cast('{{1,2},{3}}', '_int4'));
+    }
+
+    public function test_a_value_of_a_registered_type_is_read_by_its_converter(): void
+    {
+        $caster = new ResultCaster(new ValueConverters([new HstoreConverter()]));
+
+        static::assertTrue($caster->converts('hstore'));
+        static::assertSame(['a' => '1'], $caster->cast('"a"=>"1"', 'hstore'));
+    }
+
+    public function test_the_elements_of_an_array_of_a_registered_type_are_read_by_its_converter(): void
+    {
+        $caster = new ResultCaster(new ValueConverters([new HstoreConverter()]));
+
+        static::assertSame([['a' => '1']], $caster->cast('{"\\"a\\"=>\\"1\\""}', '_hstore'));
+        static::assertSame([[['a' => '1'], null]], $caster->cast('{{"\\"a\\"=>\\"1\\"",NULL}}', '_hstore'));
+    }
+
+    public function test_a_type_without_a_converter_stays_a_string(): void
+    {
+        static::assertFalse($this->caster->converts('hstore'));
+        static::assertSame('"a"=>"1"', $this->caster->cast('"a"=>"1"', 'hstore'));
+        static::assertSame(['"a"=>"1"'], $this->caster->cast('{"\\"a\\"=>\\"1\\""}', '_hstore'));
+    }
+
+    public function test_a_converter_registered_after_the_caster_was_built_is_used(): void
+    {
+        $converters = new ValueConverters();
+        $caster = new ResultCaster($converters);
+        $converters->register(new HstoreConverter());
+
+        static::assertTrue($caster->converts('hstore'));
+        static::assertSame(['a' => '1'], $caster->cast('"a"=>"1"', 'hstore'));
     }
 
     public function test_bytea_decodes_hex(): void
@@ -227,5 +262,6 @@ final class ResultCasterTest extends TestCase
     public function test_converts_names_exactly_the_types_cast_changes(?string $type, bool $converts): void
     {
         static::assertSame($converts, $this->caster->converts($type));
+        static::assertSame($converts, ResultCaster::readsBuiltIn($type));
     }
 }

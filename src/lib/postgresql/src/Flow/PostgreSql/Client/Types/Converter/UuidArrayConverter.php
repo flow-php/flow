@@ -17,7 +17,7 @@ final class UuidArrayConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::UUID_ARRAY];
+        return [ValueType::UUID_ARRAY->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

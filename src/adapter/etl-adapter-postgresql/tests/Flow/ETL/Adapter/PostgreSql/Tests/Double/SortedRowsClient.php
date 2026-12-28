@@ -115,7 +115,7 @@ final class SortedRowsClient implements Client
 
     public function converters(): ValueConverters
     {
-        throw new RuntimeException('SortedRowsClient does not implement ' . __FUNCTION__);
+        return new ValueConverters();
     }
 
     public function execute(Sql|string $sql, array|ConvertedParameters $parameters = []): int

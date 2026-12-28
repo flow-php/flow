@@ -20,8 +20,8 @@ final class JsonArrayConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::JSON_ARRAY,
-            ValueType::JSONB_ARRAY,
+            ValueType::JSON_ARRAY->typeName(),
+            ValueType::JSONB_ARRAY->typeName(),
         ];
     }
 

@@ -9,6 +9,7 @@ use Flow\ETL\Values\Schema;
 use Flow\ETL\Values\Schema\Definition;
 use Flow\ETL\Values\Schema\Definitions;
 use Flow\ETL\Values\Schema\Metadata;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Schema\Column;
 use Flow\PostgreSql\Schema\Constraint\PrimaryKey;
@@ -46,12 +47,13 @@ final readonly class SchemaConverter
         $this->typesMap = $typesMap ?? new TypesMap();
     }
 
-    public function toFlowSchema(Table $table): Schema
+    public function toFlowSchema(Table $table, ?ValueConverters $converters = null): Schema
     {
+        $converters ??= ValueConverters::create();
         $definitions = [];
 
         foreach ($table->columns as $column) {
-            $definitions[] = $this->columnToFlow($column, $table);
+            $definitions[] = $this->columnToFlow($column, $table, $converters);
         }
 
         return new Schema(...$definitions);
@@ -90,7 +92,7 @@ final readonly class SchemaConverter
     /**
      * @return Definition<mixed>
      */
-    private function columnToFlow(Column $column, Table $table): Definition
+    private function columnToFlow(Column $column, Table $table, ValueConverters $converters): Definition
     {
         $nullable = $column->nullable;
         $metadata = Metadata::empty();
@@ -148,7 +150,12 @@ final readonly class SchemaConverter
             }
         }
 
-        return Definitions::of($column->name, $this->typesMap->toFlowType($column->type), $nullable, $metadata);
+        return Definitions::of(
+            $column->name,
+            $this->typesMap->toFlowType($column->type, $converters),
+            $nullable,
+            $metadata,
+        );
     }
 
     /**

@@ -11,6 +11,7 @@ use Flow\Bridge\Symfony\PostgreSqlBundle\Command\SessionPurgeCommand;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Connection\ConnectionParametersFactory;
 use Flow\Bridge\Symfony\PostgreSqlBundle\DependencyInjection\Compiler\CatalogProviderPass;
 use Flow\Bridge\Symfony\PostgreSqlBundle\DependencyInjection\Compiler\CommandLocatorPass;
+use Flow\Bridge\Symfony\PostgreSqlBundle\DependencyInjection\Compiler\ValueConverterPass;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Generator\TwigMigrationGenerator;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Lock\SymfonyMigrationLock;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Messenger\FlowPostgreSqlTransportFactory;
@@ -33,6 +34,7 @@ use Flow\PostgreSql\Client\Telemetry\PostgreSqlTelemetryConfig;
 use Flow\PostgreSql\Client\Telemetry\PostgreSqlTelemetryOptions;
 use Flow\PostgreSql\Client\Telemetry\TraceableClient;
 use Flow\PostgreSql\Client\Telemetry\TransactionSpanMode;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Migrations\Configuration as MigrationsConfiguration;
 use Flow\PostgreSql\Migrations\Executor\MigrationExecutor;
 use Flow\PostgreSql\Migrations\Generator\DiffMigrationGenerator;
@@ -121,6 +123,7 @@ final class FlowPostgreSqlBundle extends AbstractBundle
 
         $container->addCompilerPass(new CatalogProviderPass());
         $container->addCompilerPass(new CommandLocatorPass());
+        $container->addCompilerPass(new ValueConverterPass());
 
         $container->registerAttributeForAutoconfiguration(AsCatalogProvider::class, static function (
             ChildDefinition $definition,
@@ -921,7 +924,14 @@ final class FlowPostgreSqlBundle extends AbstractBundle
 
         $paramsDef->setPublic(true);
 
-        $clientArguments = [new Reference("flow.postgresql.{$name}.connection_parameters")];
+        $convertersDef = new Definition(ValueConverters::class);
+        $convertersDef->setFactory([ValueConverters::class, 'create']);
+        $container->setDefinition("flow.postgresql.{$name}.value_converters", $convertersDef);
+
+        $clientArguments = [
+            new Reference("flow.postgresql.{$name}.connection_parameters"),
+            new Reference("flow.postgresql.{$name}.value_converters"),
+        ];
 
         if (array_key_exists('context', $connectionConfig) && $connectionConfig['context'] !== []) {
             $contextDef = new Definition(Context::class, [
@@ -930,7 +940,6 @@ final class FlowPostgreSqlBundle extends AbstractBundle
             ]);
             $container->setDefinition("flow.postgresql.{$name}.context", $contextDef);
 
-            $clientArguments[] = null;
             $clientArguments[] = new Reference("flow.postgresql.{$name}.context");
         }
 

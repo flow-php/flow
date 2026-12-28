@@ -20,8 +20,8 @@ final class TextArrayConverter implements ValueConverter
     public function supportedTypes(): array
     {
         return [
-            ValueType::TEXT_ARRAY,
-            ValueType::VARCHAR_ARRAY,
+            ValueType::TEXT_ARRAY->typeName(),
+            ValueType::VARCHAR_ARRAY->typeName(),
         ];
     }
 

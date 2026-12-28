@@ -9,9 +9,12 @@ use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\UpdateOptions;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\Operation;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\PostgreSqlLoader;
 use Flow\ETL\Adapter\PostgreSql\Tests\Double\SpyClient;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MarkedTextConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyConverter;
 use Flow\ETL\Adapter\PostgreSql\Tests\Mother\WideRowsMother;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\PostgreSql\Client\Client;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use LogicException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -22,10 +25,19 @@ use function Flow\ETL\Adapter\PostgreSql\pgsql_insert_options;
 use function Flow\ETL\Adapter\PostgreSql\pgsql_update_options;
 use function Flow\ETL\Adapter\PostgreSql\to_pgsql_table;
 use function Flow\ETL\DSL\array_to_rows;
+use function Flow\ETL\DSL\float_schema;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
+use function Flow\ETL\DSL\list_schema;
+use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\rows;
 use function Flow\ETL\DSL\schema;
+use function Flow\ETL\DSL\str_schema;
+use function Flow\Types\DSL\type_float;
+use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_string;
 
 final class PostgreSqlLoaderTest extends TestCase
 {
@@ -90,6 +102,170 @@ final class PostgreSqlLoaderTest extends TestCase
         $this->expectExceptionMessageIsOrContains('UpdateOptions must be set for UPDATE operation');
 
         $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
+    }
+
+    public function test_without_a_reader_the_column_types_are_not_read(): void
+    {
+        $client = new SpyClient();
+
+        new PostgreSqlLoader($client, 'items')->load(array_to_rows([[
+            'id' => 1,
+        ]], schema(int_schema('id'))), flow_context()->backend());
+
+        static::assertSame(['execute'], $client->calls);
+    }
+
+    public function test_with_a_reader_the_column_types_are_read_once_for_all_batches(): void
+    {
+        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+            'id' => 'int4',
+            'price' => 'money',
+            'prices' => '_money',
+        ]);
+        $loader = new PostgreSqlLoader($client, 'items');
+
+        foreach ([1, 2, 3] as $id) {
+            $loader->load(
+                array_to_rows([['id' => $id, 'price' => 12.5]], schema(int_schema('id'), float_schema('price'))),
+                flow_context()->backend(),
+            );
+        }
+
+        static::assertSame(['fetchAll', 'execute', 'execute', 'execute'], $client->calls);
+        static::assertSame([['1', '12.50'], ['2', '12.50'], ['3', '12.50']], $client->executedParameters);
+    }
+
+    public function test_update_and_delete_write_a_column_with_the_converter_of_its_type(): void
+    {
+        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+            'id' => 'int4',
+            'price' => 'money',
+        ]);
+        $rows = array_to_rows([['id' => 1, 'price' => 12.5]], schema(int_schema('id'), float_schema('price')));
+
+        to_pgsql_table($client, 'items')
+            ->withOperation(Operation::UPDATE)
+            ->withUpdateOptions(pgsql_update_options(['id']))
+            ->load($rows, flow_context()->backend());
+        to_pgsql_table($client, 'items')
+            ->withOperation(Operation::DELETE)
+            ->withDeleteOptions(pgsql_delete_options(['price']))
+            ->load($rows, flow_context()->backend());
+
+        static::assertSame([['12.50', '1'], ['12.50']], $client->executedParameters);
+    }
+
+    public function test_a_reader_for_text_or_xml_survives_the_loader(): void
+    {
+        $reader = new MarkedTextConverter();
+        $converters = new ValueConverters([$reader]);
+
+        new PostgreSqlLoader(new SpyClient(converters: $converters), 'items');
+
+        static::assertSame($reader, $converters->reader('text'));
+        static::assertSame($reader, $converters->reader('xml'));
+    }
+
+    public function test_a_reader_for_text_leaves_the_text_of_another_converter_as_it_is(): void
+    {
+        $client = new SpyClient(converters: new ValueConverters([
+            new HstoreConverter(),
+            new MarkedTextConverter(),
+        ]))->willFindColumnTypes(['id' => 'text', 'tags' => 'hstore']);
+
+        to_pgsql_table($client, 'items')
+            ->withOperation(Operation::UPDATE)
+            ->withUpdateOptions(pgsql_update_options(['id']))
+            ->load(
+                array_to_rows(
+                    [['id' => 'x', 'tags' => ['a' => '1']]],
+                    schema(str_schema('id'), map_schema('tags', type_map(type_string(), type_string()))),
+                ),
+                flow_context()->backend(),
+            );
+
+        static::assertSame([['"a"=>"1"', '<x>']], $client->executedParameters);
+    }
+
+    public function test_a_column_that_first_appears_in_a_later_batch_gets_its_converter(): void
+    {
+        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+            'id' => 'int4',
+            'price' => 'money',
+        ]);
+        $loader = new PostgreSqlLoader($client, 'items');
+
+        $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
+        $loader->load(
+            array_to_rows([['id' => 2, 'price' => 12.5]], schema(int_schema('id'), float_schema('price'))),
+            flow_context()->backend(),
+        );
+
+        static::assertSame([['1'], ['2', '12.50']], $client->executedParameters);
+    }
+
+    public function test_an_array_column_that_first_appears_in_a_later_batch_gets_its_converter(): void
+    {
+        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+            'id' => 'int4',
+            'prices' => '_money',
+        ]);
+        $loader = new PostgreSqlLoader($client, 'items');
+        $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
+        $loader->load(array_to_rows([['prices' => [
+            12.5,
+        ]]], schema(list_schema('prices', type_list(type_float())))), flow_context()->backend());
+
+        static::assertSame(['fetchAll', 'execute', 'execute'], $client->calls);
+        static::assertSame([['1'], ['{12.50}']], $client->executedParameters);
+    }
+
+    public function test_an_array_of_a_default_extension_type_is_written(): void
+    {
+        $client = new SpyClient(converters: ValueConverters::create())->willFindColumnTypes(['emails' => '_citext']);
+
+        new PostgreSqlLoader($client, 'items')->load(array_to_rows([[
+            'emails' => ['Foo', 'b,c', 'NULL'],
+        ]], schema(list_schema('emails', type_list(type_string())))), flow_context()->backend());
+
+        static::assertSame([['{Foo,"b,c","NULL"}']], $client->executedParameters);
+    }
+
+    public function test_update_and_delete_write_an_array_with_the_converter_of_its_element_type(): void
+    {
+        $client = new SpyClient(converters: new ValueConverters([new HstoreConverter()]))->willFindColumnTypes([
+            'id' => 'int4',
+            'tags' => '_hstore',
+        ]);
+        $rows = array_to_rows(
+            [[
+                'id' => 1,
+                'tags' => [['a' => '1']],
+            ]],
+            schema(int_schema('id'), list_schema('tags', type_list(type_map(type_string(), type_string())))),
+        );
+
+        to_pgsql_table($client, 'items')
+            ->withOperation(Operation::UPDATE)
+            ->withUpdateOptions(pgsql_update_options(['id']))
+            ->load($rows, flow_context()->backend());
+        to_pgsql_table($client, 'items')
+            ->withOperation(Operation::DELETE)
+            ->withDeleteOptions(pgsql_delete_options(['tags']))
+            ->load($rows, flow_context()->backend());
+
+        static::assertSame([['{"\"a\"=>\"1\""}', '1'], ['{"\"a\"=>\"1\""}']], $client->executedParameters);
+    }
+
+    public function test_an_array_without_a_reader_for_its_element_type_keeps_the_converter_of_its_flow_type(): void
+    {
+        $client = new SpyClient(converters: ValueConverters::create())->willFindColumnTypes(['ids' => '_int4']);
+
+        new PostgreSqlLoader($client, 'items')->load(array_to_rows([[
+            'ids' => [1, 2],
+        ]], schema(list_schema('ids', type_list(type_integer())))), flow_context()->backend());
+
+        static::assertSame([['[1,2]']], $client->executedParameters);
     }
 
     public function test_a_chunked_insert_joins_a_callers_transaction(): void

@@ -65,9 +65,9 @@ final class IntArrayConverterTest extends TestCase
         $converter = new IntArrayConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::INT2_ARRAY, $types);
-        static::assertContains(ValueType::INT4_ARRAY, $types);
-        static::assertContains(ValueType::INT8_ARRAY, $types);
+        static::assertContains(ValueType::INT2_ARRAY->typeName(), $types);
+        static::assertContains(ValueType::INT4_ARRAY->typeName(), $types);
+        static::assertContains(ValueType::INT8_ARRAY->typeName(), $types);
         static::assertCount(3, $types);
     }
 

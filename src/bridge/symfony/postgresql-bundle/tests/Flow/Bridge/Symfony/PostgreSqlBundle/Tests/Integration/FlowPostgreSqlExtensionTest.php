@@ -15,6 +15,7 @@ use Flow\Bridge\Symfony\PostgreSqlBundle\Lock\SymfonyMigrationLock;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Messenger\FlowPostgreSqlTransportFactory;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Context\ExtensionContext;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\AttributeTestCatalogProvider;
+use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\CitextConverter;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\MigrationSeedProvider;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\TestKernel;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\VoidTelemetryFactory;
@@ -943,6 +944,32 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
             $client->fetchScalarString(select(func('current_setting', [literal(
                 'idle_in_transaction_session_timeout',
             )]))),
+        );
+    }
+
+    public function test_a_tagged_value_converter_is_registered_on_the_client(): void
+    {
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel): void {
+                $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container): void {
+                    $container
+                        ->register(CitextConverter::class, CitextConverter::class)
+                        ->addTag('flow.postgresql.value_converter');
+                });
+                $kernel->addTestExtensionConfig('flow_postgresql', [
+                    'connections' => [
+                        'default' => [
+                            'dsn' => getenv('PGSQL_DATABASE_URL')
+                                ?: 'postgresql://postgres:postgres@127.0.0.1:5452/postgres',
+                        ],
+                    ],
+                ]);
+            },
+        ]);
+
+        static::assertInstanceOf(
+            CitextConverter::class,
+            $this->getContainer()->get('flow.postgresql.default.client')->converters()->reader('citext'),
         );
     }
 

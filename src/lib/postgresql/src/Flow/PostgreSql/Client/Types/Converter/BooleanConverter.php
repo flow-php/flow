@@ -15,7 +15,7 @@ final class BooleanConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::BOOL];
+        return [ValueType::BOOL->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

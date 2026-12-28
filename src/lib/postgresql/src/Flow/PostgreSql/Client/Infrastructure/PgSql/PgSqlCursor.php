@@ -23,14 +23,11 @@ final class PgSqlCursor implements Cursor
 
     private int $position = 0;
 
-    private readonly ResultCaster $resultCaster;
-
     public function __construct(
         private ?Result $result,
         private readonly Context $context,
-    ) {
-        $this->resultCaster = new ResultCaster();
-    }
+        private readonly ResultCaster $resultCaster,
+    ) {}
 
     /**
      * @return int<0, max>

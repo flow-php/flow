@@ -56,6 +56,6 @@ final class HTMLConverterTest extends TestCase
     {
         $converter = new HTMLConverter();
 
-        static::assertSame([ValueType::TEXT], $converter->supportedTypes());
+        static::assertSame([ValueType::TEXT->typeName()], $converter->supportedTypes());
     }
 }

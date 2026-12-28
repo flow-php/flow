@@ -63,8 +63,8 @@ final class FloatConverterTest extends TestCase
         $converter = new FloatConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::FLOAT4, $types);
-        static::assertContains(ValueType::FLOAT8, $types);
+        static::assertContains(ValueType::FLOAT4->typeName(), $types);
+        static::assertContains(ValueType::FLOAT8->typeName(), $types);
         static::assertCount(2, $types);
     }
 

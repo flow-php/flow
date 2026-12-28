@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder;
 
+use Flow\ETL\Adapter\PostgreSql\IO\Loader\ColumnConverters;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\UpdateOptions;
-use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Functions\Reference\UnresolvedReference;
 use Flow\ETL\Values\Schema;
-use Flow\PostgreSql\Client\TypedValue;
+use Flow\PostgreSql\Client\ConvertedParameters;
 use Flow\PostgreSql\QueryBuilder\Sql;
 
 use function array_key_exists;
@@ -25,15 +25,14 @@ final readonly class UpdateQueryBuilder
 {
     public function __construct(
         private string $table,
-        private TypesMap $typesMap,
     ) {}
 
     /**
      * @param array<string, mixed> $value encoded value map for a single row
      *
-     * @return array{null|Sql, list<null|TypedValue>}
+     * @return array{null|Sql, ConvertedParameters}
      */
-    public function build(array $value, Schema $schema, UpdateOptions $options): array
+    public function build(array $value, Schema $schema, ColumnConverters $converters, UpdateOptions $options): array
     {
         $primaryKeys = $options->primaryKeys;
 
@@ -52,7 +51,7 @@ final readonly class UpdateQueryBuilder
             }
 
             $assignments[$column] = param($paramIndex++);
-            $params[] = $this->typesMap->map(
+            $params[] = $converters->toDatabase(
                 $column,
                 $schema->get(new UnresolvedReference($column)->name())->type(),
                 $columnValue,
@@ -60,7 +59,7 @@ final readonly class UpdateQueryBuilder
         }
 
         if ($assignments === []) {
-            return [null, []];
+            return [null, new ConvertedParameters([])];
         }
 
         $conditions = [];
@@ -71,13 +70,16 @@ final readonly class UpdateQueryBuilder
             }
 
             $conditions[] = eq(col($key), param($paramIndex++));
-            $params[] = $this->typesMap->map(
+            $params[] = $converters->toDatabase(
                 $key,
                 $schema->get(new UnresolvedReference($key)->name())->type(),
                 $value[$key],
             );
         }
 
-        return [update()->update($this->table)->setAll($assignments)->where(and_(...$conditions)), $params];
+        return [
+            update()->update($this->table)->setAll($assignments)->where(and_(...$conditions)),
+            new ConvertedParameters($params),
+        ];
     }
 }

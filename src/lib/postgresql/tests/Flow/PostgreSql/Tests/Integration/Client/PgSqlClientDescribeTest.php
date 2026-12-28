@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Integration\Client;
 
 use Flow\PostgreSql\Client\Exception\QueryException;
+use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Tests\Integration\Context\DescribeProbeContext;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
 
 use function array_column;
 use function Flow\PostgreSql\DSL\col;
+use function Flow\PostgreSql\DSL\column;
+use function Flow\PostgreSql\DSL\create;
 use function Flow\PostgreSql\DSL\select;
 use function Flow\PostgreSql\DSL\star;
 use function Flow\PostgreSql\DSL\table;
@@ -73,6 +76,32 @@ final class PgSqlClientDescribeTest extends PostgreSqlTestCase
             ['int8', 'text', 'numeric', 'bool', 'date', 'time', 'timestamptz', 'uuid', 'jsonb', 'xml'],
             array_map(static fn(array $column): string => $column['type']->normalize()['name'], $columns),
         );
+    }
+
+    public function test_describe_reports_the_type_names_of_an_extension(): void
+    {
+        $client = $this->pgsqlContext()->client();
+        $client->beginTransaction();
+
+        try {
+            $client->execute(create()->extension('hstore')->ifNotExists());
+            $client->execute(
+                create()
+                    ->temporaryTable('describe_extension_probe')
+                    ->column(column('tags', ColumnType::custom('hstore')))
+                    ->column(column('tag_list', ColumnType::array(ColumnType::custom('hstore')))),
+            );
+
+            static::assertSame(
+                ['hstore', '_hstore'],
+                array_map(
+                    static fn(array $column): string => $column['type']->normalize()['name'],
+                    $client->describe(select(star())->from(table('describe_extension_probe'))),
+                ),
+            );
+        } finally {
+            $client->rollBack();
+        }
     }
 
     public function test_describe_reports_duplicate_output_names_once_per_projection(): void

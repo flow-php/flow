@@ -15,7 +15,7 @@ final class ByteaConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::BYTEA];
+        return [ValueType::BYTEA->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

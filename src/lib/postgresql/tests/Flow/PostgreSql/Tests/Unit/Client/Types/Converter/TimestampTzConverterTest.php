@@ -81,7 +81,7 @@ final class TimestampTzConverterTest extends TestCase
         $converter = new TimestampTzConverter();
         $types = $converter->supportedTypes();
 
-        static::assertSame([ValueType::TIMESTAMPTZ], $types);
+        static::assertSame([ValueType::TIMESTAMPTZ->typeName()], $types);
     }
 
     #[DataProvider('provide_valid_values')]

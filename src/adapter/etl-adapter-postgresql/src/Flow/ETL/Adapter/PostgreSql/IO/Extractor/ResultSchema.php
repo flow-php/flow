@@ -65,7 +65,7 @@ final readonly class ResultSchema
 
         foreach ($columns as $column) {
             try {
-                $type = $this->typesMap->toFlowTypeWithTextFloor($column['type']);
+                $type = $this->typesMap->toFlowTypeWithTextFloor($column['type'], $client->converters());
             } catch (TypeMappingException) {
                 throw SchemaNotDerivableException::extractor($extractor, sprintf(
                     'column "%s" has PostgreSQL type "%s", which Flow has no type for',

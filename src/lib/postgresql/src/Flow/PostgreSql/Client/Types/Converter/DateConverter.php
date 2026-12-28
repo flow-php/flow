@@ -15,7 +15,7 @@ final class DateConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::DATE];
+        return [ValueType::DATE->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

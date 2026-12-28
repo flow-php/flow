@@ -129,6 +129,32 @@ Values are strings or integers, and `%env()%` works. A key in `options` wins ove
 other DSN options stay. `session_settings` go through `withSessionSettings()`, after a value of `options.options`.
 Behind PgBouncer, read the [PgBouncer note](/documentation/components/libs/postgresql/client-connection.md#pgbouncer).
 
+### Value Converters
+
+`hstore`, `citext`, `ltree`, the pgvector types and the PostGIS types need no service. To read and write another
+type, for example a user enum, add the tag `flow.postgresql.value_converter` to a service that implements
+`TwoWayValueConverter`. The converter class is in
+[Extension Types](/documentation/components/libs/postgresql/client-types.md#a-type-of-your-own). A tagged service for
+a default name, for example `vector`, replaces the default.
+
+```yaml
+# config/services.yaml
+services:
+  App\Database\MoodConverter:
+    tags: ['flow.postgresql.value_converter']
+
+  App\Reporting\StatusConverter:
+    tags:
+      - { name: 'flow.postgresql.value_converter', connection: 'reporting' }
+```
+
+`connection` is a key of `flow_postgresql.connections`. Without it, the bundle registers the converter on every
+connection. For more than one connection, add one tag for each. An unknown name fails at container compilation:
+
+```
+Service "App\Reporting\StatusConverter" has the tag "flow.postgresql.value_converter" with the unknown connection "reports". Use one of: default, reporting.
+```
+
 ### Telemetry
 
 To get distributed tracing, query logging, and metrics for a connection, enable telemetry on that connection.

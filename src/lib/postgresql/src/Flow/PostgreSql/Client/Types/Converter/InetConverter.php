@@ -14,7 +14,7 @@ final class InetConverter implements ValueConverter
 {
     public function supportedTypes(): array
     {
-        return [ValueType::INET];
+        return [ValueType::INET->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string

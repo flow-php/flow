@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder;
 
+use Flow\ETL\Adapter\PostgreSql\IO\Loader\ColumnConverters;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\DeleteOptions;
-use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Functions\Reference\UnresolvedReference;
 use Flow\ETL\Values\Schema;
-use Flow\PostgreSql\Client\TypedValue;
+use Flow\PostgreSql\Client\ConvertedParameters;
 use Flow\PostgreSql\QueryBuilder\Sql;
 
 use function array_key_exists;
@@ -24,15 +24,14 @@ final readonly class DeleteQueryBuilder
 {
     public function __construct(
         private string $table,
-        private TypesMap $typesMap,
     ) {}
 
     /**
      * @param array<string, mixed> $value encoded value map for a single row
      *
-     * @return array{Sql, list<null|TypedValue>}
+     * @return array{Sql, ConvertedParameters}
      */
-    public function build(array $value, Schema $schema, DeleteOptions $options): array
+    public function build(array $value, Schema $schema, ColumnConverters $converters, DeleteOptions $options): array
     {
         $primaryKeys = $options->primaryKeys;
 
@@ -50,13 +49,13 @@ final readonly class DeleteQueryBuilder
             }
 
             $conditions[] = eq(col($key), param($paramIndex++));
-            $params[] = $this->typesMap->map(
+            $params[] = $converters->toDatabase(
                 $key,
                 $schema->get(new UnresolvedReference($key)->name())->type(),
                 $value[$key],
             );
         }
 
-        return [delete()->from($this->table)->where(and_(...$conditions)), $params];
+        return [delete()->from($this->table)->where(and_(...$conditions)), new ConvertedParameters($params)];
     }
 }

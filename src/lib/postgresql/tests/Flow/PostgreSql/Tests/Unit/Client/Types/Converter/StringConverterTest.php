@@ -78,10 +78,10 @@ final class StringConverterTest extends TestCase
         $converter = new StringConverter();
         $types = $converter->supportedTypes();
 
-        static::assertContains(ValueType::TEXT, $types);
-        static::assertContains(ValueType::VARCHAR, $types);
-        static::assertContains(ValueType::CHAR, $types);
-        static::assertContains(ValueType::BPCHAR, $types);
+        static::assertContains(ValueType::TEXT->typeName(), $types);
+        static::assertContains(ValueType::VARCHAR->typeName(), $types);
+        static::assertContains(ValueType::CHAR->typeName(), $types);
+        static::assertContains(ValueType::BPCHAR->typeName(), $types);
     }
 
     #[DataProvider('provide_valid_values')]
