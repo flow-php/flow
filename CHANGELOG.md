@@ -1,4 +1,4 @@
-## [Unreleased] - 2026-12-27
+## [Unreleased] - 2026-12-28
 
 ### Added
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/clickhouse - ClickHouse client over HTTP and the native clickhouse extension** - [@norberttech](https://github.com/norberttech)
@@ -29,6 +29,10 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - MapType returns array<int|TKey, TValue> and never casts
+a key** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arrayMerge() merges two maps by key and refuses a map with a non-map** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arraySort() with Sort::shuffle refuses flags** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - SequentialVersionGenerator takes the migration repository** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - QueryException of SQLSTATE class 42 has the server message** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/etl-adapter-postgresql - loader refuses options that its operation does not read** - [@norberttech](https://github.com/norberttech)
@@ -62,6 +66,21 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - map<string, V> accepts numeric keys like "1"** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arrayMerge(), arrayMergeCollection(),
+arrayReverse() and arraySort() keep the keys of a map** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - Floe writes an integer key of a text key map** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - numeric partition names and metadata keys** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/parquet - an integer key of a text key map is written as text** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/parquet - a fixed length value of a wrong length is refused** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/arrow-ext - an integer key of a text key map is written as text** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/flow-php-ext - a negative integer key keeps its sign** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/clickhouse - a Map(String, V) with numeric keys is read and written** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl-adapter-postgresql - a numeric metadata key no longer fails** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/doctrine-dbal-bulk - a row with an integer key is refused** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/filesystem - Partition::fromArray() takes a numeric name** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl-adapter-csv - a numeric uri of a dialect** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/openapi-specification-bridge - a property with a numeric name** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - migrate runs pending versions when an executed version has no file** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - from-empty-schema rollback drops only the created objects** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - sequential version generator counts migration files that did not run** - [@norberttech](https://github.com/norberttech)
