@@ -110,7 +110,7 @@ final readonly class StructureType implements Type
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return StructureType<array<array-key, mixed>>
      */

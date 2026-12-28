@@ -122,9 +122,13 @@ $playgroundPhpExtensions = [
 
 // The PHPUnit bridges implement PHPUnit interfaces, and PHPUnit lives only in the tool's own vendor.
 $phpunitClassLoader = new ClassLoader();
-$phpunitClassLoader->addClassMap(type_map(type_string(), type_string())->assert(
+
+foreach (type_map(type_string(), type_string())->assert(
     require __DIR__ . '/../tools/phpunit/vendor/composer/autoload_classmap.php',
-));
+) as $class => $file) {
+    $phpunitClassLoader->addClassMap([(string) $class => $file]);
+}
+
 // The PHPStan bridge implements PHPStan interfaces, and PHPStan ships them only inside its phar.
 $phpstanClassLoader = new ClassLoader();
 $phpstanClassLoader->addPsr4('PHPStan\\', 'phar://' . dirname(__DIR__) . '/vendor/phpstan/phpstan/phpstan.phar/src');
@@ -300,12 +304,12 @@ $application->addCommand(new class($playgroundPhpVersionId, $playgroundPhpExtens
 
         foreach (type_map(type_string(), type_string())->assert(PhpStormStubsMap::FUNCTIONS) as $name => $stubPath) {
             // PS_UNRESERVE_PREFIX_ functions stand in for language constructs such as isset() or list().
-            if (!$this->isPlaygroundStub($stubPath) || str_starts_with($name, 'PS_UNRESERVE_PREFIX_')) {
+            if (!$this->isPlaygroundStub($stubPath) || str_starts_with((string) $name, 'PS_UNRESERVE_PREFIX_')) {
                 continue;
             }
 
             try {
-                $reflectionFunction = $reflector->reflectFunction($name);
+                $reflectionFunction = $reflector->reflectFunction((string) $name);
             } catch (IdentifierNotFound) {
                 continue;
             }
@@ -315,10 +319,13 @@ $application->addCommand(new class($playgroundPhpVersionId, $playgroundPhpExtens
 
         $classes = [];
 
-        foreach (new ClassesExtractor('', $reflector, $this->phpExtensions)->extract(array_keys(array_filter(
-            type_map(type_string(), type_string())->assert(PhpStormStubsMap::CLASSES),
-            $this->isPlaygroundStub(...),
-        ))) as $class) {
+        foreach (new ClassesExtractor('', $reflector, $this->phpExtensions)->extract(array_map(
+            strval(...),
+            array_keys(array_filter(
+                type_map(type_string(), type_string())->assert(PhpStormStubsMap::CLASSES),
+                $this->isPlaygroundStub(...),
+            )),
+        )) as $class) {
             $classes[] = $class->normalize();
         }
 

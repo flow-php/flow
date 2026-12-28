@@ -40,6 +40,7 @@ use function Flow\Types\DSL\structure_element;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_positive_integer;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
@@ -174,13 +175,6 @@ final class RowsBuilderTest extends FlowTestCase
             [['d' => 'not-a-date']],
             SchemaMismatchException::class,
             'Rows do not match their schema: column "d" (row 0): could not convert \'not-a-date\' (string) to date',
-        ];
-
-        yield 'string map with integer keys' => [
-            schema(map_schema('m', type_map(type_string(), type_integer()))),
-            [['m' => [5 => 1]]],
-            SchemaMismatchException::class,
-            'Rows do not match their schema: column "m" (row 0): could not convert array (map<integer, integer>) to map<string, integer>',
         ];
 
         yield 'list with non-sequential keys' => [
@@ -862,6 +856,19 @@ final class RowsBuilderTest extends FlowTestCase
         static::assertSame(['a', 'b'], $rows->column('tags')->value(0));
         static::assertSame(['x' => 1, 'y' => 2], $rows->column('counts')->value(0));
         static::assertSame(['city' => 'NYC', 'zip' => 10001], $rows->column('address')->value(0));
+    }
+
+    public function test_append_rows_keeps_the_integer_keys_of_a_string_map(): void
+    {
+        $rows = [['m' => [1 => 'x', 'b' => 'y']], ['m' => [5 => null]], ['m' => [-1 => 'a']]];
+
+        static::assertSame(
+            $rows,
+            array_to_rows(
+                $rows,
+                schema(map_schema('m', type_map(type_string(), type_optional(type_string())))),
+            )->toArray(),
+        );
     }
 
     public function test_append_rows_of_already_typed_values_is_idempotent(): void

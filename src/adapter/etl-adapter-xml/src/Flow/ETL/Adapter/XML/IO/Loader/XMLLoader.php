@@ -74,7 +74,7 @@ final class XMLLoader implements Closure, Discardable, FileLoader, FileWriterFac
     private string $rowElementName = 'row';
 
     /**
-     * @var array<string, string>
+     * @var array<array-key, string>
      */
     private array $xmlAttributes = ['version' => '1.0', 'encoding' => 'UTF-8'];
 
@@ -302,7 +302,7 @@ final class XMLLoader implements Closure, Discardable, FileLoader, FileWriterFac
     }
 
     /**
-     * @param array<string, string> $xmlAttributes
+     * @param array<array-key, string> $xmlAttributes
      */
     public function withXMLAttributes(array $xmlAttributes): self
     {

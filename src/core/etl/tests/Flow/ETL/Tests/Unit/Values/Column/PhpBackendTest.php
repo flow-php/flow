@@ -526,6 +526,23 @@ final class PhpBackendTest extends TestCase
         }
     }
 
+    public function test_an_integer_key_of_a_string_map_is_encoded_as_its_text(): void
+    {
+        $definition = map_schema('m', type_map(type_string(), type_optional(type_string())));
+
+        static::assertSame(
+            [[1 => 'x', 'b' => 'y'], [-1 => null]],
+            new PhpBackend()
+                ->decode(
+                    $definition,
+                    ColumnMother::of($definition, [[1 => 'x', 'b' => 'y'], [-1 => null]])->encode(),
+                    2,
+                    0,
+                )
+                ->values(),
+        );
+    }
+
     public function test_decode_round_trips_a_null_column(): void
     {
         static::assertSame(

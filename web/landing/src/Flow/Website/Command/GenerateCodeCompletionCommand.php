@@ -180,7 +180,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array<array-key, mixed>>
      */
     private function completableMethods(mixed $methods): array
     {
@@ -248,7 +248,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @param array<string, mixed> $callable
+     * @param array<array-key, mixed> $callable
      *
      * @return CallableShape
      */
@@ -287,7 +287,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @param array<string, mixed> $symbol
+     * @param array<array-key, mixed> $symbol
      *
      * @return array{url?: string}
      */
@@ -301,7 +301,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @param array<string, mixed> $callable
+     * @param array<array-key, mixed> $callable
      *
      * @return PhpCallableShape
      */
@@ -431,7 +431,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @param list<array<string, mixed>> $classes
+     * @param list<array<array-key, mixed>> $classes
      *
      * @return array<string, true>
      */
@@ -447,7 +447,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @param array<string, mixed> $class
+     * @param array<array-key, mixed> $class
      * @param array<string, true> $dumpedClassNames
      *
      * @return list<string>
@@ -468,7 +468,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @param array<string, mixed> $class
+     * @param array<array-key, mixed> $class
      *
      * @return list<ConstantShape>
      */
@@ -484,7 +484,7 @@ final class GenerateCodeCompletionCommand extends Command
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array<array-key, mixed>>
      */
     private function readJson(string $path): array
     {

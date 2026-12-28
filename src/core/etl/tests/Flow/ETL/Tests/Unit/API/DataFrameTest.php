@@ -66,8 +66,10 @@ use function Flow\ETL\DSL\analyze;
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\average;
 use function Flow\ETL\DSL\bool_schema;
+use function Flow\ETL\DSL\collect;
 use function Flow\ETL\DSL\config;
 use function Flow\ETL\DSL\config_builder;
+use function Flow\ETL\DSL\count;
 use function Flow\ETL\DSL\data_frame;
 use function Flow\ETL\DSL\datetime_schema;
 use function Flow\ETL\DSL\df;
@@ -83,6 +85,7 @@ use function Flow\ETL\DSL\join_on;
 use function Flow\ETL\DSL\json_schema;
 use function Flow\ETL\DSL\limit;
 use function Flow\ETL\DSL\lit;
+use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\rank;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\refs;
@@ -96,6 +99,9 @@ use function Flow\ETL\DSL\to_transformation;
 use function Flow\ETL\DSL\window;
 use function Flow\ETL\DSL\with_column;
 use function Flow\Types\DSL\type_json;
+use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_optional;
+use function Flow\Types\DSL\type_string;
 use function iterator_to_array;
 use function ob_get_clean;
 use function ob_start;
@@ -1926,6 +1932,28 @@ final class DataFrameTest extends FlowTestCase
                 ->run(analyze()->withSchema())
                 ->schema()
                 ?->names(),
+        );
+    }
+
+    public function test_grouping_and_collecting_a_string_map_keeps_its_integer_keys(): void
+    {
+        $rows = array_to_rows([
+            ['m' => [1 => 'x', 'b' => 'y']],
+            ['m' => [1 => 'x', 'b' => 'y']],
+            ['m' => [7 => null]],
+        ], schema(map_schema('m', type_map(type_string(), type_optional(type_string())))));
+
+        static::assertSame(
+            [['m' => [1 => 'x', 'b' => 'y']], ['m' => [7 => null]]],
+            df()->read(from_rows($rows))->groupBy(ref('m'))->aggregate(count())->select('m')->fetch()->toArray(),
+        );
+        static::assertSame(
+            [['m_collection' => [[1 => 'x', 'b' => 'y'], [1 => 'x', 'b' => 'y'], [7 => null]]]],
+            df()
+                ->read(from_rows($rows))
+                ->aggregate([collect(ref('m'))])
+                ->fetch()
+                ->toArray(),
         );
     }
 }

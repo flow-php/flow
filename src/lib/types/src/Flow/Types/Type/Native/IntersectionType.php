@@ -65,7 +65,7 @@ final readonly class IntersectionType implements Type
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return IntersectionType<mixed, mixed>
      */

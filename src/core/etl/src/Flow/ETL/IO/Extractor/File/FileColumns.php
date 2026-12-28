@@ -20,12 +20,13 @@ use function Flow\Types\DSL\type_boolean;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_string;
 use function sprintf;
+use function strval;
 
 // both read paths take the tail from one instance, in one order, so they cannot disagree
 final readonly class FileColumns
 {
     /**
-     * @param array<string, bool> $partitionNames
+     * @param array<array-key, bool> $partitionNames
      */
     public function __construct(
         private array $partitionNames,
@@ -57,6 +58,7 @@ final readonly class FileColumns
         $definitions = [];
 
         foreach ($this->partitionNames as $name => $nullable) {
+            $name = (string) $name;
             // 1) a declared schema wins, 2) then a declared partition type, 3) then string
             $definitions[] =
                 $schema->findDefinition($name)
@@ -67,7 +69,9 @@ final readonly class FileColumns
                 );
         }
 
-        return $schema->gracefulRemove(...array_keys($this->partitionNames))->add(...$definitions);
+        return $schema->gracefulRemove(...array_map(strval(...), array_keys($this->partitionNames)))->add(
+            ...$definitions,
+        );
     }
 
     /**
@@ -99,7 +103,7 @@ final readonly class FileColumns
     }
 
     /**
-     * @return array{partition_names: array<string, bool>, partition_types: array<string, array<string, mixed>>, metadata_columns: bool}
+     * @return array{partition_names: array<array-key, bool>, partition_types: array<string, array<string, mixed>>, metadata_columns: bool}
      */
     public function normalize(): array
     {
@@ -119,7 +123,7 @@ final readonly class FileColumns
         // only the partition block: $declared may already carry the metadata column declare() adds
         return new self($this->partitionNames, $this->partitionTypes, false)
             ->declare($declared)
-            ->keep(...array_keys($this->partitionNames));
+            ->keep(...array_map(strval(...), array_keys($this->partitionNames)));
     }
 
     // $declared is what declare() produced, so the values and their schema come from one declaration
@@ -128,6 +132,7 @@ final readonly class FileColumns
         $values = [];
 
         foreach ($this->partitionNames as $name => $_) {
+            $name = (string) $name;
             $values[$name] = self::partitionValue(
                 $declared->get($name),
                 $name,

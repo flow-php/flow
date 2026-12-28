@@ -72,7 +72,7 @@ final readonly class PartitionTypes
     }
 
     /**
-     * @param array<string, bool> $names discovered partition columns
+     * @param array<array-key, bool> $names discovered partition columns
      */
     public function assertEveryNameIsAPartition(array $names): void
     {

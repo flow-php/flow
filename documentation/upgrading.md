@@ -133,6 +133,13 @@ A custom implementation that cannot guarantee `replace()` throws `RuntimeExcepti
 |------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
 | `Query execution failed [42702]: Query syntax or permission error. SQL: ...` | `Query execution failed [42702]: column reference "id" is ambiguous. SQL: ...` |
 
+### 16) `flow-php/etl` - `arrayMerge()` merges two maps by key
+
+| Before                                                                                                       | After                                                                                                                            |
+|--------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| `arrayMerge()` of two maps appends the integer keys with new numbers                                         | the maps merge by key, the right map wins, and the result is a map                                                               |
+| `arrayMerge()` of a map with a list, a structure, a json or a map without a common value type gives an array | throws `SchemaNotDerivableException`. Cast the other operand to a map, or use `arrayValues()` on the map to merge it with a list |
+
 ---
 
 ## Upgrading from 0.48.x to 0.49.x

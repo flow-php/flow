@@ -14,14 +14,14 @@ use function ltrim;
 final readonly class DSLDefinition
 {
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      */
     public function __construct(
         private array $data,
     ) {}
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function data(): array
     {

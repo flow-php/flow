@@ -13,8 +13,6 @@ use Flow\Types\Type\Native\StringType;
 use Flow\Types\Value\Json;
 use Throwable;
 
-use function array_key_exists;
-use function array_keys;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_from_array;
 use function Flow\Types\DSL\type_literal;
@@ -23,6 +21,7 @@ use function Flow\Types\DSL\type_mixed;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_structure;
 use function is_array;
+use function is_int;
 use function is_string;
 use function json_decode;
 use function sprintf;
@@ -34,7 +33,7 @@ use const JSON_THROW_ON_ERROR;
  * @template-covariant TKey of array-key
  * @template-covariant TValue
  *
- * @implements Type<array<TKey, TValue>>
+ * @implements Type<array<int|TKey, TValue>>
  */
 final readonly class MapType implements Type
 {
@@ -48,7 +47,7 @@ final readonly class MapType implements Type
     ) {}
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return MapType<array-key, mixed>
      *
@@ -75,7 +74,7 @@ final readonly class MapType implements Type
     }
 
     /**
-     * @return array<TKey, TValue>
+     * @return array<int|TKey, TValue>
      */
     public function assert(mixed $value): array
     {
@@ -87,7 +86,7 @@ final readonly class MapType implements Type
     }
 
     /**
-     * @return array<TKey, TValue>
+     * @return array<int|TKey, TValue>
      */
     public function cast(mixed $value): array
     {
@@ -105,23 +104,14 @@ final readonly class MapType implements Type
             }
 
             $castedMap = [];
-            $castedKeys = [];
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($value as $key => $item) {
-                $castedKey = $this->key->cast($key);
-
-                if (array_key_exists($castedKey, $castedMap)) {
-                    throw new CastingException($value, $this);
+                if (!is_int($key) && !$this->key->isValid($key)) {
+                    throw InvalidTypeException::value($value, $this);
                 }
 
-                $castedMap[$castedKey] = $this->value->cast($item);
-                $castedKeys[] = $castedKey;
-            }
-
-            // PHP turns a numeric string key back into an integer
-            if (array_keys($castedMap) !== $castedKeys) {
-                throw InvalidTypeException::value($castedMap, $this);
+                $castedMap[$key] = $this->value->cast($item);
             }
 
             return $castedMap;
@@ -138,7 +128,7 @@ final readonly class MapType implements Type
 
         // @mago-ignore analysis:mixed-assignment
         foreach ($value as $key => $item) {
-            if (!$this->key->isValid($key)) {
+            if (!is_int($key) && !$this->key->isValid($key)) {
                 return false;
             }
 

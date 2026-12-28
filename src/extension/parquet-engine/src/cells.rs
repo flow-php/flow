@@ -930,9 +930,14 @@ impl WriteCell {
                         Some(name) => zval_str(name.as_bytes()),
                         None => zval_long(index as i64),
                     };
-                    let checked = key
-                        .check_scalar(&entry_key, false, classes)
-                        .map(|key| Validated::Scalar(key.rebound(name.map_or(&[][..], |name| name.as_bytes()))))
+                    let checked_key = match (&**key, name) {
+                        (WriteCell::Bytes, None) => Ok(Scalar::Int(index as i64)),
+                        _ => key
+                            .check_scalar(&entry_key, false, classes)
+                            .map(|key| key.rebound(name.map_or(&[][..], |name| name.as_bytes()))),
+                    };
+                    let checked = checked_key
+                        .map(Validated::Scalar)
                         .and_then(|key| Ok((key, map_value.check(item, *value_nullable, classes)?)));
 
                     match checked {
@@ -976,6 +981,7 @@ impl WriteCell {
                     .iter()
                     .map(|value| match value {
                         Validated::Scalar(Scalar::Bytes(bytes)) => bytes.len(),
+                        Validated::Scalar(Scalar::Int(_)) => 20,
                         _ => 0,
                     })
                     .sum(),
@@ -1068,6 +1074,9 @@ impl WriteCell {
                 builder.append_value(*value);
             }
             (WriteCell::Bytes, ColumnBuilder::Bytes(builder), Scalar::Bytes(bytes)) => builder.append_value(bytes),
+            (WriteCell::Bytes, ColumnBuilder::Bytes(builder), Scalar::Int(value)) => {
+                builder.append_value(value.to_string());
+            }
             (WriteCell::Uuid, ColumnBuilder::Uuid(builder), Scalar::Uuid(bytes)) => {
                 builder.append_value(bytes).expect("a uuid is 16 bytes");
             }

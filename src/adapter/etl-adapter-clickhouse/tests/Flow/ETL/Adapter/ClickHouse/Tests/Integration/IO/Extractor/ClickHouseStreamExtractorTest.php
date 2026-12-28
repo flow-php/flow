@@ -7,7 +7,6 @@ namespace Flow\ETL\Adapter\ClickHouse\Tests\Integration\IO\Extractor;
 use DateInterval;
 use DateTimeImmutable;
 use Flow\ClickHouse\Exception\QueryException;
-use Flow\ClickHouse\Exception\TypeMappingException;
 use Flow\ClickHouse\Tests\Context\TransportsContext;
 use Flow\ETL\Adapter\ClickHouse\Tests\Integration\ClickHouseTestCase;
 use Flow\ETL\Adapter\ClickHouse\Values\Schema\ClickHouseMetadata;
@@ -276,19 +275,23 @@ final class ClickHouseStreamExtractorTest extends ClickHouseTestCase
     public function test_a_map_with_text_keys_that_are_whole_numbers(string $transport, int $batchSize): void
     {
         $this->client = $this->client($transport);
-        $this->expectException(TypeMappingException::class);
-        $this->expectExceptionMessageIsOrContains(
-            'Column "counts" is a Map with text keys, and PHP turned the key "3"',
-        );
 
-        df()->read(
-            from_clickhouse_stream(
-                $this->client,
-                "SELECT map(if(number = 3, '3', 'a'), number) AS counts FROM numbers(10)",
-            )
-                ->withSchema(schema(Definitions::of('counts', type_map(type_string(), type_integer()))))
-                ->withBatchSize($batchSize),
-        )->run();
+        static::assertSame(
+            [['counts' => ['a' => 2]], ['counts' => [3 => 3]], ['counts' => [-1 => 4]]],
+            df()
+                ->read(
+                    from_clickhouse_stream(
+                        $this->client,
+                        "SELECT map(multiIf(number = 3, '3', number = 4, '-1', 'a'), number) AS counts FROM numbers(10)",
+                    )
+                        ->withSchema(schema(Definitions::of('counts', type_map(type_string(), type_integer()))))
+                        ->withBatchSize($batchSize),
+                )
+                ->offset(2)
+                ->limit(3)
+                ->fetch()
+                ->toArray(),
+        );
     }
 
     #[DataProviderExternal(TransportsContext::class, 'transports')]

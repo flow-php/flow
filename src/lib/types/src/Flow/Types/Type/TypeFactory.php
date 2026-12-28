@@ -51,7 +51,7 @@ use function substr;
 final class TypeFactory
 {
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return Type<mixed>
      */

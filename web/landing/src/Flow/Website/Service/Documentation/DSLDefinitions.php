@@ -24,7 +24,7 @@ use function usort;
 final readonly class DSLDefinitions
 {
     /**
-     * @param array<array<string, mixed>> $definitions
+     * @param array<array<array-key, mixed>> $definitions
      */
     private function __construct(
         private array $definitions,

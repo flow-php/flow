@@ -26,7 +26,7 @@ final class CSVDialects
         $dialects = new self();
 
         foreach (type_map(type_string(), type_array())->assert($data) as $uri => $dialect) {
-            $dialects->learn($uri, CSVDialect::fromArray($dialect));
+            $dialects->learn((string) $uri, CSVDialect::fromArray($dialect));
         }
 
         return $dialects;

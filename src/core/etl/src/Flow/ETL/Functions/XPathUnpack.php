@@ -31,7 +31,7 @@ final class XPathUnpack implements ScalarFunction, UnpackResults
     use ScalarFunctionChain;
 
     /**
-     * @param array<string, string> $paths XPath by column name
+     * @param array<array-key, string> $paths XPath by column name
      */
     public function __construct(
         private readonly ScalarFunction $node,

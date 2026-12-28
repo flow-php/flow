@@ -22,6 +22,11 @@ final class Utf8LayoutTest extends TestCase
         );
     }
 
+    public function test_an_integer_is_written_as_its_decimal_text(): void
+    {
+        static::assertSame(new Utf8Layout()->encode(['1', 'b', '-1']), new Utf8Layout()->encode([1, 'b', -1]));
+    }
+
     public function test_round_trips(): void
     {
         $layout = new Utf8Layout();

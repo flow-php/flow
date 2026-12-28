@@ -382,4 +382,16 @@ final class OnEachTest extends FlowTestCase
 
         static::assertSame($context->exported($function, $rows, $schema), $context->exported($rebuilt, $rows, $schema));
     }
+
+    public function test_a_string_map_keeps_its_integer_keys(): void
+    {
+        static::assertSame(
+            [1 => 'X', 'b' => 'Y'],
+            new FunctionContext(flow_context())->eval(
+                ref('map')->onEach(ref('element')->upper()),
+                ['map' => [1 => 'x', 'b' => 'y']],
+                schema(map_schema('map', type_map(type_string(), type_string()))),
+            ),
+        );
+    }
 }

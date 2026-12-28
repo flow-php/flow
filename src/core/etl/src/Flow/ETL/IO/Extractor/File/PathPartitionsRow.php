@@ -8,11 +8,8 @@ use Flow\ETL\Values\Schema;
 use Flow\ETL\Values\Schema\Definition\MapDefinition;
 use Flow\ETL\Values\Schema\Definition\StringDefinition;
 use Flow\Filesystem\FileStatus;
-use Flow\Filesystem\Partition;
 
-use function array_map;
-use function array_merge;
-use function array_values;
+use function array_column;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_string;
 
@@ -22,9 +19,7 @@ final readonly class PathPartitionsRow implements ListedFileRow
     {
         return [
             'path' => $status->path->uri(),
-            'partitions' => array_merge(...array_values(array_map(static fn(Partition $p) => [
-                $p->name => $p->value,
-            ], $status->path->partitions()->toArray()))),
+            'partitions' => array_column($status->path->partitions()->toArray(), 'value', 'name'),
         ];
     }
 

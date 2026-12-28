@@ -9,6 +9,7 @@ use Flow\ETL\Foundation\Describe\Description;
 use Flow\ETL\Foundation\Describe\Rebuild;
 use Flow\ETL\Foundation\Exception\EvaluationException;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
+use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Functions\Evaluation\ResultColumn;
 use Flow\ETL\Values\Column\Backend;
 use Flow\ETL\Values\Column\Column;
@@ -16,10 +17,14 @@ use Flow\ETL\Values\Rows;
 use Flow\Types\Exception\InvalidTypeException;
 use Flow\Types\Type;
 use Flow\Types\Type\Logical\ListType;
+use Flow\Types\Type\Logical\MapType;
+use Flow\Types\Type\TypeWidener;
 use Flow\Types\Type\Unifier\PromotingUnifier;
+use Flow\Types\Type\Unifier\StrictUnifier;
 use SensitiveParameter;
 
 use function array_merge;
+use function array_replace;
 use function Flow\Types\DSL\type_array;
 use function Flow\Types\DSL\type_bare;
 use function Flow\Types\DSL\type_list;
@@ -94,6 +99,25 @@ final class ArrayMerge implements ScalarFunction
             );
         }
 
+        if (
+            $left instanceof MapType
+            && $right instanceof MapType
+            && new StrictUnifier()->unify($left->value(), $right->value()) !== null
+        ) {
+            return new TypeWidener()->widenMaps($left, $right);
+        }
+
+        if ($left instanceof MapType || $right instanceof MapType) {
+            throw SchemaNotDerivableException::function(
+                'array_merge',
+                'one operand declares "'
+                . $left->toString()
+                . '" and the other "'
+                . $right->toString()
+                . '", a map merges only with a map. Cast the other operand to a map to merge by key, or use arrayValues() on the map to merge it with a list',
+            );
+        }
+
         return type_array();
     }
 
@@ -101,6 +125,9 @@ final class ArrayMerge implements ScalarFunction
     {
         $lefts = new Parameter($this->left)->asArrays($rows, $backend);
         $rights = new Parameter($this->right)->asArrays($rows, $backend);
+        $maps =
+            type_bare($this->left->returns()) instanceof MapType
+            && type_bare($this->right->returns()) instanceof MapType;
         $results = [];
         $i = 0;
 
@@ -112,7 +139,7 @@ final class ArrayMerge implements ScalarFunction
                     throw new InvalidArgumentException('ArrayMerge function requires two non-null arrays');
                 }
 
-                $results[] = array_merge($left, $right);
+                $results[] = $maps ? array_replace($left, $right) : array_merge($left, $right);
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);

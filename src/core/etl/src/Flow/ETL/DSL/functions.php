@@ -1764,7 +1764,7 @@ function float_schema(string $name, bool $nullable = false, ?Metadata $metadata 
  * @template TKey of array-key
  * @template TValue
  *
- * @param MapType<TKey, TValue>|Type<array<TKey, TValue>> $type
+ * @param MapType<TKey, TValue>|Type<array<int|TKey, TValue>> $type
  *
  * @return MapDefinition<TKey, TValue>
  */

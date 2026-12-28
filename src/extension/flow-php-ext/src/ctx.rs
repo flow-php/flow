@@ -203,7 +203,10 @@ pub fn construct(ce: &'static ClassEntry, args: &mut [Zval]) -> Result<ZBox<Zend
 
 /// A hashtable key as a column name: an int key is a numeric column name.
 pub fn column_key(name: Option<&ZendStr>, index: zend_ulong) -> Vec<u8> {
-    name.map_or_else(|| index.to_string().into_bytes(), |name| name.as_bytes().to_vec())
+    name.map_or_else(
+        || (index as i64).to_string().into_bytes(),
+        |name| name.as_bytes().to_vec(),
+    )
 }
 
 pub fn ce_method_ref(ce: &ClassEntry, method: &str) -> Result<&'static Function, PhpException> {

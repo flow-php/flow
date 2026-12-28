@@ -136,7 +136,7 @@ abstract class EndToEndTestCase extends KernelTestCase
     }
 
     /**
-     * @return list<array{name: string, properties: null|array<string, mixed>}>
+     * @return list<array{name: string, properties: null|array<array-key, mixed>}>
      */
     protected function capturedEvents(PlaywrightBrowser $browser): array
     {
@@ -148,7 +148,7 @@ abstract class EndToEndTestCase extends KernelTestCase
     }
 
     /**
-     * @return list<array{name: string, properties: null|array<string, mixed>}>
+     * @return list<array{name: string, properties: null|array<array-key, mixed>}>
      */
     protected function capturedEventsNamed(PlaywrightBrowser $browser, string ...$names): array
     {
@@ -160,7 +160,7 @@ abstract class EndToEndTestCase extends KernelTestCase
     }
 
     /**
-     * @return list<array{name: string, properties: null|array<string, mixed>}>
+     * @return list<array{name: string, properties: null|array<array-key, mixed>}>
      */
     protected function capturedEventsWithoutDurations(PlaywrightBrowser $browser, int $count): array
     {

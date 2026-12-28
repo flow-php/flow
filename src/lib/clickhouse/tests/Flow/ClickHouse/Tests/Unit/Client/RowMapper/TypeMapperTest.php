@@ -7,7 +7,6 @@ namespace Flow\ClickHouse\Tests\Unit\Client\RowMapper;
 use DateTimeImmutable;
 use Flow\ClickHouse\Exception\MappingException;
 use Flow\ClickHouse\Exception\TypeMappingException;
-use Flow\ClickHouse\Schema\TypesMap;
 use Flow\ClickHouse\Tests\Double\SpyRowMapper;
 use Flow\ClickHouse\Tests\Mother\ContextMother;
 use Flow\Types\Exception\CastingException;
@@ -96,71 +95,28 @@ final class TypeMapperTest extends TestCase
         );
     }
 
-    public function test_map_with_a_text_key_that_php_turned_into_an_integer(): void
+    public function test_map_keeps_an_integer_key_of_a_text_key_map(): void
     {
-        try {
-            clickhouse_type_mapper()->map(['id' => 1, 'counts' => ['a' => 5, '1' => 6]], ContextMother::with([
-                ['name' => 'id', 'type' => 'Int64'],
-                ['name' => 'counts', 'type' => 'Map(String, Int64)'],
-            ]));
-        } catch (TypeMappingException $e) {
-            static::assertSame(
-                'Column "counts" is a Map with text keys, and PHP turned the key "1" into an integer, which map<string, ...> of Flow does not accept. Change the keys in the query, for example mapApply((k, v) -> (concat(\'k_\', k), v), `counts`), or read the column as text with toJSONString(`counts`).',
-                $e->getMessage(),
-            );
-
-            return;
-        }
-
-        static::fail('The row was mapped.');
-    }
-
-    public function test_map_with_a_type_that_accepts_the_integer_key_and_another_failure(): void
-    {
-        $this->expectException(MappingException::class);
-
-        clickhouse_type_mapper(type_structure([
-            'id' => type_integer(),
-            'counts' => type_map(type_integer(), type_integer()),
-        ]))->map(['id' => 'a', 'counts' => ['1' => 5]], ContextMother::with([
-            ['name' => 'id', 'type' => 'String'],
-            ['name' => 'counts', 'type' => 'Map(String, Int64)'],
-        ]));
-    }
-
-    public function test_map_with_a_types_map_that_accepts_the_integer_key_and_another_failure(): void
-    {
-        $this->expectException(MappingException::class);
-
-        clickhouse_type_mapper()->map(['id' => 'a', 'counts' => ['1' => 5]], ContextMother::with(
-            [
-                ['name' => 'id', 'type' => 'Int64'],
-                ['name' => 'counts', 'type' => 'Map(String, Int64)'],
-            ],
-            typesMap: new TypesMap(['Map(String, Int64)' => type_map(type_integer(), type_integer())]),
-        ));
-    }
-
-    public function test_map_with_a_type_of_the_developer_and_a_text_key(): void
-    {
-        $this->expectException(TypeMappingException::class);
-        $this->expectExceptionMessageIsOrContains(
-            'Column "counts" is a Map with text keys, and PHP turned the key "1"',
+        static::assertSame(
+            ['id' => 1, 'counts' => ['a' => 5, 1 => 6, -1 => 7]],
+            clickhouse_type_mapper()->map(
+                ['id' => 1, 'counts' => ['a' => 5, '1' => 6, '-1' => 7]],
+                ContextMother::with([
+                    ['name' => 'id', 'type' => 'Int64'],
+                    ['name' => 'counts', 'type' => 'Map(String, Int64)'],
+                ]),
+            ),
         );
-
-        clickhouse_type_mapper(type_structure(['counts' => type_map(type_string(), type_integer())]))->map([
-            'counts' => ['1' => 5],
-        ], ContextMother::any());
     }
 
-    public function test_map_with_another_failure_next_to_a_map(): void
+    public function test_map_with_a_type_of_the_developer_keeps_an_integer_key_of_a_text_key_map(): void
     {
-        $this->expectException(MappingException::class);
-
-        clickhouse_type_mapper()->map(['id' => 'a', 'counts' => ['a' => 5]], ContextMother::with([
-            ['name' => 'id', 'type' => 'Int64'],
-            ['name' => 'counts', 'type' => 'Map(String, Int64)'],
-        ]));
+        static::assertSame(
+            ['counts' => [1 => 5, -1 => 6]],
+            clickhouse_type_mapper(type_structure(['counts' => type_map(type_string(), type_integer())]))->map([
+                'counts' => ['1' => 5, '-1' => 6],
+            ], ContextMother::any()),
+        );
     }
 
     public function test_map_without_a_type_for_a_refused_column(): void

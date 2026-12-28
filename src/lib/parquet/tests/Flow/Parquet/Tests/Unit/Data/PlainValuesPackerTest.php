@@ -8,6 +8,7 @@ use Flow\Parquet\BinaryReader\BinaryBufferReader;
 use Flow\Parquet\BinaryWriter\BinaryBufferWriter;
 use Flow\Parquet\Data\PlainValuesPacker;
 use Flow\Parquet\Data\PlainValueUnpacker;
+use Flow\Parquet\Exception\ValidationException;
 use Flow\Parquet\Options;
 use Flow\Parquet\ParquetFile\Data\Converter\DecimalConverter;
 use Flow\Parquet\ParquetFile\Schema\FlatColumn;
@@ -38,6 +39,38 @@ final class PlainValuesPackerTest extends TestCase
             $converter->fromParquetType($unpacked[0]),
             $converter->fromParquetType($unpacked[1]),
         ]);
+    }
+
+    public function test_a_fixed_length_value_of_the_wrong_length_is_refused(): void
+    {
+        $buffer = '';
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessageIsOrContains('Column "c": a FIXED_LEN_BYTE_ARRAY(4) value is 3 bytes long');
+
+        new PlainValuesPacker(new BinaryBufferWriter($buffer))->packValues(
+            FlatColumn::fixedSizeByteArray('c', 4),
+            [
+                'abcd',
+                null,
+                'abc',
+            ],
+        );
+    }
+
+    public function test_fixed_length_values_of_the_column_length_are_packed(): void
+    {
+        $buffer = '';
+        new PlainValuesPacker(new BinaryBufferWriter($buffer))->packValues(
+            FlatColumn::fixedSizeByteArray('c', 4),
+            [
+                'abcd',
+                null,
+                'efgh',
+            ],
+        );
+
+        static::assertSame('abcdefgh', $buffer);
     }
 
     public function test_fixed_len_byte_array_decimal_above_int64_round_trip(): void

@@ -28,6 +28,7 @@ use Flow\Types\Value\Json;
 use Flow\Types\Value\Uuid;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function Flow\ETL\DSL\array_to_rows;
 use function Flow\ETL\DSL\bool_schema;
@@ -38,6 +39,7 @@ use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\json_schema;
 use function Flow\ETL\DSL\list_schema;
+use function Flow\ETL\DSL\map_schema;
 use function Flow\ETL\DSL\ref;
 use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
@@ -46,10 +48,14 @@ use function Flow\ETL\DSL\xml_schema;
 use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
+use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 use function Flow\Types\DSL\type_union;
 use function is_object;
+
+use const PHP_INT_MAX;
+use const PHP_INT_MIN;
 
 final class CastTest extends FlowTestCase
 {
@@ -550,5 +556,57 @@ final class CastTest extends FlowTestCase
             ['value' => '{"a":1}'],
             schema(json_schema('value')),
         ));
+    }
+
+    #[TestWith(['01'])]
+    #[TestWith(['-0'])]
+    #[TestWith(['1.5'])]
+    #[TestWith([' 1'])]
+    #[TestWith(['1e3'])]
+    #[TestWith(['9223372036854775808'])]
+    #[TestWith([''])]
+    public function test_casting_a_map_with_a_string_key_to_an_integer_key_map_is_refused(string $key): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(
+            'Cast function failed: Can\'t cast "array" into "map<integer, string>" type',
+        );
+
+        new FunctionContext(flow_context())->eval(
+            cast(ref('value'), type_map(type_integer(), type_string())),
+            ['value' => [$key => 'a']],
+            schema(map_schema('value', type_map(type_string(), type_string()))),
+        );
+    }
+
+    #[TestWith([1])]
+    #[TestWith([-1])]
+    #[TestWith([0])]
+    #[TestWith([PHP_INT_MAX])]
+    #[TestWith([PHP_INT_MIN])]
+    public function test_casting_a_json_text_with_an_integer_key_to_an_integer_key_map(int $key): void
+    {
+        static::assertSame(
+            [$key => 'a'],
+            new FunctionContext(flow_context())->eval(
+                cast(ref('value'), type_map(type_integer(), type_string())),
+                ['value' => '{"' . $key . '":"a"}'],
+                schema(str_schema('value')),
+            ),
+        );
+    }
+
+    public function test_casting_a_string_map_to_its_own_type_keeps_the_integer_key(): void
+    {
+        $type = type_map(type_string(), type_optional(type_string()));
+
+        static::assertSame(
+            [1 => 'x', 'b' => 'y'],
+            new FunctionContext(flow_context())->eval(
+                cast(ref('value'), $type),
+                ['value' => [1 => 'x', 'b' => 'y']],
+                schema(map_schema('value', $type)),
+            ),
+        );
     }
 }

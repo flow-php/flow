@@ -14,6 +14,7 @@ use Flow\ETL\Values\Column\Backend;
 use Flow\ETL\Values\Column\Column;
 use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
+use Flow\Types\Type\Logical\MapType;
 use Flow\Types\Type\Logical\StructureType;
 use SensitiveParameter;
 
@@ -88,6 +89,7 @@ final class ArrayReverse implements ScalarFunction
     public function eval(Rows $rows, Backend $backend): Column
     {
         $arrays = new Parameter($this->array)->asArrays($rows, $backend);
+        $preserveKeys = $this->preserveKeys || type_bare($this->array->returns()) instanceof MapType;
         $results = [];
         $i = 0;
 
@@ -97,7 +99,7 @@ final class ArrayReverse implements ScalarFunction
                     throw new InvalidArgumentException('ArrayReverse function requires non-null array');
                 }
 
-                $results[] = array_reverse($array, $this->preserveKeys);
+                $results[] = array_reverse($array, $preserveKeys);
             }
         } catch (Exception $e) {
             throw EvaluationException::at($i, $e);

@@ -57,7 +57,7 @@ abstract class CompleterCommandTestCase extends KernelTestCase
     }
 
     /**
-     * @return array<string, array{url?: string, doc?: string, supertypes: list<string>, methods: list<array<string, mixed>>, staticMethods: list<array<string, mixed>>, constants: list<array{name: string, url?: string}>}>
+     * @return array<array-key, array{url?: string, doc?: string, supertypes: list<string>, methods: list<array<array-key, mixed>>, staticMethods: list<array<array-key, mixed>>, constants: list<array{name: string, url?: string}>}>
      */
     protected function exportedClasses(): array
     {
@@ -75,7 +75,7 @@ abstract class CompleterCommandTestCase extends KernelTestCase
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array<array-key, mixed>>
      */
     protected function exportedFunctions(): array
     {
@@ -95,7 +95,7 @@ abstract class CompleterCommandTestCase extends KernelTestCase
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array<array-key, mixed>>
      */
     protected function exportedSymbols(): array
     {

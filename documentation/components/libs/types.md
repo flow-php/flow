@@ -173,7 +173,10 @@ $listOfStrings = type_list(type_string());
 
 #### Maps
 
-A map is a key-value data structure. All keys have the same type, and all values have the same type.
+A map is a key-value data structure. All values have the same type.
+
+PHP stores a numeric text key, such as `'1'`, as an integer. For this reason, a map with string keys also accepts
+integer keys, and its static type is `array<int|string, T>`. To use a key as text, cast it with `(string) $key`.
 
 ```php
 <?php

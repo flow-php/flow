@@ -83,6 +83,32 @@ final class ClickHouseExtensionTransportTest extends ClickHouseTestCase
         static::assertEquals(new QuerySummary($summary->queryId, null, null, 3, null), $summary);
     }
 
+    public function test_a_block_that_mixes_integer_and_text_keys_of_a_text_key_map_is_written(): void
+    {
+        $this->createTable(
+            'extension_mixed_map_keys',
+            'id UInt8, m Map(String, String), l Array(Map(String, String)), t Tuple(a Map(String, String))',
+        );
+        $this->transport('extension')->insert(
+            'extension_mixed_map_keys',
+            ['id', 'm', 'l', 't'],
+            [
+                [1, [0 => 'a'], [[0 => 'a']], ['a' => [0 => 'a']]],
+                [2, ['b' => 'y'], [['b' => 'y']], ['a' => ['b' => 'y']]],
+            ],
+        );
+
+        static::assertSame(
+            [
+                ['id' => 1, 'm' => [0 => 'a'], 'l' => [[0 => 'a']], 't' => ['a' => [0 => 'a']]],
+                ['id' => 2, 'm' => ['b' => 'y'], 'l' => [['b' => 'y']], 't' => ['a' => ['b' => 'y']]],
+            ],
+            iterator_to_array($this->transport('extension')->stream(
+                'SELECT id, m, l, t FROM extension_mixed_map_keys ORDER BY id',
+            )->rows),
+        );
+    }
+
     public function test_an_insert_of_no_row_writes_nothing(): void
     {
         $this->createTable('extension_no_row', 'id UInt8');

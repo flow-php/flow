@@ -882,7 +882,7 @@ final class DocumentationTest extends WebTestCase
         self::assertResponseIsSuccessful();
         static::assertSame('final readonly class', $crawler->filter('[data-api-kind]')->text());
         static::assertSame(
-            ['final readonly class MapType', 'implements Type<array<TKey, TValue>>'],
+            ['final readonly class MapType', 'implements Type<array<int|TKey, TValue>>'],
             $crawler->filter('[data-api-supertypes] > div')->each(static fn(Crawler $line): string => $line->text()),
         );
         static::assertSame(

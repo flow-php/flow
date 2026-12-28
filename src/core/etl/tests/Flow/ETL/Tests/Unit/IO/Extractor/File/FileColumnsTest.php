@@ -340,4 +340,24 @@ final class FileColumnsTest extends FlowTestCase
             FileColumnsContext::discovering([])->declare(schema(int_schema('id'))),
         );
     }
+
+    public function test_a_numeric_partition_name_is_a_column(): void
+    {
+        $fileColumns = FileColumns::fromArray([
+            'partition_names' => ['1' => false, 'p' => true],
+            'partition_types' => [],
+            'metadata_columns' => false,
+        ]);
+        $declared = $fileColumns->declare(schema(int_schema('1'), int_schema('id')));
+
+        static::assertEquals(schema(int_schema('id'), int_schema('1'), str_schema('p', nullable: true)), $declared);
+        static::assertEquals(
+            schema(int_schema('1'), str_schema('p', nullable: true)),
+            $fileColumns->partitions($declared),
+        );
+        static::assertSame(
+            [1 => 7, 'p' => 'a'],
+            $fileColumns->forFile(new SourceFile(path('memory://orders/1=7/p=a/data.csv')), $declared)->values(),
+        );
+    }
 }

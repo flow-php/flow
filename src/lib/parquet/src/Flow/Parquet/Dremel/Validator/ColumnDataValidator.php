@@ -108,11 +108,15 @@ final class ColumnDataValidator implements Validator
                 ));
             }
 
+            $keyColumn = $column->getMapKeyColumn();
+            $textKey =
+                $keyColumn->type() === PhysicalType::BYTE_ARRAY
+                || $keyColumn->type() === PhysicalType::FIXED_LEN_BYTE_ARRAY && $keyColumn->logicalType() === null;
             $valueColumn = $column->getMapValueColumn();
 
             // @mago-ignore analysis:mixed-assignment
             foreach ($data as $key => $value) {
-                $this->validate($column->getMapKeyColumn(), $key, $row);
+                $this->validate($keyColumn, $textKey ? (string) $key : $key, $row);
 
                 if ($valueColumn !== null) {
                     $this->validate($valueColumn, $value, $row);

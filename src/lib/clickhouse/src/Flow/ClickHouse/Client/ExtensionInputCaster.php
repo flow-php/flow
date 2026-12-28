@@ -51,6 +51,9 @@ final readonly class ExtensionInputCaster
     /** @var array<int, Closure(mixed): mixed> */
     private array $conversions;
 
+    /** @var array<int, Closure(mixed): mixed> */
+    private array $textKeyMaps;
+
     /**
      * @param array<int, array{name: string, type: string}> $columns by the position of the value in a row
      *
@@ -60,6 +63,7 @@ final readonly class ExtensionInputCaster
     {
         $boolRefusals = [];
         $conversions = [];
+        $textKeyMaps = [];
         $utc = new DateTimeZone('UTC');
 
         foreach ($columns as $position => ['name' => $name, 'type' => $type]) {
@@ -90,11 +94,18 @@ final readonly class ExtensionInputCaster
                 continue;
             }
 
+            if (preg_match('/^Map\((?:String|UUID|LowCardinality\()/', $type) === 1) {
+                $textKeyMaps[$position] = $conversion;
+
+                continue;
+            }
+
             $conversions[$position] = $conversion;
         }
 
         $this->boolRefusals = $boolRefusals;
         $this->conversions = $conversions;
+        $this->textKeyMaps = $textKeyMaps;
     }
 
     /**
@@ -109,6 +120,23 @@ final readonly class ExtensionInputCaster
     {
         $boolRefusals = $this->boolRefusals;
         $conversions = $this->conversions;
+
+        if ($this->textKeyMaps !== []) {
+            $rows = is_array($rows) ? $rows : iterator_to_array($rows, false);
+
+            foreach ($this->textKeyMaps as $position => $conversion) {
+                foreach ($rows as $row) {
+                    if (
+                        !is_array($row[$position])
+                        || !array_all($row[$position], static fn(mixed $item, int|string $key): bool => is_string($key))
+                    ) {
+                        $conversions[$position] = $conversion;
+
+                        break;
+                    }
+                }
+            }
+        }
 
         if ($boolRefusals === [] && $conversions === []) {
             return is_array($rows) ? array_values($rows) : iterator_to_array($rows, false);
@@ -297,11 +325,7 @@ final readonly class ExtensionInputCaster
                     $value = (array) $value;
                 }
 
-                if (
-                    !is_array($value)
-                    || preg_match('/^(?:String|UUID|LowCardinality\()/', $arguments) !== 1
-                    || array_all(array_keys($value), static fn(int|string $key): bool => is_string($key))
-                ) {
+                if (!is_array($value) || preg_match('/^(?:String|UUID|LowCardinality\()/', $arguments) !== 1) {
                     return $value;
                 }
 

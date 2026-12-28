@@ -64,7 +64,7 @@ final class StructureShapeInference
     /**
      * @param array<string, mixed> $data
      *
-     * @return array{list: list<string>, map: array<string, int>, nested: array{inner: int}, optional: string}
+     * @return array{list: list<string>, map: array<array-key, int>, nested: array{inner: int}, optional: string}
      */
     public function containers(array $data): array
     {
@@ -97,7 +97,7 @@ final class StructureShapeInference
     /**
      * Pins what the container types represent and expose, independently of `type_structure()`.
      *
-     * @return array{list: list<string>, map: array<string, int>, element: string, key: string, value: int}
+     * @return array{list: list<string>, map: array<array-key, int>, element: string, key: string, value: int}
      */
     public function containerAccessors(mixed $list, mixed $map, mixed $element, mixed $key, mixed $value): array
     {

@@ -72,7 +72,7 @@ final readonly class PSR7Processor implements ProcessorInterface
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private function normalizeRequest(RequestInterface $request): array
     {
@@ -136,7 +136,7 @@ final readonly class PSR7Processor implements ProcessorInterface
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private function normalizeResponse(ResponseInterface $response): array
     {
@@ -206,10 +206,10 @@ final readonly class PSR7Processor implements ProcessorInterface
     /**
      * Recursively sanitize an array by masking sensitive fields.
      *
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      * @param array<string, Sanitizer> $sanitizers
      *
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private function recursiveSanitize(array $data, array $sanitizers): array
     {

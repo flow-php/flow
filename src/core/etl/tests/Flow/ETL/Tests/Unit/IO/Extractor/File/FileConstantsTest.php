@@ -66,4 +66,18 @@ final class FileConstantsTest extends FlowTestCase
             ),
         );
     }
+
+    public function test_fill_rows_adds_a_partition_with_a_numeric_name(): void
+    {
+        $declared = schema(str_schema('name'), int_schema('1'));
+
+        static::assertEquals(
+            array_to_rows([['name' => 'Norbert', '1' => 7]], $declared),
+            new FileConstants(null, ['1' => false], ['1' => 7])->fillRows(
+                array_to_rows([['name' => 'Norbert']], schema(str_schema('name'))),
+                $declared,
+                new PhpBackend(),
+            ),
+        );
+    }
 }

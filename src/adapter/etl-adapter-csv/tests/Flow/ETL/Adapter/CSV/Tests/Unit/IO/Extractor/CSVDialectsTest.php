@@ -42,4 +42,12 @@ final class CSVDialectsTest extends TestCase
 
         CSVDialects::fromArray(['file:///a.csv' => ['separator' => ';', 'enclosure' => '"']]);
     }
+
+    public function test_a_numeric_uri_round_trips(): void
+    {
+        $dialects = new CSVDialects();
+        $dialects->learn('1', new CSVDialect(';', '"', '\\'));
+
+        static::assertEquals($dialects, CSVDialects::fromArray($dialects->normalize()));
+    }
 }

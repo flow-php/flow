@@ -96,7 +96,7 @@ final readonly class Footer
         /** @var array<int, array<string, mixed>> $schema */
         $schema = $data['schema'];
         try {
-            /** @var array<string, array<array-key, mixed>|bool|float|int|string> $rawMetadata */
+            /** @var array<array-key, array<array-key, mixed>|bool|float|int|string> $rawMetadata */
             $rawMetadata = $data['metadata'];
             $metadata = Metadata::fromArray($rawMetadata);
         } catch (InvalidArgumentException $e) {
@@ -130,7 +130,7 @@ final readonly class Footer
      *     schema: array<int, array<string, mixed>>,
      *     sections: array<int, array{offset: int, rowCount: int}>,
      *     statistics: array{rows: int, byteSize: int},
-     *     metadata: array<string, mixed>,
+     *     metadata: array<array-key, mixed>,
      * }
      */
     public function normalize(): array

@@ -63,7 +63,7 @@ final class Partition
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<array-key, mixed> $data
      *
      * @return array<Partition>
      */
@@ -73,7 +73,7 @@ final class Partition
 
         foreach (array_keys($data) as $partition) {
             $partitions[] = new self(
-                $partition,
+                (string) $partition,
                 $data[$partition] === null ? null : type_string()->cast($data[$partition]),
             );
         }

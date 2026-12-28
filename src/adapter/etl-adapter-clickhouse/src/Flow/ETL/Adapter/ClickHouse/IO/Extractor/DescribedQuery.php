@@ -52,19 +52,12 @@ final class DescribedQuery
      * @param list<array<string, mixed>> $rows
      *
      * @throws SchemaMismatchException
-     * @throws TypeMappingException
      */
     public function build(array $rows, Schema $schema, Backend $backend): Rows
     {
-        try {
-            return new RowsBuilder($schema, $backend)
-                ->appendRows($rows)
-                ->finish();
-        } catch (SchemaMismatchException $e) {
-            throw TypeMappingException::forIntegerMapKey([
-                $e->cause->column => $schema->get($e->cause->column)->type(),
-            ], $rows[$e->rowIndex]) ?? $e;
-        }
+        return new RowsBuilder($schema, $backend)
+            ->appendRows($rows)
+            ->finish();
     }
 
     /**
