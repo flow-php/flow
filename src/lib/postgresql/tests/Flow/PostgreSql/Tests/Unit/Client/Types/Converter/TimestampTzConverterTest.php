@@ -12,8 +12,11 @@ use Flow\PostgreSql\Client\Types\Converter\TimestampTzConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_datetime;
 
 final class TimestampTzConverterTest extends TestCase
 {
@@ -89,5 +92,18 @@ final class TimestampTzConverterTest extends TestCase
     {
         $converter = new TimestampTzConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['2024-01-15 14:30:45+00'])]
+    #[TestWith(['infinity'])]
+    public function test_it_keeps_the_text_on_a_read(string $text): void
+    {
+        static::assertTrue(new TimestampTzConverter()->keepsText());
+        static::assertSame($text, new TimestampTzConverter()->fromDatabase($text));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_datetime(), new TimestampTzConverter()->flowType());
     }
 }

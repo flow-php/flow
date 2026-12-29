@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\Values\Schema;
 
 use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyAsFloatConverter;
 use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\Mood;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodCodec;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\PointConverter;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\PostgreSqlMetadata;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\SchemaConverter;
 use Flow\ETL\Foundation\Exception\RuntimeException;
-use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Schema\Column;
@@ -22,6 +24,7 @@ use Flow\PostgreSql\Schema\PartitionStrategy;
 use Flow\PostgreSql\Schema\Table;
 use Flow\PostgreSql\Schema\TriggerEvent;
 use Flow\PostgreSql\Schema\TriggerTiming;
+use Flow\Types\Type;
 use Flow\Types\Type\Logical\DateTimeType;
 use Flow\Types\Type\Logical\JsonType;
 use Flow\Types\Type\Logical\UuidType;
@@ -30,6 +33,9 @@ use Flow\Types\Type\Native\BooleanType;
 use Flow\Types\Type\Native\FloatType;
 use Flow\Types\Type\Native\IntegerType;
 use Flow\Types\Type\Native\StringType;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function Flow\ETL\DSL\bool_schema;
@@ -42,17 +48,27 @@ use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\ETL\DSL\uuid_schema;
 use function Flow\ETL\DSL\xml_schema;
+use function Flow\PostgreSql\DSL\column_type_from_string;
 use function Flow\PostgreSql\DSL\schema_check;
 use function Flow\PostgreSql\DSL\schema_exclude;
 use function Flow\PostgreSql\DSL\schema_foreign_key;
 use function Flow\PostgreSql\DSL\schema_table_options;
 use function Flow\PostgreSql\DSL\schema_trigger;
+use function Flow\Types\DSL\type_boolean;
+use function Flow\Types\DSL\type_date;
+use function Flow\Types\DSL\type_datetime;
 use function Flow\Types\DSL\type_enum;
+use function Flow\Types\DSL\type_float;
+use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
+use function Flow\Types\DSL\type_time;
+use function Flow\Types\DSL\type_uuid;
+use function Flow\Types\DSL\type_xml;
 
 final class SchemaConverterTest extends TestCase
 {
@@ -356,8 +372,8 @@ final class SchemaConverterTest extends TestCase
                 definition_from_type('moods', type_list(type_optional(type_enum(Mood::class)))),
             ),
             new SchemaConverter()->toFlowSchema($table, new ValueConverters([
-                new HstoreCodec(),
-                new MoodCodec(),
+                new HstoreConverter(),
+                new MoodConverter(),
             ])),
         );
     }
@@ -373,6 +389,124 @@ final class SchemaConverterTest extends TestCase
                 Column::create('email', ColumnType::custom('citext')),
                 Column::create('emails', ColumnType::array(ColumnType::custom('citext'))),
             ])),
+        );
+    }
+
+    /**
+     * @return Generator<string, array{ColumnType, Type<mixed>}>
+     */
+    public static function provide_column_types_with_their_flow_type(): Generator
+    {
+        yield 'int2' => [ColumnType::custom('int2'), type_integer()];
+        yield 'int4' => [ColumnType::custom('int4'), type_integer()];
+        yield 'int8' => [ColumnType::custom('int8'), type_integer()];
+        yield 'oid' => [ColumnType::custom('oid'), type_integer()];
+        yield 'float4' => [ColumnType::custom('float4'), type_float()];
+        yield 'float8' => [ColumnType::custom('float8'), type_float()];
+        yield 'numeric' => [ColumnType::custom('numeric'), type_numeric_string()];
+        yield 'bool' => [ColumnType::custom('bool'), type_boolean()];
+        yield 'text' => [ColumnType::custom('text'), type_string()];
+        yield 'varchar' => [ColumnType::custom('varchar'), type_string()];
+        yield 'bpchar' => [ColumnType::custom('bpchar'), type_string()];
+        yield 'bytea' => [ColumnType::custom('bytea'), type_string()];
+        yield 'date' => [ColumnType::custom('date'), type_date()];
+        yield 'time' => [ColumnType::custom('time'), type_time()];
+        yield 'timetz' => [ColumnType::custom('timetz'), type_time()];
+        yield 'timestamp' => [ColumnType::custom('timestamp'), type_datetime()];
+        yield 'timestamptz' => [ColumnType::custom('timestamptz'), type_datetime()];
+        yield 'uuid' => [ColumnType::custom('uuid'), type_uuid()];
+        yield 'json' => [ColumnType::custom('json'), type_json()];
+        yield 'jsonb' => [ColumnType::custom('jsonb'), type_json()];
+        yield 'xml' => [ColumnType::custom('xml'), type_xml()];
+        yield 'inet' => [ColumnType::custom('inet'), type_string()];
+        yield 'cidr' => [ColumnType::custom('cidr'), type_string()];
+        yield 'macaddr' => [ColumnType::custom('macaddr'), type_string()];
+        yield 'money' => [ColumnType::custom('money'), type_string()];
+        yield 'int4range' => [ColumnType::custom('int4range'), type_string()];
+        yield 'int8range' => [ColumnType::custom('int8range'), type_string()];
+        yield 'numrange' => [ColumnType::custom('numrange'), type_string()];
+        yield 'tsrange' => [ColumnType::custom('tsrange'), type_string()];
+        yield 'tstzrange' => [ColumnType::custom('tstzrange'), type_string()];
+        yield 'daterange' => [ColumnType::custom('daterange'), type_string()];
+
+        yield 'smallserial' => [ColumnType::smallserial(), type_integer()];
+        yield 'serial' => [ColumnType::serial(), type_integer()];
+        yield 'bigserial' => [ColumnType::bigserial(), type_integer()];
+        yield 'char' => [ColumnType::custom('char'), type_string()];
+        yield 'interval' => [ColumnType::custom('interval'), type_string()];
+        yield 'integer[]' => [column_type_from_string('integer[]'), type_list(type_optional(type_integer()))];
+        yield 'text[]' => [column_type_from_string('text[]'), type_list(type_optional(type_string()))];
+        yield 'timestamptz[]' => [column_type_from_string('timestamptz[]'), type_list(type_optional(type_datetime()))];
+        yield 'numeric[]' => [column_type_from_string('numeric[]'), type_list(type_optional(type_numeric_string()))];
+        yield 'xml[]' => [ColumnType::array(ColumnType::custom('xml')), type_list(type_optional(type_xml()))];
+        yield 'interval[]' => [
+            ColumnType::array(ColumnType::custom('interval')),
+            type_list(type_optional(type_string())),
+        ];
+    }
+
+    /**
+     * @param Type<mixed> $expected
+     */
+    #[DataProvider('provide_column_types_with_their_flow_type')]
+    public function test_reverse_gives_the_flow_type_of_a_column_type(ColumnType $columnType, Type $expected): void
+    {
+        static::assertEquals(
+            schema(definition_from_type('value', $expected, nullable: true)),
+            new SchemaConverter()->toFlowSchema(new Table('public', 'items', [Column::create('value', $columnType)])),
+        );
+    }
+
+    #[TestWith(['record'])]
+    #[TestWith(['point'])]
+    #[TestWith(['line'])]
+    #[TestWith(['lseg'])]
+    #[TestWith(['box'])]
+    #[TestWith(['path'])]
+    #[TestWith(['polygon'])]
+    #[TestWith(['circle'])]
+    #[TestWith(['macaddr8'])]
+    #[TestWith(['bit'])]
+    #[TestWith(['varbit'])]
+    #[TestWith(['name'])]
+    #[TestWith(['tsvector'])]
+    public function test_reverse_refuses_a_type_without_a_converter(string $typeName): void
+    {
+        foreach ([
+            ColumnType::custom($typeName),
+            ColumnType::array(ColumnType::custom($typeName)),
+        ] as $columnType) {
+            try {
+                new SchemaConverter()->toFlowSchema(new Table('public', 'items', [
+                    Column::create('value', $columnType),
+                ]));
+                static::fail('a type without a converter must be refused');
+            } catch (TypeMappingException $e) {
+                static::assertSame(
+                    'PostgreSQL type "'
+                    . $typeName
+                    . '" has no Flow type. Register a ValueConverter for the type "'
+                    . $typeName
+                    . '" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().',
+                    $e->getMessage(),
+                );
+            }
+        }
+    }
+
+    public function test_reverse_gives_the_flow_type_of_a_converter_that_replaces_a_default(): void
+    {
+        static::assertEquals(
+            schema(
+                definition_from_type('price', type_float(), nullable: true),
+                definition_from_type('prices', type_list(type_optional(type_float())), nullable: true),
+                definition_from_type('place', type_list(type_float()), nullable: true),
+            ),
+            new SchemaConverter()->toFlowSchema(new Table('public', 'items', [
+                Column::create('price', ColumnType::custom('money')),
+                Column::create('prices', ColumnType::array(ColumnType::custom('money'))),
+                Column::create('place', ColumnType::custom('point')),
+            ]), new ValueConverters([new MoneyAsFloatConverter(), new PointConverter()])),
         );
     }
 

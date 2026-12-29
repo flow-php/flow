@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\IO\Extractor;
 
-use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
-use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
 use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Values\Schema;
 use Flow\ETL\Values\Schema\Definitions;
@@ -23,10 +21,6 @@ final readonly class ResultSchema
      * from the query, and the read itself fails with the same one.
      */
     private const array QUERY_OWN_STATES = ['42P01', '42703', '42883', '42704', '42501'];
-
-    public function __construct(
-        private TypesMap $typesMap = new TypesMap(),
-    ) {}
 
     /**
      * @param list<mixed> $parameters
@@ -64,17 +58,11 @@ final readonly class ResultSchema
         $definitions = [];
 
         foreach ($columns as $column) {
-            try {
-                $type = $this->typesMap->toFlowTypeWithTextFloor($column['type'], $client->converters());
-            } catch (TypeMappingException) {
-                throw SchemaNotDerivableException::extractor($extractor, sprintf(
-                    'column "%s" has PostgreSQL type "%s", which Flow has no type for',
-                    $column['name'],
-                    $column['type']->normalize()['name'],
-                ));
-            }
-
-            $definitions[$column['name']] = Definitions::of($column['name'], $type, nullable: true);
+            $definitions[$column['name']] = Definitions::of(
+                $column['name'],
+                $client->converters()->forTypeName($column['type']->normalize()['name'])->flowType(),
+                nullable: true,
+            );
         }
 
         return new Schema(...array_values($definitions));

@@ -8,6 +8,10 @@ use Flow\ETL\Values\Column\Column;
 use Flow\ETL\Values\Column\TextValues;
 use Flow\ETL\Values\Rows;
 use Flow\Types\Type;
+use Flow\Types\Type\Logical\DateType;
+use Flow\Types\Type\Logical\ListType;
+
+use function Flow\Types\DSL\type_bare;
 
 final readonly class PostgreSqlEncoder
 {
@@ -22,7 +26,10 @@ final readonly class PostgreSqlEncoder
      */
     public function column(Type $type, Column $column): array
     {
-        return $this->text->bindable($type, $column);
+        // bound as a datetime, a date in a text column would be stored with a time
+        return $this->holdsDates($type)
+            ? $this->text->of($type, $column->physicals())
+            : $this->text->bindable($type, $column);
     }
 
     /**
@@ -61,5 +68,15 @@ final readonly class PostgreSqlEncoder
         }
 
         return $encoded;
+    }
+
+    /**
+     * @param Type<mixed> $type
+     */
+    private function holdsDates(Type $type): bool
+    {
+        $bare = type_bare($type);
+
+        return $bare instanceof DateType || $bare instanceof ListType && $this->holdsDates($bare->element());
     }
 }

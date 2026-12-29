@@ -13,8 +13,11 @@ use Flow\PostgreSql\Client\Types\Converter\DateConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_date;
 
 final class DateConverterTest extends TestCase
 {
@@ -71,5 +74,18 @@ final class DateConverterTest extends TestCase
     {
         $converter = new DateConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['2024-01-15'])]
+    #[TestWith(['infinity'])]
+    public function test_it_keeps_the_text_on_a_read(string $text): void
+    {
+        static::assertTrue(new DateConverter()->keepsText());
+        static::assertSame($text, new DateConverter()->fromDatabase($text));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_date(), new DateConverter()->flowType());
     }
 }

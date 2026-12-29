@@ -9,7 +9,9 @@ use DateTimeInterface;
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
+use Flow\Types\Type;
 
+use function Flow\Types\DSL\type_time;
 use function is_string;
 use function sprintf;
 
@@ -17,10 +19,7 @@ final class TimeConverter implements ValueConverter
 {
     public function supportedTypeNames(): array
     {
-        return [
-            ValueType::TIME->typeName(),
-            ValueType::TIMETZ->typeName(),
-        ];
+        return [ValueType::TIME->typeName()];
     }
 
     public function toDatabase(mixed $value): ?string
@@ -42,5 +41,23 @@ final class TimeConverter implements ValueConverter
         }
 
         throw ValueConversionException::cannotConvert($value, 'time');
+    }
+
+    public function fromDatabase(string $value): string
+    {
+        return $value;
+    }
+
+    /**
+     * @return Type<DateInterval>
+     */
+    public function flowType(): Type
+    {
+        return type_time();
+    }
+
+    public function keepsText(): bool
+    {
+        return true;
     }
 }

@@ -201,12 +201,9 @@ function to_pgsql_schema_table(
  * Convert a PostgreSQL table definition into a Flow Schema.
  */
 #[DocumentationDSL(module: Module::POSTGRESQL, type: DSLType::HELPER)]
-function pgsql_table_to_flow_schema(
-    Table $table,
-    ?TypesMap $typesMap = null,
-    ?ValueConverters $converters = null,
-): Schema {
-    return new SchemaConverter($typesMap)->toFlowSchema($table, $converters);
+function pgsql_table_to_flow_schema(Table $table, ?ValueConverters $converters = null): Schema
+{
+    return new SchemaConverter()->toFlowSchema($table, $converters);
 }
 
 #[DocumentationDSL(module: Module::POSTGRESQL, type: DSLType::HELPER)]

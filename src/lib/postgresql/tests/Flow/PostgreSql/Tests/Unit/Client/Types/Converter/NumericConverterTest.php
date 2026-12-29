@@ -9,8 +9,11 @@ use Flow\PostgreSql\Client\Types\Converter\NumericConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_numeric_string;
 
 final class NumericConverterTest extends TestCase
 {
@@ -66,5 +69,18 @@ final class NumericConverterTest extends TestCase
     {
         $converter = new NumericConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['12.30'])]
+    #[TestWith(['NaN'])]
+    public function test_it_keeps_the_text_on_a_read(string $text): void
+    {
+        static::assertTrue(new NumericConverter()->keepsText());
+        static::assertSame($text, new NumericConverter()->fromDatabase($text));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_numeric_string(), new NumericConverter()->flowType());
     }
 }

@@ -37,24 +37,6 @@ final class ValueConversionException extends ClientException
         ));
     }
 
-    public static function cannotRegisterForBuiltInTypeArray(string $typeName): self
-    {
-        return new self(sprintf(
-            'Flow already reads arrays of the PostgreSQL type "%s", so no converter can be registered for "%s".',
-            substr($typeName, 1),
-            $typeName,
-        ));
-    }
-
-    public static function cannotRegisterForArrayType(string $typeName): self
-    {
-        return new self(sprintf(
-            'Flow takes no converter for the PostgreSQL array type "%s". Register a ValueCodec for the element type "%s", and Flow reads its arrays with that converter.',
-            $typeName,
-            substr($typeName, 1),
-        ));
-    }
-
     public static function invalidArrayLiteral(string $literal, string $reason): self
     {
         $preview = strlen($literal) > 20 ? substr($literal, 0, 20) . '...' : $literal;
@@ -67,23 +49,6 @@ final class ValueConversionException extends ClientException
         $preview = strlen($value) > 20 ? substr($value, 0, 20) . '...' : $value;
 
         return new self(sprintf('Invalid bytea hex data: %s', $preview));
-    }
-
-    public static function cannotRegisterCodecForBuiltInType(string $typeName): self
-    {
-        return new self(sprintf(
-            'Flow already reads the PostgreSQL type "%s", so a ValueCodec cannot be registered for it. To change how the type is written, register a ValueConverter for "%s".',
-            $typeName,
-            $typeName,
-        ));
-    }
-
-    public static function cannotRegisterWriteOnlyConverter(string $typeName): self
-    {
-        return new self(sprintf(
-            'Flow never uses a write-only ValueConverter for the PostgreSQL type "%s", because the type is not built in. Implement ValueCodec for an extension type. For a built-in type, compare the name with pg_type.typname, for example "int4" and not "int".',
-            $typeName,
-        ));
     }
 
     public static function unsupportedOid(int $oid): self

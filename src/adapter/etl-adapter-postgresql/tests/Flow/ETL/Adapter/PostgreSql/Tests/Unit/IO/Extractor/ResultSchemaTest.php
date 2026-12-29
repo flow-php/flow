@@ -7,75 +7,157 @@ namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\IO\Extractor;
 use Flow\ETL\Adapter\PostgreSql\IO\Extractor\ReadQuery;
 use Flow\ETL\Adapter\PostgreSql\IO\Extractor\ResultSchema;
 use Flow\ETL\Adapter\PostgreSql\Tests\Double\SpyClient;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyAsFloatConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\Mood;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\PointConverter;
 use Flow\ETL\Adapter\PostgreSql\Tests\Mother\ColumnMother;
 use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\PostgreSql\Client\Exception\PostgreSqlError;
 use Flow\PostgreSql\Client\Exception\QueryException;
-use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
 use Flow\PostgreSql\Client\Types\ValueConverters;
+use Flow\Types\Type;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 use function extension_loaded;
+use function Flow\ETL\DSL\definition_from_type;
+use function Flow\ETL\DSL\schema;
+use function Flow\Types\DSL\type_boolean;
+use function Flow\Types\DSL\type_date;
+use function Flow\Types\DSL\type_datetime;
+use function Flow\Types\DSL\type_enum;
+use function Flow\Types\DSL\type_float;
 use function Flow\Types\DSL\type_integer;
+use function Flow\Types\DSL\type_json;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_map;
+use function Flow\Types\DSL\type_numeric_string;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
-use function sprintf;
+use function Flow\Types\DSL\type_time;
+use function Flow\Types\DSL\type_uuid;
+use function Flow\Types\DSL\type_xml;
 
 final class ResultSchemaTest extends FlowTestCase
 {
     /**
-     * @return Generator<string, array{string}>
+     * @return Generator<string, array{string, Type<mixed>}>
      */
-    public static function provide_mapped_postgresql_types(): Generator
+    public static function provide_postgresql_types_with_their_flow_type(): Generator
     {
+        yield 'int2' => ['int2', type_integer()];
+        yield 'int4' => ['int4', type_integer()];
+        yield 'int8' => ['int8', type_integer()];
+        yield 'oid' => ['oid', type_integer()];
+        yield 'float4' => ['float4', type_float()];
+        yield 'float8' => ['float8', type_float()];
+        yield 'numeric' => ['numeric', type_numeric_string()];
+        yield 'bool' => ['bool', type_boolean()];
+        yield 'text' => ['text', type_string()];
+        yield 'varchar' => ['varchar', type_string()];
+        yield 'bpchar' => ['bpchar', type_string()];
+        yield 'bytea' => ['bytea', type_string()];
+        yield 'date' => ['date', type_date()];
+        yield 'time' => ['time', type_time()];
+        yield 'timetz' => ['timetz', type_time()];
+        yield 'timestamp' => ['timestamp', type_datetime()];
+        yield 'timestamptz' => ['timestamptz', type_datetime()];
+        yield 'uuid' => ['uuid', type_uuid()];
+        yield 'json' => ['json', type_json()];
+        yield 'jsonb' => ['jsonb', type_json()];
+        yield 'xml' => ['xml', type_xml()];
+        yield 'inet' => ['inet', type_string()];
+        yield 'cidr' => ['cidr', type_string()];
+        yield 'macaddr' => ['macaddr', type_string()];
+        yield 'money' => ['money', type_string()];
+        yield 'int4range' => ['int4range', type_string()];
+        yield 'int8range' => ['int8range', type_string()];
+        yield 'numrange' => ['numrange', type_string()];
+        yield 'tsrange' => ['tsrange', type_string()];
+        yield 'tstzrange' => ['tstzrange', type_string()];
+        yield 'daterange' => ['daterange', type_string()];
+
         foreach ([
-            'int2',
-            'int4',
-            'int8',
-            'float4',
-            'float8',
-            'numeric',
-            'bool',
-            'text',
-            'varchar',
-            'bpchar',
-            'bytea',
-            'date',
-            'time',
-            'timestamp',
-            'timestamptz',
-            'uuid',
-            'json',
-            'jsonb',
-            'xml',
-            'oid',
             'interval',
-            'timetz',
-            'inet',
-            'cidr',
-            'macaddr',
-            'int4range',
-            'money',
-            '_int4',
-            '_text',
-        ] as $type) {
-            yield $type => [$type];
+            'char',
+            'citext',
+            'record',
+            'point',
+            'line',
+            'lseg',
+            'box',
+            'path',
+            'polygon',
+            'circle',
+            'macaddr8',
+            'bit',
+            'varbit',
+            'name',
+            'tsvector',
+            'int4multirange',
+            'mood',
+        ] as $typeName) {
+            yield $typeName => [$typeName, type_string()];
         }
+
+        yield '_int4' => ['_int4', type_list(type_optional(type_integer()))];
+        yield '_text' => ['_text', type_list(type_optional(type_string()))];
+        yield '_timestamptz' => ['_timestamptz', type_list(type_optional(type_datetime()))];
+        yield '_numeric' => ['_numeric', type_list(type_optional(type_numeric_string()))];
+        yield '_xml' => ['_xml', type_list(type_optional(type_xml()))];
+        yield '_interval' => ['_interval', type_list(type_optional(type_string()))];
+        yield '_point' => ['_point', type_list(type_optional(type_string()))];
+        yield '_record' => ['_record', type_list(type_optional(type_string()))];
+        yield '_mood' => ['_mood', type_list(type_optional(type_string()))];
     }
 
     /**
-     * @return Generator<string, array{string}>
+     * Every type name with a literal in the wire form that PostgreSQL hands to PHP.
+     *
+     * @return Generator<string, array{string, string}>
      */
-    public static function provide_unmapped_postgresql_types(): Generator
+    public static function provide_postgresql_types_with_a_wire_value(): Generator
     {
-        foreach (['record', 'point', 'line', 'lseg', 'box', 'path', 'polygon', 'circle'] as $type) {
-            yield $type => [$type];
-        }
+        yield 'int2' => ['int2', '42'];
+        yield 'int4' => ['int4', '42'];
+        yield 'int8' => ['int8', '42'];
+        yield 'oid' => ['oid', '42'];
+        yield 'float4' => ['float4', '1.5'];
+        yield 'float8' => ['float8', '1.5'];
+        yield 'numeric' => ['numeric', '10.50'];
+        yield 'bool' => ['bool', 't'];
+        yield 'text' => ['text', 'abc'];
+        yield 'varchar' => ['varchar', 'abc'];
+        yield 'bpchar' => ['bpchar', 'abc'];
+        yield 'bytea' => ['bytea', '\x68656c6c6f'];
+        yield 'date' => ['date', '2026-01-01'];
+        yield 'time' => ['time', '12:34:56'];
+        yield 'timetz' => ['timetz', '12:34:56+02'];
+        yield 'interval' => ['interval', '1 day 01:30:00'];
+        yield 'timestamp' => ['timestamp', '2026-01-01 10:00:00'];
+        yield 'timestamptz' => ['timestamptz', '2026-01-01 10:00:00+00:00'];
+        yield 'uuid' => ['uuid', '123e4567-e89b-12d3-a456-426614174000'];
+        yield 'json' => ['json', '{"a":1}'];
+        yield 'jsonb' => ['jsonb', '{"a":1}'];
+        yield 'xml' => ['xml', '<a>b</a>'];
+        yield 'inet' => ['inet', '192.168.1.1'];
+        yield 'cidr' => ['cidr', '10.0.0.0/8'];
+        yield 'macaddr' => ['macaddr', '08:00:2b:01:02:03'];
+        yield 'money' => ['money', '$12.50'];
+        yield 'int4range' => ['int4range', '[1,10)'];
+        yield 'daterange' => ['daterange', '[2026-01-01,2026-02-01)'];
+        yield 'a pg enum reports its own name' => ['mood', 'happy'];
+        yield '_int4' => ['_int4', '{1,2}'];
+        yield '_text' => ['_text', '{a,b}'];
+        yield '_bool' => ['_bool', '{t,f}'];
+        yield '_text with a NULL element' => ['_text', '{NULL,a}'];
+        yield '_int4 with a NULL element' => ['_int4', '{1,NULL}'];
+        yield 'point' => ['point', '(1,2)'];
+        yield '_point' => ['_point', '{"(1,2)"}'];
     }
 
     /**
@@ -99,37 +181,43 @@ final class ResultSchemaTest extends FlowTestCase
         }
     }
 
-    #[DataProvider('provide_mapped_postgresql_types')]
-    public function test_every_mapped_postgresql_type_becomes_a_nullable_definition(string $type): void
-    {
-        static::assertTrue(
-            new ResultSchema()
-                ->of(
-                    new SpyClient()->willDescribe(ColumnMother::of(['value' => $type])),
-                    ReadQuery::of('SELECT value FROM t', self::class),
-                    [],
-                    self::class,
-                )
-                ->findDefinition('value')
-                ?->isNullable(),
+    /**
+     * @param Type<mixed> $expected
+     */
+    #[DataProvider('provide_postgresql_types_with_their_flow_type')]
+    public function test_every_postgresql_type_becomes_a_nullable_definition_of_its_flow_type(
+        string $typeName,
+        Type $expected,
+    ): void {
+        static::assertEquals(
+            schema(definition_from_type('value', $expected, nullable: true)),
+            new ResultSchema()->of(
+                new SpyClient(converters: ValueConverters::create())->willDescribe(ColumnMother::of([
+                    'value' => $typeName,
+                ])),
+                ReadQuery::of('SELECT value FROM t', self::class),
+                [],
+                self::class,
+            ),
         );
     }
 
-    #[DataProvider('provide_unmapped_postgresql_types')]
-    public function test_an_unmapped_postgresql_type_is_refused(string $type): void
-    {
-        $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessageIsOrContains(sprintf(
-            'column "value" has PostgreSQL type "%s", which Flow has no type for',
-            $type,
-        ));
-
-        new ResultSchema()->of(
-            new SpyClient()->willDescribe(ColumnMother::of(['value' => $type])),
+    #[DataProvider('provide_postgresql_types_with_a_wire_value')]
+    public function test_the_value_that_the_client_reads_is_valid_for_the_flow_type(
+        string $typeName,
+        string $wireValue,
+    ): void {
+        $converters = ValueConverters::create();
+        $flowType = new ResultSchema()->of(
+            new SpyClient(converters: $converters)->willDescribe(ColumnMother::of(['value' => $typeName])),
             ReadQuery::of('SELECT value FROM t', self::class),
             [],
             self::class,
-        );
+        )->get('value')->type();
+
+        static::assertTrue($flowType->isValid($flowType->cast(
+            $converters->forTypeName($typeName)->fromDatabase($wireValue),
+        )));
     }
 
     public function test_a_multi_dimensional_array_column_is_typed_one_dimensional(): void
@@ -139,7 +227,9 @@ final class ResultSchemaTest extends FlowTestCase
             type_list(type_optional(type_integer())),
             new ResultSchema()
                 ->of(
-                    new SpyClient()->willDescribe(ColumnMother::of(['tags' => '_int4'])),
+                    new SpyClient(converters: ValueConverters::create())->willDescribe(ColumnMother::of([
+                        'tags' => '_int4',
+                    ])),
                     ReadQuery::of('SELECT tags FROM t', self::class),
                     [],
                     self::class,
@@ -152,18 +242,32 @@ final class ResultSchemaTest extends FlowTestCase
     public function test_a_registered_converter_of_the_client_gives_the_flow_type(): void
     {
         static::assertEquals(
-            type_map(type_string(), type_optional(type_string())),
-            new ResultSchema()
-                ->of(
-                    new SpyClient(converters: new ValueConverters([new HstoreCodec()]))->willDescribe(ColumnMother::of([
-                        'tags' => 'hstore',
-                    ])),
-                    ReadQuery::of('SELECT tags FROM t', self::class),
-                    [],
-                    self::class,
-                )
-                ->findDefinition('tags')
-                ?->type(),
+            schema(
+                definition_from_type('tags', type_map(type_string(), type_optional(type_string())), nullable: true),
+                definition_from_type('mood', type_enum(Mood::class), nullable: true),
+                definition_from_type('moods', type_list(type_optional(type_enum(Mood::class))), nullable: true),
+                definition_from_type('price', type_float(), nullable: true),
+                definition_from_type('prices', type_list(type_optional(type_float())), nullable: true),
+                definition_from_type('place', type_list(type_float()), nullable: true),
+            ),
+            new ResultSchema()->of(
+                new SpyClient(converters: new ValueConverters([
+                    new HstoreConverter(),
+                    new MoodConverter(),
+                    new MoneyAsFloatConverter(),
+                    new PointConverter(),
+                ]))->willDescribe(ColumnMother::of([
+                    'tags' => 'hstore',
+                    'mood' => 'mood',
+                    'moods' => '_mood',
+                    'price' => 'money',
+                    'prices' => '_money',
+                    'place' => 'point',
+                ])),
+                ReadQuery::of('SELECT * FROM t', self::class),
+                [],
+                self::class,
+            ),
         );
     }
 

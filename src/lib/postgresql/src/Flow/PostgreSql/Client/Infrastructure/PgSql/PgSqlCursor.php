@@ -7,7 +7,7 @@ namespace Flow\PostgreSql\Client\Infrastructure\PgSql;
 use Flow\PostgreSql\Client\Cursor;
 use Flow\PostgreSql\Client\RowMapper;
 use Flow\PostgreSql\Client\RowMapper\Context;
-use Flow\PostgreSql\Client\Types\ResultCaster;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Generator;
 use PgSql\Result;
 use Traversable;
@@ -26,7 +26,7 @@ final class PgSqlCursor implements Cursor
     public function __construct(
         private ?Result $result,
         private readonly Context $context,
-        private readonly ResultCaster $resultCaster,
+        private readonly ValueConverters $valueConverters,
     ) {}
 
     /**
@@ -87,6 +87,6 @@ final class PgSqlCursor implements Cursor
 
         $this->position++;
 
-        return ($this->columns ??= ConvertingColumns::of($this->result, $this->resultCaster))->convert($row);
+        return ($this->columns ??= ConvertingColumns::of($this->result, $this->valueConverters))->convert($row);
     }
 }

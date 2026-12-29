@@ -15,7 +15,7 @@ use Flow\Bridge\Symfony\PostgreSqlBundle\Lock\SymfonyMigrationLock;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Messenger\FlowPostgreSqlTransportFactory;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Context\ExtensionContext;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\AttributeTestCatalogProvider;
-use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\CitextCodec;
+use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\CitextConverter;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\MigrationSeedProvider;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\TestKernel;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\VoidTelemetryFactory;
@@ -49,6 +49,7 @@ use Flow\PostgreSql\Schema\ChainCatalogProvider;
 use Flow\PostgreSql\Schema\Exclusion\AnyExclusionPolicy;
 use Flow\PostgreSql\Schema\Exclusion\SchemaObject;
 use Flow\PostgreSql\Schema\Exclusion\SchemaObjectType;
+use Flow\PostgreSql\Tests\Fixtures\Converter\MarkedTextConverter;
 use Flow\Telemetry\Provider\Clock\SystemClock;
 use Flow\Telemetry\Telemetry;
 use LogicException;
@@ -953,7 +954,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
             'config' => static function (TestKernel $kernel): void {
                 $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container): void {
                     $container
-                        ->register(CitextCodec::class, CitextCodec::class)
+                        ->register(CitextConverter::class, CitextConverter::class)
                         ->addTag('flow.postgresql.value_converter');
                 });
                 $kernel->addTestExtensionConfig('flow_postgresql', [
@@ -968,9 +969,37 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
         ]);
 
         static::assertInstanceOf(
-            CitextCodec::class,
-            $this->getContainer()->get('flow.postgresql.default.client')->converters()->codecFor('citext'),
+            CitextConverter::class,
+            $this->getContainer()->get('flow.postgresql.default.client')->converters()->forTypeName('citext'),
         );
+    }
+
+    public function test_a_tagged_text_converter_can_take_the_registry_of_its_connection(): void
+    {
+        $this->bootKernel([
+            'config' => static function (TestKernel $kernel): void {
+                $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container): void {
+                    $container
+                        ->register(MarkedTextConverter::class, MarkedTextConverter::class)
+                        ->setArguments([new Reference('flow.postgresql.default.value_converters')])
+                        ->addTag('flow.postgresql.value_converter', ['connection' => 'default']);
+                });
+                $kernel->addTestExtensionConfig('flow_postgresql', [
+                    'connections' => [
+                        'default' => [
+                            'dsn' => getenv('PGSQL_DATABASE_URL')
+                                ?: 'postgresql://postgres:postgres@127.0.0.1:5452/postgres',
+                        ],
+                    ],
+                ]);
+            },
+        ]);
+
+        $text = $this->getContainer()->get('flow.postgresql.default.client')->converters()->forTypeName('text');
+
+        static::assertInstanceOf(MarkedTextConverter::class, $text);
+        static::assertSame('<abc>', $text->toDatabase('abc'));
+        static::assertSame('t', $text->toDatabase(true));
     }
 
     public function test_connection_parameters_apply_dbname_suffix(): void

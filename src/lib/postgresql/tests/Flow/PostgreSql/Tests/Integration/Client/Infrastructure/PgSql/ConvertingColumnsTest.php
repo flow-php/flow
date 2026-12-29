@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Integration\Client\Infrastructure\PgSql;
 
 use Flow\PostgreSql\Client\Infrastructure\PgSql\ConvertingColumns;
-use Flow\PostgreSql\Client\Types\ResultCaster;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\QueryBuilder\Sql;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -42,7 +42,7 @@ final class ConvertingColumnsTest extends PostgreSqlTestCase
 
         static::assertSame(
             ['a' => $expected],
-            ConvertingColumns::byOid($result, [23 => 'int4', 25 => 'text'], new ResultCaster())->convert(
+            ConvertingColumns::byOid($result, [23 => 'int4', 25 => 'text'], ValueConverters::create())->convert(
                 pg_fetch_assoc($result) ?: [],
             ),
         );
@@ -55,7 +55,7 @@ final class ConvertingColumnsTest extends PostgreSqlTestCase
 
         static::assertSame(
             ['a' => $expected],
-            ConvertingColumns::of($result, new ResultCaster())->convert(pg_fetch_assoc($result) ?: []),
+            ConvertingColumns::of($result, ValueConverters::create())->convert(pg_fetch_assoc($result) ?: []),
         );
     }
 }

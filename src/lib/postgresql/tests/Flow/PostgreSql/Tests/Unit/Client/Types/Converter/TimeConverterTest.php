@@ -13,8 +13,11 @@ use Flow\PostgreSql\Client\Types\Converter\TimeConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_time;
 
 final class TimeConverterTest extends TestCase
 {
@@ -62,10 +65,7 @@ final class TimeConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new TimeConverter();
-        $types = $converter->supportedTypeNames();
-
-        static::assertContains(ValueType::TIME->typeName(), $types);
-        static::assertContains(ValueType::TIMETZ->typeName(), $types);
+        static::assertSame([ValueType::TIME->typeName()], $converter->supportedTypeNames());
     }
 
     #[DataProvider('provide_valid_values')]
@@ -73,5 +73,18 @@ final class TimeConverterTest extends TestCase
     {
         $converter = new TimeConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['14:30:45'])]
+    #[TestWith(['14:30:45.123456'])]
+    public function test_it_keeps_the_text_on_a_read(string $text): void
+    {
+        static::assertTrue(new TimeConverter()->keepsText());
+        static::assertSame($text, new TimeConverter()->fromDatabase($text));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_time(), new TimeConverter()->flowType());
     }
 }

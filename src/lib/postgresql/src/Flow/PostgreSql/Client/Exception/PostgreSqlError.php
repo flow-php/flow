@@ -17,6 +17,7 @@ final readonly class PostgreSqlError
         public ?string $column,
         public ?string $constraint,
         public ?int $position,
+        public ?int $parameterNumber,
     ) {}
 
     public static function fromDiagnostics(
@@ -29,6 +30,7 @@ final readonly class PostgreSqlError
         ?string $column = null,
         ?string $constraint = null,
         ?int $position = null,
+        ?int $parameterNumber = null,
     ): self {
         return new self(
             $sqlState,
@@ -41,12 +43,25 @@ final readonly class PostgreSqlError
             $column,
             $constraint,
             $position,
+            $parameterNumber,
         );
     }
 
     public static function unknown(string $message = 'Unknown error'): self
     {
-        return new self('00000', PostgreSqlErrorCategory::UNKNOWN, $message, null, null, null, null, null, null, null);
+        return new self(
+            '00000',
+            PostgreSqlErrorCategory::UNKNOWN,
+            $message,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+        );
     }
 
     public function fullMessage(): string
@@ -134,6 +149,7 @@ final readonly class PostgreSqlError
             $this->column,
             $this->constraint,
             $position,
+            $this->parameterNumber,
         );
     }
 }

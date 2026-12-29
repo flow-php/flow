@@ -25,7 +25,6 @@ use Flow\PostgreSql\Client\RowMapper;
 use Flow\PostgreSql\Client\RowMapper\Context;
 use Flow\PostgreSql\Client\TransactionContext;
 use Flow\PostgreSql\Client\TypedValue;
-use Flow\PostgreSql\Client\Types\ResultCaster;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Flow\PostgreSql\Explain\ExplainParser;
@@ -119,8 +118,6 @@ final class PgSqlClient implements Client
 
     private ?PgSqlStream $openStream = null;
 
-    private readonly ResultCaster $resultCaster;
-
     private readonly TransactionContext $transactionContext;
 
     private function __construct(
@@ -129,7 +126,6 @@ final class PgSqlClient implements Client
         private readonly ValueConverters $valueConverters,
         private readonly ClientContext $clientContext = new ClientContext(),
     ) {
-        $this->resultCaster = new ResultCaster($this->valueConverters);
         $this->transactionContext = new TransactionContext();
     }
 
@@ -222,7 +218,7 @@ final class PgSqlClient implements Client
     {
         $result = $this->query($sql, $parameters);
 
-        return new PgSqlCursor($result, $this->buildContext($sql, $parameters), $this->resultCaster);
+        return new PgSqlCursor($result, $this->buildContext($sql, $parameters), $this->valueConverters);
     }
 
     /**
@@ -300,7 +296,7 @@ final class PgSqlClient implements Client
             return null;
         }
 
-        $converted = ConvertingColumns::of($result, $this->resultCaster)->convert($row);
+        $converted = ConvertingColumns::of($result, $this->valueConverters)->convert($row);
         pg_free_result($result);
 
         return $converted;
@@ -310,7 +306,7 @@ final class PgSqlClient implements Client
     {
         $result = $this->query($sql, $parameters);
         $rows = pg_fetch_all($result) ?: [];
-        $columns = ConvertingColumns::of($result, $this->resultCaster);
+        $columns = ConvertingColumns::of($result, $this->valueConverters);
         $converted = [];
 
         foreach ($rows as $row) {
@@ -373,7 +369,7 @@ final class PgSqlClient implements Client
             return null;
         }
 
-        $converted = ConvertingColumns::of($result, $this->resultCaster)->convert($row);
+        $converted = ConvertingColumns::of($result, $this->valueConverters)->convert($row);
         pg_free_result($result);
 
         return $converted;
@@ -408,10 +404,10 @@ final class PgSqlClient implements Client
             return null;
         }
 
-        $typeName = pg_field_type($result, 0);
+        $converter = $this->valueConverters->forTypeName(pg_field_type($result, 0));
         pg_free_result($result);
 
-        return $this->resultCaster->cast($value, $typeName);
+        return $converter->keepsText() ? $value : $converter->fromDatabase($value);
     }
 
     public function fetchScalarBool(Sql|string $sql, array $parameters = []): bool
@@ -565,7 +561,7 @@ final class PgSqlClient implements Client
             $sql instanceof Sql ? $sql->toSql() : $sql,
             $this->convertParameters($parameters),
             $typeNames,
-            $this->resultCaster,
+            $this->valueConverters,
         );
         $this->openStream = $stream;
 
@@ -856,21 +852,16 @@ final class PgSqlClient implements Client
     }
 
     /**
-     * @param array<int, string> $types oid => type name, from streamedTypeNames()
-     *
-     * @return array<string, string> by name, last wins, like convertingColumns()
-     */
-    /**
-     * @return array<int, string> oid => type name, only the types ResultCaster converts
+     * @return array<int, string> oid => type name, only the types whose text a converter changes
      */
     private function streamedTypeNames(): array
     {
         $types = [];
         $streamed = [eq(col('typcategory'), literal('A')), lt(col('oid'), literal(16384))];
-        $codecTypeNames = $this->valueConverters->codecTypeNames();
+        $typeNames = $this->valueConverters->typeNames();
 
-        if ($codecTypeNames !== []) {
-            $streamed[] = in_(col('typname'), array_map(literal(...), $codecTypeNames));
+        if ($typeNames !== []) {
+            $streamed[] = in_(col('typname'), array_map(literal(...), $typeNames));
         }
 
         foreach ($this->fetchAll(
@@ -879,7 +870,10 @@ final class PgSqlClient implements Client
             $types[(int) $type['oid']] = (string) $type['typname'];
         }
 
-        return array_filter($types, $this->resultCaster->converts(...));
+        return array_filter(
+            $types,
+            fn(string $typeName): bool => !$this->valueConverters->forTypeName($typeName)->keepsText(),
+        );
     }
 
     /**

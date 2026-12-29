@@ -14,10 +14,12 @@ use function pg_last_error;
 use function pg_put_line;
 use function pg_result_error;
 use function pg_result_error_field;
+use function preg_match;
 
 use const PGSQL_COPY_IN;
 use const PGSQL_DIAG_COLUMN_NAME;
 use const PGSQL_DIAG_CONSTRAINT_NAME;
+use const PGSQL_DIAG_CONTEXT;
 use const PGSQL_DIAG_MESSAGE_DETAIL;
 use const PGSQL_DIAG_MESSAGE_HINT;
 use const PGSQL_DIAG_MESSAGE_PRIMARY;
@@ -31,6 +33,20 @@ final readonly class PgSqlResults
     public function __construct(
         private Connection $connection,
     ) {}
+
+    public static function parameterNumber(string $context): ?int
+    {
+        $matches = [];
+
+        // PostgreSQL translates the words of this line, and a colon introduces the values of every other kind of line
+        return preg_match(
+            '/^(?:[^:："$\n]++|"[^"\n]*")*+(?<![A-Za-z0-9_])\$(\d+)(?: = \'(?:[^\']++|\'\')*+\')?\z/mu',
+            $context,
+            $matches,
+        ) === 1
+            ? (int) $matches[1]
+            : null;
+    }
 
     public function drain(): void
     {
@@ -60,6 +76,7 @@ final readonly class PgSqlResults
             $column = pg_result_error_field($result, PGSQL_DIAG_COLUMN_NAME);
             $constraint = pg_result_error_field($result, PGSQL_DIAG_CONSTRAINT_NAME);
             $position = pg_result_error_field($result, PGSQL_DIAG_STATEMENT_POSITION);
+            $context = pg_result_error_field($result, PGSQL_DIAG_CONTEXT);
 
             if ($sqlState !== false && $sqlState !== null) {
                 return PostgreSqlError::fromDiagnostics(
@@ -72,6 +89,7 @@ final readonly class PgSqlResults
                     $column !== false && $column !== null ? $column : null,
                     $constraint !== false && $constraint !== null ? $constraint : null,
                     $position !== false && $position !== null ? (int) $position : null,
+                    $context !== false && $context !== null ? self::parameterNumber($context) : null,
                 );
             }
         }

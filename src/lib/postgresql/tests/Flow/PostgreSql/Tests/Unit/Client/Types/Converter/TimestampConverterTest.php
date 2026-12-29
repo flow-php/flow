@@ -12,8 +12,11 @@ use Flow\PostgreSql\Client\Types\Converter\TimestampConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_datetime;
 
 final class TimestampConverterTest extends TestCase
 {
@@ -81,5 +84,25 @@ final class TimestampConverterTest extends TestCase
     {
         $converter = new TimestampConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['2024-01-15 14:30:45', '2024-01-15 14:30:45+00:00'])]
+    #[TestWith(['2024-01-15 14:30:45.123456', '2024-01-15 14:30:45.123456+00:00'])]
+    #[TestWith(['infinity', 'infinity'])]
+    #[TestWith(['-infinity', '-infinity'])]
+    public function test_it_reads_the_database_text(string $text, string $value): void
+    {
+        static::assertSame($value, new TimestampConverter()->fromDatabase($text));
+    }
+
+    public function test_it_does_not_keep_the_text(): void
+    {
+        static::assertFalse(new TimestampConverter()->keepsText());
+        static::assertNotSame('2024-01-15 14:30:45', new TimestampConverter()->fromDatabase('2024-01-15 14:30:45'));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_datetime(), new TimestampConverter()->flowType());
     }
 }

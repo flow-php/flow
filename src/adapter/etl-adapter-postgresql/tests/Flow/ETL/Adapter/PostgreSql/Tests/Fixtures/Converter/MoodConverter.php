@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Flow\PostgreSql\Tests\Fixtures\Converter;
+namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
 
-use Flow\PostgreSql\Client\Types\ValueCodec;
+use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\Types\Type;
 
 use function Flow\Types\DSL\type_enum;
 
-final class MoodCodec implements ValueCodec
+final class MoodConverter implements ValueConverter
 {
     /**
      * @return Type<Mood>
@@ -32,5 +32,10 @@ final class MoodCodec implements ValueCodec
     public function toDatabase(mixed $value): ?string
     {
         return $value === null ? null : $this->flowType()->assert($value)->value;
+    }
+
+    public function keepsText(): bool
+    {
+        return false;
     }
 }

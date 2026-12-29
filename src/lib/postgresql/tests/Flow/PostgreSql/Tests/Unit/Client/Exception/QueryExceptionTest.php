@@ -86,4 +86,16 @@ final class QueryExceptionTest extends TestCase
             ))->getMessage(),
         );
     }
+
+    public function test_an_error_of_a_parameter_names_its_number_and_not_its_value(): void
+    {
+        static::assertSame(
+            'Query execution failed [22P02]: Invalid data format or value in parameter $2. SQL: SELECT $1::text, $2::int',
+            QueryException::executionFailed('SELECT $1::text, $2::int', PostgreSqlError::fromDiagnostics(
+                '22P02',
+                'invalid input syntax for type integer: "4111111111111111"',
+                parameterNumber: 2,
+            ))->getMessage(),
+        );
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Values\Schema;
 
+use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Values\Schema;
 use Flow\ETL\Values\Schema\Definition;
@@ -94,10 +95,15 @@ final readonly class SchemaConverter
      */
     private function columnToFlow(Column $column, Table $table, ValueConverters $converters): Definition
     {
+        $typeShape = $column->type->normalize();
+        $name = $column->type->storedName();
+
+        if (!$converters->has($name)) {
+            throw TypeMappingException::unsupportedColumnType($name);
+        }
+
         $nullable = $column->nullable;
         $metadata = Metadata::empty();
-
-        $typeShape = $column->type->normalize();
         $precision = $typeShape['precision'] ?? null;
         $scale = $typeShape['scale'] ?? null;
 
@@ -152,7 +158,7 @@ final readonly class SchemaConverter
 
         return Definitions::of(
             $column->name,
-            $this->typesMap->toFlowType($column->type, $converters),
+            $converters->forTypeName(($typeShape['is_array'] ?? false ? '_' : '') . $name)->flowType(),
             $nullable,
             $metadata,
         );

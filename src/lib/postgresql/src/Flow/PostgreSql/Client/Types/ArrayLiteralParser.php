@@ -15,7 +15,7 @@ use function substr;
 use function trim;
 
 /**
- * Unquoted NULL is SQL null, quoted "NULL" a string; elements stay strings for ResultCaster.
+ * Unquoted NULL is SQL null, quoted "NULL" a string; elements stay strings for ArrayConverter.
  */
 final readonly class ArrayLiteralParser
 {

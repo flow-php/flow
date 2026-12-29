@@ -288,6 +288,15 @@ final class ColumnTypeTest extends TestCase
         static::assertTrue(column_type_varchar(255)->isSameBaseType(column_type_varchar(100)));
     }
 
+    public function test_the_stored_name_of_a_serial_is_its_integer_type(): void
+    {
+        static::assertSame('int2', ColumnType::smallserial()->storedName());
+        static::assertSame('int4', ColumnType::serial()->storedName());
+        static::assertSame('int8', ColumnType::bigserial()->storedName());
+        static::assertSame('serial', ColumnType::serial()->normalize()['name']);
+        static::assertSame('text', ColumnType::text()->storedName());
+    }
+
     public function test_is_same_base_type_serial_normalizes_to_integer(): void
     {
         static::assertTrue(ColumnType::serial()->isSameBaseType(column_type_integer()));

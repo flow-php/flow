@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
 
-use Flow\PostgreSql\Client\Types\ValueCodec;
+use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\Types\Type;
 
 use function Flow\Types\DSL\type_float;
 use function number_format;
 use function preg_replace;
 
-final class MoneyCodec implements ValueCodec
+final class MoneyAsFloatConverter implements ValueConverter
 {
     /**
      * @return Type<float>
@@ -34,5 +34,10 @@ final class MoneyCodec implements ValueCodec
     public function toDatabase(mixed $value): ?string
     {
         return $value === null ? null : number_format($this->flowType()->assert($value), 2, '.', '');
+    }
+
+    public function keepsText(): bool
+    {
+        return false;
     }
 }

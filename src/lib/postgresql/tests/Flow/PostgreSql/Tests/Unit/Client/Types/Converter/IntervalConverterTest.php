@@ -10,8 +10,11 @@ use Flow\PostgreSql\Client\Types\Converter\IntervalConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_string;
 
 final class IntervalConverterTest extends TestCase
 {
@@ -71,5 +74,17 @@ final class IntervalConverterTest extends TestCase
     {
         $converter = new IntervalConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['2 years 3 mons'])]
+    public function test_it_keeps_the_text_on_a_read(string $text): void
+    {
+        static::assertTrue(new IntervalConverter()->keepsText());
+        static::assertSame($text, new IntervalConverter()->fromDatabase($text));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_string(), new IntervalConverter()->flowType());
     }
 }

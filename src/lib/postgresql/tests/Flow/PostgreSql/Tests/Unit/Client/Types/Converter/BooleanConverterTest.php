@@ -9,15 +9,18 @@ use Flow\PostgreSql\Client\Types\Converter\BooleanConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_boolean;
 
 final class BooleanConverterTest extends TestCase
 {
     public static function provide_invalid_values(): Generator
     {
-        yield 'integer 1' => [1];
-        yield 'integer 0' => [0];
+        yield 'integer 2' => [2];
+        yield 'integer -1' => [-1];
         yield 'float' => [1.0];
         yield 'array' => [[]];
         yield 'object' => [new stdClass()];
@@ -27,6 +30,8 @@ final class BooleanConverterTest extends TestCase
     {
         yield 'true' => [true, 't'];
         yield 'false' => [false, 'f'];
+        yield 'integer 1' => [1, 't'];
+        yield 'integer 0' => [0, 'f'];
         yield 'string t' => ['t', 't'];
         yield 'string f' => ['f', 'f'];
         yield 'string true' => ['true', 'true'];
@@ -62,5 +67,23 @@ final class BooleanConverterTest extends TestCase
     {
         $converter = new BooleanConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['t', true])]
+    #[TestWith(['f', false])]
+    public function test_it_reads_the_database_text(string $text, bool $value): void
+    {
+        static::assertSame($value, new BooleanConverter()->fromDatabase($text));
+    }
+
+    public function test_it_does_not_keep_the_text(): void
+    {
+        static::assertFalse(new BooleanConverter()->keepsText());
+        static::assertNotSame('t', new BooleanConverter()->fromDatabase('t'));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_boolean(), new BooleanConverter()->flowType());
     }
 }

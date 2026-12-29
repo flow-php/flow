@@ -82,10 +82,14 @@ final class SpyClient implements Client
 
     private ?Throwable $rollBackFailure = null;
 
+    private readonly ValueConverters $converters;
+
     public function __construct(
         private int $transactionNestingLevel = 0,
-        private readonly ValueConverters $converters = new ValueConverters(),
-    ) {}
+        ?ValueConverters $converters = null,
+    ) {
+        $this->converters = $converters ?? ValueConverters::create();
+    }
 
     public function callsTo(string $method): int
     {

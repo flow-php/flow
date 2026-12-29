@@ -5,39 +5,60 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\PostgreSql\IO\Loader;
 
 use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
-use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
+use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\PostgreSql\Client\Types\ValueConverters;
-use Flow\Types\Type;
+
+use function array_map;
 
 final readonly class TableConverters
 {
     /**
-     * @param array<string, ValueConverter> $byColumn
+     * @var array<string, ValueConverter>
      */
-    public function __construct(
-        private array $byColumn,
-        private ValueConverters $converters,
-        private TypesMap $typesMap,
-    ) {}
+    private array $byColumn;
+
+    private ValueConverter $text;
 
     /**
-     * @param Type<mixed> $type
-     *
-     * @throws TypeMappingException when the Flow type is not in the map
+     * @param array<string, string> $typeNames column name => type name
      */
-    public function forColumn(string $column, Type $type): ValueConverter
+    public function __construct(
+        private array $typeNames,
+        ValueConverters $converters,
+    ) {
+        $this->byColumn = array_map($converters->forTypeName(...), $typeNames);
+        $this->text = $converters->forTypeName('text');
+    }
+
+    public function forColumn(string $column): ValueConverter
     {
-        return $this->byColumn[$column] ?? $this->converters->forValueType($this->typesMap->valueType($column, $type));
+        return $this->byColumn[$column] ?? $this->text;
+    }
+
+    public function typeName(string $column): string
+    {
+        return $this->typeNames[$column] ?? 'text';
     }
 
     /**
-     * @param Type<mixed> $type
-     *
-     * @throws TypeMappingException when a value that is not null has a Flow type that is not in the map
+     * @throws TypeMappingException when the converter of the column refuses the value
      */
-    public function toDatabase(string $column, Type $type, mixed $value): ?string
+    public function toDatabase(string $column, mixed $value): ?string
     {
-        return $value === null ? null : $this->forColumn($column, $type)->toDatabase($value);
+        if ($value === null) {
+            return null;
+        }
+
+        try {
+            return $this->forColumn($column)->toDatabase($value);
+        } catch (ValueConversionException $e) {
+            throw $this->refused($column, $value, $e);
+        }
+    }
+
+    public function refused(string $column, mixed $value, ValueConversionException $previous): TypeMappingException
+    {
+        return TypeMappingException::refusedValue($column, $this->typeName($column), $value, $previous);
     }
 }

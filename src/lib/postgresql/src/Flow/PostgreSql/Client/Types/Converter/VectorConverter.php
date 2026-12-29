@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Client\Types\Converter;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\ValueCodec;
+use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\Types\Type;
 
 use function array_is_list;
@@ -19,11 +19,12 @@ use function is_finite;
 use function is_float;
 use function is_int;
 use function is_numeric;
+use function is_string;
 use function str_ends_with;
 use function str_starts_with;
 use function substr;
 
-final readonly class VectorCodec implements ValueCodec
+final readonly class VectorConverter implements ValueConverter
 {
     public function __construct(
         private string $typeName,
@@ -64,8 +65,8 @@ final readonly class VectorCodec implements ValueCodec
 
     public function toDatabase(mixed $value): ?string
     {
-        if ($value === null) {
-            return null;
+        if ($value === null || is_string($value)) {
+            return $value;
         }
 
         if (!is_array($value) || !array_is_list($value)) {
@@ -73,6 +74,11 @@ final readonly class VectorCodec implements ValueCodec
         }
 
         return '[' . implode(',', array_map($this->encodeElement(...), $value)) . ']';
+    }
+
+    public function keepsText(): bool
+    {
+        return false;
     }
 
     private function cannotRead(string $value): ValueConversionException

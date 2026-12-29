@@ -9,8 +9,11 @@ use Flow\PostgreSql\Client\Types\Converter\FloatConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+
+use function Flow\Types\DSL\type_float;
 
 use const INF;
 use const NAN;
@@ -73,5 +76,31 @@ final class FloatConverterTest extends TestCase
     {
         $converter = new FloatConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['3.14', 3.14])]
+    #[TestWith(['-0.5', -0.5])]
+    #[TestWith(['0', 0.0])]
+    #[TestWith(['Infinity', INF])]
+    #[TestWith(['-Infinity', -INF])]
+    public function test_it_reads_the_database_text(string $text, float $value): void
+    {
+        static::assertSame($value, new FloatConverter()->fromDatabase($text));
+    }
+
+    public function test_it_does_not_keep_the_text(): void
+    {
+        static::assertFalse(new FloatConverter()->keepsText());
+        static::assertNotSame('3.14', new FloatConverter()->fromDatabase('3.14'));
+    }
+
+    public function test_it_reads_nan(): void
+    {
+        static::assertNan(new FloatConverter()->fromDatabase('NaN'));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_float(), new FloatConverter()->flowType());
     }
 }

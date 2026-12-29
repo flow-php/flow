@@ -212,7 +212,7 @@ final readonly class PgCatalogProvider implements CatalogProvider
     }
 
     /**
-     * array_agg() columns arrive already parsed - ResultCaster turns every pg array type into a
+     * array_agg() columns arrive already parsed - the client turns every pg array type into a
      * PHP list - so this only asserts the shape the catalog queries promise.
      *
      * @return non-empty-list<string>

@@ -4,22 +4,31 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Tests\Integration\Client;
 
+use DateInterval;
+use DateTimeImmutable;
 use Flow\PostgreSql\Client\Exception\ConnectionException;
 use Flow\PostgreSql\Client\Exception\NoResultException;
 use Flow\PostgreSql\Client\Exception\QueryException;
 use Flow\PostgreSql\Client\Exception\TooManyRowsException;
+use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\TypedValue;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnDefinition;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
+use Flow\PostgreSql\Tests\Fixtures\Converter\Mood;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Flow\PostgreSql\DSL\asc;
 use function Flow\PostgreSql\DSL\binary_expr;
 use function Flow\PostgreSql\DSL\cast;
 use function Flow\PostgreSql\DSL\col;
+use function Flow\PostgreSql\DSL\column;
+use function Flow\PostgreSql\DSL\column_type_boolean;
 use function Flow\PostgreSql\DSL\column_type_double_precision;
 use function Flow\PostgreSql\DSL\column_type_integer;
+use function Flow\PostgreSql\DSL\column_type_text;
 use function Flow\PostgreSql\DSL\constructor_mapper;
 use function Flow\PostgreSql\DSL\converted_parameters;
 use function Flow\PostgreSql\DSL\copy;
@@ -298,6 +307,80 @@ final class PgSqlClientTest extends PostgreSqlTestCase
             ->fetchScalarBool(select(literal(false)));
 
         static::assertFalse($value);
+    }
+
+    public function test_fetch_scalar_reads_the_first_column_when_names_repeat(): void
+    {
+        static::assertSame(
+            1,
+            $this
+                ->pgsqlContext()
+                ->client()
+                ->fetchScalar(select(
+                    cast(literal(1), column_type_integer())->as('a'),
+                    cast(literal('x'), column_type_text())->as('a'),
+                )),
+        );
+    }
+
+    /**
+     * @return Generator<string, array{mixed, string}>
+     */
+    public static function provide_plain_parameters(): Generator
+    {
+        yield 'true' => [true, 't'];
+        yield 'false' => [false, 'f'];
+        yield 'integer' => [5, '5'];
+        yield 'float' => [1.5, '1.5'];
+        yield 'string' => ['x', 'x'];
+        yield 'datetime' => [new DateTimeImmutable('2026-01-02 03:04:05+00:00'), '2026-01-02 03:04:05.000000'];
+        yield 'interval' => [new DateInterval('PT3H4M5S'), '03:04:05'];
+        yield 'enum' => [Mood::HAPPY, 'happy'];
+    }
+
+    #[DataProvider('provide_plain_parameters')]
+    public function test_a_plain_parameter_is_written_as_the_text_of_its_natural_type(mixed $value, string $text): void
+    {
+        static::assertSame($text, $this
+            ->pgsqlContext()
+            ->client()
+            ->fetchScalarString(select(cast(param(1), column_type_text())), [$value]));
+    }
+
+    public function test_a_plain_false_is_a_boolean_in_the_database(): void
+    {
+        static::assertFalse(
+            $this
+                ->pgsqlContext()
+                ->client()
+                ->fetchScalarBool(select(cast(param(1), column_type_boolean())), [false]),
+        );
+    }
+
+    public function test_an_array_literal_is_written_and_read(): void
+    {
+        $client = $this->pgsqlContext()->client();
+        $client->execute(
+            create()
+                ->temporaryTable('flow_array_literal')
+                ->column(column('ids', ColumnType::array(column_type_integer()))),
+        );
+        $client->execute(insert()->into('flow_array_literal')->columns('ids')->values(param(1)), [new TypedValue(
+            '{1,2}',
+            ValueType::INT4_ARRAY,
+        )]);
+
+        static::assertSame([['ids' => [1, 2]]], $client->fetchAll(select(star())->from(table('flow_array_literal'))));
+    }
+
+    public function test_a_plain_array_parameter_is_refused(): void
+    {
+        $this->expectExceptionObject(ValueConversionException::ambiguousArrayType());
+
+        $this
+            ->pgsqlContext()
+            ->client()
+            ->fetchScalar(select(cast(param(1), column_type_text())), [[1]]);
     }
 
     public function test_fetch_scalar_float_returns_float(): void
