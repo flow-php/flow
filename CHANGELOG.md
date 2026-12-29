@@ -1,6 +1,12 @@
-## [Unreleased] - 2026-12-28
+## [Unreleased] - 2026-12-29
 
 ### Added
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - TwoWayValueConverter that reads a database value and names its Flow type** - [@norberttech](https://github.com/norberttech)
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - default converters for hstore, citext, ltree, vector, halfvec, sparsevec, geometry
+and geography** - [@norberttech](https://github.com/norberttech)
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - ValueConverters::unregister()** - [@norberttech](https://github.com/norberttech)
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/etl-adapter-postgresql - loader and extractor support for extension types, also as arrays** - [@norberttech](https://github.com/norberttech)
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/symfony-postgresql-bundle - tagged value converters are registered on the client** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/clickhouse - ClickHouse client over HTTP and the native clickhouse extension** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/clickhouse - catalog, schema diff and migrations** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/etl-adapter-clickhouse - extractors and a loader with insert, update and delete** - [@norberttech](https://github.com/norberttech)
@@ -29,6 +35,8 @@
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - ValueConverter::supportedTypes() returns type names** - [@norberttech](https://github.com/norberttech)
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/etl-adapter-postgresql - loader picks the converter from the table column type** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - MapType returns array<int|TKey, TValue> and never casts
 a key** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arrayMerge() merges two maps by key and refuses a map with a non-map** - [@norberttech](https://github.com/norberttech)
@@ -127,6 +135,7 @@ arrayReverse() and arraySort() keep the keys of a map** - [@norberttech](https:/
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Missing documentation pages return 404 instead of 500** - [@norberttech](https://github.com/norberttech)
 
 ### Removed
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/etl-adapter-postgresql - TypesMap::map()** - [@norberttech](https://github.com/norberttech)
 - [#2849](https://github.com/flow-php/flow/pull/2849) - **flow-php/web - DSL module and function pages** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Links from code samples to DSL functions** - [@norberttech](https://github.com/norberttech)
 
