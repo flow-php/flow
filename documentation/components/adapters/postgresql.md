@@ -512,9 +512,9 @@ Columns of `hstore`, `citext` and `ltree` need no setup, also as arrays. The sam
 (`vector`, `halfvec`, `sparsevec`) and the PostGIS types (`geometry`, `geography`). Their PHP values and Flow types are in
 [Extension Type Converters](/documentation/components/libs/postgresql/client-types.md#extension-type-converters).
 
-Every other type, for example a user enum, needs a `ValueCodec` on the client. The
-[client types page](/documentation/components/libs/postgresql/client-types.md#a-type-of-your-own) shows `MoodCodec`
-in full. One registration serves the three routes:
+Every other type, for example a user enum, needs a `ValueConverter` on the client. The
+[client types page](/documentation/components/libs/postgresql/client-types.md#a-type-of-your-own) shows
+`MoodConverter` in full. One registration serves the three routes:
 
 ```php
 use function Flow\ETL\Adapter\PostgreSql\{from_pgsql_stream, pgsql_table_to_flow_schema, to_pgsql_table};
@@ -523,7 +523,7 @@ use function Flow\PostgreSql\DSL\client_catalog_provider;
 use function Flow\Types\DSL\{type_map, type_optional, type_string};
 
 // items: id int, tags hstore, email citext, mood mood, payload jsonb
-$client->converters()->register(new MoodCodec());
+$client->converters()->register(new MoodConverter());
 
 // 1. read rows: the schema and the values come from the converters
 $rows = df()
@@ -534,9 +534,9 @@ $rows = df()
 
 // 2. read a table definition: pass the registry of the client for a converter of your own
 $table = client_catalog_provider($client, ['public'])->get()->get('public')->table('items');
-$schema = pgsql_table_to_flow_schema($table, converters: $client->converters());
+$schema = pgsql_table_to_flow_schema($table, $client->converters());
 
-// 3. write rows: tags goes through HstoreCodec, mood through MoodCodec, payload stays jsonb
+// 3. write rows: the type of the table column picks the converter: hstore, citext, mood, jsonb
 df()
     ->read(from_array(
         [['id' => 2, 'tags' => ['size' => 'xl'], 'email' => 'Bob@Example.com', 'mood' => Mood::SAD, 'payload' => ['b' => 2]]],
@@ -554,17 +554,35 @@ df()
 
 Without a converter:
 
-| Route                          | A `mood` column gives                                                                                                                                                                                                          |
-|--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `from_pgsql_*()`               | type `string`, the text `happy`                                                                                                                                                                                                |
-| `pgsql_table_to_flow_schema()` | `TypeMappingException`: `PostgreSQL type "mood" has no Flow type. Register a ValueCodec for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().` |
-| `to_pgsql_table()`             | the default binding of the Flow type, for an enum its value                                                                                                                                                                    |
+| Route                          | A `mood` column gives                                                                                                                                                                                                    |
+|--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `from_pgsql_*()`               | type `string`, the text `happy`                                                                                                                                                                                          |
+| `pgsql_table_to_flow_schema()` | `TypeMappingException`: `PostgreSQL type "mood" has no Flow type. Register a ValueConverter for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().` |
+| `to_pgsql_table()`             | the text of the value, for an enum its backed value                                                                                                                                                                      |
+
+A query reads a geometric column (`point`, `box`, `polygon`) as a string, for example `(1,2)`.
 
 Rules:
 
+- The type of the table column picks the converter. Text, `xml`, `bytea`, `money`, `inet`, `cidr`, `macaddr`
+  and range columns take any value as its text. Every other type refuses a value that is not of its type.
+- A registered converter writes every column of its type, also of a type that PostgreSQL ships, for example `int4`.
 - Register the converters before the pipeline runs. The loader reads the column types of its table one time. It does
   not see a converter that is registered later.
-- The loader writes an array of a converted type (`hstore[]`, `mood[]`) in one dimension.
+- The loader writes a list into an array column (`int4[]`, `hstore[]`, `mood[]`) in one dimension.
+
+A refused value throws `TypeMappingException`, for example an array in an `int4` column:
+
+```
+Cannot write column "flag" of PostgreSQL type "int4": the value is a PHP array. Cast the column to a string in the format of "int4" before the loader, or register a converter for "int4".
+```
+
+PostgreSQL can also refuse the text of a value, for example an integer in an `inet` column. An INSERT then throws
+`TypeMappingException` with the row of the batch. An UPDATE or a DELETE throws `QueryException`:
+
+```
+Cannot write column "address" of PostgreSQL type "inet": PostgreSQL refused the value of row 3 of the batch [22P02]. The value is a PHP int. Change the value to the format of "inet" before the loader.
+```
 
 ## Schema Conversion
 
@@ -574,9 +592,9 @@ Two helpers convert between a Flow `Schema` and a PostgreSQL table definition:
   `CREATE TABLE` SQL, and the related index/constraint SQL.
 - `pgsql_table_to_flow_schema()` turns a `Flow\PostgreSql\Schema\Table` back into a Flow `Schema`.
 
-The shared `TypesMap` resolves the column types (Flow type → PostgreSQL column type). `PostgreSqlMetadata` entries
-on each schema definition control the details of each column: primary keys, unique constraints, indexes, length,
-precision/scale, defaults, identity, generated columns, and explicit type overrides.
+`TypesMap` gives the column type of a Flow type, and the converters of the client give the Flow type of a column type.
+`PostgreSqlMetadata` entries on each schema definition control the details of each column: primary keys, unique
+constraints, indexes, length, precision/scale, defaults, identity, generated columns, and explicit type overrides.
 
 ### Creating a Table from a Flow Schema
 
@@ -714,15 +732,13 @@ $schema = pgsql_table_to_flow_schema($table);
 > canonical Flow type, not to its original type.
 
 A column of a type that Flow has no type for throws `TypeMappingException`. Register a converter for the type and
-pass `converters: $client->converters()`, see [Extension Types](#extension-types). The extension types that Flow
-reads by default need no argument.
+pass `$client->converters()`, see [Extension Types](#extension-types). The extension types that Flow reads by default
+need no argument.
 
 ### Customizing the Type Mapping
 
-Both helpers accept an optional `TypesMap`. Its second constructor argument overrides the Flow type to PostgreSQL
-column type mapping. The first argument still overrides the value-binding types of the loader. A `TypesMap` does not
-change how a PostgreSQL type maps to a Flow type. For that direction, register a converter, see
-[Extension Types](#extension-types):
+`to_pgsql_schema_table()` accepts an optional `TypesMap`. Its argument overrides the PostgreSQL column type of a Flow
+type. For the Flow type of a PostgreSQL column, register a converter, see [Extension Types](#extension-types):
 
 ```php
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
@@ -734,7 +750,7 @@ use function Flow\ETL\Adapter\PostgreSql\to_pgsql_schema_table;
 $table = to_pgsql_schema_table(
     $schema,
     'users',
-    typesMap: new TypesMap([], [
+    typesMap: new TypesMap([
         StringType::class => ColumnType::varchar(255),  // default strings to varchar(255) instead of text
     ]),
 );
@@ -745,4 +761,4 @@ $table = to_pgsql_schema_table(
 | Function                                                                 | Description                                       |
 |--------------------------------------------------------------------------|---------------------------------------------------|
 | `to_pgsql_schema_table($schema, $tableName, $databaseSchema, $typesMap)` | Convert a Flow `Schema` into a PostgreSQL `Table` |
-| `pgsql_table_to_flow_schema($table, $typesMap, $converters)`             | Convert a PostgreSQL `Table` into a Flow `Schema` |
+| `pgsql_table_to_flow_schema($table, $converters)`                        | Convert a PostgreSQL `Table` into a Flow `Schema` |

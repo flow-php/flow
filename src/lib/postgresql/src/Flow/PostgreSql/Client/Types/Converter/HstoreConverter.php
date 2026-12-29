@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Client\Types\Converter;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\ValueCodec;
+use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\Types\Type;
 
 use function addcslashes;
@@ -21,7 +21,7 @@ use function strcspn;
 use function strlen;
 use function substr;
 
-final class HstoreCodec implements ValueCodec
+final class HstoreConverter implements ValueConverter
 {
     /**
      * @return Type<array<int|string, null|string>>
@@ -79,8 +79,8 @@ final class HstoreCodec implements ValueCodec
 
     public function toDatabase(mixed $value): ?string
     {
-        if ($value === null) {
-            return null;
+        if ($value === null || is_string($value)) {
+            return $value;
         }
 
         if (!is_array($value)) {
@@ -88,6 +88,11 @@ final class HstoreCodec implements ValueCodec
         }
 
         return implode(', ', array_map(self::encodePair(...), array_keys($value), $value));
+    }
+
+    public function keepsText(): bool
+    {
+        return false;
     }
 
     private static function cannotRead(string $value): ValueConversionException

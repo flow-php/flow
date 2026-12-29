@@ -36,6 +36,7 @@ use function Flow\ETL\DSL\df;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
+use function Flow\ETL\DSL\str_schema;
 use function iterator_to_array;
 use function range;
 
@@ -243,24 +244,18 @@ final class PostgreSqlKeySetExtractorTest extends FlowTestCase
         }
     }
 
-    public function test_extract_refuses_to_read_when_the_schema_cannot_be_derived(): void
+    public function test_schema_of_a_geometric_column_is_a_string(): void
     {
         $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
-        $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessageIsOrContains(
-            'column "location" has PostgreSQL type "point", which Flow has no type for',
-        );
-
-        try {
-            iterator_to_array(from_pgsql_key_set(
+        static::assertEquals(
+            schema(str_schema('location', nullable: true)),
+            from_pgsql_key_set(
                 $client,
                 'SELECT location FROM t',
                 pgsql_pagination_key_set(pgsql_pagination_key_asc('id')),
-            )->extract(flow_context()->backend(), new Criteria()));
-        } finally {
-            static::assertSame(['describe'], $client->calls);
-        }
+            )->schema(),
+        );
     }
 
     public function test_schema_is_derived_from_result_metadata(): void

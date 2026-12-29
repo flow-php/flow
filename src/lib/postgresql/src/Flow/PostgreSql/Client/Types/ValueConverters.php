@@ -4,35 +4,26 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Client\Types;
 
-use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\Converter\BoolArrayConverter;
+use Flow\PostgreSql\Client\Types\Converter\ArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\BooleanConverter;
 use Flow\PostgreSql\Client\Types\Converter\ByteaConverter;
-use Flow\PostgreSql\Client\Types\Converter\CidrConverter;
 use Flow\PostgreSql\Client\Types\Converter\DateConverter;
-use Flow\PostgreSql\Client\Types\Converter\FloatArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\FloatConverter;
-use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
-use Flow\PostgreSql\Client\Types\Converter\InetConverter;
-use Flow\PostgreSql\Client\Types\Converter\IntArrayConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\Int8Converter;
 use Flow\PostgreSql\Client\Types\Converter\IntegerConverter;
 use Flow\PostgreSql\Client\Types\Converter\IntervalConverter;
-use Flow\PostgreSql\Client\Types\Converter\JsonArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\JsonConverter;
-use Flow\PostgreSql\Client\Types\Converter\MoneyConverter;
-use Flow\PostgreSql\Client\Types\Converter\MultirangeConverter;
 use Flow\PostgreSql\Client\Types\Converter\NumericConverter;
 use Flow\PostgreSql\Client\Types\Converter\StringConverter;
-use Flow\PostgreSql\Client\Types\Converter\TextArrayConverter;
-use Flow\PostgreSql\Client\Types\Converter\TextCodec;
 use Flow\PostgreSql\Client\Types\Converter\TimeConverter;
 use Flow\PostgreSql\Client\Types\Converter\TimestampConverter;
 use Flow\PostgreSql\Client\Types\Converter\TimestampTzConverter;
-use Flow\PostgreSql\Client\Types\Converter\UuidArrayConverter;
+use Flow\PostgreSql\Client\Types\Converter\TimeTzConverter;
 use Flow\PostgreSql\Client\Types\Converter\UuidConverter;
-use Flow\PostgreSql\Client\Types\Converter\VectorCodec;
+use Flow\PostgreSql\Client\Types\Converter\VectorConverter;
+use Flow\PostgreSql\Client\Types\Converter\XmlConverter;
 
-use function array_any;
 use function array_key_exists;
 use function array_keys;
 use function str_starts_with;
@@ -41,168 +32,124 @@ use function substr;
 final class ValueConverters
 {
     /** @var array<string, ValueConverter> */
-    private array $converters = [];
+    private array $byTypeName = [];
 
-    /** @var array<string, ValueCodec> */
-    private array $codecs = [];
+    private readonly StringConverter $defaultText;
 
     /**
      * @param list<ValueConverter> $converters
      */
-    public function __construct(
-        array $converters = [],
-        private readonly ValueConverter $fallbackConverter = new StringConverter(),
-    ) {
+    public function __construct(array $converters = [])
+    {
+        $this->defaultText = new StringConverter($this);
+
         foreach ($converters as $converter) {
             $this->register($converter);
         }
     }
 
-    /**
-     * Create with default converters for a specific PostgreSQL version.
-     */
-    public static function create(PostgreSqlVersion $version = PostgreSqlVersion::V17): self
+    public static function create(): self
     {
-        return new self(self::defaultConverters($version));
+        $converters = new self();
+
+        foreach (self::defaultConverters($converters) as $converter) {
+            $converters->register($converter);
+        }
+
+        return $converters;
+    }
+
+    public function forTypeName(string $typeName): ValueConverter
+    {
+        return (
+            $this->byTypeName[$typeName]
+            ?? (
+                str_starts_with($typeName, '_')
+                    ? new ArrayConverter($this->forTypeName(substr($typeName, 1)), substr($typeName, 1))
+                    : $this->defaultText
+            )
+        );
     }
 
     public function forValueType(ValueType $type): ValueConverter
     {
+        return $this->forTypeName($type->typeName());
+    }
+
+    public function has(string $typeName): bool
+    {
         return (
-            $this->converters[$type->typeName()]
-            ?? ($this->isArrayType($type) ? $this->converters[ValueType::TEXT_ARRAY->typeName()] ?? null : null)
-            ?? $this->fallbackConverter
+            array_key_exists($typeName, $this->byTypeName)
+            || str_starts_with($typeName, '_') && array_key_exists(substr($typeName, 1), $this->byTypeName)
         );
-    }
-
-    /**
-     * Check if a converter exists for the given PostgreSQL type.
-     */
-    public function has(ValueType $type): bool
-    {
-        return array_key_exists($type->typeName(), $this->converters) || $this->isArrayType($type);
-    }
-
-    public function codecFor(string $typeName): ?ValueCodec
-    {
-        return $this->codecs[$typeName] ?? null;
     }
 
     /**
      * @return list<string>
      */
-    public function codecTypeNames(): array
+    public function typeNames(): array
     {
-        return array_keys($this->codecs);
+        return array_keys($this->byTypeName);
     }
 
-    /**
-     * @throws ValueConversionException when the converter would never be used for one of its types
-     */
     public function register(ValueConverter $converter): void
     {
-        $typeNames = $converter->supportedTypeNames();
-
-        foreach ($typeNames as $typeName) {
-            $builtIn = array_any(
-                ValueType::cases(),
-                static fn(ValueType $type): bool => $type->typeName() === $typeName,
-            );
-
-            if (!$builtIn && str_starts_with($typeName, '_')) {
-                throw ResultCaster::casts(substr($typeName, 1))
-                    ? ValueConversionException::cannotRegisterForBuiltInTypeArray($typeName)
-                    : ValueConversionException::cannotRegisterForArrayType($typeName);
-            }
-
-            if ($converter instanceof ValueCodec && ResultCaster::casts($typeName)) {
-                throw ValueConversionException::cannotRegisterCodecForBuiltInType($typeName);
-            }
-
-            if (!$builtIn && !$converter instanceof ValueCodec) {
-                throw ValueConversionException::cannotRegisterWriteOnlyConverter($typeName);
-            }
-        }
-
-        foreach ($typeNames as $typeName) {
-            $this->converters[$typeName] = $converter;
-
-            if ($converter instanceof ValueCodec) {
-                $this->codecs[$typeName] = $converter;
-            } else {
-                unset($this->codecs[$typeName]);
-            }
+        foreach ($converter->supportedTypeNames() as $typeName) {
+            $this->byTypeName[$typeName] = $converter;
         }
     }
 
     public function unregister(ValueType|string $type): void
     {
-        $typeName = $type instanceof ValueType ? $type->typeName() : $type;
-
-        unset($this->converters[$typeName], $this->codecs[$typeName]);
-    }
-
-    private function isArrayType(ValueType $type): bool
-    {
-        return match ($type) {
-            ValueType::BOOL_ARRAY,
-            ValueType::INT2_ARRAY,
-            ValueType::INT4_ARRAY,
-            ValueType::INT8_ARRAY,
-            ValueType::TEXT_ARRAY,
-            ValueType::FLOAT4_ARRAY,
-            ValueType::FLOAT8_ARRAY,
-            ValueType::VARCHAR_ARRAY,
-            ValueType::UUID_ARRAY,
-            ValueType::JSON_ARRAY,
-            ValueType::JSONB_ARRAY,
-                => true,
-            default => false,
-        };
+        unset($this->byTypeName[$type instanceof ValueType ? $type->typeName() : $type]);
     }
 
     /**
      * @return list<ValueConverter>
      */
-    private static function defaultConverters(PostgreSqlVersion $version): array
+    private static function defaultConverters(self $converters): array
     {
-        $converters = [
-            new StringConverter(),
+        return [
+            new StringConverter(
+                $converters,
+                'text',
+                'varchar',
+                'bpchar',
+                'char',
+                'citext',
+                'ltree',
+                'sparsevec',
+                'geometry',
+                'geography',
+                'macaddr',
+                'money',
+                'inet',
+                'cidr',
+                'int4range',
+                'int8range',
+                'numrange',
+                'tsrange',
+                'tstzrange',
+                'daterange',
+            ),
+            new XmlConverter($converters),
             new IntegerConverter(),
+            new Int8Converter(),
             new FloatConverter(),
             new BooleanConverter(),
             new DateConverter(),
             new TimeConverter(),
+            new TimeTzConverter(),
             new TimestampConverter(),
             new TimestampTzConverter(),
             new UuidConverter(),
             new JsonConverter(),
-            new ByteaConverter(),
-            new BoolArrayConverter(),
-            new IntArrayConverter(),
-            new FloatArrayConverter(),
-            new TextArrayConverter(),
-            new UuidArrayConverter(),
-            new JsonArrayConverter(),
+            new ByteaConverter($converters),
             new IntervalConverter(),
             new NumericConverter(),
-            new MoneyConverter(),
-            new InetConverter(),
-            new CidrConverter(),
-            new HstoreCodec(),
-            new VectorCodec('vector'),
-            new VectorCodec('halfvec'),
-            new TextCodec('citext'),
-            new TextCodec('ltree'),
-            new TextCodec('sparsevec'),
-            new TextCodec('geometry'),
-            new TextCodec('geography'),
+            new HstoreConverter(),
+            new VectorConverter('vector'),
+            new VectorConverter('halfvec'),
         ];
-
-        if ($version->supportsMultirange()) {
-            $converters[] = new MultirangeConverter();
-        }
-
-        return $converters;
     }
 }

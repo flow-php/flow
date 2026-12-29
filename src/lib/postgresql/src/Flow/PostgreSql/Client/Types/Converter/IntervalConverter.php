@@ -8,7 +8,9 @@ use DateInterval;
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
+use Flow\Types\Type;
 
+use function Flow\Types\DSL\type_string;
 use function implode;
 use function is_string;
 use function sprintf;
@@ -35,6 +37,24 @@ final class IntervalConverter implements ValueConverter
         }
 
         throw ValueConversionException::cannotConvert($value, 'interval');
+    }
+
+    public function fromDatabase(string $value): string
+    {
+        return $value;
+    }
+
+    /**
+     * @return Type<string>
+     */
+    public function flowType(): Type
+    {
+        return type_string();
+    }
+
+    public function keepsText(): bool
+    {
+        return true;
     }
 
     private function formatInterval(DateInterval $interval): string

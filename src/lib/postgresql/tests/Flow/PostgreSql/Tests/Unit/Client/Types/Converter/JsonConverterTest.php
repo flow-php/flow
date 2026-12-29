@@ -9,16 +9,22 @@ use Flow\PostgreSql\Client\Types\Converter\JsonConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Stringable;
+
+use function Flow\Types\DSL\type_json;
+
+use const INF;
+use const NAN;
 
 final class JsonConverterTest extends TestCase
 {
     public static function provide_invalid_values(): Generator
     {
-        yield 'integer' => [12345];
-        yield 'float' => [3.14];
+        yield 'infinity' => [INF];
+        yield 'not a number' => [NAN];
         yield 'boolean true' => [true];
         yield 'boolean false' => [false];
         yield 'object' => [new stdClass()];
@@ -26,6 +32,9 @@ final class JsonConverterTest extends TestCase
 
     public static function provide_valid_values(): Generator
     {
+        yield 'integer' => [5, '5'];
+        yield 'float' => [3.14, '3.14'];
+        yield 'float with an exponent' => [1.0E+25, '1.0e+25'];
         yield 'JSON string simple' => ['{"name":"test","value":42}', '{"name":"test","value":42}'];
         yield 'JSON string key-value' => ['{"key":"value"}', '{"key":"value"}'];
         yield 'array with nested' => [
@@ -95,9 +104,22 @@ final class JsonConverterTest extends TestCase
     }
 
     #[DataProvider('provide_valid_values')]
-    public function test_to_database(array|string $input, string $expected): void
+    public function test_to_database(array|float|int|string $input, string $expected): void
     {
         $converter = new JsonConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['{"id": 1}'])]
+    #[TestWith(['null'])]
+    public function test_it_keeps_the_text_on_a_read(string $text): void
+    {
+        static::assertTrue(new JsonConverter()->keepsText());
+        static::assertSame($text, new JsonConverter()->fromDatabase($text));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_json(), new JsonConverter()->flowType());
     }
 }

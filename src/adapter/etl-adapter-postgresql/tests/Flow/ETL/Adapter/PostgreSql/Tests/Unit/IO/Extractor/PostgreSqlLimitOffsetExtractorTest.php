@@ -26,6 +26,7 @@ use function Flow\ETL\DSL\df;
 use function Flow\ETL\DSL\flow_context;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
+use function Flow\ETL\DSL\str_schema;
 use function iterator_to_array;
 
 final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
@@ -188,25 +189,14 @@ final class PostgreSqlLimitOffsetExtractorTest extends FlowTestCase
         }
     }
 
-    public function test_extract_refuses_to_read_when_the_schema_cannot_be_derived(): void
+    public function test_schema_of_a_geometric_column_is_a_string(): void
     {
         $client = new SpyClient()->willDescribe(ColumnMother::of(['location' => 'point']));
 
-        $this->expectException(SchemaNotDerivableException::class);
-        $this->expectExceptionMessageIsOrContains(
-            'column "location" has PostgreSQL type "point", which Flow has no type for',
+        static::assertEquals(
+            schema(str_schema('location', nullable: true)),
+            from_pgsql_limit_offset($client, 'SELECT location FROM t ORDER BY location')->schema(),
         );
-
-        try {
-            iterator_to_array(from_pgsql_limit_offset($client, 'SELECT location FROM t ORDER BY location')->extract(
-                flow_context()->backend(),
-                new Criteria(),
-            ));
-        } finally {
-            // The probe runs after the local ORDER BY guard and before the count query, so a refused
-            // probe costs exactly one round trip and never reaches the counting query.
-            static::assertSame(['describe'], $client->calls);
-        }
     }
 
     public function test_schema_is_derived_from_result_metadata(): void

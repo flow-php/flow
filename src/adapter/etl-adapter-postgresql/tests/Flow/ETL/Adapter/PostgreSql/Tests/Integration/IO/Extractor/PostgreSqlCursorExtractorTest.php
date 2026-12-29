@@ -6,7 +6,6 @@ namespace Flow\ETL\Adapter\PostgreSql\Tests\Integration\IO\Extractor;
 
 use Flow\ETL\Adapter\PostgreSql\Tests\IntegrationTestCase;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
-use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Values\Cardinality;
 use Flow\PostgreSql\Client\Exception\QueryException;
 
@@ -17,6 +16,7 @@ use function Flow\ETL\DSL\from_all;
 use function Flow\ETL\DSL\from_array;
 use function Flow\ETL\DSL\int_schema;
 use function Flow\ETL\DSL\schema;
+use function Flow\ETL\DSL\str_schema;
 use function Flow\PostgreSql\DSL\analyze;
 use function Flow\PostgreSql\DSL\asc;
 use function Flow\PostgreSql\DSL\binary_expr;
@@ -278,24 +278,17 @@ final class PostgreSqlCursorExtractorTest extends IntegrationTestCase
         static::assertSame(1, $this->autoCommitClient->fetchScalarInt(select(literal(1))));
     }
 
-    public function test_a_table_with_a_geometric_column_refuses_the_read(): void
+    public function test_a_table_with_a_geometric_column_is_read_as_text(): void
     {
         $this->client->execute(
             create()->temporaryTable('flow_pg_geometry')->column(column('loc', column_type_custom('point'))),
         );
+        $this->client->execute(insert()->into('flow_pg_geometry')->columns('loc')->values(literal('(1,2)')));
 
-        $extractor = from_pgsql_cursor($this->client, 'SELECT loc FROM flow_pg_geometry');
+        $extractor = from_pgsql_cursor($this->client, select(star())->from(table('flow_pg_geometry')));
 
-        try {
-            $extractor->schema();
-            static::fail('schema() should refuse a geometric column');
-        } catch (SchemaNotDerivableException $e) {
-            static::assertStringContainsString('has PostgreSQL type "point"', $e->getMessage());
-        }
-
-        // The read does not fall back to untyped strings, it stops.
-        $this->expectException(SchemaNotDerivableException::class);
-        df()->read($extractor)->fetch();
+        static::assertEquals(schema(str_schema('loc', nullable: true)), $extractor->schema());
+        static::assertSame([['loc' => '(1,2)']], df()->read($extractor)->fetch()->toArray());
     }
 
     public function test_a_table_with_an_array_column_describes_and_extracts(): void

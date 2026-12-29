@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Client\Infrastructure\PgSql;
 
-use Flow\PostgreSql\Client\Types\ResultCaster;
+use Flow\PostgreSql\Client\Types\ValueConverter;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use PgSql\Result;
 
-use function array_filter;
 use function is_string;
 use function pg_field_name;
 use function pg_field_type_oid;
@@ -16,22 +16,30 @@ use function pg_num_fields;
 final readonly class ConvertingColumns
 {
     /**
-     * @var array<string, string>
+     * @var array<string, ValueConverter>
      */
-    private array $types;
+    private array $converters;
 
     /**
-     * @param array<string, string> $types column name => type name; types that ResultCaster does not convert are dropped
+     * @param array<string, string> $types column name => type name
      */
-    public function __construct(
-        array $types,
-        private ResultCaster $caster,
-    ) {
-        $this->types = array_filter($types, $caster->converts(...));
+    public function __construct(array $types, ValueConverters $valueConverters)
+    {
+        $converters = [];
+
+        foreach ($types as $column => $type) {
+            $converter = $valueConverters->forTypeName($type);
+
+            if (!$converter->keepsText()) {
+                $converters[$column] = $converter;
+            }
+        }
+
+        $this->converters = $converters;
     }
 
     // by name, last wins, as pg_fetch_assoc() and pg_fetch_all() collapse duplicate output names
-    public static function of(Result $result, ResultCaster $caster): self
+    public static function of(Result $result, ValueConverters $valueConverters): self
     {
         $types = [];
 
@@ -39,13 +47,13 @@ final readonly class ConvertingColumns
             $types[$column['name']] = $column['type'];
         }
 
-        return new self($types, $caster);
+        return new self($types, $valueConverters);
     }
 
     /**
      * @param array<int, string> $typeNames oid => type name
      */
-    public static function byOid(Result $result, array $typeNames, ResultCaster $caster): self
+    public static function byOid(Result $result, array $typeNames, ValueConverters $valueConverters): self
     {
         $types = [];
 
@@ -54,8 +62,7 @@ final readonly class ConvertingColumns
             $types[pg_field_name($result, $i)] = $typeNames[(int) pg_field_type_oid($result, $i)] ?? '';
         }
 
-        // '' is not converted, so a later duplicate of an unknown type removes the name, as in of()
-        return new self($types, $caster);
+        return new self($types, $valueConverters);
     }
 
     /**
@@ -65,12 +72,12 @@ final readonly class ConvertingColumns
      */
     public function convert(array $row): array
     {
-        foreach ($this->types as $column => $type) {
+        foreach ($this->converters as $column => $converter) {
             // @mago-ignore analysis:mixed-assignment
             $value = $row[$column] ?? null;
 
             if (is_string($value)) {
-                $row[$column] = $this->caster->cast($value, $type);
+                $row[$column] = $converter->fromDatabase($value);
             }
         }
 

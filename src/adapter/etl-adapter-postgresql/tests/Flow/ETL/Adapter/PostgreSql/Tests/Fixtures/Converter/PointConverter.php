@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
 
-use Flow\PostgreSql\Client\Types\ValueCodec;
+use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\Types\Type;
 
 use function array_map;
@@ -14,7 +14,7 @@ use function Flow\Types\DSL\type_list;
 use function implode;
 use function trim;
 
-final class PointCodec implements ValueCodec
+final class PointConverter implements ValueConverter
 {
     /**
      * @return Type<list<float>>
@@ -40,5 +40,10 @@ final class PointCodec implements ValueCodec
     public function toDatabase(mixed $value): ?string
     {
         return $value === null ? null : '(' . implode(',', $this->flowType()->assert($value)) . ')';
+    }
+
+    public function keepsText(): bool
+    {
+        return false;
     }
 }

@@ -6,6 +6,7 @@ namespace Flow\PostgreSql\Tests\Integration\Client;
 
 use Flow\PostgreSql\Client\Exception\PostgreSqlErrorCategory;
 use Flow\PostgreSql\Client\Exception\QueryException;
+use Flow\PostgreSql\Client\Types\ValueType;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnDefinition;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
@@ -14,13 +15,16 @@ use function Flow\PostgreSql\DSL\alter;
 use function Flow\PostgreSql\DSL\cast;
 use function Flow\PostgreSql\DSL\check_constraint;
 use function Flow\PostgreSql\DSL\col;
+use function Flow\PostgreSql\DSL\column_type_inet;
 use function Flow\PostgreSql\DSL\column_type_integer;
 use function Flow\PostgreSql\DSL\create;
 use function Flow\PostgreSql\DSL\foreign_key;
 use function Flow\PostgreSql\DSL\gt;
 use function Flow\PostgreSql\DSL\insert;
 use function Flow\PostgreSql\DSL\literal;
+use function Flow\PostgreSql\DSL\param;
 use function Flow\PostgreSql\DSL\select;
+use function Flow\PostgreSql\DSL\typed;
 
 final class QueryExceptionTest extends PostgreSqlTestCase
 {
@@ -258,6 +262,41 @@ final class QueryExceptionTest extends PostgreSqlTestCase
                 'duplicate key value violates unique constraint "test_unique_violation_email_key"',
                 $error->message,
             );
+        }
+    }
+
+    public function test_a_refused_parameter_is_named_by_its_number(): void
+    {
+        $query = select(cast(param(1), column_type_inet())->as('address'))->toSql();
+
+        try {
+            $this
+                ->pgsqlContext()
+                ->client()
+                ->fetchScalar($query, [typed(5, ValueType::INET)]);
+            static::fail('Expected QueryException to be thrown');
+        } catch (QueryException $e) {
+            static::assertSame(1, $e->error()->parameterNumber);
+            static::assertSame(
+                'Query execution failed [22P02]: Invalid data format or value in parameter $1. SQL: ' . $query,
+                $e->getMessage(),
+            );
+        }
+    }
+
+    public function test_an_error_after_the_parameters_are_read_names_no_parameter(): void
+    {
+        $client = $this->pgsqlContext()->client();
+        $client->execute('SET log_parameter_max_length_on_error = -1');
+
+        try {
+            $client->fetchScalar('SELECT 1 / $1::int', [0]);
+            static::fail('Expected QueryException to be thrown');
+        } catch (QueryException $e) {
+            static::assertSame('22012', $e->error()->sqlState);
+            static::assertNull($e->error()->parameterNumber);
+        } finally {
+            $client->execute('RESET log_parameter_max_length_on_error');
         }
     }
 }

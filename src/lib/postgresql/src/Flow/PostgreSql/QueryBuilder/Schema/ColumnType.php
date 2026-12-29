@@ -257,7 +257,7 @@ final readonly class ColumnType
     public function isEqual(self $other): bool
     {
         return (
-            self::normalizedName($this->name) === self::normalizedName($other->name)
+            $this->storedName() === $other->storedName()
             && $this->normalizedSchema() === $other->normalizedSchema()
             && $this->precision === $other->precision
             && $this->scale === $other->scale
@@ -275,7 +275,7 @@ final readonly class ColumnType
     public function isSameBaseType(self $other): bool
     {
         return (
-            self::normalizedName($this->name) === self::normalizedName($other->name)
+            $this->storedName() === $other->storedName()
             && $this->normalizedSchema() === $other->normalizedSchema()
             && $this->isArray === $other->isArray
         );
@@ -293,6 +293,19 @@ final readonly class ColumnType
             'scale' => $this->scale,
             'is_array' => $this->isArray,
         ];
+    }
+
+    /**
+     * Serial types are syntactic sugar — PostgreSQL stores them as their base integer types.
+     */
+    public function storedName(): string
+    {
+        return match ($this->name) {
+            'bigserial' => 'int8',
+            'serial' => 'int4',
+            'smallserial' => 'int2',
+            default => $this->name,
+        };
     }
 
     public function toAst(): TypeName
@@ -360,18 +373,5 @@ final readonly class ColumnType
         }
 
         return $this->schema;
-    }
-
-    /**
-     * Serial types are syntactic sugar — PostgreSQL stores them as their base integer types.
-     */
-    private static function normalizedName(string $name): string
-    {
-        return match ($name) {
-            'bigserial' => 'int8',
-            'serial' => 'int4',
-            'smallserial' => 'int2',
-            default => $name,
-        };
     }
 }

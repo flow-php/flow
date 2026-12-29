@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Client\Types;
 
-/**
- * Converts PHP values to PostgreSQL format for parameter binding.
- */
+use Flow\Types\Type;
+
 interface ValueConverter
 {
     /**
@@ -15,9 +14,19 @@ interface ValueConverter
     public function supportedTypeNames(): array;
 
     /**
-     * Convert a PHP value to PostgreSQL format for binding.
-     *
      * @return null|string The value as a string for pg_query_params, or null for NULL values
      */
     public function toDatabase(mixed $value): ?string;
+
+    public function fromDatabase(string $value): mixed;
+
+    /**
+     * @return Type<mixed>
+     */
+    public function flowType(): Type;
+
+    /**
+     * @return bool true when fromDatabase() returns its argument, so a reader skips the call
+     */
+    public function keepsText(): bool;
 }

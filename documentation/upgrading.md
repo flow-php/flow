@@ -140,16 +140,69 @@ A custom implementation that cannot guarantee `replace()` throws `RuntimeExcepti
 | `arrayMerge()` of two maps appends the integer keys with new numbers                                         | the maps merge by key, the right map wins, and the result is a map                                                               |
 | `arrayMerge()` of a map with a list, a structure, a json or a map without a common value type gives an array | throws `SchemaNotDerivableException`. Cast the other operand to a map, or use `arrayValues()` on the map to merge it with a list |
 
-### 17) `flow-php/postgresql` - `ValueConverter::supportedTypes()` becomes `supportedTypeNames()`
+### 17) `flow-php/postgresql` - one `ValueConverter` writes and reads a type
 
-| Before                                                           | After                                                                           |
-|------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| `supportedTypes()` returns `array<ValueType>`                    | `supportedTypeNames()` returns `list<string>`, the names as in `pg_type.typname` |
-| `return [ValueType::MONEY, ValueType::NUMERIC];`                 | `return [ValueType::MONEY->typeName(), ValueType::NUMERIC->typeName()];`        |
-| `new PgSqlCursor($result, $context)`                             | `new PgSqlCursor($result, $context, $resultCaster)`                             |
-| `ResultCaster::cast()` returns `array\|bool\|float\|int\|string` | returns `mixed`                                                                 |
-| `new ResultCaster()` reads only the built-in types               | `new ResultCaster($converters)` also reads the types of `$converters`           |
-| `TypesMap::map($column, $type, $value)`                          | `new TypedValue($value, $typesMap->valueType($column, $type))`                  |
+| Before                                                                                                                             | After                                                                                    |
+|------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| `supportedTypes()` returns `array<ValueType>`                                                                                      | `supportedTypeNames()` returns `list<string>`, the names as in `pg_type.typname`         |
+| `return [ValueType::MONEY, ValueType::NUMERIC];`                                                                                   | `return [ValueType::MONEY->typeName(), ValueType::NUMERIC->typeName()];`                 |
+| `implements ValueConverter` with `toDatabase()` only                                                                               | add `fromDatabase()`, `flowType()` and `keepsText()` that returns `true`                 |
+| `new StringConverter()`                                                                                                            | `$converters->register(new StringConverter($converters, 'text'))`                        |
+| `new ByteaConverter()`                                                                                                             | `new ByteaConverter($converters)`                                                        |
+| `new ValueConverters([...], $fallbackConverter)`                                                                                   | `new ValueConverters([...])`. Register a converter for `text`                            |
+| `$converters->has(ValueType::INT4)`                                                                                                | `$converters->has('int4')`                                                               |
+| `BoolArrayConverter`, `IntArrayConverter`, `FloatArrayConverter`, `TextArrayConverter`, `UuidArrayConverter`, `JsonArrayConverter` | `ArrayConverter`                                                                         |
+| `MoneyConverter`, `InetConverter`, `CidrConverter`, `MultirangeConverter`                                                          | removed. Replace `new MoneyConverter()` with `new StringConverter($converters, 'money')` |
+| `typed([1], ValueType::INET)`, also with `MONEY` or `CIDR`, throws `ValueConversionException`                                      | throws `QueryException`                                                                  |
+| `ValueConverters::create(PostgreSqlVersion::V16)`                                                                                  | `ValueConverters::create()`. `PostgreSqlVersion` is removed                              |
+| `ResultCaster`                                                                                                                     | removed                                                                                  |
+| `new PgSqlCursor($result, $context)`                                                                                               | `new PgSqlCursor($result, $context, $client->converters())`                              |
+| `hstore` is read as the string `"a"=>"1"`                                                                                          | read as the array `['a' => '1']`                                                         |
+| `vector`, `halfvec` are read as the string `[1,2]`                                                                                 | read as the list `[1.0, 2.0]`                                                            |
+
+To read an extension type as a string again:
+
+```php
+$client->converters()->unregister('hstore');
+```
+
+### 18) `flow-php/postgresql` - boolean and array parameters are written by the converter of their type
+
+| Before                                                           | After                                  |
+|------------------------------------------------------------------|----------------------------------------|
+| A parameter `true` is sent as `'1'`                              | `'t'`. For an integer column, send `1` |
+| A parameter `false` is sent as `''`                              | `'f'`                                  |
+| `typed(['a' => 1], ValueType::INT4_ARRAY)` writes `{1}`          | throws `ValueConversionException`      |
+| `typed([1.5], ValueType::INT4_ARRAY)` writes `{1}`               | throws `ValueConversionException`      |
+| `typed([true], ValueType::TEXT_ARRAY)` writes `{1}`              | writes `{t}`                           |
+| `typed(['{"a":1}'], ValueType::JSON_ARRAY)` writes a JSON string | writes the JSON object `{"a":1}`       |
+
+### 19) `flow-php/etl-adapter-postgresql` - the type of the table column picks the converter of the loader
+
+| Before                                                                                             | After                                                        |
+|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| `new PostgreSqlLoader($client, $table, $typesMap)`                                                 | `new PostgreSqlLoader($client, $table)`                      |
+| `to_pgsql_table($client, $table)->withTypesMap($typesMap)`                                         | `to_pgsql_table($client, $table)`                            |
+| `new TypesMap([IntegerType::class => ValueType::INT2])`                                            | removed                                                      |
+| `TypesMap::map($column, $type, $value)`, `TypesMap::valueType($column, $type)`                     | removed                                                      |
+| `EnumConverter`, `HTMLConverter`, `XMLConverter`                                                   | removed                                                      |
+| `TypeMappingException::unmappedColumn()`                                                           | removed                                                      |
+| An INSERT with a value that PostgreSQL refuses throws `QueryException`                             | throws `TypeMappingException`, `QueryException` is previous  |
+| A number in an `interval` column is stored                                                         | throws `TypeMappingException`. Cast it to a string           |
+| A float `INF` in a `date`, `timestamp`, `timestamptz` or `interval` column is stored as `infinity` | throws `TypeMappingException`. Write the string `'infinity'` |
+| The JSON `{}` in an array column is stored as an empty array                                       | throws `TypeMappingException`. Write an empty list           |
+| A nested list in a `date`, `timestamp` or `timestamptz` column is stored as a date                 | throws `TypeMappingException`                                |
+| A float with an exponent in a `json` column is stored as `1.0E+25`                                 | stored as `1.0e+25`                                          |
+
+### 20) `flow-php/etl-adapter-postgresql` - the converter gives the Flow type of a column
+
+| Before                                                                                | After                                                                                                              |
+|---------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| `new TypesMap([], [StringType::class => ColumnType::varchar(255)])`                   | `new TypesMap([StringType::class => ColumnType::varchar(255)])`. PHP ignores the old second argument with no error |
+| `pgsql_table_to_flow_schema($table, $typesMap)`                                       | `pgsql_table_to_flow_schema($table, $converters)`                                                                  |
+| `TypesMap::toFlowType($columnType)`, `TypesMap::toFlowTypeWithTextFloor($columnType)` | `$converters->forTypeName($name)->flowType()`                                                                      |
+| `new ResultSchema($typesMap)`                                                         | `new ResultSchema()`                                                                                               |
+| A query with a geometric or a `record` column throws `SchemaNotDerivableException`    | the column is read as string                                                                                       |
 
 ---
 

@@ -2,15 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
+namespace Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures;
 
-use Flow\PostgreSql\Client\Types\ValueCodec;
+use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\Types\Type;
 
 use function Flow\Types\DSL\type_string;
-use function trim;
 
-final class MarkedTextCodec implements ValueCodec
+final class CitextConverter implements ValueConverter
 {
     /**
      * @return Type<string>
@@ -22,16 +21,21 @@ final class MarkedTextCodec implements ValueCodec
 
     public function fromDatabase(string $value): string
     {
-        return trim($value, '<>');
+        return $value;
     }
 
     public function supportedTypeNames(): array
     {
-        return ['text', 'xml'];
+        return ['citext'];
     }
 
     public function toDatabase(mixed $value): ?string
     {
-        return $value === null ? null : '<' . $this->flowType()->assert($value) . '>';
+        return $value === null ? null : $this->flowType()->assert($value);
+    }
+
+    public function keepsText(): bool
+    {
+        return true;
     }
 }

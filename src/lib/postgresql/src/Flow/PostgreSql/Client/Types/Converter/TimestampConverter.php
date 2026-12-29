@@ -10,7 +10,9 @@ use DateTimeZone;
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
+use Flow\Types\Type;
 
+use function Flow\Types\DSL\type_datetime;
 use function is_string;
 
 /**
@@ -40,5 +42,27 @@ final class TimestampConverter implements ValueConverter
         }
 
         throw ValueConversionException::cannotConvert($value, 'timestamp');
+    }
+
+    public function fromDatabase(string $value): string
+    {
+        if ($value === 'infinity' || $value === '-infinity') {
+            return $value;
+        }
+
+        return $value . '+00:00';
+    }
+
+    /**
+     * @return Type<DateTimeInterface>
+     */
+    public function flowType(): Type
+    {
+        return type_datetime();
+    }
+
+    public function keepsText(): bool
+    {
+        return false;
     }
 }

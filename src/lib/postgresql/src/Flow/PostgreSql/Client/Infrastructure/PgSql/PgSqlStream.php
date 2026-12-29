@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Client\Infrastructure\PgSql;
 
 use Flow\PostgreSql\Client\Exception\QueryException;
-use Flow\PostgreSql\Client\Types\ResultCaster;
+use Flow\PostgreSql\Client\Types\ValueConverters;
 use Generator;
 use PgSql\Connection;
 
@@ -39,7 +39,7 @@ final class PgSqlStream
         public readonly string $query,
         private readonly array $parameters,
         private readonly array $typeNames,
-        private readonly ResultCaster $caster,
+        private readonly ValueConverters $valueConverters,
     ) {}
 
     public function cancel(): void
@@ -110,7 +110,7 @@ final class PgSqlStream
                 throw QueryException::streamWithoutRows($this->query);
             }
 
-            $columns ??= ConvertingColumns::byOid($chunk, $this->typeNames, $this->caster);
+            $columns ??= ConvertingColumns::byOid($chunk, $this->typeNames, $this->valueConverters);
 
             foreach (pg_fetch_all($chunk) ?: [] as $row) {
                 yield $columns->convert($row);

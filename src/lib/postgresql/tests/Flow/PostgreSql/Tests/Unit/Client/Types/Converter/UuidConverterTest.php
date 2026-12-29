@@ -9,9 +9,12 @@ use Flow\PostgreSql\Client\Types\Converter\UuidConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Stringable;
+
+use function Flow\Types\DSL\type_uuid;
 
 final class UuidConverterTest extends TestCase
 {
@@ -84,5 +87,17 @@ final class UuidConverterTest extends TestCase
     {
         $converter = new UuidConverter();
         static::assertSame($expected, $converter->toDatabase($input));
+    }
+
+    #[TestWith(['550e8400-e29b-41d4-a716-446655440000'])]
+    public function test_it_keeps_the_text_on_a_read(string $text): void
+    {
+        static::assertTrue(new UuidConverter()->keepsText());
+        static::assertSame($text, new UuidConverter()->fromDatabase($text));
+    }
+
+    public function test_its_flow_type(): void
+    {
+        static::assertEquals(type_uuid(), new UuidConverter()->flowType());
     }
 }

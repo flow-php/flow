@@ -24,9 +24,10 @@ final class QueryException extends ClientException
     {
         return new self(
             sprintf(
-                'Query execution failed [%s]: %s. SQL: %s',
+                'Query execution failed [%s]: %s%s. SQL: %s',
                 $error->sqlState,
                 $error->safeMessage(),
+                $error->parameterNumber === null ? '' : ' in parameter $' . $error->parameterNumber,
                 self::sqlPreview($sql),
             ),
             $sql,

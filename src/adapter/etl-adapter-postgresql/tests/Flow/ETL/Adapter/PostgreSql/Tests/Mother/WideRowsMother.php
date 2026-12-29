@@ -12,6 +12,20 @@ use function Flow\ETL\DSL\schema;
 
 final class WideRowsMother
 {
+    /**
+     * @return array<string, string>
+     */
+    public static function columnTypes(int $columns): array
+    {
+        $types = [];
+
+        for ($column = 1; $column <= $columns; $column++) {
+            $types['c' . $column] = 'int4';
+        }
+
+        return $types;
+    }
+
     public static function of(int $columns, int $rows): Rows
     {
         $definitions = [];

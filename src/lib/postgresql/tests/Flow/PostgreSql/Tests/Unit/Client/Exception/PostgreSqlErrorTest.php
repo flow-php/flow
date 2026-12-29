@@ -22,6 +22,7 @@ final class PostgreSqlErrorTest extends TestCase
             'email',
             'users_email_key',
             15,
+            2,
         );
 
         static::assertSame('23505', $error->sqlState);
@@ -34,6 +35,7 @@ final class PostgreSqlErrorTest extends TestCase
         static::assertSame('email', $error->column);
         static::assertSame('users_email_key', $error->constraint);
         static::assertSame(15, $error->position);
+        static::assertSame(2, $error->parameterNumber);
     }
 
     public function test_with_position_keeps_the_category_of_an_unknown_error(): void
@@ -58,6 +60,7 @@ final class PostgreSqlErrorTest extends TestCase
             'email',
             'key',
             15,
+            2,
         )->withPosition(null);
 
         static::assertSame('23505', $error->sqlState);
@@ -70,6 +73,7 @@ final class PostgreSqlErrorTest extends TestCase
         static::assertSame('email', $error->column);
         static::assertSame('key', $error->constraint);
         static::assertNull($error->position);
+        static::assertSame(2, $error->parameterNumber);
     }
 
     public function test_from_diagnostics_with_minimal_fields(): void
@@ -86,6 +90,7 @@ final class PostgreSqlErrorTest extends TestCase
         static::assertNull($error->column);
         static::assertNull($error->constraint);
         static::assertNull($error->position);
+        static::assertNull($error->parameterNumber);
     }
 
     public function test_full_message_returns_original_message(): void
@@ -222,6 +227,7 @@ final class PostgreSqlErrorTest extends TestCase
         static::assertSame('00000', $error->sqlState);
         static::assertSame(PostgreSqlErrorCategory::UNKNOWN, $error->category);
         static::assertSame('Unknown error', $error->message);
+        static::assertNull($error->parameterNumber);
     }
 
     public function test_unknown_with_custom_message(): void

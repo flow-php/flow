@@ -22,9 +22,10 @@ native PHP equivalents:
 | INT8            | `int` or `string` | `int` on 64-bit, `string` on 32-bit to avoid overflow |
 | FLOAT4, FLOAT8  | `float`           | Handles `Infinity`, `-Infinity`, `NaN`                |
 | BYTEA           | `string`          | Decoded binary data                                   |
-| Everything else | `string`          | for example JSON, UUID, dates, arrays                 |
+| T[]             | `array`           | Each element is read as its type                      |
+| Everything else | `string`          | for example JSON, UUID, dates                         |
 
-Why only these types? Types like JSON, UUID, timestamps, and arrays have multiple valid PHP representations.
+Why only these types? Types like JSON, UUID, and timestamps have multiple valid PHP representations.
 Rather than choosing one, the client returns them as strings, letting you parse them as needed:
 
 ```php
@@ -54,7 +55,7 @@ PHP values are converted automatically at parameter binding:
 | PHP Type             | PostgreSQL Type           | Notes                                                                             |
 |----------------------|---------------------------|-----------------------------------------------------------------------------------|
 | `string`             | TEXT                      | Default for strings                                                               |
-| `int`                | INTEGER (INT4)            |                                                                                   |
+| `int`                | BIGINT (INT8)             |                                                                                   |
 | `float`              | DOUBLE PRECISION (FLOAT8) |                                                                                   |
 | `bool`               | BOOLEAN                   | `true` → `'t'`, `false` → `'f'`                                                   |
 | `null`               | NULL                      |                                                                                   |
@@ -197,43 +198,38 @@ $client->execute(
 
 ## Built-in Value Converters
 
-The client includes converters for all common PostgreSQL types. With `typed()`, these converters handle the
-`toDatabase()` conversion:
+The client includes converters for all common PostgreSQL types. Each converter writes a PHP value with
+`toDatabase()` and reads the text of PostgreSQL with `fromDatabase()`:
 
-| Converter            | PostgreSQL Types            | PHP Input Types             |
-|----------------------|-----------------------------|-----------------------------|
-| StringConverter      | TEXT, VARCHAR, CHAR, BPCHAR | `string`                    |
-| IntegerConverter     | INT2, INT4, INT8            | `int`                       |
-| FloatConverter       | FLOAT4, FLOAT8              | `float`                     |
-| BooleanConverter     | BOOL                        | `bool`                      |
-| TimestampConverter   | TIMESTAMP                   | `\DateTimeInterface` (UTC)  |
-| TimestampTzConverter | TIMESTAMPTZ                 | `\DateTimeInterface`        |
-| DateConverter        | DATE                        | `\DateTimeInterface`        |
-| TimeConverter        | TIME, TIMETZ                | `\DateTimeInterface`        |
-| UuidConverter        | UUID                        | `string`                    |
-| JsonConverter        | JSON, JSONB                 | `array`, `object`, `string` |
-| ByteaConverter       | BYTEA                       | `string` (binary)           |
-| BoolArrayConverter   | BOOL[]                      | `array`                     |
-| IntArrayConverter    | INT2[], INT4[], INT8[]      | `array`                     |
-| FloatArrayConverter  | FLOAT4[], FLOAT8[]          | `array`                     |
-| TextArrayConverter   | TEXT[], VARCHAR[]           | `array`                     |
-| UuidArrayConverter   | UUID[]                      | `array`                     |
-| JsonArrayConverter   | JSON[], JSONB[]             | `array`                     |
-| IntervalConverter    | INTERVAL                    | `\DateInterval`, `string`   |
-| NumericConverter     | NUMERIC                     | `string`, `int`, `float`    |
-| MoneyConverter       | MONEY                       | `string`, `int`, `float`    |
-| InetConverter        | INET                        | `string`                    |
-| CidrConverter        | CIDR                        | `string`                    |
+| Converter            | PostgreSQL Types                                                                                                       | PHP Input Types                                             |
+|----------------------|------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| StringConverter      | TEXT, VARCHAR, CHAR, BPCHAR, MACADDR, MONEY, INET, CIDR, INT4RANGE, INT8RANGE, NUMRANGE, TSRANGE, TSTZRANGE, DATERANGE | `string`, or a value of the [table below](#converter-notes) |
+| XmlConverter         | XML                                                                                                                    | `string`                                                    |
+| IntegerConverter     | INT2, INT4, OID                                                                                                        | `int`                                                       |
+| Int8Converter        | INT8                                                                                                                   | `int`                                                       |
+| FloatConverter       | FLOAT4, FLOAT8                                                                                                         | `float`                                                     |
+| BooleanConverter     | BOOL                                                                                                                   | `bool`                                                      |
+| TimestampConverter   | TIMESTAMP                                                                                                              | `\DateTimeInterface` (UTC)                                  |
+| TimestampTzConverter | TIMESTAMPTZ                                                                                                            | `\DateTimeInterface`                                        |
+| DateConverter        | DATE                                                                                                                   | `\DateTimeInterface`                                        |
+| TimeConverter        | TIME                                                                                                                   | `\DateTimeInterface`, `\DateInterval`                       |
+| TimeTzConverter      | TIMETZ                                                                                                                 | `\DateTimeInterface`, `\DateInterval`                       |
+| UuidConverter        | UUID                                                                                                                   | `string`                                                    |
+| JsonConverter        | JSON, JSONB                                                                                                            | `array`, `string`, `int`, `float`, `\Stringable`            |
+| ByteaConverter       | BYTEA                                                                                                                  | `string` (binary)                                           |
+| IntervalConverter    | INTERVAL                                                                                                               | `\DateInterval`, `string`                                   |
+| NumericConverter     | NUMERIC                                                                                                                | `string`, `int`, `float`                                    |
+| ArrayConverter       | an array of any type, for example INT4[]                                                                               | a list, or an array literal                                 |
 
 ### Extension Type Converters
 
 The client also reads and writes these extension types, with no registration:
 
-| Converter             | PostgreSQL Types                              | PHP Value                   | Flow Type              |
-|-----------------------|-----------------------------------------------|-----------------------------|------------------------|
-| HstoreCodec       | hstore                                        | `array<string, ?string>`    | `map<string, ?string>` |
-| VectorCodec       | vector, halfvec                               | `list<float>`               | `list<float>`          |
-| TextCodec | citext, ltree, sparsevec, geometry, geography | `string`, the database text | `string`               |
+| Converter       | PostgreSQL Types                              | PHP Value                   | Flow Type              |
+|-----------------|-----------------------------------------------|-----------------------------|------------------------|
+| HstoreConverter | hstore                                        | `array<string, ?string>`    | `map<string, ?string>` |
+| VectorConverter | vector, halfvec                               | `list<float>`               | `list<float>`          |
+| StringConverter | citext, ltree, sparsevec, geometry, geography | `string`, the database text | `string`               |
 
 - `hstore`: PHP turns a numeric key into an integer key, so `"1"=>"x"` gives `[1 => 'x']`. An integer key is written
   as its text.
@@ -242,59 +238,104 @@ The client also reads and writes these extension types, with no registration:
 
 ### Converter Notes
 
+- Every converter sends a string as it is. `ByteaConverter` is the exception: it encodes the string as hex.
 - FloatConverter: Handles special PostgreSQL float values (`Infinity`, `-Infinity`, `NaN`)
-- Array Converters: Type-specific converters for PostgreSQL arrays. Each validates element types strictly:
-    - `BoolArrayConverter`: Expects `bool` elements
-    - `IntArrayConverter`: Expects `int` elements
-    - `FloatArrayConverter`: Expects `float` elements
-    - `TextArrayConverter`: Expects `string` or scalar elements
-    - `UuidArrayConverter`: Expects `string` elements (UUID format)
-    - `JsonArrayConverter`: Expects `array` or `object` elements (JSON-encodable)
-    - All converters support `null` elements (converted to PostgreSQL `NULL`)
-    - Invalid element types throw `ValueConversionException`
-- JsonConverter: Accepts PHP arrays, objects, or already-encoded JSON strings
 - NumericConverter: Preserves precision as string to avoid floating-point errors
+- ArrayConverter: Writes and reads each element with the converter of the element type. `null` elements become
+  PostgreSQL `NULL`. An array with keys throws `ValueConversionException`.
+
+```php
+<?php
+
+use Flow\PostgreSql\Client\Types\ValueType;
+
+use function Flow\PostgreSql\DSL\typed;
+
+$client->fetchScalar('SELECT $1::int4[]', [typed([1, null, 3], ValueType::INT4_ARRAY)]); // [1, null, 3]
+$client->fetchScalar('SELECT $1::int4[]', [typed('{1,2}', ValueType::INT4_ARRAY)]);      // [1, 2]
+$client->fetchScalar('SELECT $1::int4[]', [typed(['a' => 1], ValueType::INT4_ARRAY)]);   // ValueConversionException
+```
+
+StringConverter gives a value that is not a string to the converter of its natural type:
+
+| PHP value              | Text                                     | Written by the converter of |
+|------------------------|------------------------------------------|-----------------------------|
+| `true`, `false`        | `'t'`, `'f'`                             | `bool`                      |
+| `42`                   | `'42'`                                   | `int8`                      |
+| `1.5`                  | `'1.5'`                                  | `float8`                    |
+| `\DateTimeInterface`   | `'2026-01-02 03:04:05.000000'`           | `timestamp`                 |
+| `\DateInterval`        | `'03:04:05'`                             | `time`                      |
+| an array               | `'{"a":1}'`                              | `jsonb`                     |
+| an enum, `\Stringable` | the backed value or the name, the string | -                           |
+
+PostgreSQL judges the text. `typed(5, ValueType::INET)` in `SELECT $1::inet` throws `QueryException`:
+
+```
+Query execution failed [22P02]: Invalid data format or value in parameter $1. SQL: SELECT $1::inet
+```
 
 ## Custom ValueConverters
 
-Implement `ValueConverter` to change how a value of a PostgreSQL type is written. `supportedTypeNames()` returns type
-names, as in `pg_type.typname`:
+Implement `ValueConverter` to change how a PostgreSQL type is written and read:
 
 ```php
 <?php
 
 use Flow\PostgreSql\Client\Types\ValueConverter;
+use Flow\Types\Type;
 
-// Example: Custom Money type
-readonly class Money
+use function Flow\Types\DSL\{type_instance_of, type_string};
+
+final readonly class Money
 {
     public function __construct(
         public int $cents,
-        public string $currency = 'USD',
     ) {}
 }
 
-readonly class CustomMoneyConverter implements ValueConverter
+final readonly class CustomMoneyConverter implements ValueConverter
 {
     public function supportedTypeNames(): array
     {
-        return ['money', 'numeric'];
+        return ['numeric'];
     }
 
     public function toDatabase(mixed $value): ?string
     {
-        if ($value === null) {
-            return null;
+        if ($value === null || is_string($value)) {
+            return $value;
         }
 
-        if ($value instanceof Money) {
-            return (string) ($value->cents / 100);
-        }
+        return number_format(type_instance_of(Money::class)->assert($value)->cents / 100, 2, '.', '');
+    }
 
-        return (string) $value;
+    public function fromDatabase(string $value): string
+    {
+        return $value;
+    }
+
+    public function flowType(): Type
+    {
+        return type_string();
+    }
+
+    public function keepsText(): bool
+    {
+        return true;
     }
 }
 ```
+
+| Method                 | Used for                                                                                          |
+|------------------------|---------------------------------------------------------------------------------------------------|
+| `supportedTypeNames()` | the type names that the converter serves, as in `pg_type.typname`                                 |
+| `toDatabase()`         | a value of `typed()`, and every value that the PostgreSQL adapter writes to a column of the type  |
+| `fromDatabase()`       | every value of the type in `fetch*()`, `stream()` and `cursor()`                                  |
+| `flowType()`           | the type of the column in a Flow schema of the PostgreSQL adapter                                 |
+| `keepsText()`          | If `fromDatabase()` returns its argument, return `true`. The client then skips `fromDatabase()`   |
+
+`toDatabase()` gets a PHP value of the type, or a string that is already PostgreSQL text. Return such a string as it
+is. `fromDatabase()` never gets `NULL`.
 
 `ValueType::typeName()` gives the name of a built-in type:
 
@@ -343,32 +384,90 @@ The `ValueConverters` class manages type converters:
 ```php
 <?php
 
-use Flow\PostgreSql\Client\Types\{PostgreSqlVersion, ValueConverters, ValueType};
+use Flow\PostgreSql\Client\Types\{ValueConverters, ValueType};
 
-// Create with defaults for PostgreSQL version
-$converters = ValueConverters::create(PostgreSqlVersion::V16);
+// Create with the default converters
+$converters = ValueConverters::create();
 
 // Register a custom converter (mutates the registry in place)
 $converters->register(new CustomMoneyConverter());
 
-// Check if a converter exists for a type
-if ($converters->has(ValueType::UUID)) {
+// Check if a converter is registered for a type name
+if ($converters->has('uuid')) {
     // UUID converter is registered
 }
 
-// Get converter for a specific PostgreSQL type
+// Get the converter of a type, by case or by type name
 $converter = $converters->forValueType(ValueType::JSONB);
+$converter = $converters->forTypeName('hstore');
+$converter = $converters->forTypeName('_hstore'); // ArrayConverter for hstore[]
 
-// Get the converter that reads a type, or null
-$codec = $converters->codecFor('hstore');
-
-// Names of all types that a registered converter reads
-$names = $converters->codecTypeNames();
+// Names of all types with a registered converter
+$names = $converters->typeNames();
 
 // Remove a converter, by case or by type name
 $converters->unregister(ValueType::MONEY);
 $converters->unregister('hstore');
 ```
+
+- `register()` replaces the converter of any type, for the write and the read. The last registration for a name wins.
+- `forTypeName()` always gives a converter. A type with no registered converter, for example `tsvector`, gets the
+  default text converter: the client returns its text.
+- The key is the bare type name, so two types with one name in two schemas share one converter.
+
+### Replacing the text converter
+
+A converter for `text` gets every value of a `text` column and every parameter without `typed()`:
+
+```php
+<?php
+
+use Flow\PostgreSql\Client\Types\Converter\StringConverter;
+use Flow\PostgreSql\Client\Types\{ValueConverter, ValueConverters};
+use Flow\Types\Type;
+
+use function Flow\Types\DSL\type_string;
+
+final readonly class TrimmedTextConverter implements ValueConverter
+{
+    private StringConverter $default;
+
+    public function __construct(ValueConverters $converters)
+    {
+        $this->default = new StringConverter($converters);
+    }
+
+    public function supportedTypeNames(): array
+    {
+        return ['text'];
+    }
+
+    public function toDatabase(mixed $value): ?string
+    {
+        return is_string($value) ? trim($value) : $this->default->toDatabase($value);
+    }
+
+    public function fromDatabase(string $value): string
+    {
+        return $value;
+    }
+
+    public function flowType(): Type
+    {
+        return type_string();
+    }
+
+    public function keepsText(): bool
+    {
+        return true;
+    }
+}
+
+$client->converters()->register(new TrimmedTextConverter($client->converters()));
+```
+
+It serves only the names that it lists. `varchar`, `citext` and the other names of `StringConverter` keep the default
+text converter. A type with no registered converter, for example a user enum, keeps it too.
 
 ## Extension Types
 
@@ -384,13 +483,15 @@ $client->fetchAll('SELECT tags, history, email FROM items');
 ```
 
 A type of your own with one of these names is not an extension value. Remove the converter, or register yours.
-The last registration for a name wins:
+Each line alone makes the client read and write `vector` as text:
 
 ```php
 <?php
 
+use Flow\PostgreSql\Client\Types\Converter\StringConverter;
+
 $client->converters()->unregister('vector');
-$client->converters()->register(new MyVectorCodec());
+$client->converters()->register(new StringConverter($client->converters(), 'vector'));
 ```
 
 A value that the converter cannot read throws `ValueConversionException`:
@@ -402,16 +503,16 @@ Cannot read "(1,2)" as the PostgreSQL type "vector". Flow reads "vector" as a pg
 ### A type of your own
 
 The client returns every other type, for example a user enum, as the text that PostgreSQL sends. Implement
-`ValueCodec` and register it for the type name. The converter then gives the PHP value on every read and
+`ValueConverter` and register it for the type name. The converter then gives the PHP value on every read and
 the database text on every write.
 
 ```php
 <?php
 
-use Flow\PostgreSql\Client\Types\ValueCodec;
+use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\Types\Type;
 
-use function Flow\Types\DSL\type_enum;
+use function Flow\Types\DSL\{type_enum, type_optional, type_string};
 
 enum Mood: string
 {
@@ -419,7 +520,7 @@ enum Mood: string
     case SAD = 'sad';
 }
 
-final class MoodCodec implements ValueCodec
+final class MoodConverter implements ValueConverter
 {
     public function supportedTypeNames(): array
     {
@@ -428,7 +529,7 @@ final class MoodCodec implements ValueCodec
 
     public function toDatabase(mixed $value): ?string
     {
-        return $value === null ? null : $this->flowType()->assert($value)->value;
+        return $value instanceof Mood ? $value->value : type_optional(type_string())->assert($value);
     }
 
     public function fromDatabase(string $value): Mood
@@ -440,6 +541,11 @@ final class MoodCodec implements ValueCodec
     {
         return type_enum(Mood::class);
     }
+
+    public function keepsText(): bool
+    {
+        return false;
+    }
 }
 ```
 
@@ -450,41 +556,13 @@ final class MoodCodec implements ValueCodec
 $client->fetchAll('SELECT mood, moods FROM items');
 // [['mood' => 'happy', 'moods' => ['happy', 'sad']]]
 
-$client->converters()->register(new MoodCodec());
+$client->converters()->register(new MoodConverter());
 
 $client->fetchAll('SELECT mood, moods FROM items');
 // [['mood' => Mood::HAPPY, 'moods' => [Mood::HAPPY, Mood::SAD]]]
 ```
 
-| Method           | Used for                                                          |
-|------------------|-------------------------------------------------------------------|
-| `fromDatabase()` | every value of the type in `fetch*()`, `stream()` and `cursor()`  |
-| `toDatabase()`   | values that the PostgreSQL adapter writes to a column of the type |
-| `flowType()`     | the type of the column in a Flow schema of the PostgreSQL adapter |
-
-`fromDatabase()` never gets `NULL`. The key is the bare type name, so two types with one name in two schemas share
-one converter. An array of the type (`mood[]`) is read element by element with the same converter. The PostgreSQL
-adapter writes such an array in one dimension.
-
-### Types that Flow reads itself
-
-`register()` throws `ValueConversionException` for a converter that Flow never uses:
-
-| Converter                                                  | Message                                                                                                                                                                                                                                                               |
-|------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ValueCodec` for a type that Flow reads (`int4`) | `Flow already reads the PostgreSQL type "int4", so a ValueCodec cannot be registered for it. To change how the type is written, register a ValueConverter for "int4".`                                                                                      |
-| `ValueConverter` for an extension type (`hstore`)          | `Flow never uses a write-only ValueConverter for the PostgreSQL type "hstore", because the type is not built in. Implement ValueCodec for an extension type. For a built-in type, compare the name with pg_type.typname, for example "int4" and not "int".` |
-| any converter for an array name (`_hstore`)                | `Flow takes no converter for the PostgreSQL array type "_hstore". Register a ValueCodec for the element type "hstore", and Flow reads its arrays with that converter.`                                                                                      |
-
-Flow reads these types itself:
-
-- `bool`, `int2`, `int4`, `int8`, `oid`
-- `float4`, `float8`, `bytea`
-- `timestamp`, `timetz`
-- every array, element by element
-
-A built-in type outside this list, for example `money` or `point`, takes a
-`ValueCodec`.
+An array of the type (`mood[]`) is read and written element by element with the same converter.
 
 ## Pre-converted Parameters
 

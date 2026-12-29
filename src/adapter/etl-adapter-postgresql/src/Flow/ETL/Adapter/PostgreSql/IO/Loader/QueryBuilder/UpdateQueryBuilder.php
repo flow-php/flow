@@ -7,8 +7,6 @@ namespace Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\UpdateOptions;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\TableConverters;
 use Flow\ETL\Foundation\Exception\RuntimeException;
-use Flow\ETL\Functions\Reference\UnresolvedReference;
-use Flow\ETL\Values\Schema;
 use Flow\PostgreSql\Client\ConvertedParameters;
 use Flow\PostgreSql\QueryBuilder\Sql;
 
@@ -32,7 +30,7 @@ final readonly class UpdateQueryBuilder
      *
      * @return array{null|Sql, ConvertedParameters}
      */
-    public function build(array $value, Schema $schema, TableConverters $tableConverters, UpdateOptions $options): array
+    public function build(array $value, TableConverters $tableConverters, UpdateOptions $options): array
     {
         $primaryKeys = $options->primaryKeys;
 
@@ -51,11 +49,7 @@ final readonly class UpdateQueryBuilder
             }
 
             $assignments[$column] = param($paramIndex++);
-            $params[] = $tableConverters->toDatabase(
-                $column,
-                $schema->get(new UnresolvedReference($column)->name())->type(),
-                $columnValue,
-            );
+            $params[] = $tableConverters->toDatabase($column, $columnValue);
         }
 
         if ($assignments === []) {
@@ -70,11 +64,7 @@ final readonly class UpdateQueryBuilder
             }
 
             $conditions[] = eq(col($key), param($paramIndex++));
-            $params[] = $tableConverters->toDatabase(
-                $key,
-                $schema->get(new UnresolvedReference($key)->name())->type(),
-                $value[$key],
-            );
+            $params[] = $tableConverters->toDatabase($key, $value[$key]);
         }
 
         return [

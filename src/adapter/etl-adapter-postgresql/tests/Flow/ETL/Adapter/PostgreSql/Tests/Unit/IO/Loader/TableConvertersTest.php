@@ -6,69 +6,75 @@ namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\IO\Loader;
 
 use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\TableConverters;
-use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
-use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
-use Flow\PostgreSql\Client\Types\Converter\JsonConverter;
+use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use PHPUnit\Framework\TestCase;
-
-use function Flow\Types\DSL\type_array;
-use function Flow\Types\DSL\type_integer;
-use function Flow\Types\DSL\type_map;
-use function Flow\Types\DSL\type_string;
+use stdClass;
 
 final class TableConvertersTest extends TestCase
 {
-    public function test_a_column_without_a_table_converter_uses_the_converter_of_its_flow_type(): void
+    public function test_a_column_that_the_table_does_not_have_uses_the_text_converter(): void
     {
-        $converters = new TableConverters([], ValueConverters::create(), new TypesMap());
+        $registry = ValueConverters::create();
+        $converters = new TableConverters([], $registry);
 
-        static::assertSame('1', $converters->toDatabase('id', type_integer(), 1));
-        static::assertSame('{"a":"1"}', $converters->toDatabase('meta', type_map(type_string(), type_string()), [
-            'a' => '1',
-        ]));
+        static::assertSame($registry->forTypeName('text'), $converters->forColumn('id'));
+        static::assertSame('1', $converters->toDatabase('id', 1));
+        static::assertSame('{"a":"1"}', $converters->toDatabase('meta', ['a' => '1']));
     }
 
-    public function test_the_converter_of_a_table_column_wins_over_the_converter_of_its_flow_type(): void
+    public function test_a_column_uses_the_converter_of_its_table_column(): void
     {
-        $converters = new TableConverters(['tags' => new HstoreCodec()], ValueConverters::create(), new TypesMap());
+        $registry = ValueConverters::create();
+        $converters = new TableConverters(['tags' => 'hstore'], $registry);
 
-        static::assertSame('"a"=>"1"', $converters->toDatabase('tags', type_map(type_string(), type_string()), [
-            'a' => '1',
-        ]));
+        static::assertSame($registry->forTypeName('hstore'), $converters->forColumn('tags'));
+        static::assertSame('"a"=>"1"', $converters->toDatabase('tags', ['a' => '1']));
     }
 
-    public function test_null_stays_null_also_for_a_flow_type_without_a_value_type(): void
+    public function test_a_column_that_the_table_does_not_have_is_of_type_text(): void
     {
-        $converters = new TableConverters(['tags' => new HstoreCodec()], ValueConverters::create(), new TypesMap());
+        $converters = new TableConverters(['tags' => 'hstore'], ValueConverters::create());
 
-        static::assertNull($converters->toDatabase('tags', type_map(type_string(), type_string()), null));
-        static::assertNull($converters->toDatabase('payload', type_array(), null));
+        static::assertSame('hstore', $converters->typeName('tags'));
+        static::assertSame('text', $converters->typeName('payload'));
     }
 
-    public function test_a_value_of_a_flow_type_without_a_value_type_is_refused(): void
+    public function test_null_stays_null(): void
     {
-        $this->expectExceptionObject(TypeMappingException::unmappedColumn('payload', type_array()::class));
+        $converters = new TableConverters(['tags' => 'hstore'], ValueConverters::create());
 
-        new TableConverters([], ValueConverters::create(), new TypesMap())->toDatabase('payload', type_array(), ['a']);
+        static::assertNull($converters->toDatabase('tags', null));
+        static::assertNull($converters->toDatabase('payload', null));
     }
 
-    public function test_for_column_gives_the_converter_of_a_table_column_before_the_converter_of_the_flow_type(): void
+    public function test_a_refused_value_names_the_column_and_its_type(): void
     {
-        $hstore = new HstoreCodec();
-        $converters = new TableConverters(['tags' => $hstore], ValueConverters::create(), new TypesMap());
+        $converters = new TableConverters(['flag' => 'int4'], ValueConverters::create());
 
-        static::assertSame($hstore, $converters->forColumn('tags', type_map(type_string(), type_string())));
-        static::assertInstanceOf(JsonConverter::class, $converters->forColumn('meta', type_map(
-            type_string(),
-            type_string(),
-        )));
+        try {
+            $converters->toDatabase('flag', [1]);
+            static::fail('an integer column must refuse an array');
+        } catch (TypeMappingException $e) {
+            static::assertSame(
+                'Cannot write column "flag" of PostgreSQL type "int4": the value is a PHP array. Cast the column to a string in the format of "int4" before the loader, or register a converter for "int4".',
+                $e->getMessage(),
+            );
+            static::assertInstanceOf(ValueConversionException::class, $e->getPrevious());
+        }
     }
 
-    public function test_for_column_refuses_a_flow_type_without_a_value_type(): void
+    public function test_a_refused_value_of_a_column_that_the_table_does_not_have_names_the_type_text(): void
     {
-        $this->expectExceptionObject(TypeMappingException::unmappedColumn('payload', type_array()::class));
+        $value = new stdClass();
 
-        new TableConverters([], ValueConverters::create(), new TypesMap())->forColumn('payload', type_array());
+        $this->expectExceptionObject(TypeMappingException::refusedValue(
+            'payload',
+            'text',
+            $value,
+            ValueConversionException::cannotConvert($value, 'string'),
+        ));
+
+        new TableConverters([], ValueConverters::create())->toDatabase('payload', $value);
     }
 }
