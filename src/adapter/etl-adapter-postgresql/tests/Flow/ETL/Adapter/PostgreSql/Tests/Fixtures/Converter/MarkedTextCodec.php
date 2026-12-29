@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
 
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 
 use function Flow\Types\DSL\type_string;
 use function trim;
 
-final class MarkedTextConverter implements TwoWayValueConverter
+final class MarkedTextCodec implements ValueCodec
 {
     /**
      * @return Type<string>
@@ -25,7 +25,7 @@ final class MarkedTextConverter implements TwoWayValueConverter
         return trim($value, '<>');
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return ['text', 'xml'];
     }

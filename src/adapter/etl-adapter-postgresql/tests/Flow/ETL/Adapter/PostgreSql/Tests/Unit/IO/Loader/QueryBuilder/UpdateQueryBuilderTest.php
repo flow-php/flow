@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\IO\Loader\QueryBuilder;
 
-use Flow\ETL\Adapter\PostgreSql\IO\Loader\ColumnConverters;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\UpdateOptions;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder\UpdateQueryBuilder;
+use Flow\ETL\Adapter\PostgreSql\IO\Loader\TableConverters;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
 use Flow\ETL\Foundation\Exception\RuntimeException;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +29,7 @@ final class UpdateQueryBuilderTest extends TestCase
         [$query, $params] = $builder->build(
             ['id' => 1],
             schema(int_schema('id')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new UpdateOptions(['id']),
         );
 
@@ -44,7 +44,7 @@ final class UpdateQueryBuilderTest extends TestCase
         [$_query, $params] = $builder->build(
             ['id' => 1, 'name' => 'Alice'],
             schema(int_schema('id'), str_schema('name')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new UpdateOptions(['id']),
         );
 
@@ -61,8 +61,8 @@ final class UpdateQueryBuilderTest extends TestCase
                 map_schema('empty', type_map(type_string(), type_string()), nullable: true),
                 str_schema('name'),
             ),
-            new ColumnConverters(
-                ['key' => new HstoreConverter(), 'tags' => new HstoreConverter(), 'empty' => new HstoreConverter()],
+            new TableConverters(
+                ['key' => new HstoreCodec(), 'tags' => new HstoreCodec(), 'empty' => new HstoreCodec()],
                 ValueConverters::create(),
                 new TypesMap(),
             ),
@@ -79,7 +79,7 @@ final class UpdateQueryBuilderTest extends TestCase
         [$query, $params] = $builder->build(
             ['id' => 1, 'name' => 'Alice'],
             schema(int_schema('id'), str_schema('name')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new UpdateOptions(['id']),
         );
 
@@ -101,7 +101,7 @@ final class UpdateQueryBuilderTest extends TestCase
         $builder->build(
             ['id' => 1, 'name' => 'Alice'],
             schema(int_schema('id'), str_schema('name')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new UpdateOptions([]),
         );
     }
@@ -116,7 +116,7 @@ final class UpdateQueryBuilderTest extends TestCase
         $builder->build(
             ['name' => 'Alice'],
             schema(str_schema('name')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new UpdateOptions(['id']),
         );
     }
@@ -128,7 +128,7 @@ final class UpdateQueryBuilderTest extends TestCase
         [$query, $params] = $builder->build(
             ['order_id' => 1, 'product_id' => 2, 'quantity' => 5],
             schema(int_schema('order_id'), int_schema('product_id'), int_schema('quantity')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new UpdateOptions(['order_id', 'product_id']),
         );
 

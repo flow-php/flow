@@ -10,13 +10,13 @@ use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\Types\Type;
 
-final readonly class ColumnConverters
+final readonly class TableConverters
 {
     /**
-     * @param array<string, ValueConverter> $ofTableColumns
+     * @param array<string, ValueConverter> $byColumn
      */
     public function __construct(
-        private array $ofTableColumns,
+        private array $byColumn,
         private ValueConverters $converters,
         private TypesMap $typesMap,
     ) {}
@@ -26,14 +26,9 @@ final readonly class ColumnConverters
      *
      * @throws TypeMappingException when the Flow type is not in the map
      */
-    public function of(string $column, Type $type): ValueConverter
+    public function forColumn(string $column, Type $type): ValueConverter
     {
-        return (
-            $this->ofTableColumns[$column] ?? $this->converters->forValueType($this->typesMap->valueType(
-                $column,
-                $type,
-            ))
-        );
+        return $this->byColumn[$column] ?? $this->converters->forValueType($this->typesMap->valueType($column, $type));
     }
 
     /**
@@ -43,6 +38,6 @@ final readonly class ColumnConverters
      */
     public function toDatabase(string $column, Type $type, mixed $value): ?string
     {
-        return $value === null ? null : $this->of($column, $type)->toDatabase($value);
+        return $value === null ? null : $this->forColumn($column, $type)->toDatabase($value);
     }
 }

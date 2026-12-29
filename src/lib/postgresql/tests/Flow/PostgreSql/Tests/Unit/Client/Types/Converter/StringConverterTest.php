@@ -76,7 +76,7 @@ final class StringConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new StringConverter();
-        $types = $converter->supportedTypes();
+        $types = $converter->supportedTypeNames();
 
         static::assertContains(ValueType::TEXT->typeName(), $types);
         static::assertContains(ValueType::VARCHAR->typeName(), $types);

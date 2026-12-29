@@ -73,7 +73,7 @@ final class TimestampConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new TimestampConverter();
-        static::assertSame([ValueType::TIMESTAMP->typeName()], $converter->supportedTypes());
+        static::assertSame([ValueType::TIMESTAMP->typeName()], $converter->supportedTypeNames());
     }
 
     #[DataProvider('provide_valid_values')]

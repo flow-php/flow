@@ -12,14 +12,14 @@ use function array_map;
 use function implode;
 use function is_array;
 
-final readonly class ConvertedArrayConverter implements ValueConverter
+final readonly class ArrayConverter implements ValueConverter
 {
     public function __construct(
         private ValueConverter $element,
         private string $elementTypeName,
     ) {}
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return ['_' . $this->elementTypeName];
     }

@@ -15,7 +15,7 @@ use function is_bool;
 
 final class BoolArrayConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::BOOL_ARRAY->typeName()];
     }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
 
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 
 use function Flow\Types\DSL\type_float;
 use function number_format;
 use function preg_replace;
 
-final class MoneyConverter implements TwoWayValueConverter
+final class MoneyCodec implements ValueCodec
 {
     /**
      * @return Type<float>
@@ -26,7 +26,7 @@ final class MoneyConverter implements TwoWayValueConverter
         return (float) preg_replace('/[^0-9.-]/', '', $value);
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return ['money'];
     }

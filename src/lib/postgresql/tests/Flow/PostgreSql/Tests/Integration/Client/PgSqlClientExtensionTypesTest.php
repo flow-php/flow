@@ -6,7 +6,7 @@ namespace Flow\PostgreSql\Tests\Integration\Client;
 
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Tests\Fixtures\Converter\Mood;
-use Flow\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
+use Flow\PostgreSql\Tests\Fixtures\Converter\MoodCodec;
 use Flow\PostgreSql\Tests\Integration\PostgreSqlTestCase;
 use PHPUnit\Framework\Attributes\RequiresFunction;
 
@@ -33,7 +33,7 @@ final class PgSqlClientExtensionTypesTest extends PostgreSqlTestCase
             $client->execute(create()->enumType($schema . '.mood')->labels('happy', 'sad'));
         }
 
-        $client->converters()->register(new MoodConverter());
+        $client->converters()->register(new MoodCodec());
     }
 
     protected function tearDown(): void

@@ -13,7 +13,7 @@ use function is_string;
  */
 final class MultirangeConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [];
     }

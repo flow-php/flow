@@ -13,7 +13,7 @@ use function is_string;
 
 final class ByteaConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::BYTEA->typeName()];
     }

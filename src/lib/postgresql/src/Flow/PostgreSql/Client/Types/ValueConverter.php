@@ -12,7 +12,7 @@ interface ValueConverter
     /**
      * @return list<string> type names, as in pg_type.typname
      */
-    public function supportedTypes(): array;
+    public function supportedTypeNames(): array;
 
     /**
      * Convert a PHP value to PostgreSQL format for binding.

@@ -17,7 +17,7 @@ use function json_encode;
 
 final class JsonArrayConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [
             ValueType::JSON_ARRAY->typeName(),

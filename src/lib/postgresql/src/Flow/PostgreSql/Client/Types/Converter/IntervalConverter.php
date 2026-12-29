@@ -15,7 +15,7 @@ use function sprintf;
 
 final class IntervalConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::INTERVAL->typeName()];
     }

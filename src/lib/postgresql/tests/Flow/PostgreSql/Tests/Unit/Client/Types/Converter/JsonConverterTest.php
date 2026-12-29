@@ -88,7 +88,7 @@ final class JsonConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new JsonConverter();
-        $types = $converter->supportedTypes();
+        $types = $converter->supportedTypeNames();
 
         static::assertContains(ValueType::JSON->typeName(), $types);
         static::assertContains(ValueType::JSONB->typeName(), $types);

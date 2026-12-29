@@ -9,12 +9,12 @@ use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\UpdateOptions;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\Operation;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\PostgreSqlLoader;
 use Flow\ETL\Adapter\PostgreSql\Tests\Double\SpyClient;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MarkedTextConverter;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MarkedTextCodec;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyCodec;
 use Flow\ETL\Adapter\PostgreSql\Tests\Mother\WideRowsMother;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\PostgreSql\Client\Client;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use LogicException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -104,7 +104,7 @@ final class PostgreSqlLoaderTest extends TestCase
         $loader->load(array_to_rows([['id' => 1]], schema(int_schema('id'))), flow_context()->backend());
     }
 
-    public function test_without_a_reader_the_column_types_are_not_read(): void
+    public function test_without_a_codec_the_column_types_are_not_read(): void
     {
         $client = new SpyClient();
 
@@ -115,9 +115,9 @@ final class PostgreSqlLoaderTest extends TestCase
         static::assertSame(['execute'], $client->calls);
     }
 
-    public function test_with_a_reader_the_column_types_are_read_once_for_all_batches(): void
+    public function test_with_a_codec_the_column_types_are_read_once_for_all_batches(): void
     {
-        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+        $client = new SpyClient(converters: new ValueConverters([new MoneyCodec()]))->willFindColumnTypes([
             'id' => 'int4',
             'price' => 'money',
             'prices' => '_money',
@@ -137,7 +137,7 @@ final class PostgreSqlLoaderTest extends TestCase
 
     public function test_update_and_delete_write_a_column_with_the_converter_of_its_type(): void
     {
-        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+        $client = new SpyClient(converters: new ValueConverters([new MoneyCodec()]))->willFindColumnTypes([
             'id' => 'int4',
             'price' => 'money',
         ]);
@@ -155,22 +155,22 @@ final class PostgreSqlLoaderTest extends TestCase
         static::assertSame([['12.50', '1'], ['12.50']], $client->executedParameters);
     }
 
-    public function test_a_reader_for_text_or_xml_survives_the_loader(): void
+    public function test_a_codec_for_text_or_xml_survives_the_loader(): void
     {
-        $reader = new MarkedTextConverter();
-        $converters = new ValueConverters([$reader]);
+        $codec = new MarkedTextCodec();
+        $converters = new ValueConverters([$codec]);
 
         new PostgreSqlLoader(new SpyClient(converters: $converters), 'items');
 
-        static::assertSame($reader, $converters->reader('text'));
-        static::assertSame($reader, $converters->reader('xml'));
+        static::assertSame($codec, $converters->codecFor('text'));
+        static::assertSame($codec, $converters->codecFor('xml'));
     }
 
-    public function test_a_reader_for_text_leaves_the_text_of_another_converter_as_it_is(): void
+    public function test_a_codec_for_text_leaves_the_text_of_another_converter_as_it_is(): void
     {
         $client = new SpyClient(converters: new ValueConverters([
-            new HstoreConverter(),
-            new MarkedTextConverter(),
+            new HstoreCodec(),
+            new MarkedTextCodec(),
         ]))->willFindColumnTypes(['id' => 'text', 'tags' => 'hstore']);
 
         to_pgsql_table($client, 'items')
@@ -189,7 +189,7 @@ final class PostgreSqlLoaderTest extends TestCase
 
     public function test_a_column_that_first_appears_in_a_later_batch_gets_its_converter(): void
     {
-        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+        $client = new SpyClient(converters: new ValueConverters([new MoneyCodec()]))->willFindColumnTypes([
             'id' => 'int4',
             'price' => 'money',
         ]);
@@ -206,7 +206,7 @@ final class PostgreSqlLoaderTest extends TestCase
 
     public function test_an_array_column_that_first_appears_in_a_later_batch_gets_its_converter(): void
     {
-        $client = new SpyClient(converters: new ValueConverters([new MoneyConverter()]))->willFindColumnTypes([
+        $client = new SpyClient(converters: new ValueConverters([new MoneyCodec()]))->willFindColumnTypes([
             'id' => 'int4',
             'prices' => '_money',
         ]);
@@ -233,7 +233,7 @@ final class PostgreSqlLoaderTest extends TestCase
 
     public function test_update_and_delete_write_an_array_with_the_converter_of_its_element_type(): void
     {
-        $client = new SpyClient(converters: new ValueConverters([new HstoreConverter()]))->willFindColumnTypes([
+        $client = new SpyClient(converters: new ValueConverters([new HstoreCodec()]))->willFindColumnTypes([
             'id' => 'int4',
             'tags' => '_hstore',
         ]);
@@ -257,7 +257,7 @@ final class PostgreSqlLoaderTest extends TestCase
         static::assertSame([['{"\"a\"=>\"1\""}', '1'], ['{"\"a\"=>\"1\""}']], $client->executedParameters);
     }
 
-    public function test_an_array_without_a_reader_for_its_element_type_keeps_the_converter_of_its_flow_type(): void
+    public function test_an_array_without_a_codec_for_its_element_type_keeps_the_converter_of_its_flow_type(): void
     {
         $client = new SpyClient(converters: ValueConverters::create())->willFindColumnTypes(['ids' => '_int4']);
 

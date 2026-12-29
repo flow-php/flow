@@ -57,7 +57,7 @@ final class MoneyConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new MoneyConverter();
-        static::assertContains(ValueType::MONEY->typeName(), $converter->supportedTypes());
+        static::assertContains(ValueType::MONEY->typeName(), $converter->supportedTypeNames());
     }
 
     #[DataProvider('provide_valid_values')]

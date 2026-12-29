@@ -58,7 +58,7 @@ final class NumericConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new NumericConverter();
-        static::assertContains(ValueType::NUMERIC->typeName(), $converter->supportedTypes());
+        static::assertContains(ValueType::NUMERIC->typeName(), $converter->supportedTypeNames());
     }
 
     #[DataProvider('provide_valid_values')]

@@ -171,7 +171,7 @@ final readonly class TypesMap
             return type_list(type_optional($this->resolve(substr($name, 1), $converters, $floorUnrecognised)));
         }
 
-        $flowType = $converters?->reader($name)?->flowType();
+        $flowType = $converters?->codecFor($name)?->flowType();
 
         if ($flowType !== null) {
             return $flowType;

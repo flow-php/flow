@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Client\Types\Converter;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 use Stringable;
 
 use function Flow\Types\DSL\type_string;
 use function is_string;
 
-final readonly class DatabaseTextConverter implements TwoWayValueConverter
+final readonly class TextCodec implements ValueCodec
 {
     public function __construct(
         private string $typeName,
@@ -31,7 +31,7 @@ final readonly class DatabaseTextConverter implements TwoWayValueConverter
         return $value;
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [$this->typeName];
     }

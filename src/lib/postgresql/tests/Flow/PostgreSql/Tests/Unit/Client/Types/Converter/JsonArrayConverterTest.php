@@ -90,7 +90,7 @@ final class JsonArrayConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new JsonArrayConverter();
-        $types = $converter->supportedTypes();
+        $types = $converter->supportedTypeNames();
 
         static::assertContains(ValueType::JSON_ARRAY->typeName(), $types);
         static::assertContains(ValueType::JSONB_ARRAY->typeName(), $types);

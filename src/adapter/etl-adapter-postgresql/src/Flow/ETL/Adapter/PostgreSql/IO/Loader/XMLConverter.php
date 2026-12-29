@@ -16,7 +16,7 @@ final readonly class XMLConverter implements ValueConverter
         private StringConverter $stringConverter = new StringConverter(),
     ) {}
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::XML->typeName()];
     }

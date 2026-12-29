@@ -12,7 +12,7 @@ use Flow\ETL\Foundation\Exception\SchemaNotDerivableException;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\PostgreSql\Client\Exception\PostgreSqlError;
 use Flow\PostgreSql\Client\Exception\QueryException;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -155,7 +155,7 @@ final class ResultSchemaTest extends FlowTestCase
             type_map(type_string(), type_optional(type_string())),
             new ResultSchema()
                 ->of(
-                    new SpyClient(converters: new ValueConverters([new HstoreConverter()]))->willDescribe(ColumnMother::of([
+                    new SpyClient(converters: new ValueConverters([new HstoreCodec()]))->willDescribe(ColumnMother::of([
                         'tags' => 'hstore',
                     ])),
                     ReadQuery::of('SELECT tags FROM t', self::class),

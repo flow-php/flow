@@ -55,7 +55,7 @@ final class MultirangeConverterTest extends TestCase
     public function test_supported_types_empty(): void
     {
         $converter = new MultirangeConverter();
-        static::assertSame([], $converter->supportedTypes());
+        static::assertSame([], $converter->supportedTypeNames());
     }
 
     #[DataProvider('provide_valid_values')]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Unit\Client\Infrastructure\PgSql;
 
 use Flow\PostgreSql\Client\Infrastructure\PgSql\ConvertingColumns;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ResultCaster;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +49,7 @@ final class ConvertingColumnsTest extends TestCase
             ['tags' => ['a' => '1'], 'other' => '7'],
             new ConvertingColumns(
                 ['tags' => 'hstore', 'other' => 'flow_unknown_type'],
-                new ResultCaster(new ValueConverters([new HstoreConverter()])),
+                new ResultCaster(new ValueConverters([new HstoreCodec()])),
             )->convert(['tags' => '"a"=>"1"', 'other' => '7']),
         );
     }

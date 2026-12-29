@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder;
 
-use Flow\ETL\Adapter\PostgreSql\IO\Loader\ColumnConverters;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\InsertOptions;
+use Flow\ETL\Adapter\PostgreSql\IO\Loader\TableConverters;
 use Flow\ETL\Foundation\Exception\InvalidArgumentException;
 use Flow\ETL\Functions\Reference\UnresolvedReference;
 use Flow\ETL\Values\Schema;
@@ -41,7 +41,7 @@ final readonly class InsertQueryBuilder
         array $columns,
         int $count,
         Schema $schema,
-        ColumnConverters $converters,
+        TableConverters $tableConverters,
         ?InsertOptions $options = null,
     ): array {
         foreach ($columns as $name => $values) {
@@ -75,7 +75,7 @@ final readonly class InsertQueryBuilder
                     continue;
                 }
 
-                $columnConverters[$column] ??= $converters->of($column, $types[$column]);
+                $columnConverters[$column] ??= $tableConverters->forColumn($column, $types[$column]);
                 $params[] = $columnConverters[$column]->toDatabase($value);
             }
         }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder;
 
-use Flow\ETL\Adapter\PostgreSql\IO\Loader\ColumnConverters;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\DeleteOptions;
+use Flow\ETL\Adapter\PostgreSql\IO\Loader\TableConverters;
 use Flow\ETL\Foundation\Exception\RuntimeException;
 use Flow\ETL\Functions\Reference\UnresolvedReference;
 use Flow\ETL\Values\Schema;
@@ -31,7 +31,7 @@ final readonly class DeleteQueryBuilder
      *
      * @return array{Sql, ConvertedParameters}
      */
-    public function build(array $value, Schema $schema, ColumnConverters $converters, DeleteOptions $options): array
+    public function build(array $value, Schema $schema, TableConverters $tableConverters, DeleteOptions $options): array
     {
         $primaryKeys = $options->primaryKeys;
 
@@ -49,7 +49,7 @@ final readonly class DeleteQueryBuilder
             }
 
             $conditions[] = eq(col($key), param($paramIndex++));
-            $params[] = $converters->toDatabase(
+            $params[] = $tableConverters->toDatabase(
                 $key,
                 $schema->get(new UnresolvedReference($key)->name())->type(),
                 $value[$key],

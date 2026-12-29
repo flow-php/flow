@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Unit\DependencyInjection;
 
 use Flow\Bridge\Symfony\PostgreSqlBundle\DependencyInjection\Compiler\ValueConverterPass;
-use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\CitextConverter;
+use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\CitextCodec;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +17,7 @@ final class ValueConverterPassTest extends TestCase
     public function test_a_container_without_the_bundle_configuration_stays_unchanged(): void
     {
         $container = new ContainerBuilder();
-        $container->register('app.citext', CitextConverter::class)->addTag('flow.postgresql.value_converter');
+        $container->register('app.citext', CitextCodec::class)->addTag('flow.postgresql.value_converter');
         $definitions = $container->getDefinitions();
 
         new ValueConverterPass()->process($container);
@@ -31,7 +31,7 @@ final class ValueConverterPassTest extends TestCase
         $container->setParameter('flow.postgresql.connections', ['default', 'reporting']);
         $container->register('flow.postgresql.default.value_converters', ValueConverters::class);
         $container->register('flow.postgresql.reporting.value_converters', ValueConverters::class);
-        $container->register('app.citext', CitextConverter::class)->addTag('flow.postgresql.value_converter');
+        $container->register('app.citext', CitextCodec::class)->addTag('flow.postgresql.value_converter');
 
         new ValueConverterPass()->process($container);
 
@@ -51,7 +51,7 @@ final class ValueConverterPassTest extends TestCase
         $container->register('flow.postgresql.reporting.value_converters', ValueConverters::class);
         $container->register('flow.postgresql.analytics.value_converters', ValueConverters::class);
         $container
-            ->register('app.citext', CitextConverter::class)
+            ->register('app.citext', CitextCodec::class)
             ->addTag('flow.postgresql.value_converter', ['connection' => 'reporting'])
             ->addTag('flow.postgresql.value_converter', ['connection' => 'analytics']);
 
@@ -74,7 +74,7 @@ final class ValueConverterPassTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->setParameter('flow.postgresql.connections', ['default', 'reporting']);
-        $container->register('app.citext', CitextConverter::class)->addTag('flow.postgresql.value_converter', [
+        $container->register('app.citext', CitextCodec::class)->addTag('flow.postgresql.value_converter', [
             'connection' => 'reports',
         ]);
 

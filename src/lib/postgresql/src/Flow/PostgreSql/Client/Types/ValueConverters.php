@@ -9,11 +9,10 @@ use Flow\PostgreSql\Client\Types\Converter\BoolArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\BooleanConverter;
 use Flow\PostgreSql\Client\Types\Converter\ByteaConverter;
 use Flow\PostgreSql\Client\Types\Converter\CidrConverter;
-use Flow\PostgreSql\Client\Types\Converter\DatabaseTextConverter;
 use Flow\PostgreSql\Client\Types\Converter\DateConverter;
 use Flow\PostgreSql\Client\Types\Converter\FloatArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\FloatConverter;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\Converter\InetConverter;
 use Flow\PostgreSql\Client\Types\Converter\IntArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\IntegerConverter;
@@ -25,12 +24,13 @@ use Flow\PostgreSql\Client\Types\Converter\MultirangeConverter;
 use Flow\PostgreSql\Client\Types\Converter\NumericConverter;
 use Flow\PostgreSql\Client\Types\Converter\StringConverter;
 use Flow\PostgreSql\Client\Types\Converter\TextArrayConverter;
+use Flow\PostgreSql\Client\Types\Converter\TextCodec;
 use Flow\PostgreSql\Client\Types\Converter\TimeConverter;
 use Flow\PostgreSql\Client\Types\Converter\TimestampConverter;
 use Flow\PostgreSql\Client\Types\Converter\TimestampTzConverter;
 use Flow\PostgreSql\Client\Types\Converter\UuidArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\UuidConverter;
-use Flow\PostgreSql\Client\Types\Converter\VectorConverter;
+use Flow\PostgreSql\Client\Types\Converter\VectorCodec;
 
 use function array_any;
 use function array_key_exists;
@@ -43,8 +43,8 @@ final class ValueConverters
     /** @var array<string, ValueConverter> */
     private array $converters = [];
 
-    /** @var array<string, TwoWayValueConverter> */
-    private array $readers = [];
+    /** @var array<string, ValueCodec> */
+    private array $codecs = [];
 
     /**
      * @param list<ValueConverter> $converters
@@ -83,17 +83,17 @@ final class ValueConverters
         return array_key_exists($type->typeName(), $this->converters) || $this->isArrayType($type);
     }
 
-    public function reader(string $typeName): ?TwoWayValueConverter
+    public function codecFor(string $typeName): ?ValueCodec
     {
-        return $this->readers[$typeName] ?? null;
+        return $this->codecs[$typeName] ?? null;
     }
 
     /**
      * @return list<string>
      */
-    public function readerTypeNames(): array
+    public function codecTypeNames(): array
     {
-        return array_keys($this->readers);
+        return array_keys($this->codecs);
     }
 
     /**
@@ -101,7 +101,7 @@ final class ValueConverters
      */
     public function register(ValueConverter $converter): void
     {
-        $typeNames = $converter->supportedTypes();
+        $typeNames = $converter->supportedTypeNames();
 
         foreach ($typeNames as $typeName) {
             $builtIn = array_any(
@@ -110,27 +110,27 @@ final class ValueConverters
             );
 
             if (!$builtIn && str_starts_with($typeName, '_')) {
-                throw ResultCaster::readsBuiltIn(substr($typeName, 1))
-                    ? ValueConversionException::converterForBuiltInTypeArray($typeName)
-                    : ValueConversionException::converterForExtensionTypeArray($typeName);
+                throw ResultCaster::casts(substr($typeName, 1))
+                    ? ValueConversionException::cannotRegisterForBuiltInTypeArray($typeName)
+                    : ValueConversionException::cannotRegisterForArrayType($typeName);
             }
 
-            if ($converter instanceof TwoWayValueConverter && ResultCaster::readsBuiltIn($typeName)) {
-                throw ValueConversionException::readerForBuiltInType($typeName);
+            if ($converter instanceof ValueCodec && ResultCaster::casts($typeName)) {
+                throw ValueConversionException::cannotRegisterCodecForBuiltInType($typeName);
             }
 
-            if (!$builtIn && !$converter instanceof TwoWayValueConverter) {
-                throw ValueConversionException::writeOnlyConverterForExtensionType($typeName);
+            if (!$builtIn && !$converter instanceof ValueCodec) {
+                throw ValueConversionException::cannotRegisterWriteOnlyConverter($typeName);
             }
         }
 
         foreach ($typeNames as $typeName) {
             $this->converters[$typeName] = $converter;
 
-            if ($converter instanceof TwoWayValueConverter) {
-                $this->readers[$typeName] = $converter;
+            if ($converter instanceof ValueCodec) {
+                $this->codecs[$typeName] = $converter;
             } else {
-                unset($this->readers[$typeName]);
+                unset($this->codecs[$typeName]);
             }
         }
     }
@@ -139,7 +139,7 @@ final class ValueConverters
     {
         $typeName = $type instanceof ValueType ? $type->typeName() : $type;
 
-        unset($this->converters[$typeName], $this->readers[$typeName]);
+        unset($this->converters[$typeName], $this->codecs[$typeName]);
     }
 
     private function isArrayType(ValueType $type): bool
@@ -189,14 +189,14 @@ final class ValueConverters
             new MoneyConverter(),
             new InetConverter(),
             new CidrConverter(),
-            new HstoreConverter(),
-            new VectorConverter('vector'),
-            new VectorConverter('halfvec'),
-            new DatabaseTextConverter('citext'),
-            new DatabaseTextConverter('ltree'),
-            new DatabaseTextConverter('sparsevec'),
-            new DatabaseTextConverter('geometry'),
-            new DatabaseTextConverter('geography'),
+            new HstoreCodec(),
+            new VectorCodec('vector'),
+            new VectorCodec('halfvec'),
+            new TextCodec('citext'),
+            new TextCodec('ltree'),
+            new TextCodec('sparsevec'),
+            new TextCodec('geometry'),
+            new TextCodec('geography'),
         ];
 
         if ($version->supportsMultirange()) {

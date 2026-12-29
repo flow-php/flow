@@ -15,7 +15,7 @@ final readonly class EnumConverter implements ValueConverter
         private ValueConverter $next = new HTMLConverter(),
     ) {}
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::TEXT->typeName()];
     }

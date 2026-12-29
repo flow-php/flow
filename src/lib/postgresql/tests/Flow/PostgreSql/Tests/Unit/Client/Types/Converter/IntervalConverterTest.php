@@ -63,7 +63,7 @@ final class IntervalConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new IntervalConverter();
-        static::assertContains(ValueType::INTERVAL->typeName(), $converter->supportedTypes());
+        static::assertContains(ValueType::INTERVAL->typeName(), $converter->supportedTypeNames());
     }
 
     #[DataProvider('provide_valid_values')]

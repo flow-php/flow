@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures;
 
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 
 use function Flow\Types\DSL\type_string;
 
-final class CitextConverter implements TwoWayValueConverter
+final class CitextCodec implements ValueCodec
 {
     /**
      * @return Type<string>
@@ -24,7 +24,7 @@ final class CitextConverter implements TwoWayValueConverter
         return $value;
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return ['citext'];
     }
