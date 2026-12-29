@@ -48,7 +48,6 @@ use function Flow\ETL\DSL\schema;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\ETL\DSL\uuid_schema;
 use function Flow\ETL\DSL\xml_schema;
-use function Flow\PostgreSql\DSL\column_type_from_string;
 use function Flow\PostgreSql\DSL\schema_check;
 use function Flow\PostgreSql\DSL\schema_exclude;
 use function Flow\PostgreSql\DSL\schema_foreign_key;
@@ -434,10 +433,16 @@ final class SchemaConverterTest extends TestCase
         yield 'bigserial' => [ColumnType::bigserial(), type_integer()];
         yield 'char' => [ColumnType::custom('char'), type_string()];
         yield 'interval' => [ColumnType::custom('interval'), type_string()];
-        yield 'integer[]' => [column_type_from_string('integer[]'), type_list(type_optional(type_integer()))];
-        yield 'text[]' => [column_type_from_string('text[]'), type_list(type_optional(type_string()))];
-        yield 'timestamptz[]' => [column_type_from_string('timestamptz[]'), type_list(type_optional(type_datetime()))];
-        yield 'numeric[]' => [column_type_from_string('numeric[]'), type_list(type_optional(type_numeric_string()))];
+        yield 'integer[]' => [ColumnType::array(ColumnType::integer()), type_list(type_optional(type_integer()))];
+        yield 'text[]' => [ColumnType::array(ColumnType::text()), type_list(type_optional(type_string()))];
+        yield 'timestamptz[]' => [
+            ColumnType::array(ColumnType::timestamptz()),
+            type_list(type_optional(type_datetime())),
+        ];
+        yield 'numeric[]' => [
+            ColumnType::array(ColumnType::numeric()),
+            type_list(type_optional(type_numeric_string())),
+        ];
         yield 'xml[]' => [ColumnType::array(ColumnType::custom('xml')), type_list(type_optional(type_xml()))];
         yield 'interval[]' => [
             ColumnType::array(ColumnType::custom('interval')),
