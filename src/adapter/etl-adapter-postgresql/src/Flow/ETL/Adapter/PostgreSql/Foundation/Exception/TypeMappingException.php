@@ -13,7 +13,7 @@ final class TypeMappingException extends RuntimeException
     public static function unsupportedColumnType(string $pgTypeName): self
     {
         return new self(sprintf(
-            'PostgreSQL type "%s" has no Flow type. Register a TwoWayValueConverter for the type "%s" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().',
+            'PostgreSQL type "%s" has no Flow type. Register a ValueCodec for the type "%s" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().',
             $pgTypeName,
             $pgTypeName,
         ));

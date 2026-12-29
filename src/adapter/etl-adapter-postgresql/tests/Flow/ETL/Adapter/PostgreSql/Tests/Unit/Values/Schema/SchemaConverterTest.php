@@ -6,11 +6,11 @@ namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\Values\Schema;
 
 use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
 use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\Mood;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodCodec;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\PostgreSqlMetadata;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\SchemaConverter;
 use Flow\ETL\Foundation\Exception\RuntimeException;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
 use Flow\PostgreSql\Schema\Column;
@@ -356,8 +356,8 @@ final class SchemaConverterTest extends TestCase
                 definition_from_type('moods', type_list(type_optional(type_enum(Mood::class)))),
             ),
             new SchemaConverter()->toFlowSchema($table, new ValueConverters([
-                new HstoreConverter(),
-                new MoodConverter(),
+                new HstoreCodec(),
+                new MoodCodec(),
             ])),
         );
     }

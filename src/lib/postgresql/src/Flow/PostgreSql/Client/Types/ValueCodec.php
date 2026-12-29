@@ -6,7 +6,7 @@ namespace Flow\PostgreSql\Client\Types;
 
 use Flow\Types\Type;
 
-interface TwoWayValueConverter extends ValueConverter
+interface ValueCodec extends ValueConverter
 {
     /**
      * @return Type<mixed>

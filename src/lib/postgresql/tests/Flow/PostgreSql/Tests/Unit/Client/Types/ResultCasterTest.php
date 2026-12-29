@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\PostgreSql\Tests\Unit\Client\Types;
 
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ResultCaster;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Generator;
@@ -109,7 +109,7 @@ final class ResultCasterTest extends TestCase
 
     public function test_a_value_of_a_registered_type_is_read_by_its_converter(): void
     {
-        $caster = new ResultCaster(new ValueConverters([new HstoreConverter()]));
+        $caster = new ResultCaster(new ValueConverters([new HstoreCodec()]));
 
         static::assertTrue($caster->converts('hstore'));
         static::assertSame(['a' => '1'], $caster->cast('"a"=>"1"', 'hstore'));
@@ -117,7 +117,7 @@ final class ResultCasterTest extends TestCase
 
     public function test_the_elements_of_an_array_of_a_registered_type_are_read_by_its_converter(): void
     {
-        $caster = new ResultCaster(new ValueConverters([new HstoreConverter()]));
+        $caster = new ResultCaster(new ValueConverters([new HstoreCodec()]));
 
         static::assertSame([['a' => '1']], $caster->cast('{"\\"a\\"=>\\"1\\""}', '_hstore'));
         static::assertSame([[['a' => '1'], null]], $caster->cast('{{"\\"a\\"=>\\"1\\"",NULL}}', '_hstore'));
@@ -134,7 +134,7 @@ final class ResultCasterTest extends TestCase
     {
         $converters = new ValueConverters();
         $caster = new ResultCaster($converters);
-        $converters->register(new HstoreConverter());
+        $converters->register(new HstoreCodec());
 
         static::assertTrue($caster->converts('hstore'));
         static::assertSame(['a' => '1'], $caster->cast('"a"=>"1"', 'hstore'));
@@ -262,6 +262,6 @@ final class ResultCasterTest extends TestCase
     public function test_converts_names_exactly_the_types_cast_changes(?string $type, bool $converts): void
     {
         static::assertSame($converts, $this->caster->converts($type));
-        static::assertSame($converts, ResultCaster::readsBuiltIn($type));
+        static::assertSame($converts, ResultCaster::casts($type));
     }
 }

@@ -15,7 +15,7 @@ use Flow\Bridge\Symfony\PostgreSqlBundle\Lock\SymfonyMigrationLock;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Messenger\FlowPostgreSqlTransportFactory;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Context\ExtensionContext;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\AttributeTestCatalogProvider;
-use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\CitextConverter;
+use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\CitextCodec;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\MigrationSeedProvider;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\TestKernel;
 use Flow\Bridge\Symfony\PostgreSqlBundle\Tests\Fixtures\VoidTelemetryFactory;
@@ -953,7 +953,7 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
             'config' => static function (TestKernel $kernel): void {
                 $kernel->addTestContainerConfigurator(static function (ContainerBuilder $container): void {
                     $container
-                        ->register(CitextConverter::class, CitextConverter::class)
+                        ->register(CitextCodec::class, CitextCodec::class)
                         ->addTag('flow.postgresql.value_converter');
                 });
                 $kernel->addTestExtensionConfig('flow_postgresql', [
@@ -968,8 +968,8 @@ final class FlowPostgreSqlExtensionTest extends KernelTestCase
         ]);
 
         static::assertInstanceOf(
-            CitextConverter::class,
-            $this->getContainer()->get('flow.postgresql.default.client')->converters()->reader('citext'),
+            CitextCodec::class,
+            $this->getContainer()->get('flow.postgresql.default.client')->converters()->codecFor('citext'),
         );
     }
 

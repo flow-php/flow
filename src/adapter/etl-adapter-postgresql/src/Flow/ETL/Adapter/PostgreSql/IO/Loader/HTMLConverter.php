@@ -16,7 +16,7 @@ final readonly class HTMLConverter implements ValueConverter
         private ValueConverter $next = new StringConverter(),
     ) {}
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::TEXT->typeName()];
     }

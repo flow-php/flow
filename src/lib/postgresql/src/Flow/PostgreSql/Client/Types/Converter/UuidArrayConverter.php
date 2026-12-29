@@ -15,7 +15,7 @@ use function is_string;
 
 final class UuidArrayConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::UUID_ARRAY->typeName()];
     }

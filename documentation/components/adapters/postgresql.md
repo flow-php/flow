@@ -512,8 +512,8 @@ Columns of `hstore`, `citext` and `ltree` need no setup, also as arrays. The sam
 (`vector`, `halfvec`, `sparsevec`) and the PostGIS types (`geometry`, `geography`). Their PHP values and Flow types are in
 [Extension Type Converters](/documentation/components/libs/postgresql/client-types.md#extension-type-converters).
 
-Every other type, for example a user enum, needs a `TwoWayValueConverter` on the client. The
-[client types page](/documentation/components/libs/postgresql/client-types.md#a-type-of-your-own) shows `MoodConverter`
+Every other type, for example a user enum, needs a `ValueCodec` on the client. The
+[client types page](/documentation/components/libs/postgresql/client-types.md#a-type-of-your-own) shows `MoodCodec`
 in full. One registration serves the three routes:
 
 ```php
@@ -523,7 +523,7 @@ use function Flow\PostgreSql\DSL\client_catalog_provider;
 use function Flow\Types\DSL\{type_map, type_optional, type_string};
 
 // items: id int, tags hstore, email citext, mood mood, payload jsonb
-$client->converters()->register(new MoodConverter());
+$client->converters()->register(new MoodCodec());
 
 // 1. read rows: the schema and the values come from the converters
 $rows = df()
@@ -536,7 +536,7 @@ $rows = df()
 $table = client_catalog_provider($client, ['public'])->get()->get('public')->table('items');
 $schema = pgsql_table_to_flow_schema($table, converters: $client->converters());
 
-// 3. write rows: tags goes through HstoreConverter, mood through MoodConverter, payload stays jsonb
+// 3. write rows: tags goes through HstoreCodec, mood through MoodCodec, payload stays jsonb
 df()
     ->read(from_array(
         [['id' => 2, 'tags' => ['size' => 'xl'], 'email' => 'Bob@Example.com', 'mood' => Mood::SAD, 'payload' => ['b' => 2]]],
@@ -557,7 +557,7 @@ Without a converter:
 | Route                          | A `mood` column gives                                                                                                                                                                                                          |
 |--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `from_pgsql_*()`               | type `string`, the text `happy`                                                                                                                                                                                                |
-| `pgsql_table_to_flow_schema()` | `TypeMappingException`: `PostgreSQL type "mood" has no Flow type. Register a TwoWayValueConverter for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().` |
+| `pgsql_table_to_flow_schema()` | `TypeMappingException`: `PostgreSQL type "mood" has no Flow type. Register a ValueCodec for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().` |
 | `to_pgsql_table()`             | the default binding of the Flow type, for an enum its value                                                                                                                                                                    |
 
 Rules:

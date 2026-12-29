@@ -48,10 +48,10 @@ final readonly class ResultCaster
                 str_starts_with($typeName, '_') => $this->castElements(
                     $this->arrayLiteralParser->parse($value),
                     substr($typeName, 1),
-                    self::readsBuiltIn(substr($typeName, 1)),
-                    $this->converters->reader(substr($typeName, 1)),
+                    self::casts(substr($typeName, 1)),
+                    $this->converters->codecFor(substr($typeName, 1)),
                 ),
-                default => $this->read($this->converters->reader($typeName), $value),
+                default => $this->convert($this->converters->codecFor($typeName), $value),
             },
         };
     }
@@ -62,10 +62,10 @@ final readonly class ResultCaster
      */
     public function converts(?string $typeName): bool
     {
-        return self::readsBuiltIn($typeName) || $typeName !== null && $this->converters->reader($typeName) !== null;
+        return self::casts($typeName) || $typeName !== null && $this->converters->codecFor($typeName) !== null;
     }
 
-    public static function readsBuiltIn(?string $typeName): bool
+    public static function casts(?string $typeName): bool
     {
         return match ($typeName) {
             'bool', 'int2', 'int4', 'oid', 'int8', 'float4', 'float8', 'bytea', 'timestamp', 'timetz' => true,
@@ -82,24 +82,20 @@ final readonly class ResultCaster
      *
      * @return list<mixed>
      */
-    private function castElements(
-        array $elements,
-        string $elementType,
-        bool $builtIn,
-        ?TwoWayValueConverter $reader,
-    ): array {
+    private function castElements(array $elements, string $elementType, bool $builtIn, ?ValueCodec $codec): array
+    {
         return array_map(fn(mixed $element): mixed => match (true) {
             $element === null => null,
-            is_array($element) => $this->castElements($element, $elementType, $builtIn, $reader),
+            is_array($element) => $this->castElements($element, $elementType, $builtIn, $codec),
             $builtIn => $this->cast((string) $element, $elementType),
-            $reader !== null => $reader->fromDatabase((string) $element),
+            $codec !== null => $codec->fromDatabase((string) $element),
             default => (string) $element,
         }, array_values($elements));
     }
 
-    private function read(?TwoWayValueConverter $reader, string $value): mixed
+    private function convert(?ValueCodec $codec, string $value): mixed
     {
-        return $reader === null ? $value : $reader->fromDatabase($value);
+        return $codec === null ? $value : $codec->fromDatabase($value);
     }
 
     private function castBytea(string $value): string

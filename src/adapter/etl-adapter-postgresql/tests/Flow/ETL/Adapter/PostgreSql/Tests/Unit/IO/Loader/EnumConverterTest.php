@@ -47,7 +47,7 @@ final class EnumConverterTest extends TestCase
     {
         $converter = new EnumConverter();
 
-        static::assertSame([ValueType::TEXT->typeName()], $converter->supportedTypes());
+        static::assertSame([ValueType::TEXT->typeName()], $converter->supportedTypeNames());
     }
 
     public function test_unit_enum_returns_name(): void

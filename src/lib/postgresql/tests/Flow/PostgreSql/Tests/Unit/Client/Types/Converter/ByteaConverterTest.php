@@ -58,7 +58,7 @@ final class ByteaConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new ByteaConverter();
-        static::assertContains(ValueType::BYTEA->typeName(), $converter->supportedTypes());
+        static::assertContains(ValueType::BYTEA->typeName(), $converter->supportedTypeNames());
     }
 
     #[DataProvider('provide_valid_values')]

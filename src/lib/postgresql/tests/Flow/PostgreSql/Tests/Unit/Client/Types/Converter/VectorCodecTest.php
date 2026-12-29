@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Unit\Client\Types\Converter;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\Converter\VectorConverter;
+use Flow\PostgreSql\Client\Types\Converter\VectorCodec;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -15,7 +15,7 @@ use function Flow\Types\DSL\type_list;
 use const INF;
 use const NAN;
 
-final class VectorConverterTest extends TestCase
+final class VectorCodecTest extends TestCase
 {
     /**
      * @param list<float> $vector
@@ -26,7 +26,7 @@ final class VectorConverterTest extends TestCase
     #[TestWith(['[0,-0.25,3]', [0.0, -0.25, 3.0]])]
     public function test_it_reads_the_database_text(string $text, array $vector): void
     {
-        static::assertSame($vector, new VectorConverter('vector')->fromDatabase($text));
+        static::assertSame($vector, new VectorCodec('vector')->fromDatabase($text));
     }
 
     #[TestWith(['(1,2)'])]
@@ -44,7 +44,7 @@ final class VectorConverterTest extends TestCase
     {
         $this->expectExceptionObject(ValueConversionException::cannotRead($text, 'vector', 'a pgvector value'));
 
-        new VectorConverter('vector')->fromDatabase($text);
+        new VectorCodec('vector')->fromDatabase($text);
     }
 
     #[TestWith(['(1,2)', '(1,2)'])]
@@ -59,7 +59,7 @@ final class VectorConverterTest extends TestCase
             . '" as the PostgreSQL type "vector". Flow reads "vector" as a pgvector value. For another type with this name, call $client->converters()->unregister(\'vector\') or register a converter of your own.',
         );
 
-        new VectorConverter('vector')->fromDatabase($text);
+        new VectorCodec('vector')->fromDatabase($text);
     }
 
     /**
@@ -70,12 +70,12 @@ final class VectorConverterTest extends TestCase
     #[TestWith([[-0.5, 0.00001], '[-0.5,1.0E-5]'])]
     public function test_it_writes_a_list_of_numbers(array $vector, string $text): void
     {
-        static::assertSame($text, new VectorConverter('vector')->toDatabase($vector));
+        static::assertSame($text, new VectorCodec('vector')->toDatabase($vector));
     }
 
     public function test_it_reads_what_it_writes(): void
     {
-        $converter = new VectorConverter('vector');
+        $converter = new VectorCodec('vector');
 
         static::assertSame(
             [0.1, -2.0, 1.5e-30],
@@ -85,7 +85,7 @@ final class VectorConverterTest extends TestCase
 
     public function test_the_errors_name_the_type_of_the_converter(): void
     {
-        $converter = new VectorConverter('halfvec');
+        $converter = new VectorCodec('halfvec');
 
         try {
             $converter->fromDatabase('(1,2)');
@@ -101,7 +101,7 @@ final class VectorConverterTest extends TestCase
 
     public function test_it_writes_null_as_null(): void
     {
-        static::assertNull(new VectorConverter('vector')->toDatabase(null));
+        static::assertNull(new VectorCodec('vector')->toDatabase(null));
     }
 
     #[TestWith([NAN])]
@@ -113,7 +113,7 @@ final class VectorConverterTest extends TestCase
     {
         $this->expectExceptionObject(ValueConversionException::cannotConvert($element, 'vector element'));
 
-        new VectorConverter('vector')->toDatabase([1.0, $element]);
+        new VectorCodec('vector')->toDatabase([1.0, $element]);
     }
 
     #[TestWith(['[1,2]'])]
@@ -122,13 +122,13 @@ final class VectorConverterTest extends TestCase
     {
         $this->expectExceptionObject(ValueConversionException::cannotConvert($value, 'vector'));
 
-        new VectorConverter('vector')->toDatabase($value);
+        new VectorCodec('vector')->toDatabase($value);
     }
 
     public function test_its_type_names_and_flow_type(): void
     {
-        static::assertSame(['vector'], new VectorConverter('vector')->supportedTypes());
-        static::assertSame(['halfvec'], new VectorConverter('halfvec')->supportedTypes());
-        static::assertEquals(type_list(type_float()), new VectorConverter('vector')->flowType());
+        static::assertSame(['vector'], new VectorCodec('vector')->supportedTypeNames());
+        static::assertSame(['halfvec'], new VectorCodec('halfvec')->supportedTypeNames());
+        static::assertEquals(type_list(type_float()), new VectorCodec('vector')->flowType());
     }
 }

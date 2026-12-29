@@ -133,14 +133,14 @@ Behind PgBouncer, read the [PgBouncer note](/documentation/components/libs/postg
 
 `hstore`, `citext`, `ltree`, the pgvector types and the PostGIS types need no service. To read and write another
 type, for example a user enum, add the tag `flow.postgresql.value_converter` to a service that implements
-`TwoWayValueConverter`. The converter class is in
+`ValueCodec`. The converter class is in
 [Extension Types](/documentation/components/libs/postgresql/client-types.md#a-type-of-your-own). A tagged service for
 a default name, for example `vector`, replaces the default.
 
 ```yaml
 # config/services.yaml
 services:
-  App\Database\MoodConverter:
+  App\Database\MoodCodec:
     tags: ['flow.postgresql.value_converter']
 
   App\Reporting\StatusConverter:

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
 
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 
 use function array_map;
@@ -14,7 +14,7 @@ use function Flow\Types\DSL\type_list;
 use function implode;
 use function trim;
 
-final class PointConverter implements TwoWayValueConverter
+final class PointCodec implements ValueCodec
 {
     /**
      * @return Type<list<float>>
@@ -32,7 +32,7 @@ final class PointConverter implements TwoWayValueConverter
         return array_map(floatval(...), explode(',', trim($value, '()')));
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return ['point'];
     }

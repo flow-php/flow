@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Integration;
 
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\Operation;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MarkedTextConverter;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MarkedTextCodec;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyCodec;
 use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\Mood;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\PointConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodCodec;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\PointCodec;
 use Flow\ETL\Adapter\PostgreSql\Tests\IntegrationTestCase;
 use Flow\PostgreSql\Client\Types\Converter\MoneyConverter as DefaultMoneyConverter;
 use Flow\PostgreSql\QueryBuilder\Schema\ColumnType;
@@ -80,7 +80,7 @@ final class ExtensionTypesTest extends IntegrationTestCase
                 ->values(literal(1), literal('"a"=>"1"'), literal('Flow'), literal('happy')),
         );
 
-        $this->client->converters()->register(new MoodConverter());
+        $this->client->converters()->register(new MoodCodec());
     }
 
     protected function tearDown(): void
@@ -133,8 +133,8 @@ final class ExtensionTypesTest extends IntegrationTestCase
         $this->client->execute(
             insert()->into('flow_named_types')->columns('price', 'place')->values(literal('12.50'), literal('(1,2)')),
         );
-        $this->client->converters()->register(new MoneyConverter());
-        $this->client->converters()->register(new PointConverter());
+        $this->client->converters()->register(new MoneyCodec());
+        $this->client->converters()->register(new PointCodec());
 
         $schema = schema(
             float_schema('price', nullable: true),
@@ -254,7 +254,7 @@ final class ExtensionTypesTest extends IntegrationTestCase
                 ->column(column('price', ColumnType::custom('money'))),
         );
         $this->client->execute(grant(TablePrivilege::INSERT)->onTable('"Flow Types"."Prices"')->to('flow_write_only'));
-        $this->client->converters()->register(new MoneyConverter());
+        $this->client->converters()->register(new MoneyCodec());
         $this->client->execute(set_role('flow_write_only'));
 
         df()
@@ -298,7 +298,7 @@ final class ExtensionTypesTest extends IntegrationTestCase
 
     #[TestWith([true])]
     #[TestWith([false])]
-    public function test_an_update_by_a_text_key_matches_its_row_with_a_reader_for_text(bool $registeredFirst): void
+    public function test_an_update_by_a_text_key_matches_its_row_with_a_codec_for_text(bool $registeredFirst): void
     {
         $client = $this->autoCommitClient;
         $client->beginTransaction();
@@ -315,7 +315,7 @@ final class ExtensionTypesTest extends IntegrationTestCase
             );
 
             if ($registeredFirst) {
-                $client->converters()->register(new MarkedTextConverter());
+                $client->converters()->register(new MarkedTextCodec());
             }
 
             $loader = to_pgsql_table($client, 'flow_text_types')
@@ -323,7 +323,7 @@ final class ExtensionTypesTest extends IntegrationTestCase
                 ->withUpdateOptions(pgsql_update_options(['id']));
 
             if (!$registeredFirst) {
-                $client->converters()->register(new MarkedTextConverter());
+                $client->converters()->register(new MarkedTextCodec());
             }
 
             df()

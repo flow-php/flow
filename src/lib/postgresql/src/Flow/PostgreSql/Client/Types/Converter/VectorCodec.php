@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Client\Types\Converter;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 
 use function array_is_list;
@@ -23,7 +23,7 @@ use function str_ends_with;
 use function str_starts_with;
 use function substr;
 
-final readonly class VectorConverter implements TwoWayValueConverter
+final readonly class VectorCodec implements ValueCodec
 {
     public function __construct(
         private string $typeName,
@@ -57,7 +57,7 @@ final readonly class VectorConverter implements TwoWayValueConverter
         return $vector;
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [$this->typeName];
     }

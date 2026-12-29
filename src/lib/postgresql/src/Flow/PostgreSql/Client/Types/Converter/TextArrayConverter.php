@@ -17,7 +17,7 @@ use function is_string;
 
 final class TextArrayConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [
             ValueType::TEXT_ARRAY->typeName(),

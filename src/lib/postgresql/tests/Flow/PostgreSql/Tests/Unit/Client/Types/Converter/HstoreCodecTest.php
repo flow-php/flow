@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Tests\Unit\Client\Types\Converter;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -15,7 +15,7 @@ use function Flow\Types\DSL\type_map;
 use function Flow\Types\DSL\type_optional;
 use function Flow\Types\DSL\type_string;
 
-final class HstoreConverterTest extends TestCase
+final class HstoreCodecTest extends TestCase
 {
     public static function provide_database_texts(): Generator
     {
@@ -38,7 +38,7 @@ final class HstoreConverterTest extends TestCase
     #[DataProvider('provide_database_texts')]
     public function test_it_reads_the_database_text(string $text, array $map): void
     {
-        static::assertSame($map, new HstoreConverter()->fromDatabase($text));
+        static::assertSame($map, new HstoreCodec()->fromDatabase($text));
     }
 
     /**
@@ -47,7 +47,7 @@ final class HstoreConverterTest extends TestCase
     #[DataProvider('provide_database_texts')]
     public function test_it_writes_the_same_text(string $text, array $map): void
     {
-        static::assertSame($text, new HstoreConverter()->toDatabase($map));
+        static::assertSame($text, new HstoreCodec()->toDatabase($map));
     }
 
     #[TestWith(['(1,2)'])]
@@ -67,29 +67,29 @@ final class HstoreConverterTest extends TestCase
             'a value of the hstore extension',
         ));
 
-        new HstoreConverter()->fromDatabase($text);
+        new HstoreCodec()->fromDatabase($text);
     }
 
     public function test_it_writes_null_as_null(): void
     {
-        static::assertNull(new HstoreConverter()->toDatabase(null));
+        static::assertNull(new HstoreCodec()->toDatabase(null));
     }
 
     public function test_it_refuses_a_value_that_is_not_a_map(): void
     {
         $this->expectExceptionObject(ValueConversionException::cannotConvert('a', 'hstore'));
 
-        new HstoreConverter()->toDatabase('a');
+        new HstoreCodec()->toDatabase('a');
     }
 
     public function test_a_numeric_key_is_read_as_an_integer_key(): void
     {
-        static::assertSame([1 => 'x'], new HstoreConverter()->fromDatabase('"1"=>"x"'));
+        static::assertSame([1 => 'x'], new HstoreCodec()->fromDatabase('"1"=>"x"'));
     }
 
     public function test_an_integer_key_is_written_as_its_text(): void
     {
-        static::assertSame('"1"=>"x", "b"=>NULL, "-1"=>"y"', new HstoreConverter()->toDatabase([
+        static::assertSame('"1"=>"x", "b"=>NULL, "-1"=>"y"', new HstoreCodec()->toDatabase([
             1 => 'x',
             'b' => null,
             -1 => 'y',
@@ -98,7 +98,7 @@ final class HstoreConverterTest extends TestCase
 
     public function test_numeric_keys_survive_the_round_trip(): void
     {
-        $converter = new HstoreConverter();
+        $converter = new HstoreCodec();
 
         static::assertSame(
             [0 => 'x', 1 => 'y', '01' => 'z'],
@@ -110,12 +110,12 @@ final class HstoreConverterTest extends TestCase
     {
         $this->expectExceptionObject(ValueConversionException::cannotConvert(1, 'hstore value'));
 
-        new HstoreConverter()->toDatabase(['a' => 1]);
+        new HstoreCodec()->toDatabase(['a' => 1]);
     }
 
     public function test_its_type_name_and_flow_type(): void
     {
-        static::assertSame(['hstore'], new HstoreConverter()->supportedTypes());
-        static::assertEquals(type_map(type_string(), type_optional(type_string())), new HstoreConverter()->flowType());
+        static::assertSame(['hstore'], new HstoreCodec()->supportedTypeNames());
+        static::assertEquals(type_map(type_string(), type_optional(type_string())), new HstoreCodec()->flowType());
     }
 }

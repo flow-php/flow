@@ -19,7 +19,7 @@ use Flow\ETL\IO\Loader\Datastore\DatastoreLoader;
 use Flow\ETL\Values\Column\Backend;
 use Flow\ETL\Values\Rows;
 use Flow\PostgreSql\Client\Client;
-use Flow\PostgreSql\Client\Types\Converter\ConvertedArrayConverter;
+use Flow\PostgreSql\Client\Types\Converter\ArrayConverter;
 use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\PostgreSql\Client\Types\ValueType;
 use Flow\PostgreSql\QueryBuilder\QualifiedIdentifier;
@@ -56,7 +56,7 @@ use function substr;
 final class PostgreSqlLoader implements DatastoreLoader
 {
     /** @var null|array<string, ValueConverter> */
-    private ?array $tableColumnConverters = null;
+    private ?array $tableTableConverters = null;
 
     private ?DeleteOptions $deleteOptions = null;
 
@@ -75,11 +75,11 @@ final class PostgreSqlLoader implements DatastoreLoader
     ) {
         $converters = $this->client->converters();
 
-        if ($converters->reader(ValueType::TEXT->typeName()) === null) {
+        if ($converters->codecFor(ValueType::TEXT->typeName()) === null) {
             $converters->register(new EnumConverter());
         }
 
-        if ($converters->reader(ValueType::XML->typeName()) === null) {
+        if ($converters->codecFor(ValueType::XML->typeName()) === null) {
             $converters->register(new XMLConverter());
         }
     }
@@ -149,10 +149,10 @@ final class PostgreSqlLoader implements DatastoreLoader
         return $this;
     }
 
-    private function columnConverters(): ColumnConverters
+    private function tableConverters(): TableConverters
     {
-        return new ColumnConverters(
-            $this->tableColumnConverters ??= $this->readTableColumnConverters(),
+        return new TableConverters(
+            $this->tableTableConverters ??= $this->readTableTableConverters(),
             $this->client->converters(),
             $this->typesMap,
         );
@@ -161,30 +161,30 @@ final class PostgreSqlLoader implements DatastoreLoader
     /**
      * @return array<string, ValueConverter>
      */
-    private function readTableColumnConverters(): array
+    private function readTableTableConverters(): array
     {
         $converters = $this->client->converters();
 
-        if ($converters->readerTypeNames() === []) {
+        if ($converters->codecTypeNames() === []) {
             return [];
         }
 
-        $columnConverters = [];
+        $byColumn = [];
 
         foreach ($this->client->fetchAll($this->columnTypesQuery()) as $row) {
             $column = type_string()->assert($row['column_name']);
             $typeName = type_string()->assert($row['type_name']);
-            $reader = $converters->reader($typeName);
-            $elementReader = str_starts_with($typeName, '_') ? $converters->reader(substr($typeName, 1)) : null;
+            $codec = $converters->codecFor($typeName);
+            $elementCodec = str_starts_with($typeName, '_') ? $converters->codecFor(substr($typeName, 1)) : null;
 
-            if ($reader !== null) {
-                $columnConverters[$column] = $reader;
-            } elseif ($elementReader !== null) {
-                $columnConverters[$column] = new ConvertedArrayConverter($elementReader, substr($typeName, 1));
+            if ($codec !== null) {
+                $byColumn[$column] = $codec;
+            } elseif ($elementCodec !== null) {
+                $byColumn[$column] = new ArrayConverter($elementCodec, substr($typeName, 1));
             }
         }
 
-        return $columnConverters;
+        return $byColumn;
     }
 
     private function columnTypesQuery(): Sql
@@ -229,17 +229,17 @@ final class PostgreSqlLoader implements DatastoreLoader
 
         $builder = new DeleteQueryBuilder($this->table);
         $schema = $rows->schema();
-        $columnConverters = $this->columnConverters();
+        $tableConverters = $this->tableConverters();
 
         foreach ($this->encoder()->encode($rows) as $values) {
-            [$query, $params] = $builder->build($values, $schema, $columnConverters, $deleteOptions);
+            [$query, $params] = $builder->build($values, $schema, $tableConverters, $deleteOptions);
             $this->client->execute($query, $params);
         }
     }
 
     private function insertRows(Rows $rows): void
     {
-        $columnConverters = $this->columnConverters();
+        $tableConverters = $this->tableConverters();
         // PQ_QUERY_PARAM_MAX_LIMIT: an INSERT binds one parameter per column per row
         $maxRows = max(1, intdiv(65_535, $rows->schema()->count()));
 
@@ -249,7 +249,7 @@ final class PostgreSqlLoader implements DatastoreLoader
                 $this->encoder()->columns($rows),
                 $rows->count(),
                 $rows->schema(),
-                $columnConverters,
+                $tableConverters,
                 $this->insertOptions,
             );
             $this->client->execute($query, $params);
@@ -271,7 +271,7 @@ final class PostgreSqlLoader implements DatastoreLoader
                     $this->encoder()->columns($chunk),
                     $chunk->count(),
                     $chunk->schema(),
-                    $columnConverters,
+                    $tableConverters,
                     $this->insertOptions,
                 );
                 $this->client->execute($query, $params);
@@ -323,10 +323,10 @@ final class PostgreSqlLoader implements DatastoreLoader
 
         $builder = new UpdateQueryBuilder($this->table);
         $schema = $rows->schema();
-        $columnConverters = $this->columnConverters();
+        $tableConverters = $this->tableConverters();
 
         foreach ($this->encoder()->encode($rows) as $values) {
-            [$query, $params] = $builder->build($values, $schema, $columnConverters, $updateOptions);
+            [$query, $params] = $builder->build($values, $schema, $tableConverters, $updateOptions);
 
             if ($query !== null) {
                 $this->client->execute($query, $params);

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter;
 
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 
 use function Flow\Types\DSL\type_enum;
 
-final class MoodConverter implements TwoWayValueConverter
+final class MoodCodec implements ValueCodec
 {
     /**
      * @return Type<Mood>
@@ -24,7 +24,7 @@ final class MoodConverter implements TwoWayValueConverter
         return Mood::from($value);
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return ['mood'];
     }

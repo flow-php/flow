@@ -867,10 +867,10 @@ final class PgSqlClient implements Client
     {
         $types = [];
         $streamed = [eq(col('typcategory'), literal('A')), lt(col('oid'), literal(16384))];
-        $readerTypeNames = $this->valueConverters->readerTypeNames();
+        $codecTypeNames = $this->valueConverters->codecTypeNames();
 
-        if ($readerTypeNames !== []) {
-            $streamed[] = in_(col('typname'), array_map(literal(...), $readerTypeNames));
+        if ($codecTypeNames !== []) {
+            $streamed[] = in_(col('typname'), array_map(literal(...), $codecTypeNames));
         }
 
         foreach ($this->fetchAll(

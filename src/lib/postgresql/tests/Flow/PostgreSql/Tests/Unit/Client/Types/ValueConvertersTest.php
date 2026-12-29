@@ -6,25 +6,25 @@ namespace Flow\PostgreSql\Tests\Unit\Client\Types;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
 use Flow\PostgreSql\Client\Types\Converter\BooleanConverter;
-use Flow\PostgreSql\Client\Types\Converter\DatabaseTextConverter;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\Converter\IntArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\IntegerConverter;
 use Flow\PostgreSql\Client\Types\Converter\JsonConverter;
 use Flow\PostgreSql\Client\Types\Converter\MoneyConverter;
 use Flow\PostgreSql\Client\Types\Converter\StringConverter;
 use Flow\PostgreSql\Client\Types\Converter\TextArrayConverter;
+use Flow\PostgreSql\Client\Types\Converter\TextCodec;
 use Flow\PostgreSql\Client\Types\Converter\TimestampConverter;
 use Flow\PostgreSql\Client\Types\Converter\TimestampTzConverter;
 use Flow\PostgreSql\Client\Types\Converter\UuidArrayConverter;
 use Flow\PostgreSql\Client\Types\Converter\UuidConverter;
-use Flow\PostgreSql\Client\Types\Converter\VectorConverter;
+use Flow\PostgreSql\Client\Types\Converter\VectorCodec;
 use Flow\PostgreSql\Client\Types\PostgreSqlVersion;
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\PostgreSql\Client\Types\ValueConverter;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Client\Types\ValueType;
-use Flow\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
+use Flow\PostgreSql\Tests\Fixtures\Converter\MoodCodec;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
@@ -83,7 +83,7 @@ final class ValueConvertersTest extends TestCase
         $converters = ValueConverters::create();
 
         $customConverter = new class implements ValueConverter {
-            public function supportedTypes(): array
+            public function supportedTypeNames(): array
             {
                 return [ValueType::XML->typeName()];
             }
@@ -102,25 +102,25 @@ final class ValueConvertersTest extends TestCase
         static::assertSame($customConverter, $converters->forValueType(ValueType::XML));
     }
 
-    public function test_a_two_way_converter_is_the_reader_of_its_type(): void
+    public function test_a_codec_is_found_by_its_type_name(): void
     {
         $converters = new ValueConverters();
-        $hstore = new HstoreConverter();
+        $hstore = new HstoreCodec();
         $converters->register($hstore);
-        $converters->register(new VectorConverter('vector'));
-        $converters->register(new MoodConverter());
+        $converters->register(new VectorCodec('vector'));
+        $converters->register(new MoodCodec());
 
-        static::assertSame($hstore, $converters->reader('hstore'));
-        static::assertSame(['hstore', 'vector', 'mood'], $converters->readerTypeNames());
+        static::assertSame($hstore, $converters->codecFor('hstore'));
+        static::assertSame(['hstore', 'vector', 'mood'], $converters->codecTypeNames());
     }
 
-    public function test_a_write_only_converter_is_not_a_reader(): void
+    public function test_a_write_only_converter_is_not_a_codec(): void
     {
         $converters = ValueConverters::create();
 
-        static::assertNull($converters->reader('int4'));
-        static::assertNull($converters->reader('mood'));
-        static::assertNotContains('int4', $converters->readerTypeNames());
+        static::assertNull($converters->codecFor('int4'));
+        static::assertNull($converters->codecFor('mood'));
+        static::assertNotContains('int4', $converters->codecTypeNames());
     }
 
     public function test_an_array_type_without_a_converter_uses_the_text_array_converter(): void
@@ -134,58 +134,58 @@ final class ValueConvertersTest extends TestCase
     public function test_the_last_registration_for_a_type_name_wins(): void
     {
         $converters = new ValueConverters();
-        $last = new HstoreConverter();
-        $converters->register(new HstoreConverter());
+        $last = new HstoreCodec();
+        $converters->register(new HstoreCodec());
         $converters->register($last);
 
-        static::assertSame($last, $converters->reader('hstore'));
-        static::assertSame(['hstore'], $converters->readerTypeNames());
+        static::assertSame($last, $converters->codecFor('hstore'));
+        static::assertSame(['hstore'], $converters->codecTypeNames());
     }
 
-    public function test_a_write_only_converter_replaces_the_reader_of_its_type(): void
+    public function test_a_write_only_converter_replaces_the_codec_of_its_type(): void
     {
         $converters = ValueConverters::create();
-        $reader = static::createStub(TwoWayValueConverter::class);
-        $reader->method('supportedTypes')->willReturn(['money']);
-        $converters->register($reader);
+        $codec = static::createStub(ValueCodec::class);
+        $codec->method('supportedTypeNames')->willReturn(['money']);
+        $converters->register($codec);
 
-        static::assertSame($reader, $converters->reader('money'));
-        static::assertSame($reader, $converters->forValueType(ValueType::MONEY));
+        static::assertSame($codec, $converters->codecFor('money'));
+        static::assertSame($codec, $converters->forValueType(ValueType::MONEY));
 
         $converters->register(new MoneyConverter());
 
-        static::assertNull($converters->reader('money'));
+        static::assertNull($converters->codecFor('money'));
         static::assertInstanceOf(MoneyConverter::class, $converters->forValueType(ValueType::MONEY));
     }
 
     #[TestWith(['int4'])]
     #[TestWith(['_int4'])]
-    public function test_register_refuses_a_reader_for_a_type_that_flow_reads(string $typeName): void
+    public function test_register_refuses_a_codec_for_a_type_that_flow_reads(string $typeName): void
     {
-        $reader = static::createStub(TwoWayValueConverter::class);
-        $reader->method('supportedTypes')->willReturn([$typeName]);
+        $codec = static::createStub(ValueCodec::class);
+        $codec->method('supportedTypeNames')->willReturn([$typeName]);
 
         $this->expectException(ValueConversionException::class);
         $this->expectExceptionMessageIs(
-            "Flow already reads the PostgreSQL type \"{$typeName}\", so a TwoWayValueConverter cannot be registered for it. To change how the type is written, register a ValueConverter for \"{$typeName}\".",
+            "Flow already reads the PostgreSQL type \"{$typeName}\", so a ValueCodec cannot be registered for it. To change how the type is written, register a ValueConverter for \"{$typeName}\".",
         );
 
-        ValueConverters::create()->register($reader);
+        ValueConverters::create()->register($codec);
     }
 
     /**
      * @param class-string<ValueConverter> $class
      */
-    #[TestWith([TwoWayValueConverter::class])]
+    #[TestWith([ValueCodec::class])]
     #[TestWith([ValueConverter::class])]
     public function test_register_refuses_a_converter_for_an_array_of_an_extension_type(string $class): void
     {
         $converter = static::createStub($class);
-        $converter->method('supportedTypes')->willReturn(['_vector']);
+        $converter->method('supportedTypeNames')->willReturn(['_vector']);
 
         $this->expectException(ValueConversionException::class);
         $this->expectExceptionMessageIs(
-            'Flow takes no converter for the PostgreSQL array type "_vector". Register a TwoWayValueConverter for the element type "vector", and Flow reads its arrays with that converter.',
+            'Flow takes no converter for the PostgreSQL array type "_vector". Register a ValueCodec for the element type "vector", and Flow reads its arrays with that converter.',
         );
 
         ValueConverters::create()->register($converter);
@@ -194,12 +194,12 @@ final class ValueConvertersTest extends TestCase
     /**
      * @param class-string<ValueConverter> $class
      */
-    #[TestWith([TwoWayValueConverter::class])]
+    #[TestWith([ValueCodec::class])]
     #[TestWith([ValueConverter::class])]
     public function test_register_refuses_a_converter_for_an_array_that_flow_reads(string $class): void
     {
         $converter = static::createStub($class);
-        $converter->method('supportedTypes')->willReturn(['_timestamp']);
+        $converter->method('supportedTypeNames')->willReturn(['_timestamp']);
 
         $this->expectException(ValueConversionException::class);
         $this->expectExceptionMessageIs(
@@ -212,14 +212,14 @@ final class ValueConvertersTest extends TestCase
     public function test_a_refused_converter_is_not_registered_for_any_of_its_types(): void
     {
         $converters = new ValueConverters();
-        $reader = static::createStub(TwoWayValueConverter::class);
-        $reader->method('supportedTypes')->willReturn(['money', 'int4']);
+        $codec = static::createStub(ValueCodec::class);
+        $codec->method('supportedTypeNames')->willReturn(['money', 'int4']);
 
         try {
-            $converters->register($reader);
+            $converters->register($codec);
             static::fail('The converter was accepted.');
         } catch (ValueConversionException) {
-            static::assertSame([], $converters->readerTypeNames());
+            static::assertSame([], $converters->codecTypeNames());
             static::assertFalse($converters->has(ValueType::MONEY));
             static::assertFalse($converters->has(ValueType::INT4));
         }
@@ -229,7 +229,7 @@ final class ValueConvertersTest extends TestCase
     {
         $converters = ValueConverters::create();
         $writer = static::createStub(ValueConverter::class);
-        $writer->method('supportedTypes')->willReturn(['int4']);
+        $writer->method('supportedTypeNames')->willReturn(['int4']);
         $converters->register($writer);
 
         static::assertSame($writer, $converters->forValueType(ValueType::INT4));
@@ -238,65 +238,65 @@ final class ValueConvertersTest extends TestCase
     public function test_register_refuses_a_write_only_converter_for_an_extension_type(): void
     {
         $writer = static::createStub(ValueConverter::class);
-        $writer->method('supportedTypes')->willReturn(['hstore']);
+        $writer->method('supportedTypeNames')->willReturn(['hstore']);
 
         $this->expectException(ValueConversionException::class);
         $this->expectExceptionMessageIs(
-            'Flow never uses a write-only ValueConverter for the PostgreSQL type "hstore", because the type is not built in. Implement TwoWayValueConverter for an extension type. For a built-in type, compare the name with pg_type.typname, for example "int4" and not "int".',
+            'Flow never uses a write-only ValueConverter for the PostgreSQL type "hstore", because the type is not built in. Implement ValueCodec for an extension type. For a built-in type, compare the name with pg_type.typname, for example "int4" and not "int".',
         );
 
         ValueConverters::create()->register($writer);
     }
 
-    public function test_unregister_by_type_name_removes_the_reader(): void
+    public function test_unregister_by_type_name_removes_the_codec(): void
     {
         $converters = new ValueConverters();
-        $converters->register(new HstoreConverter());
+        $converters->register(new HstoreCodec());
         $converters->unregister('hstore');
 
-        static::assertNull($converters->reader('hstore'));
-        static::assertSame([], $converters->readerTypeNames());
+        static::assertNull($converters->codecFor('hstore'));
+        static::assertSame([], $converters->codecTypeNames());
     }
 
     /**
-     * @param class-string<TwoWayValueConverter> $class
+     * @param class-string<ValueCodec> $class
      */
-    #[TestWith(['hstore', HstoreConverter::class])]
-    #[TestWith(['citext', DatabaseTextConverter::class])]
-    #[TestWith(['ltree', DatabaseTextConverter::class])]
-    #[TestWith(['vector', VectorConverter::class])]
-    #[TestWith(['halfvec', VectorConverter::class])]
-    #[TestWith(['sparsevec', DatabaseTextConverter::class])]
-    #[TestWith(['geometry', DatabaseTextConverter::class])]
-    #[TestWith(['geography', DatabaseTextConverter::class])]
-    public function test_create_registers_a_reader_for_an_extension_type(string $typeName, string $class): void
+    #[TestWith(['hstore', HstoreCodec::class])]
+    #[TestWith(['citext', TextCodec::class])]
+    #[TestWith(['ltree', TextCodec::class])]
+    #[TestWith(['vector', VectorCodec::class])]
+    #[TestWith(['halfvec', VectorCodec::class])]
+    #[TestWith(['sparsevec', TextCodec::class])]
+    #[TestWith(['geometry', TextCodec::class])]
+    #[TestWith(['geography', TextCodec::class])]
+    public function test_create_registers_a_codec_for_an_extension_type(string $typeName, string $class): void
     {
-        static::assertInstanceOf($class, ValueConverters::create()->reader($typeName));
+        static::assertInstanceOf($class, ValueConverters::create()->codecFor($typeName));
     }
 
-    public function test_an_empty_registry_has_no_readers(): void
+    public function test_an_empty_registry_has_no_codecs(): void
     {
-        static::assertSame([], new ValueConverters()->readerTypeNames());
+        static::assertSame([], new ValueConverters()->codecTypeNames());
     }
 
-    public function test_unregister_removes_one_type_of_a_default_reader(): void
+    public function test_unregister_removes_one_type_of_a_default_codec(): void
     {
         $converters = ValueConverters::create();
         $converters->unregister('vector');
 
-        static::assertNull($converters->reader('vector'));
-        static::assertInstanceOf(VectorConverter::class, $converters->reader('halfvec'));
+        static::assertNull($converters->codecFor('vector'));
+        static::assertInstanceOf(VectorCodec::class, $converters->codecFor('halfvec'));
     }
 
-    public function test_register_replaces_one_type_of_a_default_reader(): void
+    public function test_register_replaces_one_type_of_a_default_codec(): void
     {
         $converters = ValueConverters::create();
-        $reader = static::createStub(TwoWayValueConverter::class);
-        $reader->method('supportedTypes')->willReturn(['vector']);
-        $converters->register($reader);
+        $codec = static::createStub(ValueCodec::class);
+        $codec->method('supportedTypeNames')->willReturn(['vector']);
+        $converters->register($codec);
 
-        static::assertSame($reader, $converters->reader('vector'));
-        static::assertInstanceOf(VectorConverter::class, $converters->reader('halfvec'));
+        static::assertSame($codec, $converters->codecFor('vector'));
+        static::assertInstanceOf(VectorCodec::class, $converters->codecFor('halfvec'));
     }
 
     public function test_unregister_removes_converter(): void

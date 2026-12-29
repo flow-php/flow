@@ -14,7 +14,7 @@ use function is_string;
 
 final class NumericConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::NUMERIC->typeName()];
     }

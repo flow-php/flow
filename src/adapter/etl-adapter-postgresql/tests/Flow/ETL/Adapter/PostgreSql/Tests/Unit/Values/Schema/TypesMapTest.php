@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\Values\Schema;
 
 use Flow\ETL\Adapter\PostgreSql\Foundation\Exception\TypeMappingException;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoneyCodec;
 use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\Mood;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodConverter;
-use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\PointConverter;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\MoodCodec;
+use Flow\ETL\Adapter\PostgreSql\Tests\Fixtures\Converter\PointCodec;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ResultCaster;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use Flow\PostgreSql\Client\Types\ValueType;
@@ -152,7 +152,7 @@ final class TypesMapTest extends TestCase
     {
         $this->expectException(TypeMappingException::class);
         $this->expectExceptionMessageIs(
-            'PostgreSQL type "mood" has no Flow type. Register a TwoWayValueConverter for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().',
+            'PostgreSQL type "mood" has no Flow type. Register a ValueCodec for the type "mood" with $client->converters()->register(), and pass $client->converters() to pgsql_table_to_flow_schema().',
         );
 
         new TypesMap()->toFlowType(column_type_from_string('mood'), ValueConverters::create());
@@ -160,7 +160,7 @@ final class TypesMapTest extends TestCase
 
     public function test_a_registered_converter_wins_over_the_flow_type_of_a_named_type(): void
     {
-        $converters = new ValueConverters([new MoneyConverter(), new PointConverter()]);
+        $converters = new ValueConverters([new MoneyCodec(), new PointCodec()]);
         $map = new TypesMap();
 
         foreach ([
@@ -175,7 +175,7 @@ final class TypesMapTest extends TestCase
 
     public function test_a_registered_converter_gives_the_flow_type_of_its_type(): void
     {
-        $converters = new ValueConverters([new HstoreConverter(), new MoodConverter()]);
+        $converters = new ValueConverters([new HstoreCodec(), new MoodCodec()]);
         $map = new TypesMap();
 
         foreach ([

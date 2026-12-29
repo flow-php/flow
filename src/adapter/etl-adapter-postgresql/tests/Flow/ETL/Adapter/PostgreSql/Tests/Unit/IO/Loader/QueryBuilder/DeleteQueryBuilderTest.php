@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\PostgreSql\Tests\Unit\IO\Loader\QueryBuilder;
 
-use Flow\ETL\Adapter\PostgreSql\IO\Loader\ColumnConverters;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\LoaderOptions\DeleteOptions;
 use Flow\ETL\Adapter\PostgreSql\IO\Loader\QueryBuilder\DeleteQueryBuilder;
+use Flow\ETL\Adapter\PostgreSql\IO\Loader\TableConverters;
 use Flow\ETL\Adapter\PostgreSql\Values\Schema\TypesMap;
 use Flow\ETL\Foundation\Exception\RuntimeException;
-use Flow\PostgreSql\Client\Types\Converter\HstoreConverter;
+use Flow\PostgreSql\Client\Types\Converter\HstoreCodec;
 use Flow\PostgreSql\Client\Types\ValueConverters;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +29,7 @@ final class DeleteQueryBuilderTest extends TestCase
         [$_query, $params] = $builder->build(
             ['id' => 1],
             schema(int_schema('id')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new DeleteOptions(['id']),
         );
 
@@ -45,8 +45,8 @@ final class DeleteQueryBuilderTest extends TestCase
                 map_schema('empty', type_map(type_string(), type_string()), nullable: true),
                 int_schema('id'),
             ),
-            new ColumnConverters(
-                ['tags' => new HstoreConverter(), 'empty' => new HstoreConverter()],
+            new TableConverters(
+                ['tags' => new HstoreCodec(), 'empty' => new HstoreCodec()],
                 ValueConverters::create(),
                 new TypesMap(),
             ),
@@ -63,7 +63,7 @@ final class DeleteQueryBuilderTest extends TestCase
         [$query, $params] = $builder->build(
             ['id' => 1],
             schema(int_schema('id')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new DeleteOptions(['id']),
         );
 
@@ -83,7 +83,7 @@ final class DeleteQueryBuilderTest extends TestCase
         $builder->build(
             ['id' => 1],
             schema(int_schema('id')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new DeleteOptions([]),
         );
     }
@@ -98,7 +98,7 @@ final class DeleteQueryBuilderTest extends TestCase
         $builder->build(
             ['name' => 'Alice'],
             schema(str_schema('name')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new DeleteOptions(['id']),
         );
     }
@@ -110,7 +110,7 @@ final class DeleteQueryBuilderTest extends TestCase
         [$query, $params] = $builder->build(
             ['order_id' => 1, 'product_id' => 2],
             schema(int_schema('order_id'), int_schema('product_id')),
-            new ColumnConverters([], ValueConverters::create(), new TypesMap()),
+            new TableConverters([], ValueConverters::create(), new TypesMap()),
             new DeleteOptions(['order_id', 'product_id']),
         );
 

@@ -56,7 +56,7 @@ final class IntegerConverterTest extends TestCase
     public function test_supported_types(): void
     {
         $converter = new IntegerConverter();
-        $types = $converter->supportedTypes();
+        $types = $converter->supportedTypeNames();
 
         static::assertContains(ValueType::INT2->typeName(), $types);
         static::assertContains(ValueType::INT4->typeName(), $types);

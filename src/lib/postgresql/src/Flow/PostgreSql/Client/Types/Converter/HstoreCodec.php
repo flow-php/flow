@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flow\PostgreSql\Client\Types\Converter;
 
 use Flow\PostgreSql\Client\Exception\ValueConversionException;
-use Flow\PostgreSql\Client\Types\TwoWayValueConverter;
+use Flow\PostgreSql\Client\Types\ValueCodec;
 use Flow\Types\Type;
 
 use function addcslashes;
@@ -21,7 +21,7 @@ use function strcspn;
 use function strlen;
 use function substr;
 
-final class HstoreConverter implements TwoWayValueConverter
+final class HstoreCodec implements ValueCodec
 {
     /**
      * @return Type<array<int|string, null|string>>
@@ -72,7 +72,7 @@ final class HstoreConverter implements TwoWayValueConverter
         return $map;
     }
 
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return ['hstore'];
     }

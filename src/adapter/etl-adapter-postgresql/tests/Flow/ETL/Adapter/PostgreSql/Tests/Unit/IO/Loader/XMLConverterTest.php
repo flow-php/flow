@@ -59,6 +59,6 @@ final class XMLConverterTest extends TestCase
     {
         $converter = new XMLConverter();
 
-        static::assertSame([ValueType::XML->typeName()], $converter->supportedTypes());
+        static::assertSame([ValueType::XML->typeName()], $converter->supportedTypeNames());
     }
 }

@@ -17,7 +17,7 @@ use const JSON_THROW_ON_ERROR;
 
 final class JsonConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [
             ValueType::JSON->typeName(),

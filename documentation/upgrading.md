@@ -140,16 +140,16 @@ A custom implementation that cannot guarantee `replace()` throws `RuntimeExcepti
 | `arrayMerge()` of two maps appends the integer keys with new numbers                                         | the maps merge by key, the right map wins, and the result is a map                                                               |
 | `arrayMerge()` of a map with a list, a structure, a json or a map without a common value type gives an array | throws `SchemaNotDerivableException`. Cast the other operand to a map, or use `arrayValues()` on the map to merge it with a list |
 
-### 17) `flow-php/postgresql` - `ValueConverter::supportedTypes()` returns type names
+### 17) `flow-php/postgresql` - `ValueConverter::supportedTypes()` becomes `supportedTypeNames()`
 
-| Before                                                           | After                                                                    |
-|------------------------------------------------------------------|--------------------------------------------------------------------------|
-| `supportedTypes()` returns `array<ValueType>`                    | returns `list<string>`, the type names as in `pg_type.typname`           |
-| `return [ValueType::MONEY, ValueType::NUMERIC];`                 | `return [ValueType::MONEY->typeName(), ValueType::NUMERIC->typeName()];` |
-| `new PgSqlCursor($result, $context)`                             | `new PgSqlCursor($result, $context, $resultCaster)`                      |
-| `ResultCaster::cast()` returns `array\|bool\|float\|int\|string` | returns `mixed`                                                          |
-| `new ResultCaster()` reads only the built-in types               | `new ResultCaster($converters)` also reads the types of `$converters`    |
-| `TypesMap::map($column, $type, $value)`                          | `new TypedValue($value, $typesMap->valueType($column, $type))`           |
+| Before                                                           | After                                                                           |
+|------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| `supportedTypes()` returns `array<ValueType>`                    | `supportedTypeNames()` returns `list<string>`, the names as in `pg_type.typname` |
+| `return [ValueType::MONEY, ValueType::NUMERIC];`                 | `return [ValueType::MONEY->typeName(), ValueType::NUMERIC->typeName()];`        |
+| `new PgSqlCursor($result, $context)`                             | `new PgSqlCursor($result, $context, $resultCaster)`                             |
+| `ResultCaster::cast()` returns `array\|bool\|float\|int\|string` | returns `mixed`                                                                 |
+| `new ResultCaster()` reads only the built-in types               | `new ResultCaster($converters)` also reads the types of `$converters`           |
+| `TypesMap::map($column, $type, $value)`                          | `new TypedValue($value, $typesMap->valueType($column, $type))`                  |
 
 ---
 

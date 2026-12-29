@@ -18,7 +18,7 @@ use function is_string;
  */
 final class TimestampConverter implements ValueConverter
 {
-    public function supportedTypes(): array
+    public function supportedTypeNames(): array
     {
         return [ValueType::TIMESTAMP->typeName()];
     }
