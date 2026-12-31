@@ -66,7 +66,7 @@ let
 
     meta = with lib; {
       description = "Flow PHP native extension (Rust) - native column backend, CSV/JSON readers, Parquet ETL through arrow-ext";
-      license = licenses.mit;
+      license = licenses.asl20;
     };
   };
 in

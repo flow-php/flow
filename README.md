@@ -103,3 +103,12 @@ Flow PHP is sponsored by:
     <td align="center"><a href="https://1password.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flow-php/flow/1.x/web/landing/assets/images/sponsors/1password-dark.svg"><img alt="1Password" src="https://raw.githubusercontent.com/flow-php/flow/1.x/web/landing/assets/images/sponsors/1password-light.svg" height="34"></picture></a></td>
   </tr>
 </table>
+
+## License
+
+Flow PHP is licensed under the [Apache License, Version 2.0](LICENSE) from version 0.50.0.
+Releases before 0.50.0 stay under the MIT license.
+
+## Trademark
+
+The [Flow PHP Trademark and Logo Policy](TRADEMARKS.md) says how you can use the Flow PHP name and logo.

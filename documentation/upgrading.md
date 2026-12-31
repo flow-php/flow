@@ -204,6 +204,15 @@ $client->converters()->unregister('hstore');
 | `new ResultSchema($typesMap)`                                                         | `new ResultSchema()`                                                                                               |
 | A query with a geometric or a `record` column throws `SchemaNotDerivableException`    | the column is read as string                                                                                       |
 
+### 21) All packages - the license changes from MIT to the Apache License 2.0
+
+| Before                                | After                                  |
+|---------------------------------------|----------------------------------------|
+| `"license": "MIT"` in `composer.json` | `"license": "Apache-2.0"`              |
+| `LICENSE` holds the MIT license       | `LICENSE` holds the Apache License 2.0 |
+
+Every release before 0.50.0 stays under the MIT license. Every release from 0.50.0 is under the Apache License 2.0.
+
 ---
 
 ## Upgrading from 0.48.x to 0.49.x

@@ -3,7 +3,7 @@
     "type": "php-ext",
     "description": "PHP extension in Rust with Apache Arrow and Parquet bindings for flow-php/parquet.",
     "keywords": ["arrow", "parquet", "extension", "rust", "native"],
-    "license": "MIT",
+    "license": "Apache-2.0",
     "require": {
         "php": "~8.5.0 || ~8.6.0"
     },

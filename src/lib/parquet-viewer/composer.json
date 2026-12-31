@@ -27,7 +27,7 @@
     "suggest": {
         "ext-arrow": "For high-performance Parquet reading/writing via Apache Arrow"
     },
-    "license": "MIT",
+    "license": "Apache-2.0",
     "autoload": {
         "psr-4": {
             "Flow\\": [

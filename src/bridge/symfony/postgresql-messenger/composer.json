@@ -17,7 +17,7 @@
         "optimize-autoloader": true,
         "sort-packages": true
     },
-    "license": "MIT",
+    "license": "Apache-2.0",
     "autoload": {
         "psr-4": {
             "Flow\\": [

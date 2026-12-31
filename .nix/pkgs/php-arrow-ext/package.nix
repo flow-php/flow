@@ -66,7 +66,7 @@ let
 
     meta = with lib; {
       description = "Apache Arrow and Parquet bindings for flow-php/parquet (Rust)";
-      license = licenses.mit;
+      license = licenses.asl20;
     };
   };
 in

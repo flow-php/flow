@@ -60,7 +60,7 @@ final class Listings
         [
             'id' => 'sponsoring',
             'heading' => 'Sponsoring',
-            'subtitle' => 'Flow PHP is MIT and free. Sponsoring funds the work that keeps it that way, and gets you into the sponsor-only channels on our Discord.',
+            'subtitle' => 'Flow PHP is open source and free. Sponsoring funds the work that keeps it that way, and gets you into the sponsor-only channels on our Discord.',
             'listings' => [
                 [
                     'name' => 'Sponsoring - 1 Month',

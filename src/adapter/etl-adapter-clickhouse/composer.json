@@ -1,7 +1,7 @@
 {
     "name": "flow-php/etl-adapter-clickhouse",
     "type": "library",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "description": "Flow adapter that reads and writes ClickHouse tables.",
     "keywords": [
         "clickhouse",
