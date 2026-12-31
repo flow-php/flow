@@ -1,7 +1,7 @@
 {
     "name": "flow-php/flow",
     "description": "Strongly typed data processing framework for PHP with a low memory footprint.",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "type": "library",
     "keywords": [
         "etl",

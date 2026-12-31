@@ -23,7 +23,7 @@
         "optimize-autoloader": true,
         "sort-packages": true
     },
-    "license": "MIT",
+    "license": "Apache-2.0",
     "autoload": {
         "files": [
             "src/Flow/Bridge/Symfony/HttpFoundation/functions.php"

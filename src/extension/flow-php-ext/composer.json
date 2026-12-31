@@ -3,7 +3,7 @@
     "type": "php-ext",
     "description": "PHP extension in Rust: the native column backend and CSV and JSON readers of Flow.",
     "keywords": ["serializer", "binary", "extension", "rust", "native", "dataframe"],
-    "license": "MIT",
+    "license": "Apache-2.0",
     "require": {
         "php": "~8.5.0 || ~8.6.0"
     },

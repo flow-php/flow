@@ -9,7 +9,7 @@
         "bundle"
     ],
     "homepage": "https://github.com/flow-php/flow",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "require": {
         "php": "~8.5.0 || ~8.6.0",
         "flow-php/clickhouse": "self.version",

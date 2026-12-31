@@ -152,7 +152,7 @@ final class HomeControllerTest extends WebTestCase
 
         $text = $crawler->filter('main')->text();
         // Sponsoring funds maintenance, it never buys or gates anything - the page must say so.
-        static::assertStringContainsString('going to stay MIT', $text);
+        static::assertStringContainsString('going to stay open source', $text);
         static::assertStringContainsString('even the smallest help', $text);
 
         static::assertGreaterThan(0, $crawler->filter('main a[href="/work-shop/#sponsoring"]')->count());
