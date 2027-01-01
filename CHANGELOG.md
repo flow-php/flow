@@ -1,4 +1,4 @@
-## [Unreleased] - 2026-12-31
+## [Unreleased] - 2027-01-01
 
 ### Added
 - [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow - Trademark and Logo Policy** - [@norberttech](https://github.com/norberttech)
@@ -40,6 +40,7 @@ and geography** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [a851cf](https://github.com/flow-php/flow/commit/a851cf7cec920a6e25c08839720c3cb6afa7a60c) - **chore(flow-php/flow): update dependencies for the 0.50.0 release** - [@norberttech](https://github.com/norberttech)
 - [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow - license of all packages from MIT to Apache-2.0, starting with 0.50.0** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - ValueConverter::supportedTypes() returns type names** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/etl-adapter-postgresql - loader picks the converter from the table column type** - [@norberttech](https://github.com/norberttech)
