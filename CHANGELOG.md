@@ -1,4 +1,4 @@
-## [Unreleased] - 2027-01-01
+## [0.50.0] - 2027-01-01
 
 ### Added
 - [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow - Trademark and Logo Policy** - [@norberttech](https://github.com/norberttech)
@@ -7,8 +7,7 @@
 - [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow-php-ext - LICENSE file** - [@norberttech](https://github.com/norberttech)
 - [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/pg-query-ext - LICENSE file** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - TwoWayValueConverter that reads a database value and names its Flow type** - [@norberttech](https://github.com/norberttech)
-- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - default converters for hstore, citext, ltree, vector, halfvec, sparsevec, geometry
-and geography** - [@norberttech](https://github.com/norberttech)
+- [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - default converters for hstore, citext, ltree, vector, halfvec, sparsevec, geometry and geography** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - ValueConverters::unregister()** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/etl-adapter-postgresql - loader and extractor support for extension types, also as arrays** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/symfony-postgresql-bundle - tagged value converters are registered on the client** - [@norberttech](https://github.com/norberttech)
@@ -44,8 +43,7 @@ and geography** - [@norberttech](https://github.com/norberttech)
 - [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow - license of all packages from MIT to Apache-2.0, starting with 0.50.0** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - ValueConverter::supportedTypes() returns type names** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/etl-adapter-postgresql - loader picks the converter from the table column type** - [@norberttech](https://github.com/norberttech)
-- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - MapType returns array<int|TKey, TValue> and never casts
-a key** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - MapType returns array and never casts a key** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arrayMerge() merges two maps by key and refuses a map with a non-map** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arraySort() with Sort::shuffle refuses flags** - [@norberttech](https://github.com/norberttech)
 - [#2868](https://github.com/flow-php/flow/pull/2868) - **flow-php/postgresql - SequentialVersionGenerator takes the migration repository** - [@norberttech](https://github.com/norberttech)
@@ -81,9 +79,8 @@ a key** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Playground controllers load lazily** - [@norberttech](https://github.com/norberttech)
 
 ### Fixed
-- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - map<string, V> accepts numeric keys like "1"** - [@norberttech](https://github.com/norberttech)
-- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arrayMerge(), arrayMergeCollection(),
-arrayReverse() and arraySort() keep the keys of a map** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - map accepts numeric keys like "1"** - [@norberttech](https://github.com/norberttech)
+- [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - arrayMerge(), arrayMergeCollection(), arrayReverse() and arraySort() keep the keys of a map** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - Floe writes an integer key of a text key map** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/etl - numeric partition names and metadata keys** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/parquet - an integer key of a text key map is written as text** - [@norberttech](https://github.com/norberttech)
