@@ -118,6 +118,7 @@ final class CSVFixtureContext
             if (!in_array(
                 $name,
                 [
+                    'corrupted/orders.csv',
                     'corrupted_row.csv',
                     'file_with_empty_columns.csv',
                     'file_with_empty_headers.csv',

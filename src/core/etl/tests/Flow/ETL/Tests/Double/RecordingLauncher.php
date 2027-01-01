@@ -25,7 +25,7 @@ final class RecordingLauncher implements Launcher
     public array $reads = [];
 
     /**
-     * @var list<array{Sniffer, int, Progress}>
+     * @var list<array{Sniffer, int<0, max>, Progress}>
      */
     public array $sniffs = [];
 

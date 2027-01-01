@@ -49,12 +49,14 @@ use Flow\ETL\IO\Loader\StreamLoader\Output;
 use Flow\ETL\IO\Loader\StreamLoader\Type;
 use Flow\ETL\Kernels\Sort\ExternalSortConfig;
 use Flow\ETL\Kernels\Sort\MemorySortConfig;
+use Flow\ETL\Kernels\Sort\RunIndex;
 use Flow\ETL\Operators\GroupBy;
 use Flow\ETL\Operators\GroupBy\Aggregators;
 use Flow\ETL\Operators\GroupBy\DeclaredPivotValues;
 use Flow\ETL\Operators\GroupBy\MergedAggregate;
 use Flow\ETL\Operators\GroupBy\PartialAggregate;
 use Flow\ETL\Operators\GroupBy\Pivot;
+use Flow\ETL\Operators\Join\BroadcastJoin;
 use Flow\ETL\Operators\Join\HashJoin;
 use Flow\ETL\Operators\Join\HashJoinConfig;
 use Flow\ETL\Operators\Processor\BatchingByProcessor;
@@ -94,6 +96,7 @@ use Flow\ETL\Operators\Transformer\SelectColumnsTransformer;
 use Flow\ETL\Operators\Transformer\SerializeTransformer;
 use Flow\ETL\Operators\Transformer\UnserializeTransformer;
 use Flow\ETL\Operators\Transformer\UntilTransformer;
+use Flow\ETL\Planning\Physical\PipelineSteps;
 use Flow\ETL\Runtime\ErrorHandler\IgnoreError;
 use Flow\ETL\Runtime\ErrorHandler\SkipRows;
 use Flow\ETL\Runtime\ErrorHandler\ThrowError;
@@ -102,6 +105,21 @@ use Flow\ETL\Runtime\Executor\PartitionedOutputHasher;
 use Flow\ETL\Runtime\Executor\WholeOutputHasher;
 use Flow\ETL\Runtime\Heartbeat\HeartbeatStage;
 use Flow\ETL\Runtime\Heartbeat\ScheduledHeartbeat;
+use Flow\ETL\Runtime\Shuffle\ColumnsRouting;
+use Flow\ETL\Runtime\Shuffle\HashRouting;
+use Flow\ETL\Runtime\Shuffle\RangeRouting;
+use Flow\ETL\Runtime\Shuffle\Shuffle;
+use Flow\ETL\Runtime\Shuffle\SingleRouting;
+use Flow\ETL\Runtime\Sniff\SniffTask;
+use Flow\ETL\Runtime\Task\DigestedCount;
+use Flow\ETL\Runtime\Task\HandBack;
+use Flow\ETL\Runtime\Task\HashedInputs;
+use Flow\ETL\Runtime\Task\HashPartition;
+use Flow\ETL\Runtime\Task\PipelineTask;
+use Flow\ETL\Runtime\Task\RangeInputs;
+use Flow\ETL\Runtime\Task\SortedRun;
+use Flow\ETL\Runtime\Task\SplitInput;
+use Flow\ETL\Runtime\Worker\WorkerContext;
 use Flow\ETL\Storage\BucketingConfig;
 use Flow\ETL\Storage\FilesystemRowsStorage;
 use Flow\ETL\Storage\Floe\FloeSerializer;
@@ -109,6 +127,7 @@ use Flow\ETL\Storage\Floe\Options;
 use Flow\ETL\Storage\Memory\ArrayMemory;
 use Flow\ETL\Storage\MemoryRowsStorage;
 use Flow\ETL\Storage\Serializer\CompressingSerializer;
+use Flow\ETL\Tests\Double\DescribedSniffer;
 use Flow\ETL\Tests\Double\RecordingHeartbeat;
 use Flow\ETL\Tests\Double\StaticExtractorFactory;
 use Flow\ETL\Values\BatchSize;
@@ -141,7 +160,9 @@ use function Flow\ETL\DSL\schema_metadata;
 use function Flow\ETL\DSL\str_schema;
 use function Flow\ETL\DSL\sum;
 use function Flow\Filesystem\DSL\path;
+use function Flow\Floe\DSL\to_floe;
 use function Flow\Types\DSL\type_instance_of;
+use function Flow\Types\DSL\type_integer;
 use function Flow\Types\DSL\type_list;
 use function Flow\Types\DSL\type_string;
 
@@ -486,7 +507,90 @@ final class DescribableFixtures
             All::class => static fn(): Describable => new All(new Equal('id', 'id'), new Identical('name', 'name')),
             Any::class => static fn(): Describable => new Any(new Equal('id', 'id'), new Identical('name', 'name')),
             Identical::class => static fn(): Describable => new Identical(ref('id'), 'customer_id'),
+            BroadcastJoin::class => static fn(): Describable => new BroadcastJoin(
+                self::hashJoin(),
+                'bucket-right',
+                self::filesystemBuckets(),
+            ),
+            DigestedCount::class => static fn(): Describable => new DigestedCount(
+                new PartitionedOutputHasher(refs(ref('date'), ref('country')), HashAlgorithm::xxh128),
+            ),
+            HandBack::class => static fn(): Describable => new HandBack('bucket-r-3'),
+            HashPartition::class => static fn(): Describable => new HashPartition(
+                ['country'],
+                'shuffle-r-1',
+                4,
+                2,
+                [type_string()],
+            ),
+            HashedInputs::class => static fn(): Describable => new HashedInputs(
+                [['a', 'b'], ['c']],
+                [3, 1],
+                self::hashJoin(),
+            ),
+            RangeInputs::class => static fn(): Describable => new RangeInputs(
+                [ref('id')->desc()],
+                [new RunIndex('range-r-0', [0, 100], 150), new RunIndex('range-r-1', [0], 20)],
+                'bounds-1',
+                1,
+                3,
+            ),
+            PipelineTask::class => static fn(): Describable => new PipelineTask(
+                new SplitInput(
+                    0,
+                    new FileSplit(path('/data/a.floe'), 3, 100, 400),
+                    to_floe(path('/data/rejects/{part}.floe')),
+                    9,
+                    [ref('id')->greaterThan(lit(1))],
+                ),
+                new PipelineSteps([new LimitTransformer(3), ...self::shuffle()->map, new LimitTransformer(2)]),
+                new HashPartition(['id'], 'shuffle-r-1', 4, 2),
+                self::filesystemBuckets(),
+                new VoidProgress(),
+            ),
+            SniffTask::class => static fn(): Describable => new SniffTask(
+                new DescribedSniffer(['id'], [[['id' => 1]], [['id' => 2]]]),
+            ),
+            SplitInput::class => static fn(): Describable => new SplitInput(
+                1,
+                new FileSplit(path('/data/a.floe'), 3, 100, 400),
+                to_floe(path('/data/rejects/{part}.floe')),
+                9,
+                [ref('id')->greaterThan(lit(1))],
+            ),
+            SortedRun::class => static fn(): Describable => new SortedRun(refs(ref('id')), 'shuffle-r-1', 64, 2),
+            WorkerContext::class => self::workerContext(...),
+            HashRouting::class => static fn(): Describable => HashRouting::right(['customer_id'], [
+                0 => type_integer(),
+            ]),
+            RangeRouting::class => static fn(): Describable => new RangeRouting([ref('id')->desc()]),
+            Shuffle::class => self::shuffle(...),
+            SingleRouting::class => static fn(): Describable => SingleRouting::digest(
+                new PartitionedOutputHasher(refs(ref('country')), HashAlgorithm::xxh128),
+            ),
+            ColumnsRouting::class => static fn(): Describable => new ColumnsRouting(),
         ];
+    }
+
+    public static function shuffle(): Shuffle
+    {
+        return new Shuffle(
+            HashRouting::left(['country']),
+            [new DistinctProcessor(['country'])],
+            [new DistinctProcessor(['country'])],
+            self::hashJoin(),
+            HashRouting::right(['customer_id']),
+        );
+    }
+
+    public static function workerContext(): WorkerContext
+    {
+        return new WorkerContext(new PhpBackend(), new SkipRows(), null, [
+            new FileSplitReader(
+                self::fileRead(),
+                new FloeFileBatches(new NoopCodec(), 512, new DerivedSchema(schema(int_schema('id')), 'a.floe')),
+            ),
+        ]);
     }
 
     public static function inferredColumns(): InferredColumns

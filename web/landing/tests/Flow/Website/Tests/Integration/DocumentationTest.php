@@ -612,11 +612,11 @@ final class DocumentationTest extends WebTestCase
         $crawler = self::createClient()->request('GET', '/documentation/api/namespace/flow.etl.dsl/');
 
         self::assertResponseIsSuccessful();
-        static::assertCount(241, $crawler->filter('[data-dsl-function]'));
+        static::assertCount(243, $crawler->filter('[data-dsl-function]'));
         static::assertCount(1, $crawler->filter('#function_from_array'));
         static::assertCount(10, $crawler->filter('[data-function-group] > h3[id^="group_"]'));
         static::assertSame('Data Frame', trim($crawler->filter('#group_data-frame')->text()));
-        static::assertCount(241, $crawler->filter('[data-dsl-function-list] li[data-group]'));
+        static::assertCount(243, $crawler->filter('[data-dsl-function-list] li[data-group]'));
         static::assertCount(1, $crawler->filter('[data-dsl-function-list] [data-dsl-function-filter]'));
         static::assertSame('#function_df', $crawler->filter('[data-dsl-function-list] a[title="df"]')->attr('href'));
         static::assertSame(

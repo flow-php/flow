@@ -221,7 +221,10 @@ use Flow\ETL\Runtime\ErrorHandler\IgnoreError;
 use Flow\ETL\Runtime\ErrorHandler\SkipRows;
 use Flow\ETL\Runtime\ErrorHandler\ThrowError;
 use Flow\ETL\Runtime\FlowContext;
+use Flow\ETL\Runtime\Launcher\Capacity;
+use Flow\ETL\Runtime\Launcher\ProcessLauncher;
 use Flow\ETL\Runtime\Telemetry\TelemetryOptions;
+use Flow\ETL\Runtime\Worker\WorkerCommandLine;
 use Flow\ETL\Storage\FilesystemRowsStorage;
 use Flow\ETL\Storage\Memory\Memory;
 use Flow\ETL\Storage\RowsStorage;
@@ -1952,6 +1955,40 @@ function config(): Config
 function config_builder(): ConfigBuilder
 {
     return new ConfigBuilder();
+}
+
+/**
+ * @param int<1, max> $slots worker processes one launcher runs at once
+ * @param int<1, max> $split_bytes the largest split a read asks its source for, never cut below 4 MiB
+ * @param int<1, max> $threshold_bytes per worker
+ * @param int<1, max> $max_workers per launch
+ */
+#[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]
+function capacity(
+    int $slots = 1,
+    int $split_bytes = 128 << 20,
+    int $threshold_bytes = 8 << 20,
+    int $max_workers = PHP_INT_MAX,
+): Capacity {
+    return new Capacity($slots, $split_bytes, $threshold_bytes, $max_workers);
+}
+
+/**
+ * @param null|Path $exchange_root the system temp dir when null
+ * @param int<1, max> $max_tasks_per_worker
+ * @param null|RowsStorage $rows where workers hand rows back; the local filesystem cache dir when null
+ * @param int<1, max> $rows_batch_size
+ */
+#[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]
+function process_launcher(
+    Capacity $capacity = new Capacity(),
+    ?WorkerCommandLine $command = null,
+    ?Path $exchange_root = null,
+    int $max_tasks_per_worker = 1000,
+    ?RowsStorage $rows = null,
+    int $rows_batch_size = 2048,
+): ProcessLauncher {
+    return new ProcessLauncher($capacity, $command, $exchange_root, $max_tasks_per_worker, $rows, $rows_batch_size);
 }
 
 #[DocumentationDSL(module: Module::CORE, type: DSLType::DATA_FRAME)]

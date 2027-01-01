@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Tests\Context;
 
+use Flow\ETL\Foundation\Exception\CorruptedRecordException;
 use Flow\ETL\Values\Rows;
 use Generator;
 
 final class RowsStorageContext
 {
     /**
-     * Flattens the batches yielded by BucketsStorage::get() into a list of rows.
+     * @param Generator<CorruptedRecordException|Rows> $batches
      *
-     * @param Generator<Rows> $batches
+     * @throws CorruptedRecordException
      *
      * @return list<array<array-key, mixed>>
      */
@@ -21,6 +22,10 @@ final class RowsStorageContext
         $rows = [];
 
         foreach ($batches as $batch) {
+            if ($batch instanceof CorruptedRecordException) {
+                throw $batch;
+            }
+
             foreach ($batch->toArray() as $row) {
                 $rows[] = $row;
             }
