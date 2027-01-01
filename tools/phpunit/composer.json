@@ -4,7 +4,7 @@
   "require-dev": {
     "php": "~8.5.0 || ~8.6.0",
     "phpunit/phpunit": "^13.3",
-    "shipmonk/turbocov-phpunit": "^0.1.0"
+    "shipmonk/turbocov-phpunit": "^0.2.0"
   },
   "config": {
     "allow-plugins": false,
