@@ -1,6 +1,11 @@
-## [Unreleased] - 2026-12-29
+## [Unreleased] - 2026-12-31
 
 ### Added
+- [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow - Trademark and Logo Policy** - [@norberttech](https://github.com/norberttech)
+- [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/cli - LICENSE file** - [@norberttech](https://github.com/norberttech)
+- [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/arrow-ext - LICENSE file** - [@norberttech](https://github.com/norberttech)
+- [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow-php-ext - LICENSE file** - [@norberttech](https://github.com/norberttech)
+- [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/pg-query-ext - LICENSE file** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - TwoWayValueConverter that reads a database value and names its Flow type** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - default converters for hstore, citext, ltree, vector, halfvec, sparsevec, geometry
 and geography** - [@norberttech](https://github.com/norberttech)
@@ -35,6 +40,7 @@ and geography** - [@norberttech](https://github.com/norberttech)
 - [#2845](https://github.com/flow-php/flow/pull/2845) - **flow-php/web - Line numbers and line count in website code samples** - [@norberttech](https://github.com/norberttech)
 
 ### Changed
+- [#2883](https://github.com/flow-php/flow/pull/2883) - **flow-php/flow - license of all packages from MIT to Apache-2.0, starting with 0.50.0** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/postgresql - ValueConverter::supportedTypes() returns type names** - [@norberttech](https://github.com/norberttech)
 - [#2877](https://github.com/flow-php/flow/pull/2877) - **flow-php/etl-adapter-postgresql - loader picks the converter from the table column type** - [@norberttech](https://github.com/norberttech)
 - [#2876](https://github.com/flow-php/flow/pull/2876) - **flow-php/types - MapType returns array<int|TKey, TValue> and never casts
