@@ -102,7 +102,6 @@ final class StepRunnerTest extends FlowTestCase
     {
         $telemetry = new MemoryTelemetryContext();
         $ended = new ArrayObject();
-        /** @var Generator<int, Rows, null|Signal, void> $input */
         $input = (static function () use ($ended): Generator {
             try {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
@@ -125,7 +124,6 @@ final class StepRunnerTest extends FlowTestCase
     public function test_unwinding_an_input_that_swallows_the_failure_logs_nothing(): void
     {
         $telemetry = new MemoryTelemetryContext();
-        /** @var Generator<int, Rows, null|Signal, void> $input */
         $input = (static function (): Generator {
             try {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
@@ -143,7 +141,6 @@ final class StepRunnerTest extends FlowTestCase
     public function test_unwinding_an_input_that_replaces_the_failure_logs_the_replacement(): void
     {
         $telemetry = new MemoryTelemetryContext();
-        /** @var Generator<int, Rows, null|Signal, void> $input */
         $input = (static function (): Generator {
             try {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
@@ -161,7 +158,6 @@ final class StepRunnerTest extends FlowTestCase
     public function test_unwinding_a_finished_input_leaves_the_failure_as_it_is(): void
     {
         $telemetry = new MemoryTelemetryContext();
-        /** @var Generator<int, Rows, null|Signal, void> $input */
         $input = (static function (): Generator {
             yield array_to_rows([['id' => 1]], schema(int_schema('id')));
         })();
@@ -179,7 +175,6 @@ final class StepRunnerTest extends FlowTestCase
     public function test_unwinding_an_aborted_input_leaves_the_failure_as_it_is(): void
     {
         $telemetry = new MemoryTelemetryContext();
-        /** @var Generator<int, Rows, null|Signal, void> $input */
         $input = (static function (): Generator {
             yield array_to_rows([['id' => 1]], schema(int_schema('id')));
 
@@ -206,7 +201,6 @@ final class StepRunnerTest extends FlowTestCase
     {
         $telemetry = new MemoryTelemetryContext(new TelemetryOptions(traceTransformations: true));
         $ended = new ArrayObject();
-        /** @var Generator<int, Rows, null|Signal, void> $processor */
         $processor = (static function () use ($ended): Generator {
             try {
                 yield array_to_rows([['id' => 1]], schema(int_schema('id')));
@@ -257,7 +251,6 @@ final class StepRunnerTest extends FlowTestCase
     public function test_unwinding_an_operator_ends_the_chain_it_holds_in_a_local(): void
     {
         $ended = new ArrayObject();
-        /** @var Generator<int, Rows, null|Signal, void> $operator */
         $operator = (static function () use ($ended): Generator {
             try {
                 $joined = (
@@ -300,7 +293,6 @@ final class StepRunnerTest extends FlowTestCase
     public function test_unwinding_a_processor_ends_the_input_it_owns(): void
     {
         $ended = new ArrayObject();
-        /** @var Generator<int, Rows, null|Signal, void> $processor */
         $processor = (
             /**
              * @param Generator<int, Rows> $rows

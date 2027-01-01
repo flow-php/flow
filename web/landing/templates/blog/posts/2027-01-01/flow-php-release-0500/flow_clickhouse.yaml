@@ -1,0 +1,7 @@
+# config/packages/flow_clickhouse.yaml
+flow_clickhouse:
+  connections:
+    default:
+      dsn: '%env(CLICKHOUSE_URL)%' # http://user:password@localhost:8123/analytics
+  migrations:
+    enabled: true

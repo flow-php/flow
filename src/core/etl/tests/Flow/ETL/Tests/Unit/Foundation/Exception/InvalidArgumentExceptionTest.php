@@ -12,6 +12,14 @@ use function Flow\Filesystem\DSL\path;
 
 final class InvalidArgumentExceptionTest extends FlowTestCase
 {
+    public function test_named_parameters_fill_the_format_in_order(): void
+    {
+        static::assertSame(
+            'Column "id" has 3 nulls',
+            InvalidArgumentException::because('Column "%s" has %d nulls', column: 'id', nulls: 3)->getMessage(),
+        );
+    }
+
     public function test_an_empty_path_list_names_the_function_and_what_to_pass(): void
     {
         static::assertSame(

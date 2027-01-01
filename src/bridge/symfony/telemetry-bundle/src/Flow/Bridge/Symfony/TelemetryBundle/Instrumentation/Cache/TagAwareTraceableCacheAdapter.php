@@ -184,7 +184,12 @@ final readonly class TagAwareTraceableCacheAdapter implements
     }
 
     /**
+     * @template T
+     *
+     * @param callable(ItemInterface, bool): T $callback
      * @param null|array<mixed> $metadata
+     *
+     * @return T
      */
     public function get(string $key, callable $callback, ?float $beta = null, ?array &$metadata = null): mixed
     {
@@ -197,6 +202,9 @@ final readonly class TagAwareTraceableCacheAdapter implements
         }
 
         $hit = true;
+        /**
+         * @return T
+         */
         $wrappedCallback = static function (ItemInterface $item, bool &$save) use ($callback, &$hit): mixed {
             $hit = false;
 

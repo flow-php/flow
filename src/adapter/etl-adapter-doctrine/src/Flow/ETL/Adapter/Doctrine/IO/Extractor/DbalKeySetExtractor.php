@@ -290,11 +290,13 @@ final class DbalKeySetExtractor implements BatchableExtractor, Extractor
 
     private function keyAlias(Key $key): string
     {
-        return 'key_'
-        . sha1((string) preg_replace(
-            '/[^a-zA-Z0-9_]/',
-            '_',
-            str_replace('.', '_', $key->column . $this->keyAliasSuffix),
-        ));
+        return (
+            'key_'
+            . sha1((string) preg_replace(
+                '/[^a-zA-Z0-9_]/',
+                '_',
+                str_replace('.', '_', $key->column . $this->keyAliasSuffix),
+            ))
+        );
     }
 }

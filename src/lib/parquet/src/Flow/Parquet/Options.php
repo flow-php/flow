@@ -74,6 +74,9 @@ final class Options
      */
     public static function fromArray(array $data): self
     {
+        /**
+         * @return null|array<array-key, mixed>|BloomFilterOptions|scalar|UnitEnum
+         */
         $restore = static function (mixed $value) use (&$restore): mixed {
             if ($value === null || is_scalar($value)) {
                 return $value;

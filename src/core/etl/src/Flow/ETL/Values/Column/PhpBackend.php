@@ -643,22 +643,24 @@ final readonly class PhpBackend implements Backend, Describable
                 ? 224
                 : 320;
 
-        return ($perRow * $column->count())
-        + match (true) {
-            new ComparableValues()->equalByPhysical($column->type()) => 0,
-            // values() builds a PHP array per row: packed (8 slots at least) for a list, hashed for a map or a structure
-            $column instanceof ListColumn => (192 * $column->count())
+        return (
+            ($perRow * $column->count())
+            + match (true) {
+                new ComparableValues()->equalByPhysical($column->type()) => 0,
+                // values() builds a PHP array per row: packed (8 slots at least) for a list, hashed for a map or a structure
+                $column instanceof ListColumn => (192 * $column->count())
                 + (32 * $column->element->count())
                 + ($nested($column->element) ? $this->orderedBytes($column->element) : 0),
-            $column instanceof MapColumn => (448 * $column->count())
+                $column instanceof MapColumn => (448 * $column->count())
                 + (64 * $column->keys->count())
                 + ($nested($column->values) ? $this->orderedBytes($column->values) : 0),
-            $column instanceof StructColumn => ((448 + (64 * count($column->children))) * $column->count())
+                $column instanceof StructColumn => ((448 + (64 * count($column->children))) * $column->count())
                 + array_sum(array_map(fn(Column $child): int => $nested($child)
                     ? $this->orderedBytes($child)
                     : 0, $column->children)),
-            default => 448 * $column->count(),
-        };
+                default => 448 * $column->count(),
+            }
+        );
     }
 
     public function groupedTotals(): GroupedTotals
@@ -710,13 +712,13 @@ final readonly class PhpBackend implements Backend, Describable
 
     public function partition(Rows $rows, array $keys, int $buckets, int $hashOffset): array
     {
-        // @mago-ignore analysis:invalid-operand
+        // @mago-ignore analysis:no-value
         // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($buckets < 1) {
             throw new InvalidArgumentException('Buckets count must be greater than 0, given: ' . $buckets);
         }
 
-        // @mago-ignore analysis:invalid-operand,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,docblock-type-contradiction,docblock-type-contradiction
+        // @mago-ignore analysis:no-value,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,redundant-condition-given-docblock-type,docblock-type-contradiction,docblock-type-contradiction
         if ($hashOffset < 0 || $hashOffset > 24) {
             throw new InvalidArgumentException('Hash offset must be between 0 and 24, given: ' . $hashOffset);
         }

@@ -129,10 +129,14 @@ final class SourceCountTest extends FlowTestCase
     public function test_a_stop_reaches_the_source(): void
     {
         $signals = [];
-        /** @var Generator<int, Rows, null|Signal, void> $source */
-        $source = (static function () use (&$signals): Generator {
-            $signals[] = yield IdRows::batches([1])->current();
-        })();
+        $source = (
+            /** @return Generator<int, Rows, null|Signal, void> */
+            static function () use (&$signals): Generator {
+                foreach (IdRows::batches([1]) as $rows) {
+                    $signals[] = yield $rows;
+                }
+            }
+        )();
         $read = new SourceCount();
         $read->opened(false);
         $counted = $read->count($source);

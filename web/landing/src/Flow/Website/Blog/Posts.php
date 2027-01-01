@@ -78,6 +78,13 @@ final class Posts
             'slug' => 'flow-php-release-0480',
             'author' => 'norberttech',
         ],
+        [
+            'title' => 'Flow PHP - Release 0.50.0',
+            'description' => 'ClickHouse, PostgreSQL extension types, safe replace of shared files, Apache 2.0 license and a look back at 2026.',
+            'date' => '2027-01-01',
+            'slug' => 'flow-php-release-0500',
+            'author' => 'norberttech',
+        ],
     ];
 
     /**

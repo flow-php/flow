@@ -19,9 +19,9 @@ final class WriteFlatColumnValues
 
     /**
      * @param FlatColumn $column
-     * @param array<int> $repetitionLevels
-     * @param array<int> $definitionLevels
-     * @param array<null|object|scalar> $values
+     * @param list<int> $repetitionLevels
+     * @param list<int> $definitionLevels
+     * @param list<null|object|scalar> $values
      */
     public function __construct(
         public readonly FlatColumn $column,
@@ -49,7 +49,7 @@ final class WriteFlatColumnValues
     }
 
     /**
-     * @return array<int>
+     * @return list<int>
      */
     public function definitionLevels(): array
     {
@@ -122,7 +122,7 @@ final class WriteFlatColumnValues
     }
 
     /**
-     * @return array<int>
+     * @return list<int>
      */
     public function repetitionLevels(): array
     {
@@ -143,7 +143,7 @@ final class WriteFlatColumnValues
     }
 
     /**
-     * @return array<null|object|scalar>
+     * @return list<null|object|scalar>
      */
     public function values(): array
     {

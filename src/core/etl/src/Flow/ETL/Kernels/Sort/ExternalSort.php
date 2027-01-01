@@ -50,7 +50,7 @@ final readonly class ExternalSort
         public BatchSize $batchSize = new BatchSize(1000),
         private Progress $progress = new VoidProgress(),
     ) {
-        // @mago-ignore analysis:invalid-operand
+        // @mago-ignore analysis:no-value
         // @mago-ignore analysis:redundant-condition-given-docblock-type,docblock-type-contradiction
         if ($this->mergeFanIn < 1) {
             throw new InvalidArgumentException('Merge fan-in must be greater than 0, given: ' . $this->mergeFanIn);
@@ -297,6 +297,11 @@ final readonly class ExternalSort
 
                 while (count($streams) > $fanIn) {
                     $streams = array_map(
+                        /**
+                         * @param list<Generator<Rows>> $group
+                         *
+                         * @return Generator<Rows>
+                         */
                         function (array $group) use ($merger, &$mergedIndex): Generator {
                             return $this->reduce($group, $merger, $mergedIndex++, null)->rows();
                         },

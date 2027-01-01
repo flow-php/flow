@@ -285,9 +285,9 @@ final readonly class CanonicalEncoding
             $base instanceof BooleanType => static fn(bool $physical): string => $physical
                 ? self::BOOLEAN . "\x01"
                 : self::BOOLEAN . "\x00",
-            $base instanceof IntegerType,
-            $base instanceof PositiveIntegerType,
-                => static fn(int $physical): string => self::INTEGER . pack('P', $physical),
+            $base instanceof IntegerType, $base instanceof PositiveIntegerType => static fn(int $physical): string => (
+                self::INTEGER . pack('P', $physical)
+            ),
             $base instanceof FloatType => static fn(float $physical): string => (
                 self::FLOAT . (is_nan($physical) ? self::NAN : pack('e', $physical === 0.0 ? 0.0 : $physical))
             ),

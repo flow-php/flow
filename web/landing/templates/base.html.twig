@@ -22,14 +22,14 @@
     <script>
         (function () {
             var first = '12-20';
-            var last = '01-01';
+            var last = '12-31';
             var now = new Date();
             var today = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
             var parameter = new URLSearchParams(window.location.search).get('holiday');
             var forced = parameter === 'on' || parameter === 'off';
             var stored = null;
 
-            if (!forced && today < first && today > last) return;
+            if (!forced && (today < first || today > last)) return;
 
             try { stored = localStorage.getItem('holiday'); } catch (e) {}
 

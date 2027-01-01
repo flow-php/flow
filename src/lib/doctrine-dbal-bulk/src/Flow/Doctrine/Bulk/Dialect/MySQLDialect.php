@@ -157,21 +157,21 @@ final readonly class MySQLDialect implements Dialect
         ?bool $preserveExistingValues = null,
     ): string {
         return count($updateColumns) ? implode(',', array_map(function (string $column) use (
-                $tableName,
-                $preserveExistingValues,
-            ): string {
-                $clause = "{$this->platform->quoteSingleIdentifier($column)} = ";
+            $tableName,
+            $preserveExistingValues,
+        ): string {
+            $clause = "{$this->platform->quoteSingleIdentifier($column)} = ";
 
-                if (true === $preserveExistingValues) {
-                    return (
-                        $clause
-                        . "COALESCE(VALUES({$this->platform->quoteSingleIdentifier(
-                            $column,
-                        )}), {$tableName}.{$this->platform->quoteSingleIdentifier($column)})"
-                    );
-                }
+            if (true === $preserveExistingValues) {
+                return (
+                    $clause
+                    . "COALESCE(VALUES({$this->platform->quoteSingleIdentifier(
+                        $column,
+                    )}), {$tableName}.{$this->platform->quoteSingleIdentifier($column)})"
+                );
+            }
 
-                return $clause . "VALUES({$this->platform->quoteSingleIdentifier($column)})";
-            }, $updateColumns)) : $this->updateAllColumns($columns);
+            return $clause . "VALUES({$this->platform->quoteSingleIdentifier($column)})";
+        }, $updateColumns)) : $this->updateAllColumns($columns);
     }
 }

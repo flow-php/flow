@@ -42,7 +42,7 @@ final class FlatColumnChunkBuilder implements ColumnChunkBuilder
     private StatisticsCounter $chunkStatistics;
 
     /**
-     * @var array<int>
+     * @var list<int>
      */
     private array $definitionLevels = [];
 
@@ -57,7 +57,7 @@ final class FlatColumnChunkBuilder implements ColumnChunkBuilder
     private PageIndexBuilder $pageIndex;
 
     /**
-     * @var array<int>
+     * @var list<int>
      */
     private array $repetitionLevels = [];
 

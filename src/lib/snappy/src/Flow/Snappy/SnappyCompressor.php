@@ -29,7 +29,7 @@ final class SnappyCompressor
     private array $globalHashTables = [];
 
     /**
-     * @param array<int> $array
+     * @param list<int> $array
      */
     public function __construct(
         private readonly array $array,
@@ -38,7 +38,7 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $outBuffer
+     * @param list<int> $outBuffer
      */
     public function compressToBuffer(array &$outBuffer): int
     {
@@ -64,8 +64,8 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $input
-     * @param array<int> $output
+     * @param list<int> $input
+     * @param list<int> $output
      */
     private function compressFragment(array $input, int $ip, int $inputSize, array &$output, int $op): int
     {
@@ -163,8 +163,8 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $fromArray
-     * @param array<int> $toArray
+     * @param list<int> $fromArray
+     * @param list<int> $toArray
      */
     private function copyBytes(array $fromArray, int $fromPos, array &$toArray, int $toPos, int $length): void
     {
@@ -174,7 +174,7 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $output
+     * @param list<int> $output
      */
     private function emitCopy(array &$output, int $op, int $offset, int $len): int
     {
@@ -192,7 +192,7 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $output
+     * @param list<int> $output
      */
     private function emitCopyLessThan64(array &$output, int $op, int $offset, int $len): int
     {
@@ -210,8 +210,8 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $input
-     * @param array<int> $output
+     * @param list<int> $input
+     * @param list<int> $output
      */
     private function emitLiteral(array &$input, int $ip, int $len, array &$output, int $op): int
     {
@@ -234,7 +234,7 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $array
+     * @param list<int> $array
      */
     private function equals32(array $array, int $pos1, int $pos2): bool
     {
@@ -255,7 +255,7 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $array
+     * @param list<int> $array
      */
     private function load32(array $array, int $pos): int
     {
@@ -279,7 +279,7 @@ final class SnappyCompressor
     }
 
     /**
-     * @param array<int> $output
+     * @param list<int> $output
      */
     private function putVarInt(int $value, array &$output, int $op): int
     {

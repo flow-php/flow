@@ -37,7 +37,7 @@ use function unpack;
 use function var_export;
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_i8(array $values): string
 {
@@ -60,7 +60,7 @@ function decode_i8(string $bytes): array
 }
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_i16(ByteOrder $order, array $values): string
 {
@@ -92,7 +92,7 @@ function decode_i16(ByteOrder $order, string $bytes): array
 }
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_i32(ByteOrder $order, array $values): string
 {
@@ -124,7 +124,7 @@ function decode_i32(ByteOrder $order, string $bytes): array
 }
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_i64(ByteOrder $order, array $values): string
 {
@@ -150,7 +150,7 @@ function decode_i64(ByteOrder $order, string $bytes): array
 }
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_u8(array $values): string
 {
@@ -173,7 +173,7 @@ function decode_u8(string $bytes): array
 }
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_u16(ByteOrder $order, array $values): string
 {
@@ -199,7 +199,7 @@ function decode_u16(ByteOrder $order, string $bytes): array
 }
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_u32(ByteOrder $order, array $values): string
 {
@@ -225,7 +225,7 @@ function decode_u32(ByteOrder $order, string $bytes): array
 }
 
 /**
- * @param array<int> $values
+ * @param array<int, int> $values
  */
 function encode_u64(ByteOrder $order, array $values): string
 {
@@ -251,7 +251,7 @@ function decode_u64(ByteOrder $order, string $bytes): array
 }
 
 /**
- * @param array<float> $values
+ * @param array<int, float> $values
  */
 function encode_f32(ByteOrder $order, array $values): string
 {
@@ -277,7 +277,7 @@ function decode_f32(ByteOrder $order, string $bytes): array
 }
 
 /**
- * @param array<float> $values
+ * @param array<int, float> $values
  */
 function encode_f64(ByteOrder $order, array $values): string
 {

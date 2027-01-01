@@ -1010,7 +1010,6 @@ function write_random_type(int $depth): array
                 },
             ];
         })(),
-        default => throw new LogicException('no such kind'),
     };
 
     if (mt_rand(0, 3) > 0) {

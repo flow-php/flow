@@ -19,7 +19,7 @@ final class SnappyDecompressor
     private int $pos = 0;
 
     /**
-     * @param array<int> $array
+     * @param list<int> $array
      */
     public function __construct(
         private readonly array $array,
@@ -52,7 +52,7 @@ final class SnappyDecompressor
     }
 
     /**
-     * @param array<int> $outBuffer
+     * @param list<int> $outBuffer
      */
     public function uncompressToBuffer(array &$outBuffer): bool
     {
@@ -139,8 +139,8 @@ final class SnappyDecompressor
     }
 
     /**
-     * @param array<int> $fromArray
-     * @param array<int> $toArray
+     * @param list<int> $fromArray
+     * @param list<int> $toArray
      */
     private function copyBytes(array $fromArray, int $fromPos, array &$toArray, int $toPos, int $length): void
     {
@@ -150,7 +150,7 @@ final class SnappyDecompressor
     }
 
     /**
-     * @param array<int> $array
+     * @param list<int> $array
      */
     private function selfCopyBytes(array &$array, int $pos, int $offset, int $length): void
     {

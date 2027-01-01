@@ -41,15 +41,17 @@ final class AdoptedBatchesTest extends FlowTestCase
     {
         ini_set('zend.exception_ignore_args', $ignoreArgs);
         $ended = new ArrayObject();
-        /** @var Generator<int, Rows, null|Signal, void> $source */
-        $source = (static function () use ($ended): Generator {
-            try {
-                yield array_to_rows([['id' => 1]], schema(int_schema('id')));
-                yield array_to_rows([['id' => 2]], schema(int_schema('id')));
-            } finally {
-                $ended->append('finally');
+        $source = (
+            /** @return Generator<int, Rows, null|Signal, void> */
+            static function () use ($ended): Generator {
+                try {
+                    yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+                    yield array_to_rows([['id' => 2]], schema(int_schema('id')));
+                } finally {
+                    $ended->append('finally');
+                }
             }
-        })();
+        )();
         $context = flow_context();
         $adopted = new AdoptedBatches($context->backend(), new Criteria())->of($source);
         $adopted->current();
@@ -93,15 +95,17 @@ final class AdoptedBatchesTest extends FlowTestCase
     {
         $signals = new ArrayObject();
         $ended = new ArrayObject();
-        /** @var Generator<int, Rows, null|Signal, void> $source */
-        $source = (static function () use ($signals, $ended): Generator {
-            try {
-                $signals[] = yield array_to_rows([['id' => 1]], schema(int_schema('id')));
-                $signals[] = yield array_to_rows([['id' => 2]], schema(int_schema('id')));
-            } finally {
-                $ended[] = 'finally';
+        $source = (
+            /** @return Generator<int, Rows, null|Signal, void> */
+            static function () use ($signals, $ended): Generator {
+                try {
+                    $signals[] = yield array_to_rows([['id' => 1]], schema(int_schema('id')));
+                    $signals[] = yield array_to_rows([['id' => 2]], schema(int_schema('id')));
+                } finally {
+                    $ended[] = 'finally';
+                }
             }
-        })();
+        )();
         $adopted = new AdoptedBatches(new PhpBackend(), new Criteria())->of($source);
         unset($source);
         $adopted->current();

@@ -9,6 +9,7 @@ use Flow\Filesystem\Path;
 
 use function array_map;
 use function array_unique;
+use function array_values;
 use function implode;
 use function sprintf;
 
@@ -16,7 +17,7 @@ class InvalidArgumentException extends Exception
 {
     public static function because(string $format, float|int|string ...$parameters): self
     {
-        return new self(sprintf($format, ...$parameters));
+        return new self(sprintf($format, ...array_values($parameters)));
     }
 
     /**

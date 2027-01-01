@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Foundation\Exception;
 
+use function array_values;
 use function sprintf;
 
 final class InvalidLogicException extends Exception
 {
     public static function because(string $format, float|int|string ...$parameters): self
     {
-        return new self(sprintf($format, ...$parameters));
+        return new self(sprintf($format, ...array_values($parameters)));
     }
 
     public static function cyclicPlanOnRun(): self

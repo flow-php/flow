@@ -9,6 +9,14 @@ use Flow\ETL\Tests\FlowTestCase;
 
 final class InvalidLogicExceptionTest extends FlowTestCase
 {
+    public function test_named_parameters_fill_the_format_in_order(): void
+    {
+        static::assertSame(
+            'Column "id" has 3 nulls',
+            InvalidLogicException::because('Column "%s" has %d nulls', column: 'id', nulls: 3)->getMessage(),
+        );
+    }
+
     public function test_cyclic_plan_names_the_operation_and_the_way_out(): void
     {
         static::assertSame(

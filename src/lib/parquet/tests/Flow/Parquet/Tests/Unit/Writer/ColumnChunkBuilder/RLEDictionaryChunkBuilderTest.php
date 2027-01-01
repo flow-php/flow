@@ -139,7 +139,7 @@ final class RLEDictionaryChunkBuilderTest extends TestCase
 
         $repLevels = [];
         $defLevels = [];
-        /** @var array<null|object|scalar> $nonNullValues */
+        /** @var list<null|object|scalar> $nonNullValues */
         $nonNullValues = [];
 
         // @mago-ignore analysis:mixed-assignment

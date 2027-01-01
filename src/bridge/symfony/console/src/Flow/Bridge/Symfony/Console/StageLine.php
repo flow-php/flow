@@ -141,10 +141,10 @@ final readonly class StageLine
 
     public function percent(): ?int
     {
-        return $this->stage->total === null
+        return !$this->started()
+        || $this->stage->total === null
         || $this->stage->total === 0
         || $this->stage->endedAtSeconds !== null
-        || !$this->started()
             ? null
             : (int) floor((100 * $this->stage->count) / $this->stage->total);
     }

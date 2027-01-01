@@ -22,8 +22,8 @@ final class HolidayThemeTest extends EndToEndTestCase
 
     #[TestWith(['2026-12-19T12:00:00', null])]
     #[TestWith(['2026-12-20T12:00:00', 'on'])]
-    #[TestWith(['2027-01-01T12:00:00', 'on'])]
-    #[TestWith(['2027-01-02T12:00:00', null])]
+    #[TestWith(['2026-12-31T12:00:00', 'on'])]
+    #[TestWith(['2027-01-01T12:00:00', null])]
     public function test_window_follows_the_visitor_clock(string $now, ?string $holiday): void
     {
         $browser = $this->playwrightBrowser();

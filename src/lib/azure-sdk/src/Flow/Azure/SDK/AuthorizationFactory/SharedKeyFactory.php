@@ -77,24 +77,26 @@ final readonly class SharedKeyFactory implements AuthorizationFactory
             '',
         ]);
 
-        return $url
-        . '?'
-        . http_build_query(
-            [
-                'sv' => BlobService::VERSION,
-                'sr' => 'b',
-                'sp' => 'r',
-                'se' => $expiry,
-                'sig' => base64_encode(hash_hmac(
-                    'sha256',
-                    $stringToSign,
-                    (string) base64_decode($this->accountKey, true),
-                    true,
-                )),
-            ],
-            '',
-            '&',
-            PHP_QUERY_RFC3986,
+        return (
+            $url
+            . '?'
+            . http_build_query(
+                [
+                    'sv' => BlobService::VERSION,
+                    'sr' => 'b',
+                    'sp' => 'r',
+                    'se' => $expiry,
+                    'sig' => base64_encode(hash_hmac(
+                        'sha256',
+                        $stringToSign,
+                        (string) base64_decode($this->accountKey, true),
+                        true,
+                    )),
+                ],
+                '',
+                '&',
+                PHP_QUERY_RFC3986,
+            )
         );
     }
 

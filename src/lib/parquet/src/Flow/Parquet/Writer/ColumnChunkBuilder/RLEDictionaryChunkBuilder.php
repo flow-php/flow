@@ -53,7 +53,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
     private StatisticsCounter $chunkStatistics;
 
     /**
-     * @var array<int>
+     * @var list<int>
      */
     private array $definitionLevels = [];
 
@@ -87,7 +87,7 @@ final class RLEDictionaryChunkBuilder implements ColumnChunkBuilder
     private array $pageIndices = [];
 
     /**
-     * @var array<int>
+     * @var list<int>
      */
     private array $repetitionLevels = [];
 

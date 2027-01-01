@@ -220,28 +220,28 @@ final readonly class PostgreSQLDialect implements Dialect
          * table's name (or an alias), and to rows proposed for insertion using the special EXCLUDED table.
          */
         return count($updateColumns) ? implode(',', array_map(function (string $column) use (
-                $tableName,
-                $preserveExistingValues,
-            ): string {
-                $clause = "{$this->platform->quoteSingleIdentifier($column)} = ";
+            $tableName,
+            $preserveExistingValues,
+        ): string {
+            $clause = "{$this->platform->quoteSingleIdentifier($column)} = ";
 
-                if (true === $preserveExistingValues) {
-                    return (
-                        $clause
-                        . "COALESCE({$this->platform->quoteSingleIdentifier(
-                            'excluded',
-                        )}.{$this->platform->quoteSingleIdentifier(
-                            $column,
-                        )}, {$tableName}.{$this->platform->quoteSingleIdentifier($column)})"
-                    );
-                }
-
+            if (true === $preserveExistingValues) {
                 return (
                     $clause
-                    . "{$this->platform->quoteSingleIdentifier('excluded')}.{$this->platform->quoteSingleIdentifier(
+                    . "COALESCE({$this->platform->quoteSingleIdentifier(
+                        'excluded',
+                    )}.{$this->platform->quoteSingleIdentifier(
                         $column,
-                    )}"
+                    )}, {$tableName}.{$this->platform->quoteSingleIdentifier($column)})"
                 );
-            }, $updateColumns)) : $this->updateAllColumns($columns);
+            }
+
+            return (
+                $clause
+                . "{$this->platform->quoteSingleIdentifier('excluded')}.{$this->platform->quoteSingleIdentifier(
+                    $column,
+                )}"
+            );
+        }, $updateColumns)) : $this->updateAllColumns($columns);
     }
 }

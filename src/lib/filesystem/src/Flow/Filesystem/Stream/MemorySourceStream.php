@@ -23,6 +23,7 @@ final readonly class MemorySourceStream implements SourceStream
      */
     public function __construct(string $content)
     {
+        // @mago-ignore analysis:docblock-type-contradiction
         if (!strlen($content)) {
             throw new InvalidArgumentException('MemorySourceStream expects non-empty content');
         }

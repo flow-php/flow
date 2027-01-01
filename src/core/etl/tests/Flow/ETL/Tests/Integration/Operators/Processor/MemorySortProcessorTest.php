@@ -44,10 +44,10 @@ final class MemorySortProcessorTest extends FlowTestCase
             $input,
             array_merge(...array_map(
                 static fn($row) => $row->toArray(),
-                iterator_to_array($processor->process(
-                    ExecutedPipelines::of($source, $steps, $context),
-                    $context->backend(),
-                )),
+                iterator_to_array(
+                    $processor->process(ExecutedPipelines::of($source, $steps, $context), $context->backend()),
+                    false,
+                ),
             )),
         );
     }

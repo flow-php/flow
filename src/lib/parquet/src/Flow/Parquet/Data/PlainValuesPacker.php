@@ -42,22 +42,22 @@ final readonly class PlainValuesPacker
 
                 break;
             case PhysicalType::INT32:
-                /** @var array<int> $values */
+                /** @var array<int, int> $values */
                 $this->packInt32s($values);
 
                 break;
             case PhysicalType::INT64:
-                /** @var array<int> $values */
+                /** @var array<int, int> $values */
                 $this->packInt64s($values);
 
                 break;
             case PhysicalType::FLOAT:
-                /** @var array<float> $values */
+                /** @var array<int, float> $values */
                 $this->packFloats($values);
 
                 break;
             case PhysicalType::DOUBLE:
-                /** @var array<float> $values */
+                /** @var array<int, float> $values */
                 $this->packDoubles($values);
 
                 break;
@@ -115,7 +115,7 @@ final readonly class PlainValuesPacker
     }
 
     /**
-     * @param array<float> $doubles
+     * @param array<int, float> $doubles
      */
     private function packDoubles(array $doubles): void
     {
@@ -144,7 +144,7 @@ final readonly class PlainValuesPacker
     }
 
     /**
-     * @param array<float> $floats
+     * @param array<int, float> $floats
      */
     private function packFloats(array $floats): void
     {
@@ -152,7 +152,7 @@ final readonly class PlainValuesPacker
     }
 
     /**
-     * @param array<int> $ints
+     * @param array<int, int> $ints
      */
     private function packInt32s(array $ints): void
     {
@@ -160,7 +160,7 @@ final readonly class PlainValuesPacker
     }
 
     /**
-     * @param array<int> $ints
+     * @param array<int, int> $ints
      */
     private function packInt64s(array $ints): void
     {

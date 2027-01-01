@@ -16,7 +16,7 @@ interface BinaryWriter
     public function writeBits(array $bits): void;
 
     /**
-     * @param array<int> $bytes
+     * @param list<int> $bytes
      */
     public function writeBytes(array $bytes): void;
 

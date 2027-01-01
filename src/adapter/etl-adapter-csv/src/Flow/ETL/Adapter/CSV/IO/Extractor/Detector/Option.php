@@ -82,11 +82,13 @@ final class Option
         $columnScore = count($firstRow) * self::COLUMN_SCORE_WEIGHT;
         $totalLength = array_reduce(
             $this->rows,
-            static fn(int $carry, array $row): int => $carry
-            + array_reduce(
-                $row,
-                static fn(int $carry, mixed $column): int => $carry + (is_string($column) ? strlen($column) : 0),
-                0,
+            static fn(int $carry, array $row): int => (
+                $carry
+                + array_reduce(
+                    $row,
+                    static fn(int $carry, mixed $column): int => $carry + (is_string($column) ? strlen($column) : 0),
+                    0,
+                )
             ),
             0,
         );

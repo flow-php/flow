@@ -770,12 +770,14 @@ final class ApiReference
         return [
             ...$sections,
             'blocks' => array_map(
-                static fn(array $block): array => $block
-                + ['segments' => match ($block['kind']) {
-                    'text' => $textSegments($block['text']),
-                    'list' => array_map($textSegments, explode("\n", $block['text'])),
-                    'pre' => [],
-                }],
+                static fn(array $block): array => (
+                    $block
+                    + ['segments' => match ($block['kind']) {
+                        'text' => $textSegments($block['text']),
+                        'list' => array_map($textSegments, explode("\n", $block['text'])),
+                        'pre' => [],
+                    }]
+                ),
                 $sections['blocks'],
             ),
             'tags' => array_map(static function (array $tag) use ($typeSegments, $textSegments, $leadingType): array {
@@ -794,23 +796,26 @@ final class ApiReference
                 $aliasLinks,
             ): array {
                 if ($alias['name'] === 'import-type' && array_key_exists($alias['variable'], $aliasLinks)) {
-                    return $alias
-                    + [
-                        'type_segments' => [[
-                            'text' => $alias['text'],
-                            'url' => $aliasLinks[$alias['variable']]['url'],
-                            'fqn' => $aliasLinks[$alias['variable']]['definition'],
-                        ]],
-                        'text_segments' => [],
-                    ];
+                    return (
+                        $alias
+                        + [
+                            'type_segments' => [[
+                                'text' => $alias['text'],
+                                'url' => $aliasLinks[$alias['variable']]['url'],
+                                'fqn' => $aliasLinks[$alias['variable']]['definition'],
+                            ]],
+                            'text_segments' => [],
+                        ]
+                    );
                 }
 
                 [$type, $description] = $alias['name'] === 'import-type'
                     ? [$alias['text'], '']
                     : $leadingType($alias['text']);
 
-                return $alias
-                + ['type_segments' => $typeSegments($type), 'text_segments' => $textSegments($description)];
+                return (
+                    $alias + ['type_segments' => $typeSegments($type), 'text_segments' => $textSegments($description)]
+                );
             }, $sections['aliases']),
         ];
     }

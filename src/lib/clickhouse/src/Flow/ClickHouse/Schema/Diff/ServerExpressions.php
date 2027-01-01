@@ -312,8 +312,9 @@ final readonly class ServerExpressions
                 // an empty name stays in Distributed
                 "/^(Distributed\s*\(\s*(?:'(?:\\\\.|[^'\\\\])*'|`[^`]*`|\w+)\s*,\s*)" . $function . '(?=\s*,)/i',
             ],
-            fn(array $matches): string => ($matches[1] ?? '')
-            . StringLiteral::of($this->client->parameters()->database()),
+            fn(array $matches): string => (
+                ($matches[1] ?? '') . StringLiteral::of($this->client->parameters()->database())
+            ),
             $engine,
         );
     }

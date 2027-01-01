@@ -299,14 +299,16 @@ final class TaskListHeartbeat implements ConsoleHeartbeat
             [StageLine::human($last->rowsRead) . ' ' . $rows, null, null],
         ];
         $lines = array_map(
-            static fn(array $form): string => '  <bg=green;fg=black> DONE </> <options=bold>'
-            . $form[0]
-            . '</>'
-            . $time
-            . implode('', array_map(
-                static fn(string $part): string => '<fg=gray> · </>' . $part,
-                array_filter([$form[1], $form[2]], static fn(?string $part): bool => $part !== null),
-            )),
+            static fn(array $form): string => (
+                '  <bg=green;fg=black> DONE </> <options=bold>'
+                . $form[0]
+                . '</>'
+                . $time
+                . implode('', array_map(
+                    static fn(string $part): string => '<fg=gray> · </>' . $part,
+                    array_filter([$form[1], $form[2]], static fn(?string $part): bool => $part !== null),
+                ))
+            ),
             $forms,
         );
 

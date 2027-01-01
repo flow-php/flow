@@ -1,0 +1,280 @@
+{% extends 'blog/post.html.twig' %}
+{% block article %}
+    <article id="blog-post">
+        <h1>Flow PHP - Release 0.50.0</h1>
+        <hr/>
+        <p>
+            Flow 0.50.0 is out, the first release of 2027. It brings ClickHouse, PostgreSQL extension types, safe
+            updates of files shared by many processes, and a new license.
+        </p>
+
+        <h2>ClickHouse</h2>
+        <hr/>
+        <p>
+            Reports and checkout rarely get along on the same database. Sooner or later someone runs a report over the
+            whole order history, and the customers are the first ones to notice.
+        </p>
+        <p>
+            The usual answer is to give the reports their own database, and ClickHouse is made for that kind of queries.
+            In 0.50.0 there are three new packages for it:
+        </p>
+        <ul>
+            <li><code>flow-php/clickhouse</code> - a client that works over HTTP or through the native
+                <code>clickhouse</code> extension, with schema diff and migrations
+            </li>
+            <li><code>flow-php/symfony-clickhouse-bundle</code> - clients as services, migration commands and a profiler
+                panel
+            </li>
+            <li><code>flow-php/etl-adapter-clickhouse</code> - extractors, and a loader that can insert, update and
+                delete
+            </li>
+        </ul>
+        <p>
+            The client and the bundle do not need the DataFrame, and they do not even install it. You can use them in any
+            Symfony application and never write a pipeline.
+        </p>
+
+        <h3>Symfony bundle and migrations</h3>
+        <p>
+            All the bundle needs is a connection. Migrations are off by default, so let's turn them on:
+        </p>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/flow_clickhouse.yaml'), language: 'yaml', copy_kind: 'blog'} %}
+        <p>
+            Tables are described in PHP, in a catalog provider. This is the place you change when the schema changes:
+        </p>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/catalog.php'), language: 'php', copy_kind: 'blog'} %}
+        <p>
+            Now we can create the database and let the bundle compare it with the catalog:
+        </p>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/commands.sh'), language: 'bash', copy_kind: 'blog'} %}
+        <p>
+            The difference lands in a migration file, together with a second file that rolls it back:
+        </p>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/migration.php'), language: 'php', copy_kind: 'blog'} %}
+        <p>
+            From now on it is always the same: change the catalog, run <code>diff</code>, review the file, run
+            <code>migrate</code>. More details in
+            <a href="/documentation/components/bridges/symfony-clickhouse-bundle/">documentation</a>.
+        </p>
+
+        <h3>Moving the data</h3>
+        <p>
+            The table is empty, and this is where the DataFrame is useful. Copying orders from PostgreSQL is just another
+            pipeline:
+        </p>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/clickhouse.php'), language: 'php', copy_kind: 'blog'} %}
+        <p>
+            Copying a table once is the easy part. How to keep it in sync when orders change is described step by step
+            in the guide:
+            <a href="/guides/copy-postgresql-table-to-clickhouse-in-php/">Copy a PostgreSQL table to ClickHouse in PHP and keep it in sync</a>.
+        </p>
+
+        <h2>PostgreSQL extension types</h2>
+        <hr/>
+        <p>
+            Until now a column from an extension was just a text. An embedding stored by pgvector came back as
+            <code>"[1,2]"</code> and it was up to you to parse it.
+        </p>
+        <p>
+            In 0.50.0 <code>vector</code> and <code>halfvec</code> are lists of floats, and <code>hstore</code> is
+            an array. It works in both directions, in the client and in the ETL adapter, also for arrays of those types.
+            <code>citext</code>, <code>ltree</code>, <code>sparsevec</code> and the PostGIS types
+            <code>geometry</code> and <code>geography</code> are supported as strings. None of them needs any setup.
+        </p>
+        <p>
+            For your own types, for example an enum, one converter now covers reading, writing and the schema.
+            More details in <a href="/documentation/components/libs/postgresql/client-types/">documentation</a>.
+        </p>
+
+        <h2>Replace a file only if it did not change</h2>
+        <hr/>
+        <p>
+            Two processes read the same file, both change it, both write it back. The second one wins, the update of
+            the first one is gone, and nobody gets an error.
+        </p>
+        <p>
+            <code>Filesystem::replace()</code> takes the version of the file you read. If someone changed the file
+            in the meantime, the write fails and the file stays as it is, so you can read it again and retry:
+        </p>
+        {% include 'partials/code_sample.html.twig' with {code: source(template_folder ~ '/replace.php'), language: 'php', copy_kind: 'blog'} %}
+        <p>
+            It works on local files, in memory, on S3 and on Azure Blob Storage. SFTP can't guarantee it, so it throws
+            an exception instead of silently overwriting the file.
+        </p>
+
+        <h2>Apache 2.0</h2>
+        <hr/>
+        <p>
+            Starting with this release all Flow packages are licensed under Apache 2.0 instead of MIT. Everything released
+            before 0.50.0 stays under MIT.
+        </p>
+        <p>
+            Earlier we proposed a dual license, AGPL together with a Flow PHP Community License, and we decided against
+            it. The whole discussion is in <a href="https://github.com/flow-php/flow/issues/2824" target="_blank">the issue</a>.
+        </p>
+
+        <h2>Other changes</h2>
+        <hr/>
+        <ul>
+            <li>XML: <code>xpathUnpack()</code> reads several values from one node and parses it only once</li>
+            <li>JSON Lines: a malformed line goes to <code>withCorruptedRecords()</code> instead of failing the whole run
+            </li>
+            <li>S3 and Azure: a file that changes during a read, copy or move throws <code>FileChangedException</code>
+            </li>
+            <li>Azure: two bugs that could lose data on write and append are fixed</li>
+            <li>Maps with numeric keys, like <code>"1"</code>, keep their keys everywhere, from array functions to
+                Parquet
+            </li>
+            <li>Website: a new <a href="/documentation/api/">API reference</a>, and a search that covers it together with the
+                documentation, guides and examples
+            </li>
+        </ul>
+
+        <h2>Heads up</h2>
+        <hr/>
+        <p>
+            There are a few breaking changes in this release:
+        </p>
+        <ul>
+            <li><code>hstore</code>, <code>vector</code> and <code>halfvec</code> columns are read as arrays, not as
+                strings
+            </li>
+            <li>A custom <code>ValueConverter</code> needs new methods, and <code>to_pgsql_table()</code> no longer has
+                <code>withTypesMap()</code>
+            </li>
+            <li>A custom <code>Filesystem</code> or stream needs <code>replace()</code> and <code>version()</code></li>
+            <li><code>arrayMerge()</code> merges two maps by key</li>
+        </ul>
+        <p>
+            Please check the <a href="/documentation/upgrading/">upgrade guide</a> before updating.
+        </p>
+
+        <h2>Flow in 2026</h2>
+        <hr/>
+        <p>
+            0.50.0 is also a good moment to look back. We started 2026 with 0.29.0, and 27 releases later Flow is a very
+            different project:
+        </p>
+        <table>
+            <thead>
+            <tr>
+                <th></th>
+                <th>January 2026</th>
+                <th>Today</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Packages</td>
+                <td>32</td>
+                <td>58</td>
+            </tr>
+            <tr>
+                <td>Data in memory</td>
+                <td>an object for every row and every value</td>
+                <td>columns, in PHP arrays or Apache Arrow</td>
+            </tr>
+            <tr>
+                <td>Execution</td>
+                <td>steps run in the order you wrote them</td>
+                <td>a query planner with an optimizer and <code>explain()</code></td>
+            </tr>
+            <tr>
+                <td>Native extensions</td>
+                <td>SQL parser</td>
+                <td>SQL parser, Parquet, and the engine itself</td>
+            </tr>
+            <tr>
+                <td>PostgreSQL</td>
+                <td>query builder, parser and client</td>
+                <td>plus schema diff, migrations and an ETL adapter</td>
+            </tr>
+            <tr>
+                <td>Symfony</td>
+                <td>HTTP responses</td>
+                <td>bundles for PostgreSQL, ClickHouse, filesystem and telemetry</td>
+            </tr>
+            <tr>
+                <td>Observability</td>
+                <td>-</td>
+                <td>traces, metrics and logs over OpenTelemetry</td>
+            </tr>
+            <tr>
+                <td>PHP</td>
+                <td>8.3 - 8.5</td>
+                <td>8.5 - 8.6</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h3>A new engine</h3>
+        <p>
+            The biggest change is the one you don't see in your code. A year ago Flow kept every row as an object, and every
+            value in it as another object. In <a href="/blog/2026-10-04/flow-php-release-0450/">0.45.0</a> rows were replaced by
+            columns, the same way DuckDB or Polars keep their data, and a pipeline became a plan that Flow can
+            optimize before it reads the first byte.
+        </p>
+        <p>
+            Everything after that builds on it. Since <a href="/blog/2026-11-02/flow-php-release-0470/">0.47.0</a> filters and
+            selected columns are pushed down into the files, so data that you don't need is never read. Since
+            <a href="/blog/2026-11-17/flow-php-release-0480/">0.48.0</a> sorts, joins and group bys have their own memory budgets, and spill
+            to disk when they reach them. They spill in <a href="/documentation/components/core/floe/">Floe</a>, our own binary format created in 2026.
+        </p>
+        <p>
+            There is also an optional Rust extension, <a href="/documentation/components/extensions/flow-php-ext/"><code>flow_php</code></a>, which
+            makes it all faster without a single change in a pipeline. How fast? That's what
+            <a href="https://benchmarks.flow-php.com" target="_blank">benchmarks.flow-php.com</a> is for.
+        </p>
+
+        <h3>PostgreSQL without an ORM</h3>
+        <p>
+            <a href="/documentation/components/libs/postgresql/"><code>flow-php/postgresql</code></a> started the year as a query builder, a SQL parser
+            and a client. Now it can also compare your schema with the database and write the migration for you, and stream
+            results of any size.
+        </p>
+        <p>
+            With the <a href="/documentation/components/bridges/symfony-postgresql-bundle/">Symfony bundle</a> PostgreSQL can also be your
+            Messenger transport, cache and session storage, and the profiler lists the queries and can run
+            <code>EXPLAIN</code> on them. For tests there is a PHPUnit bridge that wraps each test in a transaction.
+        </p>
+
+        <h3>OpenTelemetry for PHP</h3>
+        <p>
+            We started the year with no telemetry in Flow at all. Today <a href="/documentation/components/libs/telemetry/"><code>flow-php/telemetry</code></a>
+            sends traces, metrics and logs over OTLP, and like ClickHouse, it does not need the DataFrame.
+        </p>
+        <p>
+            Install the <a href="/documentation/components/bridges/symfony-telemetry-bundle/">Symfony bundle</a> and you can follow one request from the
+            controller, through SQL queries and Messenger, to the worker that handled the message. There are also bridges for
+            Monolog, PSR-3, PSR-7, PSR-18, and one for PHPUnit that finds your slow tests. We wrote
+            <a href="/guides/">a whole series of guides</a> about it.
+        </p>
+
+        <h3>More places to read from and write to</h3>
+        <ul>
+            <li><a href="/documentation/components/adapters/http/">Paginated REST APIs</a>, where you describe the pagination instead of writing the loop</li>
+            <li><a href="/documentation/components/adapters/seal/">Search engines</a> like Elasticsearch, OpenSearch or Meilisearch, all through one SEAL adapter</li>
+            <li><a href="/documentation/components/bridges/filesystem-sftp-bridge/">SFTP</a>, next to S3 and Azure, anywhere Flow accepts a path</li>
+            <li><a href="/documentation/components/adapters/postgresql/">PostgreSQL</a> and <a href="/documentation/components/adapters/clickhouse/">ClickHouse</a>, with their own clients</li>
+        </ul>
+
+        <h3>Pipelines you can trust</h3>
+        <p>
+            Real data is dirty. Flow can now <a href="/documentation/components/core/schema/">infer a schema</a> from a file, and when a record
+            does not fit, it goes to <a href="/documentation/components/core/corrupted-records/">a separate place</a> instead of killing an import that was
+            running for an hour. A <a href="/documentation/components/core/heartbeat/">heartbeat</a> tells you that a long run is still alive, and a
+            <a href="/documentation/components/core/hashing/">dataset hash</a> proves that a copy is complete.
+        </p>
+
+        <h3>Learning Flow</h3>
+        <p>
+            The website grew up too. There are 26 <a href="/guides/">guides</a>, each one solves one real problem from start to
+            finish. The <a href="/playground/">playground</a> knows the types of your pipeline and completes the code, and the new
+            <a href="/documentation/api/">API reference</a> gives every type its own page.
+        </p>
+
+        <p>
+            For the full list of changes in this release, check the <a href="/changelog/">Changelog</a>.
+        </p>
+    </article>
+{% endblock %}

@@ -32,8 +32,10 @@ final class PostgreSqlTransactionTest extends TestCase
             ->expects(self::once())
             ->method('execute')
             ->with(static::callback(
-                static fn(Sql|string $sql): bool => $sql instanceof Sql
-                && str_contains($sql->toSql(), 'ISOLATION LEVEL SERIALIZABLE'),
+                static fn(Sql|string $sql): bool => (
+                    $sql instanceof Sql
+                    && str_contains($sql->toSql(), 'ISOLATION LEVEL SERIALIZABLE')
+                ),
             ))
             ->willReturn(0);
 

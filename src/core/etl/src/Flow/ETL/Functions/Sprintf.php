@@ -99,7 +99,7 @@ final class Sprintf implements ScalarFunction
         try {
             foreach ($formats as $i => $format) {
                 /**
-                 * @var array<null|float|int|string> $values
+                 * @var list<null|float|int|string> $values
                  */
                 $values = array_map(static fn(array $argument): mixed => $argument[$i], $arguments);
 

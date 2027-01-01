@@ -159,7 +159,7 @@ final class RLEBitPackedHybrid
 
         $buffer = 0;
         $bitsInBuffer = 0;
-        /** @var array<int> $bytes */
+        /** @var list<int> $bytes */
         $bytes = [];
 
         foreach ($values as $value) {
