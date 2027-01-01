@@ -34,7 +34,11 @@ final class PipelinesMother
      */
     public static function chain(array $steps, ?Extractor $source = null): array
     {
-        return Planner::cut(new Read($source ?? self::source()), $steps, 0, new PlannedNodes());
+        $read = new Read($source ?? self::source());
+        $planned = new PlannedNodes();
+        $planned->planRead($read);
+
+        return Planner::cut($read, $steps, 0, $planned);
     }
 
     /**
@@ -70,6 +74,16 @@ final class PipelinesMother
                 DataDependentSchemaException::step('PipelinesMother', 'not described'),
                 $countsOnly,
             );
+    }
+
+    /**
+     * @param list<JoinStep|Loader|Processor|BranchPipeline|TransactionGroup|Transformer> $steps
+     */
+    public static function planWithoutReadStage(array $steps, Extractor $source): PhysicalPlan
+    {
+        $chain = Planner::cut(new Read($source), $steps, 0, new PlannedNodes());
+
+        return new PhysicalPlan($chain[count($chain) - 1], schema(), null, false);
     }
 
     /**

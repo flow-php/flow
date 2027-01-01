@@ -95,8 +95,9 @@ first input batch, a join when it begins. Each live operation gets its own limit
 compare live memory, `memory_get_usage()` plus native backend bytes.
 
 - The default is `FLOW_MAX_MEMORY`, else 70% of the `memory_limit` of PHP, or 4 GiB for a `memory_limit` of `-1`.
-- With a launcher of `flow-php/parallel`, each worker process takes the limit divided by the launcher's `slots`, and
-  the parent keeps the full limit. `FLOW_MAX_MEMORY=4G` and 8 slots give each worker 512 MiB for each operation.
+- With a [launcher](/documentation/components/core/parallel-processing.md), each worker process takes the limit
+  divided by the launcher's `slots`, and the parent keeps the full limit. `FLOW_MAX_MEMORY=4G` and 8 slots give each
+  worker 512 MiB for each operation.
 - After every spill and after its last run, a sort returns freed memory to the system through the backend. With
   `flow_php` on Linux (glibc) that is `malloc_trim(0)`. On other systems nothing happens. On macOS the system
   allocator keeps freed large blocks. If you start PHP with `MallocLargeCache=0` in the environment, the process

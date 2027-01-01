@@ -9,6 +9,8 @@ use Psr\Clock\ClockInterface;
 
 final class SteppingClock implements ClockInterface
 {
+    public int $reads = 0;
+
     private DateTimeImmutable $now;
 
     public function __construct()
@@ -19,6 +21,7 @@ final class SteppingClock implements ClockInterface
     public function now(): DateTimeImmutable
     {
         $this->now = $this->now->modify('+1 seconds');
+        $this->reads++;
 
         return $this->now;
     }

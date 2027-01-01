@@ -52,16 +52,6 @@ final class HomeControllerTest extends WebTestCase
         static::assertCount(0, $crawler->filter('link[href^="/pagefind/pagefind-"]'));
     }
 
-    public function test_homepage_examples_link_to_topics(): void
-    {
-        $client = self::createClient();
-        $crawler = $client->request('GET', '/');
-
-        self::assertResponseIsSuccessful();
-        $topicLinks = $crawler->filter('nav a[href*="#example"]');
-        static::assertGreaterThan(0, $topicLinks->count());
-    }
-
     public function test_homepage_has_playground_link(): void
     {
         $client = self::createClient();
@@ -80,13 +70,25 @@ final class HomeControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    public function test_homepage_topic_link_works(): void
+    public function test_homepage_shows_parallel_processing(): void
     {
         $client = self::createClient();
         $crawler = $client->request('GET', '/');
 
-        $link = $crawler->filter('nav a[href*="#example"]')->first()->link();
-        $client->click($link);
+        self::assertResponseIsSuccessful();
+
+        $section = $crawler->filter('section#performance');
+        static::assertCount(1, $section);
+        static::assertCount(1, $section->filter('[data-controller="parallel-pipeline"] canvas[role="img"]'));
+        static::assertCount(1, $section->filter('button[aria-label="Add a worker"]'));
+        static::assertStringContainsString('Available since Flow 0.51.0.', $section->text());
+        static::assertCount(1, $section->filter('button[aria-label="Remove a worker"]'));
+        static::assertStringContainsString(
+            'process_launcher(capacity(slots: 4))',
+            $section->filter('.code-sample-code')->text(),
+        );
+
+        $client->click($section->filter('a[data-ph-capture-attribute-cta="home_parallel"]')->link());
 
         self::assertResponseIsSuccessful();
     }

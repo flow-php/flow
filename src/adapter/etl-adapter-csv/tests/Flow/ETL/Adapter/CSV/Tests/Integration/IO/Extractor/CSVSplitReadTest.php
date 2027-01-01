@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flow\ETL\Adapter\CSV\Tests\Integration\IO\Extractor;
 
+use Flow\ETL\Foundation\Exception\CorruptedRecordException;
 use Flow\ETL\Foundation\Exception\InferredSchemaException;
 use Flow\ETL\Foundation\VoidProgress;
 use Flow\ETL\IO\Extractor\Criteria;
@@ -12,6 +13,9 @@ use Flow\ETL\IO\Loader\File\FileLoader;
 use Flow\ETL\IO\Loader\File\Part;
 use Flow\ETL\Planning\Physical\PipelineSteps;
 use Flow\ETL\Runtime\Executor\StepRunner;
+use Flow\ETL\Runtime\Task\SplitInput;
+use Flow\ETL\Runtime\Worker\WorkerContext;
+use Flow\ETL\Storage\MemoryRowsStorage;
 use Flow\ETL\Tests\Context\DescribeRoundTrip;
 use Flow\ETL\Tests\Context\ExtractedRows;
 use Flow\ETL\Tests\Context\MemoryTelemetryContext;
@@ -20,6 +24,7 @@ use Flow\ETL\Tests\Double\CountingFilesystem;
 use Flow\ETL\Tests\FlowTestCase;
 use Flow\ETL\Values\Rows;
 
+use function array_column;
 use function array_map;
 use function array_merge;
 use function file_put_contents;
@@ -172,6 +177,33 @@ final class CSVSplitReadTest extends FlowTestCase
                 'Routed 1 corrupted records to ' . $root->suffix('/rejects/part-{part}.floe')->uri() . '.',
             ),
         );
+
+        native_local_filesystem()->rm($root);
+    }
+
+    public function test_a_corrupted_record_comes_before_the_rows_of_its_batch(): void
+    {
+        $root = ReaderRoundTrip::scratch('csv-split-input');
+        file_put_contents($root->path() . '/a.csv', "id\n1\n2\nx\n3\n");
+
+        $items = iterator_to_array(
+            new SplitInput(0, new FileSplit($root->suffix('/a.csv'), 0, null))->rows(
+                new MemoryRowsStorage(),
+                flow_context(),
+                WorkerContext::readOnly()->withReaders([
+                    from_csv($root->suffix('/a.csv'))
+                        ->withSchema(schema(int_schema('id')))
+                        ->withBatchSize(10)
+                        ->reader(),
+                ]),
+            ),
+            false,
+        );
+
+        static::assertCount(2, $items);
+        static::assertInstanceOf(CorruptedRecordException::class, $items[0]);
+        static::assertInstanceOf(Rows::class, $items[1]);
+        static::assertSame([1, 2, 3], array_column($items[1]->toArray(), 'id'));
 
         native_local_filesystem()->rm($root);
     }

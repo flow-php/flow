@@ -68,13 +68,14 @@ final class HashJoinMother
         int $batchSize = 1000,
         ?Unit $memoryLimit = null,
         Progress $progress = new VoidProgress(),
+        ?Unit $broadcastLimit = null,
     ): HashJoin {
         return new HashJoin(
             $on,
             $type,
             new HashJoinConfig(
                 new BucketingConfig($storage, $bucketsCount, $batchSize, $memoryLimit ?? Unit::fromGb(1)),
-                Unit::fromMb(10),
+                $broadcastLimit ?? Unit::fromMb(10),
             ),
             new NativePHPRandomValueGenerator(),
             progress: $progress,

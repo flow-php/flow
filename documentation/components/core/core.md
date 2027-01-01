@@ -337,6 +337,8 @@ For more information about each DataFrame operation, see this component document
 ### Memory & Performance
 - [Column Backend](/documentation/components/core/column-backend.md): where batch columns live: PHP arrays or the flow_php extension
 - [Batch Processing](/documentation/components/core/batch-processing.md): controlling batch sizes and memory collection
+- [Parallel Processing](/documentation/components/core/parallel-processing.md): reads, shuffles and writes in worker processes
+- [Launcher](/documentation/components/core/parallel-launcher.md): how the process launcher cuts a read and runs its workers
 - [Partitioning](/documentation/components/core/partitioning.md): data partitioning for efficient processing
 - [Hashing](/documentation/components/core/hashing.md): row, group, run and partition hashes to detect changed data
 - [Caching](/documentation/components/core/caching.md): performance optimization through caching

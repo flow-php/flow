@@ -24,6 +24,7 @@ export default class extends Controller {
     static values = { language: String, links: Object }
 
     #observer = null
+    #sourceObserver = null
     #view = null
     #themeCompartment = new Compartment()
     #tooltipsCompartment = new Compartment()
@@ -48,6 +49,7 @@ export default class extends Controller {
 
     disconnect() {
         this.#observer?.disconnect()
+        this.#sourceObserver?.disconnect()
         document.removeEventListener('theme:changed', this.#onThemeChanged)
         this.element.removeEventListener('pointerenter', this.#enableTooltips)
         this.#view?.destroy()
@@ -55,8 +57,30 @@ export default class extends Controller {
         this.#pre()?.removeAttribute('hidden')
     }
 
+    #source() {
+        return (this.element.querySelector('[data-clipboard-text]')?.getAttribute('data-clipboard-text') ?? '').replace(/\n$/, '')
+    }
+
+    #sourceChanged = () => {
+        const before = this.#view.state.doc.toString(), after = this.#source()
+
+        if (before === after) {
+            return
+        }
+
+        let from = 0, end = 0
+
+        while (from < Math.min(before.length, after.length) && before[from] === after[from]) {
+            from++
+        }
+        while (end < Math.min(before.length, after.length) - from && before.at(-1 - end) === after.at(-1 - end)) {
+            end++
+        }
+        this.#view.dispatch({ changes: { from, to: before.length - end, insert: after.slice(from, after.length - end) } })
+    }
+
     async #mount() {
-        const source = (this.element.querySelector('[data-clipboard-text]')?.getAttribute('data-clipboard-text') ?? '').replace(/\n$/, '')
+        const source = this.#source()
         const language = await languageExtension(this.languageValue, source)
         const typeLinks = Object.keys(this.linksValue).length > 0
             ? (await import('../codemirror/flow_tooltips.js')).flowTypeLinks(this.linksValue)
@@ -94,6 +118,14 @@ export default class extends Controller {
 
         if (this.languageValue === 'php') {
             this.element.addEventListener('pointerenter', this.#enableTooltips, { once: true })
+        }
+
+        const copyButton = this.element.querySelector('[data-clipboard-text]')
+
+        if (copyButton) {
+            this.#sourceObserver = new MutationObserver(this.#sourceChanged)
+            this.#sourceObserver.observe(copyButton, { attributes: true, attributeFilter: ['data-clipboard-text'] })
+            this.#sourceChanged()
         }
 
         this.#view.scrollDOM.setAttribute('tabindex', '0')

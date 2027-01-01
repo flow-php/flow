@@ -25,6 +25,8 @@ composer require flow-php/etl:~--FLOW_PHP_VERSION--
 ## Suggested Extensions
 
 - `ext-bcmath`: for more precise calculations (bundled with PHP, enable via your system package manager)
+- `ext-sodium`: recommended for `process_launcher()`, see
+  [Parallel Processing](/documentation/components/core/parallel-processing.md)
 
 ## Optional Extension
 
