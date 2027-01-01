@@ -1,3 +1,22 @@
+## [Unreleased] - 2027-01-01
+
+### Added
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl - parallel processing in worker processes, moved in from flow-php/parallel** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl - capacity() and process_launcher() DSL functions** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl - bin/worker.php worker script** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl - parallel processing and launcher documentation** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl-adapter-csv - parallel read and write tests** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl-adapter-json - parallel read and write tests** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl-adapter-excel - parallel read and write tests** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl-adapter-parquet - parallel read and write tests** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl-adapter-xml - parallel write test** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl-adapter-text - parallel write test** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl-adapter-doctrine - parallel write test** - [@norberttech](https://github.com/norberttech)
+
+### Changed
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/etl - requires paragonie/sodium_compat, suggests ext-sodium** - [@norberttech](https://github.com/norberttech)
+- [#2888](https://github.com/flow-php/flow/pull/2888) - **flow-php/flow - landing page section about parallel processing** - [@norberttech](https://github.com/norberttech)
+
 ## [0.50.0] - 2027-01-01
 
 ### Added
